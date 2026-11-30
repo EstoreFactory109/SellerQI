@@ -212,11 +212,11 @@ it('when another client owns a project with the brand\'s exact name, the new one
   expect(Zoho.createProject).toHaveBeenCalledWith(expect.objectContaining({ name: 'Acme Goods – Ann Lee' }));
 });
 
-it('the work order follows the subscription, and an ended one sends the seller back to normal', async () => {
+it('the work order follows the subscription; an ended one leaves the seller an ESF client', async () => {
   mockReleased.length = 0;
   mockWorkOrders.push({ _id: 'wo9', key: 'sub_9', status: 'active', userId: 'u1' });
   await onSubscriptionChanged({ stripeSubscriptionId: 'sub_9', userId: 'u1', status: 'active', cancelAtPeriodEnd: true });
   expect(mockReleased).toEqual([]);
   await onSubscriptionChanged({ stripeSubscriptionId: 'sub_9', userId: 'u1', status: 'canceled', cancelAtPeriodEnd: true });
-  expect(mockReleased).toEqual(['u1']);
+  expect(mockReleased).toEqual([]);
 });

@@ -13,6 +13,7 @@ jest.mock('../../../Services/Stripe/StripeService.js', () => ({ stripe: {}, crea
 jest.mock('../../../Services/Email/SendFixItPurchaseEmail.js', () => ({ sendFixItPurchaseEmail: jest.fn() }));
 jest.mock('../../../Services/Email/SendFixItAcknowledgementEmail.js', () => ({ sendFixItAcknowledgementEmail: jest.fn() }));
 jest.mock('../../../Services/Stripe/FixItZohoService.js', () => ({ addFixItTaskToZoho: jest.fn() }));
+jest.mock('../../../Services/Stripe/FixItEsfClient.js', () => ({ enroll: jest.fn() }));
 jest.mock('../../../models/user-auth/userModel.js', () => ({ findById: jest.fn() }));
 jest.mock('../../../models/user-auth/SubscriptionModel.js', () => ({ exists: jest.fn() }));
 jest.mock('../../../models/system/PaymentLogsModel.js', () => ({ logEvent: jest.fn(), logWebhookEvent: jest.fn() }));
@@ -58,6 +59,7 @@ const { sendFixItAcknowledgementEmail } = require('../../../Services/Email/SendF
 const { addFixItTaskToZoho } = require('../../../Services/Stripe/FixItZohoService.js');
 const FixItSubscription = require('../../../models/system/FixItSubscriptionModel.js');
 const FixItSubscriptionService = require('../../../Services/Stripe/FixItSubscriptionService.js');
+const FixItEsfClient = require('../../../Services/Stripe/FixItEsfClient.js');
 const svc = require('../../../Services/Stripe/FixItCheckoutService.js');
 
 const USER = '64b000000000000000000001';
@@ -93,6 +95,7 @@ beforeEach(() => {
   FixItSubscription.find.mockReturnValue(chain([]));
   FixItSubscription.exists.mockResolvedValue(null);
   sendFixItAcknowledgementEmail.mockResolvedValue('ack-1');
+  FixItEsfClient.enroll.mockResolvedValue(true);
   FixItSubscriptionService.syncFromStripe.mockResolvedValue({});
   FixItSubscriptionService.paymentIntentOfInvoice.mockResolvedValue('pi_inv');
   sendFixItPurchaseEmail.mockResolvedValue('msg-1');
@@ -228,6 +231,24 @@ describe('completing the purchase', () => {
     await svc.drainBackground();
     expect(sendFixItPurchaseEmail).toHaveBeenCalledTimes(2);
     expect(FixItPurchase._rows[0].supportNotifiedAt).toBeInstanceOf(Date);
+  });
+
+  it('any paid package makes the buyer an ESF client before the purchase is confirmed', async () => {
+    for (const packageId of ['trial', 'standard', 'accelerated']) {
+      FixItEsfClient.enroll.mockClear();
+      const id = `cs_${packageId}`;
+      await svc.completeFixItPurchase(paidSession({ id, metadata: { userId: USER, purchaseType: 'fixit', packageId, ...MP } }), { source: 'API' });
+      // Already enrolled when the call returns — before any background work has run.
+      expect(FixItEsfClient.enroll).toHaveBeenCalledWith(USER);
+      await svc.drainBackground();
+    }
+  });
+
+  it('an unpaid session makes nobody an ESF client, and a failing enroll never fails the purchase', async () => {
+    await svc.completeFixItPurchase(paidSession({ payment_status: 'unpaid' }), { source: 'API' });
+    expect(FixItEsfClient.enroll).not.toHaveBeenCalled();
+    FixItEsfClient.enroll.mockRejectedValue(new Error('db down'));
+    await expect(svc.completeFixItPurchase(paidSession(), { source: 'API' })).resolves.toMatchObject({ status: 'paid' });
   });
 
   it('the buyer is thanked once, for the marketplace they bought for', async () => {
