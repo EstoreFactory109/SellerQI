@@ -260,13 +260,13 @@ describe('SellerQI messages in Zoho', () => {
 });
 
 describe('when it stops', () => {
-  it('a Trial ends when the team has done its tasks: the seller goes back to normal', async () => {
+  it('a Trial ends when the team has done its tasks; the seller stays an ESF client', async () => {
     await run({ kind: 'trial', quota: 2, key: 'purchase:p1' });
     for (const m of mockStore.subtasks) mockZoho.subtasks.find((z) => z.id === m.zohoSubtaskId).statusIsClosed = true;
     const out = await run({ kind: 'trial', quota: 2, key: 'purchase:p1' });
     expect(out.trialEnded).toBe(true);
     expect(mockStore.orders[0]).toMatchObject({ status: 'ended' });
-    expect(mockReleased).toEqual(['u1']);
+    expect(mockReleased).toEqual([]);
   });
 
   it('a Trial with tasks still open is not over, unless it is 30 days old', async () => {

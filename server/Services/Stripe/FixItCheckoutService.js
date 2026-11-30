@@ -243,13 +243,9 @@ const runAfterPayment = async (purchaseId) => {
     } catch (error) {
         logger.warn(`[FixIt] acknowledgement for ${purchaseId} failed: ${error.message}`);
     }
-    // The team is about to work on their tasks: they are an ESF client from now on.
-    try {
-        const paid = await FixItPurchase.findById(purchaseId).select('userId').lean();
-        if (paid?.userId) await require('./FixItEsfClient.js').enroll(paid.userId);
-    } catch (error) {
-        logger.warn(`[FixIt] could not make the buyer of ${purchaseId} an ESF client: ${error.message}`);
-    }
+    // Already done in completeFixItPurchase; again here for renewals and as a retry.
+    const paid = await FixItPurchase.findById(purchaseId).select('userId').lean().catch(() => null);
+    if (paid?.userId) await enrollBuyer(paid.userId, purchaseId);
     try {
         await runZohoOnce(purchaseId);
     } catch (error) {
@@ -260,6 +256,15 @@ const runAfterPayment = async (purchaseId) => {
     // Another path holds the Zoho claim right now; it sends the email when it is done.
     if (!current || current.zohoStatus === 'running') return;
     await notifySupportOnce(current);
+};
+
+/** Any Fix it purchase makes the buyer an ESF client, for good (FixItEsfClient). Never throws. */
+const enrollBuyer = async (userId, purchaseId) => {
+    try {
+        await require('./FixItEsfClient.js').enroll(userId);
+    } catch (error) {
+        logger.warn(`[FixIt] could not make the buyer of ${purchaseId} an ESF client: ${error.message}`);
+    }
 };
 
 /** In-flight background runs, so tests (and a graceful shutdown) can wait for them. */
@@ -354,6 +359,10 @@ const completeFixItPurchase = async (session, { source = 'API', webhookEventId =
         logger.info(`[FixIt] purchase ${current._id} paid (${source}): ${current.packageId} for ${current.userId}`);
         await flagIfDuplicate(current);
     }
+
+    // Before answering: the page the buyer lands on next loads their profile, and the ESF pages
+    // must already be open to them — not only after the background work has caught up.
+    if (current.status === 'paid' && current.userId) await enrollBuyer(current.userId, current._id);
 
     runInBackground(current._id);
     return current.toObject();

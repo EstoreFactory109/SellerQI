@@ -85,8 +85,9 @@ const PackageRouteWrapper = ({ children }) => {
     // return user.packageType === 'LITE';
   }, [user, hasPaidPlan, isSuperAdminAccess]);
 
-  // Should show the upgrade overlay (blur)?
-  const shouldShowOverlay = needsUpgrade && isRestrictedRoute;
+  // Should show the upgrade overlay (blur)? Never for an ESF client — a Fix it buyer is one
+  // whatever their SellerQI plan, and their ESF pages must stay open.
+  const shouldShowOverlay = needsUpgrade && isRestrictedRoute && user?.isEsfClient !== true;
 
   // Handle redirect from base route only
   React.useEffect(() => {
