@@ -1,7 +1,8 @@
 /**
  * The email the ESF team gets when a seller pays for a Fix it package.
- * Pinned: it goes to support@estorefactory.com unless FIXIT_PURCHASE_NOTIFY_EMAIL is set; it
- * carries the seller's email, phone, WhatsApp, brand and the package; a Google signup's
+ * Pinned: it goes to support@estorefactory.com unless FIXIT_PURCHASE_NOTIFY_EMAIL is set, and
+ * to every ADMIN_EMAIL_ID address too (each once); it carries the seller's email, phone,
+ * WhatsApp, brand, connected marketplaces, the package and the marketplace it was bought for; a Google signup's
  * placeholder number is never shown as real; seller-typed values are HTML-escaped; a failed
  * send returns false (the caller retries) instead of throwing.
  */
@@ -14,10 +15,11 @@ jest.mock('../../../models/system/EmailLogsModel.js', () => function EmailLogs()
 });
 jest.mock('../../../models/user-auth/userModel.js', () => ({ findById: jest.fn() }));
 jest.mock('../../../models/user-auth/sellerCentralModel.js', () => ({ findOne: jest.fn() }));
+jest.mock('../../../models/system/FixItPurchaseModel.js', () => ({ find: jest.fn() }));
 
 const User = require('../../../models/user-auth/userModel.js');
 const Seller = require('../../../models/user-auth/sellerCentralModel.js');
-const { sendFixItPurchaseEmail, sendFixItCancellationEmail } = require('../../../Services/Email/SendFixItPurchaseEmail.js');
+const { sendFixItPurchaseEmail, sendFixItCancellationEmail, sendEsfAccessSharedEmail } = require('../../../Services/Email/SendFixItPurchaseEmail.js');
 
 const lean = (value) => ({ select: () => ({ lean: async () => value }) });
 const leanCatch = (value) => ({ select: () => ({ lean: () => ({ catch: () => Promise.resolve(value) }) }) });
@@ -29,6 +31,7 @@ const ann = { _id: 'u1', firstName: 'Ann', lastName: '<b>Lee</b>', email: 'ann@a
 
 beforeEach(() => {
   delete process.env.FIXIT_PURCHASE_NOTIFY_EMAIL;
+  delete process.env.ADMIN_EMAIL_ID;
   mockSendMail.mockResolvedValue({ messageId: 'm1' });
   User.findById.mockReturnValue(leanCatch(ann));
   Seller.findOne.mockReturnValue(lean({ brand: 'Acme Goods', sellerAccount: [{ country: 'AU' }, { country: 'US' }, { country: 'AU' }] }));
@@ -65,6 +68,33 @@ it('goes where FIXIT_PURCHASE_NOTIFY_EMAIL says, when set', async () => {
   process.env.FIXIT_PURCHASE_NOTIFY_EMAIL = 'a@esf.com, b@esf.com';
   await sendFixItPurchaseEmail(purchase);
   expect(mockSendMail.mock.calls[0][0].to).toEqual(['a@esf.com', 'b@esf.com']);
+});
+
+it('also goes to both ADMIN_EMAIL_ID addresses, each address once', async () => {
+  process.env.FIXIT_PURCHASE_NOTIFY_EMAIL = 'support@estorefactory.com';
+  process.env.ADMIN_EMAIL_ID = 'owner@sellerqi.com, SUPPORT@estorefactory.com ,ops@sellerqi.com';
+  await sendFixItPurchaseEmail(purchase);
+  expect(mockSendMail.mock.calls[0][0].to).toEqual(['support@estorefactory.com', 'owner@sellerqi.com', 'ops@sellerqi.com']);
+});
+
+it('names the marketplace it was bought for, and every connected one with its region', async () => {
+  Seller.findOne.mockReturnValue(lean({ brand: 'Acme Goods', sellerAccount: [{ country: 'US', region: 'NA' }, { country: 'AU', region: 'FE' }] }));
+  await sendFixItPurchaseEmail({ ...purchase, country: 'AU', region: 'FE' });
+  const mail = mockSendMail.mock.calls[0][0];
+  expect(mail.subject).toBe('Fix it purchase: Standard for AU (FE) ($299) — Ann <b>Lee</b>');
+  expect(mail.html).toContain('Purchased for marketplace</td><td class="value">AU (FE)');
+  expect(mail.html).toContain('US (NA), AU (FE)');
+  expect(mail.text).toContain('Purchased for marketplace: AU (FE)');
+  expect(mail.text).toContain('Marketplaces connected: US (NA), AU (FE)');
+  expect(mail.html).not.toContain('warning-box">'); // no duplicate warning
+});
+
+it('warns the team about a possible duplicate purchase', async () => {
+  await sendFixItPurchaseEmail({ ...purchase, packageName: 'Trial', country: 'US', region: 'NA', duplicate: true });
+  const mail = mockSendMail.mock.calls[0][0];
+  expect(mail.subject.startsWith('POSSIBLE DUPLICATE — Fix it purchase: Trial for US (NA)')).toBe(true);
+  expect(mail.html).toContain('POSSIBLE DUPLICATE: Trial was already bought for US (NA)');
+  expect(mail.text.split('\n')[0]).toContain('POSSIBLE DUPLICATE');
 });
 
 it('returns false instead of throwing when sending fails', async () => {
@@ -127,5 +157,39 @@ describe('monthly subscriptions', () => {
     expect(mail.subject).toBe('Fix it subscription cancelled: Standard, last paid month ends Fri, 27 Nov 2026 — Ann <b>Lee</b>');
     expect(mail.text).toContain('It stays active until Fri, 27 Nov 2026; it will not renew after that.');
     expect(mail.html).toContain('Ann &lt;b&gt;Lee&lt;/b&gt;');
+  });
+
+  it('a cancellation names its marketplace', async () => {
+    const sub = { userId: 'u1', packageName: 'Standard', tasks: 30, status: 'canceled', stripeSubscriptionId: 'sub_1', country: 'US', region: 'NA' };
+    await sendFixItCancellationEmail(sub);
+    const mail = mockSendMail.mock.calls[0][0];
+    expect(mail.subject).toBe('Fix it subscription ended: Standard for US (NA) — Ann <b>Lee</b>');
+    expect(mail.text).toContain('Marketplace: US (NA)');
+  });
+});
+
+describe('access shared', () => {
+  const FixItPurchase = require('../../../models/system/FixItPurchaseModel.js');
+  const rows = (value) => ({ sort: () => ({ select: () => ({ lean: async () => value }) }) });
+
+  it('tells support and the admins who shared access, with what they bought and where', async () => {
+    process.env.ADMIN_EMAIL_ID = 'owner@sellerqi.com,ops@sellerqi.com';
+    Seller.findOne.mockReturnValue(lean({ brand: 'Acme Goods', sellerAccount: [{ country: 'US', region: 'NA' }, { country: 'AU', region: 'FE' }] }));
+    FixItPurchase.find.mockReturnValue(rows([
+      { packageName: 'Trial', billing: 'one_time', country: 'US', region: 'NA' },
+      { packageName: 'Standard', billing: 'monthly', period: 1, country: 'AU', region: 'FE' },
+      { packageName: 'Standard', billing: 'monthly', period: 2, country: 'AU', region: 'FE' },
+    ]));
+    expect(await sendEsfAccessSharedEmail('u1', new Date('2026-11-30T09:00:00Z'))).toBe('m1');
+    const mail = mockSendMail.mock.calls[0][0];
+    expect(mail.to).toEqual(['support@estorefactory.com', 'owner@sellerqi.com', 'ops@sellerqi.com']);
+    expect(mail.replyTo).toBe('ann@acme.com');
+    expect(mail.subject).toBe('Seller Central access shared — Ann <b>Lee</b>');
+    expect(mail.text).toContain('Fix it packages bought: Trial (US (NA)), Standard (AU (FE))');
+    expect(mail.text).toContain('Marketplaces connected: US (NA), AU (FE)');
+    expect(mail.text).toContain('Brand: Acme Goods');
+    expect(mail.text).toContain('Clicked at: Mon, 30 Nov 2026 09:00:00 GMT');
+    expect(mail.html).toContain('Ann &lt;b&gt;Lee&lt;/b&gt;');
+    expect(mail.html).not.toContain('<b>Lee</b>');
   });
 });

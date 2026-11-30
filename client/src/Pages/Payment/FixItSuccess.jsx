@@ -9,6 +9,9 @@ import { COLORS } from '../../Components/Shared/index.js';
  * (/fix-it/success?session_id=…). Confirms the payment with our server — which also records
  * it and tells the support team if the webhook has not already — then says what happens next.
  * A card payment is normally confirmed at once; "processing" retries a few times.
+ *
+ * A buyer who has not yet shared their Seller Central access with eStore Factory goes straight
+ * on to the access guide (/fix-it/share-access) — the team cannot start without it.
  */
 const RETRY_DELAYS_MS = [1500, 3000, 5000];
 
@@ -29,6 +32,10 @@ export default function FixItSuccess() {
         const result = await stripeService.confirmFixItPurchase(sessionId);
         if (cancelled) return;
         if (result?.status === 'paid') {
+          if (result.esfAccessShared === false) {
+            navigate('/fix-it/share-access?from=purchase', { replace: true });
+            return;
+          }
           setState({ status: 'paid', purchase: result.purchase, error: '' });
         } else if (attempt < RETRY_DELAYS_MS.length) {
           setTimeout(() => confirm(attempt + 1), RETRY_DELAYS_MS[attempt]);
@@ -42,10 +49,11 @@ export default function FixItSuccess() {
     };
     confirm();
     return () => { cancelled = true; };
-  }, [searchParams]);
+  }, [searchParams, navigate]);
 
   const { status, purchase, error } = state;
   const backToTasks = () => navigate('/seller-central-checker/tasks');
+  const toDashboard = () => navigate('/seller-central-checker/dashboard');
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: COLORS.bgBase }}>
@@ -100,14 +108,26 @@ export default function FixItSuccess() {
         )}
 
         {status !== 'confirming' && (
-          <button
-            type="button"
-            onClick={backToTasks}
-            className="mt-6 px-5 py-2.5 rounded-lg text-sm font-semibold"
-            style={{ background: COLORS.accent, color: '#061021' }}
-          >
-            Back to Tasks
-          </button>
+          <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={backToTasks}
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold"
+              style={{ background: COLORS.accent, color: '#061021' }}
+            >
+              Back to Tasks
+            </button>
+            {status === 'paid' && (
+              <button
+                type="button"
+                onClick={toDashboard}
+                className="px-5 py-2.5 rounded-lg text-sm font-semibold border"
+                style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}
+              >
+                Go to Dashboard
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

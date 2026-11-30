@@ -17,6 +17,9 @@ const fixItSubscriptionSchema = new mongoose.Schema(
         packageName: { type: String, required: true },
         tasks: { type: Number, required: true },
         priceUsd: { type: Number, required: true },
+        // The marketplace it was bought for: one live subscription per package per marketplace.
+        country: { type: String, default: null },
+        region: { type: String, default: null },
         // Stripe's own vocabulary: active | past_due | unpaid | canceled | incomplete | incomplete_expired | trialing | paused
         status: { type: String, default: 'incomplete', index: true },
         cancelAtPeriodEnd: { type: Boolean, default: false },
@@ -32,5 +35,7 @@ const fixItSubscriptionSchema = new mongoose.Schema(
 
 /** Statuses in which the seller has a live subscription (a second one is refused). */
 fixItSubscriptionSchema.statics.LIVE_STATUSES = ['active', 'trialing', 'past_due', 'unpaid'];
+
+fixItSubscriptionSchema.index({ userId: 1, country: 1, region: 1, packageId: 1, status: 1 });
 
 module.exports = mongoose.model('FixItSubscription', fixItSubscriptionSchema);

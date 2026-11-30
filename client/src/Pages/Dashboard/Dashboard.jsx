@@ -23,6 +23,7 @@ import { useDashboardData } from '../../hooks/usePageData.js'
 import { devLog } from '../../utils/devLogger.js'
 import axiosInstance from '../../config/axios.config.js'
 import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx'
+import EsfAccessReminder from '../../Components/Tasks/EsfAccessReminder.jsx'
 import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
 
 /**
@@ -1002,6 +1003,8 @@ const DashboardContent = () => {
         ref={contentRef}
         className='px-7 pt-[26px] pb-6 max-w-[1400px] w-full'
       >
+          {/* A Fix it buyer who has not yet shared Seller Central access with the team. */}
+          <EsfAccessReminder />
           {/* Page title row — exact match to the redesign mock (§3.1) */}
           <div className='flex items-end justify-between gap-6 flex-wrap mb-[22px]'>
             <div>

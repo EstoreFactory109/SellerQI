@@ -27,6 +27,8 @@ import { Outlet } from 'react-router-dom';
 import { Navigate } from 'react-router-dom';
 import ProfitibilityDashboard from './Pages/Dashboard/ProfitibilityDashboard.jsx';
 import RecentOrders from './Pages/Dashboard/RecentOrders.jsx';
+import FbmOrders from './Pages/Orders/FbmOrders.jsx';
+import Shipments from './Pages/Inventory/Shipments.jsx';
 import PPCDashboard from './Pages/Dashboard/PPCDashboard.jsx';
 import KeywordAnalysisDashboard from './Pages/Dashboard/KeywordAnalysisDashboard.jsx';
 import EmailVerificationForNewPassword from './Pages/Auth/EmailVerificationForNewPassword.jsx';
@@ -41,6 +43,7 @@ import ResultsPage from './Pages/Static/ResultsPage.jsx';
 import RefundPolicy from './Pages/Static/RefundPolicy.jsx';
 import SubscriptionSuccess from './Pages/Payment/SubscriptionSuccess.jsx';
 import FixItSuccess from './Pages/Payment/FixItSuccess.jsx';
+import FixItShareAccess from './Pages/Payment/FixItShareAccess.jsx';
 import AboutUs from './Pages/Static/AboutUs.jsx';
 import HowItWorks from './Pages/Static/HowItWorks.jsx';
 import PromotionsPage from './Pages/Marketing/PromotionsPage.jsx';
@@ -279,6 +282,8 @@ const App = () => {
           }
         >
           <Route path='/profile-selection' element={<ProfileIDSelection />} />
+          {/* After a Fix it purchase: how to share Seller Central access with eStore Factory. */}
+          <Route path='/fix-it/share-access' element={<FixItShareAccess />} />
           <Route path='/auth-error' element={<AuthError />} />
 
           <Route path='/seller-central-checker' element={
@@ -317,6 +322,8 @@ const App = () => {
               <Route path='estore-factory/billing' element={<EstoreFactoryBilling />} />
             </Route>
             <Route path='review-request' element={<RecentOrders />} />
+            <Route path='fbm-orders' element={<FbmOrders />} />
+            <Route path='shipments' element={<Shipments />} />
             <Route path='qmate' element={<Navigate to='/seller-central-checker/dashboard' replace />} />
             <Route path='profitibility-dashboard' element={<ProfitibilityDashboard />} />
             <Route path='ppc-dashboard' element={<PPCDashboard />} />

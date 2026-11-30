@@ -5,8 +5,9 @@
  * id. Each package is a USD Price in Stripe, found by its lookup_key (created by
  * server/scripts/createFixItStripePrices.js), so no price ids live in .env.
  *
- *   trial        one-time    — a taster, bought once
+ *   trial        one-time    — a taster, bought once per marketplace
  *   standard     monthly     — a subscription: N tasks every month until cancelled
+ *                               (one live per package per marketplace — FixItAvailability)
  *   accelerated  monthly
  *
  * The monthly packages use their own lookup keys: a Stripe Price cannot change from one-time

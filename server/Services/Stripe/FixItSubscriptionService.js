@@ -7,7 +7,8 @@
  *   recordRenewal — each paid renewal invoice becomes a FixItPurchase (month 2, 3, ...), which
  *       runs the same after-payment work as the first month: a Zoho task for ESF clients, then
  *       the support email.
- *   cancel / resume / getForUser / portalUrl — what the seller does from the Tasks page.
+ *   cancel / resume / listForUser / portalUrl — what the seller does from the Tasks page. A
+ *       seller may have several (one per package per marketplace), so each acts on one by id.
  *
  * Stripe sends these subscriptions through the same webhooks as the SellerQI plan; the
  * webhook service routes anything with metadata.purchaseType 'fixit' here, BEFORE the plan
@@ -62,6 +63,17 @@ const notifyCancellationOnce = async (doc) => {
 };
 
 /**
+ * The marketplace a subscription was bought for: its metadata (set at checkout), else the
+ * checkout's purchase row (subscriptions started before the metadata carried it).
+ */
+const marketplaceOfSubscription = async (sub) => {
+    if (sub.metadata?.country && sub.metadata?.region) return { country: sub.metadata.country, region: sub.metadata.region };
+    const first = await FixItPurchase.findOne({ stripeSubscriptionId: sub.id, country: { $ne: null } })
+        .sort({ createdAt: 1 }).select('country region').lean();
+    return { country: first?.country || null, region: first?.region || null };
+};
+
+/**
  * Mirror one Stripe subscription. Returns the stored record, or null for one that is not ours.
  */
 const upsertFromStripe = async (sub) => {
@@ -72,6 +84,7 @@ const upsertFromStripe = async (sub) => {
         return null;
     }
     const cancelling = Boolean(sub.cancel_at_period_end) || sub.status === 'canceled';
+    const { country, region } = await marketplaceOfSubscription(sub);
     const doc = await FixItSubscription.findOneAndUpdate(
         { stripeSubscriptionId: sub.id },
         {
@@ -91,6 +104,8 @@ const upsertFromStripe = async (sub) => {
                 packageName: pkg.name,
                 tasks: pkg.tasks,
                 priceUsd: pkg.priceUsd,
+                country,
+                region,
                 startedAt: fromUnix(sub.start_date) || new Date(),
             },
         },
@@ -146,6 +161,8 @@ const recordRenewal = async (invoice, sub, webhookEventId = null) => {
                 packageId: subscription.packageId,
                 packageName: subscription.packageName,
                 tasks: subscription.tasks,
+                country: subscription.country || null,
+                region: subscription.region || null,
                 amount: typeof invoice.amount_paid === 'number' ? invoice.amount_paid / 100 : subscription.priceUsd,
                 currency: String(invoice.currency || 'usd').toUpperCase(),
                 status: 'paid',
@@ -184,21 +201,21 @@ const recordRenewal = async (invoice, sub, webhookEventId = null) => {
     return purchase;
 };
 
-const liveFor = (userId) => FixItSubscription.findOne({ userId, status: { $in: FixItSubscription.LIVE_STATUSES } }).sort({ createdAt: -1 });
+const isLive = (sub) => FixItSubscription.LIVE_STATUSES.includes(sub.status);
 
-/** What the Tasks page shows: the live subscription, else the latest one (so "ended on ..." can show). */
-const getForUser = async (userId) => {
-    const sub = (await liveFor(userId).lean()) || (await FixItSubscription.findOne({ userId }).sort({ createdAt: -1 }).lean());
-    if (!sub) return null;
+const view = async (sub) => {
     const lastPaid = await FixItPurchase.findOne({ stripeSubscriptionId: sub.stripeSubscriptionId, status: 'paid' })
-        .sort({ period: -1 }).select('period paidAt').lean();
+        .sort({ period: -1 }).select('period').lean();
     return {
+        id: String(sub._id),
         packageId: sub.packageId,
         packageName: sub.packageName,
         tasks: sub.tasks,
         priceUsd: sub.priceUsd,
+        country: sub.country || null,
+        region: sub.region || null,
         status: sub.status,
-        live: FixItSubscription.LIVE_STATUSES.includes(sub.status),
+        live: isLive(sub),
         cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
         currentPeriodEnd: sub.currentPeriodEnd,
         endedAt: sub.endedAt,
@@ -206,24 +223,50 @@ const getForUser = async (userId) => {
     };
 };
 
-const setCancelAtPeriodEnd = async (userId, value) => {
-    const sub = await liveFor(userId).lean();
-    if (!sub) throw new ApiError(404, 'You have no active Fix it subscription');
+/**
+ * What the Tasks page and Plans & Billing show: every live subscription, plus the latest ended
+ * one for each package and marketplace that has nothing live (so "ended on ..." can show).
+ */
+const listForUser = async (userId) => {
+    const subs = await FixItSubscription.find({ userId }).sort({ createdAt: -1 }).lean();
+    const keyOf = (s) => `${s.country}|${s.region}|${s.packageId}`;
+    const liveKeys = new Set(subs.filter(isLive).map(keyOf));
+    const seenEnded = new Set();
+    const shown = subs.filter((s) => {
+        if (isLive(s)) return true;
+        const key = keyOf(s);
+        if (liveKeys.has(key) || seenEnded.has(key)) return false;
+        seenEnded.add(key);
+        return true;
+    });
+    return Promise.all(shown.map(view));
+};
+
+/** One of this seller's subscriptions, by our id — never someone else's. */
+const ownSubscription = async (userId, id) => {
+    const sub = /^[a-f0-9]{24}$/i.test(String(id || '')) ? await FixItSubscription.findOne({ _id: id, userId }).lean() : null;
+    if (!sub) throw new ApiError(404, 'Fix it subscription not found');
+    return sub;
+};
+
+const setCancelAtPeriodEnd = async (userId, id, value) => {
+    const sub = await ownSubscription(userId, id);
+    if (!isLive(sub)) throw new ApiError(409, 'This Fix it subscription has already ended');
     const updated = await stripe().subscriptions.update(sub.stripeSubscriptionId, { cancel_at_period_end: value });
-    await upsertFromStripe(updated);
+    const doc = await upsertFromStripe(updated);
     logger.info(`[FixItSubscription] ${userId} ${value ? 'cancelled' : 'resumed'} ${sub.stripeSubscriptionId}`);
-    return getForUser(userId);
+    return view(doc || { ...sub, cancelAtPeriodEnd: value });
 };
 
 /** Cancel at the end of the paid month: the team keeps working until then; no refund, no proration. */
-const cancel = (userId) => setCancelAtPeriodEnd(userId, true);
+const cancel = (userId, id) => setCancelAtPeriodEnd(userId, id, true);
 /** Undo a cancellation before the month ends. */
-const resume = (userId) => setCancelAtPeriodEnd(userId, false);
+const resume = (userId, id) => setCancelAtPeriodEnd(userId, id, false);
 
 /** Stripe's customer portal, for updating the card (needs the portal configured in Stripe). */
-const portalUrl = async (userId) => {
-    const sub = (await liveFor(userId).lean()) || (await FixItSubscription.findOne({ userId }).sort({ createdAt: -1 }).lean());
-    if (!sub?.stripeCustomerId) throw new ApiError(404, 'You have no Fix it subscription');
+const portalUrl = async (userId, id) => {
+    const sub = await ownSubscription(userId, id);
+    if (!sub.stripeCustomerId) throw new ApiError(404, 'You have no Fix it subscription');
     try {
         const session = await stripe().billingPortal.sessions.create({
             customer: sub.stripeCustomerId,
@@ -243,7 +286,7 @@ module.exports = {
     handleSubscriptionEvent,
     recordRenewal,
     paymentIntentOfInvoice,
-    getForUser,
+    listForUser,
     cancel,
     resume,
     portalUrl,

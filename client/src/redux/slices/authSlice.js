@@ -69,6 +69,13 @@ const authSlice = createSlice({
         state.user.phoneUpdateReason = null;
       }
     },
+    // The Fix it access guide's "Completed" button: the buyer has shared Seller Central
+    // access with eStore Factory, so the guide and the reminder banner stop asking.
+    esfAccessShared(state, action) {
+      if (state.user) {
+        state.user.esfAccessSharedAt = action.payload;
+      }
+    },
     logout(state) {
       state.isAuthenticated = false;
       state.user = null;
@@ -76,5 +83,5 @@ const authSlice = createSlice({
   }
 });
 
-export const { loginSuccess, logout, addBrand, updatePackageType, updateProfileDetails, updateTrialStatus, phoneCollected } = authSlice.actions;
+export const { loginSuccess, logout, addBrand, updatePackageType, updateProfileDetails, updateTrialStatus, phoneCollected, esfAccessShared } = authSlice.actions;
 export default authSlice.reducer;

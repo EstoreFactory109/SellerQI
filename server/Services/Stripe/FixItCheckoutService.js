@@ -3,12 +3,14 @@
  * and Accelerated as monthly subscriptions (renewals: FixItSubscriptionService).
  *
  *   start   — createFixItCheckout: the server picks the price (by lookup_key); the client only
- *             names the package. Never touches the seller's Subscription.
+ *             names the package. Never touches the seller's Subscription. Each package is sold
+ *             per marketplace (FixItAvailability): the Trial once, a monthly one while not live.
  *   finish  — completeFixItPurchase: called by BOTH the webhook (checkout.session.completed) and
  *             the success page (/fix-it/confirm). Either may arrive first or alone, so it is
  *             idempotent, and the support email is claimed atomically so it goes out once.
- *   then    — runAfterPayment (background): an ESF client's purchase becomes a task in their
- *             Zoho project (FixItZohoService), then support is emailed with the outcome.
+ *   then    — runAfterPayment (background): the buyer gets an acknowledgement (first payment
+ *             only), an ESF client's purchase becomes a task in their Zoho project
+ *             (FixItZohoService), then support and the admins are emailed with the outcome.
  *   refund  — handleFixItRefund: a refunded package charge marks the purchase, and must never
  *             reach the subscription refund logic (same Stripe customer for PRO sellers).
  */
@@ -20,6 +22,8 @@ const PaymentLogs = require('../../models/system/PaymentLogsModel.js');
 const FixItSubscription = require('../../models/system/FixItSubscriptionModel.js');
 const { getFixItPackage, productName, isMonthly, priceMatches } = require('./fixItPackages.js');
 const { sendFixItPurchaseEmail } = require('../Email/SendFixItPurchaseEmail.js');
+const { sendFixItAcknowledgementEmail } = require('../Email/SendFixItAcknowledgementEmail.js');
+const { availabilityFor, refusalMessage } = require('./FixItAvailability.js');
 const { addFixItTaskToZoho } = require('./FixItZohoService.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const logger = require('../../utils/Logger.js');
@@ -74,6 +78,22 @@ const customerFor = async (user) => {
     return StripeService.createOrGetCustomer(user._id, user.email, `${user.firstName || ''} ${user.lastName || ''}`.trim());
 };
 
+/** Close this seller's still-open checkouts for the same package and marketplace. */
+const expireOpenCheckouts = async (userId, packageId, country, region) => {
+    const open = await FixItPurchase.find({ userId, packageId, country, region, status: 'pending' }).select('stripeSessionId').lean();
+    for (const row of open) {
+        try {
+            await stripe().checkout.sessions.expire(row.stripeSessionId);
+        } catch (error) {
+            // Already completed or expired in Stripe: the webhook settles it; only a still-pending
+            // row whose session is gone is marked below.
+            logger.info(`[FixIt] could not expire session ${row.stripeSessionId}: ${error.message}`);
+            continue;
+        }
+        await FixItPurchase.updateOne({ _id: row._id, status: 'pending' }, { $set: { status: 'expired' } });
+    }
+};
+
 const finiteOrNull = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : null);
 
 /**
@@ -84,21 +104,23 @@ const createFixItCheckout = async (userId, { packageId, openTasks, monthlyRecove
     if (!pkg) throw new ApiError(400, 'Unknown Fix it package');
     if (!process.env.STRIPE_SECRET_KEY) throw new ApiError(503, 'Payments are not configured');
 
+    // The team works on one marketplace's tasks, and every package is sold per marketplace.
+    if (!country || !region) throw new ApiError(400, 'Pick a marketplace first, then choose a Fix it package for it.');
+
     const user = await User.findById(userId).select('firstName lastName email').lean();
     if (!user) throw new ApiError(404, 'User not found');
 
-    // One Fix it subscription at a time: a second would bill twice for the same team.
-    if (isMonthly(pkg)) {
-        const live = await FixItSubscription.findOne({ userId: user._id, status: { $in: FixItSubscription.LIVE_STATUSES } })
-            .select('packageName').lean();
-        if (live) {
-            throw new ApiError(409, `You already have the Fix it ${live.packageName} subscription. You can manage or cancel it at the top of the Tasks page.`);
-        }
-    }
+    // Trial: once per marketplace. Standard/Accelerated: not while live in this marketplace.
+    const availability = await availabilityFor(user._id, country, region);
+    const refusal = refusalMessage(pkg, availability[pkg.id], country, region);
+    if (refusal) throw new ApiError(409, refusal);
 
     const priceId = await resolvePrice(pkg);
     const customer = await customerFor(user);
-    const metadata = { userId: String(user._id), purchaseType: PURCHASE_TYPE, packageId: pkg.id };
+    // A checkout left open in another tab could otherwise be paid as well: close it first.
+    await expireOpenCheckouts(user._id, pkg.id, country, region);
+    // The marketplace rides on the session AND the subscription, so every webhook knows it.
+    const metadata = { userId: String(user._id), purchaseType: PURCHASE_TYPE, packageId: pkg.id, country, region };
     const base = frontendBase();
 
     const session = await stripe().checkout.sessions.create({
@@ -166,6 +188,22 @@ const notifySupportOnce = async (purchase) => {
     return true;
 };
 
+/** The buyer's acknowledgement, first payment only, once; released if it fails so a later path retries. */
+const acknowledgeBuyerOnce = async (purchaseId) => {
+    const claimed = await FixItPurchase.findOneAndUpdate(
+        { _id: purchaseId, status: 'paid', userAckSentAt: null, $or: [{ period: null }, { period: { $lte: 1 } }] },
+        { $set: { userAckSentAt: new Date() } },
+        { new: true }
+    ).lean();
+    if (!claimed) return false;
+    const sent = await sendFixItAcknowledgementEmail(claimed);
+    if (!sent) {
+        await FixItPurchase.updateOne({ _id: purchaseId }, { $set: { userAckSentAt: null } });
+        return false;
+    }
+    return true;
+};
+
 /** A 'running' Zoho claim this old was abandoned (a crash or a deploy mid-way) and is taken over. */
 const ZOHO_CLAIM_STALE_MS = 10 * 60 * 1000;
 
@@ -199,6 +237,12 @@ const runZohoOnce = async (purchaseId) => {
  * (Stripe wants a quick answer) nor the success page waits on Zoho and the AI.
  */
 const runAfterPayment = async (purchaseId) => {
+    // The buyer hears from us straight away, whatever happens in Zoho.
+    try {
+        await acknowledgeBuyerOnce(purchaseId);
+    } catch (error) {
+        logger.warn(`[FixIt] acknowledgement for ${purchaseId} failed: ${error.message}`);
+    }
     // The team is about to work on their tasks: they are an ESF client from now on.
     try {
         const paid = await FixItPurchase.findById(purchaseId).select('userId').lean();
@@ -264,6 +308,8 @@ const completeFixItPurchase = async (session, { source = 'API', webhookEventId =
                 packageName: pkg?.name || session.metadata.packageId,
                 tasks: pkg?.tasks || 0,
                 stripeSessionId: session.id,
+                country: session.metadata.country || null,
+                region: session.metadata.region || null,
             } },
             { upsert: true, new: true }
         );
@@ -304,10 +350,30 @@ const completeFixItPurchase = async (session, { source = 'API', webhookEventId =
         if (webhookEventId) await PaymentLogs.logWebhookEvent({ ...log, webhookEventId });
         else await PaymentLogs.logEvent(log);
     }
-    if (transitioned) logger.info(`[FixIt] purchase ${current._id} paid (${source}): ${current.packageId} for ${current.userId}`);
+    if (transitioned) {
+        logger.info(`[FixIt] purchase ${current._id} paid (${source}): ${current.packageId} for ${current.userId}`);
+        await flagIfDuplicate(current);
+    }
 
     runInBackground(current._id);
     return current.toObject();
+};
+
+/**
+ * Last safeguard: the same package already paid for this marketplace (a Trial) or live there
+ * (another subscription to it) means two checkouts both went through. Flag it for the team —
+ * refunding is a human decision.
+ */
+const flagIfDuplicate = async (purchase) => {
+    if (!purchase?.country || !purchase?.region) return;
+    const where = { userId: purchase.userId, country: purchase.country, region: purchase.region, packageId: purchase.packageId };
+    const other = purchase.billing === 'monthly'
+        ? await FixItSubscription.exists({ ...where, status: { $in: FixItSubscription.LIVE_STATUSES }, stripeSubscriptionId: { $ne: purchase.stripeSubscriptionId } })
+        : await FixItPurchase.exists({ ...where, status: 'paid', _id: { $ne: purchase._id } });
+    if (!other) return;
+    logger.warn(`[FixIt] purchase ${purchase._id}: ${purchase.packageId} was already bought for ${purchase.country} (${purchase.region}) — flagged as a possible duplicate`);
+    await FixItPurchase.updateOne({ _id: purchase._id }, { $set: { duplicate: true } });
+    if (typeof purchase.set === 'function') purchase.set('duplicate', true);
 };
 
 /**
@@ -330,8 +396,11 @@ const confirmFixItPurchase = async (sessionId, userId) => {
     const subscription = purchase.stripeSubscriptionId
         ? await FixItSubscription.findOne({ stripeSubscriptionId: purchase.stripeSubscriptionId }).select('currentPeriodEnd').lean()
         : null;
+    // Not shared yet: the success page sends them to the access guide.
+    const esfAccessShared = await require('./FixItEsfAccess.js').isShared(userId).catch(() => true);
     return {
         status: 'paid',
+        esfAccessShared,
         purchase: {
             billing: purchase.billing || 'one_time',
             packageId: purchase.packageId,
@@ -393,6 +462,7 @@ module.exports = {
     expireFixItCheckout,
     handleFixItRefund,
     runAfterPayment,
+    acknowledgeBuyerOnce,
     runInBackground,
     drainBackground,
     frontendBase,

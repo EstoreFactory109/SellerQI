@@ -66,28 +66,46 @@ class StripeService {
         return response.data.data;
     }
 
-    /** The seller's Fix it subscription (Standard/Accelerated), or null. */
-    async getFixItSubscription() {
-        const response = await axiosInstance.get('/app/stripe/fix-it/subscription');
+    /**
+     * Which Fix it packages the selected marketplace (X-Marketplace header) can still buy:
+     * { country, region, packages: { trial|standard|accelerated: { available, reason } } }.
+     */
+    async getFixItAvailability() {
+        const response = await axiosInstance.get('/app/stripe/fix-it/availability');
         return response.data.data;
     }
 
-    /** Cancel at the end of the paid month. Returns the updated subscription. */
-    async cancelFixItSubscription() {
-        const response = await axiosInstance.post('/app/stripe/fix-it/subscription/cancel');
+    /** The seller's Fix it subscriptions (Standard/Accelerated) in every marketplace. */
+    async getFixItSubscriptions() {
+        const response = await axiosInstance.get('/app/stripe/fix-it/subscriptions');
+        return response.data.data || [];
+    }
+
+    /** Cancel one subscription at the end of its paid month. Returns it, updated. */
+    async cancelFixItSubscription(id) {
+        const response = await axiosInstance.post(`/app/stripe/fix-it/subscriptions/${encodeURIComponent(id)}/cancel`);
         return response.data.data;
     }
 
     /** Undo a cancellation before the month ends. */
-    async resumeFixItSubscription() {
-        const response = await axiosInstance.post('/app/stripe/fix-it/subscription/resume');
+    async resumeFixItSubscription(id) {
+        const response = await axiosInstance.post(`/app/stripe/fix-it/subscriptions/${encodeURIComponent(id)}/resume`);
         return response.data.data;
     }
 
-    /** Stripe's portal, to update the card the subscription is charged to. */
-    async openFixItBillingPortal() {
-        const response = await axiosInstance.post('/app/stripe/fix-it/subscription/portal');
+    /** Stripe's portal, to update the card a subscription is charged to. */
+    async openFixItBillingPortal(id) {
+        const response = await axiosInstance.post(`/app/stripe/fix-it/subscriptions/${encodeURIComponent(id)}/portal`);
         window.location.href = response.data.data.url;
+    }
+
+    /**
+     * The access guide's "Completed" button: the buyer has shared Seller Central access with
+     * eStore Factory. Returns { esfAccessSharedAt }.
+     */
+    async markEsfAccessShared() {
+        const response = await axiosInstance.post('/app/stripe/fix-it/esf-access');
+        return response.data.data;
     }
 
     /** After Stripe sends the seller back: { status: 'paid'|'processing', purchase? }. */

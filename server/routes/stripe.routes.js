@@ -16,10 +16,12 @@ const {
 const {
     createFixItCheckout,
     confirmFixItPurchase,
-    getFixItSubscription,
+    getFixItAvailability,
+    getFixItSubscriptions,
     cancelFixItSubscription,
     resumeFixItSubscription,
     fixItBillingPortal,
+    markEsfAccessShared,
 } = require('../controllers/payments/FixItController');
 
 const {
@@ -53,13 +55,17 @@ router.get('/payment-history', auth, getPaymentHistory);
 router.get('/invoice-download', auth, getInvoiceDownloadUrl);
 
 // "Fix it" packages (Tasks page): one-time payments, separate from the subscription above.
-// The marketplace the seller is looking at is whose tasks the team works on.
+// The marketplace the seller is looking at is whose tasks the team works on, and each package
+// is sold per marketplace.
 router.post('/fix-it/checkout', auth, getLocationOptional, createFixItCheckout);
+router.get('/fix-it/availability', auth, getLocationOptional, getFixItAvailability);
 router.get('/fix-it/confirm', auth, confirmFixItPurchase);
-router.get('/fix-it/subscription', auth, getFixItSubscription);
-router.post('/fix-it/subscription/cancel', auth, cancelFixItSubscription);
-router.post('/fix-it/subscription/resume', auth, resumeFixItSubscription);
-router.post('/fix-it/subscription/portal', auth, fixItBillingPortal);
+router.get('/fix-it/subscriptions', auth, getFixItSubscriptions);
+router.post('/fix-it/subscriptions/:id/cancel', auth, cancelFixItSubscription);
+router.post('/fix-it/subscriptions/:id/resume', auth, resumeFixItSubscription);
+router.post('/fix-it/subscriptions/:id/portal', auth, fixItBillingPortal);
+// The "Completed" button on the Seller Central access guide (/fix-it/share-access).
+router.post('/fix-it/esf-access', auth, markEsfAccessShared);
 
 // Configuration routes (no auth required for config)
 router.get('/config', getSubscriptionConfig);

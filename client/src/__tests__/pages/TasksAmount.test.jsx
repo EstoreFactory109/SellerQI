@@ -6,7 +6,7 @@
  * verified as the user actually sees them.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, fireEvent, act } from '@testing-library/react';
+import { render, screen, within, fireEvent, act, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
@@ -22,7 +22,11 @@ vi.mock('../../utils/featureFlags.js', async (importOriginal) => ({
   get FIX_IT_PACKAGES() { return flags.FIX_IT_PACKAGES; },
 }));
 
-const stripe = vi.hoisted(() => ({ startFixItCheckout: vi.fn(), getFixItSubscription: vi.fn(async () => null) }));
+const stripe = vi.hoisted(() => ({
+  startFixItCheckout: vi.fn(),
+  getFixItSubscriptions: vi.fn(async () => []),
+  getFixItAvailability: vi.fn(async () => ({ country: 'US', region: 'NA', packages: {} })),
+}));
 vi.mock('../../services/stripeService.js', () => ({ default: stripe }));
 
 vi.mock('../../redux/slices/TasksSlice.js', async () => {
@@ -288,6 +292,9 @@ describe('Tasks page - CSV export', () => {
   });
 });
 
+// Opening the packages re-checks what this marketplace can still buy; nothing is pickable until then.
+const packagesLoaded = () => waitFor(() => expect(screen.queryByText('Checking which packages are available…')).not.toBeInTheDocument());
+
 describe('Tasks page - Fix it', () => {
   it('no longer shows the completion progress line', () => {
     renderTasks();
@@ -345,6 +352,7 @@ describe('Tasks page - Fix it', () => {
     stripe.startFixItCheckout.mockReturnValue(new Promise(() => {})); // the page is left for Stripe
     renderTasks();
     fireEvent.click(screen.getByRole('button', { name: /Fix it/ }));
+    await packagesLoaded();
     fireEvent.click(screen.getByRole('radio', { name: /Standard/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe for $299/month' }));
     expect(stripe.startFixItCheckout).toHaveBeenCalledWith({
@@ -357,10 +365,22 @@ describe('Tasks page - Fix it', () => {
     stripe.startFixItCheckout.mockRejectedValue({ response: { data: { message: 'Fix it packages cannot be bought right now. Please contact support.' } } });
     renderTasks();
     fireEvent.click(screen.getByRole('button', { name: /Fix it/ }));
+    await packagesLoaded();
     fireEvent.click(screen.getByRole('radio', { name: /Trial/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Purchase for $25' }));
     expect(await screen.findByText(/cannot be bought right now/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Purchase for $25' })).toBeEnabled();
+  });
+
+  it('a Trial already bought for this marketplace cannot be bought again here', async () => {
+    stripe.getFixItAvailability.mockResolvedValue({ country: 'US', region: 'NA', packages: { trial: { available: false, reason: 'purchased' } } });
+    renderTasks();
+    fireEvent.click(screen.getByRole('button', { name: /Fix it/ }));
+    expect(await screen.findByText('Purchased · US (NA)')).toBeInTheDocument();
+    expect(screen.getByText(/Pick a package for your US \(NA\) marketplace/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Trial/ }));
+    expect(screen.queryByRole('button', { name: 'Purchase for $25' })).not.toBeInTheDocument();
+    stripe.getFixItAvailability.mockResolvedValue({ country: 'US', region: 'NA', packages: {} });
   });
 
   it('back from Stripe without paying: says nothing was charged', () => {

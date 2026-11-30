@@ -270,15 +270,46 @@ async function getListingItem(sellerId, sku, marketplaceId, baseUri, accessToken
   return response.data;
 }
 
-async function patchListingItem(sellerId, sku, marketplaceId, baseUri, accessToken, credentials, awsRegion, productType, patches) {
+/**
+ * mode 'VALIDATION_PREVIEW': Amazon checks the change and answers with its issues
+ * but saves nothing (used to preview a change before the seller approves it).
+ */
+async function patchListingItem(sellerId, sku, marketplaceId, baseUri, accessToken, credentials, awsRegion, productType, patches, mode = null) {
   const encodedSku = encodeURIComponent(sku);
-  const query = new URLSearchParams({ marketplaceIds: marketplaceId });
+  const query = new URLSearchParams({ marketplaceIds: marketplaceId, ...(mode ? { mode, includedData: 'issues' } : {}) });
   const path = `/listings/2021-08-01/items/${sellerId}/${encodedSku}?${query.toString()}`;
   const host = baseUri.replace('https://', '');
   const bodyString = JSON.stringify({ productType, patches });
   const signed = signRequest(host, path, 'PATCH', accessToken, credentials, awsRegion, bodyString);
   const response = await axios.patch(`https://${host}${path}`, bodyString, { headers: signed.headers });
   return response.data;
+}
+
+/**
+ * Create or fully replace a listing (Listings Items PUT). body: { productType,
+ * requirements, attributes }. mode 'VALIDATION_PREVIEW' checks without saving.
+ * A 404 from getListingItem means the SKU does not exist yet.
+ */
+async function putListingItem(sellerId, sku, marketplaceId, baseUri, accessToken, credentials, awsRegion, body, mode = null) {
+  const encodedSku = encodeURIComponent(sku);
+  const query = new URLSearchParams({ marketplaceIds: marketplaceId, ...(mode ? { mode, includedData: 'issues' } : {}) });
+  const path = `/listings/2021-08-01/items/${sellerId}/${encodedSku}?${query.toString()}`;
+  const host = baseUri.replace('https://', '');
+  const bodyString = JSON.stringify(body);
+  const signed = signRequest(host, path, 'PUT', accessToken, credentials, awsRegion, bodyString);
+  const response = await axios.put(`https://${host}${path}`, bodyString, { headers: signed.headers });
+  return response.data;
+}
+
+/** The signing context for a seller marketplace (no listing read). */
+async function listingContext({ userId, country, region }) {
+  const { refreshToken, sellerId } = await getRefreshTokenForSeller(userId, country, region);
+  const accessToken = await generateAccessToken(userId, refreshToken);
+  if (!accessToken) throw new ApiError(500, 'Failed to generate access token');
+  const { baseUri, marketplaceId, awsRegion } = getRegionConfig(region, country);
+  const credentials = await getTemporaryCredentials(awsRegion);
+  if (!credentials?.AccessKey) throw new ApiError(500, 'Failed to get AWS credentials');
+  return { sellerId, marketplaceId, baseUri, accessToken, credentials, awsRegion };
 }
 
 async function getCatalogItem(asin, marketplaceId, baseUri, accessToken, credentials, awsRegion) {
@@ -632,6 +663,26 @@ function getBlockedMessage(analysis) {
     return `Cannot update: The attribute you want to change conflicts with Amazon's catalog. ${conflicts}`;
   }
   return 'Unable to update this attribute due to catalog restrictions.';
+}
+
+/**
+ * The live listing for one SKU (a read), with what a change needs: the product type,
+ * the seller id and the signing context. Used to show "before" values and to check
+ * a change is still current just before it is sent.
+ */
+async function readLiveListing({ sku, userId, country, region }) {
+  const { refreshToken, sellerId } = await getRefreshTokenForSeller(userId, country, region);
+  const accessToken = await generateAccessToken(userId, refreshToken);
+  if (!accessToken) throw new ApiError(500, 'Failed to generate access token');
+  const { baseUri, marketplaceId, awsRegion } = getRegionConfig(region, country);
+  const credentials = await getTemporaryCredentials(awsRegion);
+  if (!credentials?.AccessKey) throw new ApiError(500, 'Failed to get AWS credentials');
+  const listing = await getListingItem(sellerId, sku, marketplaceId, baseUri, accessToken, credentials, awsRegion);
+  return {
+    listing,
+    productType: listing?.summaries?.[0]?.productType || null,
+    context: { sellerId, marketplaceId, baseUri, accessToken, credentials, awsRegion }
+  };
 }
 
 // ============================================================================
@@ -1406,6 +1457,15 @@ async function updateProductContent(params) {
 module.exports = {
   // Main functions
   updateProductContent,
+  readLiveListing,
+  // Building blocks for other listing changes (Services/Sp_API/ListingsWriteService.js)
+  getRegionConfig,
+  getRefreshTokenForSeller,
+  getListingItem,
+  patchListingItem,
+  putListingItem,
+  getCatalogItem,
+  listingContext,
   autoFixListing,
   autoFixCatalogConflicts,
   fixSingleAttribute,

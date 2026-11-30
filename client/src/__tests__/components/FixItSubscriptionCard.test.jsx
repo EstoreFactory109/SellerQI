@@ -10,11 +10,11 @@ import FixItSubscriptionCard from '../../Components/Tasks/FixItSubscriptionCard.
 import stripeService from '../../services/stripeService.js';
 
 vi.mock('../../services/stripeService.js', () => ({
-  default: { cancelFixItSubscription: vi.fn(), resumeFixItSubscription: vi.fn(), openFixItBillingPortal: vi.fn(), getFixItSubscription: vi.fn() },
+  default: { cancelFixItSubscription: vi.fn(), resumeFixItSubscription: vi.fn(), openFixItBillingPortal: vi.fn(), getFixItSubscriptions: vi.fn() },
 }));
 
 const sub = (over = {}) => ({
-  live: true, packageId: 'standard', packageName: 'Standard', tasks: 30, priceUsd: 299,
+  id: 'sub-us-1', country: 'US', region: 'NA', live: true, packageId: 'standard', packageName: 'Standard', tasks: 30, priceUsd: 299,
   status: 'active', cancelAtPeriodEnd: false, currentPeriodEnd: '2026-11-27T12:00:00Z', monthsPaid: 2, ...over,
 });
 
@@ -23,7 +23,8 @@ afterEach(() => vi.clearAllMocks());
 describe('FixItSubscriptionCard', () => {
   it('shows the plan, the month and when it renews', () => {
     render(<FixItSubscriptionCard subscription={sub()} />);
-    expect(screen.getByText(/Fix it Standard: 30 tasks a month, \$299\/month/)).toBeInTheDocument();
+    expect(screen.getByText(/Fix it Standard · US \(NA\): 30 tasks a month, \$299\/month/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your Fix it Standard subscription for US (NA)' })).toBeInTheDocument();
     expect(screen.getByText(/month 2/)).toBeInTheDocument();
     expect(screen.getByText(/Renews on .*2026 for \$299/)).toBeInTheDocument();
   });
@@ -36,6 +37,7 @@ describe('FixItSubscriptionCard', () => {
     expect(stripeService.cancelFixItSubscription).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel' }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cancelAtPeriodEnd: true })));
+    expect(stripeService.cancelFixItSubscription).toHaveBeenCalledWith('sub-us-1');
     rerender(<FixItSubscriptionCard subscription={sub({ cancelAtPeriodEnd: true })} onChange={onChange} />);
     expect(screen.getByText(/Cancelled — the team keeps working until .*2026, then it stops/)).toBeInTheDocument();
   });
@@ -46,13 +48,14 @@ describe('FixItSubscriptionCard', () => {
     render(<FixItSubscriptionCard subscription={sub({ cancelAtPeriodEnd: true })} onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: 'Keep my subscription' }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cancelAtPeriodEnd: false })));
+    expect(stripeService.resumeFixItSubscription).toHaveBeenCalledWith('sub-us-1');
   });
 
   it('a failed payment asks for a new card; Update card opens Stripe', () => {
     render(<FixItSubscriptionCard subscription={sub({ status: 'past_due' })} />);
     expect(screen.getByText(/last payment didn't go through/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Update card' }));
-    expect(stripeService.openFixItBillingPortal).toHaveBeenCalled();
+    expect(stripeService.openFixItBillingPortal).toHaveBeenCalledWith('sub-us-1');
   });
 
   it('shows the server\'s message when something fails', async () => {

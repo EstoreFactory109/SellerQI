@@ -41,6 +41,11 @@ const fixItPurchaseSchema = new mongoose.Schema(
         atStakeCurrency: { type: String, default: null, maxlength: 5 }, // symbol of the marketplace currency, e.g. 'A$'
         // Set when the support email has gone out (claimed atomically so it is sent once).
         supportNotifiedAt: { type: Date, default: null },
+        // Set when the buyer's acknowledgement email has gone out (first payment only, sent once).
+        userAckSentAt: { type: Date, default: null },
+        // A package bought again for a marketplace that already had it (e.g. two checkout tabs
+        // both paid). Flagged in the team email so they can refund it.
+        duplicate: { type: Boolean, default: false },
         // ESF clients: the Zoho task for this purchase (FixItZohoService). Claimed atomically
         // ('running') so the webhook and the success page never create it twice.
         zohoStatus: { type: String, enum: [null, 'running', 'done', 'skipped', 'failed'], default: null },
@@ -54,5 +59,8 @@ const fixItPurchaseSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+// Each package is sold once per marketplace (FixItAvailability).
+fixItPurchaseSchema.index({ userId: 1, country: 1, region: 1, packageId: 1, status: 1 });
 
 module.exports = mongoose.model('FixItPurchase', fixItPurchaseSchema);

@@ -4,11 +4,13 @@ import { COLORS } from '../Shared/index.js';
 import stripeService from '../../services/stripeService.js';
 
 /**
- * The seller's monthly "Fix it" subscription (Standard / Accelerated): what they pay for, when
- * it renews, and how to stop it. Cancelling ends it after the month already paid for — the
- * team keeps working until then, and the seller can resume before that date.
+ * One of the seller's monthly "Fix it" subscriptions (Standard / Accelerated): which
+ * marketplace it is for, what they pay, when it renews, and how to stop it. Cancelling ends it
+ * after the month already paid for — the team keeps working until then, and the seller can
+ * resume before that date.
  *
- * Shown on the Tasks page (where the subscription is bought) and in Plans & Billing.
+ * A seller can have several (each package once per marketplace). The Tasks page shows the ones
+ * for the marketplace it is on; Plans & Billing shows them all.
  */
 const formatDay = (value) => {
   if (!value) return '';
@@ -16,18 +18,31 @@ const formatDay = (value) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-/** Loads the subscription once; `refresh` re-reads it, `setSubscription` takes an updated one. */
-export const useFixItSubscription = () => {
-  const [subscription, setSubscription] = useState(null);
+export const marketplaceLabel = (country, region) => (country ? (region ? `${country} (${region})` : country) : '');
+
+/** True when a subscription belongs to this marketplace. */
+export const inMarketplace = (sub, country, region) => Boolean(sub && country) && sub.country === country && sub.region === region;
+
+/**
+ * Loads the seller's subscriptions once; `refresh` re-reads them, `replace` swaps in one that
+ * came back updated (cancel / resume).
+ */
+export const useFixItSubscriptions = () => {
+  const [subscriptions, setSubscriptions] = useState([]);
   const refresh = useCallback(async () => {
     try {
-      setSubscription(await stripeService.getFixItSubscription());
+      const list = await stripeService.getFixItSubscriptions();
+      setSubscriptions(Array.isArray(list) ? list : []);
     } catch {
-      setSubscription(null);
+      setSubscriptions([]);
     }
   }, []);
+  const replace = useCallback((updated) => {
+    if (!updated?.id) return;
+    setSubscriptions((list) => list.map((s) => (s.id === updated.id ? updated : s)));
+  }, []);
   useEffect(() => { refresh(); }, [refresh]);
-  return { subscription, setSubscription, refresh };
+  return { subscriptions, replace, refresh };
 };
 
 export default function FixItSubscriptionCard({ subscription, onChange }) {
@@ -36,8 +51,9 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
   const [error, setError] = useState('');
 
   if (!subscription?.live) return null;
-  const { packageName, tasks, priceUsd, cancelAtPeriodEnd, currentPeriodEnd, status, monthsPaid } = subscription;
+  const { id, packageName, tasks, priceUsd, cancelAtPeriodEnd, currentPeriodEnd, status, monthsPaid, country, region } = subscription;
   const until = formatDay(currentPeriodEnd);
+  const where = marketplaceLabel(country, region);
 
   const act = async (kind, call) => {
     setBusy(kind);
@@ -62,7 +78,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
   return (
     <div
       role="region"
-      aria-label="Your Fix it subscription"
+      aria-label={`Your Fix it ${packageName} subscription${where ? ` for ${where}` : ''}`}
       className="mb-3 rounded-xl border px-4 py-3 flex flex-wrap items-center gap-3"
       style={{ borderColor: COLORS.border, background: COLORS.surface }}
     >
@@ -71,7 +87,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="m-0 text-sm font-semibold" style={{ color: COLORS.textPrimary }}>
-          Fix it {packageName}: {tasks} tasks a month, ${priceUsd}/month
+          Fix it {packageName}{where && ` · ${where}`}: {tasks} tasks a month, ${priceUsd}/month
           {monthsPaid > 0 && <span className="font-normal" style={{ color: COLORS.textMuted }}> · month {monthsPaid}</span>}
         </p>
         <p className="m-0 mt-0.5 text-xs" style={{ color: status === 'past_due' || status === 'unpaid' ? COLORS.watch : COLORS.textSecondary }}>{line}</p>
@@ -81,7 +97,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
       <div className="flex items-center gap-2 flex-wrap">
         <button
           type="button"
-          onClick={() => act('card', () => stripeService.openFixItBillingPortal())}
+          onClick={() => act('card', () => stripeService.openFixItBillingPortal(id))}
           disabled={!!busy}
           className="px-3 py-1.5 rounded-lg text-xs font-medium border disabled:opacity-50"
           style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}
@@ -91,7 +107,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
         {cancelAtPeriodEnd ? (
           <button
             type="button"
-            onClick={() => act('resume', () => stripeService.resumeFixItSubscription())}
+            onClick={() => act('resume', () => stripeService.resumeFixItSubscription(id))}
             disabled={!!busy}
             className="px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50"
             style={{ background: COLORS.accent, color: '#061021' }}
@@ -103,7 +119,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
             <span className="text-xs" style={{ color: COLORS.textSecondary }}>Stop after {until}?</span>
             <button
               type="button"
-              onClick={() => act('cancel', () => stripeService.cancelFixItSubscription())}
+              onClick={() => act('cancel', () => stripeService.cancelFixItSubscription(id))}
               disabled={!!busy}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50"
               style={{ background: COLORS.fix, color: '#fff' }}
