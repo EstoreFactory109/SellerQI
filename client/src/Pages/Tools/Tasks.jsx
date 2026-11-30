@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from "framer-motion";
@@ -28,7 +28,8 @@ import {
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import FixItPackagesModal from '../../Components/Tasks/FixItPackagesModal.jsx';
 import FixItUrgencyCard from '../../Components/Tasks/FixItUrgencyCard.jsx';
-import FixItSubscriptionCard, { useFixItSubscription } from '../../Components/Tasks/FixItSubscriptionCard.jsx';
+import EsfAccessReminder from '../../Components/Tasks/EsfAccessReminder.jsx';
+import FixItSubscriptionCard, { useFixItSubscriptions, inMarketplace, marketplaceLabel } from '../../Components/Tasks/FixItSubscriptionCard.jsx';
 import { FIX_IT_PACKAGES } from '../../utils/featureFlags.js';
 import RemovalReceiptModal from '../../Components/Tasks/RemovalReceiptModal.jsx';
 import ApproveChangeModal from '../../Components/Tasks/ApproveChangeModal.jsx';
@@ -226,8 +227,11 @@ export default function Tasks() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showFixIt, setShowFixIt] = useState(false);
   const [fixItPurchasing, setFixItPurchasing] = useState(false);
-  // The seller's monthly Fix it subscription, if any: managed here, and stops a second one.
-  const { subscription: fixItSubscription, setSubscription: setFixItSubscription } = useFixItSubscription();
+  // The seller's monthly Fix it subscriptions (each package once per marketplace): this
+  // marketplace's are managed here.
+  const { subscriptions: fixItSubscriptions, replace: replaceFixItSubscription, refresh: refreshFixItSubscriptions } = useFixItSubscriptions();
+  // Which packages this marketplace can still buy (the server decides; the modal follows).
+  const [fixItAvailability, setFixItAvailability] = useState(null);
   const [fixItError, setFixItError] = useState('');
   // The task whose "approve this change on Amazon" dialog is open.
   const [approveTask, setApproveTask] = useState(null);
@@ -571,6 +575,30 @@ export default function Tasks() {
   const openTasks = useMemo(() => openTasksOf(transformedTasks, completedTasks), [transformedTasks, completedTasks]);
   const urgency = useMemo(() => summarizeUrgency(openTasks, taskGroups), [openTasks, taskGroups]);
 
+  const selectedMarketplace = useSelector(state => state.marketplace?.selected);
+  const loadFixItAvailability = useCallback(async () => {
+    if (!FIX_IT_PACKAGES) return;
+    setFixItAvailability(null);
+    try {
+      setFixItAvailability(await stripeService.getFixItAvailability());
+    } catch {
+      // Unknown: the modal leaves every package open and the server still refuses a repeat.
+      setFixItAvailability({ packages: {} });
+    }
+  }, []);
+  useEffect(() => { loadFixItAvailability(); }, [loadFixItAvailability, selectedMarketplace?.country, selectedMarketplace?.region]);
+  // The marketplace the server resolved (header, cookie or preference) is the one sold for.
+  const fixItCountry = fixItAvailability?.country || selectedMarketplace?.country || null;
+  const fixItRegion = fixItAvailability?.region || selectedMarketplace?.region || null;
+  const marketplaceFixItSubscriptions = useMemo(
+    () => fixItSubscriptions.filter((sub) => sub.live && inMarketplace(sub, fixItCountry, fixItRegion)),
+    [fixItSubscriptions, fixItCountry, fixItRegion]
+  );
+  const onFixItSubscriptionChange = (updated) => {
+    replaceFixItSubscription(updated);
+    loadFixItAvailability();
+  };
+
   const openFixIt = (source) => {
     trackEvent('fixit_open', {
       source,
@@ -579,6 +607,9 @@ export default function Tasks() {
     });
     setFixItError('');
     setShowFixIt(true);
+    // Fresh on every open: a purchase in another tab must show here too.
+    loadFixItAvailability();
+    refreshFixItSubscriptions();
   };
 
   // Buying a package: off to Stripe Checkout. On success the page is left, so only a
@@ -806,7 +837,10 @@ export default function Tasks() {
 
       {/* One card: what the open tasks cost, what threatens the account, and the
           way out. Every figure comes from the seller's own open tasks. */}
-      {FIX_IT_PACKAGES && <FixItSubscriptionCard subscription={fixItSubscription} onChange={setFixItSubscription} />}
+      {FIX_IT_PACKAGES && <EsfAccessReminder />}
+      {FIX_IT_PACKAGES && marketplaceFixItSubscriptions.map((sub) => (
+        <FixItSubscriptionCard key={sub.id} subscription={sub} onChange={onFixItSubscriptionChange} />
+      ))}
 
       {fixItCancelled && (
         <div
@@ -1325,7 +1359,8 @@ export default function Tasks() {
         onPurchase={FIX_IT_PACKAGES ? purchaseFixIt : undefined}
         purchasing={fixItPurchasing}
         purchaseError={fixItError}
-        currentSubscription={fixItSubscription}
+        availability={fixItAvailability}
+        marketplaceLabel={marketplaceLabel(fixItCountry, fixItRegion)}
       />
 
       <BulkApproveModal

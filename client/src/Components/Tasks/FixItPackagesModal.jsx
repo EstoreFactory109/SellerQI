@@ -22,8 +22,9 @@ import { trackEvent } from '../../utils/analytics.js';
  * cover (the highest-value open tasks) and how fast that pays back the price.
  *
  * The Trial is a one-time payment; Standard and Accelerated are monthly subscriptions (N tasks
- * every month until cancelled). A seller who already has one (`currentSubscription`) cannot
- * pick a second; the server refuses it too.
+ * every month until cancelled). Every package is sold per marketplace: the Trial once, a
+ * monthly one while it is not already live there. `availability` (GET /fix-it/availability)
+ * says which are taken for the marketplace on screen; the server refuses them too.
  */
 export const FIX_IT_PACKAGES = [
   {
@@ -67,7 +68,7 @@ const PRICE_CURRENCY = '$';
  * @param {Array} [props.openTasks] - tasks still to do, with `amount`
  * @param {string} [props.currency] - the marketplace currency symbol for task amounts
  */
-const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '$', purchasing = false, purchaseError = '', currentSubscription = null }) => {
+const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '$', purchasing = false, purchaseError = '', availability, marketplaceLabel = '' }) => {
   const [selectedId, setSelectedId] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -93,11 +94,20 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
   const hasTasks = Array.isArray(openTasks) && openTasks.length > 0;
   const recommendedId = hasTasks ? recommendPackageId(openTasks.length) : null;
 
-  const subscribed = Boolean(currentSubscription?.live);
-  const unavailable = (pkg) => subscribed && isMonthly(pkg);
+  // undefined: the page does not check (every package open); null: still loading.
+  const loadingAvailability = availability === null;
+  const stateOf = (pkg) => availability?.packages?.[pkg.id] || null;
+  const unavailable = (pkg) => stateOf(pkg)?.available === false;
+  const takenBadge = (pkg) => {
+    const state = stateOf(pkg);
+    if (!state || state.available !== false) return null;
+    return state.reason === 'purchased' ? 'Purchased' : 'Active';
+  };
+  const allTaken = FIX_IT_PACKAGES.every(unavailable);
+  const where = marketplaceLabel ? `your ${marketplaceLabel} marketplace` : 'this marketplace';
 
   const selectPackage = (pkg) => {
-    if (unavailable(pkg)) return;
+    if (unavailable(pkg) || loadingAvailability) return;
     setSelectedId(pkg.id);
     setNotice('');
     trackEvent('fixit_package_select', { package_id: pkg.id });
@@ -135,7 +145,10 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
               Let us fix it for you
             </h2>
             <p className="m-0 mt-1.5 text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
-              Pick a package and our team will work through your tasks for you.
+              Pick a package for {where} and our team will work through its tasks for you.
+            </p>
+            <p className="m-0 mt-1 text-xs" style={{ color: COLORS.textMuted }}>
+              Each package can be bought once per marketplace.
             </p>
           </div>
           <button
@@ -174,12 +187,12 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
                   cursor: unavailable(pkg) ? 'not-allowed' : 'pointer',
                 }}
               >
-                {subscribed && currentSubscription.packageId === pkg.id ? (
+                {takenBadge(pkg) ? (
                   <span
                     className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
                     style={{ background: COLORS.good, color: '#061021' }}
                   >
-                    Your plan
+                    {takenBadge(pkg)}{marketplaceLabel ? ` · ${marketplaceLabel}` : ''}
                   </span>
                 ) : isRecommended && !unavailable(pkg) && (
                   <span
@@ -259,9 +272,11 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
                 ? (isMonthly(selected)
                   ? `${selected.name}: ${selected.tasks} tasks a month for ${formatPrice(selected.price)}/month`
                   : `${selected.name}: ${selected.tasks} tasks for ${formatPrice(selected.price)}`)
-                : subscribed
-                  ? `You're subscribed to ${currentSubscription.packageName}. Manage it at the top of the Tasks page.`
-                  : 'Select a package to continue.'}
+                : loadingAvailability
+                  ? 'Checking which packages are available…'
+                  : allTaken
+                    ? `You already have every package for ${where}. Manage subscriptions at the top of the Tasks page.`
+                    : 'Select a package to continue.'}
               {onPurchase && selected && ' · Secure payment by Stripe'}
             </p>
             <button

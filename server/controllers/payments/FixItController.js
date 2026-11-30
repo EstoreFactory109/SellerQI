@@ -2,10 +2,12 @@
  * "Fix it" package purchases (Tasks page).
  *   POST /app/stripe/fix-it/checkout  { packageId, openTasks?, monthlyRecoverable?, atStakeCurrency? }  → { url }
  *   GET  /app/stripe/fix-it/confirm?session_id=cs_…                                  → { status, purchase? }
- *   GET  /app/stripe/fix-it/subscription                → the seller's Fix it subscription, or null
- *   POST /app/stripe/fix-it/subscription/cancel         → cancels at the end of the paid month
- *   POST /app/stripe/fix-it/subscription/resume         → undoes that, before the month ends
- *   POST /app/stripe/fix-it/subscription/portal         → { url } of Stripe's portal (update card)
+ *   GET  /app/stripe/fix-it/availability                → which packages this marketplace can still buy
+ *   GET  /app/stripe/fix-it/subscriptions               → the seller's Fix it subscriptions (all marketplaces)
+ *   POST /app/stripe/fix-it/subscriptions/:id/cancel    → cancels at the end of the paid month
+ *   POST /app/stripe/fix-it/subscriptions/:id/resume    → undoes that, before the month ends
+ *   POST /app/stripe/fix-it/subscriptions/:id/portal    → { url } of Stripe's portal (update card)
+ *   POST /app/stripe/fix-it/esf-access                  → the buyer has shared Seller Central access with ESF
  * The rules live in Services/Stripe/FixItCheckoutService.js and FixItSubscriptionService.js.
  */
 const asyncHandler = require('../../utils/AsyncHandler.js');
@@ -14,6 +16,8 @@ const { ApiResponse } = require('../../utils/ApiResponse.js');
 const logger = require('../../utils/Logger.js');
 const FixItCheckoutService = require('../../Services/Stripe/FixItCheckoutService.js');
 const FixItSubscriptionService = require('../../Services/Stripe/FixItSubscriptionService.js');
+const { availabilityFor } = require('../../Services/Stripe/FixItAvailability.js');
+const FixItEsfAccess = require('../../Services/Stripe/FixItEsfAccess.js');
 
 const fail = (res, error, fallback) => {
     if (error instanceof ApiError) {
@@ -53,16 +57,24 @@ const handle = (fn, fallback) => asyncHandler(async (req, res) => {
     }
 });
 
-const getFixItSubscription = handle((req) => FixItSubscriptionService.getForUser(req.userId), 'Could not load your Fix it subscription');
-const cancelFixItSubscription = handle((req) => FixItSubscriptionService.cancel(req.userId), 'Could not cancel your Fix it subscription. Please try again.');
-const resumeFixItSubscription = handle((req) => FixItSubscriptionService.resume(req.userId), 'Could not resume your Fix it subscription. Please try again.');
-const fixItBillingPortal = handle(async (req) => ({ url: await FixItSubscriptionService.portalUrl(req.userId) }), 'Could not open billing');
+const getFixItAvailability = handle(async (req) => {
+    const country = req.country || null;
+    const region = req.region || null;
+    return { country, region, packages: await availabilityFor(req.userId, country, region) };
+}, 'Could not load the Fix it packages');
+const getFixItSubscriptions = handle((req) => FixItSubscriptionService.listForUser(req.userId), 'Could not load your Fix it subscriptions');
+const cancelFixItSubscription = handle((req) => FixItSubscriptionService.cancel(req.userId, req.params.id), 'Could not cancel your Fix it subscription. Please try again.');
+const resumeFixItSubscription = handle((req) => FixItSubscriptionService.resume(req.userId, req.params.id), 'Could not resume your Fix it subscription. Please try again.');
+const markEsfAccessShared = handle((req) => FixItEsfAccess.markShared(req.userId), 'Could not save that. Please try again.');
+const fixItBillingPortal = handle(async (req) => ({ url: await FixItSubscriptionService.portalUrl(req.userId, req.params.id) }), 'Could not open billing');
 
 module.exports = {
     createFixItCheckout,
     confirmFixItPurchase,
-    getFixItSubscription,
+    getFixItAvailability,
+    getFixItSubscriptions,
     cancelFixItSubscription,
     resumeFixItSubscription,
     fixItBillingPortal,
+    markEsfAccessShared,
 };

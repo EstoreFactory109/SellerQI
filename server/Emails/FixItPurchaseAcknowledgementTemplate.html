@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Fix it purchase is confirmed</title>
+  <style>
+    body, html { margin: 0; padding: 0; }
+    body { background-color: #f7fafc; font-family: Arial, sans-serif; padding: 24px 0; }
+    a { color: #2b6cb0; text-decoration: none; }
+    .container { background-color: #ffffff; max-width: 600px; margin: 0 auto; border-radius: 8px; padding: 32px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+    .logo { text-align: center; margin-bottom: 24px; }
+    h1 { font-size: 22px; color: #1f2937; margin: 0 0 12px 0; text-align: center; }
+    p { margin: 0 0 14px 0; line-height: 1.6; color: #374151; font-size: 15px; }
+    .summary { background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; color: #065f46; margin: 18px 0; text-align: center; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 20px 0; }
+    td { border-bottom: 1px solid #e5e7eb; padding: 9px 8px; vertical-align: top; font-size: 14px; }
+    .label { width: 40%; font-weight: 600; color: #4b5563; background-color: #f9fafb; }
+    .value { color: #111827; }
+    h3 { font-size: 15px; color: #1f2937; margin: 22px 0 8px 0; }
+    ul { margin: 0 0 16px 0; padding-left: 20px; color: #374151; font-size: 15px; line-height: 1.6; }
+    .cta { text-align: center; margin: 26px 0 8px 0; }
+    .button { display: inline-block; padding: 12px 28px; background-color: #dc4e41; color: #ffffff !important; font-weight: 600; font-size: 15px; border-radius: 50px; }
+    .footer { margin-top: 26px; font-size: 12px; color: #6b7280; text-align: center; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png" alt="SellerQI" width="160" />
+    </div>
+
+    <h1>Thank you for your purchase</h1>
+    <p>Hi {{firstName}},</p>
+    <p>Thank you for purchasing <strong>Fix it {{packageName}}</strong> for your <strong>{{marketplace}}</strong> marketplace. Your payment has been received.</p>
+
+    <div class="summary">{{packageName}}: {{tasksLine}} for {{marketplace}}</div>
+
+    <table>
+      <tr><td class="label">Package</td><td class="value">Fix it {{packageName}}</td></tr>
+      <tr><td class="label">Marketplace</td><td class="value">{{marketplace}}</td></tr>
+      <tr><td class="label">Tasks</td><td class="value">{{tasksLine}}</td></tr>
+      <tr><td class="label">Amount paid</td><td class="value">{{amountPaid}}</td></tr>
+      <tr><td class="label">Billing</td><td class="value">{{billingLine}}</td></tr>
+      <tr><td class="label">Date</td><td class="value">{{paidAt}}</td></tr>
+    </table>
+
+    <h3>What happens next</h3>
+    <ul>
+      <li>Our eStore Factory team will start on your highest-impact open tasks for the {{marketplace}} marketplace.</li>
+      <li>You can follow progress on the Tasks page in SellerQI.</li>
+      <li>A payment receipt from Stripe is sent separately.</li>
+    </ul>
+
+    <div class="cta">
+      <a href="{{tasksUrl}}" class="button">Open your Tasks</a>
+    </div>
+
+    <p class="footer">
+      Questions? Just reply to this email or write to <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.<br />
+      You received this email because you bought a Fix it package in SellerQI.
+    </p>
+  </div>
+</body>
+</html>

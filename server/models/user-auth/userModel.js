@@ -177,6 +177,13 @@ const userSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
+      // When the seller told us (the "Completed" button on /fix-it/share-access) that they
+      // shared their Seller Central access with eStore Factory. Their word, not verified —
+      // the team is emailed to check it. Null: not yet, so the guide and a reminder show.
+      esfAccessSharedAt: {
+        type: Date,
+        default: null,
+      },
       // Which staff member added this client. Audit only — every ESF staff
       // member can see every ESF client.
       esfAddedBy: {

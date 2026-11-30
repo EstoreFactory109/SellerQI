@@ -3,18 +3,22 @@
  * shows the Fix it buttons (on by default; VITE_FIX_IT_PACKAGES=false hides them).
  */
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import FixItSuccess from '../../Pages/Payment/FixItSuccess.jsx';
 import stripeService from '../../services/stripeService.js';
 
 vi.mock('../../services/stripeService.js', () => ({ default: { confirmFixItPurchase: vi.fn() } }));
 
+const ShareAccessProbe = () => <p>Access guide {useLocation().search}</p>;
+
 const renderAt = (url) => render(
   <MemoryRouter initialEntries={[url]}>
     <Routes>
       <Route path="/fix-it/success" element={<FixItSuccess />} />
       <Route path="/seller-central-checker/tasks" element={<p>Tasks page</p>} />
+      <Route path="/seller-central-checker/dashboard" element={<p>Dashboard page</p>} />
+      <Route path="/fix-it/share-access" element={<ShareAccessProbe />} />
     </Routes>
   </MemoryRouter>
 );
@@ -31,6 +35,20 @@ describe('Fix it success page', () => {
     expect(screen.getByText(/within 1 business day/)).toBeInTheDocument();
     screen.getByRole('button', { name: 'Back to Tasks' }).click();
     expect(await screen.findByText('Tasks page')).toBeInTheDocument();
+  });
+
+  it('a buyer who has not shared Seller Central access goes straight on to the access guide', async () => {
+    stripeService.confirmFixItPurchase.mockResolvedValue({ status: 'paid', esfAccessShared: false, purchase: { packageName: 'Trial', tasks: 2 } });
+    renderAt('/fix-it/success?session_id=cs_test_1');
+    expect(await screen.findByText('Access guide ?from=purchase')).toBeInTheDocument();
+  });
+
+  it('a buyer who already shared access sees the thank-you, with a way to the Dashboard', async () => {
+    stripeService.confirmFixItPurchase.mockResolvedValue({ status: 'paid', esfAccessShared: true, purchase: { packageName: 'Trial', tasks: 2 } });
+    renderAt('/fix-it/success?session_id=cs_test_1');
+    expect(await screen.findByText('Payment received — thank you!')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'Go to Dashboard' }).click();
+    expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
   });
 
   it('a monthly package says it is a subscription, when it renews, and where to cancel', async () => {

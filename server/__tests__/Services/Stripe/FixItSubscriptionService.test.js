@@ -5,18 +5,21 @@
  * only ours (purchaseType 'fixit'); support hears once per cancellation, again after a resume
  * and a new cancel; each renewal invoice is one paid month (2, 3, ...) that runs the
  * after-payment work, while the first invoice is left to checkout; a duplicate webhook adds
- * nothing; cancel and resume flip cancel_at_period_end on the live subscription; the card
- * portal fails politely when Stripe's portal is not set up.
+ * nothing; cancel and resume flip cancel_at_period_end on one of the seller's own
+ * subscriptions, by id; the card portal fails politely when Stripe's portal is not set up.
+ * Every subscription and renewal carries the marketplace it was bought for.
  */
 const mockStore = { subs: [], purchases: [] };
 const makeFake = (rows) => {
   const matches = (row, filter) => Object.entries(filter).every(([k, v]) => {
     if (v && typeof v === 'object' && '$in' in v) return v.$in.includes(row[k]);
+    if (v && typeof v === 'object' && '$ne' in v) return row[k] != null ? String(row[k]) !== String(v.$ne) : v.$ne !== null;
     return String(row[k]) === String(v) || (v === null && row[k] == null);
   });
   const query = (value) => ({ sort: () => query(value), select: () => query(value), lean: async () => value, then: (r, j) => Promise.resolve(value).then(r, j) });
   return {
     findOne: (filter) => query(rows().filter((r) => matches(r, filter)).slice(-1)[0] || null),
+    find: (filter) => query(rows().filter((r) => matches(r, filter)).slice().reverse()),
     countDocuments: async (filter) => rows().filter((r) => matches(r, filter)).length,
     updateOne: async (filter, update) => { const row = rows().find((r) => matches(r, filter)); if (row) Object.assign(row, update.$set); return {}; },
     findOneAndUpdate: (filter, update, opts = {}) => {
@@ -24,7 +27,7 @@ const makeFake = (rows) => {
       if (!row && opts.upsert) {
         // Like Mongo, an upsert starts from the filter's equality fields.
         const fromFilter = Object.fromEntries(Object.entries(filter).filter(([, v]) => v === null || typeof v !== 'object'));
-        row = { _id: `r${rows().length + 1}`, cancelNotifiedAt: null, ...fromFilter, ...update.$setOnInsert };
+        row = { _id: String(rows().length + 1).padStart(24, 'a'), cancelNotifiedAt: null, ...fromFilter, ...update.$setOnInsert };
         rows().push(row);
         if (update.$set) Object.assign(row, update.$set);
       }
@@ -54,7 +57,7 @@ const NOV_27 = Date.UTC(2026, 10, 27) / 1000;
 const sub = (over = {}) => ({
   id: 'sub_1', status: 'active', customer: 'cus_1', cancel_at_period_end: false, start_date: Date.UTC(2026, 9, 27) / 1000,
   items: { data: [{ current_period_end: NOV_27 }] },
-  metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard' }, ...over,
+  metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard', country: 'US', region: 'NA' }, ...over,
 });
 const invoice = (over = {}) => ({ id: 'in_2', billing_reason: 'subscription_cycle', amount_paid: 29900, currency: 'usd', customer: 'cus_1', lines: { data: [{ period: { end: NOV_27 } }] }, ...over });
 
@@ -115,27 +118,74 @@ describe('renewals', () => {
 });
 
 describe('what the seller does', () => {
-  beforeEach(async () => { await svc.upsertFromStripe(sub()); });
+  let id;
+  beforeEach(async () => { id = String((await svc.upsertFromStripe(sub()))._id); });
 
   it('cancel = at the end of the paid month; resume undoes it', async () => {
-    StripeService.stripe.subscriptions.update.mockImplementation(async (id, { cancel_at_period_end }) => sub({ cancel_at_period_end }));
-    const cancelled = await svc.cancel('u1');
+    StripeService.stripe.subscriptions.update.mockImplementation(async (sid, { cancel_at_period_end }) => sub({ cancel_at_period_end }));
+    const cancelled = await svc.cancel('u1', id);
     expect(StripeService.stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', { cancel_at_period_end: true });
-    expect(cancelled).toMatchObject({ packageName: 'Standard', live: true, cancelAtPeriodEnd: true });
-    const resumed = await svc.resume('u1');
+    expect(cancelled).toMatchObject({ id, packageName: 'Standard', live: true, cancelAtPeriodEnd: true, country: 'US', region: 'NA' });
+    const resumed = await svc.resume('u1', id);
     expect(resumed.cancelAtPeriodEnd).toBe(false);
   });
 
-  it('cannot cancel what is not there', async () => {
-    await expect(svc.cancel('someone-else')).rejects.toMatchObject({ statusCode: 404 });
+  it('acts only on the chosen subscription when the seller has several', async () => {
+    const au = String((await svc.upsertFromStripe(sub({ id: 'sub_au', metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard', country: 'AU', region: 'FE' } })))._id);
+    StripeService.stripe.subscriptions.update.mockImplementation(async (sid, { cancel_at_period_end }) => sub({ id: sid, cancel_at_period_end, metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard', country: 'AU', region: 'FE' } }));
+    const out = await svc.cancel('u1', au);
+    expect(StripeService.stripe.subscriptions.update).toHaveBeenCalledWith('sub_au', { cancel_at_period_end: true });
+    expect(out).toMatchObject({ country: 'AU', cancelAtPeriodEnd: true });
+    expect(mockStore.subs.find((s) => s.stripeSubscriptionId === 'sub_1').cancelAtPeriodEnd).toBe(false);
+  });
+
+  it('cannot cancel what is not there, or someone else\'s', async () => {
+    await expect(svc.cancel('someone-else', id)).rejects.toMatchObject({ statusCode: 404 });
+    await expect(svc.cancel('u1', 'not-an-id')).rejects.toMatchObject({ statusCode: 404 });
+    await expect(svc.cancel('u1', 'f'.repeat(24))).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('cannot cancel one that has already ended', async () => {
+    mockStore.subs[0].status = 'canceled';
+    await expect(svc.cancel('u1', id)).rejects.toMatchObject({ statusCode: 409 });
   });
 
   it('the card portal returns Stripe\'s link, or a polite error when the portal is not set up', async () => {
     StripeService.stripe.billingPortal.sessions.create.mockResolvedValueOnce({ url: 'https://billing.stripe.com/p/x' });
-    expect(await svc.portalUrl('u1')).toBe('https://billing.stripe.com/p/x');
+    expect(await svc.portalUrl('u1', id)).toBe('https://billing.stripe.com/p/x');
     expect(StripeService.stripe.billingPortal.sessions.create).toHaveBeenCalledWith({ customer: 'cus_1', return_url: 'https://members.sellerqi.com/seller-central-checker/tasks' });
     StripeService.stripe.billingPortal.sessions.create.mockRejectedValueOnce(new Error('No configuration provided'));
-    await expect(svc.portalUrl('u1')).rejects.toMatchObject({ statusCode: 503 });
+    await expect(svc.portalUrl('u1', id)).rejects.toMatchObject({ statusCode: 503 });
+  });
+
+  it('lists every live subscription, plus the latest ended one per package and marketplace', async () => {
+    await svc.upsertFromStripe(sub({ id: 'sub_acc', metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'accelerated', country: 'US', region: 'NA' } }));
+    await svc.upsertFromStripe(sub({ id: 'sub_au_old', status: 'canceled', metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard', country: 'AU', region: 'FE' } }));
+    await svc.upsertFromStripe(sub({ id: 'sub_au_older', status: 'canceled', metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard', country: 'AU', region: 'FE' } }));
+    await svc.upsertFromStripe(sub({ id: 'sub_us_ended', status: 'canceled' })); // US Standard is live again: hidden
+    const list = await svc.listForUser('u1');
+    expect(list.map((s) => [s.country, s.packageId, s.live]).sort()).toEqual([
+      ['AU', 'standard', false], ['US', 'accelerated', true], ['US', 'standard', true],
+    ]);
+    expect(list.every((s) => typeof s.id === 'string')).toBe(true);
+  });
+});
+
+describe('the marketplace', () => {
+  it('comes from the subscription\'s metadata', async () => {
+    const doc = await svc.upsertFromStripe(sub());
+    expect(doc).toMatchObject({ country: 'US', region: 'NA' });
+  });
+
+  it('falls back to the checkout\'s purchase for subscriptions started before metadata carried it', async () => {
+    mockStore.purchases.push({ _id: 'p1', stripeSubscriptionId: 'sub_1', country: 'AU', region: 'FE', status: 'paid', period: 1 });
+    const doc = await svc.upsertFromStripe(sub({ metadata: { userId: 'u1', purchaseType: 'fixit', packageId: 'standard' } }));
+    expect(doc).toMatchObject({ country: 'AU', region: 'FE' });
+  });
+
+  it('is copied onto each renewal', async () => {
+    const renewal = await svc.recordRenewal(invoice(), sub());
+    expect(renewal).toMatchObject({ country: 'US', region: 'NA', period: 1 });
   });
 });
 

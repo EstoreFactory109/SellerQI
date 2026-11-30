@@ -32,11 +32,13 @@ import axiosInstance from '../../../config/axios.config';
 import { detectCountry } from '../../../utils/countryDetection';
 import IndiaBilling from './IndiaBilling';
 import CancelSubscriptionModal from './CancelSubscription/CancelSubscriptionModal';
-import FixItSubscriptionCard, { useFixItSubscription } from '../../Tasks/FixItSubscriptionCard.jsx';
+import FixItSubscriptionCard, { useFixItSubscriptions } from '../../Tasks/FixItSubscriptionCard.jsx';
 
 export default function PlansAndBilling() {
-  // A monthly Fix it subscription (Tasks page) is billed apart from the plan; shown here too.
-  const { subscription: fixItSubscription, setSubscription: setFixItSubscription } = useFixItSubscription();
+  // Monthly Fix it subscriptions (Tasks page, one per package per marketplace) are billed apart
+  // from the plan; every live one is shown here too.
+  const { subscriptions: fixItSubscriptions, replace: replaceFixItSubscription } = useFixItSubscriptions();
+  const liveFixItSubscriptions = fixItSubscriptions.filter((s) => s.live);
   // Country detection state
   const [country, setCountry] = useState(null);
   const [isDetectingCountry, setIsDetectingCountry] = useState(true);
@@ -425,9 +427,11 @@ export default function PlansAndBilling() {
   // Default billing page for other countries (Stripe)
   return (
     <div className="min-h-screen bg-[#1a1a1a]">
-      {fixItSubscription?.live && (
+      {liveFixItSubscriptions.length > 0 && (
         <div className="max-w-5xl mx-auto px-4 pt-4">
-          <FixItSubscriptionCard subscription={fixItSubscription} onChange={setFixItSubscription} />
+          {liveFixItSubscriptions.map((sub) => (
+            <FixItSubscriptionCard key={sub.id} subscription={sub} onChange={replaceFixItSubscription} />
+          ))}
         </div>
       )}
       {/* Cancel Success/Error Message */}

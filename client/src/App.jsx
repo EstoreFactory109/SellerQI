@@ -43,6 +43,7 @@ import ResultsPage from './Pages/Static/ResultsPage.jsx';
 import RefundPolicy from './Pages/Static/RefundPolicy.jsx';
 import SubscriptionSuccess from './Pages/Payment/SubscriptionSuccess.jsx';
 import FixItSuccess from './Pages/Payment/FixItSuccess.jsx';
+import FixItShareAccess from './Pages/Payment/FixItShareAccess.jsx';
 import AboutUs from './Pages/Static/AboutUs.jsx';
 import HowItWorks from './Pages/Static/HowItWorks.jsx';
 import PromotionsPage from './Pages/Marketing/PromotionsPage.jsx';
@@ -281,6 +282,8 @@ const App = () => {
           }
         >
           <Route path='/profile-selection' element={<ProfileIDSelection />} />
+          {/* After a Fix it purchase: how to share Seller Central access with eStore Factory. */}
+          <Route path='/fix-it/share-access' element={<FixItShareAccess />} />
           <Route path='/auth-error' element={<AuthError />} />
 
           <Route path='/seller-central-checker' element={

@@ -1,8 +1,10 @@
 /**
  * Tells the ESF team that a seller paid for a "Fix it" package, with everything needed to call
- * them: name, email, phone, WhatsApp, brand and what they bought.
+ * them: name, email, phone, WhatsApp, brand, connected marketplaces, what they bought and for
+ * which marketplace.
  *
- * Goes to FIXIT_PURCHASE_NOTIFY_EMAIL (comma-separated allowed), else support@estorefactory.com.
+ * Goes to FIXIT_PURCHASE_NOTIFY_EMAIL (comma-separated allowed, else support@estorefactory.com)
+ * AND every ADMIN_EMAIL_ID address, without duplicates.
  * Never throws: returns the message id, or false (the caller releases its claim so the other
  * completion path — webhook or success page — tries again).
  */
@@ -76,8 +78,21 @@ const billingLine = (purchase) => {
     return `Monthly subscription — month ${purchase.period || 1}${until}; renews monthly until cancelled`;
 };
 
-const recipients = () => (process.env.FIXIT_PURCHASE_NOTIFY_EMAIL || DEFAULT_RECIPIENT)
-    .split(',').map((e) => e.trim()).filter(Boolean);
+const splitEmails = (value) => String(value || '').split(',').map((e) => e.trim()).filter(Boolean);
+
+/** The support inbox(es) plus every admin, each address once (case-insensitive). */
+const recipients = () => {
+    const all = [...splitEmails(process.env.FIXIT_PURCHASE_NOTIFY_EMAIL || DEFAULT_RECIPIENT), ...splitEmails(process.env.ADMIN_EMAIL_ID)];
+    const seen = new Set();
+    return all.filter((email) => {
+        const key = email.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+};
+
+const marketplaceOf = (country, region) => (country ? (region ? `${country} (${region})` : country) : null);
 
 /**
  * @param {object} purchase  a FixItPurchase document (plain object is fine)
@@ -97,16 +112,20 @@ const sendFixItPurchaseEmail = async (purchase) => {
     let brand = 'Not connected';
     let marketplaces = 'Not connected';
     try {
-        const seller = await Seller.findOne({ User: user._id }).select('brand sellerAccount.country').lean();
+        const seller = await Seller.findOne({ User: user._id }).select('brand sellerAccount.country sellerAccount.region').lean();
         if (seller?.brand) brand = seller.brand;
-        const countries = [...new Set((seller?.sellerAccount || []).map((a) => a.country).filter(Boolean))];
-        if (countries.length) marketplaces = countries.join(', ');
+        const connected = [...new Set((seller?.sellerAccount || []).map((a) => marketplaceOf(a.country, a.region)).filter(Boolean))];
+        if (connected.length) marketplaces = connected.join(', ');
     } catch (err) {
         logger.warn(`[FixIt] could not read Seller for ${user._id}: ${err.message}`);
     }
 
     const userName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
     const amountPaid = money(purchase.amount, purchase.currency);
+    const purchasedFor = marketplaceOf(purchase.country, purchase.region) || 'Not recorded';
+    const duplicateNote = purchase.duplicate
+        ? `POSSIBLE DUPLICATE: ${purchase.packageName} was already bought for ${purchasedFor}. Please check and consider refunding.`
+        : '';
     const fields = {
         userName,
         userEmail: user.email || 'N/A',
@@ -114,6 +133,8 @@ const sendFixItPurchaseEmail = async (purchase) => {
         userWhatsapp: phoneOf(user, 'whatsapp'),
         packageName: purchase.packageName,
         tasks: purchase.tasks,
+        purchasedFor,
+        duplicateNote,
         amountPaid,
         paidAt: (purchase.paidAt ? new Date(purchase.paidAt) : new Date()).toUTCString(),
         openTasks: purchase.openTasks ?? 'N/A',
@@ -135,30 +156,35 @@ const sendFixItPurchaseEmail = async (purchase) => {
 
     const html = Object.entries(fields).reduce(
         (out, [key, value]) => out.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), escapeHtml(value)),
-        templateHtml
+        // The duplicate warning box only shows when there is something to warn about.
+        duplicateNote ? templateHtml : templateHtml.replace(/<!--DUPLICATE-->[\s\S]*?<!--\/DUPLICATE-->/, '')
     );
     const newProject = purchase.zohoProjectSource === 'created' && purchase.zohoProjectName
         ? ` — new Zoho project "${purchase.zohoProjectName}"`
         : '';
     const monthly = purchase.billing === 'monthly';
     const renewal = monthly && Number(purchase.period) > 1;
-    const subject = renewal
-        ? `Fix it renewal: ${purchase.packageName}, month ${purchase.period} (${amountPaid}) — ${userName}${newProject}`
+    const forWhere = purchase.country ? ` for ${purchasedFor}` : '';
+    const subject = (duplicateNote ? 'POSSIBLE DUPLICATE — ' : '') + (renewal
+        ? `Fix it renewal: ${purchase.packageName}${forWhere}, month ${purchase.period} (${amountPaid}) — ${userName}${newProject}`
         : monthly
-            ? `Fix it subscription started: ${purchase.packageName} (${amountPaid}/month) — ${userName}${newProject}`
-            : `Fix it purchase: ${purchase.packageName} (${amountPaid}) — ${userName}${newProject}`;
+            ? `Fix it subscription started: ${purchase.packageName}${forWhere} (${amountPaid}/month) — ${userName}${newProject}`
+            : `Fix it purchase: ${purchase.packageName}${forWhere} (${amountPaid}) — ${userName}${newProject}`);
     const text = [
+        ...(duplicateNote ? [duplicateNote, ''] : []),
         renewal
             ? `${userName}'s Fix it ${purchase.packageName} subscription renewed: month ${purchase.period}, ${purchase.tasks} more tasks, ${amountPaid} paid.`
             : monthly
                 ? `${userName} subscribed to Fix it ${purchase.packageName}: ${purchase.tasks} tasks a month for ${amountPaid}/month.`
                 : `${userName} bought the Fix it ${purchase.packageName} package (${purchase.tasks} tasks) for ${amountPaid}.`,
+        `Purchased for marketplace: ${purchasedFor}`,
         `Billing: ${fields.billingLine}`,
         '',
         `Email: ${fields.userEmail}`,
         `Phone: ${fields.userPhone}`,
         `WhatsApp: ${fields.userWhatsapp}`,
-        `Brand: ${brand} (${marketplaces})`,
+        `Brand: ${brand}`,
+        `Marketplaces connected: ${marketplaces}`,
         `Plan: ${fields.plan}`,
         `Open tasks when bought: ${fields.openTasks}`,
         `Zoho project: ${fields.zohoProject}`,
@@ -175,13 +201,14 @@ const sendFixItPurchaseEmail = async (purchase) => {
         subject,
         emailContent: text,
         emailProvider: 'AWS_SES',
+        metadata: { allRecipients: to, userEmail: user.email, purchaseId: String(purchase._id), purchasedFor },
     });
 
     return deliver({ emailLog, to, replyTo: user.email, subject, text, html, label: `purchase ${purchase._id}` });
 };
 
 /** One SES send with its EmailLogs row. Never throws: the message id, or false. */
-const deliver = async ({ emailLog, to, replyTo, subject, text, html, label }) => {
+const deliver = async ({ emailLog, to, replyTo, subject, text, html, label, kind = 'support' }) => {
     try {
         await emailLog.save();
         const transporter = nodemailer.createTransport({
@@ -193,10 +220,10 @@ const deliver = async ({ emailLog, to, replyTo, subject, text, html, label }) =>
         const from = process.env.SELF_MAIL_ID || process.env.ADMIN_EMAIL_ID?.split(',')[0]?.trim() || 'support@sellerqi.com';
         const info = await transporter.sendMail({ from, to, replyTo: replyTo || undefined, subject, text, html });
         await emailLog.markAsSent();
-        logger.info(`[FixIt] support email for ${label} sent to ${to.join(', ')} (${info.messageId})`);
+        logger.info(`[FixIt] ${kind} email for ${label} sent to ${[].concat(to).join(', ')} (${info.messageId})`);
         return info.messageId;
     } catch (error) {
-        logger.error(`[FixIt] support email for ${label} failed: ${error.message}`);
+        logger.error(`[FixIt] ${kind} email for ${label} failed: ${error.message}`);
         await emailLog.markAsFailed(error.message).catch(() => {});
         return false;
     }
@@ -214,14 +241,17 @@ const sendFixItCancellationEmail = async (sub) => {
     const userName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
     const ended = sub.status === 'canceled';
     const until = sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toUTCString().slice(0, 16) : 'the end of the paid month';
+    const where = marketplaceOf(sub.country, sub.region);
+    const forWhere = where ? ` for ${where}` : '';
     const subject = ended
-        ? `Fix it subscription ended: ${sub.packageName} — ${userName}`
-        : `Fix it subscription cancelled: ${sub.packageName}, last paid month ends ${until} — ${userName}`;
+        ? `Fix it subscription ended: ${sub.packageName}${forWhere} — ${userName}`
+        : `Fix it subscription cancelled: ${sub.packageName}${forWhere}, last paid month ends ${until} — ${userName}`;
     const text = [
         ended
-            ? `${userName}'s Fix it ${sub.packageName} subscription has ended. No further months will be billed.`
-            : `${userName} cancelled their Fix it ${sub.packageName} subscription (${sub.tasks} tasks/month). It stays active until ${until}; it will not renew after that.`,
+            ? `${userName}'s Fix it ${sub.packageName} subscription${forWhere} has ended. No further months will be billed.`
+            : `${userName} cancelled their Fix it ${sub.packageName} subscription${forWhere} (${sub.tasks} tasks/month). It stays active until ${until}; it will not renew after that.`,
         '',
+        `Marketplace: ${where || 'Not recorded'}`,
         `Email: ${user.email || 'N/A'}`,
         `Phone: ${phoneOf(user, 'phone')}`,
         `WhatsApp: ${phoneOf(user, 'whatsapp')}`,
@@ -233,4 +263,60 @@ const sendFixItCancellationEmail = async (sub) => {
     return deliver({ emailLog, to, replyTo: user.email, subject, text, html, label: `subscription ${sub.stripeSubscriptionId}` });
 };
 
-module.exports = { sendFixItPurchaseEmail, sendFixItCancellationEmail, DEFAULT_RECIPIENT, escapeHtml };
+/**
+ * A buyer clicked "Completed" on the access guide: they say they shared their Seller Central
+ * access with eStore Factory. The team checks it and starts work.
+ * @param {string} userId
+ * @param {Date} [sharedAt]
+ */
+const sendEsfAccessSharedEmail = async (userId, sharedAt = new Date()) => {
+    const to = recipients();
+    const user = await User.findById(userId).select('firstName lastName email phone whatsapp needsPhoneUpdate phoneUpdateReason').lean().catch(() => null);
+    if (!user) return false;
+    const userName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
+
+    let brand = 'Not connected';
+    let marketplaces = 'Not connected';
+    try {
+        const seller = await Seller.findOne({ User: user._id }).select('brand sellerAccount.country sellerAccount.region').lean();
+        if (seller?.brand) brand = seller.brand;
+        const connected = [...new Set((seller?.sellerAccount || []).map((a) => marketplaceOf(a.country, a.region)).filter(Boolean))];
+        if (connected.length) marketplaces = connected.join(', ');
+    } catch (err) {
+        logger.warn(`[FixIt] could not read Seller for ${user._id}: ${err.message}`);
+    }
+
+    let packages = 'None found';
+    try {
+        const FixItPurchase = require('../../models/system/FixItPurchaseModel.js');
+        const paid = await FixItPurchase.find({ userId: user._id, status: 'paid' }).sort({ paidAt: 1 }).select('packageName billing period country region').lean();
+        const firsts = paid.filter((p) => p.billing !== 'monthly' || !p.period || p.period <= 1);
+        const lines = [...new Set(firsts.map((p) => `${p.packageName}${p.country ? ` (${marketplaceOf(p.country, p.region)})` : ''}`))];
+        if (lines.length) packages = lines.join(', ');
+    } catch (err) {
+        logger.warn(`[FixIt] could not read purchases for ${user._id}: ${err.message}`);
+    }
+
+    const subject = `Seller Central access shared — ${userName}`;
+    const text = [
+        `${userName} says they have shared their Seller Central access with eStore Factory (they clicked "Completed" on the access guide in SellerQI).`,
+        'Please check the access in Seller Central and start on their Fix it tasks.',
+        '',
+        `Clicked at: ${new Date(sharedAt).toUTCString()}`,
+        `Email: ${user.email || 'N/A'}`,
+        `Phone: ${phoneOf(user, 'phone')}`,
+        `WhatsApp: ${phoneOf(user, 'whatsapp')}`,
+        `Brand: ${brand}`,
+        `Marketplaces connected: ${marketplaces}`,
+        `Fix it packages bought: ${packages}`,
+        `SellerQI user ID: ${String(user._id)}`,
+    ].join('\n');
+    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827;max-width:600px">${text.split('\n').map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : '')).join('')}</div>`;
+    const emailLog = new EmailLogs({
+        emailType: 'OTHER', receiverEmail: to.join(', '), receiverId: null, status: 'PENDING', subject, emailContent: text, emailProvider: 'AWS_SES',
+        metadata: { kind: 'fixit_esf_access_shared', userId: String(user._id), allRecipients: to },
+    });
+    return deliver({ emailLog, to, replyTo: user.email, subject, text, html, label: `user ${user._id}`, kind: 'access-shared' });
+};
+
+module.exports = { sendFixItPurchaseEmail, sendFixItCancellationEmail, sendEsfAccessSharedEmail, DEFAULT_RECIPIENT, escapeHtml, money, recipients, marketplaceOf, deliver };

@@ -154,14 +154,48 @@ describe('FixItPackagesModal - value for this seller', () => {
   });
 });
 
-describe('FixItPackagesModal - an existing subscription', () => {
-  it('marks the current plan and blocks a second subscription, but the Trial stays available', () => {
-    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} currentSubscription={{ live: true, packageId: 'standard', packageName: 'Standard' }} />);
-    expect(screen.getByText('Your plan')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('$499').closest('button'));
-    expect(screen.getByText('$499').closest('button')).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText(/You're subscribed to Standard/)).toBeInTheDocument();
+describe('FixItPackagesModal - per marketplace', () => {
+  const avail = (packages) => ({ country: 'US', region: 'NA', packages: {
+    trial: { available: true, reason: null }, standard: { available: true, reason: null }, accelerated: { available: true, reason: null }, ...packages,
+  } });
+
+  it('says the packages are for this marketplace, once each', () => {
+    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} availability={avail({})} marketplaceLabel="US (NA)" />);
+    expect(screen.getByText(/Pick a package for your US \(NA\) marketplace/)).toBeInTheDocument();
+    expect(screen.getByText('Each package can be bought once per marketplace.')).toBeInTheDocument();
+  });
+
+  it('a Trial already bought here is marked Purchased and cannot be picked; the others can', () => {
+    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} availability={avail({ trial: { available: false, reason: 'purchased' } })} marketplaceLabel="US (NA)" />);
+    expect(screen.getByText('Purchased · US (NA)')).toBeInTheDocument();
     fireEvent.click(screen.getByText('$25').closest('button'));
-    expect(screen.getByRole('button', { name: 'Purchase for $25' })).toBeEnabled();
+    expect(screen.getByText('$25').closest('button')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText('$25').closest('button')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(screen.getByText('$299').closest('button'));
+    expect(screen.getByRole('button', { name: 'Subscribe for $299/month' })).toBeEnabled();
+  });
+
+  it('a live subscription here is marked Active; the other monthly package stays available', () => {
+    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} availability={avail({ standard: { available: false, reason: 'active' } })} marketplaceLabel="US (NA)" />);
+    expect(screen.getByText('Active · US (NA)')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('$299').closest('button'));
+    expect(screen.getByText('$299').closest('button')).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(screen.getByText('$499').closest('button'));
+    expect(screen.getByRole('button', { name: 'Subscribe for $499/month' })).toBeEnabled();
+  });
+
+  it('when every package is taken here, says so', () => {
+    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} marketplaceLabel="US (NA)" availability={avail({
+      trial: { available: false, reason: 'purchased' }, standard: { available: false, reason: 'active' }, accelerated: { available: false, reason: 'active' },
+    })} />);
+    expect(screen.getByText(/You already have every package for your US \(NA\) marketplace/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Purchase' })).toBeDisabled();
+  });
+
+  it('nothing can be picked while availability is still loading', () => {
+    render(<FixItPackagesModal open onClose={() => {}} onPurchase={vi.fn()} availability={null} />);
+    fireEvent.click(screen.getByText('$25').closest('button'));
+    expect(screen.getByText('$25').closest('button')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText('Checking which packages are available…')).toBeInTheDocument();
   });
 });
