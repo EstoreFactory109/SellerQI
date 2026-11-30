@@ -11,9 +11,9 @@
   --ga-cal-accent: #3b82f6;
   --ga-cal-accent-2: rgba(59, 130, 246, 0.18);
   --ga-cal-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-  --ga-cal-cell: 2.375rem;
-  --ga-cal-month-pad-x: 0.875rem;
-  --ga-cal-month-pad-y: 0.625rem;
+  --ga-cal-cell: 2rem;
+  --ga-cal-month-pad-x: 0.625rem;
+  --ga-cal-month-pad-y: 0.5rem;
 }
 
 .ga-cal-dropdown {
@@ -47,7 +47,7 @@
 
 .ga-cal-popover--split {
   width: auto;
-  max-width: min(720px, calc(100vw - 32px));
+  max-width: calc(100vw - 16px);
   overflow: visible;
 }
 
@@ -65,7 +65,7 @@
 
 .ga-cal-popover--split .ga-cal-menu {
   border-right: 1px solid var(--ga-cal-border);
-  min-width: 220px;
+  min-width: 170px;
 }
 
 .ga-cal-menuItem {
@@ -114,10 +114,10 @@
   flex-direction: column;
   min-width: 0;
   flex: 0 0 auto;
-  max-width: min(680px, calc(100vw - 40px));
+  max-width: calc(100vw - 200px);
   /* No max-height / inner scroll — full calendar + Apply stay in one view */
   overflow: visible;
-  padding: 12px 14px 14px;
+  padding: 10px 12px 12px;
   background: rgba(11, 18, 32, 0.55);
 }
 
@@ -482,7 +482,7 @@
 .ga-cal__calendar--embedded .rdrDateRangeWrapper,
 .ga-cal__calendar--embedded .rdrCalendarWrapper {
   width: 100% !important;
-  min-width: min(640px, 100%);
+  min-width: min(500px, 100%);
   max-width: none;
   border-radius: 10px;
   font-size: 13px;
@@ -622,7 +622,7 @@
 }
 
 .ga-cal__calendar--embedded .rdrDay:not(.rdrDayPassive):not(.rdrDayDisabled) .rdrDayNumber span {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -630,7 +630,7 @@
 
 .ga-cal__calendar--embedded .rdrDayPassive .rdrDayNumber span,
 .ga-cal__calendar--embedded .rdrDayDisabled .rdrDayNumber span {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 500 !important;
   font-variant-numeric: tabular-nums;
 }

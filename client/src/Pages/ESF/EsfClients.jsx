@@ -32,6 +32,29 @@ const ITEMS_PER_PAGE = 10;
 const DROPDOWN_MENU_WIDTH = 180;
 const DROPDOWN_MENU_ITEM_HEIGHT = 45;
 
+// Opening a client (and coming back via "Switch account") is a full page load, so the
+// list's view state and last-fetched rows are kept per tab in sessionStorage. Coming
+// back then lands on the same page/search instantly while the list refreshes quietly.
+const VIEW_STATE_KEY = 'esfClientsViewState';
+const readViewState = (userId) => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(VIEW_STATE_KEY) || 'null');
+    // Never show one staff member's cached list to another who signs in on the same tab.
+    if (!saved || !userId || saved.userId !== String(userId)) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+};
+const writeViewState = (userId, state) => {
+  if (!userId) return;
+  try {
+    sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({ userId: String(userId), ...state }));
+  } catch {
+    // Storage full or blocked: the page still works, it just won't restore.
+  }
+};
+
 const EsfClients = () => {
   const navigate = useNavigate();
   const signedInUser = useEsfUser();
@@ -45,11 +68,15 @@ const EsfClients = () => {
   const menuHeight = DROPDOWN_MENU_ITEM_HEIGHT * (2 + (canRemoveClients ? 1 : 0) + (showActivity ? 1 : 0) + (showBilling ? 1 : 0));
   const [activityClient, setActivityClient] = useState(null);
   const [billingModalClient, setBillingModalClient] = useState(null);
-  const [clients, setClients] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const signedInUserId = signedInUser?._id;
+  const [savedView] = useState(() => readViewState(signedInUserId));
+  const [clients, setClients] = useState(() => (Array.isArray(savedView?.clients) ? savedView.clients : []));
+  // With a cached list there is nothing to wait for; the refetch below runs in the background.
+  const [loading, setLoading] = useState(() => !Array.isArray(savedView?.clients));
   const [error, setError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState(() => (typeof savedView?.searchQuery === 'string' ? savedView.searchQuery : ''));
+  const [currentPage, setCurrentPage] = useState(() => (Number(savedView?.currentPage) >= 1 ? Number(savedView.currentPage) : 1));
+  const hasLoadedRef = useRef(Array.isArray(savedView?.clients));
   const [loginLoadingId, setLoginLoadingId] = useState(null);
   const [notice, setNotice] = useState('');
   const [successNotice, setSuccessNotice] = useState('');
@@ -66,11 +93,13 @@ const EsfClients = () => {
 
   const fetchClients = async () => {
     try {
-      setLoading(true);
+      // Only the very first load shows the spinner; refreshes keep the current rows on screen.
+      if (!hasLoadedRef.current) setLoading(true);
       setError('');
       const res = await axiosInstance.get('/app/esf/clients');
       if (res.data?.statusCode === 200 && Array.isArray(res.data.data)) {
         setClients(res.data.data);
+        hasLoadedRef.current = true;
       } else {
         setError(res.data?.message || 'Failed to load clients');
       }
@@ -89,6 +118,11 @@ const EsfClients = () => {
   useEffect(() => {
     fetchClients();
   }, []);
+
+  useEffect(() => {
+    if (!hasLoadedRef.current) return;
+    writeViewState(signedInUserId, { currentPage, searchQuery, clients });
+  }, [signedInUserId, currentPage, searchQuery, clients]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -116,6 +150,11 @@ const EsfClients = () => {
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredClients.length / ITEMS_PER_PAGE));
+
+  // A restored page can be past the end if the list shrank since (e.g. a client was removed).
+  useEffect(() => {
+    if (!loading && currentPage > totalPages) setCurrentPage(totalPages);
+  }, [loading, currentPage, totalPages]);
   const paginatedClients = filteredClients.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE

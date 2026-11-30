@@ -41,6 +41,8 @@ const EsfLayout = () => {
       localStorage.removeItem('isEsfAuth');
       localStorage.removeItem('loggedInAsClient');
       localStorage.removeItem('isAuth');
+      // Drop the clients list cached for this tab (see EsfClients.jsx).
+      try { sessionStorage.removeItem('esfClientsViewState'); } catch { /* storage blocked */ }
       setIsLoggingOut(false);
       navigate('/esf-login');
     }

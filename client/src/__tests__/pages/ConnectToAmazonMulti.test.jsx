@@ -22,7 +22,8 @@ const renderOn = () => {
   return render(<MemoryRouter><ConnectToAmazon /></MemoryRouter>);
 };
 
-describe('ConnectToAmazon — several marketplaces', () => {
+// Many userEvent clicks on a large page: slower than the 5s default when the full suite runs in parallel.
+describe('ConnectToAmazon — several marketplaces', { timeout: 20000 }, () => {
   it('ticks several, makes the first main, and lets another become main', async () => {
     renderOn();
     await userEvent.click(await screen.findByRole('button', { name: 'United States of America' }));

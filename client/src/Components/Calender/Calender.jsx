@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
@@ -48,18 +48,25 @@ function visibleMonthAtIndex(focus, index, monthsShown, calendarFocus) {
   return addMonths(focus, index);
 }
 
-function readPortalStyle(anchorRef) {
+function readPortalStyle(anchorRef, dropdownEl) {
   if (!anchorRef?.current || typeof window === 'undefined') return null;
   const r = anchorRef.current.getBoundingClientRect();
   const gap = 8;
+  const edge = 8; // minimum distance from the viewport edges
   const rightShift = 24; // nudges the dropdown further right relative to its anchor
-  return {
-    position: 'fixed',
-    top: r.bottom + gap,
-    right: Math.max(8, document.documentElement.clientWidth - r.right - rightShift),
-    left: 'auto',
-    zIndex: 10050,
-  };
+  const viewportWidth = document.documentElement.clientWidth;
+  const base = { position: 'fixed', top: r.bottom + gap, zIndex: 10050 };
+  const width = dropdownEl?.offsetWidth;
+  if (!width) {
+    // First paint, before the dropdown has been measured.
+    return { ...base, right: Math.max(edge, viewportWidth - r.right - rightShift), left: 'auto' };
+  }
+  // Right-align to the anchor, then clamp so the dropdown never leaves the viewport
+  // on either side (the Custom pane makes it much wider than the preset menu).
+  const preferredLeft = r.right + rightShift - width;
+  const maxLeft = Math.max(edge, viewportWidth - width - edge);
+  const left = Math.min(Math.max(edge, preferredLeft), maxLeft);
+  return { ...base, left, right: 'auto' };
 }
 
 export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorRef }) {
@@ -166,6 +173,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   /** Keeps split popover layout until custom panel exit animation finishes (avoids layout jump) */
   const [splitLayout, setSplitLayout] = useState(false);
 
+  const dropdownRef = useRef(null);
   const [portalPosition, setPortalPosition] = useState(() => readPortalStyle(anchorRef));
 
   useEffect(() => {
@@ -173,7 +181,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   }, [customPanelOpen]);
 
   const updatePortalPosition = useCallback(() => {
-    setPortalPosition(readPortalStyle(anchorRef));
+    setPortalPosition(readPortalStyle(anchorRef, dropdownRef.current));
   }, [anchorRef]);
 
   useLayoutEffect(() => {
@@ -184,7 +192,14 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
     updatePortalPosition();
     window.addEventListener('resize', updatePortalPosition);
     document.addEventListener('scroll', updatePortalPosition, true);
+    // Re-clamp whenever the dropdown's own size changes (Custom pane opening/closing).
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined' && dropdownRef.current) {
+      resizeObserver = new ResizeObserver(() => updatePortalPosition());
+      resizeObserver.observe(dropdownRef.current);
+    }
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', updatePortalPosition);
       document.removeEventListener('scroll', updatePortalPosition, true);
     };
@@ -698,11 +713,12 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   );
 
   const fixedPortalStyle = anchorRef
-    ? (portalPosition ?? readPortalStyle(anchorRef))
+    ? (portalPosition ?? readPortalStyle(anchorRef, dropdownRef.current))
     : undefined;
 
   const dropdown = (
     <motion.div
+      ref={dropdownRef}
       data-ga-cal-dropdown="true"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
