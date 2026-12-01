@@ -59,6 +59,32 @@ describe('Seller Central access guide', () => {
     expect(screen.queryByRole('heading', { name: STEPS[0].title })).not.toBeInTheDocument();
   });
 
+  it('steps can be ticked off as a personal checklist, and the count follows', () => {
+    renderPage();
+    expect(screen.getByText('0 of 9 done')).toBeInTheDocument();
+    const first = screen.getByRole('button', { name: 'Mark step 1 as done' });
+    fireEvent.click(first);
+    expect(first).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('1 of 9 done')).toBeInTheDocument();
+    fireEvent.click(first);
+    expect(screen.getByText('0 of 9 done')).toBeInTheDocument();
+    expect(stripeService.markEsfAccessShared).not.toHaveBeenCalled(); // never saved
+  });
+
+  it('a screenshot opens larger, and Escape closes it', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: `Enlarge screenshot: ${STEPS[0].alt}` }));
+    expect(screen.getByRole('dialog', { name: STEPS[0].alt })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('the progress tracker moves on once access is shared', () => {
+    renderPage({ fixItHistory: true, esfAccessSharedAt: '2026-11-01T00:00:00Z' }, '/fix-it/share-access');
+    expect(screen.getByRole('list', { name: 'Progress' })).toBeInTheDocument();
+    expect(screen.getByText('We start fixing')).toBeInTheDocument();
+  });
+
   it('Completed records it, updates the user and opens the Dashboard', async () => {
     stripeService.markEsfAccessShared.mockResolvedValue({ esfAccessSharedAt: '2026-11-30T09:00:00.000Z' });
     const store = renderPage();

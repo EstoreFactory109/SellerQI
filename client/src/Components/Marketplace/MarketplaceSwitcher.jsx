@@ -23,8 +23,9 @@ const Item = ({ active, onClick, children }) => (
  * A page's own marketplace picker (replaces the app-wide TopNav pill).
  *
  * Renders nothing when VITE_PER_PAGE_MARKETPLACE is 'false', or when the user has a single
- * marketplace (there is nothing to choose). `allowAll` adds "All marketplaces" — the
- * Dashboard only.
+ * marketplace on a page that cannot show "All marketplaces" (there is nothing to choose).
+ * `allowAll` adds "All marketplaces" — the Dashboard only — and keeps the picker for a
+ * single-marketplace seller too, who can then pick between "All marketplaces" and their one.
  */
 const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
   const { enabled, selected, isAll, marketplaces, select } = useMarketplace({ allowAll })
@@ -43,7 +44,7 @@ const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
     }
   }, [open])
 
-  if (!enabled || marketplaces.length < 2) return null
+  if (!enabled || marketplaces.length === 0 || (marketplaces.length < 2 && !allowAll)) return null
 
   const choose = (target) => {
     setOpen(false)

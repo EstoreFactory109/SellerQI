@@ -1,7 +1,7 @@
 /**
  * ACCOUNT STATUS - single source of truth for the admin Manage Accounts "Status" column.
  *
- * Six mutually exclusive states, resolved in a fixed precedence order. The order is the whole point:
+ * Seven mutually exclusive states, resolved in a fixed precedence order. The order is the whole point:
  * cancelling a subscription resets packageType to LITE (StripeWebhookService.handleSubscriptionDeleted
  * -> downgradeUserToLite), so the terminal states have to be tested BEFORE any plan-based branch.
  * Test the plan first and a customer who cancelled reads identically to a brand-new free signup -
@@ -20,7 +20,9 @@ const ACCOUNT_STATUS = Object.freeze({
     PAID: 'paid',
     CANCELLED: 'cancelled',
     REFUNDED: 'refunded',
-    EXPIRED: 'expired'
+    EXPIRED: 'expired',
+    // Paid with a card (a Fix it package) but has no paid SellerQI plan of their own.
+    CARD_ADDED: 'card_added'
 });
 
 // Plans that can carry a paid subscription. AGENCY belongs here - agency owners pay just like Pro
@@ -83,7 +85,10 @@ const resolveAccountStatus = (account, now = new Date()) => {
         return account.isInTrialPeriod === true ? ACCOUNT_STATUS.TRIAL : ACCOUNT_STATUS.PAID;
     }
 
-    // 6. Signed up but not yet authorized, or simply on the free LITE tier.
+    // 6. Added a card by paying for a Fix it package (User.cardAddedAt), without a paid plan.
+    if (account.cardAddedAt) return ACCOUNT_STATUS.CARD_ADDED;
+
+    // 7. Signed up but not yet authorized, or simply on the free LITE tier.
     return ACCOUNT_STATUS.SIGNED_UP;
 };
 

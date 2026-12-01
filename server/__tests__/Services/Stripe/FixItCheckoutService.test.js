@@ -14,6 +14,7 @@ jest.mock('../../../Services/Email/SendFixItPurchaseEmail.js', () => ({ sendFixI
 jest.mock('../../../Services/Email/SendFixItAcknowledgementEmail.js', () => ({ sendFixItAcknowledgementEmail: jest.fn() }));
 jest.mock('../../../Services/Stripe/FixItZohoService.js', () => ({ addFixItTaskToZoho: jest.fn() }));
 jest.mock('../../../Services/Stripe/FixItEsfClient.js', () => ({ enroll: jest.fn() }));
+jest.mock('../../../Services/Stripe/FixItCard.js', () => ({ recordCardFromPurchase: jest.fn(async () => true) }));
 jest.mock('../../../models/user-auth/userModel.js', () => ({ findById: jest.fn() }));
 jest.mock('../../../models/user-auth/SubscriptionModel.js', () => ({ exists: jest.fn() }));
 jest.mock('../../../models/system/PaymentLogsModel.js', () => ({ logEvent: jest.fn(), logWebhookEvent: jest.fn() }));
@@ -249,6 +250,13 @@ describe('completing the purchase', () => {
     expect(FixItEsfClient.enroll).not.toHaveBeenCalled();
     FixItEsfClient.enroll.mockRejectedValue(new Error('db down'));
     await expect(svc.completeFixItPurchase(paidSession(), { source: 'API' })).resolves.toMatchObject({ status: 'paid' });
+  });
+
+  it('the card the buyer paid with is recorded for the admin panel', async () => {
+    const { recordCardFromPurchase } = require('../../../Services/Stripe/FixItCard.js');
+    await svc.completeFixItPurchase(paidSession(), { source: 'API' });
+    await svc.drainBackground();
+    expect(recordCardFromPurchase).toHaveBeenCalledWith(expect.objectContaining({ userId: USER, stripePaymentIntentId: 'pi_1' }));
   });
 
   it('the buyer is thanked once, for the marketplace they bought for', async () => {

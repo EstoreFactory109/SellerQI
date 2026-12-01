@@ -30,19 +30,24 @@ import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoToolti
  * The Dashboard page. With VITE_ALL_MARKETPLACES_DASHBOARD on (the default) and 2+ marketplaces it opens on
  * "All marketplaces": every marketplace side by side, each in its own currency. Its switcher (or
  * a column header) opens one marketplace's full Dashboard.
+ *
+ * A seller with ONE marketplace gets the same switcher ("All marketplaces" or their marketplace),
+ * but opens on that marketplace's full Dashboard: "All" would only repeat it as a single section.
  */
 const Dashboard = () => {
   const { isAll, select, marketplaces } = useMarketplace({ allowAll: ALL_MARKETPLACES_DASHBOARD })
   const [searchParams] = useSearchParams()
   const hasMarketplaceParam = searchParams.has('marketplace')
   const canShowAll = ALL_MARKETPLACES_DASHBOARD && marketplaces.length > 1
+  // One marketplace: "All" is only there when the seller picks it, never the default.
+  const canPickAll = ALL_MARKETPLACES_DASHBOARD && marketplaces.length === 1
 
   // "All marketplaces" is the default: arriving with no ?marketplace= opens it.
   useEffect(() => {
     if (canShowAll && !hasMarketplaceParam) select(ALL_MARKETPLACES)
   }, [canShowAll, hasMarketplaceParam, select])
 
-  if (canShowAll && (isAll || !hasMarketplaceParam)) {
+  if ((canShowAll && (isAll || !hasMarketplaceParam)) || (canPickAll && isAll)) {
     return <AllMarketplacesDashboard onOpenMarketplace={select} />
   }
   return <DashboardContent />
