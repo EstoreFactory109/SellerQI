@@ -244,8 +244,10 @@ const runAfterPayment = async (purchaseId) => {
         logger.warn(`[FixIt] acknowledgement for ${purchaseId} failed: ${error.message}`);
     }
     // Already done in completeFixItPurchase; again here for renewals and as a retry.
-    const paid = await FixItPurchase.findById(purchaseId).select('userId').lean().catch(() => null);
+    const paid = await FixItPurchase.findById(purchaseId).select('userId stripePaymentIntentId paidAt').lean().catch(() => null);
     if (paid?.userId) await enrollBuyer(paid.userId, purchaseId);
+    // The admin panel shows them as "Card Added", with the card's brand and last 4.
+    if (paid) await require('./FixItCard.js').recordCardFromPurchase(paid);
     try {
         await runZohoOnce(purchaseId);
     } catch (error) {

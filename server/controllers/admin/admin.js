@@ -334,8 +334,11 @@ const attachCardConnectedStatus = async (accounts) => {
             try {
                 const cardStatus = await StripeService.getCardConnectionStatus(subInfo.stripeCustomerId);
                 account.cardConnected = cardStatus.connected;
-                account.cardBrand = cardStatus.brand;
-                account.cardLast4 = cardStatus.last4;
+                // Keep the card recorded from a Fix it payment when the plan customer has none.
+                if (cardStatus.connected) {
+                    account.cardBrand = cardStatus.brand;
+                    account.cardLast4 = cardStatus.last4;
+                }
             } catch (error) {
                 logger.error(`Failed to fetch card status for stripeCustomerId ${subInfo.stripeCustomerId}: ${error.message}`);
                 account.cardConnected = null; // unknown - Stripe call failed
@@ -384,7 +387,11 @@ const buildAccountsPipeline = (filters) => {
             // ESF clients get a "Link Zoho Billing" action; the customer name labels it.
             isEsfClient: 1,
             'zohoBilling.customerId': 1,
-            'zohoBilling.customerName': 1
+            'zohoBilling.customerName': 1,
+            // A card added by paying for a Fix it package: the "Card Added" status and card column.
+            cardAddedAt: 1,
+            cardBrand: 1,
+            cardLast4: 1
         }
     });
 

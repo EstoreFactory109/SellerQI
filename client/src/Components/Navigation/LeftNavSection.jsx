@@ -15,6 +15,7 @@ import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slic
 import { fetchTasks } from '../../redux/slices/TasksSlice.js';
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
+import FeaturedNavGroup from './FeaturedNavGroup.jsx';
 import useActionCapabilities from '../../hooks/useActionCapabilities.js';
 
 // "NW" from "Northwind Goods" - first letter of up to the first two words.
@@ -379,14 +380,14 @@ const LeftNavSection = () => {
 
                             {/* Your Growth Team — Estore Factory-managed clients only */}
                             {isEsfClient && (
-                                <NavDropdown icon={Users} label="Your Growth Team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage}>
+                                <FeaturedNavGroup icon={Users} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} childrenClassName="[&_a]:!py-1">
                                     <NavItem to="/seller-central-checker/client-dashboard" icon={Building2} label="Overview" />
                                     <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Status" />
                                     <NavItem to="/seller-central-checker/estore-factory/untapped" icon={TrendingUp} label="Untapped" />
                                     <NavItem to="/seller-central-checker/estore-factory/reports" icon={FileText} label="Reports" />
                                     <NavItem to="/seller-central-checker/estore-factory/messages" icon={MessageSquare} label="Messages" />
                                     <NavItem to="/seller-central-checker/estore-factory/billing" icon={Receipt} label="Billing" />
-                                </NavDropdown>
+                                </FeaturedNavGroup>
                             )}
 
                             {/* A past Fix it buyer (back to a normal seller) keeps the record of the team's work. */}

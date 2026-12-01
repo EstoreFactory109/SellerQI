@@ -184,6 +184,21 @@ const userSchema = new mongoose.Schema(
         type: Date,
         default: null,
       },
+      // A card the seller paid with (a Fix it package — Services/Stripe/FixItCard.js). Only
+      // what the admin panel shows: brand and last 4, never the card itself. Stripe is not asked
+      // to keep it. cardAddedAt is the first time; brand/last4 follow the latest payment.
+      cardAddedAt: {
+        type: Date,
+        default: null,
+      },
+      cardBrand: {
+        type: String,
+        default: null,
+      },
+      cardLast4: {
+        type: String,
+        default: null,
+      },
       // Which staff member added this client. Audit only — every ESF staff
       // member can see every ESF client.
       esfAddedBy: {

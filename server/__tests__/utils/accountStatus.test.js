@@ -208,6 +208,26 @@ describe('Mongo clauses stay in lockstep with the resolver', () => {
     });
 });
 
+describe('card added (a Fix it payment)', () => {
+    const CARD = { cardAddedAt: PAST, cardBrand: 'visa', cardLast4: '4242' };
+
+    it('a seller with no paid plan who paid with a card reads "Card Added"', () => {
+        expect(resolveAccountStatus(account({ cardConnected: false, subscriptionInfo: null, ...CARD }), NOW)).toBe(ACCOUNT_STATUS.CARD_ADDED);
+        expect(resolveAccountStatus(account({ packageType: 'LITE', cardConnected: false, subscriptionInfo: null, ...CARD }), NOW)).toBe(ACCOUNT_STATUS.CARD_ADDED);
+    });
+
+    it('a paid plan, a trial and the terminal states still win over it', () => {
+        expect(resolveAccountStatus(account({ ...CARD }), NOW)).toBe(ACCOUNT_STATUS.PAID);
+        expect(resolveAccountStatus(account({ isInTrialPeriod: true, trialEndsDate: FUTURE, ...CARD }), NOW)).toBe(ACCOUNT_STATUS.TRIAL);
+        expect(resolveAccountStatus(account({ subscriptionStatus: 'cancelled', ...CARD }), NOW)).toBe(ACCOUNT_STATUS.CANCELLED);
+        expect(resolveAccountStatus(account({ subscriptionStatus: 'past_due', ...CARD }), NOW)).toBe(ACCOUNT_STATUS.EXPIRED);
+    });
+
+    it('without a card it is still "Signed Up"', () => {
+        expect(resolveAccountStatus(account({ cardConnected: false, subscriptionInfo: null, cardAddedAt: null }), NOW)).toBe(ACCOUNT_STATUS.SIGNED_UP);
+    });
+});
+
 describe('defensive', () => {
     it('a missing account does not throw', () => {
         expect(resolveAccountStatus(null, NOW)).toBe(ACCOUNT_STATUS.SIGNED_UP);

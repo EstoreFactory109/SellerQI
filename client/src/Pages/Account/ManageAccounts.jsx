@@ -537,6 +537,8 @@ const ManageAccounts = () => {
     cancelled: { color: 'text-red-500', label: 'Cancelled' },
     refunded: { color: 'text-orange-400', label: 'Refunded' },
     expired: { color: 'text-gray-400', label: 'Expired' },
+    // Paid with a card for a Fix it package, without a paid SellerQI plan.
+    card_added: { color: 'text-teal-400', label: 'Card Added' },
   };
 
   const getSubscriptionStatus = (user) => {
@@ -986,9 +988,19 @@ const ManageAccounts = () => {
           )}
         </td>
         <td className="px-2 py-2.5 text-center text-xs">
-          {user.cardConnected === true ? (
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-green-500/10 border border-green-500/20">
-              <Check className="w-4 h-4 text-green-400" aria-label="Card on file" />
+          {user.cardConnected === true || user.cardAddedAt ? (
+            <span
+              className="inline-flex flex-col items-center gap-0.5"
+              title={user.cardLast4 ? `${user.cardBrand ? `${user.cardBrand.toUpperCase()} ` : ''}•••• ${user.cardLast4}` : 'Card on file'}
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-green-500/10 border border-green-500/20">
+                <Check className="w-4 h-4 text-green-400" aria-label="Card on file" />
+              </span>
+              {user.cardLast4 && (
+                <span className="text-[10px] leading-none text-gray-400 whitespace-nowrap">
+                  {user.cardBrand ? `${user.cardBrand.charAt(0).toUpperCase()}${user.cardBrand.slice(1)} ` : ''}•••• {user.cardLast4}
+                </span>
+              )}
             </span>
           ) : user.cardConnected === false ? (
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-500/10 border border-red-500/20">
