@@ -256,6 +256,33 @@ function marketplaceYesterdayStr(country, now = new Date()) {
   return today ? addDaysToDateStr(today, -1) : null;
 }
 
+/**
+ * Hours after a marketplace's local midnight before Amazon's ADS data for the day that just
+ * ended is treated as complete. Ads reports for "yesterday" are partial right after midnight
+ * (Buoy Up, 30 Nov: stored at $31.36 / 40 clicks a few minutes after midnight, $33.15 / 43
+ * once complete). Env `ADS_SETTLE_HOURS`; `0` switches the rule off (end on yesterday, as before).
+ */
+const DEFAULT_ADS_SETTLE_HOURS = 3;
+
+/** The setting, read at call time so tests and operators can change it without a reload. */
+function currentAdsSettleHours() {
+  const raw = process.env.ADS_SETTLE_HOURS;
+  if (raw === undefined || raw === '') return DEFAULT_ADS_SETTLE_HOURS;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_ADS_SETTLE_HOURS;
+}
+
+/**
+ * The newest marketplace day whose ADS data is complete: yesterday once `settleHours` have
+ * passed since local midnight, the day before until then. Implemented by looking at the clock
+ * `settleHours` earlier, so it reuses the DST-correct `marketplaceYesterdayStr`.
+ *
+ */
+function adsSettledYesterdayStr(country, now = new Date(), settleHours = currentAdsSettleHours()) {
+  const base = now instanceof Date ? now : new Date(now);
+  return marketplaceYesterdayStr(country, new Date(base.getTime() - settleHours * 3600000));
+}
+
 module.exports = {
   COUNTRY_TO_TIMEZONE,
   DEFAULT_TIMEZONE,
@@ -264,6 +291,9 @@ module.exports = {
   marketplaceDayWindowISO,
   marketplaceTodayStr,
   marketplaceYesterdayStr,
+  adsSettledYesterdayStr,
+  currentAdsSettleHours,
+  DEFAULT_ADS_SETTLE_HOURS,
   addDaysToDateStr,
   timezoneOffsetMsAt,
 };

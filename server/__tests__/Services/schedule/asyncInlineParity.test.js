@@ -37,7 +37,7 @@ jest.mock('../../../models/amazon-ads/AsyncReportRequestModel.js', () => ({
 }));
 
 const { ScheduledIntegration: SI } = require('../../../Services/schedule/ScheduledIntegration.js');
-const { marketplaceTodayStr, marketplaceYesterdayStr, addDaysToDateStr } = require('../../../utils/marketplaceTimezone.js');
+const { marketplaceTodayStr, marketplaceYesterdayStr, adsSettledYesterdayStr, addDaysToDateStr } = require('../../../utils/marketplaceTimezone.js');
 
 const USER = '507f1f77bcf86cd799439011';
 const REGION = 'NA';
@@ -68,10 +68,15 @@ afterEach(() => {
 });
 
 describe('shared windows', () => {
-    test('the ads window is ADS_RESYNC_DAYS (15) days ending the marketplace\'s yesterday', () => {
+    test('the ads window is ADS_RESYNC_DAYS (30) days ending on the last SETTLED marketplace day', () => {
         const w = SI._adsResyncWindow(COUNTRY);
-        expect(w.endDate).toBe(marketplaceYesterdayStr(COUNTRY));
-        expect(w.startDate).toBe(addDaysToDateStr(w.endDate, -14));
+        expect(w.endDate).toBe(adsSettledYesterdayStr(COUNTRY));
+        expect(w.startDate).toBe(addDaysToDateStr(w.endDate, -29));
+    });
+
+    test('with ADS_SETTLE_HOURS=0 it ends on yesterday again (the old behaviour)', () => {
+        process.env.ADS_SETTLE_HOURS = '0';
+        expect(SI._adsResyncWindow(COUNTRY).endDate).toBe(marketplaceYesterdayStr(COUNTRY));
     });
 });
 
@@ -83,17 +88,56 @@ describe('phase wiring — async phases receive the inline windows', () => {
         delete process.env.FINANCE_ASYNC_USER_IDS;
     });
 
-    test('sched_ads passes the shared 15-day window', async () => {
+    test('sched_ads passes the shared 30-day window', async () => {
         const spy = jest.spyOn(SI, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
         await SI.executeScheduledAdsPhaseAsync(USER, REGION, COUNTRY, {});
         expect(spy.mock.calls[0][0].dateRange).toEqual(SI._adsResyncWindow(COUNTRY));
     });
 
-    test('sched_batch_4 passes the shared 15-day window', async () => {
+    test('sched_batch_4 passes the shared 30-day window', async () => {
         const spy = jest.spyOn(SI, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
         await SI.executeScheduledBatch4Phase(USER, REGION, COUNTRY, {});
         expect(spy).toHaveBeenCalled();
         expect(spy.mock.calls[0][0].dateRange).toEqual(SI._adsResyncWindow(COUNTRY));
+    });
+
+    describe('sched_ads_catchup — a day, or a range for the weekly deep pass', () => {
+        const names = (spy) => spy.mock.calls[0][0].services.map((x) => x.serviceName);
+
+        test('a single catchupDate runs all four ads services for that one day', async () => {
+            const spy = jest.spyOn(SI, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
+            await SI.executeAdsCatchupPhase(USER, REGION, COUNTRY, { catchupDate: '2026-11-20' });
+            expect(spy.mock.calls[0][0].dateRange).toEqual({ startDate: '2026-11-20', endDate: '2026-11-20' });
+            expect(names(spy).sort()).toEqual(['adsKeywordsPerformanceData', 'ppcMetricsAggregated', 'ppcSpendsBySKU', 'ppcSpendsDateWise']);
+        });
+
+        test('a catchupRange covers the whole range, and onlyServices limits it to PPCMetrics', async () => {
+            const spy = jest.spyOn(SI, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
+            await SI.executeAdsCatchupPhase(USER, REGION, COUNTRY, {
+                catchupRange: { startDate: '2026-10-03', endDate: '2026-10-31' },
+                onlyServices: ['ppcMetricsAggregated'],
+            });
+            expect(spy.mock.calls[0][0].dateRange).toEqual({ startDate: '2026-10-03', endDate: '2026-10-31' });
+            // Never the per-product service: saving old days there would push the recent 30 out of the newest batch.
+            expect(names(spy)).toEqual(['ppcMetricsAggregated']);
+        });
+
+        test('an invalid window is refused without running anything', async () => {
+            const spy = jest.spyOn(SI, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
+            for (const bad of [{}, { catchupDate: '11/30' }, { catchupRange: { startDate: '2026-11-05', endDate: '2026-11-01' } },
+                { catchupRange: { startDate: '2026-09-01', endDate: '2026-10-31' } }]) {   // 61 days: more than one report allows
+                const res = await SI.executeAdsCatchupPhase(USER, REGION, COUNTRY, bad);
+                expect(res.success).toBe(false);
+            }
+            expect(spy).not.toHaveBeenCalled();
+        });
+
+        test('_adsCatchupRange: a day, a range of up to 31 days, or null', () => {
+            expect(SI._adsCatchupRange({ catchupDate: '2026-11-30' })).toEqual({ startDate: '2026-11-30', endDate: '2026-11-30' });
+            expect(SI._adsCatchupRange({ catchupRange: { startDate: '2026-10-01', endDate: '2026-10-31' } })).toEqual({ startDate: '2026-10-01', endDate: '2026-10-31' });
+            expect(SI._adsCatchupRange({ catchupRange: { startDate: '2026-10-01', endDate: '2026-11-01' } })).toBeNull();   // 32 days
+            expect(SI._adsCatchupRange(undefined)).toBeNull();
+        });
     });
 
     test('sched_batch_1_2 names its run by the marketplace\'s today', async () => {

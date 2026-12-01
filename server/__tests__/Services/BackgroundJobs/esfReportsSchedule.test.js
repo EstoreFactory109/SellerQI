@@ -37,23 +37,26 @@ afterEach(() => {
     });
 });
 
-/** A Thursday, deliberately: the bug shipped a Monday for a Saturday job. */
-const THURSDAY = new Date('2026-10-01T12:00:00Z');
+/**
+ * A Thursday, deliberately: the bug shipped a Monday for a Saturday job. 8 Oct rather than
+ * 1 Oct so the next send is the weekly one (from 1 Oct the monthly, on the 3rd, comes first).
+ */
+const THURSDAY = new Date('2026-10-08T12:00:00Z');
 const ALL_KEYS = ['account-overview', 'buybox', 'review-requests', 'inventory-restock',
     'fba-aged-inventory', 'monthly-performance', 'listings-audit'];
 
 describe('lastRunFor', () => {
     // The review report covers the 7 days up to this instant, so consecutive editions meet
     // exactly: no order is reported twice, none falls between two reports.
-    test('from a Thursday it is the PREVIOUS Saturday send', () => {
+    test('from a Thursday it is the PREVIOUS Tuesday send', () => {
         expect(schedule.lastRunFor('weekly', { now: THURSDAY }).toISOString())
-            .toBe('2026-09-26T08:00:00.000Z');
+            .toBe('2026-10-06T08:00:00.000Z');
     });
 
     test('a run starting on the dot, or late, still ends its week at its own send time', () => {
-        for (const at of ['2026-10-03T08:00:00Z', '2026-10-03T08:00:30Z', '2026-10-03T14:00:00Z', '2026-10-09T23:59:00Z']) {
+        for (const at of ['2026-10-06T08:00:00Z', '2026-10-06T08:00:30Z', '2026-10-06T14:00:00Z', '2026-10-12T23:59:00Z']) {
             expect(schedule.lastRunFor('weekly', { now: new Date(at) }).toISOString())
-                .toBe('2026-10-03T08:00:00.000Z');
+                .toBe('2026-10-06T08:00:00.000Z');
         }
     });
 
@@ -64,21 +67,21 @@ describe('lastRunFor', () => {
 });
 
 describe('nextRunFor', () => {
-    test('weekly from a Thursday is the coming SATURDAY, as an instant', () => {
+    test('weekly from a Thursday is the coming TUESDAY, as an instant', () => {
         expect(schedule.nextRunFor('weekly', { now: THURSDAY }).toISOString())
-            .toBe('2026-10-03T08:00:00.000Z');
+            .toBe('2026-10-13T08:00:00.000Z');
     });
 
     test('from one minute after a run, it is the FOLLOWING week', () => {
         // The off-by-one that would have a client staring at a card saying "today".
-        const justAfter = new Date('2026-10-03T08:01:00Z');
+        const justAfter = new Date('2026-10-13T08:01:00Z');
 
         expect(schedule.nextRunFor('weekly', { now: justAfter }).toISOString())
-            .toBe('2026-10-10T08:00:00.000Z');
+            .toBe('2026-10-20T08:00:00.000Z');
     });
 
     test.each([
-        ['monthly', '2026-11-01T08:30:00.000Z'],
+        ['monthly', '2026-11-03T08:30:00.000Z'],   // the 3rd: the whole month is in by then
         ['quarterly', '2027-01-01T08:45:00.000Z'],
     ])('%s lands on its slot', (cadence, expected) => {
         expect(schedule.nextRunFor(cadence, { now: THURSDAY }).toISOString()).toBe(expected);
@@ -91,10 +94,10 @@ describe('nextRunFor', () => {
         jest.resetModules();
         const tz = require(SCHEDULE);
 
+        expect(tz.nextRunFor('weekly', { now: new Date('2026-10-22T12:00:00Z') }).toISOString())
+            .toBe('2026-10-27T12:00:00.000Z');   // EDT
         expect(tz.nextRunFor('weekly', { now: new Date('2026-10-29T12:00:00Z') }).toISOString())
-            .toBe('2026-10-31T12:00:00.000Z');   // EDT
-        expect(tz.nextRunFor('weekly', { now: new Date('2026-11-05T12:00:00Z') }).toISOString())
-            .toBe('2026-11-07T13:00:00.000Z');   // EST
+            .toBe('2026-11-03T13:00:00.000Z');   // EST
     });
 
     test('biweekly only ever lands on an even ISO week', () => {
@@ -106,9 +109,9 @@ describe('nextRunFor', () => {
         }
     });
 
-    test('biweekly skips a week when the coming Saturday is odd', () => {
+    test('biweekly skips a week when the coming Tuesday is odd', () => {
         // Proves the filter does something, rather than the dates happening to line up.
-        const from = new Date('2026-10-08T12:00:00Z');
+        const from = new Date('2026-10-15T12:00:00Z');
         const weekly = schedule.nextRunFor('weekly', { now: from });
         const biweekly = schedule.nextRunFor('biweekly', { now: from });
 
@@ -122,7 +125,7 @@ describe('nextRunFor', () => {
         jest.resetModules();
 
         expect(require(SCHEDULE).nextRunFor('weekly', { now: THURSDAY }).toISOString())
-            .toBe('2026-10-05T09:00:00.000Z');   // Monday
+            .toBe('2026-10-12T09:00:00.000Z');   // Monday
     });
 
     test('returns null for an unreadable override instead of throwing', () => {
@@ -146,7 +149,7 @@ describe('nextScheduledReport', () => {
         expect(next.status).toBe('scheduled');
         expect(next.cadence).toBe('weekly');
         expect(next.cadenceLabel).toBe('Weekly');
-        expect(next.at).toBe('2026-10-03T08:00:00.000Z');
+        expect(next.at).toBe('2026-10-13T08:00:00.000Z');
         expect(next.reportCount).toBe(3);
     });
 
@@ -163,7 +166,7 @@ describe('nextScheduledReport', () => {
         const next = run(['fba-aged-inventory']);
 
         expect(next.cadence).toBe('monthly');
-        expect(next.at).toBe('2026-11-01T08:30:00.000Z');
+        expect(next.at).toBe('2026-11-03T08:30:00.000Z');
     });
 
     test('says nothing is scheduled rather than inventing a date', () => {

@@ -268,9 +268,15 @@ export const useDashboardData = (autoFetch = true) => {
         numberOfProductsWithIssues: p1.numberOfProductsWithIssues ?? 0,
         totalProductCount: p1.totalProductCount ?? 0,
         activeProductCount: p1.activeProductCount ?? 0,
-        calendarMode: p1.calendarMode || 'default',
-        startDate: p1.startDate || null,
-        endDate: p1.endDate || null,
+        // The date window the page shows. Phase 1 only supplies the DEFAULT window; when the user
+        // picks a range in the Calendar it is written to state.Dashboard.DashBoardInfo
+        // (UpdateDashboardInfo / setDashboardDateRange) and never reaches phase 1's data. Reading
+        // only phase 1 here left every card that derives its range from this hook (the PPC cards,
+        // wasted spend, the KPI summary request) on the default window — the top bar showed the new
+        // range while the ads numbers did not move. The Calendar's selection wins when present.
+        calendarMode: legacyDashboardInfo?.calendarMode || p1.calendarMode || 'default',
+        startDate: legacyDashboardInfo?.startDate || p1.startDate || null,
+        endDate: legacyDashboardInfo?.endDate || p1.endDate || null,
         Country: p1.Country || null,
         hasPrecomputedIssues: p1.hasPrecomputedIssues ?? false,
         
@@ -292,7 +298,6 @@ export const useDashboardData = (autoFetch = true) => {
         totalOrdersCount: p3.totalOrdersCount ?? 0,
         ppcDateWiseMetrics: p3.ppcDateWiseMetrics || [],
         dateWiseTotalCosts: p3.dateWiseTotalCosts || [],
-        adsKeywordsPerformanceData: p3.adsKeywordsPerformanceData || [],
         moneyWastedInAds: p3.moneyWastedInAds ?? 0,
         
         // Phase 4: Top 4 products

@@ -40,7 +40,8 @@ const {
     isAdsDataStale,
     isWastedKeyword,
     buildNegatedIndex,
-    isNegated
+    isNegated,
+    spSalesSevenDay
 } = require('./AdsSignals.js');
 
 // Chunk size for yielding to event loop during large data processing
@@ -471,9 +472,8 @@ const calculateDateWiseTotalCosts = (dateWisePPCData) => {
         }
         
         dateWiseCosts[dateStr].cost += cost;
-        // Use sales14d (14-day attribution) to match Seller Central, fallback to sales7d
-        const sales = parseFloat(String(item.sales14d)) || parseFloat(String(item.sales7d)) || 0;
-        dateWiseCosts[dateStr].sales += sales;
+        // 7-day attribution, like the Dashboard cards and Amazon's console (see AdsSignals.spSalesSevenDay)
+        dateWiseCosts[dateStr].sales += spSalesSevenDay(item);
     });
     
     // Convert to array format and sort by date
@@ -509,9 +509,8 @@ const calculateCampaignWiseTotalSalesAndCost = (dateWisePPCData) => {
             }
             
             campaignWiseData[campaignId].spend += parseFloat(String(item.cost)) || 0;
-            // Use sales14d (14-day attribution) to match Seller Central, fallback to sales7d
-            const campaignSales = parseFloat(String(item.sales14d)) || parseFloat(String(item.sales7d)) || 0;
-            campaignWiseData[campaignId].sales += campaignSales;
+            // 7-day attribution, like the Dashboard cards and Amazon's console (see AdsSignals.spSalesSevenDay)
+            campaignWiseData[campaignId].sales += spSalesSevenDay(item);
         }
     });
     

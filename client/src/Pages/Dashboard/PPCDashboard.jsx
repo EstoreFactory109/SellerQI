@@ -64,7 +64,10 @@ import { parseLocalDate } from '../../utils/dateUtils.js';
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js';
 import { getAdsPerformanceVerdict } from '../../utils/adsPerformanceVerdict.js';
 import { usePPCData } from '../../hooks/usePageData.js';
-import { fetchDashboardPhase1 } from '../../redux/slices/PageDataSlice.js';
+import { fetchDashboardPhase1, fetchAdsKeywordsPerformance } from '../../redux/slices/PageDataSlice.js';
+
+// Stable empty list, so memoised filters below don't recompute on every render.
+const EMPTY_KEYWORDS = [];
 import { PageSkeleton, CampaignAnalysisSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { SkeletonBar } from '../../Components/Skeleton/Skeleton.jsx';
 import axiosInstance from '../../config/axios.config.js';
@@ -956,8 +959,12 @@ const PPCDashboard = () => {
   // Get campaignData from Redux store
   const campaignData = useSelector((state) => state.Dashboard.DashBoardInfo?.campaignData) || [];
   
-  // Get adsKeywordsPerformanceData from Redux store
-  const adsKeywordsPerformanceData = useSelector((state) => state.Dashboard.DashBoardInfo?.adsKeywordsPerformanceData) || [];
+  // Keyword performance rows, loaded by this page (they used to arrive with the main Dashboard's
+  // phase 3 — so this table was empty unless the Dashboard had been opened first).
+  const adsKeywordsPerformanceData = useSelector((state) => state.pageData?.adsKeywordsPerformance?.data) || EMPTY_KEYWORDS;
+  useEffect(() => {
+    dispatch(fetchAdsKeywordsPerformance());
+  }, [dispatch]);
   
   
   // Get dateWiseTotalCosts from Redux store - actual PPC spend data by date

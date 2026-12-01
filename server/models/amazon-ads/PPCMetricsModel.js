@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { marketplaceYesterdayStr, addDaysToDateStr } = require("../../utils/marketplaceTimezone.js");
+const { adsSettledYesterdayStr, addDaysToDateStr } = require("../../utils/marketplaceTimezone.js");
 
 // Schema for campaign type breakdown (SP, SB, SD, ST) — aligns with GetPPCMetrics CAMPAIGN_TYPES.
 // `sales` is the Seller Central default window (SP sales7d; SB/SD/ST `sales`, their only figure).
@@ -408,7 +408,9 @@ ppcMetricsSchema.statics.calculateMetricsForDateRange = async function(userId, c
  */
 ppcMetricsSchema.statics.rollupLastDays = async function(userId, country, region, days = 30, now = new Date()) {
     const userIdStr = userId?.toString() || userId;
-    const endDate = marketplaceYesterdayStr(country, now);
+    // Ends on the last SETTLED day, like the ads fetch and the KPI summary (ads data for the day that
+    // just ended is partial at first — adsSettledYesterdayStr).
+    const endDate = adsSettledYesterdayStr(country, now);
     const startDate = addDaysToDateStr(endDate, -(days - 1));
     return this.calculateMetricsForDateRange(userIdStr, country, region, startDate, endDate);
 };

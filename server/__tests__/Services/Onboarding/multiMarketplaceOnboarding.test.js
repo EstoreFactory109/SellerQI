@@ -109,6 +109,30 @@ describe('proposeProfileMapping', () => {
   });
 });
 
+describe('proposeProfileMapping with a shared Ads login', () => {
+  const owned = (profileId, countryCode, sellerId, type = 'seller') => ({ profileId, countryCode, type, sellerId });
+  const ME = 'A14Q65RZJVX0SB';
+
+  it('proposes this seller\'s profile when the login also holds other sellers\' in the same country', () => {
+    const profiles = [owned('1', 'US', 'OTHER1'), owned('2', 'US', 'OTHER2'), owned('3', 'US', ME), owned('4', 'CA', ME)];
+    const mapping = onboarding.proposeProfileMapping(['US', 'CA'], profiles, ME);
+    expect(mapping.map((m) => m.profileId)).toEqual(['3', '4']);
+    expect(mapping[0].candidates.map((c) => c.profileId)).toEqual(['3']); // others are never offered
+  });
+
+  it('offers nothing proposed (and nobody else\'s profiles) when the seller\'s own are ambiguous', () => {
+    const profiles = [owned('1', 'US', 'OTHER1'), owned('3', 'US', ME), owned('5', 'US', ME)];
+    const [us] = onboarding.proposeProfileMapping(['US'], profiles, ME);
+    expect(us.profileId).toBeNull();
+    expect(us.candidates.map((c) => c.profileId)).toEqual(['3', '5']);
+  });
+
+  it('falls back to the old rule for profiles stored before sellerId was kept', () => {
+    const profiles = [{ profileId: '1', countryCode: 'UK', type: 'seller' }];
+    expect(onboarding.proposeProfileMapping(['UK'], profiles, ME)[0].profileId).toBe('1');
+  });
+});
+
 describe('who gets the new flow', () => {
   const env = { ...process.env };
   afterEach(() => { process.env = { ...env }; });

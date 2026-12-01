@@ -33,7 +33,8 @@ const BuyBoxData = require('../../models/MCP/BuyBoxDataModel.js');
 const AccountHistory = require('../../models/user-auth/AccountHistory.js');
 const V2SellerPerformance = require('../../models/seller-performance/V2_Seller_Performance_ReportModel.js');
 const V1SellerPerformance = require('../../models/seller-performance/V1_Seller_Performance_Report_Model.js');
-const StrandedInventoryItem = require('../../models/inventory/StrandedInventoryUIDataItemModel.js');
+const { getStrandedInventoryUIData } = require('../inventory/StrandedInventoryUIDataService.js');
+const { freshInventoryReportOrNull } = require('./InventoryReportFreshness.js');
 const TopOpportunities = require('../../models/system/TopOpportunitiesModel.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const FbaInventoryApiDetail = require('../../models/inventory/FbaInventoryApiDetailModel.js');
@@ -104,6 +105,78 @@ const formatMonth = (value) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
     return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
+/** "Tue 24 Nov" — one day inside a reporting week. */
+const formatDay = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+};
+
+/* ------------------------------------------------------- reporting periods */
+
+const WEEK_DAYS = 7;
+
+/**
+ * The reporting week of every weekly report: [start, end) in whole UTC days.
+ *
+ * It is the 7 days before the day of the latest scheduled weekly send. With the default
+ * Tuesday send that is Tuesday 00:00 to the following Monday 24:00 — the week that ended
+ * the day before the report went out. Anchored to the schedule, not to "now minus 7 days",
+ * so consecutive editions meet exactly (nothing counted twice, no gap) however late a run
+ * starts, and a copy rebuilt or downloaded later in the week still shows the same week.
+ */
+const reportWeek = (now = new Date()) => {
+    const lastSend = lastRunFor('weekly', { now }) || now;
+    const end = new Date(`${toYmd(lastSend)}T00:00:00.000Z`);
+    const start = addDays(end, -WEEK_DAYS);
+    return { start, end, lastDay: addDays(end, -1) };
+};
+
+/** "24 Nov 2026 – 30 Nov 2026" — the week a weekly report covers. */
+const formatWeek = ({ start, lastDay }) => `${formatDate(start)} – ${formatDate(lastDay)}`;
+
+/**
+ * The whole calendar month before the one `now` falls in (UTC), as inclusive
+ * 'YYYY-MM-DD' bounds — the form every metric date is stored in.
+ */
+const previousMonth = (now = new Date()) => {
+    const y = now.getUTCFullYear();
+    const m = now.getUTCMonth();
+    const start = new Date(Date.UTC(y, m - 1, 1));
+    const end = new Date(Date.UTC(y, m, 0));
+    return { start, end, startYmd: toYmd(start), endYmd: toYmd(end), days: end.getUTCDate() };
+};
+
+/** Every 'YYYY-MM-DD' from start to end inclusive. */
+const ymdRange = (start, end) => {
+    const out = [];
+    for (let d = new Date(start); d <= end; d = addDays(d, 1)) out.push(toYmd(d));
+    return out;
+};
+
+/** "Sun 29 Nov and Mon 30 Nov" / "Sat 28 Nov, Sun 29 Nov and Mon 30 Nov". */
+const listDays = (ymds) => {
+    const names = ymds.map((ymd) => formatDay(`${ymd}T00:00:00.000Z`));
+    return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+};
+
+/**
+ * A caveat naming the days of a period with no Amazon data yet (Amazon delivers 1-3 days
+ * late), or null when every day is in. Reports never hide a missing day: the reader is told.
+ */
+const missingDaysCaveat = (presentYmds, start, end, what) => {
+    const present = new Set(presentYmds);
+    const missing = ymdRange(start, end).filter((ymd) => !present.has(ymd));
+    if (!missing.length) return null;
+    if (missing.length > 3) {
+        // Longer than Amazon's normal lag: the account's data has stopped arriving.
+        const first = formatDay(`${missing[0]}T00:00:00.000Z`);
+        const last = formatDay(`${missing[missing.length - 1]}T00:00:00.000Z`);
+        return `SellerQI has no ${what} data from ${first} to ${last}, so those ${missing.length} days are not included.`;
+    }
+    return `No ${what} data yet for ${listDays(missing)} (Amazon sends it 1-3 days late), so ${missing.length === 1 ? 'that day is' : 'those days are'} not included.`;
 };
 
 /**
@@ -422,8 +495,10 @@ const REPORT_RESTOCK = { key: 'inventory-restock', name: 'Inventory Restock', ca
  * column this report needs. Two values are derived rather than stored: weeks of
  * cover (Amazon gives days) and reorder value (qty x price).
  */
-const buildRestock = async (userId, country, region) => {
-    const latest = await RestockInventoryRecommendations.findOne({ User: userId, country, region })
+const buildRestock = async (userId, country, region, { now = new Date() } = {}) => {
+    // Never a document captured after the report's moment, so a later rebuild or
+    // download shows what was sent.
+    const latest = await RestockInventoryRecommendations.findOne({ User: userId, country, region, createdAt: { $lte: now } })
         .sort({ createdAt: -1 })
         .lean();
 
@@ -567,7 +642,11 @@ const buildRestock = async (userId, country, region) => {
                 ? [highlight(`${rows[0].sku || rows[0].asin} carries the largest urgent reorder at ${cash(country, rows[0].reorderValue)}.`, 'watch')]
                 : []),
         ],
-        caveats: [],
+        // Same 7-day rule as the app (InventoryReportFreshness.js): past it, the app stops
+        // showing this report as today's position, so the reader is told how old it is.
+        caveats: freshInventoryReportOrNull(latest, 'Restock recommendations', { userId, country, region }, now)
+            ? []
+            : [`Amazon's restock report was last received on ${formatDate(latest.createdAt)}, ${Math.floor((now - new Date(latest.createdAt)) / 86400000)} days before this report, so these recommendations may be out of date. SellerQI's own pages stop showing a restock report once it is over 7 days old.`],
     };
 };
 
@@ -580,16 +659,17 @@ const REPORT_ACCOUNT = { key: 'account-overview', name: 'Weekly Account Overview
  * week-over-week spine from AccountHistory — which stores only health score,
  * product counts and issue counts, hence the caveat.
  */
-const buildAccountOverview = async (userId, country, region) => {
-    const [seller, history, performance, v1Performance, strandedCount, opportunities, suppressedReport] = await Promise.all([
+const buildAccountOverview = async (userId, country, region, { now = new Date() } = {}) => {
+    const [seller, history, performance, v1Performance, strandedDoc, opportunities, suppressedReport] = await Promise.all([
         Seller.findOne({ User: userId }).select('sellerAccount').lean(),
         AccountHistory.findOne({ User: userId, country, region }).lean(),
         // 17k of these have been collected and never shown to anyone.
         V2SellerPerformance.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
         // Counts Amazon reports separately from the policy statuses above.
         V1SellerPerformance.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
-        // Empty-snapshot marker rows (a clean stranded report) are not items.
-        StrandedInventoryItem.countDocuments({ User: userId, country, region, isEmptyMarker: { $ne: true } }),
+        // The latest stranded batch only, read the way the app reads it. Counting every
+        // stored row counted up to three batches at once (the service keeps three).
+        getStrandedInventoryUIData(userId, country, region).catch(() => null),
         // Written by the existing opportunity engine; keyed by userId as a string.
         TopOpportunities.findOne({ userId, country, region }).sort({ createdAt: -1 }).lean(),
         SuppressedListings.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
@@ -627,6 +707,15 @@ const buildAccountOverview = async (userId, country, region) => {
         if (num(product.quantity) > 0) activeWithStock += 1;
         else outOfStock += 1;
     }
+
+    // Stranded listings, counted exactly as the dashboard does (Analyse.js +
+    // DashboardCalculation.js): the newest batch, ignored when older than a week, unique
+    // ASINs among the Active listings.
+    const activeAsins = new Set(products.filter((p) => p?.asin && p.status === 'Active').map((p) => p.asin));
+    const freshStranded = freshInventoryReportOrNull(strandedDoc, 'Stranded inventory', { userId, country, region }, now);
+    const strandedCount = new Set(
+        (freshStranded?.strandedUIData || []).flat().filter((item) => item?.asin && activeAsins.has(item.asin)).map((item) => item.asin)
+    ).size;
 
     // AccountHistory is an append-only array; the last two entries are this
     // period and the one it is compared against.
@@ -823,7 +912,10 @@ const buildAccountOverview = async (userId, country, region) => {
     return {
         ...REPORT_ACCOUNT,
         available: true,
-        date: current ? `Week of ${formatDate(current.Date)}` : `As of ${formatDate(new Date())}`,
+        // The Tue-Mon week this edition belongs to. Health, listings and issues are the
+        // account's state when the report was built; the history rows are the app's own
+        // Account History entries.
+        date: formatWeek(reportWeek(now)),
         generatedAt: current?.Date || new Date(),
         tone: outOfStock > 0 ? 'watch' : 'good',
         insight: `${outOfStock} of ${products.length} listings out of stock`,
@@ -927,21 +1019,58 @@ const REPORT_BUYBOX = { key: 'buybox', name: 'Weekly Buybox Report', cadence: 'W
  * uses our own landed price as Amazon reports it, and an ASIN whose offer we
  * cannot see gets no gap at all rather than a misleading one.
  */
-const buildBuyBox = async (userId, country, region) => {
-    const [rawSnapshots, seller, pricing, suppressedReport] = await Promise.all([
-        // Empty days (totalProducts 0) are "no data", not "everything lost", and a
-        // day captured twice must not count as two snapshots in the losing streak.
-        BuyBoxData.find({ User: userId, country, region, totalProducts: { $gt: 0 } })
-            .sort({ date: -1, createdAt: -1 }).limit(8 * 3).lean(),
+const buildBuyBox = async (userId, country, region, { now = new Date() } = {}) => {
+    // The newest Data Kiosk day INSIDE the reporting week (Tue-Mon), never a day from the
+    // next week: a copy rebuilt or downloaded later must show what was sent.
+    const week = reportWeek(now);
+    const weekLastYmd = toYmd(week.lastDay);
+    // Empty days (totalProducts 0) are "no data", not "everything lost", and a
+    // day captured twice must not count as two snapshots in the losing streak.
+    const base = { User: userId, country, region, totalProducts: { $gt: 0 } };
+    const [dayList, seller, pricing, suppressedReport] = await Promise.all([
+        BuyBoxData.distinct('date', { ...base, date: { $lte: weekLastYmd } }),
         Seller.findOne({ User: userId }).select('sellerAccount').lean(),
         CompetitiveOffers.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
         SuppressedListings.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
     ]);
 
-    const snapshots = latestCapturePerBuyBoxDay(rawSnapshots, 8);
+    // One capture (the newest) for each of the 8 newest days, fetched per day: some
+    // accounts store 20+ captures a day, so "the newest N documents" can cover a
+    // single day and silently drop the rest of the week.
+    const newestDays = [...new Set((dayList || []).map((d) => String(d).slice(0, 10)))].sort().reverse().slice(0, 8);
+    const perDay = await Promise.all(newestDays.map(async (ymd) => {
+        const docs = await BuyBoxData.find({ ...base, date: ymd }).sort({ createdAt: -1 }).limit(1).lean();
+        return (docs || []).find((doc) => String(doc.date || '').slice(0, 10) === ymd) || null;
+    }));
+    const snapshots = latestCapturePerBuyBoxDay(perDay.filter(Boolean), 8);
     const latest = snapshots[0];
     if (!latest) {
         return unavailable(REPORT_BUYBOX, 'No Buy Box data has been fetched for this marketplace yet.');
+    }
+
+    // The week's days Amazon has delivered (one capture each). Ownership is averaged over
+    // all of them; winning/losing counts and the action list stay on the newest day, the
+    // current state a manager acts on.
+    const shownYmd = String(latest.date || '').slice(0, 10);
+    const startYmd = toYmd(week.start);
+    const weekSnapshots = snapshots.filter((s) => {
+        const ymd = String(s.date || '').slice(0, 10);
+        return ymd >= startYmd && ymd <= weekLastYmd;
+    });
+    const weekYmds = weekSnapshots.map((s) => String(s.date).slice(0, 10)).sort();
+    const shownDay = formatDay(`${shownYmd}T00:00:00.000Z`);
+    let dayCaveat = null;
+    if (!weekSnapshots.length) {
+        dayCaveat = `Amazon has not sent any Buy Box data for the week ${formatWeek(week)} yet, so this shows the newest day available, ${shownDay}.`;
+    } else {
+        const present = new Set(weekYmds);
+        const notIn = ymdRange(week.start, week.lastDay).filter((ymd) => !present.has(ymd));
+        const span = weekYmds.length === 1
+            ? formatDay(`${weekYmds[0]}T00:00:00.000Z`)
+            : `${formatDay(`${weekYmds[0]}T00:00:00.000Z`)} – ${formatDay(`${weekYmds[weekYmds.length - 1]}T00:00:00.000Z`)}`;
+        dayCaveat = notIn.length
+            ? `Buy Box ownership is the average of ${span} (${weekYmds.length} of the week's 7 days); ${listDays(notIn)} ${notIn.length === 1 ? 'is' : 'are'} not in yet (Amazon sends Buy Box data 2-3 days late). Winning and losing counts are for ${shownDay}, the newest day.`
+            : `Buy Box ownership is the average of all 7 days of the week. Winning and losing counts are for ${shownDay}, the newest day.`;
     }
 
     // ASIN -> {sku, price} so the report reads per SKU, the way the buy box
@@ -970,7 +1099,21 @@ const buildBuyBox = async (userId, country, region) => {
 
     // Session-weighted, not a flat mean: an ASIN nobody visits should not move
     // the account's headline ownership as much as one carrying the traffic.
-    const ownershipRows = latest.asinBuyBoxData || [];
+    // Every ASIN-day of the week counts; with no day in the week, the newest day.
+    const ownershipRows = (weekSnapshots.length ? weekSnapshots : [latest]).flatMap((s) => s.asinBuyBoxData || []);
+    // Per ASIN, its own ownership averaged over the week's days it appeared in.
+    const weekByAsin = new Map();
+    for (const row of ownershipRows) {
+        const asin = row.childAsin || '';
+        const acc = weekByAsin.get(asin) || { sum: 0, days: 0 };
+        acc.sum += num(row.buyBoxPercentage);
+        acc.days += 1;
+        weekByAsin.set(asin, acc);
+    }
+    const weekOwnershipOf = (asin) => {
+        const acc = weekByAsin.get(asin || '');
+        return acc && acc.days ? round(acc.sum / acc.days, 1) : null;
+    };
     const sessionTotal = ownershipRows.reduce((sum, row) => sum + (row.sessions || 0), 0);
     const weightedOwnership = sessionTotal
         ? round(ownershipRows.reduce((sum, row) => sum + num(row.buyBoxPercentage) * (row.sessions || 0), 0) / sessionTotal, 1)
@@ -1066,6 +1209,7 @@ const buildBuyBox = async (userId, country, region) => {
                 // Amazon's own ownership figure for the period, which is the
                 // difference between "lost it once" and "never holds it".
                 ownership: round(num(row.buyBoxPercentage), 1),
+                weekOwnership: weekOwnershipOf(row.childAsin),
                 periodsLosing: consecutiveLosing(row.childAsin),
                 sessions: row.sessions || 0,
                 unitsOrdered: row.unitsOrdered || 0,
@@ -1109,6 +1253,7 @@ const buildBuyBox = async (userId, country, region) => {
                 { label: 'Losing', value: losing.length, tone: losing.length > 0 ? 'watch' : 'good' },
                 { label: 'Below 50%', value: latest.productsWithLowBuyBox || 0, tone: (latest.productsWithLowBuyBox || 0) > 0 ? 'watch' : 'good' },
                 { label: 'Buy Box ownership', value: weightedOwnership, format: 'percent', tone: weightedOwnership >= 90 ? 'good' : 'watch' },
+                { label: 'Days of the week in report', value: weekSnapshots.length },
                 { label: 'Snapshots on file', value: snapshots.length },
                 // Only once a source has reported: before that, 0 is not known.
                 ...(suppression.captured
@@ -1137,6 +1282,7 @@ const buildBuyBox = async (userId, country, region) => {
                 { key: 'competingSeller', label: 'Buy Box seller' },
                 { key: 'status', label: 'Status' },
                 { key: 'ownership', label: 'Buy Box %', format: 'percent' },
+                { key: 'weekOwnership', label: 'Week avg Buy Box %', format: 'percent' },
                 { key: 'periodsLosing', label: 'Snapshots losing', format: 'number' },
                 { key: 'sessions', label: 'Sessions', format: 'number' },
                 { key: 'unitsOrdered', label: 'Units', format: 'number' },
@@ -1195,6 +1341,7 @@ const buildBuyBox = async (userId, country, region) => {
                 : []),
         ],
         caveats: [
+            ...(dayCaveat ? [dayCaveat] : []),
             ...(pricingCaptured
                 ? [
                     `Buy Box prices were read from Amazon's offer feed on ${formatDate(pricingFetchedAt)} and move daily.`,
@@ -1232,11 +1379,13 @@ const REPORT_AGED = { key: 'fba-aged-inventory', name: 'FBA Aged Inventory', cad
  * report wants are genuinely absent rather than zero — hence the caveat, and
  * hence "of the units we can see" in the headline.
  */
-const buildAgedInventory = async (userId, country, region) => {
+const buildAgedInventory = async (userId, country, region, { now = new Date() } = {}) => {
+    // Never a snapshot taken after the report's moment, so a later rebuild shows what was sent.
+    const asOf = { $lte: now };
     const [latest, removals] = await Promise.all([
-        FbaInventoryPlanningData.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
+        FbaInventoryPlanningData.findOne({ User: userId, country, region, createdAt: asOf }).sort({ createdAt: -1 }).lean(),
         // Stock already on its way out, so it is not planned for removal twice.
-        RemovalOrders.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean(),
+        RemovalOrders.findOne({ User: userId, country, region, createdAt: asOf }).sort({ createdAt: -1 }).lean(),
     ]);
 
     const items = latest?.data || [];
@@ -1279,7 +1428,9 @@ const buildAgedInventory = async (userId, country, region) => {
     return {
         ...REPORT_AGED,
         available: true,
-        date: formatMonth(latest.createdAt),
+        // A stock snapshot, not a period total: say when it was taken, not a month name
+        // that reads like the month it covers.
+        date: `As of ${formatDate(latest.createdAt)}`,
         generatedAt: latest.createdAt,
         tone: band365plus > 0 ? 'watch' : 'neutral',
         insight: `${plural(items.length, 'ASIN')} tracked, ${plural(band365plus, 'unit')} over 365 days`,
@@ -1609,10 +1760,9 @@ const REPORT_REVIEWS = { key: 'review-requests', name: 'Review Requests', cadenc
 /**
  * The review-request results of ONE reporting week, with every order counted exactly once.
  *
- * The week is fixed to the weekly mail schedule: it ends at the most recent scheduled send
- * (Saturday 08:00 by default) and starts 7 days earlier. Consecutive editions meet exactly,
- * so nothing is reported twice and nothing falls between two reports, however late a run
- * starts or how often it is retried or test-sent.
+ * The week is reportWeek(): Tuesday to Monday, the week ending the day before the Tuesday
+ * send. Consecutive editions meet exactly, so nothing is reported twice and nothing falls
+ * between two reports, however late a run starts or how often it is retried or test-sent.
  *
  * An order is counted in the week its FINAL result became known, and never again:
  *   - request sent by SellerQI          -> week of reviewRequestLastSentAt
@@ -1626,18 +1776,8 @@ const REPORT_REVIEWS = { key: 'review-requests', name: 'Review Requests', cadenc
  * (Counting orders PURCHASED in the week, as this used to, showed a fraction of the requests
  * really sent: Amazon only allows a request from about 5 days after delivery.)
  */
-const REVIEW_WEEK_DAYS = 7;
-
-/**
- * [start, end) of the reporting week: the 7 whole UTC days before the day of the latest
- * weekly send. Whole days so the dates printed on the report are exactly what it counts
- * (a send-time boundary like Sat 08:00 would make "14-20 Nov" quietly include 21 Nov).
- */
-const reviewReportWeek = (now = new Date()) => {
-    const lastSend = lastRunFor('weekly', { now }) || now;
-    const end = new Date(`${toYmd(lastSend)}T00:00:00.000Z`);
-    return { start: addDays(end, -REVIEW_WEEK_DAYS), end };
-};
+/** Kept for scripts/verifyEsfReportData.js and older callers: the shared reporting week. */
+const reviewReportWeek = reportWeek;
 
 const buildReviewRequests = async (userId, country, region, { now = new Date() } = {}) => {
     const newest = await ReviewOrder.findOne({ User: userId, country, region })
@@ -1652,7 +1792,7 @@ const buildReviewRequests = async (userId, country, region, { now = new Date() }
     const { start, end } = reviewReportWeek(now);
     const newestOrderDay = new Date(`${toYmd(new Date(newest.purchaseDate))}T00:00:00.000Z`);
     // Orders newer than this are not in SellerQI yet, so they cannot have been handled.
-    const daysBehind = Math.round((utcToday() - newestOrderDay) / 86400000);
+    const daysBehind = Math.round((new Date(`${toYmd(now)}T00:00:00.000Z`) - newestOrderDay) / 86400000);
 
     // Orders whose request window closed during the week: purchased exactly
     // maxOrderAgeDays before it. The sender never looks at them again.
@@ -1728,7 +1868,7 @@ const buildReviewRequests = async (userId, country, region, { now = new Date() }
     return {
         ...REPORT_REVIEWS,
         available: true,
-        date: `Week of ${formatDate(start)}`,
+        date: formatWeek({ start, lastDay }),
         generatedAt: end,
         tone: failed > 0 ? 'watch' : 'neutral',
         insight: `${plural(sent, 'request')} sent this week`,
@@ -1897,6 +2037,9 @@ const sumTraffic = async (userId, country, region, startDate, endDate) => {
         country,
         region,
         date: { $gte: startDate, $lte: endDate },
+        // An empty capture (totalProducts 0) is "no data", not a day of zero traffic;
+        // without this a later empty capture of a day replaced the full one.
+        totalProducts: { $gt: 0 },
     })
         .sort({ date: 1, createdAt: 1 })
         .select('date asinBuyBoxData')
@@ -2024,40 +2167,48 @@ const monthlyCharts = ({ country, categories, sales, adSales, organic, acos, tac
     return charts;
 };
 
-const buildMonthlyPerformance = async (userId, country, region) => {
-    // Anchor on the newest day we actually hold, NOT on the last complete
-    // calendar month. Metric backfills run on a schedule and lag by weeks, so
-    // asking for "last month" reported nothing for accounts holding months of
-    // sales — the data was simply older than the window.
-    //
-    // The sales anchor is the newest DailySkuFinance day; SalesOnlyMetrics is
-    // consulted only for a marketplace with no finance rows at all.
-    const [latestLive, latestPpc] = await Promise.all([
+const buildMonthlyPerformance = async (userId, country, region, { now = new Date() } = {}) => {
+    // Always the COMPLETE previous calendar month, compared with the complete month before
+    // it. The report goes out on the 3rd, by which time Amazon has delivered the whole
+    // month; any day still missing is named in a caveat rather than silently left out.
+    // (It used to follow the newest data day, which reported a 1-2 day sliver of the new
+    // month when data had already arrived, and its like-for-like comparison window ran
+    // into the reported month whenever that month had 31 days.)
+    const month = previousMonth(now);
+    const before = previousMonth(month.start);
+    const currentStart = month.start;
+    const currentEnd = month.end;
+    const previousStart = before.start;
+    const previousEnd = before.end;
+    const partial = false;
+    const spanDays = month.days - 1;
+
+    // Which days of the month hold sales data: DailySkuFinance (what the app's
+    // Profitability page reads), else SalesOnlyMetrics for a marketplace without it.
+    const [financeDays, salesOnlyDays, anyPpc, newestFinance, newestSalesOnly] = await Promise.all([
+        DailySkuFinance.distinct('date', { User: userId, country, region, date: { $gte: month.startYmd, $lte: month.endYmd } }),
+        SalesOnlyMetrics.distinct('date', { User: userId, country, region, date: { $gte: month.startYmd, $lte: month.endYmd } }),
+        PPCMetrics.findOne({ userId: String(userId), country, region }).select('metricDate').lean(),
         DailySkuFinance.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
-        PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
+        SalesOnlyMetrics.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
     ]);
-    const latestSales = latestLive
-        || await SalesOnlyMetrics.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean();
-
-    // Both are YYYY-MM-DD, so a plain string compare picks the later day.
-    const latestYmd = [latestSales?.date, latestPpc?.metricDate].filter(Boolean).sort().pop();
-    if (!latestYmd) {
-        return unavailable(REPORT_MONTHLY, 'No sales or advertising data has been recorded for this marketplace yet.');
+    const useFinance = financeDays.length > 0;
+    const salesDays = (useFinance ? financeDays : salesOnlyDays).map((d) => String(d).slice(0, 10));
+    if (!salesDays.length && !anyPpc) {
+        const everSold = await DailySkuFinance.findOne({ User: userId, country, region }).select('date').lean()
+            || await SalesOnlyMetrics.findOne({ User: userId, country, region }).select('date').lean();
+        if (!everSold) {
+            return unavailable(REPORT_MONTHLY, 'No sales or advertising data has been recorded for this marketplace yet.');
+        }
     }
-
-    const anchor = new Date(`${latestYmd}T00:00:00.000Z`);
-    const currentStart = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1));
-    // Day 0 of the next month is the last day of this one.
-    const monthEnd = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0));
-    const currentEnd = anchor < monthEnd ? anchor : monthEnd;
-    const partial = currentEnd < monthEnd;
-
-    // A part-month must never be compared against a whole one — that alone
-    // would read as a double-digit collapse in sales. Match the day count, the
-    // same rule the ESF client dashboard uses for its comparison window.
-    const spanDays = Math.round((currentEnd - currentStart) / 86400000);
-    const previousStart = new Date(Date.UTC(currentStart.getUTCFullYear(), currentStart.getUTCMonth() - 1, 1));
-    const previousEnd = addDays(previousStart, spanDays);
+    // Only the END of the month can be "not delivered yet": Amazon's lag is trailing. A gap in
+    // the middle of the month, with data after it, is a day with no sales, not missing data.
+    // And once any later day has arrived, the whole month has been delivered.
+    const newestYmd = String((useFinance ? newestFinance : newestSalesOnly)?.date || '').slice(0, 10);
+    const lastSalesDay = salesDays.slice().sort().pop();
+    const missingSalesDays = lastSalesDay && newestYmd <= month.endYmd && lastSalesDay < month.endYmd
+        ? missingDaysCaveat([], addDays(new Date(`${lastSalesDay}T00:00:00.000Z`), 1), month.end, 'sales')
+        : null;
 
     const seller = await Seller.findOne({ User: userId }).select('sellerAccount').lean();
     const account = (seller?.sellerAccount || []).find((a) => a.region === region && a.country === country);
@@ -2317,6 +2468,7 @@ const buildMonthlyPerformance = async (userId, country, region) => {
             ...(!salesKnown
                 ? [`Total sales are not available for ${periodLabel} - no finance data has been recorded for it yet - so total and organic sales, TACOS and average selling price are not shown.`]
                 : []),
+            ...(missingSalesDays ? [missingSalesDays] : []),
             ...(partial
                 ? [`${formatMonth(currentStart)} is still incomplete - this covers the ${spanDays + 1} days to ${formatDate(currentEnd)}, compared against the same ${spanDays + 1} days of ${formatMonth(previousStart)} so the two are like for like.`]
                 : []),
@@ -2407,11 +2559,11 @@ const takeawayOf = (highlights) => {
  * @param {string} country
  * @param {string} region
  */
-const getEsfReports = async (userId, country, region) => {
+const getEsfReports = async (userId, country, region, { now = new Date() } = {}) => {
     const startTime = Date.now();
 
     const built = await Promise.all(
-        Object.values(BUILDERS).map(({ meta, build }) => settle(meta, () => build(userId, country, region)))
+        Object.values(BUILDERS).map(({ meta, build }) => settle(meta, () => build(userId, country, region, { now })))
     );
     // Not .map(toCard): map would pass each index as toCard's row limit.
     const reports = built.map((report) => toCard(report));
@@ -2445,11 +2597,11 @@ const getEsfReports = async (userId, country, region) => {
  *
  * @returns {Promise<{rows, columns, page, pageSize, totalRows, totalPages}>}
  */
-const getEsfReportRows = async (userId, country, region, reportKey, { page = 1, limit = PREVIEW_ROWS } = {}) => {
+const getEsfReportRows = async (userId, country, region, reportKey, { page = 1, limit = PREVIEW_ROWS, now = new Date() } = {}) => {
     const entry = BUILDERS[reportKey];
     if (!entry) return null;
 
-    const report = await settle(entry.meta, () => entry.build(userId, country, region));
+    const report = await settle(entry.meta, () => entry.build(userId, country, region, { now }));
     if (!report.available || !report.summary) {
         return { key: reportKey, available: false, reason: report.reason, rows: [], columns: [], page: 1, pageSize: limit, totalRows: 0, totalPages: 0 };
     }
@@ -2865,6 +3017,9 @@ module.exports = {
     // exported for tests and scripts/verifyEsfReportData.js
     buildReviewRequests,
     reviewReportWeek,
+    reportWeek,
+    previousMonth,
+    missingDaysCaveat,
     num,
     pctChange,
     PREVIEW_ROWS,

@@ -18,6 +18,7 @@
  */
 
 const mongoose = require('mongoose');
+const { getAdsReportDateRange } = require('../../utils/reportDateRange.js');
 const logger = require('../../utils/Logger.js');
 const Schema = mongoose.Schema;
 
@@ -249,12 +250,10 @@ productWiseSponsoredAdsItemSchema.statics.deleteOldBatches = async function(user
 productWiseSponsoredAdsItemSchema.statics.aggregateSpendByAsin = async function(userId, country, region) {
     const uid = userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId);
 
-    const now = new Date();
-    const endD = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
-    const startD = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1 - 30));
-    const fmt = (d) => d.toISOString().split('T')[0];
-    const endStr = fmt(endD);
-    const startStr = fmt(startD);
+    // The same 30-day window as every other ads number: marketplace-local days ending on the last
+    // SETTLED day. It used to be a 31-day UTC window (a day more than the cards, in the wrong time
+    // zone), so per-ASIN spend and the Dashboard's PPC spend covered different days.
+    const { startDate: startStr, endDate: endStr } = getAdsReportDateRange(30, country);
 
     const aggregationResult = await this.aggregate([
         {

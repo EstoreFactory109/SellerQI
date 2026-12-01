@@ -69,6 +69,7 @@ const {
     getDashboardPhase1,
     getDashboardPhase2,
     getDashboardPhase3,
+    getAdsKeywordsPerformance,
     // Phased profitability endpoints (parallel loading)
     getProfitabilityMetrics,
     getProfitabilityChart,
@@ -184,6 +185,8 @@ router.get('/dashboard-phase2', auth, getLocation, analyseDataCache(3600, 'dashb
 
 // Phase 3: Charts (~200ms) - datewiseSales, ppcDateWiseMetrics, orders, products, adsKeywordsData
 router.get('/dashboard-phase3', auth, getLocation, analyseDataCache(3600, 'dashboard-phase3'), getDashboardPhase3);
+// The PPC Dashboard's keyword performance rows (used to ride along in phase 3).
+router.get('/ads-keywords-performance', auth, getLocation, analyseDataCache(3600, 'ads-keywords-performance'), getAdsKeywordsPerformance);
 
 // ===== PROFITABILITY DASHBOARD =====
 // OPTIMIZED: Returns profitability-specific calculated data (3-4x faster than before)

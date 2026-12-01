@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import axiosInstance from "../../config/axios.config";
+import { mapAdsProfile } from '../../utils/adsProfiles.js';
 import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
 import { devLog, devWarn } from "../../utils/devLogger.js";
 import {
@@ -264,13 +265,8 @@ const FetchingTokens = () => {
               const dataArray = profileResponse.data.data || profileResponse.data || [];
               
               if (Array.isArray(dataArray) && dataArray.length > 0) {
-                profileData = dataArray.map((scope, index) => ({
-                  id: `PF${String(index + 1).padStart(3, '0')}`,
-                  profileId: String(scope.profileId || scope.profile_id || 'Unknown'),
-                  name: String(scope.accountInfo?.name || scope.name || 'Unknown'),
-                  currency: String(scope.currencyCode || 'Unknown'),
-                  country: String(scope.countryCode || scope.country_code || scope.country || 'Unknown')
-                }));
+                // Same mapping as the profile page (keeps matchesSeller, so its own profile is pre-chosen).
+                profileData = dataArray.map(mapAdsProfile);
                 devLog("Profile IDs fetched successfully:", profileData.length, "profiles");
               }
             }

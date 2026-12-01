@@ -118,7 +118,7 @@ async function releaseSweepLock(lockKey) {
 
 function setupSweeperCron() {
     const cron = require('node-cron');
-    const { sweep, sweepFinance, sweepFinanceDeepResync, sweepStaleSessions, sweepStalledPipelines, sweepDocumentSizes } = require('./freshnessSweeper.js');
+    const { sweep, sweepFinance, sweepFinanceDeepResync, sweepAdsDeepResync, sweepStaleSessions, sweepStalledPipelines, sweepDocumentSizes } = require('./freshnessSweeper.js');
 
     const job = cron.schedule(SWEEP_INTERVAL_CRON, async () => {
         const lockKey = 'freshness-sweeper-tick';
@@ -182,6 +182,15 @@ function setupSweeperCron() {
                     logger.info('[FreshnessSweeperStandalone] Finance deep re-sync complete', deepSummary);
                 } catch (deepErr) {
                     logger.error('[FreshnessSweeperStandalone] Finance deep re-sync failed', { error: deepErr?.message, stack: deepErr?.stack });
+                }
+                // Weekly ads deep re-sync (days 31–59 back; each account on its own weekday, so a
+                // given account is enqueued once a week by this once-a-day tick). Own try: it can
+                // never block, or be blocked by, the finance deep re-sync.
+                try {
+                    const adsDeepSummary = await sweepAdsDeepResync();
+                    logger.info('[FreshnessSweeperStandalone] Ads deep re-sync complete', adsDeepSummary);
+                } catch (adsDeepErr) {
+                    logger.error('[FreshnessSweeperStandalone] Ads deep re-sync failed', { error: adsDeepErr?.message, stack: adsDeepErr?.stack });
                 }
             } else {
                 logger.info(`[FreshnessSweeperStandalone] Skipping deep re-sync this tick (runs at ${DEEP_RESYNC_HOUR}:00 UTC; now ${nowHourUtc}:00)`);

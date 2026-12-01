@@ -18,6 +18,7 @@ import { fetchLatestPPCMetrics, selectPPCSummary, selectLatestPPCMetricsLoading,
 import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading } from '../../redux/slices/PPCCampaignAnalysisSlice.js'
 import { parseLocalDate } from '../../utils/dateUtils.js'
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js'
+import { selectPpcKpiForRange } from '../../utils/dashboardPpcWindow.js'
 import { useQMate } from '../../contexts/QMateContext.js'
 import { useDashboardData } from '../../hooks/usePageData.js'
 import { devLog } from '../../utils/devLogger.js'
@@ -324,6 +325,18 @@ const DashboardContent = () => {
     };
   }, [isDateRangeSelected, ppcDateWiseMetrics, ppcSummaryLatest, dashboardInfo?.startDate, dashboardInfo?.endDate]);
   
+  // The server's KPI summary for EXACTLY the window on screen (any range, not just the last 30 days
+  // the rollup above covers). Used first for PPC Sales / Ad Spend, so they follow the date selection.
+  const ppcKPISummaryRangeKey = useSelector((state) => state.ppcCampaignAnalysis?.summary?.lastRangeKey)
+  const ppcKpi = selectPpcKpiForRange({
+    kpiSummary: ppcKPISummary,
+    kpiRangeKey: ppcKPISummaryRangeKey,
+    kpiLoading: ppcKPISummaryLoading,
+    startDate: isDateRangeSelected ? dashboardInfo?.startDate : null,
+    endDate: isDateRangeSelected ? dashboardInfo?.endDate : null,
+    calendarMode: dashboardInfo?.calendarMode,
+  })
+  
   // Fallback to legacy sponsored ads metrics from Redux
   const sponsoredAdsMetrics = useSelector((state) => state.Dashboard.DashBoardInfo?.sponsoredAdsMetrics);
   
@@ -503,6 +516,10 @@ const DashboardContent = () => {
 
   // Calculate PPC sales using PPCMetrics model (PRIMARY) or fallback to legacy data
   const calculatePPCSales = () => {
+    // The window on screen, aggregated by the server (any range). A range the user picked that has
+    // no ad data is 0 — never the legacy 30-day figure below.
+    if (ppcKpi.hasData) return ppcKpi.summary.sales || 0;
+    if (ppcKpi.matches && ppcKpi.userPickedRange) return 0;
     // Same priority as PPC Dashboard KPIs when not using a custom calendar range
     if (
       !isDateRangeSelected &&
@@ -527,6 +544,9 @@ const DashboardContent = () => {
 
   // Calculate PPC Spend using PPCMetrics model (PRIMARY) or fallback to legacy data
   const calculatePPCSpend = () => {
+    // The window on screen, aggregated by the server (see calculatePPCSales).
+    if (ppcKpi.hasData) return ppcKpi.summary.spend || 0;
+    if (ppcKpi.matches && ppcKpi.userPickedRange) return 0;
     if (
       !isDateRangeSelected &&
       ppcKPISummary &&
@@ -1311,7 +1331,9 @@ const DashboardContent = () => {
           </div>
           {/* Where your money goes */}
           <motion.div ref={totalSalesSectionRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className='rounded-2xl border overflow-visible mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-            {!isPhase3Complete ? (
+            {/* Phase 1 is all it needs (the date window). Waiting for phase 3 — the slowest
+                request on the page — used to hold Total Sales / Gross Profit back for seconds. */}
+            {!isPhase1Complete ? (
               <div className="p-5"><SkeletonChart height={220} /></div>
             ) : (
               <ErrorBoundary title="Sales Data Unavailable" message="Unable to load sales data.">

@@ -19,7 +19,7 @@ const ProductWiseSponsoredAdsItem = require('../../models/amazon-ads/ProductWise
 const SalesOnlyMetrics = require('../../models/MCP/SalesOnlyMetricsModel');
 const DailySkuFinance = require('../../models/finance/DailySkuFinanceModel');
 const logger = require('../../utils/Logger');
-const { getDefaultReportDateRange } = require('../../utils/reportDateRange');
+const { getAdsReportDateRange } = require('../../utils/reportDateRange');
 const { getCurrencyCode } = require('../../utils/marketplaceCurrency');
 const { loadLatestSnapshotDoc, loadKeywordSnapshot } = require('../../utils/ppcSnapshotLoader');
 // One rule for the wasted-keyword / zero-sale-term / migration tabs and the tasks.
@@ -133,12 +133,14 @@ const resolveDailyOrLegacyMatch = async (Model, baseMatch, startStr, endStr) => 
 };
 
 /**
- * Default 30-day string window (marketplace's yesterday−29 … yesterday) when no range is passed.
- * Same window the ads pipeline fetches and PPCMetrics.rollupLastDays reads — it used to be a
- * 31-day UTC window, so KPI boxes and the dashboard disagreed by a day at either end.
+ * Default 30-day string window (the last settled marketplace day −29 … that day) when no range is
+ * passed. Same window the ads pipeline fetches and PPCMetrics.rollupLastDays reads — it used to be
+ * a 31-day UTC window, so KPI boxes and the dashboard disagreed by a day at either end. It ends on
+ * the last SETTLED day (utils/marketplaceTimezone adsSettledYesterdayStr): ads data for the day
+ * that just ended is partial for its first hours, so it is not counted until it has settled.
  */
 const defaultReportWindowStrings = (country) => {
-    const { startDate, endDate } = getDefaultReportDateRange(30, country);
+    const { startDate, endDate } = getAdsReportDateRange(30, country);
     return { startStr: startDate, endStr: endDate };
 };
 

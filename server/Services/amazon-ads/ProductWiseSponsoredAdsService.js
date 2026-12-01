@@ -15,6 +15,8 @@ const ProductWiseSponsoredAdsItem = require('../../models/amazon-ads/ProductWise
 const logger = require('../../utils/Logger');
 const { getRedisClient } = require('../../config/redisConn');
 const { insertManyChunked } = require('../../utils/chunkedInsert');
+const { adsSettledYesterdayStr, addDaysToDateStr } = require('../../utils/marketplaceTimezone');
+const { productWiseRetentionDays } = require('../../utils/adsResyncConfig');
 
 // Every ad type this collection stores, i.e. what "we measured everything" means. Mirrors the enum on
 // ProductWiseSponsoredAdsItemModel.adType (:50-56); keep them in step.
@@ -202,6 +204,37 @@ async function saveProductWiseSponsoredAdsData(userId, country, region, sponsore
                 `[${preservedAdTypes.join('/')}] row(s) into batch ${batchId} across ` +
                 `${distinctDates.length} date(s) rather than deleting them.`
             );
+        }
+        // ROLLING RETENTION. The newest batch is what almost every reader sees, but a save only writes
+        // the days it fetched: a single-day catch-up made the newest batch ONE day, and a 15-day run
+        // left it 15 days while the older days dropped out of view (Buoy Up held 14–30 Nov, about half
+        // the month's spend). So every row still in an older batch that falls inside the retention
+        // window is moved into this batch. The (adType, date) rows this save replaced were deleted
+        // above, so nothing is duplicated; rows older than the window stay behind and
+        // deleteOldBatches purges them as before. Off when PRODUCTWISE_RETENTION_DAYS=0.
+        const retentionDays = productWiseRetentionDays();
+        if (retentionDays > 0) {
+            const settled = adsSettledYesterdayStr(country);
+            if (settled) {
+                const retentionStart = addDaysToDateStr(settled, -(retentionDays - 1));
+                const carried = await ProductWiseSponsoredAdsItem.updateMany(
+                    {
+                        userId: userObjectId,
+                        country,
+                        region,
+                        batchId: { $ne: batchId },
+                        // `date` is a YYYY-MM-DD string, so a lexicographic range is a calendar range.
+                        date: { $gte: retentionStart },
+                    },
+                    { $set: { batchId } }
+                );
+                if (carried?.modifiedCount) {
+                    logger.info(
+                        `[ProductWiseSponsoredAds] Carried ${carried.modifiedCount} row(s) from ${retentionStart} on into batch ${batchId} ` +
+                        `(${retentionDays}-day rolling retention) for ${country}-${region}.`
+                    );
+                }
+            }
         }
         const insertedCount = insertedCountFromChunks;
 

@@ -75,9 +75,11 @@ export const fetchPPCKPISummary = createAsyncThunk(
             const lastKey = summarySlice.lastRangeKey;
             const rangeKey = `${startDate || 'default'}__${endDate || 'default'}`;
 
-            // Return cached data if the same window was fetched recently
+            // Return cached data if the same window was fetched recently. Same { data, rangeKey } shape
+            // as a fetch: returning the bare summary reset lastRangeKey to null, so the next identical
+            // request missed the cache and nothing could tell which window the stored summary is for.
             if (!force && lastFetched && lastKey === rangeKey && (Date.now() - lastFetched) < CACHE_DURATION) {
-                return summarySlice.data;
+                return { data: summarySlice.data, rangeKey };
             }
 
             const params = {};

@@ -38,11 +38,16 @@ const { runFbaInventorySyncForMarketplace } = require('../Sp_API/FbaInventorySto
 const dashboardSliceService = require('../dashboard/DashboardSliceService.js');
 const { financeAsyncEnabledFor, adsAsyncEnabledFor } = require('../../utils/asyncFinanceGate.js');
 const { credentialSkipModeFor, MODES: CREDENTIAL_MODES } = require('../../utils/credentialSkipGate.js');
-const { marketplaceTodayStr, marketplaceYesterdayStr, addDaysToDateStr } = require('../../utils/marketplaceTimezone.js');
+const { marketplaceTodayStr, marketplaceYesterdayStr, adsSettledYesterdayStr, addDaysToDateStr } = require('../../utils/marketplaceTimezone.js');
 
-// How many days (ending yesterday) the daily ads phase re-fetches. Amazon attributes SB/SD
-// conversions for 14 days after the click; the 15th day is margin. See fetchScheduledApiData.
-const ADS_RESYNC_DAYS = 15;
+// How many days (ending on the last SETTLED day) the daily ads phase re-fetches. Amazon keeps
+// restating ads data after the fact — conversions attributed up to 14 days after the click, and
+// invalid clicks/impressions credited back for weeks — and 15 days left days 1–15 of every month
+// stale (Buoy Up, Nov 2026: +1…+23 impressions a day and one extra click, vs Amazon). 30 matches
+// the Ads API's 31-day limit for one report; the weekly deep pass (freshnessSweeper) covers days
+// 31–59. Env ADS_RESYNC_DAYS to tune (15 = the old window). Defined in utils/adsResyncConfig.js
+// so the sweeper's deep pass lines up with it.
+const { ADS_RESYNC_DAYS } = require('../../utils/adsResyncConfig.js');
 // The daily finance sync window, shared by the inline (fetchScheduledApiData) and async
 // (sched_finance) paths so they cannot drift — the async path once ran with resyncDays 0 and never
 // re-checked late refunds. Why each value is what it is: the comment above the financeSync call in
@@ -52,12 +57,30 @@ const { SLICE_KEYS } = dashboardSliceService;
 
 class ScheduledIntegration {
     /**
-     * The daily ads re-fetch window: ADS_RESYNC_DAYS days ending the marketplace's yesterday.
-     * One definition for the inline and async ads paths (see fetchScheduledApiData for why 15).
+     * The daily ads re-fetch window: ADS_RESYNC_DAYS days ending on the last SETTLED marketplace day
+     * (yesterday once ADS_SETTLE_HOURS have passed since local midnight, the day before until then —
+     * ads data for the day that just ended is partial at first). The sweeper fills the newest day in
+     * once it has settled. One definition for the inline and async ads paths.
      */
     static _adsResyncWindow(Country) {
-        const endDate = marketplaceYesterdayStr(Country);
+        const endDate = adsSettledYesterdayStr(Country);
         return { startDate: addDaysToDateStr(endDate, -(ADS_RESYNC_DAYS - 1)), endDate };
+    }
+
+    /**
+     * The window an ads catch-up job covers: a single `catchupDate`, or a `catchupRange` of at most
+     * 31 days (one Ads API report). Null when neither is valid.
+     */
+    static _adsCatchupRange(phaseData = {}) {
+        const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+        const r = phaseData?.catchupRange;
+        if (r) {
+            if (!isDay(r.startDate) || !isDay(r.endDate) || r.startDate > r.endDate) return null;
+            const days = (Date.parse(`${r.endDate}T00:00:00Z`) - Date.parse(`${r.startDate}T00:00:00Z`)) / 86400000 + 1;
+            return days <= 31 ? { startDate: r.startDate, endDate: r.endDate } : null;
+        }
+        const d = phaseData?.catchupDate;
+        return isDay(d) ? { startDate: d, endDate: d } : null;
     }
 
     /**
@@ -1071,10 +1094,12 @@ class ScheduledIntegration {
         // is the marketplace's yesterday, resolved DST-correctly by utils/marketplaceTimezone.js
         // (the old fixed UTC-7 offset was an hour off all winter).
         //
-        // The window re-fetches ADS_RESYNC_DAYS days ending yesterday so attributed sales can
-        // settle: Amazon attributes SB/SD conversions for 14 days after the click, so a date is
-        // not final until 14 days later. 15 gives one day of margin — at 14 the oldest date got
-        // its last refresh on the very day its attribution window closed.
+        // The window re-fetches ADS_RESYNC_DAYS (30) days ending on the last SETTLED day (yesterday
+        // once ADS_SETTLE_HOURS have passed since local midnight — the day that just ended is
+        // partial for its first hours; the sweeper adds it once it has settled). Re-reading 30 days
+        // lets attributed sales settle (SB/SD conversions count for 14 days after the click) AND
+        // picks up Amazon's later corrections to impressions/clicks; the weekly deep pass in the
+        // freshness sweeper covers days 31–59.
         //
         // Shared with the async ads phases via _adsResyncWindow so the two paths cannot drift.
         const { startDate: adsResyncStartDate, endDate: scheduleYesterday } = this._adsResyncWindow(Country);
@@ -1506,11 +1531,11 @@ class ScheduledIntegration {
                             return { success: false, error: error.message || 'MCP SalesOnly fetch failed', data: null };
                         });
                 } else if (functionKey === 'ppcMetricsAggregated') {
-                    // PPC Metrics Aggregated — daily schedule fetches the last ADS_RESYNC_DAYS (15)
+                    // PPC Metrics Aggregated — daily schedule fetches the last ADS_RESYNC_DAYS (30)
                     // days to capture the full attribution window across all campaign types:
                     //   SP uses sales7d (7-day window)
                     //   SB/SD use sales which is 14-day attribution
-                    // Re-fetching 15 days ensures every campaign type's metrics converge
+                    // Re-fetching 30 days ensures every campaign type's metrics converge
                     // to their final values. Uses upsertMetricsForDate (findOneAndUpdate)
                     // so re-fetched days are cleanly overwritten with the latest data.
                     // getPPCMetrics(accessToken, profileId, userId, country, region, refreshToken, startDate, endDate, saveToDatabase)
@@ -1631,7 +1656,7 @@ class ScheduledIntegration {
                             return { success: false, error: error.message || 'Finance Sync failed', data: null };
                         });
                 } else if (requiresAdsToken) {
-                    // Daily report services — fetch last ADS_RESYNC_DAYS (15) days to capture the full
+                    // Daily report services — fetch last ADS_RESYNC_DAYS (30) days to capture the full
                     // attribution window (SP=7d, SB/SD=14d). A click on Day N can
                     // generate an attributed sale up to 14 days later; re-fetching
                     // ensures each day's metrics converge to their final values.
@@ -3859,18 +3884,25 @@ class ScheduledIntegration {
      *    creation, polling, parsing, and per-date upsert writes. NO ads code
      *    is modified by this phase.
      *
-     * Expected phaseData shape:
-     *   { catchupDate: 'YYYY-MM-DD' }
+     * Expected phaseData shape (one of):
+     *   { catchupDate: 'YYYY-MM-DD' }                     — a single missing day (the sweeper)
+     *   { catchupRange: { startDate, endDate } }          — up to 31 days (the weekly deep pass)
+     * plus optionally `onlyServices: ['ppcMetricsAggregated', …]` to run just those services (the
+     * deep pass runs only PPCMetrics — see freshnessSweeper's ADS WEEKLY DEEP RE-SYNC note).
      */
     static async executeAdsCatchupPhase(userId, Region, Country, phaseData = {}) {
-        const catchupDate = phaseData?.catchupDate;
+        const range = this._adsCatchupRange(phaseData);
+        const catchupDate = range && range.startDate === range.endDate ? range.startDate : (range ? `${range.startDate}…${range.endDate}` : phaseData?.catchupDate);
         logger.info(`[ScheduledIntegration:AdsCatchupPhase] Starting for user ${userId}, ${Country}-${Region}, date=${catchupDate}`);
 
-        if (!catchupDate || !/^\d{4}-\d{2}-\d{2}$/.test(catchupDate)) {
-            const err = `Invalid catchupDate: ${catchupDate}. Expected YYYY-MM-DD.`;
+        if (!range) {
+            const err = `Invalid catch-up window: catchupDate=${phaseData?.catchupDate} catchupRange=${JSON.stringify(phaseData?.catchupRange)}. Expected YYYY-MM-DD, or a range of at most 31 days.`;
             logger.error(`[ScheduledIntegration:AdsCatchupPhase] ${err}`);
             return { success: false, error: err };
         }
+        const { startDate: rangeStart, endDate: rangeEnd } = range;
+        const only = Array.isArray(phaseData?.onlyServices) && phaseData.onlyServices.length ? new Set(phaseData.onlyServices) : null;
+        const wants = (name) => !only || only.has(name);
 
         // P8: non-blocking catch-up — same 4 ads services via the async engine, scoped to
         // the catch-up group + the single catchupDate. Re-runs itself via a delayed job and
@@ -3881,10 +3913,10 @@ class ScheduledIntegration {
                 require('../AmazonAds/GetPPCProductWise.js').adsAsync,
                 require('../AmazonAds/GetWastedSpendKeywords.js').adsAsync,
                 require('../AmazonAds/GetDateWiseSpendKeywords.js').adsAsync,
-            ];
+            ].filter((svc) => wants(svc.serviceName));
             return this._runAsyncAdsPhase({
                 userId, Region, Country, phaseData, group: 'sched_ads_catchup', services,
-                dateRange: { startDate: catchupDate, endDate: catchupDate },
+                dateRange: { startDate: rangeStart, endDate: rangeEnd },
             });
         }
 
@@ -3904,7 +3936,7 @@ class ScheduledIntegration {
             const { getKeywordPerformanceReport } = require('../AmazonAds/GetWastedSpendKeywords.js');
             const { getPPCSpendsDateWise } = require('../AmazonAds/GetDateWiseSpendKeywords.js');
 
-            const dateOpts = { startDate: catchupDate, endDate: catchupDate };
+            const dateOpts = { startDate: rangeStart, endDate: rangeEnd };
             const results = {};
 
             // Each service is wrapped so a failure of one doesn't abort the
@@ -3921,26 +3953,27 @@ class ScheduledIntegration {
                 }
             };
 
-            await Promise.all([
-                safeRun('ppcMetricsAggregated', () =>
-                    getPPCMetrics(AdsAccessToken, ProfileId, userId, Country, Region, AdsRefreshToken, catchupDate, catchupDate, true)
-                ),
-                safeRun('ppcSpendsBySKU', () =>
+            const inlineRuns = [
+                ['ppcMetricsAggregated', () =>
+                    getPPCMetrics(AdsAccessToken, ProfileId, userId, Country, Region, AdsRefreshToken, rangeStart, rangeEnd, true)
+                ],
+                ['ppcSpendsBySKU', () =>
                     tokenManager.wrapAdsFunction(getPPCSpendsBySKU, userId, ctx.RefreshToken, AdsRefreshToken)(
                         AdsAccessToken, ProfileId, userId, Country, Region, AdsRefreshToken, dateOpts
                     )
-                ),
-                safeRun('adsKeywordsPerformanceData', () =>
+                ],
+                ['adsKeywordsPerformanceData', () =>
                     tokenManager.wrapAdsFunction(getKeywordPerformanceReport, userId, ctx.RefreshToken, AdsRefreshToken)(
                         AdsAccessToken, ProfileId, userId, Country, Region, AdsRefreshToken, dateOpts
                     )
-                ),
-                safeRun('ppcSpendsDateWise', () =>
+                ],
+                ['ppcSpendsDateWise', () =>
                     tokenManager.wrapAdsFunction(getPPCSpendsDateWise, userId, ctx.RefreshToken, AdsRefreshToken)(
                         AdsAccessToken, ProfileId, userId, Country, Region, AdsRefreshToken, dateOpts
                     )
-                )
-            ]);
+                ],
+            ];
+            await Promise.all(inlineRuns.filter(([label]) => wants(label)).map(([label, fn]) => safeRun(label, fn)));
 
             const anySucceeded = Object.values(results).some(r => r?.success === true);
             const succeededCount = Object.values(results).filter(r => r?.success === true).length;

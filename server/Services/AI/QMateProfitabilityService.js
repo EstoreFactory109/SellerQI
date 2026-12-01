@@ -19,6 +19,7 @@ const logger = require('../../utils/Logger.js');
 // Fresh EconomicsMetrics, else live DailySkuFinance, else null. The big-account side
 // collection is only read for a stored doc (its rows are keyed by that doc's _id).
 const { loadLiveEconomics, isStoredEconomicsDoc } = require('../Finance/LiveEconomicsService.js');
+const { spSalesSevenDay } = require('../Calculations/AdsSignals.js');
 const SalesOnlyMetrics = require('../../models/MCP/SalesOnlyMetricsModel.js');
 const { hasSalesOnlyRows } = require('../../models/MCP/SalesOnlyMetricsModel.js');
 const AsinWiseSalesForBigAccounts = require('../../models/MCP/AsinWiseSalesForBigAccountsModel.js');
@@ -631,7 +632,11 @@ async function getDatewiseProfitability(userId, country, region) {
                 const dateKey = new Date(item.date).toISOString().split('T')[0];
                 ppcMap.set(dateKey, {
                     spend: item.cost || item.spend || 0,
-                    sales: item.sales14d || item.sales7d || item.sales || 0
+                    // 7-day SP sales, like the Dashboard cards (AdsSignals.spSalesSevenDay); `sales` is
+                    // only the fallback for records that carry neither window.
+                    sales: (item.sales7d !== undefined && item.sales7d !== null && item.sales7d !== '')
+                        ? spSalesSevenDay(item)
+                        : (item.sales14d || item.sales || 0)
                 });
             }
         });

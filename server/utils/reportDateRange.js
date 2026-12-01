@@ -11,7 +11,7 @@
  */
 
 const { toYyyyMmDd } = require("./metricDateKey.js");
-const { marketplaceYesterdayStr, addDaysToDateStr } = require("./marketplaceTimezone.js");
+const { marketplaceYesterdayStr, adsSettledYesterdayStr, addDaysToDateStr } = require("./marketplaceTimezone.js");
 
 const DEFAULT_LOOKBACK_DAYS = 30;
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,6 +33,21 @@ function getDefaultReportDateRange(lookbackDays = DEFAULT_LOOKBACK_DAYS, country
 }
 
 /**
+ * The ADS version of the default window: `lookbackDays` days ending on the last SETTLED marketplace
+ * day (see adsSettledYesterdayStr) rather than on "yesterday". Ads data for the day that just
+ * ended is partial for the first few hours, so the ads fetch and every ads reader end here — one
+ * definition, so the numbers on every page describe the same days. Finance keeps using
+ * getDefaultReportDateRange (its day is complete sooner).
+ */
+function getAdsReportDateRange(lookbackDays = DEFAULT_LOOKBACK_DAYS, country = "US", now = new Date()) {
+    const endDate = adsSettledYesterdayStr(country || "US", now);
+    return {
+        startDate: addDaysToDateStr(endDate, -(lookbackDays - 1)),
+        endDate,
+    };
+}
+
+/**
  * Resolve a (startDate, endDate) window for an Ads report.
  *
  * @param {Object} [options]
@@ -42,7 +57,8 @@ function getDefaultReportDateRange(lookbackDays = DEFAULT_LOOKBACK_DAYS, country
  * @param {string} [options.country]   Marketplace country for the default window (defaults to US).
  *
  * Behaviour:
- * - If BOTH dates are omitted → returns the default marketplace-local window.
+ * - If BOTH dates are omitted → returns the default marketplace-local ADS window (30 days ending on
+ *   the last settled day — see getAdsReportDateRange).
  * - If ONLY ONE is provided → throws (force the caller to be explicit).
  * - If BOTH are provided → validated, normalised, returned as-is.
  */
@@ -53,7 +69,8 @@ function resolveReportDateRange(options = {}) {
     const hasEnd = endDate != null && String(endDate).trim() !== "";
 
     if (!hasStart && !hasEnd) {
-        const { startDate: s, endDate: e } = getDefaultReportDateRange(lookbackDays, country);
+        // Ads report services only (they are this function's callers): end on the settled day.
+        const { startDate: s, endDate: e } = getAdsReportDateRange(lookbackDays, country);
         return { startDate: s, endDate: e, isCustom: false };
     }
 
@@ -84,5 +101,6 @@ function resolveReportDateRange(options = {}) {
 module.exports = {
     DEFAULT_LOOKBACK_DAYS,
     getDefaultReportDateRange,
+    getAdsReportDateRange,
     resolveReportDateRange,
 };

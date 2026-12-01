@@ -4,7 +4,7 @@ const { promisify } = require('util');
 const { generateAdsAccessToken } = require('./GenerateToken');
 const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel');
 const logger = require('../../utils/Logger');
-const { getDefaultReportDateRange } = require('../../utils/reportDateRange');
+const { getAdsReportDateRange } = require('../../utils/reportDateRange');
 const { addDaysToDateStr } = require('../../utils/marketplaceTimezone');
 
 const gunzip = promisify(zlib.gunzip);
@@ -1097,10 +1097,11 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
             }
         } : null;
 
-        // Calculate dates if not provided: 30 days ending on the marketplace's yesterday.
+        // Calculate dates if not provided: 30 days ending on the last SETTLED marketplace day.
         // Amazon Ads buckets report dates in the marketplace's timezone (Pacific for NA);
-        // getDefaultReportDateRange resolves it DST-correctly via utils/marketplaceTimezone.
-        const defaultRange = getDefaultReportDateRange(30, country);
+        // getAdsReportDateRange resolves it DST-correctly via utils/marketplaceTimezone and holds
+        // back the day that just ended until its ads data has settled (ADS_SETTLE_HOURS).
+        const defaultRange = getAdsReportDateRange(30, country);
         const calculatedEndDate = endDate || defaultRange.endDate;
         const calculatedStartDate = startDate || defaultRange.startDate;
 
@@ -1335,9 +1336,9 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
 
 const ZERO_METRICS = { totalSales: 0, totalSpend: 0, totalImpressions: 0, totalClicks: 0, totalUnitsSoldClicks1d: 0, dateWiseData: {}, campaigns: [] };
 
-// Default 30-day marketplace-local range (identical logic to getPPCMetrics).
+// Default 30-day marketplace-local range ending on the last settled day (identical logic to getPPCMetrics).
 function _ppcDefaultDateRange(country) {
-    return getDefaultReportDateRange(30, country);
+    return getAdsReportDateRange(30, country);
 }
 
 // Single-shot status check (no polling loop). Returns:

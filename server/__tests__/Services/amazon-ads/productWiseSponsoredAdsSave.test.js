@@ -40,7 +40,16 @@ const item = (adType, date, asin = 'B001') => ({
     spend: 5, sales: 50, purchases: 1, unitsSoldClicks: 1,
 });
 
+const ORIGINAL_RETENTION = process.env.PRODUCTWISE_RETENTION_DAYS;
+afterAll(() => {
+    if (ORIGINAL_RETENTION === undefined) delete process.env.PRODUCTWISE_RETENTION_DAYS;
+    else process.env.PRODUCTWISE_RETENTION_DAYS = ORIGINAL_RETENTION;
+});
+
 beforeEach(() => {
+    // The assertions below pin the pre-retention behaviour, which is what PRODUCTWISE_RETENTION_DAYS=0
+    // restores. Rolling retention has its own describe at the end.
+    process.env.PRODUCTWISE_RETENTION_DAYS = '0';
     jest.clearAllMocks();
     mockDeleteMany.mockResolvedValue({ deletedCount: 0 });
     mockInsertMany.mockImplementation(async (rows) => rows);
@@ -266,5 +275,67 @@ describe('saveProductWiseSponsoredAdsData — a failed insert never empties the 
         expect(filter.batchId).toBeDefined();
         expect(filter.batchId.$ne).toBeUndefined();
         expect(filter.date).toBeUndefined();
+    });
+});
+
+
+describe('rolling retention — the newest batch always holds the last N days', () => {
+    const { adsSettledYesterdayStr, addDaysToDateStr } = require('../../../utils/marketplaceTimezone.js');
+    beforeEach(() => { delete process.env.PRODUCTWISE_RETENTION_DAYS; });
+
+    // The call that is the retention move: every remaining older-batch row in the window, both ad types.
+    const retentionCall = () => mockUpdateMany.mock.calls.find(([filter]) => filter.batchId && filter.batchId.$ne && !filter.adType);
+
+    test('a single-day save carries the rest of the last 30 days into the new batch', async () => {
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')]);
+
+        const [filter, update] = retentionCall();
+        const expectedStart = addDaysToDateStr(adsSettledYesterdayStr('US'), -29);
+        expect(filter.date).toEqual({ $gte: expectedStart });
+        expect(String(filter.userId)).toBe(USER);
+        expect(filter.country).toBe('US');
+        expect(filter.region).toBe('NA');
+        // The batch itself is never re-adopted, and the new batch id is what the rows move to.
+        expect(String(update.$set.batchId)).toBe(String(mockInsertMany.mock.calls[0][0][0].batchId));
+        expect(filter.batchId.$ne).toEqual(update.$set.batchId);
+    });
+
+    test('it runs AFTER the replacing delete, so a replaced (type, date) row is never carried over as a duplicate', async () => {
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')]);
+        const deleteOrder = mockDeleteMany.mock.invocationCallOrder[0];
+        const retentionOrder = mockUpdateMany.mock.invocationCallOrder[mockUpdateMany.mock.calls.indexOf(retentionCall())];
+        expect(deleteOrder).toBeLessThan(retentionOrder);
+    });
+
+    test('PRODUCTWISE_RETENTION_DAYS sets the window; 0 switches it off', async () => {
+        process.env.PRODUCTWISE_RETENTION_DAYS = '14';
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')]);
+        expect(retentionCall()[0].date).toEqual({ $gte: addDaysToDateStr(adsSettledYesterdayStr('US'), -13) });
+
+        jest.clearAllMocks();
+        mockInsertMany.mockImplementation(async (rows) => rows);
+        mockUpdateMany.mockResolvedValue({ modifiedCount: 0 });
+        process.env.PRODUCTWISE_RETENTION_DAYS = '0';
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')]);
+        expect(mockUpdateMany).not.toHaveBeenCalled();
+    });
+
+    test('a nonsense setting falls back to 30 days', async () => {
+        process.env.PRODUCTWISE_RETENTION_DAYS = 'lots';
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')]);
+        expect(retentionCall()[0].date).toEqual({ $gte: addDaysToDateStr(adsSettledYesterdayStr('US'), -29) });
+    });
+
+    test('it coexists with the unmeasured-ad-type adoption (both run, in that order)', async () => {
+        await saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')], { usableAdTypes: ['SP'] });
+        const calls = mockUpdateMany.mock.calls;
+        expect(calls[0][0].adType).toEqual({ $in: ['SD'] });      // the existing preserved-type adoption
+        expect(calls[1][0].adType).toBeUndefined();               // the retention move
+    });
+
+    test('a failed insert never reaches the retention move (the old data stands)', async () => {
+        mockInsertMany.mockRejectedValue(new Error('boom'));
+        await expect(saveProductWiseSponsoredAdsData(USER, 'US', 'NA', [item('SP', '2026-07-20')])).rejects.toThrow('boom');
+        expect(retentionCall()).toBeUndefined();
     });
 });

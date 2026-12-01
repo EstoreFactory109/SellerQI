@@ -19,11 +19,12 @@ const mockFindOne = (result) => ({ sort: () => ({ lean: () => Promise.resolve(re
 
 jest.mock('../../../models/inventory/GET_RESTOCK_INVENTORY_RECOMMENDATIONS_REPORT_Model.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/inventory/GET_FBA_INVENTORY_PLANNING_DATA_Model.js', () => ({ findOne: jest.fn() }));
-jest.mock('../../../models/MCP/BuyBoxDataModel.js', () => ({ find: jest.fn() }));
+jest.mock('../../../models/MCP/BuyBoxDataModel.js', () => ({ find: jest.fn(), distinct: jest.fn() }));
 jest.mock('../../../models/user-auth/AccountHistory.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/seller-performance/V2_Seller_Performance_ReportModel.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/seller-performance/V1_Seller_Performance_Report_Model.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/inventory/StrandedInventoryUIDataItemModel.js', () => ({ countDocuments: jest.fn() }));
+jest.mock('../../../Services/inventory/StrandedInventoryUIDataService.js', () => ({ getStrandedInventoryUIData: jest.fn() }));
 jest.mock('../../../models/system/TopOpportunitiesModel.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/user-auth/sellerCentralModel.js', () => ({ findOne: jest.fn() }));
 jest.mock('../../../models/inventory/FbaInventoryApiDetailModel.js', () => ({ countDocuments: jest.fn() }));
@@ -38,9 +39,9 @@ jest.mock('../../../models/review/ReviewOrderModel.js', () => ({ aggregate: jest
 jest.mock('../../../models/user-auth/userModel.js', () => ({
     findById: jest.fn(() => ({ select: () => ({ lean: () => Promise.resolve(null) }) })),
 }));
-jest.mock('../../../models/MCP/SalesOnlyMetricsModel.js', () => ({ aggregate: jest.fn(), findOne: jest.fn() }));
+jest.mock('../../../models/MCP/SalesOnlyMetricsModel.js', () => ({ aggregate: jest.fn(), findOne: jest.fn(), distinct: jest.fn() }));
 jest.mock('../../../models/amazon-ads/PPCMetricsModel.js', () => ({ aggregate: jest.fn(), findOne: jest.fn() }));
-jest.mock('../../../models/finance/DailySkuFinanceModel.js', () => ({ aggregate: jest.fn(), findOne: jest.fn() }));
+jest.mock('../../../models/finance/DailySkuFinanceModel.js', () => ({ aggregate: jest.fn(), findOne: jest.fn(), distinct: jest.fn() }));
 jest.mock('../../../Services/Finance/FinanceDashboardReadService.js', () => ({ getTotals: jest.fn() }));
 jest.mock('../../../utils/Logger.js', () => ({ info: jest.fn(), warn: jest.fn(), error: jest.fn() }));
 
@@ -90,10 +91,17 @@ const stubEmpty = () => {
             select: () => ({ lean: () => Promise.resolve([]) }),
         }),
     });
+    // The Buy Box report lists its days with distinct() and then fetches each day. Derive
+    // the days from whatever the find() mock returns, so each test only stubs find().
+    BuyBoxData.distinct.mockImplementation(async (field, q) => {
+        const docs = await BuyBoxData.find(q).sort({ date: -1, createdAt: -1 }).limit(1000).lean();
+        return [...new Set((docs || []).map((doc) => doc[field]).filter(Boolean))];
+    });
     AccountHistory.findOne.mockReturnValue(mockFindOne(null));
     V2Perf.findOne.mockReturnValue(mockFindOne(null));
     V1Perf.findOne.mockReturnValue(mockFindOne(null));
     Stranded.countDocuments.mockResolvedValue(0);
+    require('../../../Services/inventory/StrandedInventoryUIDataService.js').getStrandedInventoryUIData.mockResolvedValue(null);
     TopOpps.findOne.mockReturnValue(mockFindOne(null));
     Seller.findOne.mockReturnValue(mockFindOne(null));
     FbaDetail.countDocuments.mockResolvedValue(0);
@@ -108,25 +116,55 @@ const stubEmpty = () => {
     ReviewOrder.countDocuments.mockResolvedValue(0);
     ReviewOrder.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(null) }) }) });
     SalesOnlyMetrics.aggregate.mockResolvedValue([]);
-    SalesOnlyMetrics.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(null) }) }) });
+    SalesOnlyMetrics.findOne.mockReturnValue(chainOf(null));
+    SalesOnlyMetrics.distinct.mockResolvedValue([]);
     PPCMetrics.aggregate.mockResolvedValue([]);
-    PPCMetrics.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(null) }) }) });
+    PPCMetrics.findOne.mockReturnValue(chainOf(null));
     DailySkuFinance.aggregate.mockResolvedValue([]);
-    DailySkuFinance.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(null) }) }) });
+    DailySkuFinance.findOne.mockReturnValue(chainOf(null));
+    DailySkuFinance.distinct.mockResolvedValue([]);
     // getTotals is null for a window with no DailySkuFinance rows.
     getFinanceTotals.mockResolvedValue(null);
 };
 
-/** The newest metric day each collection holds — what anchors the month. */
+/** A query chain where sort/select/limit are optional before lean(). */
+const chainOf = (value) => ({ sort: () => chainOf(value), select: () => chainOf(value), limit: () => chainOf(value), lean: () => Promise.resolve(value) });
+
+/** Fake only the clock, so mocked async calls still resolve normally. */
+const freezeClockAt = (now) => jest.useFakeTimers({
+    now: new Date(now).getTime(),
+    doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'queueMicrotask', 'hrtime', 'performance'],
+});
+
+/** Every YYYY-MM-DD of the month a day falls in. */
+const daysOfMonth = (ymd) => {
+    const d = new Date(`${ymd}T00:00:00Z`);
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    return Array.from({ length: last }, (_, i) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), i + 1)).toISOString().slice(0, 10));
+};
+
+/**
+ * Data held for a month: `live` (DailySkuFinance), `sales` (SalesOnlyMetrics) and `ppc`
+ * each name a day of the month they hold in full. The clock is set to 08:30 on the 3rd of
+ * the following month — the monthly send — so the report covers exactly that month.
+ */
 const latestMetricDays = ({ sales = null, ppc = null, live = null }) => {
-    DailySkuFinance.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(live ? { date: live } : null) }) }) });
-    SalesOnlyMetrics.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(sales ? { date: sales } : null) }) }) });
-    PPCMetrics.findOne.mockReturnValue({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(ppc ? { metricDate: ppc } : null) }) }) });
+    const newest = [live, sales, ppc].filter(Boolean).sort().pop();
+    if (newest) {
+        const d = new Date(`${newest}T00:00:00Z`);
+        freezeClockAt(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 3, 8, 30)));
+    }
+    DailySkuFinance.distinct.mockResolvedValue(live ? daysOfMonth(live) : []);
+    SalesOnlyMetrics.distinct.mockResolvedValue(sales ? daysOfMonth(sales) : []);
+    DailySkuFinance.findOne.mockReturnValue(chainOf(live ? { date: live } : null));
+    SalesOnlyMetrics.findOne.mockReturnValue(chainOf(sales ? { date: sales } : null));
+    PPCMetrics.findOne.mockReturnValue(chainOf(ppc ? { metricDate: ppc } : null));
 };
 
 const byKey = (payload, key) => payload.reports.find((report) => report.key === key);
 
 beforeEach(stubEmpty);
+afterEach(() => jest.useRealTimers());
 
 describe('num', () => {
     it('coerces the string forms SP-API reports actually contain', () => {
@@ -730,9 +768,9 @@ describe('getEsfReports', () => {
             const [sentClause] = matchOfLastRun().$or;
             const { $gte: start, $lt: end } = sentClause.reviewRequestLastSentAt;
 
-            // Default weekly send is Saturday 08:00 UTC; the week is the 7 whole days before
-            // that Saturday, so the printed dates are exactly what is counted.
-            expect(end.getUTCDay()).toBe(6);
+            // Default weekly send is Tuesday 08:00 UTC; the week is the 7 whole days before
+            // that Tuesday (Tue-Mon), so the printed dates are exactly what is counted.
+            expect(end.getUTCDay()).toBe(2);
             expect(end.toISOString().slice(11)).toBe('00:00:00.000Z');
             expect(end.getTime()).toBeLessThanOrEqual(Date.now());
             expect(end.getTime() - start.getTime()).toBe(7 * DAY);
@@ -807,34 +845,97 @@ describe('getEsfReports', () => {
     });
 
     describe('monthly performance', () => {
-        it('anchors on the newest metric day rather than the last calendar month', async () => {
-            // Regression: asking for "last complete month" reported nothing for
-            // accounts holding months of sales, because metric backfills lag by
-            // weeks. Seen live on an account with 70 days of sales recorded.
-            latestMetricDays({ sales: '2026-06-30' });
-            SalesOnlyMetrics.aggregate.mockResolvedValue([{ totalSales: 500, unitsSold: 50 }]);
+        it('reports the complete previous calendar month, even when newer data exists', async () => {
+            // Sent on 3 Sep: covers all of August, never a sliver of September.
+            latestMetricDays({ live: '2026-08-31' });
+            freezeClockAt(new Date('2026-09-03T08:30:00Z'));
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
 
             const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
 
             expect(report.available).toBe(true);
-            expect(report.date).toBe('June 2026');   // a complete month, so no day suffix
+            expect(report.date).toBe('August 2026');
+            expect(getFinanceTotals.mock.calls[0][0]).toMatchObject({ startDate: '2026-08-01', endDate: '2026-08-31' });
         });
 
-        it('compares only equal spans when the anchor month is incomplete', async () => {
-            // A part month against a whole one reads as a collapse in sales.
-            latestMetricDays({ sales: '2026-09-10' });
+        it('compares with the whole month before, never running into the reported month', async () => {
+            // Regression: a 31-day month's "same span" comparison ran 1 Sep + 30 days = 1 Oct.
+            latestMetricDays({ sales: '2026-10-31' });
             SalesOnlyMetrics.aggregate.mockResolvedValue([{ totalSales: 100, unitsSold: 10 }]);
 
             const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
 
-            // "Sept", not "Sep" — en-GB uses the four-letter abbreviation.
-            expect(report.date).toBe('September 2026 to 10 Sept 2026');
-            expect(report.summary.headline).toBe('September 2026 to 10 Sept 2026 against the same 10 days of August 2026');
-            expect(report.caveats.join(' ')).toMatch(/same 10 days of August 2026/);
-            // The 1st to the 10th inclusive of the previous month, not all of it.
+            expect(report.date).toBe('October 2026');
+            expect(report.summary.headline).toBe('October 2026 against September 2026');
             const ranges = SalesOnlyMetrics.aggregate.mock.calls.map((call) => call[0][0].$match.date);
-            expect(ranges[0]).toEqual({ $gte: '2026-09-01', $lte: '2026-09-10' });
-            expect(ranges[1]).toEqual({ $gte: '2026-08-01', $lte: '2026-08-10' });
+            expect(ranges[0]).toEqual({ $gte: '2026-10-01', $lte: '2026-10-31' });
+            expect(ranges[1]).toEqual({ $gte: '2026-09-01', $lte: '2026-09-30' });
+        });
+
+        it('handles February against a 31-day January', async () => {
+            latestMetricDays({ live: '2027-02-28' });
+            getFinanceTotals.mockResolvedValue({ productSales: 100, units: 1 });
+
+            await getEsfReports(USER, 'US', 'NA');
+
+            expect(getFinanceTotals.mock.calls[0][0]).toMatchObject({ startDate: '2027-02-01', endDate: '2027-02-28' });
+            expect(getFinanceTotals.mock.calls[1][0]).toMatchObject({ startDate: '2027-01-01', endDate: '2027-01-31' });
+        });
+
+        it('names the days of the month with no sales data yet', async () => {
+            latestMetricDays({ live: '2026-08-31' });
+            // Amazon has not delivered the last two days.
+            DailySkuFinance.distinct.mockResolvedValue(daysOfMonth('2026-08-01').slice(0, 29));
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
+
+            const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
+
+            expect(report.caveats.join(' ')).toMatch(/No sales data yet for Sun 30 Aug and Mon 31 Aug/);
+        });
+
+        it('says plainly when an account\'s sales data stopped arriving mid-month', async () => {
+            latestMetricDays({ live: '2026-10-31' });
+            DailySkuFinance.distinct.mockResolvedValue(daysOfMonth('2026-10-01').slice(0, 12));
+            DailySkuFinance.findOne.mockReturnValue(chainOf({ date: '2026-10-12' }));
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
+
+            const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
+
+            expect(report.caveats.join(' ')).toMatch(/SellerQI has no sales data from Tue 13 Oct to Sat 31 Oct, so those 19 days are not included/);
+            expect(report.caveats.join(' ')).not.toMatch(/1-3 days late/);
+        });
+
+        it('does not call a mid-month day without sales "missing data"', async () => {
+            // Seen live: a small seller with no orders on a few October days. Data after
+            // those days exists, so they are days with no sales, not data still to come.
+            latestMetricDays({ live: '2026-08-31' });
+            DailySkuFinance.distinct.mockResolvedValue(daysOfMonth('2026-08-01').filter((d) => d !== '2026-08-12'));
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
+
+            const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
+
+            expect(report.caveats.join(' ')).not.toMatch(/No sales data/);
+        });
+
+        it('says nothing about the last days once a later day has arrived', async () => {
+            latestMetricDays({ live: '2026-08-31' });
+            DailySkuFinance.distinct.mockResolvedValue(daysOfMonth('2026-08-01').slice(0, 29));
+            // September data is already in, so 30-31 Aug simply had no sales.
+            DailySkuFinance.findOne.mockReturnValue(chainOf({ date: '2026-09-01' }));
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
+
+            const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
+
+            expect(report.caveats.join(' ')).not.toMatch(/No sales data/);
+        });
+
+        it('says nothing about missing days when the whole month is in', async () => {
+            latestMetricDays({ live: '2026-08-31' });
+            getFinanceTotals.mockResolvedValue({ productSales: 500, units: 50 });
+
+            const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
+
+            expect(report.caveats.join(' ')).not.toMatch(/No sales data/);
         });
 
         it('is unavailable when no metric day exists at all', async () => {
@@ -912,7 +1013,6 @@ describe('getEsfReports', () => {
                 const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
 
                 expect(report.date).toBe('August 2026');
-                expect(SalesOnlyMetrics.findOne).not.toHaveBeenCalled();
                 expect(getFinanceTotals.mock.calls[0][0]).toMatchObject({ country: 'US', region: 'NA', startDate: '2026-08-01', endDate: '2026-08-31' });
                 expect(getFinanceTotals.mock.calls[1][0]).toMatchObject({ startDate: '2026-07-01', endDate: '2026-07-31' });
                 expect(stat(report, 'Total sales')).toMatchObject({ value: 1200.46, delta: 20.05 });
@@ -984,7 +1084,8 @@ describe('getEsfReports', () => {
 
                 const report = byKey(await getEsfReports(USER, 'US', 'NA'), 'monthly-performance');
 
-                expect(DailySkuFinance.findOne).toHaveBeenCalled();
+                // DailySkuFinance is asked first and has no days for the month.
+                expect(DailySkuFinance.distinct).toHaveBeenCalled();
                 expect(stat(report, 'Total sales').value).toBe(300);
             });
 
@@ -1039,6 +1140,109 @@ describe('getEsfReports', () => {
  * with it. If those two ever disagree the pager shows the wrong number of pages,
  * so the truncation point is pinned here rather than left to each builder.
  */
+describe('Tuesday-to-Monday weeks and app-matching counts', () => {
+    const { getStrandedInventoryUIData } = require('../../../Services/inventory/StrandedInventoryUIDataService.js');
+    // A Tuesday send: the week reported is Tue 27 Jan - Mon 2 Feb 2026.
+    const SEND = new Date('2026-02-03T08:00:00Z');
+
+    beforeEach(() => getStrandedInventoryUIData.mockResolvedValue(null));
+
+    it('reportWeek is the Tuesday-to-Monday week ending the day before the send', () => {
+        const { reportWeek } = require('../../../Services/Calculations/EsfReportsService.js');
+        const week = reportWeek(SEND);
+
+        expect(week.start.toISOString()).toBe('2026-01-27T00:00:00.000Z');   // Tuesday
+        expect(week.lastDay.toISOString()).toBe('2026-02-02T00:00:00.000Z'); // Monday
+        expect(week.end.toISOString()).toBe('2026-02-03T00:00:00.000Z');
+        // Later in the week (a rebuild or download) it is still the same week.
+        expect(reportWeek(new Date('2026-02-06T15:00:00Z')).start.toISOString()).toBe('2026-01-27T00:00:00.000Z');
+    });
+
+    it('buy box shows the newest day inside the week and names the days not in yet', async () => {
+        let query;
+        BuyBoxData.find.mockImplementation((q) => {
+            query = q;
+            return chainOf([{
+                createdAt: new Date('2026-01-31T03:00:00Z'), date: '2026-01-30', totalProducts: 1, productsWithBuyBox: 1,
+                asinBuyBoxData: [{ childAsin: 'B1', buyBoxPercentage: 100, sessions: 5 }],
+            }]);
+        });
+
+        const report = byKey(await getEsfReports(USER, 'US', 'NA', { now: SEND }), 'buybox');
+
+        expect(BuyBoxData.distinct.mock.calls[0][1].date).toEqual({ $lte: '2026-02-02' });   // never a day of the next week
+        expect(query.date).toBe('2026-01-30');                // then that day's newest capture
+        expect(report.caveats[0]).toMatch(/Winning and losing counts are for Fri 30 Jan, the newest day/);
+        expect(report.caveats[0]).toMatch(/Sat 31 Jan, Sun 1 Feb and Mon 2 Feb are not in yet/);
+    });
+
+    it('buy box ownership is the session-weighted average over the week\'s days', async () => {
+        const day = (date, pctB1, pctB2) => ({
+            createdAt: new Date(`${date}T03:00:00Z`), date, totalProducts: 2, productsWithBuyBox: 1,
+            asinBuyBoxData: [
+                { childAsin: 'B1', buyBoxPercentage: pctB1, sessions: 30 },
+                { childAsin: 'B2', buyBoxPercentage: pctB2, sessions: 10 },
+            ],
+        });
+        // Fri, Thu, Wed of the week (newest first) and the Monday before it, which must not count.
+        BuyBoxData.find.mockImplementation(() => chainOf([
+            day('2026-01-30', 100, 0), day('2026-01-29', 100, 50), day('2026-01-28', 40, 100), day('2026-01-26', 0, 0),
+        ]));
+
+        const report = byKey(await getEsfReports(USER, 'US', 'NA', { now: SEND }), 'buybox');
+        const stat = (label) => report.summary.stats.find((s) => s.label === label)?.value;
+
+        // (100*30 + 0*10 + 100*30 + 50*10 + 40*30 + 100*10) / 120 = 72.5
+        expect(stat('Buy Box ownership')).toBe(72.5);
+        expect(stat('Days of the week in report')).toBe(3);
+        expect(stat('Losing')).toBe(1);                       // newest day: B2 at 0%
+        const b2 = report.summary.rows.find((r) => r.asin === 'B2');
+        expect(b2.ownership).toBe(0);
+        expect(b2.weekOwnership).toBe(50);                    // (0 + 50 + 100) / 3
+        expect(report.caveats[0]).toMatch(/average of Wed 28 Jan – Fri 30 Jan \(3 of the week's 7 days\); Tue 27 Jan, Sat 31 Jan, Sun 1 Feb and Mon 2 Feb are not in yet/);
+    });
+
+    it('stranded inventory counts the latest batch the way the dashboard does', async () => {
+        Seller.findOne.mockReturnValue(mockFindOne({ sellerAccount: [{ country: 'US', region: 'NA', products: [
+            { asin: 'A1', status: 'Active', quantity: 1 },
+            { asin: 'A2', status: 'Inactive', quantity: 0 },
+        ] }] }));
+        getStrandedInventoryUIData.mockResolvedValue({
+            createdAt: new Date('2026-02-01T00:00:00Z'),
+            // A1 twice, an inactive listing, and one no longer in the catalogue.
+            strandedUIData: [[{ asin: 'A1' }, { asin: 'A1' }, { asin: 'A2' }, { asin: 'A3' }]],
+        });
+
+        const report = byKey(await getEsfReports(USER, 'US', 'NA', { now: SEND }), 'account-overview');
+        const row = report.summary.secondaryTable.rows.find((r) => r.metric === 'Stranded inventory');
+
+        expect(row.status).toBe('1');
+        expect(report.date).toBe('27 Jan 2026 – 2 Feb 2026');
+    });
+
+    it('stranded inventory older than a week is not counted, as in the app', async () => {
+        Seller.findOne.mockReturnValue(mockFindOne({ sellerAccount: [{ country: 'US', region: 'NA', products: [{ asin: 'A1', status: 'Active', quantity: 1 }] }] }));
+        getStrandedInventoryUIData.mockResolvedValue({ createdAt: new Date('2026-01-20T00:00:00Z'), strandedUIData: [[{ asin: 'A1' }]] });
+
+        const report = byKey(await getEsfReports(USER, 'US', 'NA', { now: SEND }), 'account-overview');
+
+        expect((report.summary.secondaryTable?.rows || []).find((r) => r.metric === 'Stranded inventory')).toBeUndefined();
+    });
+
+    it('restock says how old Amazon\'s report is once it is past the app\'s 7-day limit', async () => {
+        Restock.findOne.mockReturnValue(mockFindOne({
+            createdAt: new Date('2026-01-20T00:00:00Z'),
+            Products: [{ asin: 'B1', merchantSku: 'S', price: '1', recommendedReplenishmentQty: '1', available: '1' }],
+        }));
+
+        const stale = byKey(await getEsfReports(USER, 'US', 'NA', { now: SEND }), 'inventory-restock');
+        expect(stale.caveats.join(' ')).toMatch(/last received on 20 Jan 2026, 14 days before this report/);
+
+        const fresh = byKey(await getEsfReports(USER, 'US', 'NA', { now: new Date('2026-01-22T08:15:00Z') }), 'inventory-restock');
+        expect(fresh.caveats).toEqual([]);
+    });
+});
+
 describe('report row pagination', () => {
     /** N restock products, enough to span several pages. */
     const withManyProducts = (count) => Restock.findOne.mockReturnValue(mockFindOne({
@@ -1471,6 +1675,7 @@ describe('feasibility-check additions', () => {
                 limit: () => ({
                     lean: () => Promise.resolve([{
                         createdAt: new Date('2026-09-20T00:00:00Z'),
+                        date: '2026-09-20',
                         totalProducts: 1,
                         productsWithBuyBox: 1,
                         asinBuyBoxData: [{ childAsin: 'B1', buyBoxPercentage: 100, sessions: 1 }],

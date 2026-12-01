@@ -37,6 +37,7 @@ const {
     getDashboardSummary,
     getDashboardPhase2,
     getDashboardPhase3,
+    getAdsKeywordsPerformance,
     resolveDashboardTacos,
 } = require('../../../Services/Calculations/DashboardSummaryService.js');
 
@@ -185,5 +186,24 @@ describe('resolveDashboardTacos', () => {
     test('no sales at all -> null, not 0', async () => {
         PPCCampaignAnalysisService.aggregateTotalSales.mockResolvedValue({ totalSales: 0, daysWithData: 0 });
         expect(await resolveDashboardTacos(USER, 'US', 'NA', rollup(500))).toBeNull();
+    });
+});
+
+describe('the keyword performance rows', () => {
+    it('are no longer loaded or sent by phase 3 (the Dashboard waited for them)', async () => {
+        const result = await getDashboardPhase3(USER, 'US', 'NA');
+        expect(result.success).toBe(true);
+        expect(result.data).not.toHaveProperty('adsKeywordsPerformanceData');
+        expect(adsKeywordsPerformanceModel.findMergedKeywordsData).not.toHaveBeenCalled();
+        expect(result.data).toHaveProperty('moneyWastedInAds');
+    });
+
+    it('come from their own call, exactly as phase 3 used to load them (every stored day)', async () => {
+        const rows = [{ keyword: 'a', date: '2026-10-01' }, { keyword: 'b', date: '2026-10-02' }];
+        adsKeywordsPerformanceModel.findMergedKeywordsData.mockResolvedValue(rows);
+        expect(await getAdsKeywordsPerformance(USER, 'US', 'NA')).toEqual(rows);
+        expect(adsKeywordsPerformanceModel.findMergedKeywordsData).toHaveBeenCalledWith(USER, 'US', 'NA', {});
+        adsKeywordsPerformanceModel.findMergedKeywordsData.mockResolvedValue(null);
+        expect(await getAdsKeywordsPerformance(USER, 'US', 'NA')).toEqual([]);
     });
 });

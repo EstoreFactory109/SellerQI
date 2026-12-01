@@ -9,18 +9,23 @@ const logger = require("../../utils/Logger");
 const getCogs = async (req, res) => {
   try {
     const userId = req.userId;
-    
-    // Get user's seller data to determine country/region
-    const user = await User.findById(userId).populate("sellerCentral");
-    if (!user || !user.sellerCentral) {
+
+    // Only the marketplace's countryCode is needed. Loading the user with sellerCentral populated
+    // and then the Seller again pulled the whole Seller document (every product, 1MB+) twice,
+    // which made this call — and the Dashboard's Gross Profit — wait 1–1.5s.
+    const user = await User.findById(userId).select("sellerCentral").lean();
+    const seller = user?.sellerCentral
+      ? await Seller.findById(user.sellerCentral).select("sellerAccount.countryCode").lean()
+      : null;
+    // A missing Seller document reads as "Seller account not found", as the populate did.
+    if (!user || !user.sellerCentral || !seller) {
       return res.status(400).json({
         success: false,
         message: "Seller account not found",
       });
     }
 
-    const seller = await Seller.findById(user.sellerCentral);
-    if (!seller || !seller.sellerAccount || seller.sellerAccount.length === 0) {
+    if (!seller.sellerAccount || seller.sellerAccount.length === 0) {
       return res.status(400).json({
         success: false,
         message: "No seller marketplace found",

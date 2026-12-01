@@ -32,7 +32,7 @@ const backgroundJobsConfig = {
         dailyUpdates: true,      // Hourly comprehensive data updates
         cacheCleanup: true,      // Cache cleanup every 6 hours
         healthCheck: true,       // Health check every 30 minutes
-        weeklyEmail: true,       // Weekly email on Saturdays
+        weeklyEmail: true,       // Weekly email on Tuesdays
         trialReminder: true      // Daily trial reminder emails
     }
 }

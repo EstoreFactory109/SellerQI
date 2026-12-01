@@ -343,8 +343,10 @@ const combine = (key, sections, primary, rowLimit) => {
  * @param {string[]} [opts.keys]    report keys to build; all by default
  * @param {number}   [opts.rowLimit] table rows kept per section (page preview
  *                                   by default; the PDF depth for email/download)
+ * @param {Date}     [opts.now]      the moment the report is "as of"; decides which
+ *                                   Tue-Mon week / calendar month is reported
  */
-const buildAccountReports = async (userId, { keys = Object.keys(BUILDERS), rowLimit = PREVIEW_ROWS } = {}) => {
+const buildAccountReports = async (userId, { keys = Object.keys(BUILDERS), rowLimit = PREVIEW_ROWS, now = new Date() } = {}) => {
     const marketplaces = await listMarketplaces(userId);
     if (!marketplaces.length) return { marketplaces: [], primary: null, reports: [] };
 
@@ -353,7 +355,7 @@ const buildAccountReports = async (userId, { keys = Object.keys(BUILDERS), rowLi
         Promise.all(marketplaces.map(async (marketplace) => {
             const reports = await Promise.all(keys.map((key) => {
                 const { meta, build } = BUILDERS[key];
-                return settle(meta, () => build(userId, marketplace.country, marketplace.region));
+                return settle(meta, () => build(userId, marketplace.country, marketplace.region, { now }));
             }));
             return { marketplace, reports };
         })),
@@ -386,7 +388,7 @@ const getEsfAccountReports = async (userId, opts = {}) => {
      * Derived here rather than in the client because the schedule depends on four env
      * overrides and the scheduler's TIMEZONE — knowledge that only exists server-side.
      * The page used to hardcode "Weekly Sales Summary, Monday", which was wrong on both
-     * counts: the weekly cron runs on Saturday, and no report has that name.
+     * counts: the weekly cron ran on Saturday (now Tuesday), and no report has that name.
      *
      * `available` is passed through so the answer respects THIS client: a cadence whose
      * reports all lack data sends no email at all, so promising its date would promise

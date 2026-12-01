@@ -4,6 +4,7 @@ import { Search, Globe, ChevronLeft, ChevronRight, User, Check, Store } from 'lu
 import { useSearchParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../../config/axios.config.js';
+import { loadAdsProfiles } from '../../../utils/adsProfiles.js';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -45,6 +46,11 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
   const [profileData, setProfileData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
+  // Why the list is empty: 'none', 'reconnect', or 'unavailable' (Amazon failed for now).
+  const [loadError, setLoadError] = useState(null);
+  const [loadErrorMessage, setLoadErrorMessage] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
   const [analysisStarted, setAnalysisStarted] = useState(false);
   const [waitingForAnalysis, setWaitingForAnalysis] = useState(false);
 
@@ -56,65 +62,48 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
   const region = searchParams.get('region') || 'NA';
 
   // ── Fetch profile data ───────────────────────────────────────────────────────
-  useEffect(() => {
-    let isMounted = true;
+  // Choose the client's own profile when it is the only one in this marketplace (one click).
+  const preselectOwn = (profiles) => {
+    const own = profiles.filter((p) => p.matchesSeller);
+    if (own.length === 1) {
+      setSelectedProfile(own[0]);
+      setProfileId(own[0].profileId);
+      setCurrencyCode(own[0].currency);
+    }
+  };
 
-    if (prefetchedProfileData && Array.isArray(prefetchedProfileData) && prefetchedProfileData.length > 0) {
+  useEffect(() => {
+    let cancelled = false;
+
+    if (reloadKey === 0 && Array.isArray(prefetchedProfileData) && prefetchedProfileData.length > 0) {
       setProfileData(prefetchedProfileData);
+      preselectOwn(prefetchedProfileData);
+      setLoadError(null);
       setDataLoading(false);
-      return;
+      return undefined;
     }
 
-    const fetchProfileData = async (retryCount = 0) => {
-      if (!isMounted) return;
-      setDataLoading(true);
-      try {
-        const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/app/profile/getProfileId`, {
-          withCredentials: true
-        });
-
-        if (!isMounted) return;
-
-        if (response.status === 200 && response.data) {
-          const dataArray = response.data.data || response.data || [];
-          if (Array.isArray(dataArray) && dataArray.length > 0) {
-            const profiles = dataArray.map((scope, index) => ({
-              id: `PF${String(index + 1).padStart(3, '0')}`,
-              profileId: String(scope.profileId || scope.profile_id || 'Unknown'),
-              name: String(scope.accountInfo?.name || scope.name || 'Unknown'),
-              currency: String(scope.currencyCode || 'Unknown'),
-              country: String(scope.countryCode || scope.country_code || scope.country || 'Unknown')
-            }));
-            setProfileData(profiles);
-            setDataLoading(false);
-            return;
-          }
-        }
-
-        if (retryCount < 3) {
-          setTimeout(() => fetchProfileData(retryCount + 1), 1500);
-          return;
-        }
+    setDataLoading(true);
+    setLoadError(null);
+    setLoadAttempt(1);
+    const start = setTimeout(async () => {
+      const result = await loadAdsProfiles({
+        onAttempt: (attempt) => { if (!cancelled) setLoadAttempt(attempt); },
+        isCancelled: () => cancelled,
+      });
+      if (cancelled) return;
+      if (result.profiles) {
+        setProfileData(result.profiles);
+        preselectOwn(result.profiles);
+      } else {
         setProfileData([]);
-        setDataLoading(false);
-      } catch (error) {
-        if (!isMounted) return;
-        const status = error.response?.status;
-        if ((status === 400 || status === 404 || status === 401 || !status) && retryCount < 3) {
-          setTimeout(() => fetchProfileData(retryCount + 1), 1500);
-          return;
-        }
-        setProfileData([]);
-        setDataLoading(false);
-        if (retryCount >= 3) {
-          alert('Failed to fetch profile data. Please try again.');
-        }
+        setLoadError(result.error);
+        setLoadErrorMessage(result.message || '');
       }
-    };
-
-    const initialDelay = setTimeout(() => { fetchProfileData(); }, 300);
-    return () => { isMounted = false; clearTimeout(initialDelay); };
-  }, [prefetchedProfileData]);
+      setDataLoading(false);
+    }, 300);
+    return () => { cancelled = true; clearTimeout(start); };
+  }, [prefetchedProfileData, reloadKey]);
 
   // ── Wait for integration job to start ────────────────────────────────────────
   const waitForJobToStart = async (jobId) => {
@@ -269,7 +258,11 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
               <div className="text-center">
                 <h3 className="text-lg font-semibold text-gray-100 mb-2">Loading Profile Data</h3>
-                <p className="text-sm text-gray-400">Please wait while we fetch your profile information...</p>
+                <p className="text-sm text-gray-400">
+                  {loadAttempt > 1
+                    ? `Amazon is taking longer than usual — still loading (attempt ${loadAttempt} of 4)…`
+                    : 'Please wait while we fetch your profile information...'}
+                </p>
               </div>
             </motion.div>
           </div>
@@ -345,11 +338,21 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
                 className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm p-8 text-center">
                 <User className="w-8 h-8 text-gray-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-100 mb-2">No Profiles Found</h3>
-                <p className="text-gray-400 mb-4">No profile data is available. This might be because your account setup is not complete or there was an error fetching data.</p>
-                <button onClick={() => window.location.reload()}
+                <h3 className="text-lg font-semibold text-gray-100 mb-2">
+                  {loadError === 'unavailable'
+                    ? 'Couldn\u2019t load the profiles from Amazon'
+                    : loadError === 'reconnect' ? 'Reconnect Amazon Ads' : 'No Profiles Found'}
+                </h3>
+                <p className="text-gray-400 mb-4">
+                  {loadError === 'unavailable'
+                    ? 'Amazon is slow to respond right now — this happens most with logins that hold many profiles. The profiles are still there: please try again in a moment.'
+                    : loadError === 'reconnect'
+                      ? (loadErrorMessage || 'Amazon Ads did not accept this connection. Please reconnect Amazon Ads.')
+                      : 'Amazon returned no advertising profiles for this login and marketplace.'}
+                </p>
+                <button onClick={() => setReloadKey((k) => k + 1)}
                   className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition-colors duration-200 font-medium shadow-lg shadow-blue-500/25">
-                  Retry
+                  {loadError === 'unavailable' ? 'Try again' : 'Retry'}
                 </button>
               </motion.div>
             ) : (
@@ -379,6 +382,15 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                                 <div className="flex items-center gap-2">
                                   <Store className="w-4 h-4 text-green-400 flex-shrink-0" />
                                   <span className="text-sm font-medium text-gray-100">{String(profile.name || 'N/A')}</span>
+                                  {profile.matchesSeller && (
+                                    <span
+                                      title="This profile belongs to this client's Seller Central account in this marketplace."
+                                      className="ml-2 rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
+                                      style={{ background: 'rgba(34,197,94,.16)', color: '#22C55E' }}
+                                    >
+                                      Matches account
+                                    </span>
+                                  )}
                                 </div>
                               </td>
                               <td className="px-6 py-4">

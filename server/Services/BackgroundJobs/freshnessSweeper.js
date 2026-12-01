@@ -40,7 +40,9 @@ const scheduledPhases = require('./scheduledPhases.js');
 const logger = require('../../utils/Logger.js');
 const { classifyAccountCredentials, STATES: CREDENTIAL_STATES } = require('./accountCredentials.js');
 const { credentialSkipModeFor, MODES: CREDENTIAL_MODES } = require('../../utils/credentialSkipGate.js');
-const { marketplaceTodayStr, marketplaceYesterdayStr, addDaysToDateStr } = require('../../utils/marketplaceTimezone.js');
+const { marketplaceTodayStr, marketplaceYesterdayStr, adsSettledYesterdayStr, currentAdsSettleHours, addDaysToDateStr } = require('../../utils/marketplaceTimezone.js');
+const { adsDeepResyncRange } = require('../../utils/adsResyncConfig.js');
+const crypto = require('crypto');
 
 // How far back to scan for missing days.
 const ADS_LOOKBACK_DAYS = 7;
@@ -244,8 +246,8 @@ const CATCHUP_JOB_OPTS = {
  * the two must agree with the day keys their writers produce, or the sweeper looks for a day
  * that has not been produced yet and re-enqueues that phantom missing day on every tick.
  */
-function adsYesterdayISO(country) {
-    return marketplaceYesterdayStr(country);
+function adsYesterdayISO(country, now = new Date()) {
+    return marketplaceYesterdayStr(country, now);
 }
 
 /**
@@ -254,8 +256,8 @@ function adsYesterdayISO(country) {
  * because the sweeper may run before the daily ads phase has fired for the
  * day. The "exclude yesterday if it just synced" check happens later.
  */
-function lastNDates(lookbackDays, country) {
-    const end = adsYesterdayISO(country);
+function lastNDates(lookbackDays, country, now = new Date()) {
+    const end = adsYesterdayISO(country, now);
     const out = [];
     for (let i = 0; i < lookbackDays; i++) {
         out.push(addDaysToDateStr(end, -i));
@@ -270,15 +272,34 @@ function buildCatchupJobId(userId, country, region, date) {
     return `ads-catchup-${userId}-${country}-${region}-${date}`;
 }
 
+// Extra hours, on top of ADS_SETTLE_HOURS, before the sweeper steps in for "yesterday". A user whose
+// daily run lands after the settle time saves yesterday itself (the async ads phase takes an hour
+// or more); the sweeper only fills the day in for users whose run came too early to take it, so it
+// must not race that run into a duplicate fetch.
+const ADS_SWEEP_YESTERDAY_GRACE_HOURS = (() => {
+    const n = Number(process.env.ADS_SWEEP_YESTERDAY_GRACE_HOURS);
+    return Number.isFinite(n) && n >= 0 && process.env.ADS_SWEEP_YESTERDAY_GRACE_HOURS !== undefined && process.env.ADS_SWEEP_YESTERDAY_GRACE_HOURS !== '' ? n : 3;
+})();
+
+/**
+ * The newest day the sweeper may fill in. Normally yesterday is the daily ads phase's job and is
+ * left alone — but the daily phase no longer reads a day until its ads data has settled
+ * (ADS_SETTLE_HOURS after local midnight), so for a user scheduled just after midnight yesterday
+ * would otherwise wait a whole extra day. This is yesterday once settle + grace hours have passed,
+ * the day before until then. With ADS_SETTLE_HOURS=0 (the old behaviour) yesterday stays excluded.
+ */
+function adsSweepCutoffDay(country, now = new Date()) {
+    const settleHours = currentAdsSettleHours();
+    if (settleHours <= 0) return addDaysToDateStr(marketplaceYesterdayStr(country, now), -1);
+    return adsSettledYesterdayStr(country, now, settleHours + ADS_SWEEP_YESTERDAY_GRACE_HOURS);
+}
+
 /**
  * Per-account: find PPCMetrics dates already present in the lookback window
- * and return the *missing* dates that need catching up.
- *
- * `excludeYesterday` is true after we've confirmed the daily ads phase ran
- * today (no useful info yet — we just rely on existing job dedup).
+ * and return the *missing* dates that need catching up (up to adsSweepCutoffDay).
  */
-async function findMissingDatesForAccount(userId, country, region) {
-    const lookback = lastNDates(ADS_LOOKBACK_DAYS, country);
+async function findMissingDatesForAccount(userId, country, region, now = new Date()) {
+    const lookback = lastNDates(ADS_LOOKBACK_DAYS, country, now);
     const userIdStr = userId.toString();
 
     const present = await PPCMetrics.find({
@@ -289,10 +310,10 @@ async function findMissingDatesForAccount(userId, country, region) {
     }).select({ metricDate: 1, _id: 0 }).lean();
 
     const presentSet = new Set(present.map(p => p.metricDate));
-    const yesterday = adsYesterdayISO(country);
+    const cutoff = adsSweepCutoffDay(country, now);
 
-    // Exclude yesterday from catch-up — that's the daily phase's job.
-    return lookback.filter(d => d !== yesterday && !presentSet.has(d));
+    // Yesterday is the daily phase's job until it has settled and had its chance (adsSweepCutoffDay).
+    return lookback.filter(d => d <= cutoff && !presentSet.has(d));
 }
 
 /**
@@ -759,6 +780,111 @@ async function sweepFinance() {
 
 function buildDeepResyncJobId(userId, country, region, todayStr) {
     return `finance-deepresync-${userId}-${country}-${region}-${todayStr}`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// ADS WEEKLY DEEP RE-SYNC
+//
+// The nightly ads phase re-reads the last ADS_RESYNC_DAYS (30) days. Amazon goes on correcting
+// ads data after that — invalid clicks and impressions are credited back for weeks, attribution is
+// restated — so once a week each account re-reads the days BEYOND the nightly window, up to 59 days
+// back (Bid-Bison does the same). Only PPCMetrics (the headline source) is re-read: the per-product
+// tables keep 30 days, and saving old days there would push the recent 30 out of the newest batch.
+//
+// Each account runs on ONE weekday (a stable hash of the account), so a week's load is spread over
+// seven days. The sweeper process gates this to one tick a day (freshnessSweeperStandalone).
+// ─────────────────────────────────────────────────────────────────────────
+
+const ADS_DEEP_RESYNC_ENABLED = process.env.ADS_DEEP_RESYNC_DISABLED !== 'true';
+const ADS_DEEP_RESYNC_MAX_PER_TICK = Math.max(1, parseInt(process.env.ADS_DEEP_RESYNC_MAX_PER_TICK || '60', 10) || 60);
+
+function buildAdsDeepResyncJobId(userId, country, region, todayStr) {
+    return `ads-deepresync-${userId}-${country}-${region}-${todayStr}`;
+}
+
+/** 0–6: the weekday (Sunday = 0) this account's weekly deep pass runs on. Stable per account. */
+function adsDeepResyncWeekday(userId, country, region) {
+    const digest = crypto.createHash('sha1').update(`${userId}|${country}|${region}`).digest();
+    return digest.readUInt32BE(0) % 7;
+}
+
+/** Weekday (Sunday = 0) of a YYYY-MM-DD marketplace date. */
+function weekdayOfDateStr(dateStr) {
+    return new Date(`${dateStr}T00:00:00Z`).getUTCDay();
+}
+
+async function sweepAdsDeepResync(now = new Date()) {
+    const startedAt = Date.now();
+    const summary = { accountsScanned: 0, dueToday: 0, enqueued: 0, skippedDup: 0, skippedCap: 0, errors: 0, durationMs: 0 };
+    if (!ADS_DEEP_RESYNC_ENABLED) {
+        logger.info('[AdsDeepResync] Disabled via ADS_DEEP_RESYNC_DISABLED=true');
+        return summary;
+    }
+    const queue = getQueue();
+
+    const sellers = await Seller.find(
+        { 'sellerAccount.adsRefreshToken': { $exists: true, $nin: [null, ''] } },
+        {
+            User: 1,
+            'sellerAccount.country': 1,
+            'sellerAccount.region': 1,
+            'sellerAccount.adsRefreshToken': 1,
+            'sellerAccount.ProfileId': 1,
+            'sellerAccount.adsAuthRevokedAt': 1
+        }
+    ).lean();
+    const activeSet = await getActiveUserIdSet();
+
+    for (const seller of sellers) {
+        if (!Array.isArray(seller.sellerAccount)) continue;
+        if (activeSet && !activeSet.has(seller.User?.toString())) continue;
+
+        for (const acct of seller.sellerAccount) {
+            if (!acct || !acct.country || !acct.region || !acct.adsRefreshToken) continue;
+            if (credentialSkipModeFor(seller.User) === CREDENTIAL_MODES.ON
+                && classifyAccountCredentials(acct).ads !== CREDENTIAL_STATES.CONNECTED) continue;
+
+            const country = acct.country.toUpperCase();
+            const region = acct.region.toUpperCase();
+            summary.accountsScanned++;
+
+            const today = marketplaceTodayStr(country, now);
+            if (weekdayOfDateStr(today) !== adsDeepResyncWeekday(seller.User, country, region)) continue;
+            summary.dueToday++;
+
+            const range = adsDeepResyncRange(country, now);
+            if (!range) continue;
+            if (summary.enqueued >= ADS_DEEP_RESYNC_MAX_PER_TICK) { summary.skippedCap++; continue; }
+
+            const jobId = buildAdsDeepResyncJobId(seller.User, country, region, today);
+            let skip;
+            try { skip = await shouldSkipEnqueue(queue, jobId); } catch (_) { skip = false; }
+            if (skip) { summary.skippedDup++; continue; }
+
+            try {
+                await queue.add('process-user-data', {
+                    userId: seller.User.toString(),
+                    country,
+                    region,
+                    phase: scheduledPhases.PHASES.ADS_CATCHUP,
+                    parentJobId: jobId,
+                    enqueuedAt: new Date().toISOString(),
+                    enqueuedBy: 'ads-deep-resync',
+                    // Range, not a single date; PPCMetrics only (see the note above).
+                    phaseData: { catchupRange: range, onlyServices: ['ppcMetricsAggregated'] }
+                }, { jobId, ...CATCHUP_JOB_OPTS });
+                summary.enqueued++;
+                logger.info(`[AdsDeepResync] Enqueued weekly deep re-sync: ${seller.User} ${country}-${region} ${range.startDate}→${range.endDate}`);
+            } catch (err) {
+                summary.errors++;
+                logger.warn(`[AdsDeepResync] Enqueue failed for ${jobId}: ${err.message}`);
+            }
+        }
+    }
+
+    summary.durationMs = Date.now() - startedAt;
+    logger.info('[AdsDeepResync] Sweep complete', summary);
+    return summary;
 }
 
 async function sweepFinanceDeepResync() {
@@ -1285,11 +1411,15 @@ module.exports = {
     sweep,
     sweepFinance,
     sweepFinanceDeepResync,
+    sweepAdsDeepResync,
     sweepStaleSessions,
     sweepStalledPipelines,
     sweepDocumentSizes,
     classifyDocumentSizes,
     findMissingDatesForAccount,
+    adsSweepCutoffDay,
+    adsDeepResyncWeekday,
+    buildAdsDeepResyncJobId,
     findBrokenFinanceDatesForAccount,
     buildCatchupJobId,
     buildFinanceCatchupJobId,

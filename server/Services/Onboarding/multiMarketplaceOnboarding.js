@@ -28,6 +28,7 @@ const { REGIONS, isRegion, regionOf, countriesInRegion, fromAmazonCountryCode } 
 const { ApiError } = require('../../utils/ApiError.js');
 const logger = require('../../utils/Logger.js');
 const { v4: uuidv4 } = require('uuid');
+const { ownedBySeller } = require('../AmazonAds/pickAdsProfile.js');
 
 /** Main marketplace first; everyone's extra marketplaces after every signup's main one. */
 const PRIMARY_PRIORITY = 1;
@@ -182,9 +183,15 @@ const confirmMarketplaces = async ({ userId, region, countries }) => {
 
 /* --------------------------------------------------------------- ads -- */
 
-/** Each confirmed marketplace's matching Ads profile, when there is exactly one. */
-const proposeProfileMapping = (countries, profiles) => countries.map((country) => {
-    const candidates = profiles.filter((p) => p.countryCode === country);
+/**
+ * Each confirmed marketplace's matching Ads profile, when there is exactly one. Profiles that
+ * belong to this seller (their Selling Partner ID) are the only candidates when there are any:
+ * an Ads login can hold other sellers' profiles in the same country, and those are never offered.
+ */
+const proposeProfileMapping = (countries, profiles, sellingPartnerId = null) => countries.map((country) => {
+    const owned = ownedBySeller(profiles, sellingPartnerId);
+    const pool = owned.length > 0 ? owned : profiles;
+    const candidates = pool.filter((p) => p.countryCode === country);
     const sellerProfiles = candidates.filter((p) => !p.type || p.type === 'seller');
     const pick = sellerProfiles.length === 1 ? sellerProfiles[0] : (candidates.length === 1 ? candidates[0] : null);
     return { country, profileId: pick ? pick.profileId : null, candidates };
@@ -203,6 +210,7 @@ const connectAds = async ({ userId, region, authCode }) => {
         currencyCode: p.currencyCode || null,
         name: p.accountInfo?.name || null,
         type: p.accountInfo?.type || null,
+        sellerId: p.accountInfo?.id ? String(p.accountInfo.id) : null,
     }));
 
     await RegionGrant.updateOne(
@@ -315,7 +323,7 @@ const getChecklist = async (userId) => {
         const grant = grantFor.get(region);
         const confirmed = accounts.filter((a) => a.region === region).map((a) => a.country);
         const mapping = grant?.adsRefreshToken
-            ? proposeProfileMapping(confirmed, grant.adsProfiles || [])
+            ? proposeProfileMapping(confirmed, grant.adsProfiles || [], grant.sellingPartnerId)
             : [];
         return {
             region,
