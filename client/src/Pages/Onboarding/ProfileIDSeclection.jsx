@@ -10,6 +10,7 @@ import { hasPremiumAccess } from '../../utils/subscriptionCheck.js';
 import stripeService from '../../services/stripeService.js';
 import OnboardingShell from '../../Components/Onboarding/OnboardingShell.jsx';
 import { COLORS } from '../../Components/Shared/index.js';
+import { loadAdsProfiles } from '../../utils/adsProfiles.js';
 
 // Matches the onboarding shell's inset panel shade.
 const PANEL_BG = '#10141C';
@@ -25,6 +26,12 @@ const ProfileIDSelection = () => {
   const [profileData, setProfileData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true); // Loading state for initial data fetch
+  // Why the list is empty: 'none' (Amazon has no profiles), 'reconnect', or 'unavailable'
+  // (Amazon failed for now — never shown as "no profiles"). Plus the load attempt, to say so.
+  const [loadError, setLoadError] = useState(null);
+  const [loadErrorMessage, setLoadErrorMessage] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
   const [analysisStarted, setAnalysisStarted] = useState(false); // Track if analysis has started
   const [waitingForAnalysis, setWaitingForAnalysis] = useState(false); // Track if waiting for analysis to start
   
@@ -55,112 +62,54 @@ const ProfileIDSelection = () => {
   // them, since a missing param would otherwise look like "no profiles found".
   const connectedCountry = (searchParams.get('country') || '').trim().toUpperCase();
 
-  useEffect(() => {
-    let isMounted = true;
-    
-    // If we have prefetched data from navigation state, use it immediately
-    if (prefetchedProfileData && Array.isArray(prefetchedProfileData) && prefetchedProfileData.length > 0) {
-      console.log('Using prefetched profile data:', prefetchedProfileData.length, 'profiles');
-      setProfileData(prefetchedProfileData);
-      setDataLoading(false);
-      return;
+  // Choose the seller's own profile when it is the only one in this marketplace (one click).
+  const preselectOwn = (profiles) => {
+    const own = profiles.filter((p) => p.matchesSeller);
+    if (own.length === 1) {
+      setSelectedProfile(own[0]);
+      setProfileId(own[0].profileId);
+      setCurrencyCode(own[0].currency);
     }
-    
-    const fetchProfileData = async (retryCount = 0) => {
-      if (!isMounted) return;
-      
-      setDataLoading(true); // Start loading
-      try {
-        const response = await axios.get(`${import.meta.env.VITE_BASE_URI}/app/profile/getProfileId`, {
-          withCredentials: true
-        });
-        
-        if (!isMounted) return;
-        
-        console.log('API Response:', response);
-        console.log('Response data:', response.data);
-        
-        if(response.status === 200 && response.data){
-          // Check if response.data.data exists and is an array
-          const dataArray = response.data.data || response.data || [];
-          
-          if(Array.isArray(dataArray) && dataArray.length > 0) {
-            const profiles = dataArray.map((scope, index) => ({
-              id: `PF${String(index + 1).padStart(3, '0')}`,
-              profileId: String(scope.profileId || scope.profile_id || 'Unknown'),
-              name: String(scope.accountInfo?.name || scope.name || 'Unknown'),
-              currency: String(scope.currencyCode || 'Unknown'),
-              country: String(scope.countryCode || scope.country_code || scope.country || 'Unknown')
-            }));
-            setProfileData(profiles);
-            setDataLoading(false);
-            console.log('Processed profiles:', profiles);
-          } else {
-            console.warn('No profile data found or data is not an array:', dataArray);
-            // If no data and we haven't retried yet, try again after a short delay
-            // This handles the race condition where tokens aren't saved yet
-            if (retryCount < 3) {
-              console.log(`Retrying fetch (attempt ${retryCount + 1}/3)...`);
-              setTimeout(() => fetchProfileData(retryCount + 1), 1500);
-              return;
-            }
-            setProfileData([]);
-            setDataLoading(false);
-          }
-        } else {
-          console.error('Invalid response status or no data:', response);
-          if (retryCount < 3) {
-            setTimeout(() => fetchProfileData(retryCount + 1), 1500);
-            return;
-          }
-          setProfileData([]);
-          setDataLoading(false);
-        }
-      } catch (error) {
-        if (!isMounted) return;
-        
-        console.error('Error fetching profile data:', error);
-        console.error('Error response:', error.response);
+  };
 
-        const status = error.response?.status;
+  useEffect(() => {
+    let cancelled = false;
 
-        // A 404 from getProfileId is a definitive "no advertising profiles for
-        // this account" response (not a transient failure). Show the empty
-        // state gracefully so the user gets the "Continue without a profile"
-        // option — no retries, no fetch-failure alert.
-        if (status === 404) {
-          setProfileData([]);
-          setDataLoading(false);
-          return;
-        }
+    // Already loaded by the Amazon callback page (first visit only; "Try again" reloads).
+    if (reloadKey === 0 && Array.isArray(prefetchedProfileData) && prefetchedProfileData.length > 0) {
+      setProfileData(prefetchedProfileData);
+      preselectOwn(prefetchedProfileData);
+      setLoadError(null);
+      setDataLoading(false);
+      return undefined;
+    }
 
-        // Retry on other transient errors (might be timing issue after redirect)
-        if ((status === 400 || status === 401 || !status) && retryCount < 3) {
-          console.log(`Retrying fetch after error (attempt ${retryCount + 1}/3)...`);
-          setTimeout(() => fetchProfileData(retryCount + 1), 1500);
-          return;
-        }
-
+    setDataLoading(true);
+    setLoadError(null);
+    setLoadAttempt(1);
+    // A short pause so the session cookie is in place after the redirect from Amazon.
+    const start = setTimeout(async () => {
+      const result = await loadAdsProfiles({
+        onAttempt: (attempt) => { if (!cancelled) setLoadAttempt(attempt); },
+        isCancelled: () => cancelled,
+      });
+      if (cancelled) return;
+      if (result.profiles) {
+        setProfileData(result.profiles);
+        preselectOwn(result.profiles);
+      } else {
         setProfileData([]);
-        setDataLoading(false);
-        // Only show alert after all retries are exhausted
-        if (retryCount >= 3) {
-        alert('Failed to fetch profile data. Please try again.');
-        }
+        setLoadError(result.error);
+        setLoadErrorMessage(result.message || '');
       }
-    };
-    
-    // Only fetch if no prefetched data available
-    // Add a small delay before first fetch to ensure cookies are set after redirect
-    const initialDelay = setTimeout(() => {
-    fetchProfileData();
+      setDataLoading(false);
     }, 300);
-    
+
     return () => {
-      isMounted = false;
-      clearTimeout(initialDelay);
+      cancelled = true;
+      clearTimeout(start);
     };
-  }, [prefetchedProfileData]);
+  }, [prefetchedProfileData, reloadKey]);
 
   // Wait for integration job to start (status becomes 'active')
   const waitForJobToStart = async (jobId) => {
@@ -579,7 +528,11 @@ const ProfileIDSelection = () => {
               />
               <div className="text-center">
                 <h3 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 600, color: COLORS.textPrimary }}>Loading your ad profiles</h3>
-                <p style={{ margin: 0, fontSize: 14, color: COLORS.textSecondary }}>Amazon is sending over the profiles on your account…</p>
+                <p style={{ margin: 0, fontSize: 14, color: COLORS.textSecondary }}>
+                  {loadAttempt > 1
+                    ? `Amazon is taking longer than usual — still loading (attempt ${loadAttempt} of 4)…`
+                    : 'Amazon is sending over the profiles on your account…'}
+                </p>
               </div>
             </motion.div>
           </div>
@@ -698,13 +651,25 @@ const ProfileIDSelection = () => {
                 >
                   <User className="w-5 h-5" style={{ color: COLORS.watch }} />
                 </div>
-                <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 600, color: COLORS.textPrimary }}>No ads profiles on this account</h3>
+                <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 600, color: COLORS.textPrimary }}>
+                  {loadError === 'unavailable'
+                    ? 'Couldn\u2019t load your profiles from Amazon'
+                    : loadError === 'reconnect'
+                      ? 'Reconnect Amazon Ads'
+                      : 'No ads profiles on this account'}
+                </h3>
                 <p style={{ margin: '0 auto 18px', maxWidth: '62ch', fontSize: 13, lineHeight: '20px', color: COLORS.textSecondary }}>
-                  Amazon didn&rsquo;t return an advertising profile for this marketplace, which usually means Amazon Ads isn&rsquo;t set up there yet. You can retry, or carry on without one — the audit still runs, but PPC data stays unavailable until a profile is connected.
+                  {loadError === 'unavailable' ? (
+                    <>Amazon is slow to respond right now — this happens most with accounts that have many profiles. Your profiles are still there: please try again in a moment.</>
+                  ) : loadError === 'reconnect' ? (
+                    <>{loadErrorMessage || 'Amazon Ads did not accept this connection.'} You can carry on without a profile for now and reconnect Amazon Ads later in Account Integration.</>
+                  ) : (
+                    <>Amazon didn&rsquo;t return an advertising profile for this marketplace, which usually means Amazon Ads isn&rsquo;t set up there yet. You can retry, or carry on without one — the audit still runs, but PPC data stays unavailable until a profile is connected.</>
+                  )}
                 </p>
                 <div className="flex items-center justify-center gap-3 flex-wrap">
                   <button
-                    onClick={() => window.location.reload()}
+                    onClick={() => setReloadKey((k) => k + 1)}
                     disabled={loading || waitingForAnalysis}
                     className="transition-colors"
                     style={{
@@ -714,7 +679,7 @@ const ProfileIDSelection = () => {
                       opacity: (loading || waitingForAnalysis) ? 0.5 : 1,
                     }}
                   >
-                    Retry
+                    {loadError === 'unavailable' ? 'Try again' : 'Retry'}
                   </button>
                   <button
                     onClick={handleContinueWithoutProfile}
@@ -787,6 +752,18 @@ const ProfileIDSelection = () => {
                                     <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.textPrimary }}>
                                       {String(profile.name || 'N/A')}
                                     </span>
+                                    {profile.matchesSeller && (
+                                      <span
+                                        title="This profile belongs to your Seller Central account in this marketplace."
+                                        style={{
+                                          padding: '1px 6px', borderRadius: 5, fontSize: 10, fontWeight: 700,
+                                          letterSpacing: '.04em', textTransform: 'uppercase',
+                                          background: 'rgba(34,197,94,.16)', color: COLORS.good,
+                                        }}
+                                      >
+                                        Matches your account
+                                      </span>
+                                    )}
                                   </div>
                                 </td>
 

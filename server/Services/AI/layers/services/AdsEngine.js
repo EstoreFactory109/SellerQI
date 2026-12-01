@@ -26,7 +26,7 @@ const adsKeywordsPerformance = require('../../../../models/amazon-ads/adsKeyword
 const SearchTerms = require('../../../../models/amazon-ads/SearchTermsModel.js');
 const Campaign = require('../../../../models/amazon-ads/CampaignModel.js');
 const { loadLatestSnapshotDoc } = require('../../../../utils/ppcSnapshotLoader.js');
-const { getDefaultReportDateRange } = require('../../../../utils/reportDateRange.js');
+const { getAdsReportDateRange } = require('../../../../utils/reportDateRange.js');
 // Standalone detector (no engine imports) — lets isAdsQuery defer cross-domain
 // strategy questions without a circular dependency.
 const { isGeneralStrategyQuery } = require('./helpers/StrategyQueryDetector.js');
@@ -156,10 +156,10 @@ async function resolveAdsDateRange(interpretation, userContext, requestDateRange
     });
   }
 
-  // b) Fallback anchor: Pacific yesterday (same default the ingest paths use).
+  // b) Fallback anchor: the last settled Pacific day (same default the ads ingest paths use).
   if (!anchorEndDate) {
-    anchorEndDate = getDefaultReportDateRange().endDate;
-    logger.info('[AdsEngine] No DataFetchTracking anchor found; falling back to Pacific yesterday', {
+    anchorEndDate = getAdsReportDateRange().endDate;
+    logger.info('[AdsEngine] No DataFetchTracking anchor found; falling back to the last settled Pacific day', {
       anchorEndDate,
     });
   }

@@ -170,8 +170,10 @@ const getAnalysisData = async(seller)=>{
             const inventoryErrors = dashboardData.totalInventoryErrors || 0;
             const marketPlace = dashboardData.Country || '';
             const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
-           // const totalActiveProducts = getCalculationData.data.data.ActiveProducts.length();
-            const sendEmailResult = await sendWeeklyEmailToUser(firstName,Email,marketPlace,brandName,healthScore,rankingErrors,conversionErrors,accountErrors,profitabilityErrors,sponsoredAdsErrors,inventoryErrors,totalIssues,"59");
+            // The seller's real count of active listings — the same list the dashboard
+            // works from. This used to be the literal "59" for every seller.
+            const totalActiveProducts = Array.isArray(dashboardData.ActiveProducts) ? dashboardData.ActiveProducts.length : 0;
+            const sendEmailResult = await sendWeeklyEmailToUser(firstName,Email,marketPlace,brandName,healthScore,rankingErrors,conversionErrors,accountErrors,profitabilityErrors,sponsoredAdsErrors,inventoryErrors,totalIssues,String(totalActiveProducts));
             console.log("sendEmail in getAnalysisData: ",sendEmailResult);
             if(!sendEmailResult){
                 logger.error(`Failed to send email to ${Email}`);
@@ -179,7 +181,7 @@ const getAnalysisData = async(seller)=>{
             } else {
                 logger.info(`Email sent successfully to ${Email} with messageId: ${sendEmailResult}`);
             }
-            return getCalculationData.data.data.dashboardData;
+            return dashboardData;
         }
     }catch(error){
         logger.error('Error in getAnalysisData:', error);

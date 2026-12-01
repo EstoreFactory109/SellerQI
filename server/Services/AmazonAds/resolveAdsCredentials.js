@@ -7,12 +7,7 @@ const mongoose = require('mongoose');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const { generateAdsAccessToken } = require('./GenerateToken.js');
 const { getProfileById } = require('./GenerateProfileId.js');
-
-const COUNTRY_CODE = {
-    US: 'US', CA: 'CA', MX: 'MX', BR: 'BR',
-    UK: 'UK', GB: 'UK', DE: 'DE', FR: 'FR', ES: 'ES', IT: 'IT', NL: 'NL', SE: 'SE', PL: 'PL', BE: 'BE',
-    JP: 'JP', AU: 'AU', SG: 'SG', IN: 'IN', AE: 'AE', SA: 'SA',
-};
+const { pickSellerProfile } = require('./pickAdsProfile.js');
 
 async function resolveAdsCredentials(userId, country, region) {
     const User = typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)
@@ -29,10 +24,11 @@ async function resolveAdsCredentials(userId, country, region) {
     if (!profileId) {
         const profiles = await getProfileById(accessToken, region, country, userId);
         if (!Array.isArray(profiles) || profiles.length === 0) throw new Error('No Amazon Ads profile for this account');
-        const code = COUNTRY_CODE[country] || country;
-        const match = profiles.find((p) => p.countryCode === code || p.countryCode?.toUpperCase() === country?.toUpperCase()) || profiles[0];
-        profileId = match.profileId?.toString();
-        if (!profileId) throw new Error('Could not resolve an Amazon Ads profile');
+        // Only this seller's own profile: an Ads login can see other sellers' profiles in the same
+        // country, and acting on one of those would change somebody else's campaigns.
+        const match = pickSellerProfile(profiles, { country, sellingPartnerId: account.selling_partner_id });
+        profileId = match?.profileId?.toString();
+        if (!profileId) throw new Error(`Could not find this account's Amazon Ads profile for ${country}. Choose it in Account Integration.`);
     }
     return { accessToken, profileId, region };
 }

@@ -7,6 +7,9 @@ const { sendSixMonthAccountWarnings, deleteStaleLiteUsersWithoutIntegration } = 
 const logger = require('../../utils/Logger.js');
 const config = require('../../config/config.js');
 
+// Tuesday 09:00 — the same day as the weekly ESF reports (esfReportsSchedule.js).
+const WEEKLY_EMAIL_CRON_DEFAULT = '0 9 * * 2';
+
 class JobScheduler {
     constructor() {
         this.jobs = new Map();
@@ -127,13 +130,14 @@ class JobScheduler {
     }
 
     /**
-     * Setup weekly email job - runs every Saturday at 9:00 AM
+     * Setup weekly email job - runs every Tuesday at 9:00 AM (same day as the weekly ESF
+     * reports). Overridable with WEEKLY_EMAIL_CRON.
      */
     setupWeeklyEmailJob() {
-        // Run every Saturday at 9:00 AM (0 9 * * 6)
-        const weeklyEmailJob = cron.schedule('0 9 * * 6', async () => {
+        const expression = process.env.WEEKLY_EMAIL_CRON || WEEKLY_EMAIL_CRON_DEFAULT;
+        const weeklyEmailJob = cron.schedule(expression, async () => {
             try {
-                logger.info('Running weekly email job (every Saturday at 9:00 AM)');
+                logger.info(`Running weekly email job (${expression})`);
                 await sendMail();
                 logger.info('Weekly email job completed successfully');
             } catch (error) {
@@ -146,7 +150,7 @@ class JobScheduler {
 
         this.jobs.set('weeklyEmail', weeklyEmailJob);
         weeklyEmailJob.start();
-        logger.info('Weekly email job scheduled (runs every Saturday at 9:00 AM)');
+        logger.info(`Weekly email job scheduled (${expression})`);
     }
 
     /**
@@ -394,4 +398,4 @@ class JobScheduler {
 // Create singleton instance
 const jobScheduler = new JobScheduler();
 
-module.exports = { JobScheduler, jobScheduler }; 
+module.exports = { JobScheduler, jobScheduler, WEEKLY_EMAIL_CRON_DEFAULT }; 

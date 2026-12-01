@@ -4245,7 +4245,33 @@ const getDashboardPhase3 = asyncHandler(async (req, res) => {
     }
 });
 
+/**
+ * The PPC Dashboard's keyword performance rows (moved out of dashboard phase 3, unchanged).
+ * GET /api/pagewise/ads-keywords-performance → { adsKeywordsPerformanceData: [...] }
+ */
+const getAdsKeywordsPerformance = asyncHandler(async (req, res) => {
+    const startTime = Date.now();
+    const userId = req.userId;
+    const Region = req.region;
+    const Country = req.country;
+    if (!userId || !Country || !Region) {
+        return res.status(400).json(new ApiError(400, 'User ID, country, and region are required'));
+    }
+    try {
+        const { getAdsKeywordsPerformance: fetchKeywords } = require('../../Services/Calculations/DashboardSummaryService.js');
+        const rows = await fetchKeywords(userId, Country, Region);
+        logger.info(`[PERF] Ads keywords performance: ${rows.length} rows in ${Date.now() - startTime}ms`);
+        return res.status(200).json(
+            new ApiResponse(200, { adsKeywordsPerformanceData: rows }, 'Ads keywords performance retrieved')
+        );
+    } catch (error) {
+        logger.error('Error in getAdsKeywordsPerformance:', { message: error.message, stack: error.stack });
+        return res.status(500).json(new ApiError(500, `Error getting keyword performance: ${error.message}`));
+    }
+});
+
 module.exports = {
+    getAdsKeywordsPerformance,
     getFeesAtRisk,
     getLeadTime,
     setLeadTime,

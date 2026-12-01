@@ -8,7 +8,7 @@
  * yesterday−(N−1) … yesterday for the window.
  */
 
-const { getDefaultReportDateRange, resolveReportDateRange } = require('../../utils/reportDateRange.js');
+const { getDefaultReportDateRange, getAdsReportDateRange, resolveReportDateRange } = require('../../utils/reportDateRange.js');
 const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel.js');
 
 // 07:30 UTC on Jan 15 is 23:30 PST on Jan 14 — the old fixed UTC-7 offset read it as 00:30 Jan 15.
@@ -49,6 +49,49 @@ describe('getDefaultReportDateRange', () => {
     });
 });
 
+describe('getAdsReportDateRange (the ads window ends on the last SETTLED day)', () => {
+    const ENV = process.env.ADS_SETTLE_HOURS;
+    afterEach(() => { if (ENV === undefined) delete process.env.ADS_SETTLE_HOURS; else process.env.ADS_SETTLE_HOURS = ENV; });
+
+    test('00:30 Pacific: the day that just ended is not counted yet — the window ends the day before', () => {
+        // 08:30Z on Dec 1 = 00:30 PST. Buoy Up's 30 Nov was stored at this time, $1.79 short.
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T08:30:00Z')).endDate).toBe('2026-11-29');
+        expect(getDefaultReportDateRange(30, 'US', new Date('2026-12-01T08:30:00Z')).endDate).toBe('2026-11-30');
+    });
+
+    test('settles exactly 3 hours after local midnight', () => {
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T10:59:00Z')).endDate).toBe('2026-11-29');
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T11:00:00Z')).endDate).toBe('2026-11-30');
+    });
+
+    test('still exactly lookbackDays days, both ends inclusive', () => {
+        const r = getAdsReportDateRange(30, 'US', new Date('2026-12-01T12:00:00Z'));
+        expect((Date.parse(r.endDate) - Date.parse(r.startDate)) / 86400000 + 1).toBe(30);
+    });
+
+    test('ADS_SETTLE_HOURS=0 is the old window; a custom value moves the cut-off', () => {
+        process.env.ADS_SETTLE_HOURS = '0';
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T08:30:00Z')).endDate).toBe('2026-11-30');
+        process.env.ADS_SETTLE_HOURS = '6';
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T13:59:00Z')).endDate).toBe('2026-11-29');
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T14:00:00Z')).endDate).toBe('2026-11-30');
+        process.env.ADS_SETTLE_HOURS = 'nonsense';
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-12-01T08:30:00Z')).endDate).toBe('2026-11-29');
+    });
+
+    test('DST: the cut-off follows the local clock (PDT, UTC-7, in summer)', () => {
+        // 10:30Z Jul 16 = 03:30 PDT -> settled, ends Jul 15; 09:30Z = 02:30 PDT -> ends Jul 14.
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-07-16T10:30:00Z')).endDate).toBe('2026-07-15');
+        expect(getAdsReportDateRange(30, 'US', new Date('2026-07-16T09:30:00Z')).endDate).toBe('2026-07-14');
+    });
+
+    test('resolveReportDateRange\'s default (ads report services) uses the settled window', () => {
+        const r = resolveReportDateRange({ country: 'US', lookbackDays: 30 });
+        expect(r.isCustom).toBe(false);
+        expect(r.endDate).toBe(getAdsReportDateRange(30, 'US').endDate);
+    });
+});
+
 describe('PPCMetrics.rollupLastDays', () => {
     let spy;
     beforeEach(() => {
@@ -61,7 +104,15 @@ describe('PPCMetrics.rollupLastDays', () => {
     });
 
     test('uses the marketplace timezone, not the server clock', async () => {
+        // 00:30 Berlin on Jul 16: yesterday (Jul 15) is still inside its first settle hours, so the
+        // window ends on Jul 14 — the last settled day (see getAdsReportDateRange).
         await PPCMetrics.rollupLastDays('u1', 'DE', 'EU', 7, BERLIN_PAST_MIDNIGHT);
+        expect(spy).toHaveBeenCalledWith('u1', 'DE', 'EU', '2026-07-08', '2026-07-14');
+    });
+
+    test('once the day has settled it ends on yesterday', async () => {
+        // 03:30 Berlin on Jul 16 = 01:30Z.
+        await PPCMetrics.rollupLastDays('u1', 'DE', 'EU', 7, new Date('2026-07-16T01:30:00Z'));
         expect(spy).toHaveBeenCalledWith('u1', 'DE', 'EU', '2026-07-09', '2026-07-15');
     });
 });

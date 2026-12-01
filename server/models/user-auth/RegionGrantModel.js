@@ -22,6 +22,7 @@ const adsProfileSchema = new mongoose.Schema({
     currencyCode: String,
     name: String,
     type: String,            // seller | vendor | agency
+    sellerId: String,        // the Selling Partner ID the profile belongs to (Amazon's accountInfo.id)
 }, { _id: false });
 
 const regionGrantSchema = new mongoose.Schema({

@@ -21,6 +21,7 @@ const { convertEconomicsToFinanceFormat } = require('../Finance/EconomicsFinance
 const BuyBoxData = require('../../models/MCP/BuyBoxDataModel.js');
 // New: DataFetchTracking for getting actual calendar dates from database
 const DataFetchTracking = require('../../models/system/DataFetchTrackingModel.js');
+const PPCMetricsModel = require('../../models/amazon-ads/PPCMetricsModel.js');
 const { 
     replenishmentQty,
     inventoryPlanningData: processInventoryPlanningData,
@@ -555,7 +556,10 @@ class AnalyseService {
 
         // Calculate total PPC spend from Amazon Ads API (PRIMARY source)
         // Use the array format for backward compatibility
-        const adsPPCSpend = this.calculateTotalPPCSpendFromAdsAPI(ProductWiseSponsoredAdsArray);
+        const productWisePPCSpend = this.calculateTotalPPCSpendFromAdsAPI(ProductWiseSponsoredAdsArray);
+        // Account-level ad spend: PPCMetrics (every ad type, the same 30 settled days as the Dashboard
+        // cards) first; the product-wise sum (SP+SD only) is the fallback.
+        const adsPPCSpend = await this.resolveAccountAdSpend(userId, country, region, productWisePPCSpend);
         logger.info('PPC Spend calculated from Amazon Ads API:', { adsPPCSpend });
         
         // Convert EconomicsMetrics to legacy financeData format for backward compatibility
@@ -624,6 +628,27 @@ class AnalyseService {
             adGroupsByAsin,
             adsTargets
         };
+    }
+
+    /**
+     * The account's ad spend for the finance figures. PPCMetrics (the source of the Dashboard's PPC
+     * cards) covers every ad type — SP, SB, SD and ST — over the same 30 settled days; the
+     * product-wise rows used here before cover only SP+SD and, being a newest-batch read, only
+     * whatever days the last run fetched, so this path and the light Dashboard disagreed (Buoy Up:
+     * $596 vs $1,277). The product-wise sum is the fallback when PPCMetrics has nothing, and is also
+     * kept when PPCMetrics reads zero but product-wise rows exist (never reports less spend than we
+     * can see).
+     * @returns {Promise<number>}
+     */
+    static async resolveAccountAdSpend(userId, country, region, productWiseSpend = 0) {
+        try {
+            const rollup = await PPCMetricsModel.rollupLastDays(String(userId), country, region, 30);
+            const total = Number(rollup?.summary?.totalSpend);
+            if (rollup?.found && Number.isFinite(total) && total > 0) return parseFloat(total.toFixed(2));
+        } catch (error) {
+            logger.warn('[Analyse] PPCMetrics spend unavailable, using product-wise spend', { userId, country, region, error: error.message });
+        }
+        return productWiseSpend;
     }
 
     /**

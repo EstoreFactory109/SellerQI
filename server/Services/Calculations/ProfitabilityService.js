@@ -36,6 +36,7 @@ const loadCogsMap = async (userId, country) => {
 };
 
 const { calculateSponsoredAdsMetrics } = require('./SponsoredAdsCalculation.js');
+const { spSalesSevenDay } = require('./AdsSignals.js');
 // AsinFinanceWindowService requires this module back, but only lazily inside
 // resolveAsinFinance, so loading it here at the top is cycle-safe.
 const { resolveAsinFinance } = require('../Finance/AsinFinanceWindowService.js');
@@ -310,8 +311,8 @@ const calculateDateWiseTotalCosts = (dateWisePPCData) => {
         }
         
         dateWiseCosts[dateStr].cost += cost;
-        const sales = parseFloat(String(item.sales14d)) || parseFloat(String(item.sales7d)) || 0;
-        dateWiseCosts[dateStr].sales += sales;
+        // 7-day attribution, like the Dashboard cards (see AdsSignals.spSalesSevenDay)
+        dateWiseCosts[dateStr].sales += spSalesSevenDay(item);
     });
     
     return Object.entries(dateWiseCosts).map(([date, { cost, sales }]) => ({

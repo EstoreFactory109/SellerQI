@@ -21,9 +21,9 @@
  * SCHEDULES (all in TIMEZONE, default UTC), staggered so four cycles landing on
  * the same morning do not hit SES at once:
  *
- *   weekly     Sat 08:00          the 3 weekly reports
- *   biweekly   Sat 08:15          the 1 bi-weekly report, even ISO weeks only
- *   monthly    1st 08:30          the 2 monthly reports
+ *   weekly     Tue 08:00          the 3 weekly reports (data: the Tue-Mon week ending yesterday)
+ *   biweekly   Tue 08:15          the 1 bi-weekly report, even ISO weeks only
+ *   monthly    3rd 08:30          the 2 monthly reports (data: the whole previous month)
  *   quarterly  1 Jan/Apr/Jul/Oct 08:45   the 1 quarterly report
  *
  * Every schedule is overridable by env so a cycle can be moved or paused

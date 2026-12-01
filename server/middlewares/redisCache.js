@@ -270,7 +270,9 @@ const clearAnalyseCache = async (userId, country, region, adminId = null) => {
         const pageTypes = ['navbar', 'dashboard', 'profitability', 'profitability-metrics', 'profitability-chart', 'profitability-issues-summary', 'ppc', 'issues', 'issues-by-product', 'keyword-analysis', 'reimbursement', 'inventory', 'your-products', 'your-products-v2-initial', 'your-products-v2-products', 'your-products-v3-summary', 'your-products-v3-active', 'your-products-v3-inactive', 'your-products-v3-incomplete', 'your-products-v3-without-aplus', 'your-products-v3-not-targeted-in-ads', 'asin-wise-sales', 'ppc-metrics-latest', 'ppc-metrics-graph', 'ppc-metrics-history', 'ppc-units-sold-latest', 'ppc-units-sold-summary', 'ppc-summary', 'ppc-tab-counts', 'top-opportunities',
             // The Dashboard's own phase endpoints and the reimbursement summary card were cached but
             // never cleared here, so a refreshed account kept serving the old Dashboard for an hour.
-            'dashboard-phase1', 'dashboard-phase2', 'dashboard-phase3', 'reimbursement-summary'];
+            'dashboard-phase1', 'dashboard-phase2', 'dashboard-phase3', 'reimbursement-summary',
+            // The PPC Dashboard's keyword rows, moved out of dashboard-phase3.
+            'ads-keywords-performance'];
         
         // Clear cache for all page types
         const clearPromises = pageTypes.map(pageType => {

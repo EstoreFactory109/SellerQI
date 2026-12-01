@@ -77,6 +77,21 @@ function isWastedKeyword(k) {
 const norm = (s) => String(s || '').trim().toLowerCase();
 
 /**
+ * Sponsored Products sales of one date-wise record (GetDateWiseSpendsKeywords: `sales7d` and
+ * `sales14d`, stored as strings), on the 7-DAY window — the one the Dashboard cards use
+ * (PPCMetrics) and the one Amazon's console reports for sellers. This source used to prefer 14-day
+ * "to match Seller Central", but a console check found 14-day overstates SP sales by ~10% for
+ * sellers (Bid-Bison QA), and it made these charts disagree with the cards. `sales7d` of "0" is a
+ * real zero and is NOT replaced by the 14-day figure; 14-day is only the fallback for old documents
+ * that carry no `sales7d` at all.
+ */
+function spSalesSevenDay(item) {
+    const s7 = item?.sales7d;
+    if (s7 !== undefined && s7 !== null && s7 !== '') return parseFloat(String(s7)) || 0;
+    return parseFloat(String(item?.sales14d)) || 0;
+}
+
+/**
  * Enabled negative keywords as a lookup: `${campaignId}|${adGroupId}|${text}`, with
  * campaign-level negatives stored under an empty ad group.
  */
@@ -114,4 +129,5 @@ module.exports = {
     buildNegatedIndex,
     isNegated,
     isAsinSearchTerm,
+    spSalesSevenDay,
 };

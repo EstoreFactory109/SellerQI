@@ -75,11 +75,18 @@ const isoWeek = (date = new Date()) => {
 /** True on the weeks the bi-weekly cycle should actually send. */
 const isBiweeklyWeek = (date = new Date()) => isoWeek(date) % 2 === 0;
 
-/** Saturday 08:00, Saturday 08:15 on even ISO weeks, the 1st at 08:30, quarter-starts 08:45. */
+/**
+ * Tuesday 08:00, Tuesday 08:15 on even ISO weeks, the 3rd at 08:30, quarter-starts 08:45.
+ *
+ * Weekly reports cover the Tuesday-to-Monday week that ends the day before they are sent.
+ * Monthly reports cover the whole previous calendar month; they go out on the 3rd rather
+ * than the 1st because Amazon's data arrives 1-3 days late, so on the 1st the last days of
+ * the month are not in yet.
+ */
 const DEFAULT_SCHEDULES = {
-    weekly: '0 8 * * 6',
-    biweekly: '15 8 * * 6',
-    monthly: '30 8 1 * *',
+    weekly: '0 8 * * 2',
+    biweekly: '15 8 * * 2',
+    monthly: '30 8 3 * *',
     quarterly: '45 8 1 1,4,7,10 *',
 };
 

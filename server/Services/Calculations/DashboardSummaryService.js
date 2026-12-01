@@ -679,11 +679,12 @@ async function getDashboardPhase3(userId, country, region) {
     logger.info(`[PERF] Starting getDashboardPhase3 for user ${userId}, country ${country}, region ${region}`);
 
     try {
-        const [economicsDoc, adsKeywordsData, orderData, sellerData, dataFetchTracking] = await Promise.all([
+        // The keyword performance rows are NOT loaded here any more: they are every stored day of
+        // keywords (hundreds of MB on large accounts), only the PPC Dashboard shows them, and it
+        // now fetches them itself (getAdsKeywordsPerformance). Carrying them here made the whole
+        // Dashboard — Total Sales and Gross Profit included — wait for them.
+        const [economicsDoc, orderData, sellerData, dataFetchTracking] = await Promise.all([
             loadDashboardEconomics(userId, country, region),
-            adsKeywordsPerformanceModel
-                .findMergedKeywordsData(userId, country, region, {})
-                .then((rows) => (rows?.length ? { keywordsData: rows } : null)),
             GetOrderDataModel.findOne({ User: userId, country, region })
                 .sort({ createdAt: -1 })
                 .select('RevenueData')
@@ -723,7 +724,6 @@ async function getDashboardPhase3(userId, country, region) {
             totalOrdersCount = filteredOrders.length;
         }
 
-        const keywordsData = adsKeywordsData?.keywordsData || [];
         const wastedStart = dataFetchTracking?.dataRange?.startDate || null;
         const wastedEnd = dataFetchTracking?.dataRange?.endDate || null;
         const moneyWastedInAds = await resolveMoneyWastedInAds(userId, country, region, wastedStart, wastedEnd);
@@ -742,7 +742,6 @@ async function getDashboardPhase3(userId, country, region) {
                 totalCost: item.spend || 0,
                 sales: item.sales || 0
             })),
-            adsKeywordsPerformanceData: keywordsData,
             moneyWastedInAds,
             phase: 3
         };
@@ -757,6 +756,15 @@ async function getDashboardPhase3(userId, country, region) {
     }
 }
 
+/**
+ * The PPC Dashboard's keyword performance rows: exactly what dashboard phase 3 used to return
+ * (every stored day, merged) — moved out so the main Dashboard no longer downloads them.
+ */
+async function getAdsKeywordsPerformance(userId, country, region) {
+    const rows = await adsKeywordsPerformanceModel.findMergedKeywordsData(userId, country, region, {});
+    return rows?.length ? rows : [];
+}
+
 module.exports = {
     getDashboardSummary,
     getFullDashboardData,
@@ -764,6 +772,7 @@ module.exports = {
     getDashboardPhase1,
     getDashboardPhase2,
     getDashboardPhase3,
+    getAdsKeywordsPerformance,
     summarizeBuyBoxDays,
     // Exported for tests: the dashboard's TACoS must divide by total sales over the PPC window.
     resolveDashboardTacos,

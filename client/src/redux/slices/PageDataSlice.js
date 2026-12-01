@@ -25,6 +25,9 @@ const initialState = {
     dashboardPhase1: { data: null, loading: false, error: null, lastFetched: null },
     dashboardPhase2: { data: null, loading: false, error: null, lastFetched: null },
     dashboardPhase3: { data: null, loading: false, error: null, lastFetched: null },
+    // The PPC Dashboard's keyword performance rows. Used to ride along in dashboard phase 3,
+    // which made the main Dashboard download them (MBs, every day ever stored) for nothing.
+    adsKeywordsPerformance: { data: null, loading: false, error: null, lastFetched: null },
     // Dashboard Summary (Phase 1 - fast, lightweight) - LEGACY, kept for backward compatibility
     dashboardSummary: {
         data: null,
@@ -425,7 +428,8 @@ export const fetchDashboardPhase2 = createAsyncThunk(
 );
 
 /**
- * Phase 3: Charts (~200ms) - datewiseSales, ppcDateWiseMetrics, orders, products, adsKeywordsData
+ * Phase 3: Charts - datewiseSales, ppcDateWiseMetrics, orders, products.
+ * (The keyword performance rows moved to fetchAdsKeywordsPerformance.)
  */
 export const fetchDashboardPhase3 = createAsyncThunk(
     'pageData/fetchDashboardPhase3',
@@ -448,6 +452,27 @@ export const fetchDashboardPhase3 = createAsyncThunk(
             return data;
         } catch (error) {
             return rejectWithValue(error.response?.data?.message || 'Failed to fetch dashboard phase 3');
+        }
+    }
+);
+
+/**
+ * The PPC Dashboard's keyword performance rows — the same data dashboard phase 3 used to carry
+ * (every stored day, as before), now loaded only by the page that shows it.
+ */
+export const fetchAdsKeywordsPerformance = createAsyncThunk(
+    'pageData/fetchAdsKeywordsPerformance',
+    async (_, { getState, rejectWithValue }) => {
+        try {
+            const state = getState().pageData?.adsKeywordsPerformance;
+            if (state?.lastFetched && (Date.now() - state.lastFetched) < CACHE_TTL_MS && Array.isArray(state.data)) {
+                return state.data;
+            }
+            const response = await axiosInstance.get('/api/pagewise/ads-keywords-performance');
+            const rows = response.data?.data?.adsKeywordsPerformanceData;
+            return Array.isArray(rows) ? rows : [];
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.message || 'Failed to fetch keyword performance');
         }
     }
 );
@@ -2403,6 +2428,23 @@ const pageDataSlice = createSlice({
             .addCase(fetchDashboardPhase3.rejected, (state, action) => {
                 state.dashboardPhase3.loading = false;
                 state.dashboardPhase3.error = action.payload;
+            })
+
+            .addCase(fetchAdsKeywordsPerformance.pending, (state) => {
+                state.adsKeywordsPerformance.loading = true;
+                state.adsKeywordsPerformance.error = null;
+            })
+            .addCase(fetchAdsKeywordsPerformance.fulfilled, (state, action) => {
+                state.adsKeywordsPerformance.loading = false;
+                state.adsKeywordsPerformance.data = action.payload;
+                state.adsKeywordsPerformance.lastFetched = Date.now();
+            })
+            .addCase(fetchAdsKeywordsPerformance.rejected, (state, action) => {
+                state.adsKeywordsPerformance.loading = false;
+                state.adsKeywordsPerformance.error = action.payload;
+                // Set even on failure, so a broken endpoint is not re-requested in a tight loop.
+                state.adsKeywordsPerformance.lastFetched = Date.now();
+                state.adsKeywordsPerformance.data = state.adsKeywordsPerformance.data || [];
             })
 
         // Dashboard Summary (LEGACY - kept for backward compatibility)
