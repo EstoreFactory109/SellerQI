@@ -75,7 +75,7 @@ describe('comparisonExportRows', () => {
 
 describe('costsNote', () => {
   it('says how many products have costs when some are missing', () => {
-    expect(costsNote({ grossProfit: 10, productsSold: 166, productsCosted: 0 })).toBe('Product costs entered for 0 of 166 products — profit excludes the rest');
+    expect(costsNote({ grossProfit: 10, productsSold: 166, productsCosted: 0 })).toBe('Product costs entered for 0 of 166 products that sold in this period — profit excludes the rest');
     expect(costsNote({ grossProfit: 10, productsSold: 5, productsCosted: 2 })).toContain('2 of 5');
   });
   it('is silent when every product has a cost, or there is no profit figure', () => {

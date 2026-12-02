@@ -269,6 +269,8 @@ export const useDashboardData = (autoFetch = true) => {
         numberOfProductsWithIssues: p1.numberOfProductsWithIssues ?? 0,
         totalProductCount: p1.totalProductCount ?? 0,
         activeProductCount: p1.activeProductCount ?? 0,
+        // Distinct products (ASIN): listings repeat an ASIN per SKU, so totalProductCount overstates.
+        uniqueProductCount: p1.uniqueProductCount ?? null,
         // The date window the page shows. Phase 1 only supplies the DEFAULT window; when the user
         // picks a range in the Calendar it is written to state.Dashboard.DashBoardInfo
         // (UpdateDashboardInfo / setDashboardDateRange) and never reaches phase 1's data. Reading

@@ -26,6 +26,9 @@ import { devLog } from '../../utils/devLogger.js'
 import axiosInstance from '../../config/axios.config.js'
 import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx'
 import EsfAccessReminder from '../../Components/Tasks/EsfAccessReminder.jsx'
+import ProductCostsControl from '../../Components/Costs/ProductCostsControl.jsx'
+import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx'
+import { openCostsModal } from '../../utils/costsModal.js'
 import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
 
 /**
@@ -70,6 +73,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
             <p className='m-0 text-sm text-[#A5AEC0]'>One section per marketplace, each in its own currency. Open one for its full Dashboard.</p>
           </div>
           <div className='flex items-center gap-2 flex-wrap'>
+            <ProductCostsControl isAll />
             <MarketplaceSwitcher allowAll />
             <DownloadReport
               buttonText="Export report"
@@ -376,11 +380,9 @@ const DashboardContent = () => {
   // Get currency from Redux
   const currency = useSelector(state => state.currency?.currency) || '$';
 
-  // COGS completion (Top Things to Fix "add product costs" row) — reads the same
-  // Redux slice TotalSales.jsx already fetches on this page; no new fetch dispatched here.
-  const cogsValues = useSelector(state => state.cogs?.cogsValues) || {};
+  // COGS loading (Top Things to Fix "add product costs" row) — the cost counts come from TotalSales.jsx
+  // (costCoverage), which fetches the same Redux slice; no new fetch dispatched here.
   const cogsLoading = useSelector(state => state.cogs?.loading) || false;
-  const productsWithCogsCount = Object.values(cogsValues).filter((v) => Number(v) > 0).length;
   
   // Update selectedPeriod based on Redux state
   useEffect(() => {
@@ -465,7 +467,6 @@ const DashboardContent = () => {
   }, [dispatch, runSingleFetches, isDateRangeSelected, dashboardInfo?.startDate, dashboardInfo?.endDate])
 
   // Calculate real data from backend
-  const totalProducts = dashboardInfo?.TotalProduct?.length || 0;
   
   // Store filtered orders array where status is Shipped, Unshipped, or PartiallyShipped
   const totalOrders = dashboardInfo?.GetOrderData?.filter(order => 
@@ -677,18 +678,26 @@ const DashboardContent = () => {
     });
   }
 
-  if (!cogsLoading && totalProducts > 0 && productsWithCogsCount < totalProducts) {
+  // Same count as the Gross Profit card and the Profitability page: products that sold in this period.
+  const costCoverage = grossProfitData.costCoverage || { total: 0, withCogs: 0, missing: 0 };
+  // Distinct products in this marketplace (phase 1; else what the cost popup loaded).
+  const costMarkets = useSelector((state) => state.productCosts?.marketplaces)
+  const selectedMarketplace = useSelector((state) => state.marketplace?.selected)
+  const productsInMarketplace = dashboardInfo?.uniqueProductCount
+    ?? costMarkets?.find((m) => m.country === selectedMarketplace?.country && m.region === selectedMarketplace?.region)?.products?.length
+    ?? null
+  if (!cogsLoading && !grossProfitData.loading && costCoverage.total > 0 && costCoverage.missing > 0) {
     fixCandidates.push({
       key: 'cogs-setup',
       status: STATUS.SETUP,
-      title: `Add product costs for ${(totalProducts - productsWithCogsCount).toLocaleString()} products`,
+      title: `Add product costs for ${costCoverage.missing.toLocaleString()} products`,
       badge: 'Profitability',
       why: 'Without a cost per unit we cannot tell you which products actually lose money.',
       value: 'Unlocks',
       valueLabel: 'true profit',
       sortValue: -1,
       ctaLabel: 'Add costs',
-      onCta: () => navigate('/seller-central-checker/profitibility-dashboard'),
+      onCta: () => openCostsModal(),
     });
   }
 
@@ -742,7 +751,7 @@ const DashboardContent = () => {
   // Gross Profit KPI card extras — same COGS-completion data already used for the
   // "Add product costs" row in Top Things to Fix, matching the mock's Net Profit card
   // (margin %, "Partial — Set up" pill, and the understated-profit footnote).
-  const cogsIncomplete = totalProducts > 0 && productsWithCogsCount < totalProducts;
+  const cogsIncomplete = costCoverage.total > 0 && costCoverage.missing > 0;
   const grossProfitMarginLabel = grossProfitData.hasFinanceData && grossProfitData.totalSales > 0
     ? `${((grossProfitData.grossProfitRaw / grossProfitData.totalSales) * 100).toFixed(1)}% margin`
     : undefined;
@@ -753,13 +762,13 @@ const DashboardContent = () => {
       : grossProfitData.grossProfitRaw >= 0
         ? STATUS.GOOD
         : STATUS.FIX;
-  const costCoveragePct = totalProducts > 0 ? Math.round((productsWithCogsCount / totalProducts) * 100) : 0;
+  const costCoveragePct = costCoverage.total > 0 ? Math.round((costCoverage.withCogs / costCoverage.total) * 100) : 0;
   const grossProfitStatusLabel = cogsIncomplete
-    ? (productsWithCogsCount === 0 ? 'Costs not set up' : `${costCoveragePct}% costed`)
+    ? (costCoverage.withCogs === 0 ? 'Costs not set up' : `${costCoveragePct}% costed`)
     : undefined;
   // One short line (kept compact so this card doesn't make the whole row taller).
   const grossProfitFootnote = grossProfitData.hasFinanceData && cogsIncomplete
-    ? `Costs missing for ${(totalProducts - productsWithCogsCount).toLocaleString()} of ${totalProducts.toLocaleString()} products`
+    ? `Costs missing for ${costCoverage.missing.toLocaleString()} of ${costCoverage.total.toLocaleString()} products that sold in this period`
     : undefined;
   const marginPct = grossProfitData.hasFinanceData && grossProfitData.totalSales > 0
     ? (grossProfitData.grossProfitRaw / grossProfitData.totalSales) * 100
@@ -856,7 +865,7 @@ const DashboardContent = () => {
       rows.push(['Sales & Profit', 'Gross Profit', formatFullCurrency(grossProfitData.grossProfitRaw)]);
       if (grossProfitMarginLabel) rows.push(['Sales & Profit', 'Margin', grossProfitMarginLabel]);
       if (grossProfitStatus) rows.push(['Sales & Profit', 'Status', pillLabel(grossProfitStatus, grossProfitStatusLabel)]);
-      if (cogsIncomplete) rows.push(['Sales & Profit', 'Note', `Only ${productsWithCogsCount} of ${totalProducts} products have costs added, so this is understated.`]);
+      if (cogsIncomplete) rows.push(['Sales & Profit', 'Note', `Only ${costCoverage.withCogs} of ${costCoverage.total} products that sold in this period have costs added, so this is understated.`]);
     } else {
       rows.push(['Sales & Profit', 'Status', 'No finance data available for this period yet.']);
     }
@@ -902,7 +911,6 @@ const DashboardContent = () => {
           rows.push([slice.label, item.label, breakdownAmount(item.amount), '']);
         });
       });
-      if (grossProfitData.cogsNote) rows.push([grossProfitData.cogsNote]);
     } else {
       rows.push(['No finance data available for this period. Run integration to sync finance data.']);
     }
@@ -995,9 +1003,18 @@ const DashboardContent = () => {
             )}
           </div>
 
-          <div className='mb-3 mt-2'>
-            <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Performance</h2>
-            <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>Your profit, account health and money owed at a glance.</p>
+          <div className='mb-3 mt-2 flex items-end justify-between gap-x-6 gap-y-2 flex-wrap'>
+            <div>
+              <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Performance</h2>
+              <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>Your profit, account health and money owed at a glance.</p>
+            </div>
+            <div className='flex items-center gap-3 flex-wrap'>
+              <ProductCountsNote
+                total={productsInMarketplace}
+                sold={grossProfitData.hasFinanceData && !grossProfitData.loading ? costCoverage.total : null}
+              />
+              <ProductCostsControl />
+            </div>
           </div>
           {/* KPI row — real data: reimbursements owed, wasted ad spend, net profit, account health */}
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
@@ -1045,7 +1062,19 @@ const DashboardContent = () => {
                 <div className='flex flex-col gap-2'>
                   {marginBar}
                   {biggestCostNote && <span>{biggestCostNote}</span>}
-                  {grossProfitFootnote && <span>{grossProfitFootnote}</span>}
+                  {grossProfitFootnote && (
+                    <span>
+                      {grossProfitFootnote}{' '}
+                      <button
+                        type='button'
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCostsModal(); }}
+                        className='underline font-semibold'
+                        style={{ color: COLORS.accent }}
+                      >
+                        Add costs
+                      </button>
+                    </span>
+                  )}
                 </div>
               ) : undefined}
               noData={grossProfitData.hasFinanceData ? undefined : {

@@ -1021,7 +1021,7 @@ async function getQMateMetricsContext(userId, country, region, options = {}) {
         ] = await Promise.all([
             PPCMetrics.rollupLastDays(userIdStr, country, region, 30),
             IssueSummary.getIssueSummary(userObjectId, country, region),
-            CogsModel.findOne({ User: userObjectId, country }).lean().catch(() => null),
+            CogsModel.findOne({ userId: userObjectId, $or: [{ country }, { countryCode: country }] }).lean().catch(() => null),
             getBuyBoxData(userId, country, region).catch(() => ({ success: false })),
             getAccountHealthData(userId, country, region).catch(() => ({ success: false })),
             getOrdersSummary(userId, country, region).catch(() => ({ success: false })),

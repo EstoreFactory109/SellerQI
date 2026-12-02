@@ -272,32 +272,13 @@ async function resolveFinanceDateRange(interpretation, userContext, requestDateR
 async function fetchCogsForUser(userContext) {
   const empty = { hasCOGS: false, entries: [], cogsMap: new Map() };
   try {
-    // Primary: the COGS doc keyed by the request's country (same key the
-    // dashboard's CogsService.getCogs uses).
-    let doc = await Cogs.findOne({
+    // The marketplace's own COGS document: the same match CogsService.getCogs uses (its country, or
+    // the legacy key). No fallback to "any document of the user": costs are per marketplace, and
+    // another marketplace's costs are in another currency.
+    const doc = await Cogs.findOne({
       userId: userContext.userId,
-      countryCode: userContext.country,
+      $or: [{ country: userContext.country }, { countryCode: userContext.country }],
     }).lean();
-
-    // Fallback: COGS is per-unit product cost and is sometimes stored under a
-    // different countryCode (legacy default 'US', null, or another marketplace).
-    // When the country-keyed lookup finds no entries, use any COGS doc for the
-    // user so QMate subtracts the SAME COGS the dashboard does (prevents the
-    // profit-too-high mismatch). Only changes behavior when a doc exists under
-    // a different key; a user with no COGS stays empty.
-    if (!doc || !Array.isArray(doc.cogsEntries) || doc.cogsEntries.length === 0) {
-      const fallbackDoc = await Cogs.findOne({ userId: userContext.userId })
-        .sort({ updatedAt: -1 })
-        .lean();
-      if (fallbackDoc && Array.isArray(fallbackDoc.cogsEntries) && fallbackDoc.cogsEntries.length > 0) {
-        logger.warn('[FinanceEngine] COGS not found for countryCode; using fallback doc', {
-          requestedCountry: userContext.country,
-          fallbackCountryCode: fallbackDoc.countryCode,
-          entryCount: fallbackDoc.cogsEntries.length,
-        });
-        doc = fallbackDoc;
-      }
-    }
 
     const rawEntries = (doc && Array.isArray(doc.cogsEntries)) ? doc.cogsEntries : [];
     const entries = rawEntries.map((e) => ({
