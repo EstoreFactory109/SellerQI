@@ -16,6 +16,7 @@ export const ppcRangeKey = (startDate, endDate) => `${startDate || 'default'}__$
  * @param {object|null} args.kpiSummary   state.ppcCampaignAnalysis.summary.data
  * @param {string|null} args.kpiRangeKey  state.ppcCampaignAnalysis.summary.lastRangeKey (the window it was fetched for)
  * @param {boolean}     args.kpiLoading
+ * @param {string|null} args.kpiError     the summary request's error, if it failed (then nothing is awaited)
  * @param {string|null} args.startDate    the window the Dashboard is showing (null/null = default window)
  * @param {string|null} args.endDate
  * @param {string}      args.calendarMode 'default' | 'last7' | 'last14' | 'custom'
@@ -23,9 +24,12 @@ export const ppcRangeKey = (startDate, endDate) => `${startDate || 'default'}__$
  *   matches         the stored summary is for the window on screen (and not mid-reload)
  *   hasData         ...and that window has PPC data (use summary as is)
  *   userPickedRange the user chose a range (7 / 14 days, custom) rather than the default window
+ *   waiting         a window is on screen, its summary has not arrived yet (loading, or the stored one
+ *                   is for another window) and the request has not failed: show a skeleton, not
+ *                   another window's numbers
  *   summary         the summary when it matches, else null
  */
-export function selectPpcKpiForRange({ kpiSummary, kpiRangeKey, kpiLoading = false, startDate = null, endDate = null, calendarMode = 'default' } = {}) {
+export function selectPpcKpiForRange({ kpiSummary, kpiRangeKey, kpiLoading = false, kpiError = null, startDate = null, endDate = null, calendarMode = 'default' } = {}) {
   const hasWindow = Boolean(startDate && endDate);
   const wantedKey = hasWindow ? ppcRangeKey(startDate, endDate) : ppcRangeKey();
   const matches = Boolean(kpiSummary) && !kpiLoading && kpiRangeKey === wantedKey;
@@ -35,5 +39,6 @@ export function selectPpcKpiForRange({ kpiSummary, kpiRangeKey, kpiLoading = fal
     || (kpiSummary.sales ?? 0) > 0
   );
   const userPickedRange = hasWindow && (calendarMode || 'default') !== 'default';
-  return { matches, hasData, userPickedRange, summary: matches ? kpiSummary : null };
+  const waiting = hasWindow && !matches && !kpiError;
+  return { matches, hasData, userPickedRange, waiting, summary: matches ? kpiSummary : null };
 }
