@@ -15,10 +15,11 @@ import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitche
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js'
 import { fetchReimbursementSummary } from '../../redux/slices/ReimbursementSlice.js'
 import { fetchLatestPPCMetrics, selectPPCSummary, selectLatestPPCMetricsLoading, selectPPCDateWiseMetrics } from '../../redux/slices/PPCMetricsSlice.js'
-import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading } from '../../redux/slices/PPCCampaignAnalysisSlice.js'
+import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading, selectPPCKPISummaryError, selectPPCKPISummaryRangeKey } from '../../redux/slices/PPCCampaignAnalysisSlice.js'
 import { parseLocalDate } from '../../utils/dateUtils.js'
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js'
 import { selectPpcKpiForRange } from '../../utils/dashboardPpcWindow.js'
+import { computeReimbursementBreakdown } from '../../utils/reimbursementWindow.js'
 import { useQMate } from '../../contexts/QMateContext.js'
 import { useDashboardData } from '../../hooks/usePageData.js'
 import { devLog } from '../../utils/devLogger.js'
@@ -190,70 +191,16 @@ const DashboardContent = () => {
   const reimbursementLoading = reimbursementData?.loading || false
   const reimbursementLastFetched = reimbursementData?.lastFetched
   
-  // Calculate last 30 days total (matching ReimbursementDashboard logic)
-  const reimbursementBreakdown = useMemo(() => {
-    if (!reimbursementRawData) return { total: 0, parts: [] };
-    
-    // Helper function to check if date is within last 30 days
-    const isWithinLast30Days = (dateValue) => {
-      if (!dateValue || dateValue === 'N/A' || dateValue === '') {
-        return true; // Include items without dates
-      }
-      
-      const now = new Date();
-      const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
-      
-      // Check if it's MM/YYYY format
-      const mmYYYYMatch = dateValue.match(/^(\d{1,2})\/(\d{4})$/);
-      if (mmYYYYMatch) {
-        const month = parseInt(mmYYYYMatch[1], 10);
-        const year = parseInt(mmYYYYMatch[2], 10);
-        const itemDate = new Date(year, month - 1, 1);
-        const lastDayOfMonth = new Date(year, month, 0);
-        return lastDayOfMonth >= thirtyDaysAgo && itemDate <= now;
-      }
-      
-      try {
-        const itemDate = new Date(dateValue);
-        if (isNaN(itemDate.getTime())) return true;
-        return itemDate >= thirtyDaysAgo && itemDate <= now;
-      } catch {
-        return true;
-      }
-    };
-    
-    // Shipment: Use all-time total (no filtering)
-    const shipmentTotal = reimbursementRawData?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
-    
-    // Lost, Damaged, Disposed: Filter to last 30 days and calculate totals
-    const lostInventoryData = reimbursementRawData?.backendLostInventory?.data || [];
-    const filteredLost = lostInventoryData.filter(item => 
-      isWithinLast30Days(item.date) && (item.expectedAmount || 0) > 0
-    );
-    const lostTotal = filteredLost.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-    
-    const damagedInventoryData = reimbursementRawData?.backendDamagedInventory?.data || [];
-    const filteredDamaged = damagedInventoryData.filter(item => 
-      isWithinLast30Days(item.date) && (item.expectedAmount || 0) > 0
-    );
-    const damagedTotal = filteredDamaged.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-    
-    const disposedInventoryData = reimbursementRawData?.backendDisposedInventory?.data || [];
-    const filteredDisposed = disposedInventoryData.filter(item => 
-      isWithinLast30Days(item.date) && (item.expectedAmount || 0) > 0
-    );
-    const disposedTotal = filteredDisposed.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-    
-    return {
-      total: shipmentTotal + lostTotal + damagedTotal + disposedTotal,
-      parts: [
-        { label: 'shipment discrepancies', amount: shipmentTotal },
-        { label: 'lost inventory', amount: lostTotal },
-        { label: 'damaged inventory', amount: damagedTotal },
-        { label: 'disposed inventory', amount: disposedTotal },
-      ],
-    };
-  }, [reimbursementRawData]);
+  // Lost / damaged / disposed claims for the window on screen (default = last 30 days, matching
+  // the Reimbursement page; a picked range = that range). Shipment discrepancies stay all-time.
+  const reimbursementBreakdown = useMemo(
+    () => computeReimbursementBreakdown(reimbursementRawData, {
+      calendarMode: dashboardInfo?.calendarMode,
+      startDate: dashboardInfo?.startDate,
+      endDate: dashboardInfo?.endDate,
+    }),
+    [reimbursementRawData, dashboardInfo?.calendarMode, dashboardInfo?.startDate, dashboardInfo?.endDate],
+  );
   const expectedReimbursement = reimbursementBreakdown.total;
 
   // Note: dashboardInfo is now obtained from useDashboardData hook above
@@ -327,11 +274,13 @@ const DashboardContent = () => {
   
   // The server's KPI summary for EXACTLY the window on screen (any range, not just the last 30 days
   // the rollup above covers). Used first for PPC Sales / Ad Spend, so they follow the date selection.
-  const ppcKPISummaryRangeKey = useSelector((state) => state.ppcCampaignAnalysis?.summary?.lastRangeKey)
+  const ppcKPISummaryRangeKey = useSelector(selectPPCKPISummaryRangeKey)
+  const ppcKPISummaryError = useSelector(selectPPCKPISummaryError)
   const ppcKpi = selectPpcKpiForRange({
     kpiSummary: ppcKPISummary,
     kpiRangeKey: ppcKPISummaryRangeKey,
     kpiLoading: ppcKPISummaryLoading,
+    kpiError: ppcKPISummaryError,
     startDate: isDateRangeSelected ? dashboardInfo?.startDate : null,
     endDate: isDateRangeSelected ? dashboardInfo?.endDate : null,
     calendarMode: dashboardInfo?.calendarMode,
@@ -396,6 +345,7 @@ const DashboardContent = () => {
     if (!runSingleFetches) return;
 
     let cancelled = false;
+    setCustomRangeMoneyWasted(null);
     setCustomRangeMoneyWastedLoading(true);
 
     const params = { page: 1, limit: 1 };
@@ -514,59 +464,6 @@ const DashboardContent = () => {
     }
   }, [dispatch, runSingleFetches, isDateRangeSelected, dashboardInfo?.startDate, dashboardInfo?.endDate])
 
-  // Calculate PPC sales using PPCMetrics model (PRIMARY) or fallback to legacy data
-  const calculatePPCSales = () => {
-    // The window on screen, aggregated by the server (any range). A range the user picked that has
-    // no ad data is 0 — never the legacy 30-day figure below.
-    if (ppcKpi.hasData) return ppcKpi.summary.sales || 0;
-    if (ppcKpi.matches && ppcKpi.userPickedRange) return 0;
-    // Same priority as PPC Dashboard KPIs when not using a custom calendar range
-    if (
-      !isDateRangeSelected &&
-      ppcKPISummary &&
-      ((ppcKPISummary.spend ?? 0) > 0 || (ppcKPISummary.sales ?? 0) > 0)
-    ) {
-      return ppcKPISummary.sales || 0;
-    }
-    // PRIMARY: Use data from PPCMetrics model (or filtered range summary)
-    if (ppcSummary?.totalSales && ppcSummary.totalSales > 0) {
-      return ppcSummary.totalSales;
-    }
-    
-    // FALLBACK: Use legacy sponsored ads data
-    if (sponsoredAdsMetrics?.totalSalesIn30Days && sponsoredAdsMetrics.totalSalesIn30Days > 0) {
-      return sponsoredAdsMetrics.totalSalesIn30Days;
-    }
-    
-    // Return 0 when no real PPC data is available - no assumptions
-    return 0;
-  };
-
-  // Calculate PPC Spend using PPCMetrics model (PRIMARY) or fallback to legacy data
-  const calculatePPCSpend = () => {
-    // The window on screen, aggregated by the server (see calculatePPCSales).
-    if (ppcKpi.hasData) return ppcKpi.summary.spend || 0;
-    if (ppcKpi.matches && ppcKpi.userPickedRange) return 0;
-    if (
-      !isDateRangeSelected &&
-      ppcKPISummary &&
-      ((ppcKPISummary.spend ?? 0) > 0 || (ppcKPISummary.sales ?? 0) > 0)
-    ) {
-      return ppcKPISummary.spend || 0;
-    }
-    // PRIMARY: Use data from PPCMetrics model (or filtered range summary)
-    if (ppcSummary?.totalSpend && ppcSummary.totalSpend > 0) {
-      return ppcSummary.totalSpend;
-    }
-    
-    // FALLBACK: Use sponsoredAdsMetrics.totalCost from Amazon Ads API (GetPPCProductWise)
-    const adsPPCSpend = Number(sponsoredAdsMetrics?.totalCost || 0);
-    
-    // Last resort: accountFinance.ProductAdsPayment
-    const spend = adsPPCSpend > 0 ? adsPPCSpend : Number(dashboardInfo?.accountFinance?.ProductAdsPayment || 0);
-    return spend;
-  };
-
   // Calculate real data from backend
   const totalProducts = dashboardInfo?.TotalProduct?.length || 0;
   
@@ -590,20 +487,14 @@ const DashboardContent = () => {
     (dashboardInfo?.totalErrorInAccount || 0)
   );
 
-  // Calculate PPC Sales and Spend for the ACoS KPI
-  const ppcSales = calculatePPCSales();
-  const ppcSpend = calculatePPCSpend();
-  
-  // ACoS must match the spend & sales shown above (same rule as PPC / profitability)
-  const acos =
-    ppcSales > 0 ? ((ppcSpend / ppcSales) * 100).toFixed(2) : '0.00';
-
   // Full, comma-grouped, non-abbreviated dollar figure (e.g. "$6,841", never "$6.8K") —
   // used everywhere in the redesigned sections (KPI cards, Verdict Banner, Top Things to Fix).
   const formatFullCurrency = (value) => formatCurrencyWithLocale(value, currency, 2);
 
   // Money Wasted in Ads — Campaign Audit's wasted-spend total (fetched above); phase-3 summary value is the fallback
   const moneyWastedInAds = useMemo(() => {
+    // The server answers 0 (not "nothing") for a window without ads data, so a number here is always
+    // for the window on screen. Phase 3's figure is another window's: only if the request failed.
     if (customRangeMoneyWasted != null) {
       return customRangeMoneyWasted;
     }
@@ -621,7 +512,12 @@ const DashboardContent = () => {
     info: dashboardInfo,
     currency,
     totalWastedSpend: moneyWastedInAds,
+    range: ppcKpi,
   })
+
+  // PPC Sales / Spend / ACoS for the verdict banner and export: the very numbers the Ads boxes show
+  // (one source, so the banner can never disagree with them).
+  const acos = campaignAuditKpis.acos.toFixed(2);
 
   // --- Real data for the redesigned Verdict Banner + KPI row (§3.1) ---
   // Everything below reuses values already computed above — no new fetches, no invented numbers.
@@ -984,7 +880,7 @@ const DashboardContent = () => {
       visibleFixes.forEach((fix, index) => {
         rows.push([String(index + 1).padStart(2, '0'), fix.title, fix.badge, fix.value, fix.valueLabel || '', fix.why || '']);
       });
-      rows.push([`Amounts in ${currency} are estimates for ${selectedPeriod}.`]);
+      rows.push([`Amounts in ${currency} are estimates. These tips show your account as it is now, not for ${selectedPeriod}.`]);
     } else {
       rows.push(['All clear for now — Nothing high-impact is outstanding right now.']);
     }
@@ -1164,7 +1060,7 @@ const DashboardContent = () => {
               <div className='flex-1 min-w-0 flex flex-col gap-2.5'>
                 <div>
                   <div className='text-sm font-semibold uppercase tracking-wide' style={{ color: COLORS.textSecondary }}>Account Health</div>
-                  <div className='text-xs mt-0.5' style={{ color: COLORS.textMuted }}>Amazon-facing risk</div>
+                  <div className='text-xs mt-0.5' style={{ color: COLORS.textMuted }}>Amazon-facing risk · Current</div>
                 </div>
                 {isPhase2Complete ? (
                   <>
@@ -1196,7 +1092,7 @@ const DashboardContent = () => {
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
               <KPICard
                 label="Fees at Risk"
-                meaning="Fees you can still avoid this month"
+                meaning="Fees you can still avoid this month · Current"
                 tooltip="Estimated fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. Returns processing fees are not included yet."
                 loading={feesAtRiskLoading}
                 value={(feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization)
@@ -1232,7 +1128,7 @@ const DashboardContent = () => {
           </div>
           {/* Advertising — the same 10 PPC boxes as the Campaign Audit page */}
           <div className='mb-[22px]'>
-            <CampaignAuditKpis kpiData={campaignAuditKpis} loading={ppcKPISummaryLoading} groupLabels variant='dashboard' />
+            <CampaignAuditKpis kpiData={campaignAuditKpis} loading={ppcKPISummaryLoading || ppcKpi.waiting || customRangeMoneyWastedLoading} groupLabels variant='dashboard' />
           </div>
 
           <div className='mb-3 mt-2'>
@@ -1246,6 +1142,7 @@ const DashboardContent = () => {
               <div className='flex-1 min-w-[240px]'>
                 <div className='flex items-center gap-2'>
                   <h2 className='m-0 text-xl font-semibold' style={{ color: COLORS.textPrimary }}>Top things to fix</h2>
+                  <span className='text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border' style={{ color: COLORS.textMuted, borderColor: COLORS.border }} title='These show your account as it is now; they do not change with the date range.'>Current</span>
                   <button
                     type='button'
                     onClick={() => askQMate?.()}
@@ -1320,7 +1217,7 @@ const DashboardContent = () => {
                 >
                   See all {totalIssues.toLocaleString()} issues →
                 </button>
-                <span className='text-xs' style={{ color: COLORS.textMuted }}>Amounts in {currency} are estimates for {selectedPeriod}.</span>
+                <span className='text-xs' style={{ color: COLORS.textMuted }}>Amounts in {currency} are estimates. These tips show your account as it is now, not for the selected period.</span>
               </div>
             )}
           </div>

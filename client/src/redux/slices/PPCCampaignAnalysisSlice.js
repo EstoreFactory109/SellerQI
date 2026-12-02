@@ -461,6 +461,9 @@ export const {
 // Selectors
 export const selectPPCKPISummary = (state) => state.ppcCampaignAnalysis?.summary?.data;
 export const selectPPCKPISummaryLoading = (state) => state.ppcCampaignAnalysis?.summary?.loading;
+export const selectPPCKPISummaryError = (state) => state.ppcCampaignAnalysis?.summary?.error;
+// The (startDate, endDate) window the stored summary was computed for — see fetchPPCKPISummary.
+export const selectPPCKPISummaryRangeKey = (state) => state.ppcCampaignAnalysis?.summary?.lastRangeKey;
 
 export const selectPPCTabCounts = (state) => state.ppcCampaignAnalysis?.tabCounts?.data;
 export const selectPPCTabCountsLoading = (state) => state.ppcCampaignAnalysis?.tabCounts?.loading;

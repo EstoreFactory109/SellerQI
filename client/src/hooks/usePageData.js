@@ -11,6 +11,7 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { devWarn } from '../utils/devLogger.js';
+import { fetchPPCKPISummary } from '../redux/slices/PPCCampaignAnalysisSlice.js';
 import {
     fetchDashboardData,
     fetchDashboardSummary,
@@ -325,7 +326,11 @@ export const useDashboardData = (autoFetch = true) => {
         dispatch(fetchDashboardPhase2());
         dispatch(fetchDashboardPhase3());
         dispatch(fetchTop4Products());
-    }, [dispatch]);
+        // The ads summary for the window on screen is cached for 5 minutes; Refresh must bypass that.
+        if (effectiveData.startDate && effectiveData.endDate) {
+            dispatch(fetchPPCKPISummary({ startDate: effectiveData.startDate, endDate: effectiveData.endDate, force: true }));
+        }
+    }, [dispatch, effectiveData.startDate, effectiveData.endDate]);
     
     // Manual refetch
     const refetch = useCallback(() => {

@@ -19,7 +19,8 @@ const state = {
   Dashboard: { DashBoardInfo: { calendarMode: 'default', startDate: '2026-09-01', endDate: '2026-09-30' } },
   currency: { currency: '$' },
   cogs: { cogsValues: {} },
-  ppcMetrics: { latestMetrics: { loading: false, lastFetched: Date.now(), data: null } },
+  // The PPC summary for the window on screen (Gross Profit's ad spend waits for it).
+  ppcCampaignAnalysis: { summary: { data: { spend: 0, sales: 0 }, loading: false, error: null, lastRangeKey: '2026-09-01__2026-09-30' } },
 };
 vi.mock('react-redux', () => ({
   useSelector: (fn) => {

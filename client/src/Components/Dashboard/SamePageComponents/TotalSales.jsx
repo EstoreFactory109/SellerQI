@@ -3,10 +3,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
 import { formatCurrencyWithLocale } from '../../../utils/currencyUtils.js';
-import { parseLocalDate } from '../../../utils/dateUtils.js';
 import { resolveProfitabilityQueryDates } from '../../../utils/profitabilityDateRange.js';
 import { hasFinanceDashboardData } from '../../../utils/financeDashboardData.js';
-import { fetchLatestPPCMetrics, selectPPCSummary, selectPPCDateWiseMetrics, selectLatestPPCMetricsLoading } from '../../../redux/slices/PPCMetricsSlice.js';
+import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading, selectPPCKPISummaryError, selectPPCKPISummaryRangeKey } from '../../../redux/slices/PPCCampaignAnalysisSlice.js';
+import { selectPpcKpiForRange } from '../../../utils/dashboardPpcWindow.js';
 import { fetchCogs } from '../../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../../utils/cogsCalculations.js';
 import { SkeletonContent } from '../../../Components/Skeleton/Skeleton.jsx';
@@ -46,19 +46,13 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const cogsValues = useSelector((state) => state.cogs.cogsValues);
   const navigate = useNavigate();
 
-  const ppcSummary = useSelector(selectPPCSummary);
-  const ppcDateWiseMetrics = useSelector(selectPPCDateWiseMetrics);
-  const ppcMetricsLoading = useSelector(selectLatestPPCMetricsLoading);
-  const ppcMetricsLastFetched = useSelector(state => state.ppcMetrics?.latestMetrics?.lastFetched);
-
-  useEffect(() => {
-    const CACHE_DURATION = 5 * 60 * 1000;
-    const now = Date.now();
-    const shouldFetch = !ppcMetricsLastFetched || (now - ppcMetricsLastFetched) > CACHE_DURATION;
-    if (shouldFetch && !ppcMetricsLoading) {
-      dispatch(fetchLatestPPCMetrics());
-    }
-  }, [dispatch, ppcMetricsLastFetched, ppcMetricsLoading]);
+  // Ad spend for Gross Profit: the server's PPC summary for EXACTLY the finance window (the
+  // Dashboard requests it for the selected range). It used to be filtered from the rolling
+  // last-30-days rollup, which cannot answer a range reaching outside those 30 days.
+  const ppcKPISummary = useSelector(selectPPCKPISummary);
+  const ppcKPISummaryLoading = useSelector(selectPPCKPISummaryLoading);
+  const ppcKPISummaryError = useSelector(selectPPCKPISummaryError);
+  const ppcKPISummaryRangeKey = useSelector(selectPPCKPISummaryRangeKey);
 
   useEffect(() => {
     dispatch(fetchCogs());
@@ -69,7 +63,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const [financeDashAsinWise, setFinanceDashAsinWise] = useState([]);
   const [financeDashOverhead, setFinanceDashOverhead] = useState([]);
   const [financeDashMeta, setFinanceDashMeta] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [financeLoading, setFinanceLoading] = useState(false);
   const [hoveredSlice, setHoveredSlice] = useState(null);
 
   // Bootstrap date window from DataFetchTracking (same as profitability dashboard)
@@ -109,7 +103,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
 
     let cancelled = false;
     const fetchData = async () => {
-      setLoading(true);
+      setFinanceLoading(true);
       try {
         const root = String(import.meta.env.VITE_BASE_URI || '').replace(/\/$/, '');
         const { startDate: fdStart, endDate: fdEnd } = effectiveFinanceDates;
@@ -139,7 +133,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
           setFinanceDashMeta(null);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setFinanceLoading(false);
       }
     };
 
@@ -147,17 +141,29 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     return () => { cancelled = true; };
   }, [effectiveFinanceDates.ready, effectiveFinanceDates.startDate, effectiveFinanceDates.endDate]);
 
-  const filteredPPCMetrics = useMemo(() => {
-    if (!effectiveFinanceDates.ready || !ppcDateWiseMetrics.length) return [];
-    const start = parseLocalDate(effectiveFinanceDates.startDate);
-    const end = parseLocalDate(effectiveFinanceDates.endDate);
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-    return ppcDateWiseMetrics.filter((item) => {
-      const itemDate = new Date(item.date);
-      return itemDate >= start && itemDate <= end;
-    });
-  }, [ppcDateWiseMetrics, effectiveFinanceDates]);
+  // Is the stored PPC summary for the window these finance figures are for?
+  const ppcKpi = useMemo(() => selectPpcKpiForRange({
+    kpiSummary: ppcKPISummary,
+    kpiRangeKey: ppcKPISummaryRangeKey,
+    kpiLoading: ppcKPISummaryLoading,
+    kpiError: ppcKPISummaryError,
+    startDate: effectiveFinanceDates.ready ? effectiveFinanceDates.startDate : null,
+    endDate: effectiveFinanceDates.ready ? effectiveFinanceDates.endDate : null,
+    calendarMode,
+  }), [ppcKPISummary, ppcKPISummaryRangeKey, ppcKPISummaryLoading, ppcKPISummaryError, effectiveFinanceDates, calendarMode]);
+
+  // Pages other than the main Dashboard (which requests this window itself) have nobody asking for
+  // the summary: ask for this window when the stored one is for another (or there is none). The same
+  // window is the same cache key, so on the Dashboard this never repeats its request.
+  useEffect(() => {
+    if (!effectiveFinanceDates.ready) return;
+    if (ppcKpi.matches || ppcKPISummaryLoading || ppcKPISummaryError) return;
+    dispatch(fetchPPCKPISummary({ startDate: effectiveFinanceDates.startDate, endDate: effectiveFinanceDates.endDate }));
+  }, [dispatch, effectiveFinanceDates, ppcKpi.matches, ppcKPISummaryLoading, ppcKPISummaryError]);
+
+  // The figures are not final until the ad spend for this window is in (no jump from a
+  // finance-only number to the ads-based one).
+  const loading = financeLoading || ppcKpi.waiting;
 
   const PIE_COLORS = {
     grossProfit: (grossProfitRaw) => (grossProfitRaw < 0 ? '#64748b' : '#059669'),
@@ -178,13 +184,13 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ? Number(t.productSales)
       : 0;
 
+    // The ads report's spend for this exact window; else the ad charges in the finance data for the
+    // same window. Never another window's figure.
     let ppcSpentVal = 0;
-    if (filteredPPCMetrics.length > 0) {
-      ppcSpentVal = filteredPPCMetrics.reduce((sum, item) => sum + (item.spend || 0), 0);
+    if (ppcKpi.matches && Number(ppcKpi.summary?.spend) > 0) {
+      ppcSpentVal = Number(ppcKpi.summary.spend);
     } else if (Number(t?.adsSpend) > 0) {
       ppcSpentVal = Number(t.adsSpend);
-    } else if (ppcSummary?.totalSpend > 0) {
-      ppcSpentVal = ppcSummary.totalSpend;
     }
 
     const reimbursements = t ? Math.abs(t.fbaInventoryReimbursement || 0) : 0;
@@ -366,8 +372,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     financeDashMeta,
     financeDashAsinWise,
     financeDashOverhead,
-    filteredPPCMetrics,
-    ppcSummary,
+    ppcKpi,
     cogsValues,
   ]);
 

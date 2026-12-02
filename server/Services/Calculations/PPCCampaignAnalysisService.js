@@ -628,7 +628,9 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
             window.endStr
         );
         if (!match) {
-            return { data: [], pagination: createPaginationMeta(page, limit, 0) };
+            // No ads data for this window: wasted spend is 0, not "unknown" — a client that shows a
+            // fallback figure when the total is absent would show another window's number here.
+            return { data: [], pagination: createPaginationMeta(page, limit, 0), totalWastedSpend: 0 };
         }
 
         // Same rule as the wasted-spend task (AdsSignals.isWastedKeyword): the keyword's

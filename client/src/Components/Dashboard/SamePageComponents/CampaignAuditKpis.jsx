@@ -13,6 +13,11 @@ import { computeTacos, formatPercentOrNA } from '../../../utils/ppcKpis.js';
  * `ppcKPISummary` (date-range aggregate from /api/pagewise/ppc/summary) is the authoritative
  * source; `ppcSummary` and `sponsoredAdsMetrics` are zero-data fallbacks for accounts that
  * haven't been ingested yet.
+ *
+ * `range` (the Dashboard passes selectPpcKpiForRange's result): when it says the summary IS the
+ * window on screen, that summary is used as it is — all zeros included — and neither the 30-day
+ * fallbacks nor the default-window sales totals are used, so a picked range never shows another
+ * window's numbers. Without `range` (Campaign Audit page) nothing changes.
  */
 export const buildCampaignAuditKpis = ({
   ppcKPISummary,
@@ -21,7 +26,9 @@ export const buildCampaignAuditKpis = ({
   info,
   currency,
   totalWastedSpend = 0,
+  range = null,
 }) => {
+  const exactRange = Boolean(range?.matches && ppcKPISummary);
   let spend = 0;
   let ppcSales = 0;
   let unitsSold = 0;
@@ -32,7 +39,7 @@ export const buildCampaignAuditKpis = ({
   let cpc = null;
   let roas = null;
 
-  if (ppcKPISummary && (ppcKPISummary.spend > 0 || ppcKPISummary.sales > 0 || ppcKPISummary.unitsSold > 0)) {
+  if (exactRange || (ppcKPISummary && (ppcKPISummary.spend > 0 || ppcKPISummary.sales > 0 || ppcKPISummary.unitsSold > 0))) {
     // PRIMARY: date-range aggregate from /api/pagewise/ppc/summary
     spend = Number(ppcKPISummary.spend || 0);
     ppcSales = Number(ppcKPISummary.sales || 0);
@@ -66,7 +73,10 @@ export const buildCampaignAuditKpis = ({
   // the backend's own aggregate over back-deriving one from TACoS.
   // null = no sales data at all (TotalWeeklySale is null with no finance data).
   let totalSales = ppcKPISummary?.totalSales != null ? Number(ppcKPISummary.totalSales) : null;
-  if (!totalSales) {
+  // The window's own total sales only: info.TotalSales / TotalWeeklySale are the default window's.
+  // No sales in the window = no TACoS (the server answers 0 there, which would read as "0%").
+  if (exactRange && !(totalSales > 0)) { totalSales = null; tacos = null; }
+  if (!totalSales && !exactRange) {
     const totalSalesData = info?.TotalSales;
     if (Array.isArray(totalSalesData) && totalSalesData.length > 0) {
       totalSales = totalSalesData.reduce((sum, item) => sum + (parseFloat(item.TotalAmount) || 0), 0);
@@ -178,6 +188,8 @@ export const buildCampaignAuditKpis = ({
     mini,
     roas,
     spend,
+    ppcSales,
+    acos,
     wastedSpend: totalWastedSpend,
     wastedSpendValue: formatCurrencyWithLocale(totalWastedSpend, currency),
     wastedPctOfSpend: spend > 0 ? (totalWastedSpend / spend) * 100 : null,
@@ -185,10 +197,10 @@ export const buildCampaignAuditKpis = ({
 };
 
 export const useCampaignAuditKpis = (args) => {
-  const { ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend } = args;
+  const { ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range } = args;
   return useMemo(
-    () => buildCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend }),
-    [ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info?.TotalSales, info?.TotalWeeklySale, info?.accountFinance, currency, totalWastedSpend],
+    () => buildCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range }),
+    [ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info?.TotalSales, info?.TotalWeeklySale, info?.accountFinance, currency, totalWastedSpend, range?.matches],
   );
 };
 
