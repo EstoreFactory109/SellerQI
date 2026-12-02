@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const DailySkuFinance = require('../../models/finance/DailySkuFinanceModel.js');
 const DailyOverheadFinance = require('../../models/finance/DailyOverheadFinanceModel.js');
+const { getReclaimsVat } = require('../../utils/taxReclaim.js');
 const AsinRelationship = require('../../models/finance/AsinRelationshipModel.js');
 const FinanceSyncLog = require('../../models/finance/FinanceSyncLogModel.js');
 const ProductWiseSponsoredAdsItem = require('../../models/amazon-ads/ProductWiseSponsoredAdsItemModel.js');
@@ -376,13 +377,14 @@ async function getRelationships({ userId, country, region }) {
 async function getDashboard({ userId, country, region, startDate, endDate }) {
   const ctx = { userId, country, region, startDate, endDate };
 
-  const [totals, asinWise, dateWise, overheadResult, relationships] =
+  const [totals, asinWise, dateWise, overheadResult, relationships, reclaimsVat] =
     await Promise.all([
       getTotals(ctx),
       getAsinWisePL(ctx),
       getDateWiseTotals(ctx),
       getOverhead(ctx),
       getRelationships({ userId, country, region }),
+      getReclaimsVat(userId, country, region).catch(() => null),
     ]);
 
   return {
@@ -391,6 +393,9 @@ async function getDashboard({ userId, country, region, startDate, endDate }) {
     dateWise,
     overhead: overheadResult.items,
     overheadTotal: overheadResult.overheadTotal,
+    // The seller's VAT/GST choice for this marketplace (null = country default): whether tax on
+    // Amazon's fees and ads counts as a cost (shared/adBilling.js taxIsCost).
+    taxSettings: { reclaimsVat },
     relationships,
     metadata: {
       startDate,

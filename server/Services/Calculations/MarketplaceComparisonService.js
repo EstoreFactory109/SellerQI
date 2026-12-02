@@ -28,6 +28,8 @@ const {
     computeDailyGrossProfit,
     computeTotalCogsFromAsinWise,
 } = require('../../shared/financeCalculations.js');
+const { chooseAdCost } = require('../../shared/adBilling.js');
+const { getReclaimsVat } = require('../../utils/taxReclaim.js');
 
 const SNAPSHOT_TTL_SECONDS = 60 * 60;
 const COMPARISON_TTL_SECONDS = 15 * 60;
@@ -159,7 +161,7 @@ const getFinanceSlices = async (userId, country, region, window) => {
     const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel.js');
     const ctx = { userId, country, region, startDate: window.startDate, endDate: window.endDate };
 
-    const [totals, asinWise, overheadResult, cogs, ppc, dailySku, dailyOverhead] = await Promise.all([
+    const [totals, asinWise, overheadResult, cogs, ppc, dailySku, dailyOverhead, reclaimsVat] = await Promise.all([
         FinanceRead.getTotals(ctx),
         FinanceRead.getAsinWisePL(ctx),
         FinanceRead.getOverhead(ctx),
@@ -167,12 +169,18 @@ const getFinanceSlices = async (userId, country, region, window) => {
         PPCMetrics.calculateMetricsForDateRange(userId, country, region, window.startDate, window.endDate).catch(() => null),
         FinanceRead.getDailyAsinTotals(ctx),
         FinanceRead.getDailyOverheadRows(ctx),
+        getReclaimsVat(userId, country, region).catch(() => null),
     ]);
 
     const hasFinanceData = Boolean(totals) && num(totals.productSales) !== 0;
-    // Same order as TotalSales.jsx: PPC daily spend in the window, else the finance adsSpend.
-    const ppcSpend = num(ppc?.summary?.totalSpend) > 0 ? num(ppc.summary.totalSpend) : num(totals?.adsSpend);
     const overhead = overheadResult?.items || overheadResult || [];
+    // One ad cost, never two that overlap (shared/adBilling.js): the Ads API spend when it has data
+    // for the window, else the larger of the per-product ad spend and the ad invoices billed.
+    const adChoice = chooseAdCost({
+        apiSpend: ppc?.summary?.totalSpend, adsDataPresent: Boolean(ppc && ppc.summary),
+        perProductSpend: totals?.adsSpend, overhead,
+    });
+    const ppcSpend = adChoice.adSpend;
     const totalCogs = computeTotalCogsFromAsinWise(asinWise || [], { entries: cogs?.entries || [] });
 
     const costedAsins = new Set((cogs?.entries || []).filter((e) => num(e.cogs) > 0).map((e) => e.asin));
@@ -189,8 +197,11 @@ const getFinanceSlices = async (userId, country, region, window) => {
     }
     const cogsByAsin = Object.fromEntries((cogs?.entries || []).map((e) => [e.asin, num(e.cogs)]));
     const dailyAvailable = hasFinanceData && (adSpendFromPpc || num(totals?.adsSpend) === 0);
+    // Ad invoices in overhead (shared/adBilling.js): the ad charge is left out when the ad cost is
+    // known from the Ads API; the tax on it counts in the US only.
+    const adCtx = { country, reclaimsVat, adsDataPresent: adChoice.adsDataPresent };
     const daily = dailyAvailable
-        ? computeDailyGrossProfit({ skuRows: dailySku || [], overheadRows: dailyOverhead || [], adSpendByDate, cogsByAsin })
+        ? computeDailyGrossProfit({ skuRows: dailySku || [], overheadRows: dailyOverhead || [], adSpendByDate, cogsByAsin, ...adCtx })
         : [];
 
     return {
@@ -198,7 +209,7 @@ const getFinanceSlices = async (userId, country, region, window) => {
         window,
         daily,
         dailyUnavailable: hasFinanceData && !dailyAvailable ? 'ad_spend_not_daily' : null,
-        ...computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend),
+        ...computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend, adCtx),
         cogsCoverage: {
             productsWithCogs: [...soldAsins].filter((a) => costedAsins.has(a)).length,
             productsSold: soldAsins.size,

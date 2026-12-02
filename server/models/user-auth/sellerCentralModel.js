@@ -162,6 +162,12 @@ const sellerCentral=new mongoose.Schema({
   },
   products:[Products],
   TotatProducts:[TotatProductsBasedOnDate],
+  // Does the seller get back the VAT/GST Amazon charges on its fees and ads in this marketplace?
+  // true = reclaimed (not a cost), false = a cost. Unset = the country default (utils/taxReclaim.js).
+  reclaimsVat: {
+    type: Boolean,
+    required: false,
+  },
   // Rotation timestamp for the finance deep-resync sweep (fair scheduling).
   // Absent/null = never deep-resynced → highest priority. Set by freshnessSweeper.
   lastDeepResyncAt: {

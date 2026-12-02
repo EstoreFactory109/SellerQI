@@ -20,6 +20,7 @@ const logger = require('../../../../utils/Logger.js');
 const FinanceEngine = require('./FinanceEngine.js');
 const AdsEngine = require('./AdsEngine.js');
 const FinanceDashboardReadService = require('../../../Finance/FinanceDashboardReadService.js');
+const { withoutAdBilling } = require('../../../../shared/adBilling.js');
 const PPCCampaignAnalysisService = require('../../../Calculations/PPCCampaignAnalysisService.js');
 const TaskOpportunityGroupsService = require('../../../Calculations/TaskOpportunityGroupsService.js');
 const DataFetchTracking = require('../../../../models/system/DataFetchTrackingModel.js');
@@ -75,15 +76,11 @@ async function getFinanceContext(userContext, dateRange) {
 
   const cogs = await FinanceEngine.fetchCogsForUser(userContext);
 
-  // Dashboard-parity ad spend (PPCMetrics; falls back to finance adsSpend).
-  const adSpend = await FinanceEngine.resolvePpcAdSpend(
-    userContext,
-    dateRange.startDate,
-    dateRange.endDate,
-    (dashboardData.totals || {}).adsSpend
-  );
+  // Dashboard-parity ad cost (shared/adBilling.js chooseAdCost).
+  const adCost = await FinanceEngine.resolveAdCost(userContext, dateRange.startDate, dateRange.endDate, dashboardData.totals, dashboardData.overhead);
+  const adSpend = adCost.adSpend;
 
-  const financeSummary = FinanceEngine.computeFinanceSummary(dashboardData, cogs, adSpend, dateRange);
+  const financeSummary = FinanceEngine.computeFinanceSummary(dashboardData, cogs, adSpend, dateRange, { country: userContext.country, reclaimsVat: dashboardData.taxSettings?.reclaimsVat, adsDataPresent: adCost.adsDataPresent });
   // Product count — used by the health score's COGS-coverage ratio.
   financeSummary.totalProducts = (Array.isArray(dashboardData.asinWise) ? dashboardData.asinWise : []).length;
 
@@ -114,7 +111,8 @@ async function getFinanceContext(userContext, dateRange) {
     lossMakingProducts,
     productsMissingCOGS,
     expenseBreakdown: dashboardData.totals || {},
-    overhead: dashboardData.overhead || [],
+    // The ad charge is advertising (counted as ad spend), not overhead.
+    overhead: withoutAdBilling(dashboardData.overhead, { country: userContext.country, reclaimsVat: dashboardData.taxSettings?.reclaimsVat, adSpend, adsDataPresent: adCost.adsDataPresent }),
   };
 }
 
