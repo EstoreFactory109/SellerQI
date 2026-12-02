@@ -168,6 +168,9 @@ app.use('/app/stripe/webhook', express.raw({type: 'application/json'}));
 // verification handshake has no body, so this is a no-op for it.
 app.use('/api/whatsapp/webhook', express.raw({type: 'application/json'}));
 
+// Costs (COGS) uploads carry up to a thousand rows per request (read from the template in the browser).
+app.use('/api/cogs', express.json({limit:"1mb"}));
+
 // Apply JSON parsing for all other routes
 app.use(express.json({limit:"16kb"}));
 app.use(express.urlencoded({extended:true,limit:"16kb",}))

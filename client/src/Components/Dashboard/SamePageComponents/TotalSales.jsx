@@ -9,6 +9,7 @@ import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading, se
 import { selectPpcKpiForRange } from '../../../utils/dashboardPpcWindow.js';
 import { fetchCogs } from '../../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../../utils/cogsCalculations.js';
+import { computeCostCoverage } from '../../../utils/costCoverage.js';
 import { SkeletonContent } from '../../../Components/Skeleton/Skeleton.jsx';
 import { COLORS, InfoTooltip } from '../../Shared/index.js';
 
@@ -386,12 +387,6 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     slice.id === 'grossProfit' ? PIE_COLORS.grossProfit(grossProfitRaw) : (PIE_COLORS[slice.id] || '#64748b')
   )), [visibleSlices, grossProfitRaw]);
 
-  // "Product cost estimated for X of Y products" note — same real cogsValues/financeDashAsinWise
-  // data already used to compute totalCogsVal above, just counted instead of summed.
-  const costedProductCount = financeDashAsinWise.filter((row) => Number(cogsValues[row?.asin] || 0) > 0).length;
-  const pricedProductCount = financeDashAsinWise.length;
-  const cogsIncomplete = pricedProductCount > 0 && costedProductCount < pricedProductCount;
-
   const displayDates = useMemo(() => {
     if (effectiveFinanceDates.ready) {
       return {
@@ -416,14 +411,14 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   // Gated on effectiveFinanceDates.ready — before that, `loading` is still its
   // initial `false` (the fetch effect hasn't fired yet), which would otherwise
   // report a premature "no data" the instant this component mounts.
-  // visibleSlices / periodLabel / cogsNote let the Dashboard export this section as shown.
-  const cogsNote = cogsIncomplete
-    ? `Product cost is estimated for ${costedProductCount} of ${pricedProductCount} products. Add real costs to make this exact.`
-    : null;
+  // Products that sold in this period and how many of them have a cost: the Dashboard's Gross Profit
+  // card and "Add product costs" use it, so they say the same as the Profitability page.
+  const costCoverage = useMemo(() => computeCostCoverage(financeDashAsinWise, cogsValues), [financeDashAsinWise, cogsValues]);
+  // visibleSlices / periodLabel let the Dashboard export this section as shown.
   useEffect(() => {
     if (typeof onGrossProfitChange !== 'function' || !effectiveFinanceDates.ready) return;
-    onGrossProfitChange({ grossProfitRaw, totalSales, hasFinanceData, loading, visibleSlices, periodLabel, cogsNote });
-  }, [effectiveFinanceDates.ready, grossProfitRaw, totalSales, hasFinanceData, loading, visibleSlices, periodLabel, cogsNote, onGrossProfitChange]);
+    onGrossProfitChange({ grossProfitRaw, totalSales, hasFinanceData, loading, visibleSlices, periodLabel, costCoverage });
+  }, [effectiveFinanceDates.ready, grossProfitRaw, totalSales, hasFinanceData, loading, visibleSlices, periodLabel, costCoverage, onGrossProfitChange]);
 
   return (
     <div className="p-5 h-full flex flex-col">
@@ -529,15 +524,6 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
               );
             })}
           </div>
-
-          {cogsIncomplete && (
-            <div
-              className="mt-4 p-3 rounded-lg text-xs"
-              style={{ background: 'rgba(245,166,35,.08)', border: '1px solid rgba(245,166,35,.2)', color: '#E2C89A' }}
-            >
-              Product cost is estimated for {costedProductCount} of {pricedProductCount} products. Add real costs to make this exact.
-            </div>
-          )}
         </>
       )}
     </div>

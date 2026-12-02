@@ -28,6 +28,13 @@ const validateBulkSaveCogs = [
     handleValidationResult
 ];
 
+/** POST /api/cogs/bulk-upload - body: rows (required list, at most 1000) */
+const validateUploadRows = [
+    body('rows')
+        .isArray({ min: 1, max: 1000 }).withMessage('rows must be a list of 1 to 1000 rows'),
+    handleValidationResult
+];
+
 /** DELETE /api/cogs/:asin */
 const validateAsinParam = [
     param('asin')
@@ -39,5 +46,6 @@ const validateAsinParam = [
 module.exports = {
     validateSaveCogs,
     validateBulkSaveCogs,
-    validateAsinParam
+    validateAsinParam,
+    validateUploadRows
 };

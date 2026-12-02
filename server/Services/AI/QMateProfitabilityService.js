@@ -46,9 +46,9 @@ async function getCOGSData(userId, country) {
             ? new mongoose.Types.ObjectId(userId) 
             : userId;
         
-        const cogsDoc = await CogsModel.findOne({ 
-            userId: userObjectId, 
-            countryCode: country 
+        const cogsDoc = await CogsModel.findOne({
+            userId: userObjectId,
+            $or: [{ country }, { countryCode: country }]
         }).lean();
         
         if (!cogsDoc || !cogsDoc.cogsEntries || cogsDoc.cogsEntries.length === 0) {
@@ -119,7 +119,7 @@ async function getProfitMarginCategories(userId, country, region) {
         // Get economics metrics and COGS
         const [economicsMetrics, cogsDoc] = await Promise.all([
             loadLiveEconomics(userObjectId, region, country),
-            CogsModel.findOne({ userId: userObjectId, countryCode: country }).lean()
+            CogsModel.findOne({ userId: userObjectId, $or: [{ country }, { countryCode: country }] }).lean()
         ]);
         
         if (!economicsMetrics) {
@@ -738,7 +738,7 @@ async function getAsinWiseProfitability(userId, country, region, limit = 100) {
         
         const [economicsMetrics, cogsDoc, sellerData, adsSpendByAsin] = await Promise.all([
             loadLiveEconomics(userObjectId, region, country),
-            CogsModel.findOne({ userId: userObjectId, countryCode: country }).lean(),
+            CogsModel.findOne({ userId: userObjectId, $or: [{ country }, { countryCode: country }] }).lean(),
             Seller.findOne(
                 { User: userId },
                 { 'sellerAccount': { $elemMatch: { region, country } } }

@@ -271,6 +271,7 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
             numberOfProductsWithIssues: num(phase1.numberOfProductsWithIssues),
             totalProductCount: num(phase1.totalProductCount),
             activeProductCount: num(phase1.activeProductCount),
+            uniqueProductCount: num(phase1.uniqueProductCount),
         },
         health: phase2.accountHealthPercentage || null,
         ppc: {
@@ -337,6 +338,8 @@ const toComparisonRow = (s, hint = null) => {
             marginPct: hasFinance ? ratio(num(f.grossProfitRaw), num(f.productSales), 100) : null,
             productsCosted: hasFinance ? num(f.cogsCoverage?.productsWithCogs) : null,
             productsSold: hasFinance ? num(f.cogsCoverage?.productsSold) : null,
+            // Distinct products (ASIN) in this marketplace, whatever sold in the window
+            productsTotal: num(s.counts?.uniqueProductCount),
             moneyOwed: round2(s.reimbursement?.total),
             ppcSales: round2(p.sales),
             adSalesSharePct: ratio(num(p.sales), num(p.totalSales), 100),

@@ -10,6 +10,8 @@ import Calender, { isClickInsideGaCalDropdown } from '../../Components/Calender/
 import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx';
 import { formatCurrencyWithLocale, formatYAxisCurrency } from '../../utils/currencyUtils.js';
 import { hasFinanceDashboardData } from '../../utils/financeDashboardData.js';
+import { computeCostCoverage } from '../../utils/costCoverage.js';
+import ProductCostsControl from '../../Components/Costs/ProductCostsControl.jsx';
 import { buildProfitabilityRow1 } from '../../utils/profitabilityKpis.js';
 import { parseLocalDate, formatDateDisplay } from '../../utils/dateUtils.js';
 import {
@@ -286,12 +288,9 @@ const ProfitabilityDashboard = () => {
   // Optional catalog for CSV export labels only (not used for KPI/chart)
   const dashboardCatalog = useSelector((state) => state.Dashboard.DashBoardInfo) || {};
 
-  // Real COGS completeness — how many of the active products have a per-unit cost entered.
-  const cogsCompletion = useMemo(() => {
-    const products = Array.isArray(financeDashAsinWise) ? financeDashAsinWise : [];
-    const withCogs = products.filter((p) => (cogsValues?.[p.asin] || 0) > 0).length;
-    return { total: products.length, withCogs, missing: products.length - withCogs };
-  }, [financeDashAsinWise, cogsValues]);
+  // Real COGS completeness — how many of the products that sold in this period have a per-unit cost
+  // entered (the same count the Dashboard's Gross Profit card uses).
+  const cogsCompletion = useMemo(() => computeCostCoverage(financeDashAsinWise, cogsValues), [financeDashAsinWise, cogsValues]);
 
   const metrics = useMemo(() => {
     
@@ -1247,10 +1246,11 @@ const ProfitabilityDashboard = () => {
                         />
                       </div>
                       <span className="text-xs flex-shrink-0" style={{ color: COLORS.textSecondary }}>
-                        {cogsCompletion.withCogs} of {cogsCompletion.total} done
+                        {cogsCompletion.withCogs} of {cogsCompletion.total} products that sold in this period have costs
                       </span>
                     </div>
                   </div>
+                  <ProductCostsControl autoOpen={false} />
                   <button
                     type="button"
                     onClick={() => {

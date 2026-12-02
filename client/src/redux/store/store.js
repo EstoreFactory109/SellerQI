@@ -7,6 +7,7 @@ import MobileMenuSlice from '../slices/MobileMenuSlice.js'
 import profileImageSlice from '../slices/profileImage.js'
 import AllAccountsSlice from '../slices/AllAccountsSlice.js'
 import cogsSlice from '../slices/cogsSlice.js'
+import productCostsSlice from '../slices/productCostsSlice.js'
 import errorsSlice from '../slices/errorsSlice.js'
 import notificationsSlice from '../slices/notificationsSlice.js'
 import currencySlice from '../slices/currencySlice.js'
@@ -28,6 +29,7 @@ const appReducer = combineReducers({
   profileImage:profileImageSlice,
   AllAccounts:AllAccountsSlice,
   cogs: cogsSlice,
+  productCosts: productCostsSlice,
   errors: errorsSlice,
   notifications: notificationsSlice,
   currency: currencySlice,

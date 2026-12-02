@@ -539,6 +539,8 @@ async function getDashboardPhase1(userId, country, region) {
         const products = sellerAccount?.products || [];
         const totalProductCount = products.length;
         const activeProductCount = products.filter(p => p.status === 'Active').length;
+        // Distinct products (ASIN): the number sellers mean by "products" (listings repeat an ASIN per SKU).
+        const uniqueProductCount = new Set(products.map(p => String(p?.asin || '').toUpperCase()).filter(Boolean)).size;
 
         let startDate = null;
         let endDate = null;
@@ -561,6 +563,7 @@ async function getDashboardPhase1(userId, country, region) {
             numberOfProductsWithIssues: hasIssueSummary ? issueSummary.numberOfProductsWithIssues : 0,
             totalProductCount,
             activeProductCount,
+            uniqueProductCount,
             calendarMode,
             startDate,
             endDate,

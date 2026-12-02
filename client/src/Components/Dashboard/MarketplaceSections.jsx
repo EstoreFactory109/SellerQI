@@ -4,6 +4,7 @@ import { ArrowUpRight, Calendar, AlertTriangle, Lightbulb } from 'lucide-react'
 import axiosInstance from '../../config/axios.config.js'
 import { COLORS, InfoTooltip, StatusPill, STATUS } from '../Shared/index.js'
 import { MiniBar } from './SamePageComponents/CampaignAuditKpis.jsx'
+import ProductCountsNote from '../Costs/ProductCountsNote.jsx'
 import GlobalDailyChart from './GlobalDailyChart.jsx'
 import { marketplaceMeta } from '../Marketplace/MarketplaceLabel.jsx'
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js'
@@ -67,7 +68,7 @@ export const needsAttentionFirst = (marketplaces) => {
 export const costsNote = (x) => {
   if (!present(x.grossProfit) || !(x.productsSold > 0)) return null
   if (x.productsCosted >= x.productsSold) return null
-  return `Product costs entered for ${Number(x.productsCosted || 0).toLocaleString()} of ${Number(x.productsSold).toLocaleString()} products — profit excludes the rest`
+  return `Product costs entered for ${Number(x.productsCosted || 0).toLocaleString()} of ${Number(x.productsSold).toLocaleString()} products that sold in this period — profit excludes the rest`
 }
 
 const EXCLUDED_REASON = { fx_unavailable: 'no exchange rate', no_finance_data: 'no finance data yet', ad_spend_not_daily: 'its ad spend has no daily breakdown' }
@@ -227,8 +228,11 @@ const MiniStat = ({ label, value, tooltip }) => (
   </div>
 )
 
-const GroupTitle = ({ children }) => (
-  <div className='text-[11px] font-semibold uppercase tracking-wider mb-2.5' style={{ color: COLORS.textMuted }}>{children}</div>
+const GroupTitle = ({ children, aside }) => (
+  <div className='flex items-center justify-between gap-3 flex-wrap mb-2.5'>
+    <div className='text-[11px] font-semibold uppercase tracking-wider' style={{ color: COLORS.textMuted }}>{children}</div>
+    {aside}
+  </div>
 )
 
 const MarketplaceSection = ({ m, onOpen }) => {
@@ -293,7 +297,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
       <div className='p-6 flex flex-col gap-6'>
         {/* Performance */}
         <div>
-          <GroupTitle>Performance</GroupTitle>
+          <GroupTitle aside={<ProductCountsNote total={x.productsTotal} sold={x.productsSold} />}>Performance</GroupTitle>
           <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3'>
             <Tile label='Total Sales' value={formatMoney(x.totalSales, cur)} hint={hintFor(x.totalSales, m)}
               note={present(x.totalSales) ? (present(x.adSalesSharePct) ? `${x.adSalesSharePct.toFixed(0)}% of sales came from ads` : 'Everything you sold this period') : 'No finance data for this period yet'} />

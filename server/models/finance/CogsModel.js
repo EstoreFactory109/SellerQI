@@ -51,9 +51,17 @@ const CogsSchema = new mongoose.Schema(
   }
 );
 
-// Create compound index for userId + countryCode to ensure unique per user per marketplace
+// Legacy key: userId + countryCode (the marketplace's country code for new documents, a currency-style
+// code for older ones)
 // Use sparse option to allow null values
 CogsSchema.index({ userId: 1, countryCode: 1 }, { unique: true, sparse: true });
+
+// One document per user per MARKETPLACE. Documents written before costs were per marketplace have no
+// country, so the index only covers documents that do.
+CogsSchema.index(
+  { userId: 1, country: 1, region: 1 },
+  { unique: true, partialFilterExpression: { country: { $type: "string" } } }
+);
 
 // Create index on cogsEntries.asin for faster lookups
 CogsSchema.index({ "cogsEntries.asin": 1 });
