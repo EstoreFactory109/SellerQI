@@ -9,7 +9,9 @@ const {
 } = require('../controllers/user-auth/TokenControllers');
 const {
   getSellerAccountsForUser,
+  setTaxReclaim,
 } = require('../controllers/user-auth/AccountIntegrationController.js');
+const ownerOnly = require('../middlewares/Auth/ownerOnly.js');
 const auth =require('../middlewares/Auth/auth.js')
 const agencyAuth = require('../middlewares/Auth/agencyAuth.js');
 // Cookie-only on purpose: connect/disconnect flows act on the marketplace the onboarding flow put
@@ -31,6 +33,8 @@ router.post('/saveDetailsOfOtherAccounts', auth, getLocation, saveDetailsOfOther
 
 // Fresh seller accounts for Account Integrations page (no cached dashboard data)
 router.get('/seller-accounts', auth, getSellerAccountsForUser);
+// VAT/GST on Amazon's fees and ads: reclaimed or a cost (per marketplace; owner only)
+router.put('/tax-reclaim', auth, ownerOnly, setTaxReclaim);
 
 // Token deletion routes for seller accounts (use current IBEXLocationToken)
 router.delete('/deleteAdsRefreshToken', auth, getLocation, deleteAmazonAdsRefreshToken);

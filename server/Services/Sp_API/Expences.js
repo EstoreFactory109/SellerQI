@@ -847,6 +847,32 @@ function* walkBreakdowns(breakdowns, parentPath = []) {
 //   - breakdowns[]          → item-level fee/charge breakdowns (leaf = real entry)
 //   - contexts[]            → ProductContext (sku, asin), etc.
 // ═════════════════════════════════════════════════════════════════════════════
+// Amazon's invoice for ad spend (Finances v2024-06-19 transactionType "ProductAdsPayment"): its item
+// breakdowns are just "Base" (the ad charge, before tax) and "Tax", which categorizeBreakdownByPath
+// can only name by those bare words — so they used to land in overhead under "Base" / "Tax" and be
+// subtracted from profit on top of the Ads API spend. Named here so profit can count the cost once
+// (shared/adBilling.js decides how each is treated).
+const { AD_BASE, AD_TAX } = require("../../shared/adBilling.js");
+const AD_BILLING_TRANSACTION_TYPE = "ProductAdsPayment";
+const adBillingCategory = (path) => (path[path.length - 1] === "Tax" ? AD_TAX : AD_BASE);
+
+// A charge with no product whose breakdown ends in "Base" / "Promo" under a fee this file has no rule
+// for (e.g. FBAFees > AmazonUpstreamProcessingFee > Base, AWD storage, global inbound freight) used to
+// be filed under the bare word "Base" / "Promo", which tells nobody what was charged. It is named
+// after the fee instead: "Amazon Upstream Processing Fee". Only no-product rows (they become
+// overhead); per-product rows keep their categories.
+const BARE_FEE_LEAVES = new Set(["Base", "Promo"]);
+function humanizeFeeName(name) {
+  return String(name)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .trim();
+}
+function nameBareFee(category, path, sku) {
+  if (sku !== "N/A" || !BARE_FEE_LEAVES.has(category) || !Array.isArray(path) || path.length < 2) return category;
+  return humanizeFeeName(path[path.length - 2]) || category;
+}
+
 function parseTransactionsV2024(transactions) {
   const expenses = [];
 
@@ -888,7 +914,7 @@ function parseTransactionsV2024(transactions) {
         const amount = parseFloat(breakdown.breakdownAmount?.currencyAmount || 0);
         if (amount === 0) continue;
 
-        const category = categorizeBreakdownByPath(path);
+        const category = txnType === AD_BILLING_TRANSACTION_TYPE ? adBillingCategory(path) : nameBareFee(categorizeBreakdownByPath(path), path, sku);
 
         // Skip revenue entries — those are extracted separately by extractRevenueFromTransactions()
         if (isRevenueCategory(category)) continue;
@@ -946,7 +972,7 @@ function parseTransactionsV2024(transactions) {
         const amount = parseFloat(breakdown.breakdownAmount?.currencyAmount || 0);
         if (amount === 0) continue;
 
-        const category = categorizeBreakdownByPath(path);
+        const category = txnType === AD_BILLING_TRANSACTION_TYPE ? adBillingCategory(path) : nameBareFee(categorizeBreakdownByPath(path), path, fallbackSku);
 
         // Skip revenue and disbursement-class categories — handled by extractRevenueFromTransactions
         if (isRevenueCategory(category)) continue;
@@ -1429,6 +1455,7 @@ module.exports = {
   analyzeLocalFinanceFiles,
 
   // Parsing functions (renamed to reflect v2024-06-19, aliases preserved)
+  humanizeFeeName,
   parseTransactionsV2024,
   parseFinancialEvents: parseTransactionsV2024, // alias for backward compat
   extractRevenueFromTransactions,                // ★ NEW: revenue extraction

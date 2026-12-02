@@ -11,6 +11,7 @@ import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx';
 import { formatCurrencyWithLocale, formatYAxisCurrency } from '../../utils/currencyUtils.js';
 import { hasFinanceDashboardData } from '../../utils/financeDashboardData.js';
 import { computeCostCoverage } from '../../utils/costCoverage.js';
+import { overheadExpenseItems, withoutAdBilling, overheadLabel, chooseAdCost } from '../../utils/adBilling.js';
 import ProductCostsControl from '../../Components/Costs/ProductCostsControl.jsx';
 import { buildProfitabilityRow1 } from '../../utils/profitabilityKpis.js';
 import { parseLocalDate, formatDateDisplay } from '../../utils/dateUtils.js';
@@ -78,6 +79,8 @@ const ProfitabilityDashboard = () => {
   const [financeDashAsinWise, setFinanceDashAsinWise] = useState(null);
   const [financeDashDateWise, setFinanceDashDateWise] = useState(null);
   const [financeDashOverhead, setFinanceDashOverhead] = useState([]);
+  // The seller's VAT/GST choice for this marketplace (Settings), sent with the finance data.
+  const [reclaimsVat, setReclaimsVat] = useState(null);
   const [financeDashOverheadTotal, setFinanceDashOverheadTotal] = useState(0);
   const [financeDashRelationships, setFinanceDashRelationships] = useState(null);
   const [financeDashMeta, setFinanceDashMeta] = useState(null);
@@ -93,6 +96,7 @@ const ProfitabilityDashboard = () => {
   const ppcSummary = useSelector(selectPPCSummary);
   const ppcKPISummary = useSelector(selectPPCKPISummary);
   const ppcDateWiseMetrics = useSelector(selectPPCDateWiseMetrics);
+  const marketplaceCountry = useSelector((state) => state.marketplace?.selected?.country || state.Dashboard?.DashBoardInfo?.Country || null);
   const ppcMetricsLoading = useSelector(selectLatestPPCMetricsLoading);
   const ppcMetricsLastFetched = useSelector(state => state.ppcMetrics?.latestMetrics?.lastFetched);
   
@@ -203,6 +207,7 @@ const ProfitabilityDashboard = () => {
           setFinanceDashAsinWise(fd.asinWise || null);
           setFinanceDashDateWise(fd.dateWise || null);
           setFinanceDashOverhead(fd.overhead || []);
+          setReclaimsVat(typeof fd.taxSettings?.reclaimsVat === 'boolean' ? fd.taxSettings.reclaimsVat : null);
           setFinanceDashOverheadTotal(fd.overheadTotal || 0);
           setFinanceDashRelationships(fd.relationships || null);
           setFinanceDashMeta(fd.metadata || null);
@@ -381,23 +386,24 @@ const ProfitabilityDashboard = () => {
       Math.abs(t.otherExpenses || 0)
     ) : 0;
 
-    // ── Overhead expenses (only real costs, not disbursements/reserves) ──
-    const OVERHEAD_EXCLUDE = new Set([
-      'Disbursement', 'Reserve Hold', 'Reserve Release',
-      'Seller Reward', 'Reimbursement', 'SAFE-T Reimbursement',
-      'SERRAC Reimbursement', 'EBT Refund Reimbursement',
-      'Fulfillment Fee Refund',
-    ]);
+    // Ad spend: one source, never two that overlap (utils/adBilling.js chooseAdCost) — the Ads API
+    // spend when it has data, else the larger of the per-product ad spend and the ad invoices.
+    const adChoice = chooseAdCost({
+      apiSpend: adSpend,
+      adsDataPresent: (ppcDateWiseMetrics?.length || 0) > 0 || Number(ppcKPISummary?.dataAvailability?.ppcDaysWithData) > 0,
+      perProductSpend: t?.adsSpend,
+      overhead: financeDashOverhead,
+    });
+    const displayAdSpend = adChoice.adSpend;
 
-    const overheadExpenseTotal = financeDashOverhead
-      .filter(item => !item.isRevenue && !OVERHEAD_EXCLUDE.has(item.category))
+    // ── Overhead expenses (only real costs: not disbursements/reserves, and not an Amazon Ads
+    // invoice that the ad spend already counts — see utils/adBilling.js) ──
+    const adBillingCtx = { country: marketplaceCountry, reclaimsVat, adSpend: displayAdSpend, adsDataPresent: adChoice.adsDataPresent };
+    const overheadExpenseTotal = overheadExpenseItems(financeDashOverhead, adBillingCtx)
       .reduce((sum, item) => sum + Math.abs(item.amount), 0);
 
     // ── Reimbursements (positive = money back, reduces net expenses) ──
     const reimbursements = t ? Math.abs(t.fbaInventoryReimbursement || 0) : 0;
-
-    // PPC ad spend (same source as former "Total Ad Spend" card)
-    const displayAdSpend = adSpend > 0 ? adSpend : Number(t?.adsSpend || 0);
     const financeAdsTotal = Number(t?.adsSpend || 0);
     const useFinanceAdsBreakdown =
       displayAdSpend > 0 &&
@@ -457,7 +463,7 @@ const ProfitabilityDashboard = () => {
       }
 
       // Account Overhead
-      financeDashOverhead.forEach((item) => pushExpense(item.category, item.amount));
+      withoutAdBilling(financeDashOverhead, adBillingCtx).forEach((item) => pushExpense(overheadLabel(item.category), item.amount));
     }
 
     // Advertising / PPC — shown as negative (outflow) in breakdown.
@@ -475,7 +481,7 @@ const ProfitabilityDashboard = () => {
         pushExpense('Sponsored Display (SD)', -Math.abs(t.adsSpendSD || 0));
         pushExpense('Sponsored Brands / TV (not per-product)', -otherAdTypesSpend);
       } else {
-        pushExpense('Advertising / PPC', -displayAdSpend);
+        pushExpense('Ad spend (Ads API)', -displayAdSpend);
       }
     }
 
@@ -519,7 +525,7 @@ const ProfitabilityDashboard = () => {
     ] : [];
 
     return { row1, row2 };
-  }, [queryDates.ready, queryDates.startDate, queryDates.endDate, ppcSummary, ppcKPISummary, ppcDateWiseMetrics, currency, financeDashTotals, hasFinanceData, financeDashOverhead, financeDashAsinWise, cogsValues, cogsCompletion]);
+  }, [queryDates.ready, queryDates.startDate, queryDates.endDate, ppcSummary, ppcKPISummary, ppcDateWiseMetrics, marketplaceCountry, reclaimsVat, currency, financeDashTotals, hasFinanceData, financeDashOverhead, financeDashAsinWise, cogsValues, cogsCompletion]);
 
   // Prepare data for CSV/Excel export
   const prepareProfitabilityData = () => {

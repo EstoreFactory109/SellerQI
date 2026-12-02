@@ -10,15 +10,9 @@ import { selectPpcKpiForRange } from '../../../utils/dashboardPpcWindow.js';
 import { fetchCogs } from '../../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../../utils/cogsCalculations.js';
 import { computeCostCoverage } from '../../../utils/costCoverage.js';
+import { overheadExpenseItems, overheadLabel, chooseAdCost, OVERHEAD_EXPLANATION } from '../../../utils/adBilling.js';
 import { SkeletonContent } from '../../../Components/Skeleton/Skeleton.jsx';
 import { COLORS, InfoTooltip } from '../../Shared/index.js';
-
-const OVERHEAD_EXCLUDE = new Set([
-  'Disbursement', 'Reserve Hold', 'Reserve Release',
-  'Seller Reward', 'Reimbursement', 'SAFE-T Reimbursement',
-  'SERRAC Reimbursement', 'EBT Refund Reimbursement',
-  'Fulfillment Fee Refund',
-]);
 
 const formatDateWithOrdinal = (dateString) => {
   if (!dateString) return 'N/A';
@@ -38,6 +32,55 @@ const formatDateWithOrdinal = (dateString) => {
   return `${dayNum}${getOrdinalSuffix(dayNum)} ${monthName}`;
 };
 
+/**
+ * Every line behind a slice, and a line for whatever the itemised lines do not account for, so the
+ * list always adds up to the amount on the slice (e.g. Sponsored Brands / TV ad spend is not
+ * itemised per product, so "PPC Spend" would otherwise show less than its total). The Gross Profit
+ * slice is a running total (sales minus everything), not a sum of its lines.
+ */
+export function itemisedBreakdown(slice) {
+  const lines = Array.isArray(slice?.breakdown) ? slice.breakdown : [];
+  if (slice?.id === 'grossProfit') return lines;
+  // A leading "Total ..." line repeats the slice amount (PPC); it is not an item.
+  const items = lines.filter((l) => !/^Total /i.test(String(l.label)));
+  const itemised = items.reduce((sum, l) => sum + Math.abs(Number(l.amount) || 0), 0);
+  const rest = Math.abs(Number(slice?.displayAmount) || 0) - itemised;
+  const remainderLabel = slice?.id === 'ppc'
+    ? (items.length > 0 ? 'Sponsored Brands / TV (not itemised per product)' : 'Ad spend, all ad types')
+    : 'Other (not itemised)';
+  return rest > 0.01 ? [...items, { label: remainderLabel, amount: rest }] : items;
+}
+
+const BreakdownPopup = ({ slice, currency, align = 'left' }) => {
+  const lines = itemisedBreakdown(slice);
+  if (lines.length === 0) return null;
+  return (
+    <div
+      role="tooltip"
+      data-testid={`breakdown-${slice.id}`}
+      className={`absolute top-full mt-2 z-50 w-64 rounded-lg shadow-xl overflow-hidden ${align === 'right' ? 'right-0' : 'left-0'}`}
+      style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}` }}
+    >
+      <div className="px-3 py-2 border-b" style={{ borderColor: COLORS.border }}>
+        <p className="m-0 text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>
+          {slice.label} — {formatCurrencyWithLocale(slice.displayAmount, currency, 2)}
+        </p>
+      </div>
+      {/* Every line is shown: no inner scrolling, so nothing is hidden below the fold. */}
+      <div className="p-2">
+        {lines.map((item, idx) => (
+          <div key={idx} className="flex items-start justify-between gap-2 px-2 py-1.5 rounded">
+            <span className="text-[11px] break-words" style={{ color: COLORS.textMuted }}>{item.label}</span>
+            <span className="text-[11px] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F87171' : COLORS.textSecondary }}>
+              {item.amount < 0 ? '-' : ''}{currency}{Math.abs(item.amount).toFixed(2)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const TotalSales = ({ onGrossProfitChange } = {}) => {
   const dispatch = useDispatch();
   const calendarMode = useSelector(state => state.Dashboard.DashBoardInfo?.calendarMode);
@@ -54,6 +97,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const ppcKPISummaryLoading = useSelector(selectPPCKPISummaryLoading);
   const ppcKPISummaryError = useSelector(selectPPCKPISummaryError);
   const ppcKPISummaryRangeKey = useSelector(selectPPCKPISummaryRangeKey);
+  // For the ad-billing rules (utils/adBilling.js): which marketplace, and whether the Ads API has
+  // data for this window.
+  const marketplaceCountry = useSelector((state) => state.marketplace?.selected?.country || state.Dashboard?.DashBoardInfo?.Country || null);
 
   useEffect(() => {
     dispatch(fetchCogs());
@@ -63,9 +109,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const [financeDashTotals, setFinanceDashTotals] = useState(null);
   const [financeDashAsinWise, setFinanceDashAsinWise] = useState([]);
   const [financeDashOverhead, setFinanceDashOverhead] = useState([]);
+  // The seller's VAT/GST choice for this marketplace (Settings), sent with the finance data.
+  const [reclaimsVat, setReclaimsVat] = useState(null);
   const [financeDashMeta, setFinanceDashMeta] = useState(null);
   const [financeLoading, setFinanceLoading] = useState(false);
-  const [hoveredSlice, setHoveredSlice] = useState(null);
+  // { index, from: 'bar' | 'legend' } — the same list opens from the coloured bar and from the legend row.
+  const [hovered, setHovered] = useState(null);
 
   // Bootstrap date window from DataFetchTracking (same as profitability dashboard)
   useEffect(() => {
@@ -118,6 +167,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
           setFinanceDashTotals(fd.totals || null);
           setFinanceDashAsinWise(fd.asinWise || []);
           setFinanceDashOverhead(fd.overhead || []);
+          setReclaimsVat(typeof fd.taxSettings?.reclaimsVat === 'boolean' ? fd.taxSettings.reclaimsVat : null);
           setFinanceDashMeta(fd.metadata || null);
         } else {
           setFinanceDashTotals(null);
@@ -152,6 +202,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     endDate: effectiveFinanceDates.ready ? effectiveFinanceDates.endDate : null,
     calendarMode,
   }), [ppcKPISummary, ppcKPISummaryRangeKey, ppcKPISummaryLoading, ppcKPISummaryError, effectiveFinanceDates, calendarMode]);
+  // The Ads API has data for this window (even if it spent nothing): an ad invoice in the window then
+  // bills earlier spend and is not this window's cost.
+  const adsDataPresent = ppcKpi.matches && Number(ppcKpi.summary?.dataAvailability?.ppcDaysWithData) > 0;
 
   // Pages other than the main Dashboard (which requests this window itself) have nobody asking for
   // the summary: ask for this window when the stored one is for another (or there is none). The same
@@ -185,16 +238,19 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ? Number(t.productSales)
       : 0;
 
-    // The ads report's spend for this exact window; else the ad charges in the finance data for the
-    // same window. Never another window's figure.
-    let ppcSpentVal = 0;
-    if (ppcKpi.matches && Number(ppcKpi.summary?.spend) > 0) {
-      ppcSpentVal = Number(ppcKpi.summary.spend);
-    } else if (Number(t?.adsSpend) > 0) {
-      ppcSpentVal = Number(t.adsSpend);
-    }
+    // Ads for this exact window only — never another window's figure.
+    // One ad cost, never two that overlap (utils/adBilling.js chooseAdCost): the Ads API spend when
+    // it has data for this window, else the larger of the per-product ad spend and the ad invoices.
+    const adChoice = chooseAdCost({
+      apiSpend: ppcKpi.matches ? ppcKpi.summary?.spend : 0,
+      adsDataPresent,
+      perProductSpend: t?.adsSpend,
+      overhead: financeDashOverhead,
+    });
+    const ppcSpentVal = adChoice.adSpend;
 
     const reimbursements = t ? Math.abs(t.fbaInventoryReimbursement || 0) : 0;
+    const adBillingCtx = { country: marketplaceCountry, reclaimsVat, adSpend: ppcSpentVal, adsDataPresent: adChoice.adsDataPresent };
 
     const amazonFeesVal = t ? Math.abs(
       (t.fbaFulfillmentFee || 0) +
@@ -237,9 +293,10 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
 
     const showAdditionalAmazonSlice = additionalAmazonFeesVal > 0.01;
 
-    const overheadVal = financeDashOverhead
-      .filter(item => !item.isRevenue && !OVERHEAD_EXCLUDE.has(item.category))
-      .reduce((sum, item) => sum + Math.abs(item.amount || 0), 0);
+    // Real account costs only. An Amazon Ads invoice is advertising, already counted as PPC Spend
+    // (utils/adBilling.js): its charge is left out when the ad cost is known, its tax counts in the US.
+    const overheadItems = overheadExpenseItems(financeDashOverhead, adBillingCtx);
+    const overheadVal = overheadItems.reduce((sum, item) => sum + Math.abs(item.amount || 0), 0);
 
     // Same per-ASIN expense rollup as ProfitibilityDashboard
     const perAsinExpenses = t ? (
@@ -310,9 +367,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ? additionalAmazonFeesBreakdownWithCogs
       : (showAdditionalAmazonSlice ? [{ label: 'Uncategorized fees', amount: uncategorizedAmazonFeesVal }] : []);
 
-    const overheadBreakdown = financeDashOverhead
-      .filter((oh) => !oh.isRevenue && !OVERHEAD_EXCLUDE.has(oh.category) && Math.abs(oh.amount || 0) > 0.01)
-      .map((oh) => ({ label: oh.category, amount: Math.abs(oh.amount || 0) }))
+    const overheadBreakdown = overheadItems
+      .filter((oh) => Math.abs(oh.amount || 0) > 0.01)
+      .map((oh) => ({ label: overheadLabel(oh.category), amount: Math.abs(oh.amount || 0) }))
       .sort((a, b) => b.amount - a.amount);
 
     const visibleSlices = [
@@ -374,6 +431,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     financeDashAsinWise,
     financeDashOverhead,
     ppcKpi,
+    adsDataPresent,
+    marketplaceCountry,
+    reclaimsVat,
     cogsValues,
   ]);
 
@@ -466,7 +526,6 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
             {visibleSlices.map((slice, index) => {
               const pct = totalSales > 0 ? (slice.value / totalSales) * 100 : 0;
               if (pct <= 0) return null;
-              const hasBreakdown = slice.breakdown.length > 0;
               const dropdownRight = index >= visibleSlices.length - 2;
 
               return (
@@ -474,31 +533,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                   key={slice.id}
                   className="relative cursor-pointer"
                   style={{ width: `${pct}%`, background: sliceColors[index] }}
-                  onMouseEnter={() => hasBreakdown && setHoveredSlice(index)}
-                  onMouseLeave={() => setHoveredSlice(null)}
+                  onMouseEnter={() => setHovered({ index, from: 'bar' })}
+                  onMouseLeave={() => setHovered(null)}
                   onClick={handleNavigateToProfitability}
                 >
-                  {hoveredSlice === index && hasBreakdown && (
-                    <div
-                      className={`absolute top-full mt-2 z-50 w-56 rounded-lg shadow-xl overflow-hidden ${dropdownRight ? 'right-0' : 'left-0'}`}
-                      style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}` }}
-                    >
-                      <div className="px-3 py-2 border-b" style={{ borderColor: COLORS.border }}>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>
-                          {slice.label} — {formatCurrencyWithLocale(slice.displayAmount, currency, 2)}
-                        </p>
-                      </div>
-                      <div className="p-2 max-h-48 overflow-y-auto">
-                        {slice.breakdown.map((item, idx) => (
-                          <div key={idx} className="flex items-center justify-between px-2 py-1.5 rounded">
-                            <span className="text-[11px] truncate mr-2" style={{ color: COLORS.textMuted }}>{item.label}</span>
-                            <span className="text-[11px] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F87171' : COLORS.textSecondary }}>
-                              {item.amount < 0 ? '-' : ''}{currency}{Math.abs(item.amount).toFixed(2)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                  {hovered?.index === index && hovered.from === 'bar' && (
+                    <BreakdownPopup slice={slice} currency={currency} align={dropdownRight ? 'right' : 'left'} />
                   )}
                 </div>
               );
@@ -511,9 +551,14 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
               return (
                 <div
                   key={slice.id}
-                  className="flex items-center gap-2 cursor-pointer"
+                  className="relative flex items-center gap-2 cursor-pointer"
+                  onMouseEnter={() => setHovered({ index, from: 'legend' })}
+                  onMouseLeave={() => setHovered(null)}
                   onClick={handleNavigateToProfitability}
                 >
+                  {hovered?.index === index && hovered.from === 'legend' && (
+                    <BreakdownPopup slice={slice} currency={currency} align={index % 3 === 2 ? 'right' : 'left'} />
+                  )}
                   <span className="w-2.5 h-2.5 rounded-sm flex-none" style={{ background: sliceColors[index] }} />
                   <span className="text-sm flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
                   <span className="text-sm font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>
@@ -524,6 +569,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
               );
             })}
           </div>
+
+          {visibleSlices.some((slice) => slice.id === 'overhead') && (
+            <p className="m-0 mt-3 text-xs" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
+              {OVERHEAD_EXPLANATION}
+            </p>
+          )}
         </>
       )}
     </div>

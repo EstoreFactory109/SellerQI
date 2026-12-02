@@ -20,6 +20,7 @@ const {
   computeTotalCogsFromAsinWise,
   computeRowProfit,
 } = require('../../../../shared/financeCalculations.js');
+const { withoutAdBilling, isAdBillingExcluded, chooseAdCost } = require('../../../../shared/adBilling.js');
 const DataFetchTracking = require('../../../../models/system/DataFetchTrackingModel.js');
 const Cogs = require('../../../../models/finance/CogsModel.js');
 const PPCMetrics = require('../../../../models/amazon-ads/PPCMetricsModel.js');
@@ -59,6 +60,28 @@ async function resolvePpcAdSpend(userContext, startDate, endDate, fallbackAdsSpe
     logger.warn('[FinanceEngine] PPCMetrics ad-spend lookup failed; using finance adsSpend', { message: err.message });
   }
   return fallback;
+}
+
+/**
+ * The ad cost for a window, chosen exactly as the Dashboard chooses it (shared/adBilling.js
+ * chooseAdCost): the Ads API spend when it has data for the window, else the larger of the
+ * per-product ad spend and the ad invoices billed. Also says whether the invoices are left out of
+ * overhead, so QMate's profit matches the Dashboard's.
+ * @returns {Promise<{ adSpend: number, adsDataPresent: boolean, source: string }>}
+ */
+async function resolveAdCost(userContext, startDate, endDate, totals, overhead) {
+  let ppc = null;
+  try {
+    ppc = await PPCMetrics.calculateMetricsForDateRange(userContext.userId, userContext.country, userContext.region, startDate, endDate);
+  } catch (err) {
+    logger.warn('[FinanceEngine] PPCMetrics ad-spend lookup failed; using finance figures', { message: err.message });
+  }
+  return chooseAdCost({
+    apiSpend: ppc?.summary?.totalSpend,
+    adsDataPresent: Boolean(ppc && ppc.summary),
+    perProductSpend: (totals || {}).adsSpend,
+    overhead,
+  });
 }
 
 // ── Date helpers (YYYY-MM-DD string math via UTC to avoid TZ drift) ──
@@ -311,14 +334,19 @@ async function fetchCogsForUser(userContext) {
  * @param {Object} dashboardData - FinanceDashboardReadService.getDashboard() result
  * @param {Object} cogs - fetchCogsForUser() result { hasCOGS, entries, cogsMap }
  * @param {number} adSpend - dashboard-parity ad spend (from resolvePpcAdSpend)
+ * @param {{ country?: string }} [adCtx] - the marketplace, for the ad-billing rules (shared/adBilling.js)
  * @param {Object} [dateRange] - attached to the summary for downstream builders
  * @returns {Object} canonical financeSummary
  */
-function computeFinanceSummary(dashboardData, cogs, adSpend, dateRange) {
+function computeFinanceSummary(dashboardData, cogs, adSpend, dateRange, adCtx = {}) {
   const totals = (dashboardData && dashboardData.totals) || {};
   const totalSales = totals.productSales || 0;
   const spend = Number(adSpend || 0);
-  const displayTotalExpenses = computeDisplayTotalExpenses(totals, dashboardData && dashboardData.overhead, spend);
+  const displayTotalExpenses = computeDisplayTotalExpenses(totals, dashboardData && dashboardData.overhead, spend, adCtx);
+  // Overhead as the profit counts it: the ad charge is advertising (counted as ad spend), not overhead.
+  const adBillingLeftOut = ((dashboardData && dashboardData.overhead) || [])
+    .filter((item) => isAdBillingExcluded(item, { ...adCtx, adSpend: spend }))
+    .reduce((sum, item) => sum + (item.amount || 0), 0);
   const totalCogs = computeTotalCogsFromAsinWise(dashboardData && dashboardData.asinWise, cogs);
   const displayProfit = computeDisplayProfit(totalSales, displayTotalExpenses, totalCogs);
   const profitMargin = totalSales > 0 ? (displayProfit / totalSales) * 100 : 0;
@@ -333,7 +361,8 @@ function computeFinanceSummary(dashboardData, cogs, adSpend, dateRange) {
     totalCogs,
     displayProfit,
     profitMargin,
-    overheadTotal: (dashboardData && dashboardData.overheadTotal) || 0,
+    overheadTotal: ((dashboardData && dashboardData.overheadTotal) || 0) - adBillingLeftOut,
+    adCtx,
     reimbursements: Math.abs(totals.fbaInventoryReimbursement || 0),
     // Refund cost (positive) — used by the comparison/why-analysis refund delta.
     refunds: Math.abs(totals.refundedAmount || 0),
@@ -622,10 +651,11 @@ async function handleFinanceQuery(interpretation, userContext, requestDateRange)
     const cogs = await fetchCogsForUser(userContext);
 
     // d) Ad spend: PPCMetrics (dashboard's source), fall back to finance adsSpend.
-    const adSpend = await resolvePpcAdSpend(userContext, dateRange.startDate, dateRange.endDate, (dashboardData.totals || {}).adsSpend);
+    const adCost = await resolveAdCost(userContext, dateRange.startDate, dateRange.endDate, dashboardData.totals, dashboardData.overhead);
+    const adSpend = adCost.adSpend;
 
     // e) Canonical finance summary (shared, pure computation).
-    const financeSummary = computeFinanceSummary(dashboardData, cogs, adSpend, dateRange);
+    const financeSummary = computeFinanceSummary(dashboardData, cogs, adSpend, dateRange, { country: userContext.country, reclaimsVat: dashboardData.taxSettings?.reclaimsVat, adsDataPresent: adCost.adsDataPresent });
     const { totalSales, displayTotalExpenses, totalCogs, displayProfit, profitMargin } = financeSummary;
 
     // Per-component breakdown — compare each line to the dashboard's expense
@@ -665,7 +695,7 @@ async function handleFinanceQuery(interpretation, userContext, requestDateRange)
       case 'expense_breakdown':
         return buildExpenseBreakdownResponse(financeSummary, dashboardData, dateRange);
       case 'fee_specific':
-        return buildFeeSpecificResponse(dashboardData, interpretation?.entities?.metrics, dateRange, extractPromptText(interpretation));
+        return buildFeeSpecificResponse(dashboardData, interpretation?.entities?.metrics, dateRange, extractPromptText(interpretation), { country: userContext.country, reclaimsVat: dashboardData.taxSettings?.reclaimsVat });
       case 'single_asin': {
         const asin = (interpretation?.entities?.asins || [])[0];
         if (!asin) {
@@ -695,7 +725,7 @@ async function handleFinanceQuery(interpretation, userContext, requestDateRange)
       case 'cogs_query':
         return buildCogsResponse(cogs, dashboardData.asinWise, financeSummary);
       case 'overhead_query':
-        return buildOverheadResponse(dashboardData.overhead, dateRange);
+        return buildOverheadResponse(withoutAdBilling(dashboardData.overhead, { ...financeSummary.adCtx, adSpend: financeSummary.adSpend }), dateRange);
       default:
         return buildSummaryResponse(financeSummary, dateRange);
     }
@@ -798,7 +828,7 @@ function buildExpenseBreakdownResponse(financeSummary, dashboardData, dateRange)
       reimbursements: financeSummary.reimbursements, // subtracted in the total
       otherFees: abs(totals.otherExpenses || 0),
     },
-    overheadBreakdown: (dashboardData.overhead || []).map((item) => ({
+    overheadBreakdown: withoutAdBilling(dashboardData.overhead, { ...financeSummary.adCtx, adSpend: financeSummary.adSpend }).map((item) => ({
       category: item.category,
       amount: abs(item.amount || 0),
       isRevenue: item.isRevenue || false,
@@ -840,7 +870,7 @@ const FEE_RESOLVERS = [
  * @param {Object} dateRange
  * @returns {Object} { type:'fee_specific', dateRange, fee:{ name, amount, percentOfRevenue, percentOfTotalExpenses } }
  */
-function buildFeeSpecificResponse(dashboardData, requestedMetrics, dateRange, prompt) {
+function buildFeeSpecificResponse(dashboardData, requestedMetrics, dateRange, prompt, adCtx = {}) {
   const totals = dashboardData.totals || {};
   const overhead = dashboardData.overhead || [];
   // Search BOTH the extracted metrics AND the raw prompt — for phrasings like
@@ -874,7 +904,7 @@ function buildFeeSpecificResponse(dashboardData, requestedMetrics, dateRange, pr
 
   const totalSales = totals.productSales || 0;
   // Total expenses for percentage context (mirror of computeDisplayTotalExpenses inputs).
-  const displayTotalExpenses = computeDisplayTotalExpenses(totals, overhead, totals.adsSpend || 0);
+  const displayTotalExpenses = computeDisplayTotalExpenses(totals, overhead, totals.adsSpend || 0, adCtx);
 
   return {
     type: 'fee_specific',
@@ -1396,8 +1426,9 @@ async function buildComparisonResponse(currentSummary, userContext, currentDateR
   const prevTotals = prevDashboard.totals || {};
   const prevTotalSales = prevTotals.productSales || 0;
   // Ad spend from PPCMetrics (dashboard source), same as the current period.
-  const prevAdSpend = await resolvePpcAdSpend(userContext, prevStartDate, prevEndDate, prevTotals.adsSpend);
-  const prevDisplayTotalExpenses = computeDisplayTotalExpenses(prevTotals, prevDashboard.overhead, prevAdSpend);
+  const prevAdCost = await resolveAdCost(userContext, prevStartDate, prevEndDate, prevTotals, prevDashboard.overhead);
+  const prevAdSpend = prevAdCost.adSpend;
+  const prevDisplayTotalExpenses = computeDisplayTotalExpenses(prevTotals, prevDashboard.overhead, prevAdSpend, { country: userContext.country, reclaimsVat: prevDashboard.taxSettings?.reclaimsVat, adsDataPresent: prevAdCost.adsDataPresent });
   const prevTotalCogs = computeTotalCogsFromAsinWise(prevDashboard.asinWise, cogs);
   const prevDisplayProfit = computeDisplayProfit(prevTotalSales, prevDisplayTotalExpenses, prevTotalCogs);
   const prevProfitMargin = prevTotalSales > 0 ? (prevDisplayProfit / prevTotalSales) * 100 : 0;
@@ -1602,7 +1633,7 @@ async function buildWhyAnalysisResponse(currentSummary, userContext, dateRange, 
     insights,
     profitDrivers: comparison.profitDrivers,
     losingProducts,
-    overheadBreakdown: dashboardData.overhead || [],
+    overheadBreakdown: withoutAdBilling(dashboardData.overhead, { ...(currentSummary.adCtx || { country: userContext.country }), adSpend: currentSummary.adSpend }),
     actionableItems,
   };
 }
@@ -2134,8 +2165,10 @@ async function buildFinanceSuggestionContext(interpretation, userContext, reques
   // Canonical finance summary — same shared formulas + inputs as handleFinanceQuery.
   const totals = dashboardData.totals;
   const totalSales = totals.productSales || 0;
-  const adSpend = await resolvePpcAdSpend(userContext, dateRange.startDate, dateRange.endDate, totals.adsSpend);
-  const displayTotalExpenses = computeDisplayTotalExpenses(totals, dashboardData.overhead, adSpend);
+  const adCost = await resolveAdCost(userContext, dateRange.startDate, dateRange.endDate, totals, dashboardData.overhead);
+  const adSpend = adCost.adSpend;
+  const adCtx = { country: userContext.country, reclaimsVat: dashboardData.taxSettings?.reclaimsVat, adsDataPresent: adCost.adsDataPresent };
+  const displayTotalExpenses = computeDisplayTotalExpenses(totals, dashboardData.overhead, adSpend, adCtx);
   const totalCogs = computeTotalCogsFromAsinWise(dashboardData.asinWise, cogs);
   const displayProfit = computeDisplayProfit(totalSales, displayTotalExpenses, totalCogs);
   const profitMargin = totalSales > 0 ? (displayProfit / totalSales) * 100 : 0;
@@ -2150,7 +2183,8 @@ async function buildFinanceSuggestionContext(interpretation, userContext, reques
     totalCogs,
     displayProfit,
     profitMargin,
-    overheadTotal: dashboardData.overheadTotal || 0,
+    overheadTotal: (dashboardData.overheadTotal || 0)
+      - (dashboardData.overhead || []).filter((item) => isAdBillingExcluded(item, { ...adCtx, adSpend })).reduce((sum, item) => sum + (item.amount || 0), 0),
     reimbursements: Math.abs(totals.fbaInventoryReimbursement || 0),
     refunds: Math.abs(totals.refundedAmount || 0),
   };
@@ -2218,6 +2252,7 @@ module.exports = {
   computeFinanceSummary,
   computeAsinRowEntry,
   resolvePpcAdSpend,
+  resolveAdCost,
   classifyFinanceQueryType,
   isFinanceQuery,
   extractPromptText,

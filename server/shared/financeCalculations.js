@@ -31,6 +31,8 @@
  * reimbursements). Excluded from `overheadExpenseTotal`.
  * Mirrors `OVERHEAD_EXCLUDE` in ProfitibilityDashboard.jsx (~line 369).
  */
+const { isAdBillingExcluded } = require('./adBilling.js');
+
 const REVENUE_OVERHEAD_CATEGORIES = new Set([
   'Disbursement',
   'Reserve Hold',
@@ -83,9 +85,11 @@ function _perAsinExpenses(t) {
  * @param {Object} totals  - getTotals() result (DailySkuFinance $group shape)
  * @param {Array}  overhead - getOverhead().items array of { category, isRevenue, amount }
  * @param {number} adSpend  - PPC spend (totals.adsSpend)
+ * @param {{ country?: string, adsDataPresent?: boolean }} [adCtx] - what the ad-billing rules
+ *        (shared/adBilling.js) need: the marketplace, and whether the Ads API has data for the window
  * @returns {number} total expenses exactly as the dashboard shows
  */
-function computeDisplayTotalExpenses(totals, overhead, adSpend) {
+function computeDisplayTotalExpenses(totals, overhead, adSpend, adCtx = {}) {
   const abs = Math.abs;
 
   const perAsinExpenses = _perAsinExpenses(totals);
@@ -93,7 +97,8 @@ function computeDisplayTotalExpenses(totals, overhead, adSpend) {
   // Overhead = real account costs only (exclude revenue + money-movement cats).
   // Mirrors ProfitibilityDashboard.jsx overheadExpenseTotal (~line 376).
   const overheadExpenseTotal = (overhead || [])
-    .filter((item) => !item.isRevenue && !REVENUE_OVERHEAD_CATEGORIES.has(item.category))
+    .filter((item) => !item.isRevenue && !REVENUE_OVERHEAD_CATEGORIES.has(item.category)
+      && !isAdBillingExcluded(item, { ...adCtx, adSpend }))
     .reduce((sum, item) => sum + abs(item.amount || 0), 0);
 
   // Reimbursements are money back → reduce net expenses (~line 381).
@@ -193,11 +198,12 @@ function computeRowProfit(asinRow, cogsPerUnit, rowAdSpend) {
  * @param {Array}  overhead  - getOverhead().items
  * @param {number} totalCogs - computeTotalCogsFromAsinWise() result
  * @param {number} ppcSpend  - ad spend for the window (PPCMetrics, else totals.adsSpend)
+ * @param {{ country?: string, adsDataPresent?: boolean }} [adCtx] - see computeDisplayTotalExpenses
  * @returns {{productSales:number, amazonFees:number, refundsPromos:number, uncategorizedAmazonFees:number,
  *            totalCogs:number, additionalAmazonFees:number, overhead:number, reimbursements:number,
  *            ppcSpend:number, grossProfitRaw:number}}
  */
-function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend) {
+function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend, adCtx = {}) {
   const abs = Math.abs;
   const t = totals || null;
 
@@ -231,12 +237,12 @@ function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend) {
     : abs((t && t.otherExpenses) || 0);
 
   const cogs = Number(totalCogs || 0);
-  const overheadTotal = (overhead || [])
-    .filter((item) => item && !item.isRevenue && !REVENUE_OVERHEAD_CATEGORIES.has(item.category))
-    .reduce((sum, item) => sum + abs(item.amount || 0), 0);
-
   const spend = abs(ppcSpend || 0);
-  const grossProfitRaw = computeDisplayProfit(productSales, computeDisplayTotalExpenses(t, overhead, spend), cogs);
+  const overheadTotal = (overhead || [])
+    .filter((item) => item && !item.isRevenue && !REVENUE_OVERHEAD_CATEGORIES.has(item.category)
+      && !isAdBillingExcluded(item, { ...adCtx, adSpend: spend }))
+    .reduce((sum, item) => sum + abs(item.amount || 0), 0);
+  const grossProfitRaw = computeDisplayProfit(productSales, computeDisplayTotalExpenses(t, overhead, spend, adCtx), cogs);
 
   return {
     productSales,
@@ -273,7 +279,7 @@ function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend) {
  * @param {Object}   p.cogsByAsin     { asin: per-unit cost } (only entered costs)
  * @returns {Array<{date:string, sales:number, profit:number}>} ascending by date
  */
-function computeDailyGrossProfit({ skuRows, overheadRows, adSpendByDate, cogsByAsin }) {
+function computeDailyGrossProfit({ skuRows, overheadRows, adSpendByDate, cogsByAsin, country, adsDataPresent }) {
   const abs = Math.abs;
   const sign = (n) => (n < 0 ? -1 : 1);
   const days = new Map();
@@ -296,9 +302,15 @@ function computeDailyGrossProfit({ skuRows, overheadRows, adSpendByDate, cogsByA
     if (perUnit > 0 && units > 0) d.cogs += perUnit * units;
   }
 
+  // The ad-billing rules are decided for the whole window (as the headline does), then applied to
+  // every day, so the days still add up to the headline.
+  const windowAdSpend = Object.values(adSpendByDate || {}).reduce((sum, v) => sum + abs(v || 0), 0);
+  const adCtx = { country, adsDataPresent, adSpend: windowAdSpend };
+
   const windowOverhead = {};
   for (const row of overheadRows || []) {
     if (!row || !row.date || row.isRevenue || REVENUE_OVERHEAD_CATEGORIES.has(row.category)) continue;
+    if (isAdBillingExcluded(row, adCtx)) continue;
     const amount = Number(row.amount || 0);
     day(row.date).overheadByCategory[row.category] = (day(row.date).overheadByCategory[row.category] || 0) + amount;
     windowOverhead[row.category] = (windowOverhead[row.category] || 0) + amount;

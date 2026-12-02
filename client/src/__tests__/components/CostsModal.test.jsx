@@ -53,6 +53,22 @@ describe('CostsModal', () => {
     expect(screen.queryByText('Product B002')).toBeNull();
   });
 
+  it('the tab row can never be squeezed away by a long list: it does not shrink, and wraps instead of scrolling out of sight', () => {
+    renderModal();
+    const tablist = screen.getByRole('tablist');
+    expect(tablist.className).toMatch(/\bshrink-0\b/);
+    expect(tablist.className).toMatch(/\bflex-wrap\b/);
+    expect(tablist.className).not.toMatch(/overflow-x-auto/);
+    expect(screen.getByTestId('costs-list').className).toMatch(/min-h-0/);
+  });
+
+  it('phones show the country code on the tab, wider screens the store name', () => {
+    renderModal();
+    const tab = screen.getAllByRole('tab')[0];
+    expect(tab.querySelector('.sm\\:hidden')).toHaveTextContent('US');
+    expect(tab.querySelector('.hidden.sm\\:inline')).toHaveTextContent(/Amazon\.com/);
+  });
+
   it('one marketplace: no tabs', () => {
     renderModal({ marketplaces: [MARKETS[0]] });
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
