@@ -48,7 +48,7 @@ const Row = ({ market, product, symbol, draft, onDraft, onSave, saving, error })
       <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0" style={{ color: product.active ? COLORS.good : COLORS.textMuted, borderColor: COLORS.border }}>
         {product.active ? 'Active' : `${product.status || 'Inactive'} · optional`}
       </span>
-      <div className="shrink-0 w-36">
+      <div className="shrink-0 w-28 sm:w-36">
         <div className="flex items-center rounded-lg border overflow-hidden" style={{ borderColor: error ? COLORS.fix : (!costed && product.active ? COLORS.watch : COLORS.border), background: COLORS.bgBase }}>
           <span className="pl-2.5 pr-1 text-xs" style={{ color: COLORS.textMuted }}>{symbol}</span>
           <input
@@ -191,17 +191,17 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
   const pct = overall.required > 0 ? Math.round((overall.costed / overall.required) * 100) : 100;
 
   return (
-    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4 bg-black/60" role="dialog" aria-modal="true" aria-labelledby="costs-modal-title" onClick={onClose}>
+    <div className="fixed inset-0 z-[1200] flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-black/60" role="dialog" aria-modal="true" aria-labelledby="costs-modal-title" onClick={onClose}>
       <motion.div
         initial={{ opacity: 0, scale: 0.97, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.18 }}
-        className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl border overflow-hidden"
+        className="w-full max-w-5xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-2xl border overflow-hidden"
         style={{ background: COLORS.surface, borderColor: COLORS.border }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 pt-5 pb-4 border-b" style={{ borderColor: COLORS.border }}>
+        <div className="shrink-0 px-4 sm:px-6 pt-4 sm:pt-5 pb-4 border-b" style={{ borderColor: COLORS.border }}>
           <div className="flex items-start gap-4">
             <div className="flex-1 min-w-0">
               <h2 id="costs-modal-title" className="m-0 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>Product costs</h2>
@@ -247,9 +247,11 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
           )}
         </div>
 
-        {/* Tabs: one per marketplace, only when there are several */}
+        {/* Tabs: one per marketplace, only when there are several. They never shrink (a long product
+            list below must not squeeze them away) and wrap onto more rows instead of scrolling out
+            of sight; phones show the flag and country code, wider screens the full store name. */}
         {list.length > 1 && (
-          <div role="tablist" aria-label="Marketplaces" className="flex gap-1 px-4 pt-3 border-b overflow-x-auto" style={{ borderColor: COLORS.border }}>
+          <div role="tablist" aria-label="Marketplaces" className="shrink-0 flex flex-wrap gap-2 px-3 sm:px-6 py-3 border-b" style={{ borderColor: COLORS.border, background: COLORS.bgBase }}>
             {list.map((m) => {
               const k = marketplaceKey(m);
               const s = summarizeCosts([m]);
@@ -262,11 +264,17 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveKey(k)}
-                  className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-t-lg border-b-2 whitespace-nowrap"
-                  style={{ color: active ? COLORS.textPrimary : COLORS.textSecondary, borderColor: active ? COLORS.accent : 'transparent', background: active ? COLORS.surfaceElevated : 'transparent' }}
+                  title={meta?.domain || m.country}
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-sm font-medium rounded-lg border whitespace-nowrap"
+                  style={{
+                    color: active ? COLORS.textPrimary : COLORS.textSecondary,
+                    borderColor: active ? COLORS.accent : COLORS.border,
+                    background: active ? 'rgba(59,130,246,.14)' : COLORS.surface,
+                  }}
                 >
-                  <span>{meta?.flag}</span>
-                  <span>{meta?.domain || m.country}</span>
+                  <span aria-hidden="true">{meta?.flag}</span>
+                  <span className="sm:hidden">{m.country}</span>
+                  <span className="hidden sm:inline">{meta?.domain || m.country}</span>
                   <span className="text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(34,197,94,.15)' : 'rgba(245,166,35,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
                     {s.missing === 0 ? '✓' : `${s.costed}/${s.required}`}
                   </span>
@@ -277,7 +285,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
         )}
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-3 px-6 py-3 border-b" style={{ borderColor: COLORS.border }}>
+        <div className="shrink-0 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 border-b" style={{ borderColor: COLORS.border }}>
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: COLORS.textMuted }} />
             <input
@@ -303,7 +311,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
         </div>
 
         {/* Products */}
-        <div className="flex-1 overflow-y-auto min-h-[200px]" data-testid="costs-list">
+        <div className="flex-1 min-h-0 overflow-y-auto" data-testid="costs-list">
           {!current ? (
             <div className="p-10 text-center text-sm" style={{ color: COLORS.textMuted }}>No products found yet.</div>
           ) : visible.length === 0 ? (
@@ -337,7 +345,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
           )}
         </div>
 
-        <div className="px-6 py-3 border-t text-xs flex items-center justify-between gap-3" style={{ borderColor: COLORS.border, color: COLORS.textMuted }}>
+        <div className="shrink-0 px-4 sm:px-6 py-3 border-t text-xs flex flex-wrap items-center justify-between gap-3" style={{ borderColor: COLORS.border, color: COLORS.textMuted }}>
           <span>Costs are saved when you leave a field or press Enter. Inactive and incomplete listings are optional.</span>
           <button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm font-semibold" style={{ borderColor: COLORS.border, color: COLORS.textPrimary }}>Close</button>
         </div>
