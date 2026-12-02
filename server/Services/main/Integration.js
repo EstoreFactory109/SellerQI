@@ -6,6 +6,7 @@
  */
 
 const limit = require('promise-limit')(3); // Limit to 3 concurrent promises
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const { generateAccessToken } = require('../Sp_API/GenerateTokens.js');
 const getTemporaryCredentials = require('../../utils/GenerateTemporaryCredentials.js');
 const logger = require('../../utils/Logger.js');
@@ -2266,7 +2267,8 @@ class Integration {
             const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
             const healthScore = getAnalyseData.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
             const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
-            const totalProducts = dashboardData.TotalProduct?.length || 0;
+            const productCounts = summarizeProducts(dashboardData.TotalProduct);
+            const totalProducts = productCounts.products;
 
             // Log the values being saved for debugging
             logger.info("Saving account history", {
@@ -2294,7 +2296,8 @@ class Integration {
                 healthScore,
                 totalProducts,
                 numberOfProductsWithIssues,
-                totalIssues
+                totalIssues,
+                productCounts.listings
             );
 
             if (!addAccountHistoryData) {

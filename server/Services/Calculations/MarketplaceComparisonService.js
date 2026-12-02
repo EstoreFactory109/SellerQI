@@ -29,6 +29,7 @@ const {
     computeTotalCogsFromAsinWise,
 } = require('../../shared/financeCalculations.js');
 const { chooseAdCost } = require('../../shared/adBilling.js');
+const { normalizeAsin } = require('../../shared/productCounts.js');
 const { getReclaimsVat } = require('../../utils/taxReclaim.js');
 
 const SNAPSHOT_TTL_SECONDS = 60 * 60;
@@ -183,8 +184,10 @@ const getFinanceSlices = async (userId, country, region, window) => {
     const ppcSpend = adChoice.adSpend;
     const totalCogs = computeTotalCogsFromAsinWise(asinWise || [], { entries: cogs?.entries || [] });
 
-    const costedAsins = new Set((cogs?.entries || []).filter((e) => num(e.cogs) > 0).map((e) => e.asin));
-    const soldAsins = new Set((asinWise || []).map((r) => r?.asin).filter(Boolean));
+    // Products are compared by their normalised (trimmed, upper-case) ASIN, like every other count
+    // (shared/productCounts.js), so "sold" and "costed" can never disagree with the product total.
+    const costedAsins = new Set((cogs?.entries || []).filter((e) => num(e.cogs) > 0).map((e) => normalizeAsin(e.asin)).filter(Boolean));
+    const soldAsins = new Set((asinWise || []).map((r) => normalizeAsin(r?.asin)).filter(Boolean));
 
     // Day-by-day sales and gross profit for the chart, from the same sources and formulas as the
     // headline. The headline falls back to the finance `adsSpend` when PPC has no spend in the
@@ -351,6 +354,8 @@ const toComparisonRow = (s, hint = null) => {
             productsSold: hasFinance ? num(f.cogsCoverage?.productsSold) : null,
             // Distinct products (ASIN) in this marketplace, whatever sold in the window
             productsTotal: num(s.counts?.uniqueProductCount),
+            // Listings (one per SKU): what the Your Products page counts.
+            listingsTotal: num(s.counts?.totalProductCount),
             moneyOwed: round2(s.reimbursement?.total),
             ppcSales: round2(p.sales),
             adSalesSharePct: ratio(num(p.sales), num(p.totalSales), 100),

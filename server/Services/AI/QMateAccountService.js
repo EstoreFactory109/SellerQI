@@ -62,6 +62,7 @@ async function getHistoricalHealthScores(userId, country, region) {
                 date: entry.Date,
                 healthScore: parseFloat(entry.HealthScore) || 0,
                 totalProducts: entry.TotalProducts || 0,
+                totalListings: entry.TotalListings ?? entry.TotalProducts ?? 0,
                 productsWithIssues: entry.ProductsWithIssues || 0,
                 totalIssues: entry.TotalNumberOfIssues || 0
             }));

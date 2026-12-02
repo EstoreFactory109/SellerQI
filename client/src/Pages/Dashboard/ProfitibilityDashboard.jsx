@@ -36,6 +36,7 @@ import { computeTotalCogs } from '../../utils/cogsCalculations.js';
 import { COLORS, ProductsToFixList } from '../../Components/Shared/index.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
+import { summarizeProducts, formatProductsAndListings } from '../../utils/productCounts.js';
 
 // Helper function to get actual end date (yesterday due to 24-hour data delay)
 const getActualEndDate = () => {
@@ -896,7 +897,8 @@ const ProfitabilityDashboard = () => {
     // Add Total Products data - ALL PRODUCTS
     const totalProducts = dashboardCatalog?.TotalProduct || [];
     if (totalProducts.length > 0) {
-      csvData.push([`All Products Catalog - Total: ${totalProducts.length} products`]);
+      const catalogCounts = summarizeProducts(totalProducts);
+      csvData.push([`All Products Catalog - Total: ${formatProductsAndListings(catalogCounts.products, catalogCounts.listings)} (one row per listing)`]);
       csvData.push(['ASIN', 'Product Title', 'Brand', 'Category', 'Price', 'FBA Fees']);
       
       totalProducts.forEach(product => {

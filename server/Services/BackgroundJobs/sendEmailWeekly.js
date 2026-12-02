@@ -2,6 +2,7 @@ const { AnalyseService } = require('../main/Analyse.js');
 const logger = require('../../utils/Logger.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const { sendWeeklyEmailToUser } = require('../Email/SendWeeklyEmail.js');
+const { normalizeAsin } = require('../../shared/productCounts.js');
 const dbConnect = require('../../config/dbConn.js');
 const { analyseData } = require('../Calculations/DashboardCalculation.js');
 
@@ -172,7 +173,10 @@ const getAnalysisData = async(seller)=>{
             const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
             // The seller's real count of active listings — the same list the dashboard
             // works from. This used to be the literal "59" for every seller.
-            const totalActiveProducts = Array.isArray(dashboardData.ActiveProducts) ? dashboardData.ActiveProducts.length : 0;
+            // Active PRODUCTS = distinct ASINs (ActiveProducts holds one entry per active listing)
+            const totalActiveProducts = Array.isArray(dashboardData.ActiveProducts)
+                ? new Set(dashboardData.ActiveProducts.map(a => normalizeAsin(typeof a === 'string' ? a : a && a.asin)).filter(Boolean)).size
+                : 0;
             const sendEmailResult = await sendWeeklyEmailToUser(firstName,Email,marketPlace,brandName,healthScore,rankingErrors,conversionErrors,accountErrors,profitabilityErrors,sponsoredAdsErrors,inventoryErrors,totalIssues,String(totalActiveProducts));
             console.log("sendEmail in getAnalysisData: ",sendEmailResult);
             if(!sendEmailResult){

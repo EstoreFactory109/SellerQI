@@ -26,7 +26,7 @@ const getNextSundayExpiry = () => {
     return nextSunday;
 }
 
-const addAccountHistory = async(userId, country, region, HealthScore, TotalProducts, ProductsWithIssues, TotalNumberOfIssues) => {
+const addAccountHistory = async(userId, country, region, HealthScore, TotalProducts, ProductsWithIssues, TotalNumberOfIssues, TotalListings) => {
     try {
         logger.info("addAccountHistory called", {
             userId,
@@ -53,6 +53,8 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
         const totalProductsNum = Number(TotalProducts) || 0;
         const productsWithIssuesNum = Number(ProductsWithIssues) || 0;
         const totalIssuesNum = Number(TotalNumberOfIssues) || 0;
+        // TotalProducts = distinct products; TotalListings = SKU rows (defaults to TotalProducts when a caller only knows one)
+        const totalListingsNum = Number.isFinite(Number(TotalListings)) && TotalListings !== undefined && TotalListings !== null ? Number(TotalListings) : totalProductsNum;
 
         await dbConnect();
 
@@ -78,6 +80,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
                     Date: today,
                     HealthScore: healthScoreStr,
                     TotalProducts: totalProductsNum,
+                    TotalListings: totalListingsNum,
                     ProductsWithIssues: productsWithIssuesNum,
                     TotalNumberOfIssues: totalIssuesNum,
                     expireDate: expireDate
@@ -114,6 +117,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
                 Date: today,
                 HealthScore: healthScoreStr,
                 TotalProducts: totalProductsNum,
+                    TotalListings: totalListingsNum,
                 ProductsWithIssues: productsWithIssuesNum,
                 TotalNumberOfIssues: totalIssuesNum,
                 expireDate: expireDate
@@ -146,6 +150,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
                 Date: today,
                 HealthScore: healthScoreStr,
                 TotalProducts: totalProductsNum,
+                    TotalListings: totalListingsNum,
                 ProductsWithIssues: productsWithIssuesNum,
                 TotalNumberOfIssues: totalIssuesNum,
                 expireDate: expireDate
@@ -167,6 +172,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
                 Date: today,
                 HealthScore: healthScoreStr,
                 TotalProducts: totalProductsNum,
+                    TotalListings: totalListingsNum,
                 ProductsWithIssues: productsWithIssuesNum,
                 TotalNumberOfIssues: totalIssuesNum,
                 expireDate: expireDate

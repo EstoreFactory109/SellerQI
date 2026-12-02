@@ -15,6 +15,7 @@ const logger = require('../../utils/Logger.js');
 const { calculateAndStoreTopOpportunities } = require('../AI/TopOpportunitiesService.js');
 const { calculateAndStoreTopProducts } = require('../AI/TopProductsService.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const { URIs, marketplaceConfig, spapiRegions } = require('../../controllers/config/config.js');
 const tokenManager = require('../../utils/TokenManager.js');
 const LoggingHelper = require('../../utils/LoggingHelper.js');
@@ -2498,7 +2499,8 @@ class ScheduledIntegration {
             const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
             const healthScore = getAnalyseData.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
             const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
-            const totalProducts = dashboardData.TotalProduct?.length || 0;
+            const productCounts = summarizeProducts(dashboardData.TotalProduct);
+            const totalProducts = productCounts.products;
 
             // Log the values being saved for debugging
             logger.info("Saving account history (scheduled)", {
@@ -2526,7 +2528,8 @@ class ScheduledIntegration {
                 healthScore,
                 totalProducts,
                 numberOfProductsWithIssues,
-                totalIssues
+                totalIssues,
+                productCounts.listings
             );
 
             if (!addAccountHistoryData) {
@@ -4636,8 +4639,9 @@ class ScheduledIntegration {
                             (dd.totalErrorInAccount || 0) + (dd.totalProfitabilityErrors || 0) +
                             (dd.totalSponsoredAdsErrors || 0) + (dd.totalInventoryErrors || 0);
                         const healthScore = analysisResult.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
+                        const histCounts = summarizeProducts(dd.TotalProduct);
                         await addAccountHistory(userId, Country, Region, healthScore,
-                            dd.TotalProduct?.length || 0, dd.productWiseError?.length || 0, totalIssues);
+                            histCounts.products, dd.productWiseError?.length || 0, totalIssues, histCounts.listings);
                     }
                 }
             } catch (historyError) {
@@ -4768,7 +4772,23 @@ class ScheduledIntegration {
             : 0;
 
         const listings = slices.listings || {};
-        const totalProducts = (listings.activeProductCount || 0) + (listings.inactiveProductCount || 0);
+        // Products = distinct ASINs of this marketplace (same definition as the Dashboard / Your Products);
+        // the slice's active+inactive counts left out Incomplete listings and counted duplicates.
+        let totalProducts = 0;
+        let totalListings = 0;
+        try {
+            const sellerDoc = await Seller.findOne({ User: userId })
+                .select('sellerAccount.country sellerAccount.region sellerAccount.products.asin sellerAccount.products.status sellerAccount.products.quantity')
+                .lean();
+            const acct = (sellerDoc?.sellerAccount || []).find(a => a.country === country && a.region === region);
+            const counts = summarizeProducts(acct?.products || []);
+            totalProducts = counts.products;
+            totalListings = counts.listings;
+        } catch (countError) {
+            logger.warn('[ScheduledIntegration:FinalizePhase:Sliced] product count lookup failed', { error: countError?.message });
+            totalProducts = (listings.activeProductCount || 0) + (listings.inactiveProductCount || 0);
+            totalListings = totalProducts;
+        }
 
         dashboard._slicedMeta = {
             sliceCount: sliceCheck.count,
@@ -4801,7 +4821,7 @@ class ScheduledIntegration {
             const productsWithErrors = (issuesSlice.counts && issuesSlice.counts.failed) || 0;
             await addAccountHistory(
                 userId, country, region,
-                healthPercentage, totalProducts, productsWithErrors, totalServicesFailed
+                healthPercentage, totalProducts, productsWithErrors, totalServicesFailed, totalListings
             );
         } catch (historyError) {
             logger.error('[ScheduledIntegration:FinalizePhase:Sliced] Account history error', { error: historyError?.message });

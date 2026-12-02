@@ -10,6 +10,7 @@
  */
 
 const { ApiError } = require('../../utils/ApiError.js');
+const { summarizeProducts, normalizeAsin } = require('../../shared/productCounts.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const { AnalyseService } = require('../../Services/main/Analyse.js');
@@ -1238,7 +1239,7 @@ const getYourProductsData = asyncHandler(async (req, res) => {
 
         // Find the seller account for the current region
         const sellerAccount = seller.sellerAccount.find(
-            acc => acc.region === Region
+            acc => acc.region === Region && acc.country === Country
         );
 
         if (!sellerAccount) {
@@ -1557,6 +1558,12 @@ const getYourProductsData = asyncHandler(async (req, res) => {
             new ApiResponse(200, {
                 products: enrichedProducts,
                 summary: {
+                    // Two values, one definition (shared/productCounts.js): products = distinct ASINs,
+                    // listings = rows (SKUs). `totalProducts` is the listing count, as before.
+                    products: counts.products,
+                    listings: counts.listings,
+                    sellableProducts: counts.sellableProducts,
+                    otherProducts,
                     totalProducts,
                     activeProducts,
                     inactiveProducts,
@@ -2565,7 +2572,8 @@ const getYourProductsInitialV2 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             {
                 $facet: {
@@ -2675,11 +2683,13 @@ const getYourProductsInitialV2 = asyncHandler(async (req, res) => {
         const [productReviews, aPlusContent, sponsoredAdsData] = await Promise.all([
             NumberOfProductReviews.findOne({
                 User: userId,
-                $or: [{ region: Region, country: Country }, {}]
+                region: Region,
+                country: Country
             }).sort({ createdAt: -1 }).select('Products.asin Products.product_num_ratings Products.product_star_ratings Products.product_title Products.product_photos Products.video_url').lean(),
             APlusContent.findOne({
                 User: userId,
-                $or: [{ region: Region, country: Country }, {}]
+                region: Region,
+                country: Country
             }).sort({ createdAt: -1 }).select('ApiContentDetails.Asins ApiContentDetails.status').lean(),
             getProductWiseSponsoredAdsData(userId, Country, Region).catch(err => {
                 logger.warn('[v2-initial] Could not fetch sponsored ads data:', err.message);
@@ -2831,7 +2841,8 @@ const getYourProductsByStatusV2 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             { $match: { 'sellerAccount.products.status': status } },
             {
@@ -2885,11 +2896,13 @@ const getYourProductsByStatusV2 = asyncHandler(async (req, res) => {
         const [productReviews, aPlusContent, sponsoredAdsData] = await Promise.all([
             NumberOfProductReviews.findOne({
                 User: userId,
-                $or: [{ region: Region, country: Country }, {}]
+                region: Region,
+                country: Country
             }).sort({ createdAt: -1 }).select('Products.asin Products.product_num_ratings Products.product_star_ratings Products.product_title Products.product_photos Products.video_url').lean(),
             APlusContent.findOne({
                 User: userId,
-                $or: [{ region: Region, country: Country }, {}]
+                region: Region,
+                country: Country
             }).sort({ createdAt: -1 }).select('ApiContentDetails.Asins ApiContentDetails.status').lean(),
             getProductWiseSponsoredAdsData(userId, Country, Region).catch(() => null)
         ]);
@@ -3017,32 +3030,20 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
             productCounts,
             aPlusData,
             brandStoryData,
-            activeProductAsins,
             latestAdsItem
         ] = await Promise.all([
-            // 1. Count products by status; for Active, split by quantity > 0 (sellable) vs 0 (non-sellable)
+            // 1. The marketplace's product rows (asin, status, quantity). Everything below is counted from
+            //    them with the one shared definition (shared/productCounts.js), so these boxes can never
+            //    disagree with the Dashboard, the sidebar or the reports.
             Seller.aggregate([
                 { $match: { User: userObjectId } },
                 { $unwind: '$sellerAccount' },
-                { $match: { 'sellerAccount.region': Region } },
+                { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+                { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
                 { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-                {
-                    $group: {
-                        _id: {
-                            status: { $toLower: '$sellerAccount.products.status' },
-                            isSellable: {
-                                $cond: [
-                                    { $eq: [{ $toLower: '$sellerAccount.products.status' }, 'active'] },
-                                    { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] },
-                                    null
-                                ]
-                            }
-                        },
-                        count: { $sum: 1 }
-                    }
-                }
+                { $project: { _id: 0, asin: '$sellerAccount.products.asin', status: '$sellerAccount.products.status', quantity: '$sellerAccount.products.quantity' } }
             ]),
-            
+
             // 2. Get A+ content count - count ASINs with APPROVED/PUBLISHED status
             APlusContent.findOne({
                 User: userObjectId,
@@ -3057,17 +3058,6 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
                 region: Region
             }).sort({ createdAt: -1 }).select('Products.has_brandstory').lean(),
             
-            // 4. Get all sellable (Active with quantity > 0) product ASINs (for not-targeted count)
-            Seller.aggregate([
-                { $match: { User: userObjectId } },
-                { $unwind: '$sellerAccount' },
-                { $match: { 'sellerAccount.region': Region } },
-                { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-                { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
-                { $group: { _id: { $toUpper: '$sellerAccount.products.asin' } } },
-                { $project: { _id: 0, asin: '$_id' } }
-            ]),
-            
             // 5. Get latest ads batch for targeted ASINs
             ProductWiseSponsoredAdsItem.findOne({
                 userId: userObjectId,
@@ -3076,30 +3066,30 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
             }).sort({ createdAt: -1 }).select('batchId').lean()
         ]);
 
-        // Parse product counts: _id is { status, isSellable }; sellable = Active & qty>0, zeroAvailability = Active & qty 0
-        let activeProducts = 0;
-        let inactiveProducts = 0;
-        let incompleteProducts = 0;
-        let zeroAvailabilityProducts = 0;
-        let totalProducts = 0;
-        productCounts.forEach(c => {
-            const status = c._id?.status || '';
-            const isSellable = c._id?.isSellable;
-            totalProducts += c.count;
-            if (status === 'active') {
-                if (isSellable === true) activeProducts += c.count;
-                else if (isSellable === false) zeroAvailabilityProducts += c.count;
-                else activeProducts += c.count; // legacy: no isSellable
-            } else if (status === 'inactive') inactiveProducts += c.count;
-            else if (status === 'incomplete') incompleteProducts += c.count;
-        });
+        // Counts by the one shared definition. The tile numbers below are LISTINGS (their tabs list one
+        // row per listing); `products` is the number of distinct products (ASINs).
+        const counts = summarizeProducts(productCounts);
+        const totalProducts = counts.listings;
+        const activeProducts = counts.sellableListings;            // Active with stock ("Sellable")
+        const zeroAvailabilityProducts = counts.zeroStockListings; // Active, no stock
+        const inactiveProducts = counts.byStatus.inactive;
+        const incompleteProducts = counts.byStatus.incomplete;
+        const otherProducts = counts.byStatus.other;
+        // Sellable PRODUCTS: distinct ASINs with at least one sellable listing.
+        const activeProductAsins = [...new Set((productCounts || [])
+            .filter((p) => String(p?.status || '').trim().toLowerCase() === 'active' && Number(p?.quantity ?? 0) > 0)
+            .map((p) => normalizeAsin(p.asin))
+            .filter(Boolean))].map((asin) => ({ asin }));
+        const catalogueAsins = new Set((productCounts || []).map((p) => normalizeAsin(p.asin)).filter(Boolean));
 
         // Count products with A+ (APPROVED or PUBLISHED) - used for summary and for "active without A+" count
         const asinsWithAPlusSet = new Set();
         if (aPlusData?.ApiContentDetails) {
             aPlusData.ApiContentDetails.forEach(item => {
                 if (aplusStateOf(item.status) === 'present' && item.Asins) {
-                    asinsWithAPlusSet.add((item.Asins || '').toUpperCase());
+                    const key = normalizeAsin(item.Asins);
+                    // Only this marketplace's own products (an A+ row for an ASIN not in the catalogue is not one of them).
+                    if (catalogueAsins.has(key)) asinsWithAPlusSet.add(key);
                 }
             });
         }
@@ -3140,6 +3130,12 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
         return res.status(200).json(
             new ApiResponse(200, {
                 summary: {
+                    // Two values, one definition (shared/productCounts.js): products = distinct ASINs,
+                    // listings = rows (SKUs). The tile/tab counts below are LISTINGS.
+                    products: counts.products,
+                    listings: counts.listings,
+                    sellableProducts: counts.sellableProducts,
+                    otherProducts,
                     totalProducts,
                     activeProducts,
                     inactiveProducts,
@@ -3264,7 +3260,8 @@ const getYourProductsActiveV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             { $match: { 'sellerAccount.products.status': 'Active', $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
             ...(searchRegex ? [{
@@ -3434,7 +3431,8 @@ const getYourProductsInactiveV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             { $match: { 'sellerAccount.products.status': { $regex: /^inactive$/i } } },
             {
@@ -3520,7 +3518,8 @@ const getYourProductsIncompleteV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             { $match: { 'sellerAccount.products.status': { $regex: /^incomplete$/i } } },
             {
@@ -3611,7 +3610,8 @@ const getYourProductsNonSellableV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             {
                 $match: {
@@ -3783,10 +3783,12 @@ const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            // Only Active products (same as Not Targeted in Ads)
-            { $match: { 'sellerAccount.products.status': 'Active' } },
+            // Sellable listings only (Active, with stock): the same population as the summary's
+            // "without A+" / "not targeted" product counts (shared/productCounts.js).
+            { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
             // Filter out products with A+ content
             {
                 $match: {
@@ -3806,24 +3808,33 @@ const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
                     ]
                 }
             }] : []),
+            // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
+            // listing, so the rows, the tab count and the summary all count the same distinct products.
+            {
+                $group: {
+                    _id: { $toUpper: '$sellerAccount.products.asin' },
+                    asin: { $first: '$sellerAccount.products.asin' },
+                    sku: { $first: '$sellerAccount.products.sku' },
+                    skus: { $push: '$sellerAccount.products.sku' },
+                    itemName: { $first: '$sellerAccount.products.itemName' },
+                    price: { $first: '$sellerAccount.products.price' },
+                    status: { $first: '$sellerAccount.products.status' },
+                    quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
+                    issueCount: { $first: '$sellerAccount.products.issueCount' },
+                    issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
+                }
+            },
             {
                 $facet: {
                     count: [{ $count: 'total' }],
                     products: [
-                        { $sort: { 'sellerAccount.products.asin': 1 } },
+                        { $sort: { _id: 1 } },
                         { $skip: (page - 1) * limit },
                         { $limit: limit },
                         {
                             $project: {
                                 _id: 0,
-                                asin: '$sellerAccount.products.asin',
-                                sku: '$sellerAccount.products.sku',
-                                itemName: '$sellerAccount.products.itemName',
-                                price: '$sellerAccount.products.price',
-                                status: '$sellerAccount.products.status',
-                                quantity: '$sellerAccount.products.quantity',
-                                issueCount: '$sellerAccount.products.issueCount',
-                                issues: { $ifNull: ['$sellerAccount.products.issues', []] }
+                                asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1
                             }
                         }
                     ]
@@ -3961,10 +3972,12 @@ const getYourProductsNotTargetedInAdsV3 = asyncHandler(async (req, res) => {
         const pipeline = [
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region } },
+            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            // Only Active products (typically you target Active products in ads)
-            { $match: { 'sellerAccount.products.status': 'Active' } },
+            // Sellable listings only (Active, with stock): the same population as the summary's
+            // "without A+" / "not targeted" product counts (shared/productCounts.js).
+            { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
             // Filter out products that ARE targeted
             {
                 $match: {
@@ -3984,24 +3997,33 @@ const getYourProductsNotTargetedInAdsV3 = asyncHandler(async (req, res) => {
                     ]
                 }
             }] : []),
+            // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
+            // listing, so the rows, the tab count and the summary all count the same distinct products.
+            {
+                $group: {
+                    _id: { $toUpper: '$sellerAccount.products.asin' },
+                    asin: { $first: '$sellerAccount.products.asin' },
+                    sku: { $first: '$sellerAccount.products.sku' },
+                    skus: { $push: '$sellerAccount.products.sku' },
+                    itemName: { $first: '$sellerAccount.products.itemName' },
+                    price: { $first: '$sellerAccount.products.price' },
+                    status: { $first: '$sellerAccount.products.status' },
+                    quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
+                    issueCount: { $first: '$sellerAccount.products.issueCount' },
+                    issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
+                }
+            },
             {
                 $facet: {
                     count: [{ $count: 'total' }],
                     products: [
-                        { $sort: { 'sellerAccount.products.asin': 1 } },
+                        { $sort: { _id: 1 } },
                         { $skip: (page - 1) * limit },
                         { $limit: limit },
                         {
                             $project: {
                                 _id: 0,
-                                asin: '$sellerAccount.products.asin',
-                                sku: '$sellerAccount.products.sku',
-                                itemName: '$sellerAccount.products.itemName',
-                                price: '$sellerAccount.products.price',
-                                status: '$sellerAccount.products.status',
-                                quantity: '$sellerAccount.products.quantity',
-                                issueCount: '$sellerAccount.products.issueCount',
-                                issues: { $ifNull: ['$sellerAccount.products.issues', []] }
+                                asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1
                             }
                         }
                     ]

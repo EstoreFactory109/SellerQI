@@ -32,6 +32,7 @@ import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { SkeletonTableBody } from '../../Components/Skeleton/PageSkeletons.jsx';
 import AmazonFbaInventoryCell from '../../Components/Products/AmazonFbaInventoryCell.jsx';
 import { COLORS, KPICard, STATUS, ProductsToFixList } from '../../Components/Shared/index.js';
+import { formatProductsAndListings, PRODUCTS_VS_LISTINGS_EXPLANATION } from '../../utils/productCounts.js';
 import { useQMate } from '../../contexts/QMateContext.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import axiosInstance from '../../config/axios.config.js';
@@ -322,7 +323,11 @@ const YourProducts = () => {
   }, []);
 
   // Get current marketplace and currency from Redux
-  const currentCountry = useSelector((state) => state.currency?.country) || '';
+  // The marketplace this page shows is the one picked in the switcher (state.marketplace.selected);
+  // the currency slice only follows it after a reload.
+  const selectedMarketplace = useSelector((state) => state.marketplace?.selected);
+  const currencyCountry = useSelector((state) => state.currency?.country) || '';
+  const currentCountry = selectedMarketplace?.country || currencyCountry;
   const currentRegion = useSelector((state) => state.currency?.region) || '';
   const currency = useSelector((state) => state.currency?.currency) || '$';
 
@@ -354,6 +359,10 @@ const YourProducts = () => {
   const summary = useMemo(() => {
     return v3Summary?.data || {};
   }, [v3Summary?.data]);
+  // Two numbers, defined once for the whole app: products = distinct ASINs, listings = SKU rows.
+  // (summary.totalProducts is the listing count - the status tiles and tabs below count listings.)
+  const productsCount = summary.products ?? summary.totalProducts ?? 0;
+  const listingsCount = summary.listings ?? summary.totalProducts ?? 0;
 
   // Get current tab's data
   const currentTabData = useMemo(() => {
@@ -852,9 +861,10 @@ const YourProducts = () => {
       [],
       // Summary tiles at the top of the page
       ['Summary'],
-      ['Total Products', summary.totalProducts || 0],
-      ['Sellable', summary.activeProducts || 0],
-      ['Non-Sellable', nonSellableCount],
+      ['Products (distinct ASINs)', productsCount],
+      ['Listings (SKUs)', listingsCount],
+      ['Sellable listings', summary.activeProducts || 0],
+      ['Non-sellable listings', nonSellableCount],
       ['Without A+ Content', summary.productsWithoutAPlus || 0],
       ['Has Brand Story', summary.hasBrandStory ? 'Yes' : 'No'],
       [],
@@ -863,11 +873,11 @@ const YourProducts = () => {
     // Same order as the tabs on the page
     const sections = [
       { label: 'Top Products to Fix', table: topProductsSection(), count: topProducts.length },
-      { label: 'Sellable Products', table: activeSection(activeRows), count: activeRows.length },
+      { label: 'Sellable listings', table: activeSection(activeRows), count: activeRows.length },
       { label: 'Optimization', table: optimizationSection(optimizationRows), count: optimizationRows.length },
       { label: 'Without A+', table: flagSection(withoutAPlusRows, 'withoutAPlus'), count: withoutAPlusRows.length },
       { label: 'Not Targeted to Ads', table: flagSection(notTargetedRows, 'notTargetedInAds'), count: notTargetedRows.length },
-      { label: 'Non-Sellable Products', table: nonSellableSection(nonSellableRows), count: nonSellableRows.length },
+      { label: 'Non-sellable listings', table: nonSellableSection(nonSellableRows), count: nonSellableRows.length },
     ];
 
     sections.forEach(({ label, table, count }) => {
@@ -915,7 +925,7 @@ const YourProducts = () => {
           <div>
             <h1 className="m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em]" style={{ color: COLORS.textPrimary }}>Your Products</h1>
             <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>
-              {summary.totalProducts || 0} products in this marketplace
+              {formatProductsAndListings(productsCount, listingsCount)} in this marketplace
               {currentCountry ? ` (${currentCountry.toUpperCase()})` : ''}.
             </p>
           </div>
@@ -938,24 +948,26 @@ const YourProducts = () => {
         <PendingReportsPanel />
 
         {/* Summary tiles — real data, restyled with the shared KPICard/StatusPill components */}
-        <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
-          {v3Summary?.loading && !summary.totalProducts ? (
-            Array.from({ length: 5 }).map((_, idx) => (
+        <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+          {v3Summary?.loading && !listingsCount ? (
+            Array.from({ length: 6 }).map((_, idx) => (
               <KPICard key={idx} loading compact />
             ))
           ) : (
             <>
-              <KPICard label="Total Products" value={summary.totalProducts || 0} compact tintBorder />
+              <KPICard label="Products" tooltip={PRODUCTS_VS_LISTINGS_EXPLANATION} value={productsCount} compact tintBorder />
+              <KPICard label="Listings" tooltip={PRODUCTS_VS_LISTINGS_EXPLANATION} value={listingsCount} compact tintBorder />
               <KPICard
-                label="Sellable"
+                label="Sellable listings"
+                tooltip="Active listings with stock. Counted per listing (SKU), so the same product can appear more than once."
                 value={summary.activeProducts || 0}
                 status={STATUS.GOOD}
                 compact
                 tintBorder
               />
               <KPICard
-                label="Non-Sellable"
-                tooltip="Suppressed, inactive, or with no buy box — these earn nothing until fixed."
+                label="Non-sellable listings"
+                tooltip="Suppressed, inactive, or with no buy box — these earn nothing until fixed. Counted per listing (SKU)."
                 value={(summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0)}
                 status={((summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0)) > 0 ? STATUS.FIX : STATUS.GOOD}
                 compact
@@ -987,7 +999,7 @@ const YourProducts = () => {
             <div>
               <h3 className="text-xs font-semibold text-blue-300 mb-0.5">Customize table columns</h3>
               <p className="text-xs text-blue-400">
-                Use the <strong>Columns</strong> dropdown next to the search bar (on Sellable Products and Optimization tabs) to choose up to 2 extra columns.
+                Use the <strong>Columns</strong> dropdown next to the search bar (on Sellable listings and Optimization tabs) to choose up to 2 extra columns.
               </p>
             </div>
           </div>
@@ -1108,11 +1120,11 @@ const YourProducts = () => {
             // with them. No count badge — it is a capped top-N, not a total, and a
             // number here would read as "only N products need fixing".
             { key: 'topProductsToFix', label: 'Top Products to Fix', count: null },
-            { key: 'active', label: 'Sellable Products', count: summary.activeProducts || 0 },
+            { key: 'active', label: 'Sellable listings', count: summary.activeProducts || 0 },
             { key: 'optimization', label: 'Optimization', count: null },
             { key: 'withoutAPlus', label: 'Without A+', count: summary.productsWithoutAPlus || 0 },
             { key: 'notTargetedInAds', label: 'Not Targeted to Ads', count: summary.productsNotTargetedInAds || 0 },
-            { key: 'nonSellable', label: 'Non-Sellable Products', count: (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0) }
+            { key: 'nonSellable', label: 'Non-sellable listings', count: (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0) }
           ].map(tab => (
             <button
               key={tab.key}

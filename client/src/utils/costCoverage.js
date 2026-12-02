@@ -9,13 +9,22 @@
  * @returns {{ total: number, withCogs: number, missing: number }}
  */
 export function computeCostCoverage(asinWiseRows, cogsValues) {
+  // ASINs are compared trimmed and upper-cased, like the server (shared/productCounts.js), so a
+  // differently-cased ASIN is neither counted twice nor missed.
+  const key = (asin) => String(asin ?? '').trim().toUpperCase();
   const asins = new Set();
   (Array.isArray(asinWiseRows) ? asinWiseRows : []).forEach((row) => {
-    if (row?.asin) asins.add(row.asin);
+    const k = key(row?.asin);
+    if (k) asins.add(k);
+  });
+  const costByAsin = new Map();
+  Object.keys(cogsValues || {}).forEach((a) => {
+    const v = Number(cogsValues[a] || 0);
+    if (v > 0) costByAsin.set(key(a), v);
   });
   let withCogs = 0;
   asins.forEach((asin) => {
-    if (Number(cogsValues?.[asin] || 0) > 0) withCogs += 1;
+    if (costByAsin.has(asin)) withCogs += 1;
   });
   return { total: asins.size, withCogs, missing: asins.size - withCogs };
 }

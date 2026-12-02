@@ -91,7 +91,7 @@ describe('Your Products — Top Products to Fix tab', () => {
         renderPage();
         const labels = screen.getAllByRole('button')
             .map(b => b.textContent.trim())
-            .filter(t => /Products to Fix|Sellable Products|Optimization|Without A\+|Not Targeted/.test(t));
+            .filter(t => /Products to Fix|Sellable listings|Optimization|Without A\+|Not Targeted/.test(t));
         expect(labels[0]).toMatch(/Top Products to Fix/);
     });
 
@@ -121,7 +121,7 @@ describe('Your Products — Top Products to Fix tab', () => {
 
     it('still lets the seller reach the product table, with its search box back', () => {
         renderPage();
-        fireEvent.click(screen.getByRole('button', { name: /^Sellable Products/i }));
+        fireEvent.click(screen.getByRole('button', { name: /^Sellable listings/i }));
 
         expect(screen.getByText(/Click a column header to re-sort/)).toBeInTheDocument();
         expect(screen.getByPlaceholderText(/Search by ASIN/)).toBeInTheDocument();

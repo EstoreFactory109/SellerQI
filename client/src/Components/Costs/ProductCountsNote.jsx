@@ -8,7 +8,7 @@ const plural = (n, one, many) => `${Number(n).toLocaleString()} ${Number(n) === 
  * numbers differ and sellers kept asking which is which. Products are counted once each (ASIN),
  * not per listing/SKU. `sold` is hidden until it is known (finance data still loading / none).
  */
-export default function ProductCountsNote({ total: totalProp, sold, showMarketplace = true }) {
+export default function ProductCountsNote({ total: totalProp, sold, listings, showMarketplace = true }) {
   const hasSold = Number.isFinite(Number(sold)) && sold != null;
   let total = Number.isFinite(Number(totalProp)) && totalProp != null ? Number(totalProp) : null;
   // Products that sold are products in the marketplace, so the total can never be below them. A "0
@@ -26,6 +26,8 @@ export default function ProductCountsNote({ total: totalProp, sold, showMarketpl
         {hasTotal && (
           <>
             <strong style={{ color: COLORS.textPrimary }}>{plural(total, 'product', 'products')}</strong>
+            {/* The Your Products page counts listings (one per SKU); say so when that is a different number. */}
+            {Number(listings) > total ? ` (${plural(listings, 'listing', 'listings')})` : ''}
             {showMarketplace ? ' in this marketplace' : ''}
           </>
         )}
