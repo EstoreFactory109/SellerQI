@@ -140,7 +140,9 @@ const getOptimizationProducts = async (userId, region, country, options = {}) =>
         Seller.aggregate([
             { $match: { User: userObjectId } },
             { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': region } },
+            // This marketplace only: country AND region (US and CA share a region).
+            { $match: { 'sellerAccount.region': region, 'sellerAccount.country': country } },
+            { $limit: 1 }, // one account per marketplace (duplicate entries exist): the first, as everywhere else
             { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
             { $match: { 'sellerAccount.products.status': { $regex: /^active$/i } } },
             ...(searchRegex ? [{

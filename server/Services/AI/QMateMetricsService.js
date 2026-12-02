@@ -16,6 +16,7 @@
  */
 
 const logger = require('../../utils/Logger.js');
+const { summarizeProducts, normalizeAsin, activeAsinSet } = require('../../shared/productCounts.js');
 const { loadLiveEconomics, isStoredEconomicsDoc } = require('../Finance/LiveEconomicsService.js');
 const SalesOnlyMetrics = require('../../models/MCP/SalesOnlyMetricsModel.js');
 const { hasSalesOnlyRows } = require('../../models/MCP/SalesOnlyMetricsModel.js');
@@ -806,8 +807,9 @@ async function getAmazonReadyProducts(userId, country, region) {
         }
         
         const products = account.products;
-        const totalProducts = products.length;
-        const activeProducts = products.filter(p => p.status === 'Active');
+        // One shared definition of "products" (distinct ASINs) and "listings" (SKU rows) - see shared/productCounts.js
+        const counts = summarizeProducts(products);
+        const totalProducts = counts.products;
         
         // Amazon Ready = an active product with no open P1-P3 task, the dashboard's
         // rule (tasks-logics.xlsx; DashboardCalculation narrows the same way). It used
@@ -819,8 +821,8 @@ async function getAmazonReadyProducts(userId, country, region) {
         }).select('asin errorCategory errorType renderData').lean();
         const blocked = new Set(openTasks
             .filter(t => t?.asin && blocksAmazonReady(priorityLevelFor(t)))
-            .map(t => t.asin));
-        const activeAsins = [...new Set(activeProducts.map(p => p.asin).filter(Boolean))];
+            .map(t => normalizeAsin(t.asin)));
+        const activeAsins = [...activeAsinSet(products)];
         const productsWithIssues = activeAsins.filter(asin => blocked.has(asin)).length;
         const amazonReadyCount = activeAsins.length - productsWithIssues;
         
@@ -828,7 +830,7 @@ async function getAmazonReadyProducts(userId, country, region) {
             userId, country, region,
             duration: Date.now() - startTime,
             totalProducts,
-            activeProducts: activeProducts.length,
+            activeProducts: counts.activeProducts,
             amazonReadyCount
         });
         
@@ -837,8 +839,9 @@ async function getAmazonReadyProducts(userId, country, region) {
             source: 'seller_data',
             data: {
                 totalProducts,
-                activeProducts: activeProducts.length,
-                inactiveProducts: totalProducts - activeProducts.length,
+                totalListings: counts.listings,
+                activeProducts: counts.activeProducts,
+                inactiveProducts: totalProducts - counts.activeProducts,
                 amazonReadyProducts: amazonReadyCount,
                 productsWithIssues
             }

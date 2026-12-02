@@ -1067,9 +1067,9 @@ const ProfitTable = ({
             <div className="flex items-center gap-2 mb-1.5">
               <Table className="w-4 h-4" style={{ color: COLORS.accent }} />
               <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.textPrimary }}>Product Profitability Analysis</h3>
-              <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#7EA8F8' }}>{parentCount} products</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#7EA8F8' }}>{filteredRows.length.toLocaleString()} {filteredRows.length === 1 ? 'product' : 'products'} sold in this period</span>
               {childCount > 0 && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#7EA8F8' }}>+{childCount} SKUs</span>
+                <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#7EA8F8' }} title="Products of the same variation family are grouped under one parent row.">grouped in {parentCount} variation {parentCount === 1 ? 'family' : 'families'}</span>
               )}
             </div>
             <p className="text-xs" style={{ color: COLORS.textMuted }}>

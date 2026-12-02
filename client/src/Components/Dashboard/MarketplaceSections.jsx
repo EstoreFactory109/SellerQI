@@ -297,7 +297,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
       <div className='p-6 flex flex-col gap-6'>
         {/* Performance */}
         <div>
-          <GroupTitle aside={<ProductCountsNote total={x.productsTotal} sold={x.productsSold} />}>Performance</GroupTitle>
+          <GroupTitle aside={<ProductCountsNote total={x.productsTotal} listings={x.listingsTotal} sold={x.productsSold} />}>Performance</GroupTitle>
           <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3'>
             <Tile label='Total Sales' value={formatMoney(x.totalSales, cur)} hint={hintFor(x.totalSales, m)}
               note={present(x.totalSales) ? (present(x.adSalesSharePct) ? `${x.adSalesSharePct.toFixed(0)}% of sales came from ads` : 'Everything you sold this period') : 'No finance data for this period yet'} />

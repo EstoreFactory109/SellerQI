@@ -165,7 +165,7 @@ const LeftNavSection = () => {
 
     // Real Your Products count for the sidebar badge - same summary Your Products page uses.
     const yourProductsSummaryState = useSelector((state) => state.pageData?.yourProductsV3?.summary || { data: null, loading: false });
-    const yourProductsCount = yourProductsSummaryState.data?.totalProducts || 0;
+    const yourProductsCount = yourProductsSummaryState.data?.products ?? yourProductsSummaryState.data?.totalProducts ?? 0;
 
     React.useEffect(() => {
         if (!yourProductsSummaryState.data && !yourProductsSummaryState.loading) {

@@ -13,6 +13,7 @@
  */
 
 const logger = require('../../utils/Logger.js');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const { loadLiveEconomics } = require('../Finance/LiveEconomicsService.js');
 const { sumEconomicsSales, convertEconomicsToFinanceFormat, toDatewiseSalesSeries } = require('../Finance/EconomicsFinanceFormat.js');
 const BuyBoxData = require('../../models/MCP/BuyBoxDataModel.js');
@@ -245,10 +246,14 @@ async function getDashboardSummary(userId, country, region) {
         }
 
         // Calculate product counts
+        // One definition (shared/productCounts.js): listings = rows (SKUs), products = distinct ASINs,
+        // activeProductCount = products with an Active listing.
         const totalProducts = sellerAccount?.products || [];
-        const totalProductCount = totalProducts.length;
-        const activeProducts = totalProducts.filter(p => p.status === 'Active');
-        const activeProductCount = activeProducts.length;
+        const productSummary = summarizeProducts(totalProducts);
+        const totalProductCount = productSummary.listings;
+        const uniqueProductCount = productSummary.products;
+        const activeProducts = totalProducts.filter(p => String(p?.status || '').trim().toLowerCase() === 'active');
+        const activeProductCount = productSummary.activeProducts;
         const buyBoxSummary = summarizeBuyBoxDays(buyBoxDays, totalProducts);
 
         const wastedStart = dataFetchTracking?.dataRange?.startDate || null;
@@ -317,6 +322,7 @@ async function getDashboardSummary(userId, country, region) {
             TotalProduct: totalProducts,
             ActiveProducts: activeProducts,
             totalProductCount,
+            uniqueProductCount,
             activeProductCount,
             
             // PPC Summary (from PPCMetrics model)
@@ -538,10 +544,12 @@ async function getDashboardPhase1(userId, country, region) {
         }
 
         const products = sellerAccount?.products || [];
-        const totalProductCount = products.length;
-        const activeProductCount = products.filter(p => p.status === 'Active').length;
-        // Distinct products (ASIN): the number sellers mean by "products" (listings repeat an ASIN per SKU).
-        const uniqueProductCount = new Set(products.map(p => String(p?.asin || '').toUpperCase()).filter(Boolean)).size;
+        // One definition (shared/productCounts.js): listings = rows (SKUs), products = distinct ASINs,
+        // activeProductCount = products with an Active listing.
+        const productSummary = summarizeProducts(products);
+        const totalProductCount = productSummary.listings;
+        const activeProductCount = productSummary.activeProducts;
+        const uniqueProductCount = productSummary.products;
 
         let startDate = null;
         let endDate = null;

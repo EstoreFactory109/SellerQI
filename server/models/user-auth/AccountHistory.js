@@ -24,9 +24,13 @@ const AccountHistorySchema = mongoose.Schema({
                 type:String,
                 required:true
             },
+            // Distinct products (ASINs). TotalListings is the number of listings (SKU rows).
             TotalProducts:{
                 type:Number,
                 required:true
+            },
+            TotalListings:{
+                type:Number
             },
             ProductsWithIssues:{
                 type:Number,

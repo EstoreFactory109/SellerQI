@@ -26,6 +26,7 @@
  */
 const { aplusStateOf, marketplaceShowsBrandStory } = require('./Conversion.js');
 const mongoose = require('mongoose');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 
 const RestockInventoryRecommendations = require('../../models/inventory/GET_RESTOCK_INVENTORY_RECOMMENDATIONS_REPORT_Model.js');
 const FbaInventoryPlanningData = require('../../models/inventory/GET_FBA_INVENTORY_PLANNING_DATA_Model.js');
@@ -726,6 +727,7 @@ const buildAccountOverview = async (userId, country, region, { now = new Date() 
     const previous = entries[entries.length - 2] || null;
 
     const stats = [
+        { label: 'Products', value: summarizeProducts(products).products },
         { label: 'Total listings', value: products.length },
         { label: 'Active', value: active },
         { label: 'Active with stock', value: activeWithStock },
@@ -949,7 +951,8 @@ const buildAccountOverview = async (userId, country, region, { now = new Date() 
             rows: [...entries].reverse().map((entry) => ({
                 date: formatDate(entry.Date),
                 healthScore: num(entry.HealthScore),
-                totalProducts: num(entry.TotalProducts),
+                // Listings column: new snapshots store TotalListings (TotalProducts is now distinct products); older ones held listings in TotalProducts
+                totalProducts: num(entry.TotalListings ?? entry.TotalProducts),
                 productsWithIssues: num(entry.ProductsWithIssues),
                 totalIssues: num(entry.TotalNumberOfIssues),
             })),
@@ -2786,7 +2789,7 @@ const historyBuilders = {
 
         const editions = entries.map((entry) => edition(
             entry.Date,
-            `Health ${num(entry.HealthScore)}, ${plural(num(entry.TotalNumberOfIssues), 'issue')} across ${plural(num(entry.TotalProducts), 'listing')}`,
+            `Health ${num(entry.HealthScore)}, ${plural(num(entry.TotalNumberOfIssues), 'issue')} across ${plural(num(entry.TotalListings ?? entry.TotalProducts), 'listing')}`,
             num(entry.TotalNumberOfIssues) > 0 ? 'watch' : 'good'
         )).filter(Boolean);
 

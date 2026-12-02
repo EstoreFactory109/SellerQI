@@ -1416,7 +1416,9 @@ const IssuesByProduct = () => {
     // Get stats from summary endpoint
     const stats = useMemo(() => {
         const summary = summaryState?.data;
-        const totalProducts = pagination?.total || products.length;
+        // Unfiltered number of products with issues (same figure as the Dashboard / Issues summary);
+        // pagination.total follows the search box and priority filters, so it is only the fallback.
+        const totalProducts = summary?.numberOfProductsWithIssues || pagination?.total || products.length;
         const rankingIssues = summary?.totalRankingErrors || 0;
         const conversionIssues = summary?.totalConversionErrors || 0;
         const inventoryIssues = summary?.totalInventoryErrors || 0;

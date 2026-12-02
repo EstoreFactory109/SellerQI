@@ -28,6 +28,7 @@ require('dotenv').config();
 
 const cron = require('node-cron');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const { AnalyseService } = require('../main/Analyse.js');
 const { analyseData } = require('../Calculations/DashboardCalculation.js');
 const { addAccountHistory } = require('../History/addAccountHistory.js');
@@ -82,7 +83,8 @@ async function processUserHistory(userId, country, region) {
         const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
         const healthScore = analyseResult.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
         const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
-        const totalProducts = dashboardData.TotalProduct?.length || 0;
+        const productCounts = summarizeProducts(dashboardData.TotalProduct);
+        const totalProducts = productCounts.products;
 
         // Add history entry (expiry is set to next Sunday, so this will add new entry)
         await addAccountHistory(
@@ -92,7 +94,8 @@ async function processUserHistory(userId, country, region) {
             healthScore,
             totalProducts,
             numberOfProductsWithIssues,
-            totalIssues
+            totalIssues,
+            productCounts.listings
         );
 
         logger.info(`[WeeklyHistory] Successfully recorded history for user ${userId}`, {

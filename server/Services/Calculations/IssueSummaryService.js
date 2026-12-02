@@ -20,6 +20,22 @@ const IssueSummary = require('../../models/system/IssueSummaryModel.js');
 const { AnalyseService } = require('../main/Analyse.js');
 const { analyseData } = require('./DashboardCalculation.js');
 const { sumRecoverableAmounts } = require('./RecoverableAmountUtils.js');
+const { normalizeAsin } = require('../../shared/productCounts.js');
+
+/**
+ * Active PRODUCTS = distinct ASINs. DashboardCalculation lists one entry per active listing (SKU), so a
+ * product with two listings appeared twice; count each ASIN once so the figure matches the Dashboard.
+ * Entries may be ASIN strings or objects with an `asin`.
+ */
+function countActiveProducts(list) {
+    if (!Array.isArray(list)) return 0;
+    const asins = new Set();
+    for (const entry of list) {
+        const asin = normalizeAsin(typeof entry === 'string' ? entry : entry && entry.asin);
+        if (asin) asins.add(asin);
+    }
+    return asins.size;
+}
 
 /**
  * Calculate and store issue summary for a user
@@ -97,7 +113,7 @@ async function calculateAndStoreIssueSummary(userId, country, region, source = '
                            totalAccountErrors;
 
         const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
-        const totalActiveProducts = dashboardData.ActiveProducts?.length || 0;
+        const totalActiveProducts = countActiveProducts(dashboardData.ActiveProducts);
 
         const totalProfitabilityRecoverableAmount = dashboardData.totalProfitabilityRecoverableAmount || 0;
         const totalSponsoredAdsRecoverableAmount = dashboardData.totalSponsoredAdsRecoverableAmount || 0;
@@ -378,7 +394,7 @@ async function storeIssueSummaryFromDashboardData(userId, country, region, dashb
                            totalAccountErrors;
 
         const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
-        const totalActiveProducts = dashboardData.ActiveProducts?.length || 0;
+        const totalActiveProducts = countActiveProducts(dashboardData.ActiveProducts);
 
         const totalProfitabilityRecoverableAmount = dashboardData.totalProfitabilityRecoverableAmount || 0;
         const totalSponsoredAdsRecoverableAmount = dashboardData.totalSponsoredAdsRecoverableAmount || 0;
@@ -445,6 +461,7 @@ async function storeIssueSummaryFromDashboardData(userId, country, region, dashb
 }
 
 module.exports = {
+    countActiveProducts,
     calculateAndStoreIssueSummary,
     getIssueSummary,
     markIssueSummaryStale,

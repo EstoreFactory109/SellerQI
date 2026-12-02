@@ -272,7 +272,11 @@ const clearAnalyseCache = async (userId, country, region, adminId = null) => {
             // never cleared here, so a refreshed account kept serving the old Dashboard for an hour.
             'dashboard-phase1', 'dashboard-phase2', 'dashboard-phase3', 'reimbursement-summary',
             // The PPC Dashboard's keyword rows, moved out of dashboard-phase3.
-            'ads-keywords-performance'];
+            'ads-keywords-performance',
+            // Pages that show product counts: a changed count must not be served stale for up to an hour.
+            'dashboard-summary', 'your-products-v3-non-sellable', 'your-products-v3-optimization', 'product-checker',
+            'top4-products', 'top-priority-products', 'top-products', 'account-history',
+            'issues-summary', 'issues-products', 'issues-ranking', 'issues-conversion', 'issues-inventory', 'issues-account'];
         
         // Clear cache for all page types
         const clearPromises = pageTypes.map(pageType => {

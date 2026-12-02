@@ -1012,6 +1012,7 @@ const DashboardContent = () => {
             <div className='flex items-center gap-3 flex-wrap'>
               <ProductCountsNote
                 total={productsInMarketplace}
+                listings={dashboardInfo?.totalProductCount}
                 sold={grossProfitData.hasFinanceData && !grossProfitData.loading ? costCoverage.total : null}
               />
               <ProductCostsControl />

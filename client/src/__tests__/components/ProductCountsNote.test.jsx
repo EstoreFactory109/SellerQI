@@ -13,6 +13,14 @@ describe('ProductCountsNote', () => {
     expect(screen.getByTestId('product-counts-note')).toHaveTextContent('1 product in this marketplace');
     expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('sold');
   });
+  it('says the listing count too when it differs (the Your Products page counts listings)', () => {
+    render(<ProductCountsNote total={51} listings={52} sold={28} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('51 products (52 listings) in this marketplace · 28 sold in this period');
+  });
+  it('no listing count when it is the same number', () => {
+    render(<ProductCountsNote total={9} listings={9} sold={4} />);
+    expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('listing');
+  });
   it('never says 0 products next to products that sold: the total is then unknown and left out', () => {
     render(<ProductCountsNote total={0} sold={4} />);
     expect(screen.getByTestId('product-counts-note')).toHaveTextContent('4 sold in this period');

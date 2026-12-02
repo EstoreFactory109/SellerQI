@@ -16,6 +16,7 @@
 
 const { aplusStateOf, marketplaceShowsBrandStory } = require('../Calculations/Conversion.js');
 const logger = require('../../utils/Logger.js');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const NumberOfProductReviews = require('../../models/seller-performance/NumberOfProductReviewsModel.js');
 const ProductWiseSales = require('../../models/products/ProductWiseSalesModel.js');
 const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
@@ -517,10 +518,9 @@ async function getListingQualityAnalysis(userId, country, region) {
         let withImages = 0;
         let withVideo = 0;
         let withBrandStory = 0;
-        let activeCount = 0;
+        const productCounts = summarizeProducts(products);
         
         products.forEach(p => {
-            if (p.status === 'Active') activeCount++;
             const reviewInfo = reviewsMap[p.asin];
             if (reviewInfo) {
                 if (reviewInfo.photoCount > 0) withImages++;
@@ -541,9 +541,11 @@ async function getListingQualityAnalysis(userId, country, region) {
             data: {
                 hasProducts: true,
                 summary: {
-                    totalProducts: products.length,
-                    activeProducts: activeCount,
-                    inactiveProducts: products.length - activeCount,
+                    // products = distinct ASINs, listings = SKU rows (shared/productCounts.js)
+                    totalProducts: productCounts.products,
+                    totalListings: productCounts.listings,
+                    activeProducts: productCounts.activeProducts,
+                    inactiveProducts: productCounts.products - productCounts.activeProducts,
                     productsWithImages: withImages,
                     productsWithVideo: withVideo,
                     productsWithBrandStory: brandStoryKnown ? withBrandStory : null,
@@ -890,7 +892,8 @@ async function getProductCategorization(userId, country, region, limit = 20) {
             data: {
                 hasProducts: true,
                 summary: {
-                    totalProducts: allProducts.length,
+                    totalProducts: summarizeProducts(allProducts).products,
+                    totalListings: allProducts.length,
                     sellableCount: sellableProducts.length,
                     nonSellableCount: nonSellableProducts.length,
                     withAPlusCount: withAPlusProducts.length,
@@ -984,7 +987,10 @@ async function getQMateProductsContext(userId, country, region) {
         const categorizationSummary = context.categorization?.summary || {};
         
         context.productHealthSummary = {
-            totalProducts: categorizationSummary.totalProducts || context.listingQuality?.summary?.totalProducts || context.sales?.summary?.totalProducts || 0,
+            // Same definition everywhere: distinct products from the product list. (It used to fall back to the
+            // number of sales/review rows, which is a different population.)
+            totalProducts: categorizationSummary.totalProducts ?? context.listingQuality?.summary?.totalProducts ?? 0,
+            totalListings: categorizationSummary.totalListings ?? context.listingQuality?.summary?.totalListings ?? 0,
             activeProducts: categorizationSummary.sellableCount || context.listingQuality?.summary?.activeProducts || 0,
             nonSellableProducts: categorizationSummary.nonSellableCount || 0,
             averageRating: context.reviews?.summary?.averageRating || 0,
