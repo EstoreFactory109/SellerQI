@@ -13,6 +13,20 @@ describe('ProductCountsNote', () => {
     expect(screen.getByTestId('product-counts-note')).toHaveTextContent('1 product in this marketplace');
     expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('sold');
   });
+  it('never says 0 products next to products that sold: the total is then unknown and left out', () => {
+    render(<ProductCountsNote total={0} sold={4} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('4 sold in this period');
+    expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('0 products');
+    expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('in this marketplace');
+  });
+  it('a total below the sold count is raised to it (sold products are products in the marketplace)', () => {
+    render(<ProductCountsNote total={3} sold={5} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('5 products in this marketplace · 5 sold in this period');
+  });
+  it('a real zero with nothing sold is still shown', () => {
+    render(<ProductCountsNote total={0} sold={0} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('0 products in this marketplace · 0 sold in this period');
+  });
   it('nothing when neither number is known', () => {
     const { container } = render(<ProductCountsNote total={null} sold={undefined} />);
     expect(container).toBeEmptyDOMElement();

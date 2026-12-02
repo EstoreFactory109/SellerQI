@@ -683,9 +683,10 @@ const DashboardContent = () => {
   // Distinct products in this marketplace (phase 1; else what the cost popup loaded).
   const costMarkets = useSelector((state) => state.productCosts?.marketplaces)
   const selectedMarketplace = useSelector((state) => state.marketplace?.selected)
-  const productsInMarketplace = dashboardInfo?.uniqueProductCount
-    ?? costMarkets?.find((m) => m.country === selectedMarketplace?.country && m.region === selectedMarketplace?.region)?.products?.length
-    ?? null
+  const productsFromCatalog = Number(dashboardInfo?.uniqueProductCount) > 0 ? Number(dashboardInfo.uniqueProductCount) : null
+  const productsFromCosts = costMarkets?.find((m) => m.country === selectedMarketplace?.country && m.region === selectedMarketplace?.region)?.products?.length
+  // 0 means "no product list loaded", not "no products": fall through to the other source, else unknown.
+  const productsInMarketplace = productsFromCatalog ?? (productsFromCosts > 0 ? productsFromCosts : null)
   if (!cogsLoading && !grossProfitData.loading && costCoverage.total > 0 && costCoverage.missing > 0) {
     fixCandidates.push({
       key: 'cogs-setup',
