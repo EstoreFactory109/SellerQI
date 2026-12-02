@@ -520,8 +520,9 @@ async function getDashboardPhase1(userId, country, region) {
     try {
         const [issueSummary, sellerData, dataFetchTracking] = await Promise.all([
             IssueSummary.getIssueSummary(userId, country, region),
+            // asin too: the distinct product count below needs it (without it every count was 0).
             Seller.findOne({ User: userId })
-                .select('sellerAccount.country sellerAccount.region sellerAccount.products.status')
+                .select('sellerAccount.country sellerAccount.region sellerAccount.products.status sellerAccount.products.asin')
                 .lean(),
             DataFetchTracking.findOne({ User: userId, country, region, status: { $in: ['completed', 'partial'] } })
                 .sort({ fetchedAt: -1 })
