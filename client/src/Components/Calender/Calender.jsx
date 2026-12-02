@@ -27,6 +27,7 @@ import {
   format,
 } from 'date-fns';
 import { parseLocalDate } from '../../utils/dateUtils.js';
+import { resolveLatestSelectableDate } from '../../utils/calendarBounds.js';
 
 /** Use in mousedown handlers so portaled dropdown clicks don’t close the picker */
 export function isClickInsideGaCalDropdown(target) {
@@ -92,6 +93,17 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   };
   
   const minimumDate = getMinimumDate();
+
+  // The last day with data: the default window's end, not the end of the range applied now (which
+  // would stop you picking or extending a range past what you picked last time).
+  const defaultEndFromPhase1 = useSelector(state => state.pageData?.dashboardPhase1?.data?.endDate);
+  const profitabilityDefaultEnd = useSelector(state =>
+    state.pageData?.profitabilityDates?.calendarMode === 'default' ? state.pageData?.profitabilityDates?.endDate : null);
+  const latestSelectableYmd = resolveLatestSelectableDate({
+    defaultEndDate: defaultEndFromPhase1 || profitabilityDefaultEnd,
+    appliedEndDate: dashboardInfo?.endDate,
+    calendarMode: dashboardInfo?.calendarMode,
+  });
   
   // Initialize state based on current Redux calendar mode
   const initializeCalendarState = () => {
@@ -317,8 +329,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         handleActive('last7');
         // Last 7 days: Use backend's endDate as reference (no calculation from current date)
         // endDate = from backend, startDate = endDate - 6 days (gives 7 days total)
-        const hasBackendDatesFor7 = dashboardInfo?.startDate && dashboardInfo?.endDate;
-        const backendEndDateFor7 = hasBackendDatesFor7 ? parseLocalDate(dashboardInfo.endDate) : subDays(today, 1);
+        const backendEndDateFor7 = parseLocalDate(latestSelectableYmd);
         const last7Range = {
           startDate: subDays(backendEndDateFor7, 6), // 6 days before backend endDate
           endDate: backendEndDateFor7,               // backend endDate
@@ -336,8 +347,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
       case 'last14':
         setCustomPanelOpen(false);
         handleActive('last14');
-        const hasBackendDatesFor14 = dashboardInfo?.startDate && dashboardInfo?.endDate;
-        const backendEndDateFor14 = hasBackendDatesFor14 ? parseLocalDate(dashboardInfo.endDate) : subDays(today, 1);
+        const backendEndDateFor14 = parseLocalDate(latestSelectableYmd);
         const last14Range = {
           startDate: subDays(backendEndDateFor14, 13),
           endDate: backendEndDateFor14,
@@ -801,7 +811,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                   months={2}
                   direction="horizontal"
                   minDate={minimumDate}
-                  maxDate={dashboardInfo?.endDate ? parseLocalDate(dashboardInfo.endDate) : new Date()}
+                  maxDate={parseLocalDate(latestSelectableYmd)}
                   showDateDisplay={false}
                   className="modern-calendar"
                   navigatorRenderer={customNavigatorRenderer}
