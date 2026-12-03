@@ -44,13 +44,17 @@ import path from 'path';
 describe('wiring', () => {
   const dash = fs.readFileSync(path.resolve(__dirname, '../../Pages/Dashboard/Dashboard.jsx'), 'utf8');
   const tasks = fs.readFileSync(path.resolve(__dirname, '../../Pages/Tools/Tasks.jsx'), 'utf8');
-  it('the Fees at Risk card opens the inventory tasks with the highlight', () => {
-    expect(dash).toMatch(/tasks\?category=inventory&highlight=fees/);
+  it('the Fees at Risk card opens a details modal instead of redirecting', () => {
+    expect(dash).toMatch(/setFeesAtRiskModalOpen\(true\)/);
+    expect(dash).toMatch(/Fees at Risk details/);
+    expect(dash).toMatch(/Dollar rows total/);
+    expect(dash).not.toMatch(/tasks\?category=inventory&highlight=fees/);
   });
   it('the Tasks page reads the same endpoint, narrows to the matching tasks and can be cleared', () => {
     expect(tasks).toMatch(/\/api\/pagewise\/dashboard\/fees-at-risk/);
     expect(tasks).toMatch(/feeBreakdown\.matches\.has\(item\.taskId\)/);
     expect(tasks).toMatch(/!feeHighlightActive && \(/);
+    expect(tasks).toMatch(/feeHighlightActive \? 'in highlighted rows' : 'recoverable'/);
     expect(tasks).toMatch(/next\.delete\('highlight'\)/);
   });
 });
