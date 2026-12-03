@@ -7,7 +7,8 @@ import { resolveProfitabilityQueryDates } from '../../../utils/profitabilityDate
 import { hasFinanceDashboardData } from '../../../utils/financeDashboardData.js';
 import useAdSpendForWindow from '../../../hooks/useAdSpendForWindow.js';
 import { fetchCogs } from '../../../redux/slices/cogsSlice.js';
-import { computeTotalCogs } from '../../../utils/cogsCalculations.js';
+import { computeTotalCogs, computeRowCogs } from '../../../utils/cogsCalculations.js';
+import { computeMoneySlices } from '../../../utils/moneySlices.js';
 import { computeCostCoverage } from '../../../utils/costCoverage.js';
 import { overheadExpenseItems, overheadLabel, chooseAdCost, OVERHEAD_EXPLANATION } from '../../../utils/adBilling.js';
 import { SkeletonContent } from '../../../Components/Skeleton/Skeleton.jsx';
@@ -57,7 +58,10 @@ const BreakdownPopup = ({ slice, currency, align = 'left' }) => {
     <div
       role="tooltip"
       data-testid={`breakdown-${slice.id}`}
-      className={`absolute top-full mt-2 z-50 w-64 rounded-lg shadow-xl overflow-hidden ${align === 'right' ? 'right-0' : 'left-0'}`}
+      // pointer-events-none and no gap: the popup is only a read-out. It used to sit 8px below its row and
+      // catch the pointer, so moving toward it crossed the next row, which opened ITS popup and closed this
+      // one, and the two kept swapping (the flicker).
+      className={`pointer-events-none absolute top-full mt-1 z-50 w-64 rounded-lg shadow-xl overflow-hidden ${align === 'right' ? 'right-0' : 'left-0'}`}
       style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}` }}
     >
       <div className="px-3 py-2 border-b" style={{ borderColor: COLORS.border }}>
@@ -205,6 +209,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     amazonFees: '#ea580c',
     refundsPromos: '#9333ea',
     additionalAmazon: '#64748b',
+    cogs: '#0ea5e9',
     overhead: '#dc2626',
   };
 
@@ -232,44 +237,23 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     const reimbursements = t ? Math.abs(t.fbaInventoryReimbursement || 0) : 0;
     const adBillingCtx = { country: marketplaceCountry, reclaimsVat, adSpend: ppcSpentVal, adsDataPresent: adChoice.adsDataPresent };
 
-    const amazonFeesVal = t ? Math.abs(
-      (t.fbaFulfillmentFee || 0) +
-      (t.referralCommission || 0) +
-      (t.closingFee || 0) +
-      (t.technologyFee || 0) +
-      (t.shippingChargeback || 0) +
-      (t.giftWrapChargeback || 0) +
-      (t.fbaDisposalFee || 0) +
-      (t.fbaReversedReimbursement || 0)
-    ) : 0;
-
-    const refundsPromosVal = t ? Math.abs(
-      (t.refundedAmount || 0) +
-      (t.refundCommission || 0) -
-      Math.abs(t.refundedReferralFee || 0) -
-      Math.abs(t.refundedPromotion || 0) -
-      Math.abs(t.restockingFee || 0) +
-      (t.promotionsDiscount || 0) +
-      (t.shippingDiscount || 0)
-    ) : 0;
+    // Slices from the same signed terms as Gross Profit (utils/moneySlices.js), so they add up to it.
+    const money = computeMoneySlices(t);
+    const amazonFeesVal = money.amazonFees;
+    const refundsPromosVal = money.refundsPromos;
 
     const totalCogsVal = computeTotalCogs(financeDashAsinWise, cogsValues);
 
-    // Uncategorized Amazon fees + COGS (not tax pass-through / TDS / TCS)
-    const additionalAmazonBreakdown = (t?.otherExpensesBreakdown || [])
-      .filter((item) => Math.abs(item.amount || 0) > 0.01)
-      .map((item) => ({ label: item.category, amount: Math.abs(item.amount) }));
+    // Product costs (COGS) are the seller's own cost, not an Amazon fee: they get their own slice. Per
+    // product: cost per unit x units sold, largest first (the popup lists the biggest; the rest is "Other").
+    const cogsBreakdown = (Array.isArray(financeDashAsinWise) ? financeDashAsinWise : [])
+      .map((row) => ({ label: (row.productName || '').trim() || row.asin, amount: computeRowCogs(row, cogsValues) }))
+      .filter((r) => r.amount > 0.005)
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 12);
 
-    const uncategorizedAmazonFeesVal = additionalAmazonBreakdown.length > 0
-      ? additionalAmazonBreakdown.reduce((sum, item) => sum + item.amount, 0)
-      : Math.abs(t?.otherExpenses || 0);
-
-    const additionalAmazonFeesBreakdownWithCogs = [
-      ...additionalAmazonBreakdown,
-      ...(totalCogsVal > 0.01 ? [{ label: 'COGS (Cost of Goods Sold)', amount: totalCogsVal }] : []),
-    ];
-
-    const additionalAmazonFeesVal = uncategorizedAmazonFeesVal + totalCogsVal;
+    // Uncategorised Amazon fees (the total the profit uses) plus tax discounts / TDS / TCS.
+    const additionalAmazonFeesVal = money.additionalFees;
 
     const showAdditionalAmazonSlice = additionalAmazonFeesVal > 0.01;
 
@@ -278,29 +262,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     const overheadItems = overheadExpenseItems(financeDashOverhead, adBillingCtx);
     const overheadVal = overheadItems.reduce((sum, item) => sum + Math.abs(item.amount || 0), 0);
 
-    // Same per-ASIN expense rollup as ProfitibilityDashboard
-    const perAsinExpenses = t ? (
-      Math.abs(t.fbaFulfillmentFee || 0) +
-      Math.abs(t.referralCommission || 0) +
-      Math.abs(t.closingFee || 0) +
-      Math.abs(t.technologyFee || 0) +
-      Math.abs(t.shippingChargeback || 0) +
-      Math.abs(t.giftWrapChargeback || 0) +
-      Math.abs(t.fbaDisposalFee || 0) +
-      Math.abs(t.fbaReversedReimbursement || 0) +
-      Math.abs(t.refundedAmount || 0) +
-      Math.abs(t.refundCommission || 0) -
-      Math.abs(t.refundedReferralFee || 0) -
-      Math.abs(t.refundedPromotion || 0) -
-      Math.abs(t.restockingFee || 0) +
-      Math.abs(t.promotionsDiscount || 0) +
-      Math.abs(t.shippingDiscount || 0) +
-      Math.abs(t.taxDiscount || 0) +
-      Math.abs(t.shippingTaxDiscount || 0) +
-      Math.abs(t.tdsDeducted || 0) +
-      Math.abs(t.tcsCollected || 0) +
-      Math.abs(t.otherExpenses || 0)
-    ) : 0;
+    // The per-ASIN expenses of the Gross Profit formula = the three slices above (same terms).
+    const perAsinExpenses = money.perAsinExpenses;
 
     const displayTotalExpenses = perAsinExpenses + overheadVal - reimbursements;
     const grossProfitRawVal = totalSalesVal - displayTotalExpenses - ppcSpentVal - totalCogsVal;
@@ -312,8 +275,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       { label: 'Amazon Fees', amount: -amazonFeesVal },
       { label: 'Refunds & Promotions', amount: -refundsPromosVal },
       ...(showAdditionalAmazonSlice
-        ? [{ label: 'Additional Amazon Fees', amount: -additionalAmazonFeesVal }]
+        ? [{ label: 'Additional Amazon Fees & Taxes', amount: -additionalAmazonFeesVal }]
         : []),
+      ...(totalCogsVal > 0.01 ? [{ label: 'Product costs (COGS)', amount: -totalCogsVal }] : []),
       { label: 'Overhead', amount: -overheadVal },
       { label: 'Reimbursements', amount: reimbursements },
       { label: 'PPC Spend', amount: -ppcSpentVal },
@@ -325,27 +289,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ...(t?.adsSpendSD ? [{ label: 'Sponsored Display (SD)', amount: Math.abs(t.adsSpendSD) }] : []),
     ];
 
-    const amazonFeesBreakdown = t ? [
-      { label: 'FBA Fulfillment', amount: Math.abs(t.fbaFulfillmentFee || 0) },
-      { label: 'Referral Commission', amount: Math.abs(t.referralCommission || 0) },
-      { label: 'Closing Fee', amount: Math.abs(t.closingFee || 0) },
-      { label: 'Technology Fee', amount: Math.abs(t.technologyFee || 0) },
-      { label: 'Shipping Chargeback', amount: Math.abs(t.shippingChargeback || 0) },
-      { label: 'Gift Wrap Chargeback', amount: Math.abs(t.giftWrapChargeback || 0) },
-      { label: 'FBA Disposal Fee', amount: Math.abs(t.fbaDisposalFee || 0) },
-      { label: 'Compensated Clawback', amount: Math.abs(t.fbaReversedReimbursement || 0) },
-    ].filter((f) => f.amount > 0.01) : [];
-
-    const refundsPromosBreakdown = t ? [
-      { label: 'Refunded Amount', amount: Math.abs(t.refundedAmount || 0) },
-      { label: 'Refund Commission', amount: Math.abs(t.refundCommission || 0) },
-      { label: 'Promotions Discount', amount: Math.abs(t.promotionsDiscount || 0) },
-      { label: 'Shipping Discount', amount: Math.abs(t.shippingDiscount || 0) },
-    ].filter((f) => f.amount > 0.01) : [];
-
-    const additionalAmazonFeesBreakdown = additionalAmazonFeesBreakdownWithCogs.length > 0
-      ? additionalAmazonFeesBreakdownWithCogs
-      : (showAdditionalAmazonSlice ? [{ label: 'Uncategorized fees', amount: uncategorizedAmazonFeesVal }] : []);
+    const amazonFeesBreakdown = money.amazonFeesBreakdown;
+    const refundsPromosBreakdown = money.refundsPromosBreakdown;
+    const additionalAmazonFeesBreakdown = money.additionalFeesBreakdown;
 
     const overheadBreakdown = overheadItems
       .filter((oh) => Math.abs(oh.amount || 0) > 0.01)
@@ -383,10 +329,17 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       },
       ...(showAdditionalAmazonSlice ? [{
         id: 'additionalAmazon',
-        label: 'Additional Amazon Fees',
+        label: 'Additional Amazon Fees & Taxes',
         value: additionalAmazonFeesVal,
         displayAmount: additionalAmazonFeesVal,
         breakdown: additionalAmazonFeesBreakdown,
+      }] : []),
+      ...(totalCogsVal > 0.01 ? [{
+        id: 'cogs',
+        label: 'Product Costs (COGS)',
+        value: totalCogsVal,
+        displayAmount: totalCogsVal,
+        breakdown: cogsBreakdown,
       }] : []),
       {
         id: 'overhead',
@@ -403,6 +356,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       grossProfitRaw: hasData ? grossProfitRawVal : null,
       grossProfit: hasData ? grossProfitVal : null,
       visibleSlices,
+      reimbursements: hasData ? reimbursements : 0,
       hasFinanceData: hasData,
     };
   }, [
@@ -417,7 +371,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     cogsValues,
   ]);
 
-  const { totalSales, grossProfitRaw, visibleSlices, hasFinanceData } = pieMetrics;
+  const { totalSales, grossProfitRaw, visibleSlices, hasFinanceData, reimbursements: reimbursementsCredit } = pieMetrics;
 
   const handleNavigateToProfitability = () => {
     navigate('/seller-central-checker/profitibility-dashboard');
@@ -502,27 +456,40 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
         </div>
       ) : (
         <>
-          <div className="flex h-[34px] rounded-lg overflow-hidden gap-[2px] mb-4">
-            {visibleSlices.map((slice, index) => {
-              const pct = totalSales > 0 ? (slice.value / totalSales) * 100 : 0;
-              if (pct <= 0) return null;
-              const dropdownRight = index >= visibleSlices.length - 2;
-
-              return (
-                <div
-                  key={slice.id}
-                  className="relative cursor-pointer"
-                  style={{ width: `${pct}%`, background: sliceColors[index] }}
-                  onMouseEnter={() => setHovered({ index, from: 'bar' })}
-                  onMouseLeave={() => setHovered(null)}
-                  onClick={handleNavigateToProfitability}
-                >
-                  {hovered?.index === index && hovered.from === 'bar' && (
-                    <BreakdownPopup slice={slice} currency={currency} align={dropdownRight ? 'right' : 'left'} />
-                  )}
-                </div>
-              );
-            })}
+          {/* No overflow-hidden here: it clipped the hover popup. Each segment rounds its own colour layer. */}
+          <div className="flex h-[34px] gap-[2px] mb-4">
+            {(() => {
+              const barSlices = visibleSlices
+                .map((slice, index) => ({ slice, index, pct: totalSales > 0 ? (slice.value / totalSales) * 100 : 0 }))
+                .filter((b) => b.pct > 0);
+              return barSlices.map(({ slice, index, pct }, pos) => {
+                const dropdownRight = index >= visibleSlices.length - 2;
+                const first = pos === 0;
+                const last = pos === barSlices.length - 1;
+                return (
+                  <div
+                    key={slice.id}
+                    className="relative cursor-pointer"
+                    style={{ width: `${pct}%` }}
+                    onMouseEnter={() => setHovered({ index, from: 'bar' })}
+                    onMouseLeave={() => setHovered((h) => (h && h.index === index && h.from === 'bar' ? null : h))}
+                    onClick={handleNavigateToProfitability}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: sliceColors[index],
+                        borderTopLeftRadius: first ? 8 : 0, borderBottomLeftRadius: first ? 8 : 0,
+                        borderTopRightRadius: last ? 8 : 0, borderBottomRightRadius: last ? 8 : 0,
+                      }}
+                    />
+                    {hovered?.index === index && hovered.from === 'bar' && (
+                      <BreakdownPopup slice={slice} currency={currency} align={dropdownRight ? 'right' : 'left'} />
+                    )}
+                  </div>
+                );
+              });
+            })()}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
@@ -533,7 +500,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                   key={slice.id}
                   className="relative flex items-center gap-2 cursor-pointer"
                   onMouseEnter={() => setHovered({ index, from: 'legend' })}
-                  onMouseLeave={() => setHovered(null)}
+                  onMouseLeave={() => setHovered((h) => (h && h.index === index && h.from === 'legend' ? null : h))}
                   onClick={handleNavigateToProfitability}
                 >
                   {hovered?.index === index && hovered.from === 'legend' && (
@@ -550,6 +517,11 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
             })}
           </div>
 
+          {reimbursementsCredit > 0.005 && (
+            <p className="m-0 mt-3 text-xs" style={{ color: COLORS.textSecondary }} data-testid="reimbursements-credit">
+              + {formatCurrencyWithLocale(reimbursementsCredit, currency, 2)} reimbursements from Amazon added back to Gross Profit.
+            </p>
+          )}
           {visibleSlices.some((slice) => slice.id === 'overhead') && (
             <p className="m-0 mt-3 text-xs" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
               {OVERHEAD_EXPLANATION}
