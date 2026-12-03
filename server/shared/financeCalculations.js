@@ -210,31 +210,22 @@ function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend, adCtx 
   const productSales = t && t.productSales != null ? Number(t.productSales) : 0;
   const reimbursements = t ? abs(t.fbaInventoryReimbursement || 0) : 0;
 
-  const amazonFees = t ? abs(
-    (t.fbaFulfillmentFee || 0) +
-    (t.referralCommission || 0) +
-    (t.closingFee || 0) +
-    (t.technologyFee || 0) +
-    (t.shippingChargeback || 0) +
-    (t.giftWrapChargeback || 0) +
-    (t.fbaDisposalFee || 0) +
-    (t.fbaReversedReimbursement || 0)
+  // Same signed terms as the Gross Profit formula (PER_ASIN_EXPENSE_TERMS; mirror of
+  // client/src/utils/moneySlices.js), so sales - slices + reimbursements = Gross Profit to the cent.
+  // Credits Amazon gives back (refunded referral fee / promotion, restocking fee) REDUCE refunds.
+  const amazonFees = t ? ['fbaFulfillmentFee', 'referralCommission', 'closingFee', 'technologyFee',
+    'shippingChargeback', 'giftWrapChargeback', 'fbaDisposalFee', 'fbaReversedReimbursement']
+    .reduce((sum, f) => sum + abs(t[f] || 0), 0) : 0;
+
+  const refundsPromos = t ? (
+    abs(t.refundedAmount || 0) + abs(t.refundCommission || 0) + abs(t.promotionsDiscount || 0) + abs(t.shippingDiscount || 0)
+    - abs(t.refundedReferralFee || 0) - abs(t.refundedPromotion || 0) - abs(t.restockingFee || 0)
   ) : 0;
 
-  const refundsPromos = t ? abs(
-    (t.refundedAmount || 0) +
-    (t.refundCommission || 0) -
-    abs(t.refundedReferralFee || 0) -
-    abs(t.refundedPromotion || 0) -
-    abs(t.restockingFee || 0) +
-    (t.promotionsDiscount || 0) +
-    (t.shippingDiscount || 0)
-  ) : 0;
-
-  const breakdown = ((t && t.otherExpensesBreakdown) || []).filter((item) => abs((item && item.amount) || 0) > 0.01);
-  const uncategorizedAmazonFees = breakdown.length > 0
-    ? breakdown.reduce((sum, item) => sum + abs(item.amount), 0)
-    : abs((t && t.otherExpenses) || 0);
+  // Uncategorised Amazon fees (the total the profit uses) plus tax discounts / TDS / TCS.
+  const uncategorizedAmazonFees = t ? abs(t.otherExpenses || 0) : 0;
+  const taxesAndWithholding = t ? ['taxDiscount', 'shippingTaxDiscount', 'tdsDeducted', 'tcsCollected']
+    .reduce((sum, f) => sum + abs(t[f] || 0), 0) : 0;
 
   const cogs = Number(totalCogs || 0);
   const spend = abs(ppcSpend || 0);
@@ -250,7 +241,9 @@ function computeDashboardPieSlices(totals, overhead, totalCogs, ppcSpend, adCtx 
     refundsPromos,
     uncategorizedAmazonFees,
     totalCogs: cogs,
-    additionalAmazonFees: uncategorizedAmazonFees + cogs,
+    // Amazon's own uncategorised fees and taxes; COGS is its own value (totalCogs), as on the page.
+    additionalAmazonFees: uncategorizedAmazonFees + taxesAndWithholding,
+    taxesAndWithholding,
     overhead: overheadTotal,
     reimbursements,
     ppcSpend: spend,

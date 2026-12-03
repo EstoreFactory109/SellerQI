@@ -128,4 +128,101 @@ describe('hover: every subpart is visible, and adds up to the slice', () => {
     fireEvent.mouseLeave(legendRow);
     await waitFor(() => expect(screen.queryByTestId('breakdown-overhead')).toBeNull());
   });
+
+  it('the popup never catches the pointer (no flicker) and is not clipped by the bar', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    respondWith([{ category: 'FBA Fee 1', isRevenue: false, amount: -10 }]);
+    await settle();
+    const legendRow = screen.getByText('Overhead').closest('div.cursor-pointer');
+    fireEvent.mouseEnter(legendRow);
+    const popup = await screen.findByTestId('breakdown-overhead');
+    // a read-out only: it must not become the element under the pointer
+    expect(popup.className).toContain('pointer-events-none');
+    // the segmented bar no longer clips its children (the popup is a child of a segment)
+    const bar = document.querySelector('div.flex.h-\\[34px\\]');
+    expect(bar).not.toBeNull();
+    expect(bar.className).not.toContain('overflow-hidden');
+  });
+
+  it('leaving a row only clears its own popup, however the enter and leave events interleave', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    respondWith([{ category: 'FBA Fee 1', isRevenue: false, amount: -10 }]);
+    await settle();
+    const rows = screen.getAllByText(/Overhead|PPC Spend/).map((n) => n.closest('div.cursor-pointer')).filter(Boolean);
+    const [a, b] = [rows[0], rows[1]];
+    fireEvent.mouseEnter(a);
+    fireEvent.mouseEnter(b);   // pointer moved to the next row
+    fireEvent.mouseLeave(a);   // the first row's leave arrives after: it must not close the second's popup
+    expect(document.querySelectorAll('[role="tooltip"]').length).toBe(1);
+  });
+});
+
+describe('Product costs (COGS) have their own slice', () => {
+  const withProducts = (asinWise, totals = {}) => mockAxiosGet.mockImplementation((u) => {
+    const url = String(u);
+    if (url.includes('/date-range')) return Promise.resolve({ data: { data: { startDate: '2026-11-01', endDate: '2026-11-30' } } });
+    if (url.includes('/api/finance-dashboard')) {
+      return Promise.resolve({ data: { data: { totals: { productSales: 1000, units: 30, adsSpend: 0, otherExpenses: 0, otherExpensesBreakdown: [], ...totals }, asinWise, overhead: [], taxSettings: { reclaimsVat: null }, metadata: { hasFinanceData: true, totalDays: 30 } } } });
+    }
+    return Promise.resolve({ data: {} });
+  });
+  const ROWS = [
+    { asin: 'B0AAA', productName: 'Alpha', units: 10, productSales: 500 },
+    { asin: 'B0BBB', productName: 'Beta', units: 5, productSales: 300 },
+    { asin: 'B0CCC', productName: 'Gamma (no cost)', units: 3, productSales: 200 },
+  ];
+
+  it('shows COGS as its own slice with a per-product breakdown, and takes it off "Additional Amazon Fees"', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: { B0AAA: 20, B0BBB: 10 } }; // 10x20 + 5x10 = 250
+    withProducts(ROWS, { otherExpenses: 40, otherExpensesBreakdown: [{ category: 'Misc fee', amount: -40 }] });
+    const gp = await settle();
+    const cogs = gp.visibleSlices.find((s) => s.id === 'cogs');
+    expect(cogs.label).toBe('Product Costs (COGS)');
+    expect(cogs.displayAmount).toBeCloseTo(250, 2);
+    expect(cogs.breakdown).toEqual([{ label: 'Alpha', amount: 200 }, { label: 'Beta', amount: 50 }]);
+    const extra = gp.visibleSlices.find((s) => s.id === 'additionalAmazon');
+    expect(extra.displayAmount).toBeCloseTo(40, 2);
+    expect(extra.breakdown.map((b) => b.label)).not.toContain('COGS (Cost of Goods Sold)');
+  });
+
+  it('Gross Profit still subtracts it once', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: { B0AAA: 20, B0BBB: 10 } };
+    withProducts(ROWS);
+    const gp = await settle();
+    expect(gp.grossProfitRaw).toBeCloseTo(1000 - 5377.87 - 250, 2);
+  });
+
+  it('no slice when no costs are entered', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: {} };
+    withProducts(ROWS);
+    const gp = await settle();
+    expect(gp.visibleSlices.find((s) => s.id === 'cogs')).toBeUndefined();
+  });
+});
+
+describe('the slices add up to Gross Profit', () => {
+  it('sales - every cost slice + reimbursements = Gross Profit, and the credit is shown', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: { B0AAA: 20 } };
+    mockAxiosGet.mockImplementation((u) => {
+      const url = String(u);
+      if (url.includes('/date-range')) return Promise.resolve({ data: { data: { startDate: '2026-11-01', endDate: '2026-11-30' } } });
+      if (url.includes('/api/finance-dashboard')) {
+        return Promise.resolve({ data: { data: {
+          totals: { productSales: 35540, units: 30, fbaFulfillmentFee: -900, referralCommission: -500, refundedAmount: -1473.55, refundCommission: -44.28, refundedReferralFee: 221.13, restockingFee: 4, promotionsDiscount: -22.4, shippingDiscount: -403.35, otherExpenses: -12, otherExpensesBreakdown: [{ category: 'Misc', amount: -5 }], fbaInventoryReimbursement: 137, adsSpend: 0 },
+          asinWise: [{ asin: 'B0AAA', units: 10, productSales: 500 }], overhead: [{ category: 'FBA Storage Fee', isRevenue: false, amount: -50 }],
+          taxSettings: { reclaimsVat: null }, metadata: { hasFinanceData: true, totalDays: 30 },
+        } } });
+      }
+      return Promise.resolve({ data: {} });
+    });
+    const gp = await settle();
+    const costs = gp.visibleSlices.filter((s) => s.id !== 'grossProfit').reduce((sum, s) => sum + s.displayAmount, 0);
+    expect(Math.round((35540 - costs + 137) * 100) / 100).toBe(Math.round(gp.grossProfitRaw * 100) / 100);
+    expect(gp.visibleSlices.find((s) => s.id === 'refundsPromos').displayAmount).toBeCloseTo(1718.45, 2);
+    expect(await screen.findByTestId('reimbursements-credit')).toHaveTextContent('137.00 reimbursements');
+  });
 });
