@@ -226,3 +226,44 @@ describe('the slices add up to Gross Profit', () => {
     expect(await screen.findByTestId('reimbursements-credit')).toHaveTextContent('137.00 reimbursements');
   });
 });
+
+describe('hover does not flicker when the mouse crosses the gaps between parts', () => {
+  const tooltips = () => document.querySelectorAll('[role="tooltip"]');
+  const setup = async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: {} };
+    respondWith([{ category: 'FBA Storage Fee', isRevenue: false, amount: -50 }]);
+    await settle();
+    // two legend rows that both have a popup
+    return ['Overhead', 'PPC Spend'].map((label) => screen.getByText(label).closest('div.cursor-pointer'));
+  };
+
+  it('leaving one part and entering the next straight away never leaves a frame with no popup', async () => {
+    const [a, b] = await setup();
+    fireEvent.mouseEnter(a);
+    expect(tooltips().length).toBe(1);
+    fireEvent.mouseLeave(a);          // crossing the gap
+    expect(tooltips().length).toBe(1); // still shown during the grace period
+    fireEvent.mouseEnter(b);           // landed on the next part
+    expect(tooltips().length).toBe(1); // switched, not closed and reopened
+    await new Promise((r) => setTimeout(r, 250));
+    expect(tooltips().length).toBe(1); // the earlier leave did not close the new popup
+  });
+
+  it('leaving the breakdown altogether closes the popup after the short grace period', async () => {
+    const [a] = await setup();
+    fireEvent.mouseEnter(a);
+    fireEvent.mouseLeave(a);
+    expect(tooltips().length).toBe(1);
+    await waitFor(() => expect(tooltips().length).toBe(0));
+  });
+
+  it('a late leave from the previous part never closes the part under the mouse', async () => {
+    const [a, b] = await setup();
+    fireEvent.mouseEnter(a);
+    fireEvent.mouseEnter(b);
+    fireEvent.mouseLeave(a);
+    await new Promise((r) => setTimeout(r, 250));
+    expect(tooltips().length).toBe(1);
+  });
+});

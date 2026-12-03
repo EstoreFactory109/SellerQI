@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
@@ -50,6 +50,8 @@ export function itemisedBreakdown(slice) {
     : 'Other (not itemised)';
   return rest > 0.01 ? [...items, { label: remainderLabel, amount: rest }] : items;
 }
+
+const HOVER_CLOSE_MS = 150;
 
 const BreakdownPopup = ({ slice, currency, align = 'left' }) => {
   const lines = itemisedBreakdown(slice);
@@ -114,6 +116,23 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const [financeLoading, setFinanceLoading] = useState(false);
   // { index, from: 'bar' | 'legend' } — the same list opens from the coloured bar and from the legend row.
   const [hovered, setHovered] = useState(null);
+  // Hover with a short grace period: the bar segments and legend rows have small gaps between them, so
+  // moving the mouse across them used to close the popup in each gap and reopen it on the next part
+  // (flicker). Leaving only closes after HOVER_CLOSE_MS; entering another part switches at once.
+  const hoverCloseTimer = useRef(null);
+  const openHover = useCallback((next) => {
+    if (hoverCloseTimer.current) { clearTimeout(hoverCloseTimer.current); hoverCloseTimer.current = null; }
+    setHovered((h) => (h && h.index === next.index && h.from === next.from ? h : next));
+  }, []);
+  const closeHover = useCallback((target) => {
+    if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current);
+    hoverCloseTimer.current = setTimeout(() => {
+      hoverCloseTimer.current = null;
+      // Only the part that was left closes; if the mouse already moved to another part, keep that one.
+      setHovered((h) => (h && h.index === target.index && h.from === target.from ? null : h));
+    }, HOVER_CLOSE_MS);
+  }, []);
+  useEffect(() => () => { if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current); }, []);
 
   // Bootstrap date window from DataFetchTracking (same as profitability dashboard)
   useEffect(() => {
@@ -471,8 +490,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                     key={slice.id}
                     className="relative cursor-pointer"
                     style={{ width: `${pct}%` }}
-                    onMouseEnter={() => setHovered({ index, from: 'bar' })}
-                    onMouseLeave={() => setHovered((h) => (h && h.index === index && h.from === 'bar' ? null : h))}
+                    onMouseEnter={() => openHover({ index, from: 'bar' })}
+                    onMouseLeave={() => closeHover({ index, from: 'bar' })}
                     onClick={handleNavigateToProfitability}
                   >
                     <div
@@ -499,8 +518,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                 <div
                   key={slice.id}
                   className="relative flex items-center gap-2 cursor-pointer"
-                  onMouseEnter={() => setHovered({ index, from: 'legend' })}
-                  onMouseLeave={() => setHovered((h) => (h && h.index === index && h.from === 'legend' ? null : h))}
+                  onMouseEnter={() => openHover({ index, from: 'legend' })}
+                  onMouseLeave={() => closeHover({ index, from: 'legend' })}
                   onClick={handleNavigateToProfitability}
                 >
                   {hovered?.index === index && hovered.from === 'legend' && (
