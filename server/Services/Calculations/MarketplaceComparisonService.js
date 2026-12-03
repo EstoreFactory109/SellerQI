@@ -112,11 +112,42 @@ const isWithinLast30Days = (dateValue, now = new Date()) => {
     return d >= thirtyDaysAgo && d <= now;
 };
 
-const sumRecent = (result, now) => (result?.data || [])
-    .filter((item) => (item.expectedAmount || 0) > 0 && isWithinLast30Days(item.date, now))
+/**
+ * Dated inside [startDate, endDate] (YYYY-MM-DD, inclusive); an undated item counts. Mirrors
+ * client/src/utils/reimbursementWindow.js (withinRange) so the all-marketplaces tile agrees with the
+ * Dashboard for a picked range.
+ */
+const isWithinRange = (dateValue, startDate, endDate) => {
+    if (!dateValue || dateValue === 'N/A' || dateValue === '') return true;
+    const pad = (n) => String(n).padStart(2, '0');
+    const mmYYYY = String(dateValue).match(/^(\d{1,2})\/(\d{4})$/);
+    if (mmYYYY) {
+        const month = parseInt(mmYYYY[1], 10);
+        const year = parseInt(mmYYYY[2], 10);
+        const first = `${year}-${pad(month)}-01`;
+        const last = `${year}-${pad(month)}-${pad(new Date(year, month, 0).getDate())}`;
+        return last >= startDate && first <= endDate;
+    }
+    const s = String(dateValue);
+    let ymd = /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+    if (!ymd) {
+        const d = new Date(s);
+        if (Number.isNaN(d.getTime())) return true;
+        ymd = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+    return ymd >= startDate && ymd <= endDate;
+};
+
+/**
+ * Sum of the items whose date is in the window: the caller's picked range when there is one,
+ * else the last 30 days (the default window, as the single Dashboard uses).
+ */
+const sumRecent = (result, now, range = null) => (result?.data || [])
+    .filter((item) => (item.expectedAmount || 0) > 0
+        && (range ? isWithinRange(item.date, range.startDate, range.endDate) : isWithinLast30Days(item.date, now)))
     .reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
 
-const getExpectedReimbursements = async (userId, country, region, now = new Date()) => {
+const getExpectedReimbursements = async (userId, country, region, now = new Date(), range = null) => {
     const R = require('./Reimbursement.js');
     const [shipment, lost, damaged, disposed] = await Promise.all([
         R.calculateShipmentDiscrepancy(userId, country, region),
@@ -124,11 +155,12 @@ const getExpectedReimbursements = async (userId, country, region, now = new Date
         R.calculateDamagedInventoryReimbursement(userId, country, region),
         R.calculateDisposedInventoryReimbursement(userId, country, region),
     ]);
+    // Shipment discrepancies carry no usable date: one all-time total, in every window.
     const parts = {
         shipment: num(shipment?.totalReimbursement),
-        lost: sumRecent(lost, now),
-        damaged: sumRecent(damaged, now),
-        disposed: sumRecent(disposed, now),
+        lost: sumRecent(lost, now, range),
+        damaged: sumRecent(damaged, now, range),
+        disposed: sumRecent(disposed, now, range),
     };
     return { ...parts, total: parts.shipment + parts.lost + parts.damaged + parts.disposed };
 };
@@ -175,10 +207,12 @@ const getFinanceSlices = async (userId, country, region, window) => {
 
     const hasFinanceData = Boolean(totals) && num(totals.productSales) !== 0;
     const overhead = overheadResult?.items || overheadResult || [];
+    // `found` is false for a window with no Ads API rows (the model then returns a zeroed summary, which
+    // used to read as "ads data present" and wrongly dropped the ad invoices from overhead).
     // One ad cost, never two that overlap (shared/adBilling.js): the Ads API spend when it has data
     // for the window, else the larger of the per-product ad spend and the ad invoices billed.
     const adChoice = chooseAdCost({
-        apiSpend: ppc?.summary?.totalSpend, adsDataPresent: Boolean(ppc && ppc.summary),
+        apiSpend: ppc?.summary?.totalSpend, adsDataPresent: ppc?.found === true,
         perProductSpend: totals?.adsSpend, overhead,
     });
     const ppcSpend = adChoice.adSpend;
@@ -257,7 +291,8 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
         DashboardSummary.getDashboardPhase2(userId, country, region),
         PPCAnalysis.getPPCKPISummary(userId, country, region, start, end),
         PPCAnalysis.getWastedSpendKeywords(userId, country, region, 1, 1, start, end),
-        getExpectedReimbursements(userId, country, region),
+        // A picked range filters the claims by date; the default window stays the last 30 days.
+        getExpectedReimbursements(userId, country, region, new Date(), range?.startDate && range?.endDate ? { startDate: range.startDate, endDate: range.endDate } : null),
         getTopOpportunitiesForMarketplace(userId, country, region),
         getFinanceSlices(userId, country, region, financeWindow),
     ]);
@@ -585,5 +620,7 @@ module.exports = {
     computeUsdDaily,
     loadMarketplaceCogs,
     isWithinLast30Days,
+    isWithinRange,
+    getExpectedReimbursements,
     mapLimited,
 };

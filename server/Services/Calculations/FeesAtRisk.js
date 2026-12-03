@@ -7,6 +7,8 @@
  * surcharge estimate from the monthly storage fee report (weekly signals), shown only
  * when that report was read. Returns processing has no threshold data yet.
  */
+// A product's aged surcharge becomes a TASK only above this (Inventory_.js, tasks-logics.xlsx).
+const { AGED_SURCHARGE_MIN_USD } = require('./Inventory_.js');
 const NOT_INCLUDED = ['returns processing fee'];
 const FRESH_DAYS = 3;
 const yes = (v) => ['yes', 'y', 'true', '1'].includes(String(v ?? '').trim().toLowerCase());
@@ -31,13 +33,14 @@ function feesAtRiskFromPlanning(doc, now = new Date(), storage = null) {
     let agedAmount = 0;
     let agedKnown = false;
     const agedAsins = new Set();
+    const agedByAsin = new Map();
     const lowFeeAsins = new Set();
     let lowFeeKnown = false;
     for (const row of doc.data || []) {
         if (row?.estimated_ais_total !== null && row?.estimated_ais_total !== undefined) {
             agedKnown = true;
             const amount = Number(row.estimated_ais_total) || 0;
-            if (amount > 0) { agedAmount += amount; agedAsins.add(row.asin); }
+            if (amount > 0) { agedAmount += amount; agedAsins.add(row.asin); agedByAsin.set(row.asin, (agedByAsin.get(row.asin) || 0) + amount); }
         }
         if (row?.low_inventory_level_fee_applied !== null && row?.low_inventory_level_fee_applied !== undefined) {
             lowFeeKnown = true;
@@ -49,7 +52,15 @@ function feesAtRiskFromPlanning(doc, now = new Date(), storage = null) {
         available,
         reason: available ? null : 'columns_missing',
         reportDate: doc.createdAt,
-        agedSurcharge: agedKnown ? { amount: Math.round(agedAmount * 100) / 100, products: agedAsins.size } : null,
+        // overThreshold: products whose own estimate is over the task threshold (these appear as tasks);
+        // belowThreshold: the smaller amounts, still real fees but too small per product to be a task.
+        agedSurcharge: agedKnown ? (() => {
+            const total = Math.round(agedAmount * 100) / 100;
+            let over = 0;
+            for (const v of agedByAsin.values()) if (v > AGED_SURCHARGE_MIN_USD) over += v;
+            over = Math.round(over * 100) / 100;
+            return { amount: total, products: agedAsins.size, overThreshold: over, belowThreshold: Math.round((total - over) * 100) / 100, taskThreshold: AGED_SURCHARGE_MIN_USD };
+        })() : null,
         lowInventoryFee: lowFeeKnown ? { products: lowFeeAsins.size } : null,
         storageUtilization,
         notIncluded

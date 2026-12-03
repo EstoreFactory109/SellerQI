@@ -195,7 +195,15 @@ IssueSummarySchema.statics.upsertIssueSummary = async function(userId, country, 
  * @returns {Promise<Document|null>} Issue summary document or null
  */
 IssueSummarySchema.statics.getIssueSummary = async function(userId, country, region) {
-    return this.findOne({ userId, country, region }).lean();
+    const summary = await this.findOne({ userId, country, region }).lean();
+    if (!summary) return summary;
+    // The issue totals are the OPEN TASKS (the Tasks page's list), read live: the stored per-check
+    // totals were a separate engine that never matched it, and are only recalculated weekly. A
+    // marketplace with no tasks yet keeps its stored numbers.
+    const { getOpenTaskCounts, fieldsFromCounts } = require('../../Services/Calculations/TaskCounts.js');
+    const counts = await getOpenTaskCounts(userId, country, region);
+    if (!counts || !counts.hasTasks) return summary;
+    return { ...summary, ...fieldsFromCounts(counts).summary };
 };
 
 /**

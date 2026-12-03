@@ -768,15 +768,15 @@ const calculateSponsoredAdsErrors = (
     aggregatedSearchTerms.forEach((term) => {
         const spendOverPrice = !(referencePrice > 0) || term.spend > referencePrice;
         if (term.clicks >= SEARCH_TERM_MIN_CLICKS && term.sales < 0.01 && spendOverPrice && !isNegated(negatedIndex, term)) {
-            totalErrors++;
-            // Its spend is already inside its keyword's amount when that keyword is
-            // itself flagged as wasted: count it once.
+            // Its spend is already inside its keyword's amount when that keyword is itself
+            // flagged as wasted, and fixing the keyword fixes the term: report it once, as the
+            // keyword. (It used to stay on the list as a second issue worth $0.)
             const underWastedKeyword = wastedKeywordKeys.has(
                 `${String(term.keyword || '').toLowerCase()}|${term.campaignId || ''}|${term.adGroupId || term.adGroupName || ''}`
             );
-            const amount = underWastedKeyword
-                ? 0
-                : computeSponsoredAdsAmount({ errorType: 'search_term_zero_sales', spend: term.spend, sales: term.sales });
+            if (underWastedKeyword) return;
+            totalErrors++;
+            const amount = computeSponsoredAdsAmount({ errorType: 'search_term_zero_sales', spend: term.spend, sales: term.sales });
             totalAmount += amount;
             errorDetails.push({
                 searchTerm: term.searchTerm,
@@ -2070,6 +2070,20 @@ const analyseData = async (data, userId = null, options = {}) => {
         }
     }
     
+    // The issue totals are the OPEN TASKS, the same list the Tasks page shows (see TaskCounts). The
+    // per-check totals computed above stay available to the issue detail data, but everything that
+    // reads these six fields (history, weekly email, issue summary, reports) gets the task counts.
+    // A marketplace with no tasks yet keeps the computed numbers.
+    if (userId) {
+        try {
+            const { getOpenTaskCounts, fieldsFromCounts } = require('./TaskCounts.js');
+            const taskCounts = await getOpenTaskCounts(userId, country, region);
+            if (taskCounts && taskCounts.hasTasks) Object.assign(dashboardData, fieldsFromCounts(taskCounts).dashboard);
+        } catch (error) {
+            logger.warn('Could not read open task counts for the issue totals', { message: error.message });
+        }
+    }
+
     const totalCalcTime = Date.now() - calcStartTime;
     logger.info(`[PERF] DashboardCalculation TOTAL time: ${totalCalcTime}ms`);
     logger.info("=== DashboardCalculation: Returning dashboard data ===");

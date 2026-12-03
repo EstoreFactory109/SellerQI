@@ -82,7 +82,7 @@ async function processUserHistory(userId, country, region) {
 
         const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
         const healthScore = analyseResult.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
-        const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
+        const numberOfProductsWithIssues = dashboardData.numberOfProductsWithIssues ?? (dashboardData.productWiseError?.length || 0);
         const productCounts = summarizeProducts(dashboardData.TotalProduct);
         const totalProducts = productCounts.products;
 

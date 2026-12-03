@@ -34,6 +34,8 @@ import {
   fetchAutoCampaignInsights,
   selectPPCKPISummary,
   selectPPCKPISummaryLoading,
+  selectPPCKPISummaryError,
+  selectPPCKPISummaryRangeKey,
   selectPPCTabCounts,
   selectPPCTabCountsLoading,
   selectHighAcosCampaigns,
@@ -58,6 +60,7 @@ import {
   resetTabPagination
 } from '../../redux/slices/PPCCampaignAnalysisSlice.js';
 import { COLORS, InfoTooltip } from '../../Components/Shared/index.js';
+import { selectPpcKpiForRange } from '../../utils/dashboardPpcWindow.js';
 import CampaignAuditKpis, { useCampaignAuditKpis } from '../../Components/Dashboard/SamePageComponents/CampaignAuditKpis.jsx';
 
 import { parseLocalDate } from '../../utils/dateUtils.js';
@@ -379,6 +382,8 @@ const PPCDashboard = () => {
   // Get KPI summary from new optimized endpoint
   const ppcKPISummary = useSelector(selectPPCKPISummary);
   const ppcKPISummaryLoading = useSelector(selectPPCKPISummaryLoading);
+  const ppcKPISummaryError = useSelector(selectPPCKPISummaryError);
+  const ppcKPISummaryRangeKey = useSelector(selectPPCKPISummaryRangeKey);
   
   // Get tab counts for badges (and to show only tabs with data)
   const ppcTabCounts = useSelector(selectPPCTabCounts);
@@ -1858,7 +1863,18 @@ const PPCDashboard = () => {
   // is always the authoritative source for ALL five PPC KPIs over the
   // currently selected window. Legacy slices remain only as zero-data
   // fallbacks for users whose accounts haven't been ingested yet.
-  const kpiData = useCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend });
+  // Same window rule as the Dashboard's Ads boxes (selectPpcKpiForRange): a picked window with no ads
+  // data shows zeros, not the 30-day fallback, so the boxes match on both pages.
+  const ppcKpiRange = useMemo(() => selectPpcKpiForRange({
+    kpiSummary: ppcKPISummary,
+    kpiRangeKey: ppcKPISummaryRangeKey,
+    kpiLoading: ppcKPISummaryLoading,
+    kpiError: ppcKPISummaryError,
+    startDate: info?.startDate || null,
+    endDate: info?.endDate || null,
+    calendarMode: info?.calendarMode,
+  }), [ppcKPISummary, ppcKPISummaryRangeKey, ppcKPISummaryLoading, ppcKPISummaryError, info?.startDate, info?.endDate, info?.calendarMode]);
+  const kpiData = useCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range: ppcKpiRange });
 
   const formatYAxis = (value) => {
     return formatYAxisCurrency(value, currency);

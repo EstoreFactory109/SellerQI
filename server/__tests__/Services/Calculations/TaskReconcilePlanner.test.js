@@ -406,3 +406,45 @@ describe('TaskReconcilePlanner', () => {
         });
     });
 });
+
+describe('stale open tasks (STALE_OPEN_DAYS backstop)', () => {
+    const { STALE_OPEN_DAYS } = require('../../../Services/Calculations/TaskReconcilePlanner.js');
+    // A marketplace that WAS reconciled: one profitability task is still detected.
+    const live = () => desiredTask({ asin: 'B0LIVE0001' });
+    const liveStored = () => storedTask({ asin: 'B0LIVE0001' });
+    // inventory's source is not covered this run (stale report / check switched off).
+    const COVERAGE = { ...ALL_COVERED, inventory: false };
+    const stranded = (over = {}) => storedTask({ errorCategory: 'inventory', errorType: 'stranded_inventory', asin: 'B0STRAND01', renderData: {}, ...over });
+    const resolvedIds = (ops) => ops.filter(o => o.updateOne?.update?.$set?.status === 'resolved').map(o => o.updateOne.filter._id);
+
+    it('resolves a pending task not seen for 21+ days even though its source is uncovered', () => {
+        const old = stranded({ lastSeenAt: daysAgo(STALE_OPEN_DAYS + 1) });
+        const { ops, summary } = planReconcile({ existing: [liveStored(), old], desired: [live()], coverage: COVERAGE, scope: SCOPE, now: NOW });
+        expect(resolvedIds(ops)).toEqual([old._id]);
+        expect(summary.staleResolved).toBe(1);
+    });
+
+    it('keeps a recently seen task whose source is uncovered', () => {
+        const fresh = stranded({ lastSeenAt: daysAgo(3) });
+        const { ops } = planReconcile({ existing: [liveStored(), fresh], desired: [live()], coverage: COVERAGE, scope: SCOPE, now: NOW });
+        expect(resolvedIds(ops)).toEqual([]);
+    });
+
+    it('leaves a marketplace alone when nothing in it was detected this run (a frozen account)', () => {
+        const old = stranded({ lastSeenAt: daysAgo(60) });
+        const { ops } = planReconcile({ existing: [old], desired: [], coverage: COVERAGE, scope: SCOPE, now: NOW });
+        expect(resolvedIds(ops)).toEqual([]);
+    });
+
+    it('never closes work the team has started', () => {
+        const working = stranded({ status: 'in_progress', lastSeenAt: daysAgo(60) });
+        const { ops } = planReconcile({ existing: [liveStored(), working], desired: [live()], coverage: COVERAGE, scope: SCOPE, now: NOW });
+        expect(resolvedIds(ops)).toEqual([]);
+    });
+
+    it('does not mass-resolve: the rail holds a source whose open tasks are nearly all stale', () => {
+        const many = Array.from({ length: RAIL_MIN_TASKS }, (_, i) => stranded({ asin: `B0STALE${String(i).padStart(3, '0')}`, lastSeenAt: daysAgo(40) }));
+        const { ops } = planReconcile({ existing: [liveStored(), ...many], desired: [live()], coverage: COVERAGE, scope: SCOPE, now: NOW });
+        expect(resolvedIds(ops)).toEqual([]);
+    });
+});

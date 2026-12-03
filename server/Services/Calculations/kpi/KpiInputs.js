@@ -17,7 +17,8 @@ const RemovalReceipt = require('../../../models/inventory/RemovalReceiptModel.js
 const { getAsinFinanceForWindow } = require('../../Finance/AsinFinanceWindowService.js');
 const { getFBAReimbursementsData } = require('../../Finance/FBAReimbursementsService.js');
 const logger = require('../../../utils/Logger.js');
-const { SUPPRESSED_SALES_LOOKBACK_DAYS } = require('./KpiRules.js');
+const { SUPPRESSED_SALES_LOOKBACK_DAYS, FBA_FEE_MIN_SNAPSHOT_GAP_DAYS } = require('./KpiRules.js');
+const { getCurrencyCode } = require('../../../utils/marketplaceCurrency.js');
 const { freshInventoryReportOrNull } = require('../InventoryReportFreshness.js');
 
 const iso = (value) => {
@@ -502,9 +503,63 @@ function buildPlanning(doc) {
 }
 
 /**
- * The two newest weekly FBA fee-estimate snapshots, per SKU: size tier and the
- * expected per-unit fulfilment fee (the report's column name has changed over time,
- * so the first one present is used).
+ * Amazon's fee-estimate report has one row per SKU PER STORE: a North America account receives
+ * its US, CA and MX rows (a UK account also gets DE, FR, AE...), each in that store's currency.
+ * Only the account's own store belongs in its snapshot; keyed by SKU alone the last row won, so
+ * one batch could hold the Mexican-peso fee and the next the Canadian-dollar one, and the
+ * comparison reported a fee "increase" from 4.90 to 152.06.
+ *
+ * The store column is matched first (Amazon writes GB for the UK); the currency column is the
+ * fallback. Rows with neither column (older data) are all kept.
+ */
+const STORE_ALIASES = { UK: 'GB' };
+function isOwnStoreRow(row, country) {
+    const own = String(country || '').toUpperCase();
+    const store = String(row?.['amazon-store'] || '').trim().toUpperCase();
+    if (store) return store === own || store === (STORE_ALIASES[own] || own);
+    const currency = String(row?.currency || '').trim().toUpperCase();
+    if (currency) return currency === getCurrencyCode(own);
+    return null; // no store information on this row
+}
+
+/** One batch of report rows -> { asin, sizeTier, fee, productGroup } per SKU, own store only. */
+function buildFeeSnapshot(items, country) {
+    const FEE_COLUMNS = ['expected-fulfillment-fee-per-unit', 'expected-domestic-fulfilment-fee-per-unit', 'estimated-pick-pack-fee-per-unit'];
+    const rows = Array.isArray(items) ? items : [];
+    const flags = rows.map((r) => isOwnStoreRow(r, country));
+    // Rows that say which store they are for are filtered; rows that do not are kept only when
+    // no row in the batch says (a batch with store information never mixes the two).
+    const batchHasStoreInfo = flags.some((f) => f !== null);
+    const bySku = {};
+    rows.forEach((item, i) => {
+        if (!item.sku) return;
+        if (batchHasStoreInfo ? flags[i] !== true : false) return;
+        const feeKey = FEE_COLUMNS.find((k) => toNum(item[k]) !== null);
+        bySku[item.sku] = {
+            asin: item.asin || '',
+            sizeTier: String(item['product-size-tier'] || '').trim(),
+            fee: feeKey ? toNum(item[feeKey]) : null,
+            productGroup: String(item['product-group'] || '').trim()
+        };
+    });
+    return bySku;
+}
+
+/**
+ * The newest batch and the newest batch at least `minGapDays` older than it. Two batches saved
+ * on the same day are one report fetched twice, not a week apart.
+ * @param {Array<{_id, at: Date}>} batches newest first
+ */
+function pickFeeBatches(batches, minGapDays = FBA_FEE_MIN_SNAPSHOT_GAP_DAYS) {
+    if (!Array.isArray(batches) || batches.length === 0) return { newest: null, previous: null };
+    const newest = batches[0];
+    const limit = new Date(newest.at).getTime() - minGapDays * DAY_MS;
+    const previous = batches.slice(1).find((b) => new Date(b.at).getTime() <= limit) || null;
+    return { newest, previous };
+}
+
+/**
+ * The newest weekly fee-estimate snapshot and the one before it (own store only).
  */
 async function loadFbaFeeSnapshots(userId, country, region) {
     const ProductWiseFBADataItem = require('../../../models/inventory/ProductWiseFBADataItemModel.js');
@@ -513,28 +568,17 @@ async function loadFbaFeeSnapshots(userId, country, region) {
         { $match: filter },
         { $group: { _id: '$batchId', at: { $max: '$createdAt' } } },
         { $sort: { at: -1 } },
-        { $limit: 2 }
+        { $limit: 6 }
     ]);
     if (batches.length === 0) return null;
-    const FEE_COLUMNS = ['expected-fulfillment-fee-per-unit', 'expected-domestic-fulfilment-fee-per-unit', 'estimated-pick-pack-fee-per-unit'];
+    const { newest, previous } = pickFeeBatches(batches);
     const snapshot = async (batch) => {
         const items = await ProductWiseFBADataItem.find({ batchId: batch._id }).lean();
-        const bySku = {};
-        for (const item of items) {
-            if (!item.sku) continue;
-            const feeKey = FEE_COLUMNS.find(k => toNum(item[k]) !== null);
-            bySku[item.sku] = {
-                asin: item.asin || '',
-                sizeTier: String(item['product-size-tier'] || '').trim(),
-                fee: feeKey ? toNum(item[feeKey]) : null,
-                productGroup: String(item['product-group'] || '').trim()
-            };
-        }
-        return { at: iso(batch.at), bySku };
+        return { at: iso(batch.at), bySku: buildFeeSnapshot(items, country) };
     };
     return {
-        newest: await snapshot(batches[0]),
-        previous: batches[1] ? await snapshot(batches[1]) : null
+        newest: await snapshot(newest),
+        previous: previous ? await snapshot(previous) : null
     };
 }
 
@@ -733,6 +777,8 @@ module.exports = {
     loadTacosSeries,
     loadReviewSnapshots,
     loadFbaFeeSnapshots,
+    buildFeeSnapshot,
+    pickFeeBatches,
     loadBrandOffers,
     buildRestock,
     buildPlanning,

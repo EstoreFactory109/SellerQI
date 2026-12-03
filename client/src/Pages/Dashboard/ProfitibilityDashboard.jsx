@@ -24,6 +24,7 @@ import {
 import { devLog } from '../../utils/devLogger.js';
 import axios from 'axios';
 import { fetchLatestPPCMetrics, selectPPCSummary, selectPPCDateWiseMetrics, selectLatestPPCMetricsLoading } from '../../redux/slices/PPCMetricsSlice.js';
+import useAdSpendForWindow from '../../hooks/useAdSpendForWindow.js';
 import { fetchPPCKPISummary, selectPPCKPISummary } from '../../redux/slices/PPCCampaignAnalysisSlice.js';
 import {
   fetchProfitabilityDateRange,
@@ -57,6 +58,9 @@ const createEmptyProfitabilityData = (startDate, endDate) => {
 };
 
 /** One point per day in the selected range; values from dailyMap keyed by YYYY-MM-DD. */
+// Development-only warning (it was called in two places but never defined, so a bad row would throw).
+const devWarn = (...args) => { if (import.meta.env?.DEV) console.warn(...args); };
+
 const buildConstrainedChartSeries = (queryDates, dailyMap) => {
   if (!queryDates?.ready) return [];
   return enumerateDatesInRange(queryDates.startDate, queryDates.endDate).map((ymd) => {
@@ -298,68 +302,27 @@ const ProfitabilityDashboard = () => {
   // entered (the same count the Dashboard's Gross Profit card uses).
   const cogsCompletion = useMemo(() => computeCostCoverage(financeDashAsinWise, cogsValues), [financeDashAsinWise, cogsValues]);
 
+  // Ads API spend / sales / presence for this exact window (shared with the Dashboard's profit card).
+  const adWindow = useAdSpendForWindow({
+    ready: queryDates.ready,
+    startDate: queryDates.startDate,
+    endDate: queryDates.endDate,
+    calendarMode,
+  });
+
   const metrics = useMemo(() => {
     
-    // PPC spend calculation
-    let adSpend = 0;
-    const isDateRangeSelected = queryDates.ready;
-    
-    const getFilteredPPCDateBounds = () => {
-      const start = parseLocalDate(queryDates.startDate);
-      const end = parseLocalDate(queryDates.endDate);
-      start.setHours(0, 0, 0, 0);
-      end.setHours(23, 59, 59, 999);
-      return { start, end };
-    };
+    // Ad spend and ad sales: the Ads API figures for the EXACT window on screen, the same source (and
+    // the same hook) as the Dashboard's profit card, so a picked range cannot disagree between them.
+    // (This used to sum the rolling 30-day rollup, which drops days beyond it and ad invoices.)
+    const adSpend = adWindow.apiSpend;
+    const ppcSales = adWindow.apiSales;
+    const acos = ppcSales > 0 ? (adSpend / ppcSales) * 100 : 0;
 
-    const getFilteredPPCSpend = () => {
-      if (!ppcDateWiseMetrics || ppcDateWiseMetrics.length === 0) return 0;
-      if (!isDateRangeSelected) return 0;
-      const { start, end } = getFilteredPPCDateBounds();
-      return ppcDateWiseMetrics
-        .filter(item => {
-          const itemDate = new Date(item.date);
-          return itemDate >= start && itemDate <= end;
-        })
-        .reduce((sum, item) => sum + (item.spend || 0), 0);
-    };
-
-    const getFilteredPPCSales = () => {
-      if (!ppcDateWiseMetrics || ppcDateWiseMetrics.length === 0) return 0;
-      if (!isDateRangeSelected) return 0;
-      const { start, end } = getFilteredPPCDateBounds();
-      return ppcDateWiseMetrics
-        .filter(item => {
-          const itemDate = new Date(item.date);
-          return itemDate >= start && itemDate <= end;
-        })
-        .reduce((sum, item) => sum + (item.sales || 0), 0);
-    };
-
-    if (isDateRangeSelected) {
-      adSpend = getFilteredPPCSpend();
-    } else if ((ppcKPISummary?.spend ?? 0) > 0 || (ppcKPISummary?.sales ?? 0) > 0) {
-      adSpend = ppcKPISummary.spend || 0;
-    } else if (ppcSummary?.totalSpend > 0) {
-      adSpend = ppcSummary.totalSpend;
-    }
-    
     const t = hasFinanceData ? financeDashTotals : null;
     const totalSales = t?.productSales != null
       ? Number(t.productSales)
       : 0;
-
-    // PPC Sales and ACOS from PPCMetrics only
-    let ppcSales = 0;
-    let acos = 0;
-    if (isDateRangeSelected) {
-      ppcSales = getFilteredPPCSales();
-    } else if ((ppcKPISummary?.spend ?? 0) > 0 || (ppcKPISummary?.sales ?? 0) > 0) {
-      ppcSales = ppcKPISummary.sales || 0;
-    } else if (ppcSummary?.totalSales > 0 || ppcSummary?.totalSpend > 0) {
-      ppcSales = ppcSummary.totalSales || 0;
-    }
-    acos = ppcSales > 0 ? (adSpend / ppcSales) * 100 : 0;
 
     // ── Per-ASIN expenses from financeDashTotals ──
     const totalUnitsSold = t?.units != null ? Number(t.units) : 0;
@@ -391,7 +354,7 @@ const ProfitabilityDashboard = () => {
     // spend when it has data, else the larger of the per-product ad spend and the ad invoices.
     const adChoice = chooseAdCost({
       apiSpend: adSpend,
-      adsDataPresent: (ppcDateWiseMetrics?.length || 0) > 0 || Number(ppcKPISummary?.dataAvailability?.ppcDaysWithData) > 0,
+      adsDataPresent: adWindow.adsDataPresent,
       perProductSpend: t?.adsSpend,
       overhead: financeDashOverhead,
     });
@@ -526,7 +489,7 @@ const ProfitabilityDashboard = () => {
     ] : [];
 
     return { row1, row2 };
-  }, [queryDates.ready, queryDates.startDate, queryDates.endDate, ppcSummary, ppcKPISummary, ppcDateWiseMetrics, marketplaceCountry, reclaimsVat, currency, financeDashTotals, hasFinanceData, financeDashOverhead, financeDashAsinWise, cogsValues, cogsCompletion]);
+  }, [queryDates.ready, queryDates.startDate, queryDates.endDate, adWindow.apiSpend, adWindow.apiSales, adWindow.adsDataPresent, marketplaceCountry, reclaimsVat, currency, financeDashTotals, hasFinanceData, financeDashOverhead, financeDashAsinWise, cogsValues, cogsCompletion]);
 
   // Prepare data for CSV/Excel export
   const prepareProfitabilityData = () => {
@@ -1284,7 +1247,7 @@ const ProfitabilityDashboard = () => {
               style={{ marginBottom: '10px' }}
             >
               {/* Show skeleton when loading OR when metricsData is not yet available (initial state) */}
-              {(!profitabilityDates.bootstrapped || !queryDates.ready || financeDashLoading || !financeDashFetched) ? (
+              {(!profitabilityDates.bootstrapped || !queryDates.ready || financeDashLoading || !financeDashFetched || adWindow.waiting) ? (
                 <div className="flex flex-nowrap items-stretch gap-2 w-full overflow-visible">
                   {[...Array(6)].map((_, i) => (
                     <div key={i} className="animate-pulse flex-1 min-w-[120px]" style={{ background: COLORS.surface, borderRadius: '6px', border: `1px solid ${COLORS.border}`, padding: '16px' }}>
@@ -1318,7 +1281,7 @@ const ProfitabilityDashboard = () => {
                       <BarChart3 className="w-4 h-4" style={{ color: '#60a5fa' }} />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Gross Profit vs Total Sales</h3>
+                          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
                           {(financeDashLoading || !queryDates.ready) && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: '#60a5fa' }} />
                           )}
@@ -1337,7 +1300,7 @@ const ProfitabilityDashboard = () => {
                     <div className="flex items-center gap-3 text-xs">
                       <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#22c55e' }}></div>
-                        <span style={{ color: '#9ca3af' }}>Gross Profit</span>
+                        <span style={{ color: '#9ca3af' }} title="Sales minus Amazon fees and ad spend, before product costs, overhead and reimbursements. The Gross Profit figure above also includes those.">Sales minus fees &amp; ads</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#3b82f6' }}></div>
@@ -1399,7 +1362,7 @@ const ProfitabilityDashboard = () => {
                           fontSize: '14px',
                           color: '#f3f4f6'
                         }}
-                        formatter={(value, name) => [formatCurrencyWithLocale(value, currency, 2), name === 'grossProfit' ? 'Gross Profit' : 'Total Sales']}
+                        formatter={(value, name) => [formatCurrencyWithLocale(value, currency, 2), name === 'grossProfit' ? 'Sales minus fees & ads' : 'Total Sales']}
                         labelFormatter={(label) => `Date: ${label}`}
                         labelStyle={{ color: '#f3f4f6' }}
                       />

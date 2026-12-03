@@ -346,6 +346,14 @@ class CreateTaskService {
         if (Array.isArray(data.kpiTasks)) {
             tasks.push(...data.kpiTasks.map(task => ({ status: TaskStatus.PENDING, ...task })));
         }
+        // The account-level "new negative feedback" task and the per-order feedback tasks describe
+        // the same thing. Where the per-order check ran (its source is covered, even with no
+        // feedback found), only it is raised.
+        if (data.coverage && data.coverage['kpi.sellerFeedback'] === true) {
+            for (let i = tasks.length - 1; i >= 0; i--) {
+                if (tasks[i].errorCategory === 'account' && tasks[i].errorType === 'negativeFeedbacks') tasks.splice(i, 1);
+            }
+        }
         // One task per problem (TaskIdentity). Where two states of one problem were both
         // raised, the worse wins: an empty shelf's out-of-stock task (with its lost sales)
         // stands in for the product's restock task, which Amazon's alert also raises for

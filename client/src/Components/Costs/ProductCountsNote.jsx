@@ -11,14 +11,13 @@ const plural = (n, one, many) => `${Number(n).toLocaleString()} ${Number(n) === 
 export default function ProductCountsNote({ total: totalProp, sold, listings, showMarketplace = true }) {
   const hasSold = Number.isFinite(Number(sold)) && sold != null;
   let total = Number.isFinite(Number(totalProp)) && totalProp != null ? Number(totalProp) : null;
-  // Products that sold are products in the marketplace, so the total can never be below them. A "0
-  // products" next to products that sold only means the product list has not been loaded for this
-  // marketplace yet: say nothing about the total rather than something impossible.
-  if (total != null && hasSold && Number(sold) > 0) {
-    if (total === 0) total = null;
-    else if (total < Number(sold)) total = Number(sold);
-  }
+  // A "0 products" next to products that sold only means the product list has not been loaded for
+  // this marketplace yet: say nothing about the total rather than something impossible. A total below
+  // the sold count is shown as it is (it used to be raised to the sold count, which hid a product list
+  // that was missing products); the hint says why the two can differ.
+  if (total === 0 && hasSold && Number(sold) > 0) total = null;
   const hasTotal = total != null;
+  const soldBeyondList = hasTotal && hasSold && Number(sold) > total;
   if (!hasTotal && !hasSold) return null;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: COLORS.textSecondary }} data-testid="product-counts-note">
@@ -28,7 +27,7 @@ export default function ProductCountsNote({ total: totalProp, sold, listings, sh
             <strong style={{ color: COLORS.textPrimary }}>{plural(total, 'product', 'products')}</strong>
             {/* The Your Products page counts listings (one per SKU); say so when that is a different number. */}
             {Number(listings) > total ? ` (${plural(listings, 'listing', 'listings')})` : ''}
-            {showMarketplace ? ' in this marketplace' : ''}
+            {showMarketplace ? (soldBeyondList ? ' in your listings' : ' in this marketplace') : ''}
           </>
         )}
         {hasTotal && hasSold && ' · '}
@@ -39,7 +38,9 @@ export default function ProductCountsNote({ total: totalProp, sold, listings, sh
           </>
         )}
       </span>
-      <InfoTooltip text="Products are counted once each, however many listings (SKUs) they have. The products that sold in the selected dates are the ones that change your profit, so those are the costs that matter first." position="left" />
+      <InfoTooltip text={soldBeyondList
+        ? 'More products sold than are in your listings: some products that sold are no longer listed (deleted) or have not been synced yet. Products are counted once each, however many listings (SKUs) they have.'
+        : 'Products are counted once each, however many listings (SKUs) they have. The products that sold in the selected dates are the ones that change your profit, so those are the costs that matter first.'} position="left" />
     </span>
   );
 }

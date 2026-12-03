@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useReimbursementData } from '../../hooks/usePageData';
+import { reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
 import { PageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
@@ -106,63 +107,17 @@ const ReimbursementDashboard = () => {
     }
   };
 
-  /**
-   * Check if a date is within the last 30 days
-   * Handles multiple date formats:
-   * - MM/YYYY format (e.g., "12/2025") - checks if month is within last 30 days
-   * - YYYY-MM-DD format (e.g., "2025-12-15")
-   * - ISO format (e.g., "2025-12-15T00:00:00.000Z")
-   * - Empty/null dates - returns true (include items without dates)
-   */
-  const isWithinLast30Days = (dateValue) => {
-    if (!dateValue || dateValue === 'N/A' || dateValue === '') {
-      // If no date, include the item (don't filter out)
-      return true;
-    }
-
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
-    
-    // Check if it's MM/YYYY format (e.g., "12/2025" or "01/2026")
-    const mmYYYYMatch = dateValue.match(/^(\d{1,2})\/(\d{4})$/);
-    if (mmYYYYMatch) {
-      const month = parseInt(mmYYYYMatch[1], 10);
-      const year = parseInt(mmYYYYMatch[2], 10);
-      
-      // Create date for the first day of that month
-      const itemDate = new Date(year, month - 1, 1);
-      // Create date for the last day of that month
-      const lastDayOfMonth = new Date(year, month, 0);
-      
-      // Check if the month overlaps with the last 30 days
-      // The month is within range if its last day is >= thirtyDaysAgo AND first day is <= now
-      return lastDayOfMonth >= thirtyDaysAgo && itemDate <= now;
-    }
-
-    // For other date formats (YYYY-MM-DD, ISO, etc.), try to parse directly
-    try {
-      const itemDate = new Date(dateValue);
-      if (isNaN(itemDate.getTime())) {
-        // Invalid date, include the item
-        return true;
-      }
-      return itemDate >= thirtyDaysAgo && itemDate <= now;
-    } catch {
-      // If parsing fails, include the item
-      return true;
-    }
-  };
-
-  /**
-   * Filter data array to only include items from the last 30 days
-   * @param {Array} data - Array of items with date field
-   * @param {string} dateField - Name of the date field (default: 'date')
-   * @returns {Array} Filtered array
-   */
-  const filterLast30Days = (data, dateField = 'date') => {
-    if (!Array.isArray(data)) return [];
-    return data.filter(item => isWithinLast30Days(item[dateField]));
-  };
+  // The window the Dashboard is showing: the last 30 days by default, or the picked range (same rule
+  // and same helper as the Dashboard's "Money Amazon Owes You" card).
+  const calendarMode = useSelector((state) => state.Dashboard?.DashBoardInfo?.calendarMode);
+  const windowStart = useSelector((state) => state.Dashboard?.DashBoardInfo?.startDate);
+  const windowEnd = useSelector((state) => state.Dashboard?.DashBoardInfo?.endDate);
+  const { picked: rangePicked, inWindow } = useMemo(
+    () => reimbursementWindowFilter({ calendarMode, startDate: windowStart, endDate: windowEnd }),
+    [calendarMode, windowStart, windowEnd]
+  );
+  const windowLabel = rangePicked ? `${String(windowStart).slice(0, 10)} to ${String(windowEnd).slice(0, 10)}` : 'last 30 days';
+  const filterByWindow = (data, dateField = 'date') => (Array.isArray(data) ? data.filter((item) => inWindow(item[dateField])) : []);
 
   // Export to CSV - includes summary totals and all table data
   const exportToCSV = () => {
@@ -348,36 +303,36 @@ const ReimbursementDashboard = () => {
 
   const totalPages = Math.ceil(filteredReimbursements.length / itemsPerPage);
 
-  // Filter inventory data to last 30 days for display in tables
+  // Filter inventory data to the window on screen for display in tables
   // Also exclude negative expected amounts (as per Refunds system)
   // Note: Shipment data is NOT filtered (as requested)
   const filteredLostInventoryData = useMemo(() => {
     const rawData = summary?.backendLostInventory?.data || [];
-    const dateFiltered = filterLast30Days(rawData, 'date');
+    const dateFiltered = filterByWindow(rawData, 'date');
     // Exclude negative or zero expected amounts (matching Refunds system behavior)
     return dateFiltered.filter(item => (item.expectedAmount || 0) > 0);
-  }, [summary?.backendLostInventory?.data]);
+  }, [summary?.backendLostInventory?.data, inWindow]);
 
   const filteredDamagedInventoryData = useMemo(() => {
     const rawData = summary?.backendDamagedInventory?.data || [];
-    const dateFiltered = filterLast30Days(rawData, 'date');
+    const dateFiltered = filterByWindow(rawData, 'date');
     // Exclude negative or zero expected amounts (matching Refunds system behavior)
     return dateFiltered.filter(item => (item.expectedAmount || 0) > 0);
-  }, [summary?.backendDamagedInventory?.data]);
+  }, [summary?.backendDamagedInventory?.data, inWindow]);
 
   const filteredDisposedInventoryData = useMemo(() => {
     const rawData = summary?.backendDisposedInventory?.data || [];
-    const dateFiltered = filterLast30Days(rawData, 'date');
+    const dateFiltered = filterByWindow(rawData, 'date');
     // Exclude negative or zero expected amounts (matching Refunds system behavior)
     return dateFiltered.filter(item => (item.expectedAmount || 0) > 0);
-  }, [summary?.backendDisposedInventory?.data]);
+  }, [summary?.backendDisposedInventory?.data, inWindow]);
 
 
   // Calculate totals for each reimbursement type
   // Shipment: Use backend all-time total (no filtering)
   const shipmentTotal = summary?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
   
-  // Lost, Damaged, Disposed: Calculate from filtered data (last 30 days only)
+  // Lost, Damaged, Disposed: Calculate from filtered data (the window on screen)
   const lostInventoryTotal = useMemo(() => {
     return filteredLostInventoryData.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
   }, [filteredLostInventoryData]);
@@ -772,7 +727,7 @@ const ReimbursementDashboard = () => {
                     <>
                     <div className="flex items-center justify-between gap-4 flex-wrap" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>
-                          {filteredLostInventoryData.length} items — last 30 days, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredLostInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                           {filteredLostInventoryData.filter(item => item.isUnderpaid).length > 0 && (
                             <span className="ml-2 font-medium" style={{ color: COLORS.watch }}>
                               · {filteredLostInventoryData.filter(item => item.isUnderpaid).length} underpaid
@@ -872,7 +827,7 @@ const ReimbursementDashboard = () => {
                     <>
                       <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>
-                          {filteredDamagedInventoryData.length} items — last 30 days, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredDamagedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                         </span>
                         <span className="text-[15px] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(damagedInventoryTotal)}</span>
                     </div>
@@ -935,7 +890,7 @@ const ReimbursementDashboard = () => {
                     <>
                       <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>
-                          {filteredDisposedInventoryData.length} items — last 30 days, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredDisposedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                         </span>
                         <span className="text-[15px] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(disposedInventoryTotal)}</span>
             </div>

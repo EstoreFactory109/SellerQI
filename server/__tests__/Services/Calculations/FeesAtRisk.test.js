@@ -32,3 +32,19 @@ describe('feesAtRiskFromPlanning with storage utilization', () => {
         expect(feesAtRiskFromPlanning(null, new Date(), null).notIncluded).toContain('storage utilization surcharge');
     });
 });
+
+describe('aged surcharge split by the task threshold', () => {
+    const { feesAtRiskFromPlanning } = require('../../../Services/Calculations/FeesAtRisk.js');
+    const NOW = new Date('2026-12-02T20:00:00Z');
+    const doc = (rows) => ({ createdAt: new Date('2026-12-02T18:00:00Z'), data: rows });
+    it('over + below the $25 task threshold adds up to the total', () => {
+        const r = feesAtRiskFromPlanning(doc([
+            { asin: 'A', estimated_ais_total: 40 }, { asin: 'B', estimated_ais_total: 12.5 }, { asin: 'C', estimated_ais_total: 25 }, { asin: 'D', estimated_ais_total: 0 },
+        ]), NOW);
+        expect(r.agedSurcharge).toMatchObject({ amount: 77.5, products: 3, overThreshold: 40, belowThreshold: 37.5, taskThreshold: 25 });
+    });
+    it('a product counts once even when it has several rows', () => {
+        const r = feesAtRiskFromPlanning(doc([{ asin: 'A', estimated_ais_total: 15 }, { asin: 'A', estimated_ais_total: 15 }]), NOW);
+        expect(r.agedSurcharge).toMatchObject({ amount: 30, overThreshold: 30, belowThreshold: 0 });
+    });
+});

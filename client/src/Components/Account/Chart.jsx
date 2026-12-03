@@ -65,8 +65,8 @@ const IssuesLineChart = () => {
   console.log("🔍 TOTAL ISSUES DISPLAY ABOVE GRAPH:");
   console.log("Latest History Record:", latestHistoryRecord);
   console.log("Latest Total Issues (TotalNumberOfIssues):", latestValue);
-  console.log("📊 This is the EXACT same value as Dashboard's Total Issues box!");
-  console.log("🔢 Calculated from: Profitability + Sponsored Ads + Inventory + Ranking + Conversion + Account errors");
+  // Each weekly snapshot holds the OPEN TASKS at the time it was saved (older weeks were counted from
+  // the previous per-check engine), so it can differ from the live Dashboard number until the next snapshot.
   console.log("Trend Direction:", trendDirection);
   console.log("Trend Percentage:", trendPercentage + "%");
 

@@ -2498,7 +2498,7 @@ class ScheduledIntegration {
 
             const totalIssues = rankingErrors + conversionErrors + accountErrors + profitabilityErrors + sponsoredAdsErrors + inventoryErrors;
             const healthScore = getAnalyseData.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
-            const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
+            const numberOfProductsWithIssues = dashboardData.numberOfProductsWithIssues ?? (dashboardData.productWiseError?.length || 0);
             const productCounts = summarizeProducts(dashboardData.TotalProduct);
             const totalProducts = productCounts.products;
 
@@ -4641,7 +4641,7 @@ class ScheduledIntegration {
                         const healthScore = analysisResult.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
                         const histCounts = summarizeProducts(dd.TotalProduct);
                         await addAccountHistory(userId, Country, Region, healthScore,
-                            histCounts.products, dd.productWiseError?.length || 0, totalIssues, histCounts.listings);
+                            histCounts.products, dd.numberOfProductsWithIssues ?? (dd.productWiseError?.length || 0), totalIssues, histCounts.listings);
                     }
                 }
             } catch (historyError) {

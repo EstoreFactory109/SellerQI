@@ -78,7 +78,7 @@ async function resolveAdCost(userContext, startDate, endDate, totals, overhead) 
   }
   return chooseAdCost({
     apiSpend: ppc?.summary?.totalSpend,
-    adsDataPresent: Boolean(ppc && ppc.summary),
+    adsDataPresent: ppc?.found === true,
     perProductSpend: (totals || {}).adsSpend,
     overhead,
   });

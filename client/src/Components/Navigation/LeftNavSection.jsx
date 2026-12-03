@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
 import NavSearch from './NavSearch.jsx';
 import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slices/PageDataSlice.js';
-import { fetchTasks } from '../../redux/slices/TasksSlice.js';
+import { fetchTasks, selectOpenTasksCount, selectOpenTasksCountByCategory } from '../../redux/slices/TasksSlice.js';
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
@@ -169,7 +169,11 @@ const LeftNavSection = () => {
     const legacyAccountInfo = useSelector((state) => state.Dashboard.DashBoardInfo);
     const accountIssuesState = useSelector((state) => state.pageData?.issuesPaginated?.account || { data: null, loading: false });
     const accountInfo = accountIssuesState.data || legacyAccountInfo;
-    const accountIssuesCount = accountInfo?.totalAccountErrors || 0;
+    // Open account tasks, the same list the Dashboard's account issues and the Tasks page use; the stored
+    // per-check count is only the fallback until the tasks have loaded.
+    const openAccountTasks = useSelector((state) => selectOpenTasksCountByCategory(state, 'account'));
+    const tasksLoaded = useSelector((state) => Boolean(state.tasks?.lastFetched));
+    const accountIssuesCount = tasksLoaded ? openAccountTasks : (accountInfo?.totalAccountErrors || 0);
 
     React.useEffect(() => {
         if (!accountIssuesState.data && !accountIssuesState.loading) {
@@ -189,7 +193,8 @@ const LeftNavSection = () => {
 
     // Real pending Tasks count for the sidebar badge - same tasks list the Tasks page uses.
     const tasksState = useSelector((state) => state.tasks || { tasks: [], loading: false, lastFetched: null });
-    const pendingTasksCount = tasksState.tasks.filter(t => t.status !== 'completed').length;
+    // Same rule as the Tasks page: tasks the system resolved by itself are not pending.
+    const pendingTasksCount = useSelector(selectOpenTasksCount);
 
     React.useEffect(() => {
         if (!tasksState.lastFetched && !tasksState.loading) {

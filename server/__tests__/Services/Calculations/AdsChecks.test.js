@@ -136,10 +136,13 @@ describe('calculateSponsoredAdsErrors', () => {
         expect(ofType(run([], [term()], { negativeKeywords: negs }), 'search_term_zero_sales')).toHaveLength(0);
     });
 
-    it('does not count a term\'s spend twice when its keyword is itself wasted', () => {
+    it('reports a zero-sale term once, as its wasted keyword, not as a second issue', () => {
         const details = run([kw()], [term()]);
         expect(ofType(details, 'wasted_spend_keyword')[0].amount).toBe(20);
-        expect(ofType(details, 'search_term_zero_sales')[0].amount).toBe(0);
+        expect(ofType(details, 'search_term_zero_sales')).toHaveLength(0);
+        // the issue count carries it once too
+        expect(calculateSponsoredAdsErrors([], [kw(), CURRENT_KEYWORD], [term(), CURRENT_TERM], [], [], OPTS).totalErrors)
+            .toBe(ofType(details, 'wasted_spend_keyword').length);
     });
 
     it('keeps the term\'s amount when its keyword is not flagged', () => {
