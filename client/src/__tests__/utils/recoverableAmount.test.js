@@ -14,9 +14,9 @@ describe('Dashboard open task recovery', () => {
     expect(src).not.toMatch(/topOpportunities\.totalRecoverableAmount\s*\|\|/);
     expect(src).not.toMatch(/topOpportunities\.potentialProfitImpact\s*\|\|/);
   });
-  it('the Fees at Risk footnote explains the over-threshold split', () => {
-    expect(src).toMatch(/belowThreshold/);
-    expect(src).toMatch(/appear as tasks/);
+  it('keeps Fees at Risk compact while linking to its task breakdown', () => {
+    expect(src).toMatch(/Amazon estimates; returns fees not included/);
+    expect(src).toMatch(/highlight=fees/);
   });
 });
 
@@ -27,8 +27,8 @@ describe('Dashboard banner scope', () => {
   });
   it('keeps the account-wide figure separate from the shown fixes total', () => {
     expect(src).toMatch(/all your open tasks together/);
-    expect(src).toMatch(/Open Tasks Recoverable/);
-    expect(src).toMatch(/All open tasks/);
+    expect(src).toMatch(/Potential Profit/);
+    expect(src).toMatch(/Recoverable from open tasks/);
     expect(src).toMatch(/Shown fixes total/);
   });
   it('no longer says the top priorities and the account-wide dollars in one breath', () => {

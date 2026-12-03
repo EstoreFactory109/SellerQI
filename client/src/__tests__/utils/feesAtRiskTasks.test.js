@@ -50,6 +50,7 @@ describe('wiring', () => {
   it('the Tasks page reads the same endpoint, narrows to the matching tasks and can be cleared', () => {
     expect(tasks).toMatch(/\/api\/pagewise\/dashboard\/fees-at-risk/);
     expect(tasks).toMatch(/feeBreakdown\.matches\.has\(item\.taskId\)/);
+    expect(tasks).toMatch(/!feeHighlightActive && \(/);
     expect(tasks).toMatch(/next\.delete\('highlight'\)/);
   });
 });
