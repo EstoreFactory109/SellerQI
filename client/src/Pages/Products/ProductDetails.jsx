@@ -22,6 +22,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import axiosInstance from '../../config/axios.config.js';
 import { formatCurrencyWithLocale, formatYAxisCurrency } from '../../utils/currencyUtils.js';
 import { resolveProfitabilityQueryDates } from '../../utils/profitabilityDateRange.js';
+import { fetchTasks } from '../../redux/slices/TasksSlice.js';
+import { openTasksForAsin, buildProductTaskRows } from '../../utils/productTaskRows.js';
 import ProductPPCIssuesTable from '../../Components/ProductDetails/ProductPPCIssuesTable.jsx';
 import FbaInventorySection from '../../Components/ProductDetails/FbaInventorySection.jsx';
 import OfferActions from '../../Components/ProductDetails/OfferActions.jsx';
@@ -109,6 +111,45 @@ const FormattedMessageComponent = ({ message }) => {
         </>
     );
 };
+
+// Open tasks of one category as a table (profitability, ads and account issues). Same look as the
+// ranking / conversion / inventory tables.
+const TaskIssuesTable = ({ title, subtitle, rows }) => (
+    <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
+        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
+            <div>
+                <h3 className="text-sm font-bold text-gray-100">{title}</h3>
+                <p className="text-xs text-gray-400">{subtitle}</p>
+            </div>
+        </div>
+        <div className="w-full">
+            <table className="w-full table-fixed">
+                <thead>
+                    <tr className="bg-[#21262d]">
+                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue</th>
+                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Details</th>
+                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/4">How to Solve</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-[#30363d]">
+                    {rows.map((row, idx) => (
+                        <tr key={row.taskId || idx} className="text-sm text-gray-200 border-b border-[#30363d]">
+                            <td className="py-2 px-2 align-top">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">{row.issueHeading}</span>
+                            </td>
+                            <td className="py-2 px-2 align-top">
+                                <p className="text-xs text-gray-300 leading-relaxed break-words"><FormattedMessageComponent message={row.message} /></p>
+                            </td>
+                            <td className="py-2 px-2 align-top">
+                                <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">{row.solution}</p>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </div>
+);
 
 const getRankingAttributeKeyFromIssueHeading = (issueHeading = '') => {
     const lower = String(issueHeading).toLowerCase();
@@ -919,200 +960,28 @@ const Dashboard = () => {
 
     const displayConversionRate = conversionRateFromHistory ?? updatedProduct?.performance?.conversionRate ?? 0;
 
-    const rankingTableRows = useMemo(() => {
-        if (!updatedProduct?.rankingErrors?.data) return [];
-
-        const asin = updatedProduct.asin;
-        const sku = updatedProduct.sku || '';
-        const title = updatedProduct.name || updatedProduct.Title || 'N/A';
-        const fixedAttributes = updatedProduct.fixedAttributes || {};
-        const rows = [];
-
-        const pushRow = (sectionLabel, issueLabel, messageObj, howToSolve) => {
-            if (!messageObj) return;
-            const issueHeading = `${sectionLabel} | ${issueLabel}`;
-            const attributeKey = getRankingAttributeKeyFromIssueHeading(issueHeading);
-            const isFixed = attributeKey === 'title'
-                ? !!fixedAttributes.title?.fixed
-                : attributeKey === 'description'
-                    ? !!fixedAttributes.description?.fixed
-                    : attributeKey === 'bulletpoints'
-                        ? !!fixedAttributes.bulletpoints?.fixed
-                        : attributeKey === 'backend'
-                            ? !!fixedAttributes.generic_keyword?.fixed
-                            : false;
-            rows.push({
-                asin,
-                sku,
-                title,
-                issueHeading,
-                attributeKey,
-                isFixed,
-                message: messageObj,
-                solution: howToSolve
-            });
-        };
-
-        const titleData = updatedProduct.rankingErrors.data.TitleResult;
-        if (titleData?.charLim?.status === 'Error') {
-            pushRow('Title', 'Character Limit', titleData.charLim.Message, titleData.charLim.HowTOSolve);
-        }
-        if (titleData?.RestictedWords?.status === 'Error') {
-            pushRow('Title', 'Restricted Words', titleData.RestictedWords.Message, titleData.RestictedWords.HowTOSolve);
-        }
-        if (titleData?.checkSpecialCharacters?.status === 'Error') {
-            pushRow('Title', 'Special Characters', titleData.checkSpecialCharacters.Message, titleData.checkSpecialCharacters.HowTOSolve);
-        }
-        if (titleData?.wordRepetition?.status === 'Error') {
-            pushRow('Title', 'Word Repetition', titleData.wordRepetition.Message, titleData.wordRepetition.HowTOSolve);
-        }
-        if (titleData?.capitalization?.status === 'Error') {
-            pushRow('Title', 'Capitalization', titleData.capitalization.Message, titleData.capitalization.HowTOSolve);
-        }
-
-        const bulletData = updatedProduct.rankingErrors.data.BulletPoints;
-        if (bulletData?.charLim?.status === 'Error') {
-            pushRow('Bullet Points', 'Character Limit', bulletData.charLim.Message, bulletData.charLim.HowTOSolve);
-        }
-        if (bulletData?.RestictedWords?.status === 'Error') {
-            pushRow('Bullet Points', 'Restricted Words', bulletData.RestictedWords.Message, bulletData.RestictedWords.HowTOSolve);
-        }
-        if (bulletData?.checkSpecialCharacters?.status === 'Error') {
-            pushRow('Bullet Points', 'Special Characters', bulletData.checkSpecialCharacters.Message, bulletData.checkSpecialCharacters.HowTOSolve);
-        }
-
-        const descData = updatedProduct.rankingErrors.data.Description;
-        if (descData?.charLim?.status === 'Error') {
-            pushRow('Description', 'Character Limit', descData.charLim.Message, descData.charLim.HowTOSolve);
-        }
-        if (descData?.RestictedWords?.status === 'Error') {
-            pushRow('Description', 'Restricted Words', descData.RestictedWords.Message, descData.RestictedWords.HowTOSolve);
-        }
-        if (descData?.checkSpecialCharacters?.status === 'Error') {
-            pushRow('Description', 'Special Characters', descData.checkSpecialCharacters.Message, descData.checkSpecialCharacters.HowTOSolve);
-        }
-
-        const backendData = updatedProduct.rankingErrors.data.charLim;
-        if (backendData?.status === 'Error') {
-            pushRow('Backend Keywords', 'Character Limit', backendData.Message, backendData.HowTOSolve);
-        }
-
-        return rows;
-    }, [updatedProduct]);
-
-    const conversionTableRows = useMemo(() => {
-        const errors = updatedProduct?.conversionErrors;
-        if (!errors) return [];
-
-        const asin = updatedProduct.asin;
-        const sku = updatedProduct.sku || '';
-        const title = updatedProduct.name || updatedProduct.Title || 'N/A';
-        const rows = [];
-
-        const pushRow = (heading, subheading, errorObj) => {
-            if (!errorObj || errorObj.status !== 'Error') return;
-            rows.push({
-                asin,
-                sku,
-                title,
-                issueHeading: `${heading} | ${subheading}`,
-                message: errorObj.Message,
-                solution: errorObj.HowToSolve
-            });
-        };
-
-        pushRow('Images', 'Image Issue', errors.imageResultErrorData);
-        pushRow('Videos', 'Video Issue', errors.videoResultErrorData);
-        pushRow('Rating', 'Star Rating Issue', errors.productStarRatingResultErrorData);
-        pushRow('Buy Box', 'Product without Buy Box', errors.productsWithOutBuyboxErrorData);
-        pushRow('A Plus', 'A+ Content Issue', errors.aplusErrorData);
-        pushRow('Brand Story', 'Brand Story Issue', errors.brandStoryErrorData);
-
-        return rows;
-    }, [updatedProduct]);
-
-    const inventoryTableRows = useMemo(() => {
-        const errors = updatedProduct?.inventoryErrors;
-        if (!errors) return [];
-
-        const asin = updatedProduct.asin;
-        const sku = updatedProduct.sku || '';
-        const title = updatedProduct.name || updatedProduct.Title || 'N/A';
-        const rows = [];
-
-        if (errors.inventoryPlanningErrorData) {
-            const planning = errors.inventoryPlanningErrorData;
-            if (planning.longTermStorageFees?.status === 'Error') {
-                rows.push({
-                    asin,
-                    sku,
-                    title,
-                    issueHeading: 'Inventory Planning | Long-Term Storage Fees',
-                    message: planning.longTermStorageFees.Message,
-                    solution: planning.longTermStorageFees.HowToSolve
-                });
-            }
-            if (planning.unfulfillable?.status === 'Error') {
-                rows.push({
-                    asin,
-                    sku,
-                    title,
-                    issueHeading: 'Inventory Planning | Unfulfillable Inventory',
-                    message: planning.unfulfillable.Message,
-                    solution: planning.unfulfillable.HowToSolve
-                });
-            }
-        }
-
-        if (errors.strandedInventoryErrorData) {
-            rows.push({
-                asin,
-                sku,
-                title,
-                issueHeading: 'Stranded Inventory | Product Not Listed',
-                message: errors.strandedInventoryErrorData.Message,
-                solution: errors.strandedInventoryErrorData.HowToSolve
-            });
-        }
-
-        if (errors.inboundNonComplianceErrorData) {
-            rows.push({
-                asin,
-                sku,
-                title,
-                issueHeading: 'Inbound Non-Compliance | Shipment Issue',
-                message: errors.inboundNonComplianceErrorData.Message,
-                solution: errors.inboundNonComplianceErrorData.HowToSolve
-            });
-        }
-
-        if (errors.replenishmentErrorData) {
-            if (Array.isArray(errors.replenishmentErrorData)) {
-                errors.replenishmentErrorData.forEach((error) => {
-                    rows.push({
-                        asin,
-                        sku,
-                        title,
-                        issueHeading: `Replenishment | Low Inventory Risk ${error.sku ? `(SKU: ${error.sku})` : ''}`,
-                        message: error.Message,
-                        solution: error.HowToSolve
-                    });
-                });
-            } else {
-                const error = errors.replenishmentErrorData;
-                rows.push({
-                    asin,
-                    sku,
-                    title,
-                    issueHeading: `Replenishment | Low Inventory Risk ${error.sku ? `(SKU: ${error.sku})` : ''}`,
-                    message: error.Message,
-                    solution: error.HowToSolve
-                });
-            }
-        }
-
-        return rows;
-    }, [updatedProduct]);
+    // Issues = this product's OPEN TASKS: the same list (and count) as the Tasks page and the sidebar
+    // badge. They used to come from the older per-check data, cached for an hour, which also never
+    // showed ads, profitability or account issues. (utils/productTaskRows.js)
+    const tasksList = useSelector((state) => state.tasks?.tasks);
+    const completedTaskIds = useSelector((state) => state.tasks?.completedTasks);
+    const tasksLastFetched = useSelector((state) => state.tasks?.lastFetched);
+    const tasksLoading = useSelector((state) => state.tasks?.loading);
+    useEffect(() => {
+        if (!tasksLastFetched && !tasksLoading) dispatch(fetchTasks());
+    }, [tasksLastFetched, tasksLoading, dispatch]);
+    const productOpenTasks = useMemo(
+        () => openTasksForAsin(tasksList, completedTaskIds, normalizedAsin),
+        [tasksList, completedTaskIds, normalizedAsin]
+    );
+    const taskRows = useMemo(() => buildProductTaskRows(productOpenTasks, {
+        sku: updatedProduct?.sku || '',
+        title: updatedProduct?.name || updatedProduct?.Title || 'N/A',
+        fixedAttributes: updatedProduct?.fixedAttributes || {},
+    }), [productOpenTasks, updatedProduct?.sku, updatedProduct?.name, updatedProduct?.Title, updatedProduct?.fixedAttributes]);
+    const rankingTableRows = taskRows.ranking;
+    const conversionTableRows = taskRows.conversion;
+    const inventoryTableRows = taskRows.inventory;
     
     // Build normalised metrics and evaluate 20 scenario-based recommendations
     const performanceForScenarios = updatedProduct?.performance && conversionRateFromHistory != null
@@ -1966,7 +1835,7 @@ const Dashboard = () => {
 
                                     {/* PPC Sales */}
                                     <div className="bg-[#21262d] rounded border border-[#30363d] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">PPC Sales (30 days)</p>
+                                        <p className="text-xs text-gray-400 mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker; sales, units and profit above follow it.">PPC Sales (last 30 days)</p>
                                         <p className="text-lg font-bold text-gray-100">
                                             {formatCurrencyWithLocale(updatedProduct.performance?.ppcSales ?? 0, currency)}
                                         </p>
@@ -1990,7 +1859,7 @@ const Dashboard = () => {
 
                                     {/* PPC Clicks / Impressions */}
                                     <div className="bg-[#21262d] rounded border border-[#30363d] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">PPC Clicks / Impressions (30 days)</p>
+                                        <p className="text-xs text-gray-400 mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker.">PPC Clicks / Impressions (last 30 days)</p>
                                         <p className="text-lg font-bold text-gray-100">
                                             {perAsinCachedData?.ppcIssues?.ppcMetrics
                                                 ? `${(perAsinCachedData.ppcIssues.ppcMetrics.clicks ?? 0).toLocaleString()} / ${(perAsinCachedData.ppcIssues.ppcMetrics.impressions ?? 0).toLocaleString()}`
@@ -2320,7 +2189,7 @@ const Dashboard = () => {
                                 <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
                                 <div>
                                     <h2 className="text-sm font-bold text-gray-100">Issues</h2>
-                                    <p className="text-xs text-gray-400">Ranking, conversion & inventory issues for this product</p>
+                                    <p className="text-xs text-gray-400">{productOpenTasks.length} open {productOpenTasks.length === 1 ? 'issue' : 'issues'} for this product (the same list as the Tasks page)</p>
                                 </div>
                             </div>
                         </div>
@@ -2484,6 +2353,16 @@ const Dashboard = () => {
                                         </table>
                                     </div>
                                 </div>
+                            )}
+
+                            {taskRows.profitability.length > 0 && (
+                                <TaskIssuesTable title="Profitability Issues" subtitle="Losses, thin margins and missing product costs" rows={taskRows.profitability} />
+                            )}
+                            {taskRows.sponsoredAds.length > 0 && (
+                                <TaskIssuesTable title="Advertising Issues" subtitle="Ad spend, ACoS and wasted keywords" rows={taskRows.sponsoredAds} />
+                            )}
+                            {taskRows.account.length > 0 && (
+                                <TaskIssuesTable title="Account Issues" subtitle="Account health and policy items" rows={taskRows.account} />
                             )}
 
                             {/* Keywords Optimization (per-ASIN, backend-calculated and accurate) - placed after Inventory issues */}

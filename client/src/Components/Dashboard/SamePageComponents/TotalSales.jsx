@@ -5,8 +5,7 @@ import axios from 'axios';
 import { formatCurrencyWithLocale } from '../../../utils/currencyUtils.js';
 import { resolveProfitabilityQueryDates } from '../../../utils/profitabilityDateRange.js';
 import { hasFinanceDashboardData } from '../../../utils/financeDashboardData.js';
-import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading, selectPPCKPISummaryError, selectPPCKPISummaryRangeKey } from '../../../redux/slices/PPCCampaignAnalysisSlice.js';
-import { selectPpcKpiForRange } from '../../../utils/dashboardPpcWindow.js';
+import useAdSpendForWindow from '../../../hooks/useAdSpendForWindow.js';
 import { fetchCogs } from '../../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../../utils/cogsCalculations.js';
 import { computeCostCoverage } from '../../../utils/costCoverage.js';
@@ -93,10 +92,6 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   // Ad spend for Gross Profit: the server's PPC summary for EXACTLY the finance window (the
   // Dashboard requests it for the selected range). It used to be filtered from the rolling
   // last-30-days rollup, which cannot answer a range reaching outside those 30 days.
-  const ppcKPISummary = useSelector(selectPPCKPISummary);
-  const ppcKPISummaryLoading = useSelector(selectPPCKPISummaryLoading);
-  const ppcKPISummaryError = useSelector(selectPPCKPISummaryError);
-  const ppcKPISummaryRangeKey = useSelector(selectPPCKPISummaryRangeKey);
   // For the ad-billing rules (utils/adBilling.js): which marketplace, and whether the Ads API has
   // data for this window.
   const marketplaceCountry = useSelector((state) => state.marketplace?.selected?.country || state.Dashboard?.DashBoardInfo?.Country || null);
@@ -192,28 +187,13 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     return () => { cancelled = true; };
   }, [effectiveFinanceDates.ready, effectiveFinanceDates.startDate, effectiveFinanceDates.endDate]);
 
-  // Is the stored PPC summary for the window these finance figures are for?
-  const ppcKpi = useMemo(() => selectPpcKpiForRange({
-    kpiSummary: ppcKPISummary,
-    kpiRangeKey: ppcKPISummaryRangeKey,
-    kpiLoading: ppcKPISummaryLoading,
-    kpiError: ppcKPISummaryError,
-    startDate: effectiveFinanceDates.ready ? effectiveFinanceDates.startDate : null,
-    endDate: effectiveFinanceDates.ready ? effectiveFinanceDates.endDate : null,
+  // Ads API spend for the window these finance figures are for (shared with the Profitability page).
+  const { ppcKpi, adsDataPresent } = useAdSpendForWindow({
+    ready: effectiveFinanceDates.ready,
+    startDate: effectiveFinanceDates.startDate,
+    endDate: effectiveFinanceDates.endDate,
     calendarMode,
-  }), [ppcKPISummary, ppcKPISummaryRangeKey, ppcKPISummaryLoading, ppcKPISummaryError, effectiveFinanceDates, calendarMode]);
-  // The Ads API has data for this window (even if it spent nothing): an ad invoice in the window then
-  // bills earlier spend and is not this window's cost.
-  const adsDataPresent = ppcKpi.matches && Number(ppcKpi.summary?.dataAvailability?.ppcDaysWithData) > 0;
-
-  // Pages other than the main Dashboard (which requests this window itself) have nobody asking for
-  // the summary: ask for this window when the stored one is for another (or there is none). The same
-  // window is the same cache key, so on the Dashboard this never repeats its request.
-  useEffect(() => {
-    if (!effectiveFinanceDates.ready) return;
-    if (ppcKpi.matches || ppcKPISummaryLoading || ppcKPISummaryError) return;
-    dispatch(fetchPPCKPISummary({ startDate: effectiveFinanceDates.startDate, endDate: effectiveFinanceDates.endDate }));
-  }, [dispatch, effectiveFinanceDates, ppcKpi.matches, ppcKPISummaryLoading, ppcKPISummaryError]);
+  });
 
   // The figures are not final until the ad spend for this window is in (no jump from a
   // finance-only number to the ads-based one).

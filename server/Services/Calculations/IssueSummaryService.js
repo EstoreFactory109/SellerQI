@@ -112,7 +112,8 @@ async function calculateAndStoreIssueSummary(userId, country, region, source = '
                            totalConversionErrors +
                            totalAccountErrors;
 
-        const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
+        // Distinct products with an open task (the Tasks list); the old per-check list only when there are no tasks yet.
+        const numberOfProductsWithIssues = dashboardData.numberOfProductsWithIssues ?? (dashboardData.productWiseError?.length || 0);
         const totalActiveProducts = countActiveProducts(dashboardData.ActiveProducts);
 
         const totalProfitabilityRecoverableAmount = dashboardData.totalProfitabilityRecoverableAmount || 0;
@@ -393,7 +394,8 @@ async function storeIssueSummaryFromDashboardData(userId, country, region, dashb
                            totalConversionErrors +
                            totalAccountErrors;
 
-        const numberOfProductsWithIssues = dashboardData.productWiseError?.length || 0;
+        // Distinct products with an open task (the Tasks list); the old per-check list only when there are no tasks yet.
+        const numberOfProductsWithIssues = dashboardData.numberOfProductsWithIssues ?? (dashboardData.productWiseError?.length || 0);
         const totalActiveProducts = countActiveProducts(dashboardData.ActiveProducts);
 
         const totalProfitabilityRecoverableAmount = dashboardData.totalProfitabilityRecoverableAmount || 0;

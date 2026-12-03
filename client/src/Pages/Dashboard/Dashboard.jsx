@@ -30,6 +30,7 @@ import ProductCostsControl from '../../Components/Costs/ProductCostsControl.jsx'
 import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx'
 import { openCostsModal } from '../../utils/costsModal.js'
 import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
+import { healthDataMissing, healthWord, healthSummary } from '../../utils/healthLabels.js'
 
 /**
  * The Dashboard page. With VITE_ALL_MARKETPLACES_DASHBOARD on (the default) and 2+ marketplaces it opens on
@@ -573,10 +574,14 @@ const DashboardContent = () => {
   // (a subset), and not a sum of issue groups (which double-counts, because a
   // product's loss already contains its wasted ad spend). Older stored records lack
   // the field, so fall back to what they do have.
+  // A real 0 stays 0: only a record that has no headline field at all falls back (older records).
+  const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
   const recoverableAmount = hasAiOpportunities
-    ? (topOpportunities.potentialProfitImpact
-        || topOpportunities.accountRecoverableAmount
-        || topOpportunities.totalEstimatedRecovery)
+    ? (isNum(topOpportunities.potentialProfitImpact)
+        ? topOpportunities.potentialProfitImpact
+        : (isNum(topOpportunities.accountRecoverableAmount)
+            ? topOpportunities.accountRecoverableAmount
+            : topOpportunities.totalEstimatedRecovery))
     : moneyWastedInAds + expectedReimbursement;
   // Capital locked in unsellable stock — a different quantity, shown separately so
   // it can never inflate a profit figure.
@@ -612,11 +617,11 @@ const DashboardContent = () => {
       ? STATUS.WATCH
       : STATUS.GOOD;
 
-  const healthDescriptor = healthPillStatus === STATUS.GOOD
-    ? 'healthy overall'
-    : healthPillStatus === STATUS.WATCH
-      ? 'at risk'
-      : 'struggling';
+  // One wording for the banner, the card and the export (utils/healthLabels.js).
+  const healthMissing = healthDataMissing(healthStatusRaw, healthPercentage);
+  const healthLevel = healthPillStatus === STATUS.GOOD ? 'good' : healthPillStatus === STATUS.WATCH ? 'watch' : 'fix';
+  const healthDescriptor = healthWord(healthLevel, healthMissing);
+  const healthPercentText = healthMissing ? '' : ` (${healthPercentage}%)`;
 
   // Top Things to Fix — AI-ranked opportunities when available (already ordered by
   // the AI, considering overlaps/priority, not just raw dollars — so this list is
@@ -830,10 +835,10 @@ const DashboardContent = () => {
     ];
 
     // Verdict banner — same sentence as the page
-    let verdict = `Your account is ${healthDescriptor} (${healthPercentage}%)`;
-    if (hasAiOpportunities) {
-      const n = topOpportunities.opportunities.length;
-      verdict += ` — but ${n} thing${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} attention`;
+    let verdict = `Your account is ${healthDescriptor}${healthPercentText}`;
+    if (hasAiOpportunities && visibleFixes.length > 0) {
+      const n = visibleFixes.length;
+      verdict += ` — but ${n} top ${n === 1 ? 'priority needs' : 'priorities need'} attention`;
       if (recoverableAmount > 0) verdict += ` and about ${formatFullCurrency(recoverableAmount)}/mo of profit is in play`;
       verdict += '. ';
       if (topOpportunityPhrase) verdict += `Start with ${topOpportunityPhrase}.`;
@@ -873,12 +878,8 @@ const DashboardContent = () => {
 
     rows.push(['Account Health', 'Status', pillLabel(healthPillStatus)]);
     rows.push(['Account Health', 'Score', `${healthPercentage}%`]);
-    rows.push(['Account Health', 'Summary', healthPillStatus === STATUS.GOOD
-      ? 'Healthy — a few things need attention.'
-      : healthPillStatus === STATUS.WATCH
-        ? 'Fair — several things need attention.'
-        : 'At risk — action needed soon.']);
-    rows.push(['Account Health', 'Total issues', `${totalIssues.toLocaleString()} total issues across your account`]);
+    rows.push(['Account Health', 'Summary', healthSummary(healthLevel, healthMissing)]);
+    rows.push(['Account Health', 'Open issues', `${totalIssues.toLocaleString()} open issues (the same list as Tasks)`]);
     rows.push([]);
 
     // Top things to fix — the same cards in the same order (snoozed ones excluded, as on screen)
@@ -963,13 +964,13 @@ const DashboardContent = () => {
               >
                 Your account is{' '}
                 <span style={{ color: getStatusConfig(healthPillStatus).color, fontWeight: 600 }}>
-                  {healthDescriptor} ({healthPercentage}%)
+                  {healthDescriptor}{healthPercentText}
                 </span>
-                {hasAiOpportunities ? (
+                {hasAiOpportunities && visibleFixes.length > 0 ? (
                   <>
                     {' '}— but{' '}
                     <span style={{ color: getStatusConfig(overallVerdictStatus).color, fontWeight: 600 }}>
-                      {topOpportunities.opportunities.length} thing{topOpportunities.opportunities.length === 1 ? '' : 's'} need{topOpportunities.opportunities.length === 1 ? 's' : ''} attention
+                      {visibleFixes.length} top {visibleFixes.length === 1 ? 'priority needs' : 'priorities need'} attention
                     </span>
                     {recoverableAmount > 0 && (
                       <>
@@ -1097,14 +1098,10 @@ const DashboardContent = () => {
                   <>
                     <StatusPill status={healthPillStatus} />
                     <div className='text-sm' style={{ color: COLORS.textSecondary }}>
-                      {healthPillStatus === STATUS.GOOD
-                        ? 'Healthy — a few things need attention.'
-                        : healthPillStatus === STATUS.WATCH
-                          ? 'Fair — several things need attention.'
-                          : 'At risk — action needed soon.'}
+                      {healthSummary(healthLevel, healthMissing)}
                     </div>
                     <div className='h-px' style={{ background: COLORS.border }} />
-                    <div className='text-sm' style={{ color: COLORS.textMuted }}>{totalIssues.toLocaleString()} total issues across your account</div>
+                    <div className='text-sm' style={{ color: COLORS.textMuted }}>{totalIssues.toLocaleString()} open issues (the same list as Tasks)</div>
                   </>
                 ) : (
                   <>
@@ -1124,7 +1121,7 @@ const DashboardContent = () => {
               <KPICard
                 label="Fees at Risk"
                 meaning="Fees you can still avoid this month · Current"
-                tooltip="Estimated fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. Returns processing fees are not included yet."
+                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as 'Potential profit impact', which is the money in your open tasks. Returns processing fees are not included yet."
                 loading={feesAtRiskLoading}
                 value={(feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization)
                   ? formatFullCurrency((feesAtRisk?.agedSurcharge?.amount || 0) + (feesAtRisk?.storageUtilization?.amount || 0))
@@ -1146,7 +1143,7 @@ const DashboardContent = () => {
                       : 'Fees at risk appear once Amazon\'s inventory planning report has been read for this marketplace.',
                 }}
                 footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
-                  ? `Aged inventory surcharge and storage utilization surcharge (Amazon's estimates${feesAtRisk?.storageUtilization?.month ? `, storage for ${feesAtRisk.storageUtilization.month}` : ''}) and low-inventory fee; returns processing fees not included.`
+                  ? `Aged inventory surcharge and storage utilization surcharge (Amazon's estimates${feesAtRisk?.storageUtilization?.month ? `, storage for ${feesAtRisk.storageUtilization.month}` : ''}) and low-inventory fee; returns processing fees not included.${feesAtRisk?.agedSurcharge?.belowThreshold > 0 ? ` Of the aged surcharge, ${formatFullCurrency(feesAtRisk.agedSurcharge.overThreshold)} is on products over ${formatFullCurrency(feesAtRisk.agedSurcharge.taskThreshold)} (these appear as tasks) and ${formatFullCurrency(feesAtRisk.agedSurcharge.belowThreshold)} is smaller amounts.` : ''}`
                   : undefined}
                 onClick={() => navigate('/seller-central-checker/tasks?category=inventory')}
               />

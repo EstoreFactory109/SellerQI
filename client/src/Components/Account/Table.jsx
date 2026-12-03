@@ -120,7 +120,7 @@ const AccountSnapshotTable = () => {
                 <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">
                   Products with Issues
                 </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title="Open tasks when this weekly snapshot was saved (older weeks were counted by the previous check engine), so it can differ from the live Dashboard number.">
                   Total Issues
                 </th>
               </tr>

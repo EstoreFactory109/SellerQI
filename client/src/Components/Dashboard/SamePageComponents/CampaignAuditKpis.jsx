@@ -300,7 +300,8 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
         <DashboardCard
           label="PPC Sales & Ad Spend"
           meaning="What ads earned vs. what they cost"
-          rows={[{ label: 'PPC Sales', value: sales.value }, { label: 'Ad Spend', value: spend.value }]}
+          tooltip="Ad Spend here is what the Amazon Ads API reports for this period. In 'Where your money goes', PPC Spend is the same figure when the Ads API has data for the period; if it has none, it uses the per-product ad spend or the Amazon ad invoices instead."
+          rows={[{ label: 'PPC Sales', value: sales.value }, { label: 'Ad Spend (Ads API)', value: spend.value }]}
           footnote={[sales.caption, kpiData.notes.salesVsSpend].filter(Boolean).join(' · ') || undefined}
         />
         <DashboardCard

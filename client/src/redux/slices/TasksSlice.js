@@ -1,5 +1,6 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
 import axiosInstance from '../../config/axios.config.js';
+import { openTasksOf } from '../../utils/taskUrgency.js';
 
 // Async thunk for fetching tasks
 export const fetchTasks = createAsyncThunk(
@@ -169,5 +170,27 @@ const TasksSlice = createSlice({
 });
 
 export const { setCompletedTasks, toggleTaskStatusLocal, clearTasks } = TasksSlice.actions;
+
+/**
+ * Tasks the seller still has to do - the ONE definition behind the sidebar badge and the Tasks
+ * page: not completed by the seller and not resolved by the system (the issue stopped being
+ * detected). `completedTasks` holds both kinds of id, see fetchTasks.fulfilled.
+ */
+const selectTaskList = (state) => state.tasks?.tasks;
+const selectCompletedIds = (state) => state.tasks?.completedTasks;
+export const selectOpenTasksCount = createSelector(
+  [selectTaskList, selectCompletedIds],
+  (tasks, completedIds) => openTasksOf(Array.isArray(tasks) ? tasks : [], new Set(completedIds || [])).length
+);
 export default TasksSlice.reducer;
 
+
+/** Open tasks of ONE category (e.g. 'account' for the sidebar Account Issues badge). */
+const categoryOf = (_state, category) => category;
+export const selectOpenTasksCountByCategory = createSelector(
+  [selectTaskList, selectCompletedIds, categoryOf],
+  (tasks, completedIds, category) => openTasksOf(
+    (Array.isArray(tasks) ? tasks : []).filter((t) => t?.errorCategory === category),
+    new Set(completedIds || [])
+  ).length
+);

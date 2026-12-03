@@ -211,6 +211,10 @@ const LOW_INVENTORY_WARNING_DAYS = 35;
 const FBA_FEE_MIN_INCREASE_SHARE = 0.02;
 // The newest snapshot must be this recent to compare. Internal.
 const FBA_FEE_SNAPSHOT_MAX_AGE_DAYS = 10;
+// The snapshot it is compared with must be at least this much older. The report is saved
+// weekly, but a repeated fetch can store two batches on one day; those are the same report,
+// not a week of change. Internal.
+const FBA_FEE_MIN_SNAPSHOT_GAP_DAYS = 5;
 
 module.exports = {
     TRAFFIC_MAX_AGE_DAYS,
@@ -277,6 +281,7 @@ module.exports = {
     LOW_INVENTORY_WARNING_DAYS,
     FBA_FEE_MIN_INCREASE_SHARE,
     FBA_FEE_SNAPSHOT_MAX_AGE_DAYS,
+    FBA_FEE_MIN_SNAPSHOT_GAP_DAYS,
     DAY_MS,
     SUPPRESSED_SALES_LOOKBACK_DAYS,
     SUPPRESSED_REPORT_MAX_AGE_DAYS,

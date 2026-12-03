@@ -14,6 +14,7 @@
  */
 
 const logger = require('../../utils/Logger.js');
+const { summarizeProducts } = require('../../shared/productCounts.js');
 const AccountHistory = require('../../models/user-auth/AccountHistory.js');
 const IssueSummary = require('../../models/system/IssueSummaryModel.js');
 const V2SellerPerformance = require('../../models/seller-performance/V2_Seller_Performance_ReportModel.js');
@@ -273,8 +274,10 @@ async function getAccountStatus(userId, country, region) {
                 accountInfo: {
                     marketplace: country,
                     region,
-                    totalProducts: account?.products?.length || 0,
-                    activeProducts: account?.products?.filter(p => p.status === 'Active')?.length || 0
+                    // One definition (shared/productCounts.js): products = distinct ASINs, listings = SKU rows
+                    totalProducts: summarizeProducts(account?.products).products,
+                    totalListings: summarizeProducts(account?.products).listings,
+                    activeProducts: summarizeProducts(account?.products).activeProducts
                 },
                 health: {
                     score: healthScore,
@@ -345,8 +348,9 @@ async function getMarketplaceComparison(userId) {
                 return {
                     country: account.country,
                     region: account.region,
-                    totalProducts: account.products?.length || 0,
-                    activeProducts: account.products?.filter(p => p.status === 'Active')?.length || 0,
+                    totalProducts: summarizeProducts(account.products).products,
+                    totalListings: summarizeProducts(account.products).listings,
+                    activeProducts: summarizeProducts(account.products).activeProducts,
                     totalIssues: issueSummary?.totalIssues || 0,
                     productsWithIssues: issueSummary?.numberOfProductsWithIssues || 0
                 };

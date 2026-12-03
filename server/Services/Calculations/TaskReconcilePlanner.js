@@ -50,6 +50,12 @@ const RAIL_MIN_TASKS = 20;
 // campaigns, a cleared catalogue), and a permanent hold would pin dead tasks forever.
 const RAIL_MAX_CONSECUTIVE = 3;
 
+// Backstop for a source that stays uncovered: a task is only resolved when its source was covered,
+// so a stale report (or a switched-off check) could pin a task open for ever. A pending task that
+// was not detected for this long, in a marketplace that WAS just reconciled (other tasks were
+// detected), is closed even though its source is uncovered. A re-appearing issue reopens it.
+const STALE_OPEN_DAYS = 21;
+
 // What counts as a material change for the AI views (which cost an LLM call to
 // regenerate): open recoverable $ moving by more than this share, or this share of
 // open tasks appearing, resolving or reopening. One new keyword on a 900-task
@@ -402,7 +408,30 @@ function planReconcile({ existing = [], desired = [], coverage = {}, priorRailTr
     for (const [source, allVanished] of vanishedOpenBySource) {
         if (coverage[source] !== true) {
             uncovered.add(source);
-            for (const t of allVanished) summary.openAmountAfter += Number(t.amount) || 0;
+            // Backstop (STALE_OPEN_DAYS): only in a marketplace this run actually detected tasks for,
+            // only pending work nobody has touched, and never more than the rail allows.
+            const staleBefore = nowMs - STALE_OPEN_DAYS * DAY_MS;
+            const stale = summary.desired > 0
+                ? allVanished.filter((t) => {
+                    const seenMs = t.lastSeenAt ? new Date(t.lastSeenAt).getTime() : NaN;
+                    return t.status === 'pending' && Number.isFinite(seenMs) && seenMs < staleBefore;
+                })
+                : [];
+            const openInSource = openCountBySource.get(source) || 0;
+            const staleTrips = stale.length >= RAIL_MIN_TASKS && stale.length > RAIL_SHARE * openInSource;
+            const staleToResolve = staleTrips ? [] : stale;
+            const resolveIds = new Set(staleToResolve.map((t) => t._id));
+            for (const t of staleToResolve) {
+                ops.push({
+                    updateOne: {
+                        filter: { _id: t._id, status: t.status },
+                        update: { $set: { status: 'resolved', resolvedAt: now, stillDetected: false } }
+                    }
+                });
+                summary.resolved++;
+                summary.staleResolved = (summary.staleResolved || 0) + 1;
+            }
+            for (const t of allVanished) if (!resolveIds.has(t._id)) summary.openAmountAfter += Number(t.amount) || 0;
             continue;
         }
 
@@ -475,6 +504,7 @@ function planReconcile({ existing = [], desired = [], coverage = {}, priorRailTr
 }
 
 module.exports = {
+    STALE_OPEN_DAYS,
     planReconcile,
     coverageSourceFor,
     taskKey,

@@ -69,14 +69,23 @@ async function parseAsync(data, options = {}) {
         const records = [];
         let recordCount = 0;
 
+        // Amazon's flat-file reports are tab-delimited and NOT quoted: a `"` is just a character in a
+        // title or description (a size like 10", a quoted phrase). With quoting on, csv-parse took it as
+        // the start of a quoted field, could not read the line and - with skip_records_with_error - dropped
+        // it silently (a real listings report: 85 lines in, 57 rows out). Quoting is off for tab files.
+        // `bom` strips the byte-order mark some reports start with, so the first header reads cleanly.
         const parser = parse({
             columns: columns,
             delimiter: delimiter,
+            quote: delimiter === '\t' ? false : '"',
+            bom: true,
             skip_empty_lines: true,
             relax_column_count: true,
             trim: true,
             skip_records_with_error: true
         });
+        let skipped = 0;
+        parser.on('skip', () => { skipped++; });
 
         parser.on('readable', async () => {
             let record;
@@ -100,7 +109,12 @@ async function parseAsync(data, options = {}) {
         });
 
         parser.on('end', () => {
+            if (skipped > 0) {
+                // Never silent: a skipped line is a row the app will not know about.
+                logger.warn(`[asyncCsvParser:${reportType}] ${skipped} line(s) could not be read and were skipped`);
+            }
             logger.info(`[asyncCsvParser:${reportType}] Parsed ${records.length} records`);
+            Object.defineProperty(records, 'skipped', { value: skipped, enumerable: false });
             resolve(records);
         });
 

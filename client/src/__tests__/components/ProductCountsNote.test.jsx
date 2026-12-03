@@ -27,9 +27,10 @@ describe('ProductCountsNote', () => {
     expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('0 products');
     expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('in this marketplace');
   });
-  it('a total below the sold count is raised to it (sold products are products in the marketplace)', () => {
-    render(<ProductCountsNote total={3} sold={5} />);
-    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('5 products in this marketplace · 5 sold in this period');
+  it('a total below the sold count is shown as it is, never raised to the sold count', () => {
+    render(<ProductCountsNote total={53} sold={69} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('53 products in your listings · 69 sold in this period');
+    expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('69 products');
   });
   it('a real zero with nothing sold is still shown', () => {
     render(<ProductCountsNote total={0} sold={0} />);

@@ -220,4 +220,4 @@ const inboundNonComplianceData=(data)=>{
 }
 
 
-module.exports={UNFULFILLABLE_MIN_UNITS,UNFULFILLABLE_MIN_VALUE,REPLENISH_DEFAULT_LEAD_TIME_DAYS,REPLENISH_BUFFER_DAYS,REPLENISH_MIN_UNITS_30D,replenishmentQty,inventoryPlanningData,inventoryStrandedData,inboundNonComplianceData}
+module.exports={AGED_SURCHARGE_MIN_USD,UNFULFILLABLE_MIN_UNITS,UNFULFILLABLE_MIN_VALUE,REPLENISH_DEFAULT_LEAD_TIME_DAYS,REPLENISH_BUFFER_DAYS,REPLENISH_MIN_UNITS_30D,replenishmentQty,inventoryPlanningData,inventoryStrandedData,inboundNonComplianceData}

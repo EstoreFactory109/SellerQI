@@ -3194,9 +3194,27 @@ async function buildAsinSalesMap(userId, Region, Country) {
     let fromFinance = 0;
     try {
         const { getAsinFinanceForWindow, DEFAULT_WINDOW_DAYS } = require('../../Services/Finance/AsinFinanceWindowService.js');
-        const finance = await getAsinFinanceForWindow(userId, Country, Region);
+        // The marketplace's own data window (DataFetchTracking, exactly what the Dashboard's default window
+        // and the Product Details page use), so one product shows the same sales on every page. It used to
+        // be a fixed 30 days ending yesterday, which differs by a day when the sync lags and by months for
+        // an account that stopped syncing. No tracking window = that same 30-day default.
+        let winStart = null;
+        let winEnd = null;
+        try {
+            const DataFetchTracking = require('../../models/system/DataFetchTrackingModel.js');
+            const tracking = await DataFetchTracking.findOne({ User: userId, country: Country, region: Region, status: { $in: ['completed', 'partial'] } })
+                .sort({ fetchedAt: -1 }).select('dataRange').lean();
+            winStart = tracking?.dataRange?.startDate || null;
+            winEnd = tracking?.dataRange?.endDate || null;
+        } catch (windowError) {
+            logger.warn('[v3-sales] data window lookup failed; using the default 30 days', { error: windowError.message });
+        }
+        const windowDays = winStart && winEnd
+            ? Math.max(1, Math.round((Date.parse(String(winEnd).slice(0, 10)) - Date.parse(String(winStart).slice(0, 10))) / 86400000) + 1)
+            : DEFAULT_WINDOW_DAYS;
+        const finance = await getAsinFinanceForWindow(userId, Country, Region, winStart, winEnd);
         Object.entries(finance).forEach(([asin, row]) => {
-            if (set(asin, row.sales, 'dailySkuFinance', DEFAULT_WINDOW_DAYS)) fromFinance++;
+            if (set(asin, row.sales, 'dailySkuFinance', windowDays)) fromFinance++;
         });
     } catch (financeError) {
         logger.warn('[v3-sales] live finance source failed; falling back', {

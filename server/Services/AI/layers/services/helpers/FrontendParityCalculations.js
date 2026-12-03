@@ -97,9 +97,10 @@ function buildIssuesDerived({ issuesPageParity, issuesByProductParity, issuesSel
         const ppc = numeric(d.totalSponsoredAdsErrors);
         const profitability = numeric(d.totalProfitabilityErrors);
         const totalIssues = numeric(d.totalIssues) || ranking + conversion + inventory + profitability + account;
-        const productsWithIssues = Array.isArray(issuesByProductParity?.productWiseError)
-            ? issuesByProductParity.productWiseError.length
-            : 0;
+        // Distinct products with an open task when known; the old per-check list otherwise.
+        const productsWithIssues = Number.isFinite(Number(d.numberOfProductsWithIssues)) && d.numberOfProductsWithIssues !== null && d.numberOfProductsWithIssues !== undefined
+            ? Number(d.numberOfProductsWithIssues)
+            : (Array.isArray(issuesByProductParity?.productWiseError) ? issuesByProductParity.productWiseError.length : 0);
         return {
             counts: {
                 totalIssues,
@@ -147,10 +148,13 @@ function buildIssuesDerived({ issuesPageParity, issuesByProductParity, issuesSel
     const conversion = numeric(summary.conversion || summary.totalConversionErrors);
     const inventory = numeric(summary.inventory || summary.totalInventoryErrors);
     const account = numeric(summary.account || summary.totalAccountErrors);
-    const totalIssues = ranking + conversion + inventory + account;
-    const productsWithIssues = Array.isArray(issuesByProductParity?.productWiseError)
-        ? issuesByProductParity.productWiseError.length
-        : 0;
+    // All six categories, like the Dashboard total (this fallback used to leave out ads and profitability).
+    const ads = numeric(summary.sponsoredAds || summary.totalSponsoredAdsErrors);
+    const profitability = numeric(summary.profitability || summary.totalProfitabilityErrors);
+    const totalIssues = ranking + conversion + inventory + account + ads + profitability;
+    const productsWithIssues = Number.isFinite(Number(summary.numberOfProductsWithIssues)) && summary.numberOfProductsWithIssues !== null && summary.numberOfProductsWithIssues !== undefined
+        ? Number(summary.numberOfProductsWithIssues)
+        : (Array.isArray(issuesByProductParity?.productWiseError) ? issuesByProductParity.productWiseError.length : 0);
 
     return {
         counts: {

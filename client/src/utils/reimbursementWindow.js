@@ -56,13 +56,22 @@ const withinRange = (dateValue, startDate, endDate) => {
  * @param {{ calendarMode?: string, startDate?: string|null, endDate?: string|null, now?: Date }} [window]
  * @returns {{ total: number, parts: { label: string, amount: number }[] }}
  */
-export function computeReimbursementBreakdown(rawData, { calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
-  if (!rawData) return { total: 0, parts: [] };
-
+/**
+ * The window rule as a function: `inWindow(dateValue)` and whether a range was picked. One rule for the
+ * Dashboard card, the Reimbursement page and (mirrored on the server) the all-marketplaces tile.
+ */
+export function reimbursementWindowFilter({ calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
   const picked = (calendarMode || 'default') !== 'default' && Boolean(startDate && endDate);
   const inWindow = picked
     ? (value) => withinRange(value, String(startDate).slice(0, 10), String(endDate).slice(0, 10))
     : (value) => withinLast30Days(value, now);
+  return { picked, inWindow };
+}
+
+export function computeReimbursementBreakdown(rawData, { calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
+  if (!rawData) return { total: 0, parts: [] };
+
+  const { picked, inWindow } = reimbursementWindowFilter({ calendarMode, startDate, endDate, now });
 
   // Shipment discrepancies: one all-time total, no dates to filter by.
   const shipmentTotal = rawData?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
