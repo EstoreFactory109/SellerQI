@@ -362,7 +362,7 @@ const LeftNavSection = () => {
                                 {({ isActive }) => (
                                     <>
                                         <ChartLine className={`${iconClass} ${isActive ? iconActiveClass : iconInactiveClass}`} />
-                                        <span className="font-medium flex-1">Profitibility</span>
+                                        <span className="font-medium flex-1">Profitability</span>
                                         {isPremiumLocked && (
                                             <Lock className="w-3.5 h-3.5 text-amber-500" />
                                         )}
