@@ -32,7 +32,9 @@ import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { SkeletonTableBody } from '../../Components/Skeleton/PageSkeletons.jsx';
 import AmazonFbaInventoryCell from '../../Components/Products/AmazonFbaInventoryCell.jsx';
 import { COLORS, KPICard, STATUS, ProductsToFixList } from '../../Components/Shared/index.js';
-import { formatProductsAndListings, PRODUCTS_VS_LISTINGS_EXPLANATION } from '../../utils/productCounts.js';
+import { PRODUCTS_VS_LISTINGS_EXPLANATION } from '../../utils/productCounts.js';
+import { formatPeriod } from '../../utils/formatPeriod.js';
+import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx';
 import { useQMate } from '../../contexts/QMateContext.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import axiosInstance from '../../config/axios.config.js';
@@ -363,6 +365,10 @@ const YourProducts = () => {
   // (summary.totalProducts is the listing count - the status tiles and tabs below count listings.)
   const productsCount = summary.products ?? summary.totalProducts ?? 0;
   const listingsCount = summary.listings ?? summary.totalProducts ?? 0;
+  // Products that sold in the marketplace's own data window (the Dashboard's default window), counted as the
+  // Dashboard counts them. Absent when it could not be read: then nothing is said about sold.
+  const soldProducts = Number.isFinite(Number(summary.soldProducts)) && summary.soldProducts !== undefined && summary.soldProducts !== null ? Number(summary.soldProducts) : null;
+  const soldPeriod = formatPeriod(summary.soldWindow?.startDate, summary.soldWindow?.endDate);
 
   // Get current tab's data
   const currentTabData = useMemo(() => {
@@ -863,6 +869,7 @@ const YourProducts = () => {
       ['Summary'],
       ['Products (distinct ASINs)', productsCount],
       ['Listings (SKUs)', listingsCount],
+      ...(soldProducts !== null ? [['Products sold in period', soldProducts], ['Period', soldPeriod || '—']] : []),
       ['Sellable listings', summary.activeProducts || 0],
       ['Non-sellable listings', nonSellableCount],
       ['Without A+ Content', summary.productsWithoutAPlus || 0],
@@ -924,9 +931,15 @@ const YourProducts = () => {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
           <div>
             <h1 className="m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em]" style={{ color: COLORS.textPrimary }}>Your Products</h1>
-            <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>
-              {formatProductsAndListings(productsCount, listingsCount)} in this marketplace
-              {currentCountry ? ` (${currentCountry.toUpperCase()})` : ''}.
+            <p className="m-0 text-sm flex items-center gap-1.5 flex-wrap" style={{ color: COLORS.textSecondary }}>
+              <ProductCountsNote
+                total={productsCount}
+                listings={listingsCount}
+                sold={soldProducts}
+                period={soldPeriod}
+                notListed={summary.soldNotInListings}
+              />
+              {currentCountry ? <span className="text-xs">({currentCountry.toUpperCase()})</span> : null}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -948,15 +961,24 @@ const YourProducts = () => {
         <PendingReportsPanel />
 
         {/* Summary tiles — real data, restyled with the shared KPICard/StatusPill components */}
-        <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+        <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-4">
           {v3Summary?.loading && !listingsCount ? (
-            Array.from({ length: 6 }).map((_, idx) => (
+            Array.from({ length: 7 }).map((_, idx) => (
               <KPICard key={idx} loading compact />
             ))
           ) : (
             <>
               <KPICard label="Products" tooltip={PRODUCTS_VS_LISTINGS_EXPLANATION} value={productsCount} compact tintBorder />
               <KPICard label="Listings" tooltip={PRODUCTS_VS_LISTINGS_EXPLANATION} value={listingsCount} compact tintBorder />
+              {soldProducts !== null && (
+                <KPICard
+                  label="Sold in period"
+                  tooltip={`Products that sold${soldPeriod ? ` between ${soldPeriod}` : ' in the data period'} - the same count as the Dashboard's "sold in this period". This page has no date picker; it uses the Dashboard's default period.${summary.soldNotInListings > 0 ? ` ${Number(summary.soldNotInListings).toLocaleString()} of them are not in your listings (deleted or not synced yet).` : ''}`}
+                  value={soldProducts}
+                  compact
+                  tintBorder
+                />
+              )}
               <KPICard
                 label="Sellable listings"
                 tooltip="Active listings with stock. Counted per listing (SKU), so the same product can appear more than once."

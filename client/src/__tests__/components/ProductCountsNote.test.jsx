@@ -40,4 +40,16 @@ describe('ProductCountsNote', () => {
     const { container } = render(<ProductCountsNote total={null} sold={undefined} />);
     expect(container).toBeEmptyDOMElement();
   });
+  it('names the period next to the sold count', () => {
+    render(<ProductCountsNote total={81} sold={69} period="3 Nov – 2 Dec" />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('81 products in this marketplace · 69 sold in 3 Nov – 2 Dec');
+  });
+  it('says how many sold products are not in the listings, only when sold is above the list', () => {
+    render(<ProductCountsNote total={53} sold={69} period="3 Nov – 2 Dec" notListed={24} />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('53 products in your listings · 69 sold in 3 Nov – 2 Dec (24 not in your listings)');
+  });
+  it('no not-listed hint when the list covers what sold', () => {
+    render(<ProductCountsNote total={81} sold={69} notListed={0} />);
+    expect(screen.getByTestId('product-counts-note')).not.toHaveTextContent('not in your listings');
+  });
 });

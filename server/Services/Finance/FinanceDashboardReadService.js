@@ -635,7 +635,31 @@ async function getAsinSnapshot({ userId, country, region, startDate, endDate, as
   };
 }
 
+/**
+ * A product SOLD in a window when its finance rows show units or product sales (net of nothing else): the
+ * rule behind every "sold in this period" figure. getAsinWisePL also returns EXPENSE-ONLY rows (products
+ * that only had ad spend, units and sales 0); those were counted as sold, so a seller who advertised 57
+ * products and sold 12 was told 69 sold.
+ */
+const soldRow = (row) => (Number(row?.units) || 0) > 0 || (Number(row?.productSales) || 0) > 0;
+
+/**
+ * Products (distinct ASINs) that sold in the window, from the finance rows, by the soldRow rule.
+ * Blank ASINs are not products.
+ * @returns {Promise<string[]>} upper-cased, trimmed ASINs
+ */
+async function getSoldAsins({ userId, country, region, startDate, endDate }) {
+  const rows = await DailySkuFinance.aggregate([
+    { $match: buildBaseMatch(userId, country, region, startDate, endDate) },
+    { $group: { _id: '$asin', units: { $sum: '$units' }, productSales: { $sum: '$productSales' } } },
+  ]);
+  const asins = rows.filter(soldRow).map((r) => String(r._id ?? '').trim().toUpperCase()).filter(Boolean);
+  return [...new Set(asins)];
+}
+
 module.exports = {
+  getSoldAsins,
+  soldRow,
   getTotals,
   getDailyAsinTotals,
   getDailyOverheadRows,

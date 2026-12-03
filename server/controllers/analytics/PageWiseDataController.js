@@ -11,6 +11,7 @@
 
 const { ApiError } = require('../../utils/ApiError.js');
 const { summarizeProducts, normalizeAsin } = require('../../shared/productCounts.js');
+const { resolveDefaultDataWindow } = require('../../Services/Finance/defaultDataWindow.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const { AnalyseService } = require('../../Services/main/Analyse.js');
@@ -3124,12 +3125,30 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
             productsNotTargetedInAds = activeAsinsSet.size;
         }
 
+        // Products that SOLD in the marketplace's own data window (the Dashboard's default window), counted
+        // as the Dashboard counts them. Left out on any failure: the page then says nothing about sold
+        // rather than a wrong 0.
+        let soldFields = {};
+        try {
+            const win = await resolveDefaultDataWindow(userId, Country, Region);
+            const soldAsins = await require('../../Services/Finance/FinanceDashboardReadService.js')
+                .getSoldAsins({ userId: userObjectId, country: Country, region: Region, startDate: win.startDate, endDate: win.endDate });
+            soldFields = {
+                soldProducts: soldAsins.length,
+                soldNotInListings: soldAsins.filter((a) => !catalogueAsins.has(a)).length,
+                soldWindow: { startDate: win.startDate, endDate: win.endDate },
+            };
+        } catch (soldError) {
+            logger.warn('[v3-summary] sold-products count failed; leaving it out', { error: soldError.message });
+        }
+
         const elapsed = Date.now() - startTime;
         logger.info(`[v3-summary] Completed in ${elapsed}ms`);
 
         return res.status(200).json(
             new ApiResponse(200, {
                 summary: {
+                    ...soldFields,
                     // Two values, one definition (shared/productCounts.js): products = distinct ASINs,
                     // listings = rows (SKUs). The tile/tab counts below are LISTINGS.
                     products: counts.products,
@@ -3194,21 +3213,12 @@ async function buildAsinSalesMap(userId, Region, Country) {
     let fromFinance = 0;
     try {
         const { getAsinFinanceForWindow, DEFAULT_WINDOW_DAYS } = require('../../Services/Finance/AsinFinanceWindowService.js');
-        // The marketplace's own data window (DataFetchTracking, exactly what the Dashboard's default window
-        // and the Product Details page use), so one product shows the same sales on every page. It used to
-        // be a fixed 30 days ending yesterday, which differs by a day when the sync lags and by months for
-        // an account that stopped syncing. No tracking window = that same 30-day default.
-        let winStart = null;
-        let winEnd = null;
-        try {
-            const DataFetchTracking = require('../../models/system/DataFetchTrackingModel.js');
-            const tracking = await DataFetchTracking.findOne({ User: userId, country: Country, region: Region, status: { $in: ['completed', 'partial'] } })
-                .sort({ fetchedAt: -1 }).select('dataRange').lean();
-            winStart = tracking?.dataRange?.startDate || null;
-            winEnd = tracking?.dataRange?.endDate || null;
-        } catch (windowError) {
-            logger.warn('[v3-sales] data window lookup failed; using the default 30 days', { error: windowError.message });
-        }
+        // The marketplace's own data window (what the Dashboard's default window and the Product Details
+        // page use), so one product shows the same sales on every page: Services/Finance/defaultDataWindow.js.
+        // No data fetch on record = the default 30 days.
+        const dataWindow = await resolveDefaultDataWindow(userId, Country, Region);
+        const winStart = dataWindow.tracked ? dataWindow.startDate : null;
+        const winEnd = dataWindow.tracked ? dataWindow.endDate : null;
         const windowDays = winStart && winEnd
             ? Math.max(1, Math.round((Date.parse(String(winEnd).slice(0, 10)) - Date.parse(String(winStart).slice(0, 10))) / 86400000) + 1)
             : DEFAULT_WINDOW_DAYS;

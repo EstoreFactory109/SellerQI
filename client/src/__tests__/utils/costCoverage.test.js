@@ -15,3 +15,18 @@ describe('computeCostCoverage', () => {
     expect(computeCostCoverage([], {})).toEqual({ total: 0, withCogs: 0, missing: 0 });
   });
 });
+
+describe('products that only had ad spend did not sell', () => {
+  const rows = [
+    { asin: 'SOLD', units: 3, productSales: 60 },
+    { asin: 'ADS_ONLY', units: 0, productSales: 0, adsSpend: 12 },
+    { asin: 'REFUND_ONLY', units: 0, productSales: -20 },
+    { asin: 'SALES_NO_UNITS', units: 0, productSales: 15 },
+  ];
+  it('counts only rows with units or sales', () => {
+    expect(computeCostCoverage(rows, { SOLD: 5 })).toEqual({ total: 2, withCogs: 1, missing: 1 });
+  });
+  it('rows without unit/sales fields (older callers) still count', () => {
+    expect(computeCostCoverage([{ asin: 'A' }], {})).toEqual({ total: 1, withCogs: 0, missing: 1 });
+  });
+});
