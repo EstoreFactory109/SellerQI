@@ -14,9 +14,10 @@ describe('Dashboard open task recovery', () => {
     expect(src).not.toMatch(/topOpportunities\.totalRecoverableAmount\s*\|\|/);
     expect(src).not.toMatch(/topOpportunities\.potentialProfitImpact\s*\|\|/);
   });
-  it('keeps Fees at Risk compact while linking to its task breakdown', () => {
+  it('keeps Fees at Risk compact while opening its detail modal', () => {
     expect(src).toMatch(/Amazon estimates; returns fees not included/);
-    expect(src).toMatch(/highlight=fees/);
+    expect(src).toMatch(/Fees at Risk details/);
+    expect(src).toMatch(/Dollar rows total/);
   });
 });
 

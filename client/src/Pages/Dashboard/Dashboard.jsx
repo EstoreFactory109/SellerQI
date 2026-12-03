@@ -331,6 +331,7 @@ const DashboardContent = () => {
   // returns processing fees have no data source and are named as not included.
   const [feesAtRisk, setFeesAtRisk] = useState(null);
   const [feesAtRiskLoading, setFeesAtRiskLoading] = useState(true);
+  const [feesAtRiskModalOpen, setFeesAtRiskModalOpen] = useState(false);
   useEffect(() => {
     if (!runSingleFetches) return undefined;
     let cancelled = false;
@@ -811,6 +812,18 @@ const DashboardContent = () => {
     ? `Biggest cost: ${biggestCostSlice.label} (${Math.round((biggestCostSlice.value / grossProfitData.totalSales) * 100)}% of sales)`
     : undefined;
 
+  const feesAtRiskAgedItems = Array.isArray(feesAtRisk?.agedSurcharge?.items)
+    ? feesAtRisk.agedSurcharge.items.filter((item) => (Number(item?.amount) || 0) > 0)
+    : [];
+  const feesAtRiskAgedTotal = Number(feesAtRisk?.agedSurcharge?.amount) || 0;
+  const feesAtRiskStorageAmount = Number(feesAtRisk?.storageUtilization?.amount) || 0;
+  const feesAtRiskTotal = feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization
+    ? feesAtRiskAgedTotal + feesAtRiskStorageAmount
+    : null;
+  const feesAtRiskLowInventoryAsins = Array.isArray(feesAtRisk?.lowInventoryFee?.asins)
+    ? feesAtRisk.lowInventoryFee.asins
+    : [];
+
   // Export report — every value and sentence below is the one rendered on this
   // page (verdict banner, KPI cards, Top things to fix, Where your money goes,
   // account health, issue mix, QMate noticed), so the file matches the screen.
@@ -1136,9 +1149,7 @@ const DashboardContent = () => {
                 meaning="Fees you can still avoid this month · Current"
                 tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as Potential Profit, which is the money in your open tasks. Returns processing fees are not included yet."
                 loading={feesAtRiskLoading}
-                value={(feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization)
-                  ? formatFullCurrency((feesAtRisk?.agedSurcharge?.amount || 0) + (feesAtRisk?.storageUtilization?.amount || 0))
-                  : undefined}
+                value={feesAtRiskTotal != null ? formatFullCurrency(feesAtRiskTotal) : undefined}
                 secondaryValue={feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} low-inventory fee product${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'}` : undefined}
                 status={(feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? STATUS.WATCH : undefined}
                 statusLabel={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
@@ -1153,7 +1164,7 @@ const DashboardContent = () => {
                       : 'Fees at risk appear once Amazon\'s inventory planning report has been read for this marketplace.',
                 }}
                 footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization) ? 'Amazon estimates; returns fees not included.' : undefined}
-                onClick={() => navigate('/seller-central-checker/tasks?category=inventory&highlight=fees')}
+                onClick={() => setFeesAtRiskModalOpen(true)}
                 className="min-h-[188px]"
               />
             )}
@@ -1272,6 +1283,111 @@ const DashboardContent = () => {
           </motion.div>
 
       </div>
+      <AnimatePresence>
+        {feesAtRiskModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6"
+            style={{ background: 'rgba(2,6,23,.72)' }}
+            onClick={() => setFeesAtRiskModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={{ duration: 0.16 }}
+              className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-2xl border shadow-2xl"
+              style={{ background: COLORS.surface, borderColor: COLORS.border }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 px-6 py-5 border-b" style={{ borderColor: COLORS.border }}>
+                <div>
+                  <h2 className="m-0 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>Fees at Risk details</h2>
+                  <p className="m-0 mt-1 text-sm" style={{ color: COLORS.textSecondary }}>
+                    Amazon fee estimates behind the Dashboard card. Dollar rows add up to the Fees at Risk total.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFeesAtRiskModalOpen(false)}
+                  className="w-8 h-8 rounded-lg border text-lg leading-none"
+                  style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}
+                  aria-label="Close Fees at Risk details"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="overflow-y-auto max-h-[calc(86vh-88px)] px-6 py-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                  <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
+                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Fees at Risk total</div>
+                    <div className="mt-1 text-2xl font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskTotal || 0)}</div>
+                  </div>
+                  <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
+                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Aged surcharge</div>
+                    <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskAgedTotal)}</div>
+                    <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>{feesAtRiskAgedItems.length} product{feesAtRiskAgedItems.length === 1 ? '' : 's'} listed below</div>
+                  </div>
+                  <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
+                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Storage utilization</div>
+                    <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskStorageAmount)}</div>
+                    <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>
+                      {feesAtRisk?.storageUtilization?.ratio != null ? `${feesAtRisk.storageUtilization.ratio} weeks of stock` : 'No surcharge estimate'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border overflow-hidden" style={{ borderColor: COLORS.border }}>
+                  <div className="grid grid-cols-[1fr_auto] gap-3 px-4 py-2.5 text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted, background: 'rgba(255,255,255,.03)' }}>
+                    <span>Fee item</span>
+                    <span>Amount</span>
+                  </div>
+
+                  {feesAtRiskStorageAmount > 0 && (
+                    <div className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 border-t" style={{ borderColor: COLORS.border }}>
+                      <div>
+                        <div className="font-semibold" style={{ color: COLORS.textPrimary }}>Storage utilization surcharge</div>
+                        <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>
+                          {feesAtRisk?.storageUtilization?.ratio != null ? `${feesAtRisk.storageUtilization.ratio} weeks of stock` : 'Storage utilization'}{feesAtRisk?.storageUtilization?.month ? ` · ${feesAtRisk.storageUtilization.month}` : ''}
+                        </div>
+                      </div>
+                      <div className="font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskStorageAmount)}</div>
+                    </div>
+                  )}
+
+                  {feesAtRiskAgedItems.map((item) => (
+                    <div key={item.asin} className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 border-t" style={{ borderColor: COLORS.border }}>
+                      <div>
+                        <div className="font-semibold" style={{ color: COLORS.textPrimary }}>{item.asin || 'Unknown ASIN'}</div>
+                        <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>Aged inventory surcharge estimate</div>
+                      </div>
+                      <div className="font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(item.amount || 0)}</div>
+                    </div>
+                  ))}
+
+                  {feesAtRiskAgedItems.length === 0 && feesAtRiskStorageAmount <= 0 && (
+                    <div className="px-4 py-5 text-sm" style={{ color: COLORS.textSecondary }}>No dollar fee details are available for this marketplace yet.</div>
+                  )}
+                </div>
+
+                <div className="mt-4 rounded-xl border p-4" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
+                  <div className="flex items-center justify-between gap-4 text-sm">
+                    <span style={{ color: COLORS.textSecondary }}>Dollar rows total</span>
+                    <strong className="tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskTotal || 0)}</strong>
+                  </div>
+                  <p className="m-0 mt-2 text-xs" style={{ color: COLORS.textMuted }}>
+                    Low-inventory fee is shown as a product count only because Amazon does not provide a dollar amount in this report.
+                    {feesAtRiskLowInventoryAsins.length > 0 ? ` Affected ASINs: ${feesAtRiskLowInventoryAsins.join(', ')}.` : ' No low-inventory-fee products are reported.'}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

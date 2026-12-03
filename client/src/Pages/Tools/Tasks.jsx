@@ -1066,7 +1066,7 @@ export default function Tasks() {
                   <span className="flex-1" />
                   {recoverableInGroup > 0 && (
                     <span className="text-[13px] font-semibold flex-shrink-0" style={{ color: COLORS.good }}>
-                      {formatCurrencyWithLocale(recoverableInGroup, currency)} recoverable
+                      {formatCurrencyWithLocale(recoverableInGroup, currency)} {feeHighlightActive ? 'in highlighted rows' : 'recoverable'}
                     </span>
                   )}
                   <span className="text-[13px] flex-shrink-0" style={{ color: COLORS.textSecondary }}>{pendingInGroup} pending</span>
