@@ -21,6 +21,17 @@ describe('refreshStoredOpportunities', () => {
         expect(r.headlineStale).toBe(false);
     });
 
+    it('adds the live Tasks-page total separately from the internal rollup', () => {
+        const r = run({
+            stored: STORED,
+            liveGroups: ALL_LIVE,
+            liveTotalRecoverableAmount: 1994.95,
+            rollup: { success: true, potentialProfitImpact: 1754.96, capitalTiedUp: 36455.37 }
+        });
+        expect(r.totalRecoverableAmount).toBe(1994.95);
+        expect(r.potentialProfitImpact).toBe(1754.96);
+    });
+
     it('drops a card whose group has no open task left and tops the list up from the live ranking', () => {
         const r = run({ stored: STORED, liveGroups: ALL_LIVE, rollup: { success: true, potentialProfitImpact: 1, capitalTiedUp: 0 } });
         const ids = r.opportunities.map((o) => o.candidateId);

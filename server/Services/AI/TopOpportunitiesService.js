@@ -336,9 +336,9 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
         const candidates = ranked.groups;
         const issuesConsidered = ranked.tasksConsidered;
 
-        // The headline figures come from the per-ASIN rollup, never from summing the
-        // groups — see the comment on potentialProfitImpact below. Non-fatal: without
-        // them the record simply stores zeros rather than a wrong number.
+        // Internal product-level figures come from the per-ASIN rollup, never from
+        // summing groups — see the comment on potentialProfitImpact below. Non-fatal:
+        // without them the record simply stores zeros rather than a wrong number.
         let accountFigures = { potentialProfitImpact: 0, capitalTiedUp: 0 };
         try {
             const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
@@ -363,6 +363,7 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
                 candidatesConsidered: 0,
                 issuesConsidered,
                 totalEstimatedRecovery: 0,
+                totalRecoverableAmount: ranked.totalRecoverableAmount || 0,
                 source
             });
             return { success: true, data: saved, duration: Date.now() - startTime };
@@ -409,6 +410,7 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             candidatesConsidered: candidates.length,
             issuesConsidered,
             totalEstimatedRecovery,
+            totalRecoverableAmount: ranked.totalRecoverableAmount || 0,
             // Account-wide and de-duplicated PER ASIN. Deliberately not the sum of the
             // groups above: a product's profit gap already contains its wasted ad
             // spend, and that overlap crosses issue types, so only a per-ASIN pass can
