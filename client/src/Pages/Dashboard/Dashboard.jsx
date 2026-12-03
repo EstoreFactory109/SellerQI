@@ -567,21 +567,17 @@ const DashboardContent = () => {
   if (acosStatus !== STATUS.GOOD) attentionItems.push({ label: 'wasted ad spend', status: acosStatus });
   if (healthPillStatus !== STATUS.GOOD) attentionItems.push({ label: 'account health', status: healthPillStatus });
 
-  // AI-ranked opportunities drive this figure when available. Falls back to the old
+  // AI-ranked opportunities drive these figures when available. Falls back to the old
   // heuristic (ads waste + reimbursements) for accounts not synced since it shipped.
   const hasAiOpportunities = Array.isArray(topOpportunities?.opportunities) && topOpportunities.opportunities.length > 0;
-  // The ACCOUNT-wide, de-duplicated profit figure — not the sum of the 5-6 shown
-  // (a subset), and not a sum of issue groups (which double-counts, because a
-  // product's loss already contains its wasted ad spend). Older stored records lack
-  // the field, so fall back to what they do have.
+  // Customer-facing account-wide task total. This must match the Tasks page: sum of
+  // every open task amount, not the internal per-product de-duplicated rollup.
   // A real 0 stays 0: only a record that has no headline field at all falls back (older records).
   const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-  const recoverableAmount = hasAiOpportunities
-    ? (isNum(topOpportunities.potentialProfitImpact)
-        ? topOpportunities.potentialProfitImpact
-        : (isNum(topOpportunities.accountRecoverableAmount)
-            ? topOpportunities.accountRecoverableAmount
-            : topOpportunities.totalEstimatedRecovery))
+  const taskRecoverableAmount = hasAiOpportunities
+    ? (isNum(topOpportunities.totalRecoverableAmount)
+        ? topOpportunities.totalRecoverableAmount
+        : topOpportunities.totalEstimatedRecovery)
     : moneyWastedInAds + expectedReimbursement;
   // Capital locked in unsellable stock — a different quantity, shown separately so
   // it can never inflate a profit figure.
@@ -749,12 +745,11 @@ const DashboardContent = () => {
         .sort((a, b) => b.sortValue - a.sortValue)
         .slice(0, 5);
 
-  // The banner talks about the TOP fixes only (the cards below it), so its dollar figure is theirs:
-  // the money in those cards, never more than the account-wide total (the cards can overlap per product).
-  // The account-wide figure (every open issue) is said separately, so the two cannot be confused.
+  // The banner talks about the TOP fixes only (the cards below it), so its dollar figure is theirs.
+  // The account-wide task total (every open task) is said separately, so the two cannot be confused.
   const topFixesCount = visibleFixes.length;
   const topFixesSum = visibleFixes.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
-  const topFixesAmount = recoverableAmount > 0 ? Math.min(topFixesSum, recoverableAmount) : topFixesSum;
+  const topFixesAmount = topFixesSum;
 
   // Gross Profit KPI card extras — same COGS-completion data already used for the
   // "Add product costs" row in Top Things to Fix, matching the mock's Net Profit card
@@ -843,12 +838,12 @@ const DashboardContent = () => {
       verdict += ` — but your top ${n === 1 ? '1 thing' : `${n} things`} to fix need${n === 1 ? 's' : ''} attention. `;
       if (topFixesAmount > 0) {
         verdict += `Fixing ${n === 1 ? 'it' : 'these'} could recover about ${formatFullCurrency(topFixesAmount)}/mo`;
-        if (recoverableAmount > topFixesAmount + 0.5) verdict += ` (all your open issues together: ${formatFullCurrency(recoverableAmount)}/mo)`;
+        if (taskRecoverableAmount > topFixesAmount + 0.5) verdict += ` (all your open tasks together: ${formatFullCurrency(taskRecoverableAmount)}/mo)`;
         verdict += '. ';
       }
     } else if (attentionItems.length > 0) {
       verdict += ` — but ${attentionItems.map((i) => i.label).join(' and ')} need${attentionItems.length === 1 ? 's' : ''} attention`;
-      if (recoverableAmount > 0) verdict += ` and about ${formatFullCurrency(recoverableAmount)} of profit may be in play this period.`;
+      if (taskRecoverableAmount > 0) verdict += ` and about ${formatFullCurrency(taskRecoverableAmount)} of profit may be in play this period.`;
     } else {
       verdict += ' — nothing urgent needs attention right now.';
     }
@@ -884,12 +879,13 @@ const DashboardContent = () => {
     rows.push(['Account Health', 'Score', `${healthPercentage}%`]);
     rows.push(['Account Health', 'Summary', healthSummary(healthLevel, healthMissing)]);
     rows.push(['Account Health', 'Open issues', `${totalIssues.toLocaleString()} open issues (the same list as Tasks)`]);
+    rows.push(['Open Tasks Recoverable', 'All open tasks', formatFullCurrency(taskRecoverableAmount)]);
+    if (capitalTiedUp > 0) rows.push(['Open Tasks Recoverable', 'Capital tied up', `+ ${formatFullCurrency(capitalTiedUp)} capital tied up`]);
     rows.push([]);
 
     // Top things to fix — the same cards in the same order (snoozed ones excluded, as on screen)
     rows.push(['Top Things to Fix']);
-    rows.push(['Potential profit impact (all open issues)', formatFullCurrency(recoverableAmount)]);
-    if (capitalTiedUp > 0) rows.push(['Capital tied up', `+ ${formatFullCurrency(capitalTiedUp)} capital tied up`]);
+    rows.push(['Shown fixes total', formatFullCurrency(topFixesAmount)]);
     if (visibleFixes.length > 0) {
       rows.push(['Rank', 'Issue', 'Category', 'Value', 'Value Type', 'Why']);
       visibleFixes.forEach((fix, index) => {
@@ -981,8 +977,8 @@ const DashboardContent = () => {
                       <>
                         Fixing {topFixesCount === 1 ? 'it' : 'these'} could recover about{' '}
                         <span style={{ fontWeight: 600 }}>{formatFullCurrency(topFixesAmount)}/mo</span>
-                        {recoverableAmount > topFixesAmount + 0.5 && (
-                          <> (all your open issues together: {formatFullCurrency(recoverableAmount)}/mo)</>
+                        {taskRecoverableAmount > topFixesAmount + 0.5 && (
+                          <> (all your open tasks together: {formatFullCurrency(taskRecoverableAmount)}/mo)</>
                         )}
                         {'. '}
                       </>
@@ -994,10 +990,10 @@ const DashboardContent = () => {
                     <span style={{ color: getStatusConfig(overallVerdictStatus).color, fontWeight: 600 }}>
                       {attentionItems.map((i) => i.label).join(' and ')} need{attentionItems.length === 1 ? 's' : ''} attention
                     </span>
-                    {recoverableAmount > 0 && (
+                    {taskRecoverableAmount > 0 && (
                       <>
                         {' '}and about{' '}
-                        <span style={{ fontWeight: 600 }}>{formatFullCurrency(recoverableAmount)}</span>
+                        <span style={{ fontWeight: 600 }}>{formatFullCurrency(taskRecoverableAmount)}</span>
                         {' '}of profit may be in play this period.
                       </>
                     )}
@@ -1122,12 +1118,24 @@ const DashboardContent = () => {
             </div>
           </div>
 
-          {runSingleFetches && (
-            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
+            <KPICard
+              label="Open Tasks Recoverable"
+              meaning="All open tasks · Current"
+              tooltip="Estimated money recoverable from every open task. This matches the Tasks page total and is separate from the Top things to fix list, which shows only the highest-priority fixes."
+              loading={!verdictDataReady}
+              value={formatFullCurrency(taskRecoverableAmount)}
+              status={taskRecoverableAmount > 0 ? STATUS.GOOD : undefined}
+              statusLabel={taskRecoverableAmount > 0 ? 'Recoverable' : undefined}
+              footnote={capitalTiedUp > 0
+                ? `Capital tied up is tracked separately: + ${formatFullCurrency(capitalTiedUp)}`
+                : 'Same total as the money shown across open Tasks.'}
+            />
+            {runSingleFetches && (
               <KPICard
                 label="Fees at Risk"
                 meaning="Fees you can still avoid this month · Current"
-                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as 'Potential profit impact', which is the money in your open tasks. Returns processing fees are not included yet."
+                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as Open Tasks Recoverable, which is the money in your open tasks. Returns processing fees are not included yet."
                 loading={feesAtRiskLoading}
                 value={(feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization)
                   ? formatFullCurrency((feesAtRisk?.agedSurcharge?.amount || 0) + (feesAtRisk?.storageUtilization?.amount || 0))
@@ -1153,8 +1161,8 @@ const DashboardContent = () => {
                   : undefined}
                 onClick={() => navigate('/seller-central-checker/tasks?category=inventory&highlight=fees')}
               />
-            </div>
-          )}
+            )}
+          </div>
 
           <div className='mb-3 mt-2'>
             <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Ads</h2>
@@ -1188,16 +1196,11 @@ const DashboardContent = () => {
                     QMate
                   </button>
                 </div>
-                <p className='m-0 mt-1 text-sm' style={{ color: COLORS.textSecondary }}>The top things to fix, ordered by estimated profit impact. The figure on the right covers all your open issues, not just these.</p>
+                <p className='m-0 mt-1 text-sm' style={{ color: COLORS.textSecondary }}>The top things to fix, ordered by estimated profit impact. The total on the right is for the fixes listed below.</p>
               </div>
               <div className='text-right'>
-                <div className='text-xs font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Potential profit impact · all open issues</div>
-                <div className='text-xl font-bold tabular-nums' style={{ color: getStatusConfig(STATUS.GOOD).color }}>{formatFullCurrency(recoverableAmount)}</div>
-                {capitalTiedUp > 0 && (
-                  <div className='text-[11px] mt-0.5' style={{ color: COLORS.textMuted }}>
-                    + {formatFullCurrency(capitalTiedUp)} capital tied up
-                  </div>
-                )}
+                <div className='text-xs font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Shown fixes total</div>
+                <div className='text-xl font-bold tabular-nums' style={{ color: getStatusConfig(STATUS.GOOD).color }}>{formatFullCurrency(topFixesAmount)}</div>
               </div>
             </div>
 

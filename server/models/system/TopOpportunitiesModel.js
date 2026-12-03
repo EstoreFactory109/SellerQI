@@ -61,13 +61,16 @@ const topOpportunitiesSchema = new mongoose.Schema({
     issuesConsidered: { type: Number, default: 0 },
 
     // Naive sum of the SELECTED amounts only — a subset by definition. Do not use
-    // this for a headline like "Est. recoverable"; use accountRecoverableAmount.
+    // this for an account-wide task total; use totalRecoverableAmount.
     totalEstimatedRecovery: { type: Number, default: 0 },
 
-    // The account's whole POTENTIAL PROFIT IMPACT, de-duplicated per ASIN and shared
-    // with TopProducts so the Dashboard, Tasks page and product views cannot show a
-    // seller different totals. Not a sum of the groups above: a product's profit gap
-    // already contains its wasted ad spend, and that overlap crosses issue types.
+    // Sum of every open task amount. This is the customer-facing account-wide task
+    // total and must match the Tasks page.
+    totalRecoverableAmount: { type: Number, default: 0 },
+
+    // Internal per-ASIN rollup, de-duplicated across product loss and ad waste.
+    // Customer-facing task totals use totalRecoverableAmount instead, because that
+    // matches the Tasks page.
     potentialProfitImpact: { type: Number, default: 0 },
 
     // Capital locked in unsellable stock — a different quantity, never added to profit.
@@ -109,6 +112,7 @@ topOpportunitiesSchema.statics.upsertForAccount = async function (userId, countr
                 candidatesConsidered: payload.candidatesConsidered || 0,
                 issuesConsidered: payload.issuesConsidered || 0,
                 totalEstimatedRecovery: payload.totalEstimatedRecovery || 0,
+                totalRecoverableAmount: payload.totalRecoverableAmount || 0,
                 potentialProfitImpact: payload.potentialProfitImpact || 0,
                 capitalTiedUp: payload.capitalTiedUp || 0,
                 generatedAt: new Date(),

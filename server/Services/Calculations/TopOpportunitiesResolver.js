@@ -7,7 +7,8 @@ const cents = (n) => Math.round((Number(n) || 0) * 100) / 100;
  * be today's: re-price the stored cards from the LIVE task groups and put the live account-wide
  * figures on top.
  *
- *  - headline (potentialProfitImpact, capitalTiedUp): the per-ASIN rollup, never the sum of the cards;
+ *  - task total (totalRecoverableAmount): every open task amount, matching the Tasks page;
+ *  - internal rollup (potentialProfitImpact, capitalTiedUp): per-ASIN rollup, never the sum of the cards;
  *  - a card whose group is gone (no open task left) is dropped; the others get today's amount, count
  *    and title, and their prose is rewritten when the amount changed (old dollar figures in AI text
  *    would contradict the card);
@@ -15,8 +16,11 @@ const cents = (n) => Math.round((Number(n) || 0) * 100) / 100;
  *
  * Pure: `buildDeterministic(groups, limit, country)` is TopOpportunitiesService.buildDeterministicSelections.
  */
-function refreshStoredOpportunities({ stored, liveGroups, rollup, country, buildDeterministic }) {
+function refreshStoredOpportunities({ stored, liveGroups, liveTotalRecoverableAmount, rollup, country, buildDeterministic }) {
     const out = { ...stored };
+    if (typeof liveTotalRecoverableAmount === 'number' && Number.isFinite(liveTotalRecoverableAmount)) {
+        out.totalRecoverableAmount = cents(liveTotalRecoverableAmount);
+    }
     if (rollup && rollup.success) {
         out.potentialProfitImpact = cents(rollup.potentialProfitImpact);
         out.capitalTiedUp = cents(rollup.capitalTiedUp);
@@ -91,6 +95,7 @@ const getTopOpportunitiesForMarketplace = async (userId, country, region) => {
             const data = refreshStoredOpportunities({
                 stored: plain,
                 liveGroups: ranked && ranked.success ? ranked.groups : null,
+                liveTotalRecoverableAmount: ranked && ranked.success ? ranked.totalRecoverableAmount : undefined,
                 rollup,
                 country,
                 buildDeterministic: TopOpportunitiesService.buildDeterministicSelections,
@@ -116,6 +121,7 @@ const getTopOpportunitiesForMarketplace = async (userId, country, region) => {
                 opportunities: [],
                 candidatesConsidered: 0,
                 issuesConsidered: 0,
+                totalRecoverableAmount: 0,
                 totalEstimatedRecovery: 0,
                 usedFallback: true,
                 fallbackReason: ranked.error || 'No tasks available for this account'
@@ -141,6 +147,9 @@ const getTopOpportunitiesForMarketplace = async (userId, country, region) => {
             opportunities,
             candidatesConsidered: ranked.groups.length,
             issuesConsidered: ranked.tasksConsidered,
+            // Sum of every open task amount. This is the customer-facing account-wide
+            // task total and must match the Tasks page.
+            totalRecoverableAmount: ranked.totalRecoverableAmount,
             // Sum of the SHOWN opportunities only — a subset, not the headline.
             totalEstimatedRecovery: Math.round(
                 opportunities.reduce((sum, o) => sum + (o.amount || 0), 0) * 100
