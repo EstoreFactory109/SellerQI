@@ -885,13 +885,15 @@ export default function Tasks() {
         </div>
       )}
 
-      <FixItUrgencyCard
-        urgency={urgency}
-        openTasks={openTasks}
-        totalTasks={transformedTasks.length}
-        currency={currency}
-        onFix={FIX_IT_PACKAGES ? openFixIt : undefined}
-      />
+      {!feeHighlightActive && (
+        <FixItUrgencyCard
+          urgency={urgency}
+          openTasks={openTasks}
+          totalTasks={transformedTasks.length}
+          currency={currency}
+          onFix={FIX_IT_PACKAGES ? openFixIt : undefined}
+        />
+      )}
 
       {/* Renew date tip - always visible (same style as Your Products page) */}
       <div className="bg-blue-500/10 border-l-4 border-blue-500/40 p-2 mb-2 rounded-r space-y-3">
@@ -918,10 +920,12 @@ export default function Tasks() {
           <span>
             {feeHighlightActive ? (
               <>
-                Showing the <strong style={{ color: COLORS.textPrimary }}>{feeBreakdown.matches.size} {feeBreakdown.matches.size === 1 ? 'task' : 'tasks'}</strong>
-                {' '}behind your Fees at Risk figure ({formatCurrencyWithLocale(feeBreakdown.total, currency, 2)}).
-                {feeBreakdown.taskAmount > 0 && <> These account for <strong style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(feeBreakdown.taskAmount, currency, 2)}</strong> of it.</>}
-                {feeBreakdown.noTaskAmount > 0.005 && <> The other {formatCurrencyWithLocale(feeBreakdown.noTaskAmount, currency, 2)} is on products whose surcharge is too small for its own task.</>}
+                Fees at Risk total:{' '}
+                <strong style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(feeBreakdown.total, currency, 2)}</strong>.
+                {' '}Showing the <strong style={{ color: COLORS.textPrimary }}>{feeBreakdown.matches.size} {feeBreakdown.matches.size === 1 ? 'task' : 'tasks'}</strong>
+                {' '}behind that figure.
+                {feeBreakdown.taskAmount > 0 && <> Highlighted tasks account for <strong style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(feeBreakdown.taskAmount, currency, 2)}</strong>.</>}
+                {feeBreakdown.noTaskAmount > 0.005 && <> The remaining {formatCurrencyWithLocale(feeBreakdown.noTaskAmount, currency, 2)} is included in the Dashboard total but is not represented by highlighted task rows.</>}
               </>
             ) : linkedAsinMatched ? (
               <>

@@ -879,8 +879,8 @@ const DashboardContent = () => {
     rows.push(['Account Health', 'Score', `${healthPercentage}%`]);
     rows.push(['Account Health', 'Summary', healthSummary(healthLevel, healthMissing)]);
     rows.push(['Account Health', 'Open issues', `${totalIssues.toLocaleString()} open issues (the same list as Tasks)`]);
-    rows.push(['Open Tasks Recoverable', 'All open tasks', formatFullCurrency(taskRecoverableAmount)]);
-    if (capitalTiedUp > 0) rows.push(['Open Tasks Recoverable', 'Capital tied up', `+ ${formatFullCurrency(capitalTiedUp)} capital tied up`]);
+    rows.push(['Potential Profit', 'Recoverable from open tasks', formatFullCurrency(taskRecoverableAmount)]);
+    if (capitalTiedUp > 0) rows.push(['Potential Profit', 'Capital tied up', `+ ${formatFullCurrency(capitalTiedUp)} capital tied up`]);
     rows.push([]);
 
     // Top things to fix — the same cards in the same order (snoozed ones excluded, as on screen)
@@ -1120,30 +1120,26 @@ const DashboardContent = () => {
 
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
             <KPICard
-              label="Open Tasks Recoverable"
-              meaning="All open tasks · Current"
+              label="Potential Profit"
+              meaning="Recoverable from open tasks"
               tooltip="Estimated money recoverable from every open task. This matches the Tasks page total and is separate from the Top things to fix list, which shows only the highest-priority fixes."
               loading={!verdictDataReady}
               value={formatFullCurrency(taskRecoverableAmount)}
               status={taskRecoverableAmount > 0 ? STATUS.GOOD : undefined}
               statusLabel={taskRecoverableAmount > 0 ? 'Recoverable' : undefined}
-              footnote={capitalTiedUp > 0
-                ? `Capital tied up is tracked separately: + ${formatFullCurrency(capitalTiedUp)}`
-                : 'Same total as the money shown across open Tasks.'}
+              footnote={capitalTiedUp > 0 ? `Capital tracked separately: + ${formatFullCurrency(capitalTiedUp)}` : undefined}
+              className="min-h-[188px]"
             />
             {runSingleFetches && (
               <KPICard
                 label="Fees at Risk"
                 meaning="Fees you can still avoid this month · Current"
-                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as Open Tasks Recoverable, which is the money in your open tasks. Returns processing fees are not included yet."
+                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is not the same number as Potential Profit, which is the money in your open tasks. Returns processing fees are not included yet."
                 loading={feesAtRiskLoading}
                 value={(feesAtRisk?.agedSurcharge || feesAtRisk?.storageUtilization)
                   ? formatFullCurrency((feesAtRisk?.agedSurcharge?.amount || 0) + (feesAtRisk?.storageUtilization?.amount || 0))
                   : undefined}
-                secondaryValue={[
-                  feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} product${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'} paying the low-inventory fee` : null,
-                  feesAtRisk?.storageUtilization ? `Storage: ${feesAtRisk.storageUtilization.ratio} weeks of stock (surcharge over 22)` : null
-                ].filter(Boolean).join(' · ') || undefined}
+                secondaryValue={feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} low-inventory fee product${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'}` : undefined}
                 status={(feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? STATUS.WATCH : undefined}
                 statusLabel={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
                   ? ((feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? 'Avoidable' : undefined)
@@ -1156,10 +1152,9 @@ const DashboardContent = () => {
                       ? 'Fees at risk appear after the next daily read of Amazon\'s inventory planning report.'
                       : 'Fees at risk appear once Amazon\'s inventory planning report has been read for this marketplace.',
                 }}
-                footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
-                  ? `Aged inventory surcharge and storage utilization surcharge (Amazon's estimates${feesAtRisk?.storageUtilization?.month ? `, storage for ${feesAtRisk.storageUtilization.month}` : ''}) and low-inventory fee; returns processing fees not included.${feesAtRisk?.agedSurcharge?.belowThreshold > 0 ? ` Of the aged surcharge, ${formatFullCurrency(feesAtRisk.agedSurcharge.overThreshold)} is on products over ${formatFullCurrency(feesAtRisk.agedSurcharge.taskThreshold)} (these appear as tasks) and ${formatFullCurrency(feesAtRisk.agedSurcharge.belowThreshold)} is smaller amounts.` : ''}`
-                  : undefined}
+                footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization) ? 'Amazon estimates; returns fees not included.' : undefined}
                 onClick={() => navigate('/seller-central-checker/tasks?category=inventory&highlight=fees')}
+                className="min-h-[188px]"
               />
             )}
           </div>
