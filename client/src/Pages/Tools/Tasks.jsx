@@ -36,6 +36,7 @@ import ApproveChangeModal from '../../Components/Tasks/ApproveChangeModal.jsx';
 import BulkApproveModal from '../../Components/Tasks/BulkApproveModal.jsx';
 import axiosInstance from '../../config/axios.config.js';
 import { openTasksOf, summarizeUrgency } from '../../utils/taskUrgency.js';
+import { feesAtRiskTaskMatches } from '../../utils/feesAtRiskTasks.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
 
@@ -312,12 +313,25 @@ export default function Tasks() {
   const [filterCategory, setFilterCategory] = useState(linkedCategory || 'all');
   const [filterType, setFilterType] = useState(linkedType || null);
   const [filterAsin, setFilterAsin] = useState(linkedAsin || null);
+  // Arrived from the Dashboard's Fees at Risk card (?highlight=fees): show and highlight the tasks that
+  // make up that figure. The figure itself comes from the same endpoint the card uses.
+  const [highlightFees, setHighlightFees] = useState(searchParams.get('highlight') === 'fees');
+  const [feesAtRisk, setFeesAtRisk] = useState(null);
+  useEffect(() => {
+    if (!highlightFees) return undefined;
+    let cancelled = false;
+    axiosInstance.get('/api/pagewise/dashboard/fees-at-risk')
+      .then((res) => { if (!cancelled) setFeesAtRisk(res.data?.data ?? null); })
+      .catch(() => { if (!cancelled) setFeesAtRisk(null); });
+    return () => { cancelled = true; };
+  }, [highlightFees]);
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedTaskIds, setSelectedTaskIds] = useState(() => new Set());
   const [expandedGroups, setExpandedGroups] = useState({
     [BUCKET.HIGH_IMPACT]: true,
     [BUCKET.QUICK_WINS]: true,
-    [BUCKET.EVERYTHING_ELSE]: false
+    // open when arriving from the Fees at Risk card, so the highlighted tasks are never hidden in a collapsed section
+    [BUCKET.EVERYTHING_ELSE]: searchParams.get('highlight') === 'fees'
   });
   const [groupDisplayLimits, setGroupDisplayLimits] = useState({
     [BUCKET.HIGH_IMPACT]: 10,
@@ -481,6 +495,13 @@ export default function Tasks() {
   // completedTasks is now managed by Redux, no need for this effect
 
   // Filter and sort data
+  // The tasks behind the Fees at Risk figure (empty until the figure has loaded).
+  const feeBreakdown = useMemo(
+    () => feesAtRiskTaskMatches(transformedTasks, completedTasks, highlightFees ? feesAtRisk : null),
+    [transformedTasks, completedTasks, highlightFees, feesAtRisk]
+  );
+  const feeHighlightActive = highlightFees && feeBreakdown.matches.size > 0;
+
   const filteredAndSortedData = useMemo(() => {
     let filtered = transformedTasks;
 
@@ -526,8 +547,15 @@ export default function Tasks() {
       if (ofAsin.length > 0) filtered = ofAsin;
     }
 
+    // From the Fees at Risk card: only the tasks behind that figure (kept only if it matches something,
+    // like the other deep links, so a stale link never strands the seller on an empty page).
+    if (highlightFees && feeBreakdown.matches.size > 0) {
+      const behind = filtered.filter(item => feeBreakdown.matches.has(item.taskId));
+      if (behind.length > 0) filtered = behind;
+    }
+
     return filtered;
-  }, [transformedTasks, searchQuery, filterCategory, filterType, filterAsin, filterStatus, completedTasks]);
+  }, [transformedTasks, searchQuery, filterCategory, filterType, filterAsin, filterStatus, completedTasks, highlightFees, feeBreakdown]);
 
   // True only when the deep-linked type really narrowed the list, so the banner
   // can't claim a filter that isn't in effect.
@@ -543,6 +571,7 @@ export default function Tasks() {
 
   // Clears whichever deep-link narrowing is active and drops it from the URL.
   const clearDeepLink = () => {
+    setHighlightFees(false);
     setFilterType(null);
     setFilterAsin(null);
     setFilterCategory('all');
@@ -550,6 +579,7 @@ export default function Tasks() {
     next.delete('category');
     next.delete('type');
     next.delete('asin');
+    next.delete('highlight');
     setSearchParams(next, { replace: true });
   };
 
@@ -880,13 +910,20 @@ export default function Tasks() {
 
       {/* Arrived from a Dashboard opportunity or a "top products to fix" row —
           make the narrowing visible and undoable. */}
-      {(linkedTypeMatched || linkedAsinMatched) && (
+      {(linkedTypeMatched || linkedAsinMatched || feeHighlightActive) && (
         <div
           className="flex items-center gap-2 flex-wrap mb-3 px-3.5 py-2.5 rounded-xl border text-[13px]"
           style={{ borderColor: COLORS.border, background: 'rgba(59,130,246,.07)', color: COLORS.textSecondary }}
         >
           <span>
-            {linkedAsinMatched ? (
+            {feeHighlightActive ? (
+              <>
+                Showing the <strong style={{ color: COLORS.textPrimary }}>{feeBreakdown.matches.size} {feeBreakdown.matches.size === 1 ? 'task' : 'tasks'}</strong>
+                {' '}behind your Fees at Risk figure ({formatCurrencyWithLocale(feeBreakdown.total, currency, 2)}).
+                {feeBreakdown.taskAmount > 0 && <> These account for <strong style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(feeBreakdown.taskAmount, currency, 2)}</strong> of it.</>}
+                {feeBreakdown.noTaskAmount > 0.005 && <> The other {formatCurrencyWithLocale(feeBreakdown.noTaskAmount, currency, 2)} is on products whose surcharge is too small for its own task.</>}
+              </>
+            ) : linkedAsinMatched ? (
               <>
                 Showing only <strong style={{ color: COLORS.textPrimary }}>{filterAsin}</strong>
                 {' '}— every open issue on that product.
@@ -1065,7 +1102,8 @@ export default function Tasks() {
                       style={{
                         borderTop: `1px solid ${COLORS.border}`,
                         opacity: completedTasks.has(item.taskId) ? 0.55 : 1,
-                        background: selectedTaskIds.has(item.taskId) ? 'rgba(59,130,246,.07)' : 'transparent',
+                        background: selectedTaskIds.has(item.taskId) ? 'rgba(59,130,246,.07)' : (feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? 'rgba(245,158,11,.07)' : 'transparent'),
+                        ...(feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { boxShadow: 'inset 3px 0 0 #f59e0b' } : {}),
                       }}
                     >
                       <div className="flex-none flex flex-col items-center gap-[11px] pr-3" style={{ borderRight: `1px solid ${COLORS.border}` }}>
@@ -1109,6 +1147,13 @@ export default function Tasks() {
                           })()}
                           <span className="text-[13px] truncate" style={{ color: COLORS.textSecondary }} title={item.product}>{item.product}</span>
                           <span className="text-xs tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
+                          {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0" style={{ background: 'rgba(245,158,11,.16)', color: '#f59e0b' }}>
+                              {feeBreakdown.matches.get(item.taskId).amount > 0
+                                ? `Fees at Risk · ${formatCurrencyWithLocale(feeBreakdown.matches.get(item.taskId).amount, currency, 2)}`
+                                : 'Fees at Risk'}
+                            </span>
+                          )}
                         </div>
                         <div className="text-sm font-medium mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
                           <FormattedMessage message={item.error} errorCategory={item.errorCategory} currency={currency} />

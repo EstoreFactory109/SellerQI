@@ -59,9 +59,11 @@ function feesAtRiskFromPlanning(doc, now = new Date(), storage = null) {
             let over = 0;
             for (const v of agedByAsin.values()) if (v > AGED_SURCHARGE_MIN_USD) over += v;
             over = Math.round(over * 100) / 100;
-            return { amount: total, products: agedAsins.size, overThreshold: over, belowThreshold: Math.round((total - over) * 100) / 100, taskThreshold: AGED_SURCHARGE_MIN_USD };
+            // Which products make up the figure (the Tasks page highlights the tasks behind it).
+            const items = [...agedByAsin.entries()].map(([asin, amt]) => ({ asin, amount: Math.round(amt * 100) / 100 })).sort((a, b) => b.amount - a.amount);
+            return { amount: total, items, products: agedAsins.size, overThreshold: over, belowThreshold: Math.round((total - over) * 100) / 100, taskThreshold: AGED_SURCHARGE_MIN_USD };
         })() : null,
-        lowInventoryFee: lowFeeKnown ? { products: lowFeeAsins.size } : null,
+        lowInventoryFee: lowFeeKnown ? { products: lowFeeAsins.size, asins: [...lowFeeAsins] } : null,
         storageUtilization,
         notIncluded
     };

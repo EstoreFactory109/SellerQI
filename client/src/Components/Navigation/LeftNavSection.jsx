@@ -337,7 +337,7 @@ const LeftNavSection = () => {
                             )}
 
                             {/* Money & Health pages — listed directly (no heading, no dropdown) */}
-                                <NavItem to="/seller-central-checker/profitibility-dashboard" icon={ChartLine} label="Profitibility" locked={isPremiumLocked} />
+                                <NavItem to="/seller-central-checker/profitibility-dashboard" icon={ChartLine} label="Profitability" locked={isPremiumLocked} />
                                 <NavItem to="/seller-central-checker/reimbursement-dashboard" icon={DollarSign} label="Reimbursement" locked={isPremiumLocked} />
                                 <NavItem
                                     to="/seller-central-checker/issues?tab=account"

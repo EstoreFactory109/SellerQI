@@ -404,7 +404,7 @@ const LeftNavSection = () => {
                                                     isActive ? 'text-white' : 'text-purple-600'
                                                 }`}/>
                                             </div>
-                                            <span className="font-medium flex-1">Profitibility</span>
+                                            <span className="font-medium flex-1">Profitability</span>
                                             {isPremiumLocked && (
                                                 <Lock className="w-3 h-3 text-amber-500" />
                                             )}

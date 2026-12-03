@@ -1159,7 +1159,7 @@ const DashboardContent = () => {
                 footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
                   ? `Aged inventory surcharge and storage utilization surcharge (Amazon's estimates${feesAtRisk?.storageUtilization?.month ? `, storage for ${feesAtRisk.storageUtilization.month}` : ''}) and low-inventory fee; returns processing fees not included.${feesAtRisk?.agedSurcharge?.belowThreshold > 0 ? ` Of the aged surcharge, ${formatFullCurrency(feesAtRisk.agedSurcharge.overThreshold)} is on products over ${formatFullCurrency(feesAtRisk.agedSurcharge.taskThreshold)} (these appear as tasks) and ${formatFullCurrency(feesAtRisk.agedSurcharge.belowThreshold)} is smaller amounts.` : ''}`
                   : undefined}
-                onClick={() => navigate('/seller-central-checker/tasks?category=inventory')}
+                onClick={() => navigate('/seller-central-checker/tasks?category=inventory&highlight=fees')}
               />
             </div>
           )}

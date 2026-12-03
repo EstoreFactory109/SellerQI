@@ -48,3 +48,17 @@ describe('aged surcharge split by the task threshold', () => {
         expect(r.agedSurcharge).toMatchObject({ amount: 30, overThreshold: 30, belowThreshold: 0 });
     });
 });
+
+describe('which products make up the figure', () => {
+    const { feesAtRiskFromPlanning } = require('../../../Services/Calculations/FeesAtRisk.js');
+    const NOW = new Date('2026-12-02T20:00:00Z');
+    it('lists the aged-surcharge products (largest first) and the low-inventory-fee products', () => {
+        const r = feesAtRiskFromPlanning({ createdAt: new Date('2026-12-02T18:00:00Z'), data: [
+            { asin: 'A', estimated_ais_total: 5, low_inventory_level_fee_applied: 'No' },
+            { asin: 'B', estimated_ais_total: 40, low_inventory_level_fee_applied: 'Yes', low_inventory_level_fee_exempt: 'No' },
+            { asin: 'C', estimated_ais_total: 0, low_inventory_level_fee_applied: 'Yes', low_inventory_level_fee_exempt: 'Yes' },
+        ] }, NOW);
+        expect(r.agedSurcharge.items).toEqual([{ asin: 'B', amount: 40 }, { asin: 'A', amount: 5 }]);
+        expect(r.lowInventoryFee.asins).toEqual(['B']);
+    });
+});
