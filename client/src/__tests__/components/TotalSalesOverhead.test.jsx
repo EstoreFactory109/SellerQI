@@ -19,7 +19,7 @@ vi.mock('react-redux', () => ({
 }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 
-import TotalSales, { itemisedBreakdown } from '../../Components/Dashboard/SamePageComponents/TotalSales.jsx';
+import TotalSales, { itemisedBreakdown, popupPosition } from '../../Components/Dashboard/SamePageComponents/TotalSales.jsx';
 
 const setState = ({ country, adsDays }) => Object.assign(state, {
   Dashboard: { DashBoardInfo: { calendarMode: 'default', startDate: '2026-11-01', endDate: '2026-11-30' } },
@@ -265,5 +265,47 @@ describe('hover does not flicker when the mouse crosses the gaps between parts',
     fireEvent.mouseLeave(a);
     await new Promise((r) => setTimeout(r, 250));
     expect(tooltips().length).toBe(1);
+  });
+});
+
+describe('the popup floats over the page and never changes its height', () => {
+  const VIEW = { width: 1200, height: 800 };
+  const SIZE = { width: 256, height: 300 };
+
+  it('popupPosition: under the anchor when there is room', () => {
+    expect(popupPosition({ left: 100, right: 300, top: 400, bottom: 430 }, SIZE, VIEW)).toEqual({ left: 100, top: 434 });
+  });
+  it('popupPosition: flips above the anchor when the bottom of the screen is too close', () => {
+    const p = popupPosition({ left: 100, right: 300, top: 650, bottom: 680 }, SIZE, VIEW);
+    expect(p.top).toBe(650 - 4 - 300);
+  });
+  it('popupPosition: stays inside the viewport on both sides, and right-aligns when asked', () => {
+    expect(popupPosition({ left: 1150, right: 1190, top: 100, bottom: 130 }, SIZE, VIEW).left).toBe(1200 - 256 - 8);
+    expect(popupPosition({ left: 2, right: 40, top: 100, bottom: 130 }, SIZE, VIEW).left).toBe(8);
+    expect(popupPosition({ left: 600, right: 900, top: 100, bottom: 130 }, SIZE, VIEW, 'right').left).toBe(900 - 256);
+  });
+
+  it('is drawn in a fixed layer in document.body, outside the card (so the page cannot grow)', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: {} };
+    respondWith([{ category: 'FBA Storage Fee', isRevenue: false, amount: -50 }]);
+    await settle();
+    const row = screen.getByText('Overhead').closest('div.cursor-pointer');
+    fireEvent.mouseEnter(row);
+    const popup = await screen.findByTestId('breakdown-overhead');
+    expect(popup.className).toContain('fixed');
+    expect(popup.parentElement).toBe(document.body);
+    expect(row.contains(popup)).toBe(false);
+  });
+
+  it('closes when the page scrolls, so a popup is never left floating where the row was', async () => {
+    setState({ country: 'US', adsDays: 30 });
+    state.cogs = { cogsValues: {} };
+    respondWith([{ category: 'FBA Storage Fee', isRevenue: false, amount: -50 }]);
+    await settle();
+    fireEvent.mouseEnter(screen.getByText('Overhead').closest('div.cursor-pointer'));
+    await screen.findByTestId('breakdown-overhead');
+    fireEvent.scroll(window);
+    await waitFor(() => expect(screen.queryByTestId('breakdown-overhead')).toBeNull());
   });
 });

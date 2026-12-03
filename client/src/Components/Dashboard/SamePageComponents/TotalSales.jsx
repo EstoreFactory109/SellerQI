@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
@@ -53,18 +54,58 @@ export function itemisedBreakdown(slice) {
 
 const HOVER_CLOSE_MS = 150;
 
-const BreakdownPopup = ({ slice, currency, align = 'left' }) => {
+const POPUP_WIDTH = 256;
+const POPUP_GAP = 4;
+const VIEWPORT_MARGIN = 8;
+
+/**
+ * Where a popup of `size` goes for an anchor `rect` (viewport coordinates): under the anchor, flipped
+ * above it when there is no room below, and never outside the viewport. Pure, so it can be tested.
+ */
+export function popupPosition(rect, size, viewport, align = 'left') {
+  let left = align === 'right' ? rect.right - size.width : rect.left;
+  left = Math.max(VIEWPORT_MARGIN, Math.min(left, viewport.width - size.width - VIEWPORT_MARGIN));
+  let top = rect.bottom + POPUP_GAP;
+  if (top + size.height > viewport.height - VIEWPORT_MARGIN) {
+    const above = rect.top - POPUP_GAP - size.height;
+    top = above >= VIEWPORT_MARGIN ? above : Math.max(VIEWPORT_MARGIN, viewport.height - size.height - VIEWPORT_MARGIN);
+  }
+  return { left, top };
+}
+
+/**
+ * The hover read-out. It is drawn in a floating layer on the page (position: fixed, in document.body), NOT
+ * inside the card: inside the card a tall list stuck out below it and made the page taller, so scrolling
+ * moved the mouse in and out of the row, the popup showed and hid, the page height changed and the whole
+ * thing flickered. A fixed popup never changes the page's size. It is also a read-out only
+ * (pointer-events-none), so it never catches the mouse.
+ */
+const BreakdownPopup = ({ slice, currency, rect, align = 'left' }) => {
   const lines = itemisedBreakdown(slice);
-  if (lines.length === 0) return null;
-  return (
+  const ref = useRef(null);
+  const [pos, setPos] = useState(null);
+
+  useLayoutEffect(() => {
+    if (!ref.current || !rect) return;
+    const size = { width: ref.current.offsetWidth || POPUP_WIDTH, height: ref.current.offsetHeight || 0 };
+    setPos(popupPosition(rect, size, { width: window.innerWidth, height: window.innerHeight }, align));
+  }, [rect, align, slice, lines.length]);
+
+  if (lines.length === 0 || !rect) return null;
+  const popup = (
     <div
+      ref={ref}
       role="tooltip"
       data-testid={`breakdown-${slice.id}`}
-      // pointer-events-none and no gap: the popup is only a read-out. It used to sit 8px below its row and
-      // catch the pointer, so moving toward it crossed the next row, which opened ITS popup and closed this
-      // one, and the two kept swapping (the flicker).
-      className={`pointer-events-none absolute top-full mt-1 z-50 w-64 rounded-lg shadow-xl overflow-hidden ${align === 'right' ? 'right-0' : 'left-0'}`}
-      style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}` }}
+      className="pointer-events-none fixed z-[1000] rounded-lg shadow-xl overflow-hidden"
+      style={{
+        width: POPUP_WIDTH,
+        left: pos ? pos.left : -9999,
+        top: pos ? pos.top : 0,
+        visibility: pos ? 'visible' : 'hidden', // measured first, then shown in place: no jump
+        background: COLORS.surfaceElevated,
+        border: `1px solid ${COLORS.borderStrong}`,
+      }}
     >
       <div className="px-3 py-2 border-b" style={{ borderColor: COLORS.border }}>
         <p className="m-0 text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>
@@ -84,6 +125,7 @@ const BreakdownPopup = ({ slice, currency, align = 'left' }) => {
       </div>
     </div>
   );
+  return typeof document !== 'undefined' ? createPortal(popup, document.body) : null;
 };
 
 const TotalSales = ({ onGrossProfitChange } = {}) => {
@@ -122,7 +164,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const hoverCloseTimer = useRef(null);
   const openHover = useCallback((next) => {
     if (hoverCloseTimer.current) { clearTimeout(hoverCloseTimer.current); hoverCloseTimer.current = null; }
-    setHovered((h) => (h && h.index === next.index && h.from === next.from ? h : next));
+    setHovered(next);
   }, []);
   const closeHover = useCallback((target) => {
     if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current);
@@ -133,6 +175,16 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
     }, HOVER_CLOSE_MS);
   }, []);
   useEffect(() => () => { if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current); }, []);
+  // Scrolling moves the row away from the mouse: close at once instead of leaving a popup floating where
+  // the row was (it reopens when the mouse next moves over a part).
+  const isHovering = hovered !== null;
+  useEffect(() => {
+    if (!isHovering) return undefined;
+    const close = () => setHovered(null);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [isHovering]);
 
   // Bootstrap date window from DataFetchTracking (same as profitability dashboard)
   useEffect(() => {
@@ -490,7 +542,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                     key={slice.id}
                     className="relative cursor-pointer"
                     style={{ width: `${pct}%` }}
-                    onMouseEnter={() => openHover({ index, from: 'bar' })}
+                    onMouseEnter={(e) => openHover({ index, from: 'bar', rect: e.currentTarget.getBoundingClientRect() })}
                     onMouseLeave={() => closeHover({ index, from: 'bar' })}
                     onClick={handleNavigateToProfitability}
                   >
@@ -503,7 +555,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                       }}
                     />
                     {hovered?.index === index && hovered.from === 'bar' && (
-                      <BreakdownPopup slice={slice} currency={currency} align={dropdownRight ? 'right' : 'left'} />
+                      <BreakdownPopup slice={slice} currency={currency} rect={hovered.rect} align={dropdownRight ? 'right' : 'left'} />
                     )}
                   </div>
                 );
@@ -518,12 +570,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                 <div
                   key={slice.id}
                   className="relative flex items-center gap-2 cursor-pointer"
-                  onMouseEnter={() => openHover({ index, from: 'legend' })}
+                  onMouseEnter={(e) => openHover({ index, from: 'legend', rect: e.currentTarget.getBoundingClientRect() })}
                   onMouseLeave={() => closeHover({ index, from: 'legend' })}
                   onClick={handleNavigateToProfitability}
                 >
                   {hovered?.index === index && hovered.from === 'legend' && (
-                    <BreakdownPopup slice={slice} currency={currency} align={index % 3 === 2 ? 'right' : 'left'} />
+                    <BreakdownPopup slice={slice} currency={currency} rect={hovered.rect} align={index % 3 === 2 ? 'right' : 'left'} />
                   )}
                   <span className="w-2.5 h-2.5 rounded-sm flex-none" style={{ background: sliceColors[index] }} />
                   <span className="text-sm flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
