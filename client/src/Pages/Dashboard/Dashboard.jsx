@@ -588,25 +588,19 @@ const DashboardContent = () => {
   const capitalTiedUp = hasAiOpportunities ? (topOpportunities.capitalTiedUp || 0) : 0;
   const verdictDataReady = isPhase2Complete && isPhase3Complete && !reimbursementLoading && !topOpportunitiesLoading;
 
-  // Badge/route/"start with" phrase per opportunity category — same destinations the
+  // Badge per opportunity category — same destinations the
   // old category rows below already used, so "See issues" behaves identically either way.
   // Opportunities are groups of TASKS (see TaskOpportunityGroupsService), so every
   // category the Tasks page can carry needs an entry here — including ranking and
   // account health, which this card was previously blind to.
   const OPPORTUNITY_CATEGORY_META = {
-    profitability: { badge: 'Profitability', startWithPhrase: 'your money-losing products' },
-    sponsoredAds: { badge: 'Sponsored Ads', startWithPhrase: 'your ad waste' },
-    inventory: { badge: 'Inventory', startWithPhrase: 'your inventory issues' },
-    conversion: { badge: 'Conversion', startWithPhrase: 'your Buy Box losses' },
-    ranking: { badge: 'Ranking', startWithPhrase: 'your listing quality issues' },
-    account: { badge: 'Account Health', startWithPhrase: 'your account health' },
+    profitability: { badge: 'Profitability' },
+    sponsoredAds: { badge: 'Sponsored Ads' },
+    inventory: { badge: 'Inventory' },
+    conversion: { badge: 'Conversion' },
+    ranking: { badge: 'Ranking' },
+    account: { badge: 'Account Health' },
   };
-
-  // The AI already ranked opportunities by priority — its #1 pick drives "Start with...".
-  const topOpportunity = hasAiOpportunities ? topOpportunities.opportunities[0] : null;
-  const topOpportunityPhrase = topOpportunity
-    ? (OPPORTUNITY_CATEGORY_META[topOpportunity.category]?.startWithPhrase || 'your top issue')
-    : null;
 
   // Overall banner status/color: a real AI-found opportunity means there's something
   // to act on even if ACoS/Account Health both look fine on their own — but "healthy
@@ -852,7 +846,6 @@ const DashboardContent = () => {
         if (recoverableAmount > topFixesAmount + 0.5) verdict += ` (all your open issues together: ${formatFullCurrency(recoverableAmount)}/mo)`;
         verdict += '. ';
       }
-      if (topOpportunityPhrase) verdict += `Start with ${topOpportunityPhrase}.`;
     } else if (attentionItems.length > 0) {
       verdict += ` — but ${attentionItems.map((i) => i.label).join(' and ')} need${attentionItems.length === 1 ? 's' : ''} attention`;
       if (recoverableAmount > 0) verdict += ` and about ${formatFullCurrency(recoverableAmount)} of profit may be in play this period.`;
@@ -994,7 +987,6 @@ const DashboardContent = () => {
                         {'. '}
                       </>
                     )}
-                    {topOpportunityPhrase && <>Start with {topOpportunityPhrase}.</>}
                   </>
                 ) : attentionItems.length > 0 ? (
                   <>

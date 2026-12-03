@@ -36,3 +36,12 @@ test('every product pipeline keeps ONE account per marketplace (some sellers hol
   const matches = source.match(/'sellerAccount\.country':\s*Country \} \},\s*\n\s*\{ \$limit: 1 \}/g) || [];
   expect(matches.length).toBeGreaterThanOrEqual(9);
 });
+
+test('the V3 summary also returns the sold-products count for the data window', () => {
+  const i = source.indexOf('[v3-summary] Completed in');
+  const block = source.slice(i - 1400, i + 700);
+  expect(block).toMatch(/soldProducts/);
+  expect(block).toMatch(/soldNotInListings/);
+  expect(block).toMatch(/soldWindow/);
+  expect(source).toMatch(/resolveDefaultDataWindow\(userId, Country, Region\)/);
+});

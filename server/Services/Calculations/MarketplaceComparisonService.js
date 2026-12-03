@@ -221,7 +221,9 @@ const getFinanceSlices = async (userId, country, region, window) => {
     // Products are compared by their normalised (trimmed, upper-case) ASIN, like every other count
     // (shared/productCounts.js), so "sold" and "costed" can never disagree with the product total.
     const costedAsins = new Set((cogs?.entries || []).filter((e) => num(e.cogs) > 0).map((e) => normalizeAsin(e.asin)).filter(Boolean));
-    const soldAsins = new Set((asinWise || []).map((r) => normalizeAsin(r?.asin)).filter(Boolean));
+    // Products that SOLD: rows with units or sales. getAsinWisePL also lists expense-only rows (ad spend,
+    // nothing sold); those are not sold products (FinanceDashboardReadService.soldRow).
+    const soldAsins = new Set((asinWise || []).filter((r) => (Number(r?.units) || 0) > 0 || (Number(r?.productSales) || 0) > 0).map((r) => normalizeAsin(r?.asin)).filter(Boolean));
 
     // Day-by-day sales and gross profit for the chart, from the same sources and formulas as the
     // headline. The headline falls back to the finance `adsSpend` when PPC has no spend in the
