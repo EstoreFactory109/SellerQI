@@ -17,3 +17,17 @@ describe('Dashboard potential profit impact', () => {
     expect(src).toMatch(/appear as tasks/);
   });
 });
+
+describe('Dashboard banner scope', () => {
+  it('talks about the top things to fix and gives their own amount, never more than the all-issues total', () => {
+    expect(src).toMatch(/your top \$\{n === 1 \? '1 thing' : `\$\{n\} things`\} to fix/);
+    expect(src).toMatch(/Math\.min\(topFixesSum, recoverableAmount\)/);
+  });
+  it('says the account-wide figure separately and labels the card for all open issues', () => {
+    expect(src).toMatch(/all your open issues together/);
+    expect(src).toMatch(/Potential profit impact · all open issues/);
+  });
+  it('no longer says the top priorities and the account-wide dollars in one breath', () => {
+    expect(src).not.toMatch(/top priorities need attention/);
+  });
+});

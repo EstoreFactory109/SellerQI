@@ -634,6 +634,7 @@ const DashboardContent = () => {
           key: o.candidateId,
           status: o.isGrowthOpportunity ? STATUS.SETUP : (o.confidence === 'estimated' ? STATUS.WATCH : STATUS.FIX),
           title: o.title,
+          amount: Number(o.amount) || 0,
           badge: meta.badge,
           why: o.why || o.action,
           value: hasAmount ? formatFullCurrency(o.amount) : (o.count || 0).toLocaleString(),
@@ -754,6 +755,13 @@ const DashboardContent = () => {
         .sort((a, b) => b.sortValue - a.sortValue)
         .slice(0, 5);
 
+  // The banner talks about the TOP fixes only (the cards below it), so its dollar figure is theirs:
+  // the money in those cards, never more than the account-wide total (the cards can overlap per product).
+  // The account-wide figure (every open issue) is said separately, so the two cannot be confused.
+  const topFixesCount = visibleFixes.length;
+  const topFixesSum = visibleFixes.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+  const topFixesAmount = recoverableAmount > 0 ? Math.min(topFixesSum, recoverableAmount) : topFixesSum;
+
   // Gross Profit KPI card extras — same COGS-completion data already used for the
   // "Add product costs" row in Top Things to Fix, matching the mock's Net Profit card
   // (margin %, "Partial — Set up" pill, and the understated-profit footnote).
@@ -838,9 +846,12 @@ const DashboardContent = () => {
     let verdict = `Your account is ${healthDescriptor}${healthPercentText}`;
     if (hasAiOpportunities && visibleFixes.length > 0) {
       const n = visibleFixes.length;
-      verdict += ` — but ${n} top ${n === 1 ? 'priority needs' : 'priorities need'} attention`;
-      if (recoverableAmount > 0) verdict += ` and about ${formatFullCurrency(recoverableAmount)}/mo of profit is in play`;
-      verdict += '. ';
+      verdict += ` — but your top ${n === 1 ? '1 thing' : `${n} things`} to fix need${n === 1 ? 's' : ''} attention. `;
+      if (topFixesAmount > 0) {
+        verdict += `Fixing ${n === 1 ? 'it' : 'these'} could recover about ${formatFullCurrency(topFixesAmount)}/mo`;
+        if (recoverableAmount > topFixesAmount + 0.5) verdict += ` (all your open issues together: ${formatFullCurrency(recoverableAmount)}/mo)`;
+        verdict += '. ';
+      }
       if (topOpportunityPhrase) verdict += `Start with ${topOpportunityPhrase}.`;
     } else if (attentionItems.length > 0) {
       verdict += ` — but ${attentionItems.map((i) => i.label).join(' and ')} need${attentionItems.length === 1 ? 's' : ''} attention`;
@@ -884,7 +895,7 @@ const DashboardContent = () => {
 
     // Top things to fix — the same cards in the same order (snoozed ones excluded, as on screen)
     rows.push(['Top Things to Fix']);
-    rows.push(['Potential profit impact', formatFullCurrency(recoverableAmount)]);
+    rows.push(['Potential profit impact (all open issues)', formatFullCurrency(recoverableAmount)]);
     if (capitalTiedUp > 0) rows.push(['Capital tied up', `+ ${formatFullCurrency(capitalTiedUp)} capital tied up`]);
     if (visibleFixes.length > 0) {
       rows.push(['Rank', 'Issue', 'Category', 'Value', 'Value Type', 'Why']);
@@ -970,16 +981,19 @@ const DashboardContent = () => {
                   <>
                     {' '}— but{' '}
                     <span style={{ color: getStatusConfig(overallVerdictStatus).color, fontWeight: 600 }}>
-                      {visibleFixes.length} top {visibleFixes.length === 1 ? 'priority needs' : 'priorities need'} attention
+                      your top {topFixesCount === 1 ? '1 thing' : `${topFixesCount} things`} to fix need{topFixesCount === 1 ? 's' : ''} attention
                     </span>
-                    {recoverableAmount > 0 && (
+                    {'. '}
+                    {topFixesAmount > 0 && (
                       <>
-                        {' '}and about{' '}
-                        <span style={{ fontWeight: 600 }}>{formatFullCurrency(recoverableAmount)}/mo</span>
-                        {' '}of profit is in play
+                        Fixing {topFixesCount === 1 ? 'it' : 'these'} could recover about{' '}
+                        <span style={{ fontWeight: 600 }}>{formatFullCurrency(topFixesAmount)}/mo</span>
+                        {recoverableAmount > topFixesAmount + 0.5 && (
+                          <> (all your open issues together: {formatFullCurrency(recoverableAmount)}/mo)</>
+                        )}
+                        {'. '}
                       </>
                     )}
-                    {'. '}
                     {topOpportunityPhrase && <>Start with {topOpportunityPhrase}.</>}
                   </>
                 ) : attentionItems.length > 0 ? (
@@ -1182,10 +1196,10 @@ const DashboardContent = () => {
                     QMate
                   </button>
                 </div>
-                <p className='m-0 mt-1 text-sm' style={{ color: COLORS.textSecondary }}>Ordered by estimated profit impact — the top one is worth more than the rest combined.</p>
+                <p className='m-0 mt-1 text-sm' style={{ color: COLORS.textSecondary }}>The top things to fix, ordered by estimated profit impact. The figure on the right covers all your open issues, not just these.</p>
               </div>
               <div className='text-right'>
-                <div className='text-xs font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Potential profit impact</div>
+                <div className='text-xs font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Potential profit impact · all open issues</div>
                 <div className='text-xl font-bold tabular-nums' style={{ color: getStatusConfig(STATUS.GOOD).color }}>{formatFullCurrency(recoverableAmount)}</div>
                 {capitalTiedUp > 0 && (
                   <div className='text-[11px] mt-0.5' style={{ color: COLORS.textMuted }}>
