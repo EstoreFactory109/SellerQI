@@ -293,6 +293,19 @@ describe('TopOpportunitiesService', () => {
       expect(validateSelections(null, candidates).length).toBeGreaterThanOrEqual(MIN_SELECTIONS);
     });
 
+    it('orders money items biggest first whatever order the model gave; $0 items stay last in its order', () => {
+      const withZero = [...candidates, { ...candidates[5], id: 'z1', totalAmount: 0 }, { ...candidates[5], id: 'z2', totalAmount: 0 }];
+      const result = validateSelections([
+        { candidateId: 'z2', rank: 1, why: 'w', action: 'x' },
+        { candidateId: 'c', rank: 2, why: 'w', action: 'x' },
+        { candidateId: 'a', rank: 3, why: 'w', action: 'x' },
+        { candidateId: 'z1', rank: 4, why: 'w', action: 'x' },
+        { candidateId: 'b', rank: 5, why: 'w', action: 'x' },
+      ], withZero);
+      expect(result.map(r => r.candidateId)).toEqual(['a', 'b', 'c', 'z2', 'z1']);
+      expect(result.map(r => r.rank)).toEqual([1, 2, 3, 4, 5]);
+    });
+
     it('renumbers ranks sequentially from 1', () => {
       const result = validateSelections([
         { candidateId: 'c', rank: 7, why: 'w', action: 'x' },
