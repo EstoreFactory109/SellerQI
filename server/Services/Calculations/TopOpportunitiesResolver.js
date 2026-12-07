@@ -9,9 +9,10 @@ const cents = (n) => Math.round((Number(n) || 0) * 100) / 100;
  *
  *  - task total (totalRecoverableAmount): every open task amount, matching the Tasks page;
  *  - internal rollup (potentialProfitImpact, capitalTiedUp): per-ASIN rollup, never the sum of the cards;
- *  - a card whose group is gone (no open task left) is dropped; the others get today's amount, count
- *    and title, and their prose is rewritten when the amount changed (old dollar figures in AI text
- *    would contradict the card);
+ *  - a card whose group is gone (no open task left) is dropped; the others get today's amount, count,
+ *    title and the plain "N item(s) affected, with about $X recoverable" line (AI prose was vague
+ *    and could quote old dollar figures);
+ *  - cards are always in the live ranking order, biggest first, as the Dashboard box promises;
  *  - free slots or a live group worth more than the cheapest card: bring it in (up to MAX_CARDS).
  *
  * Pure: `buildDeterministic(groups, limit, country)` is TopOpportunitiesService.buildDeterministicSelections.
@@ -37,14 +38,13 @@ function refreshStoredOpportunities({ stored, liveGroups, liveTotalRecoverableAm
     for (const card of Array.isArray(stored.opportunities) ? stored.opportunities : []) {
         const group = byId.get(card.candidateId);
         if (!group || !(Number(group.count) > 0)) continue; // no open task behind it any more
-        const changed = cents(group.totalAmount) !== cents(card.amount);
-        const regenerated = changed ? buildDeterministic([group], 1, country)[0] : null;
+        const regenerated = buildDeterministic([group], 1, country)[0];
         kept.push({
             ...card,
             amount: group.totalAmount,
             count: group.count,
             title: group.title || card.title,
-            ...(regenerated ? { why: regenerated.why } : {}),
+            ...(regenerated && regenerated.why ? { why: regenerated.why } : {}),
         });
     }
     // Live groups worth more than a card on the list, or free slots: bring them in. Replacing the
@@ -52,20 +52,17 @@ function refreshStoredOpportunities({ stored, liveGroups, liveTotalRecoverableAm
     // what is.
     const shown = new Set(kept.map((c) => c.candidateId));
     const extras = liveGroups.filter((g) => !shown.has(g.id) && Number(g.count) > 0);
-    let changed = kept.length !== (Array.isArray(stored.opportunities) ? stored.opportunities.length : 0);
     for (const g of extras) {
         const card = buildDeterministic([g], 1, country)[0];
-        if (kept.length < MAX_CARDS) { kept.push(card); changed = true; continue; }
+        if (kept.length < MAX_CARDS) { kept.push(card); continue; }
         let min = 0;
         for (let i = 1; i < kept.length; i++) if (Number(kept[i].amount) < Number(kept[min].amount)) min = i;
-        if (Number(g.totalAmount) > Number(kept[min].amount)) { kept[min] = card; changed = true; }
+        if (Number(g.totalAmount) > Number(kept[min].amount)) kept[min] = card;
     }
-    // The set changed: order by the live ranking (the same order the Tasks page ranks by). An unchanged
-    // set keeps its stored (AI) order.
-    if (changed) {
-        const order = new Map(liveGroups.map((g, i) => [g.id, i]));
-        kept.sort((a, b) => (order.get(a.candidateId) ?? 1e9) - (order.get(b.candidateId) ?? 1e9));
-    }
+    // Always the live ranking order (biggest first, the order the Tasks page uses). Keeping the
+    // stored AI order when the set was unchanged showed $255 above $379 on Buoy Up.
+    const order = new Map(liveGroups.map((g, i) => [g.id, i]));
+    kept.sort((a, b) => (order.get(a.candidateId) ?? 1e9) - (order.get(b.candidateId) ?? 1e9));
     out.opportunities = kept.slice(0, MAX_CARDS).map((c, i) => ({ ...c, rank: i + 1 }));
     out.totalEstimatedRecovery = cents(out.opportunities.reduce((sum, o) => sum + (Number(o.amount) || 0), 0));
     out.refreshedLive = true;

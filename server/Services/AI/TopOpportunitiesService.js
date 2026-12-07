@@ -193,8 +193,11 @@ function validateSelections(rawSelections, candidates, country = null) {
 
     // Structurally enforce money-before-no-money. The prompt asks for this, but a
     // prompt is not a guarantee: a seller must never see a $0 item ranked above
-    // real recoverable cash. Within each side the model's judgement is preserved.
-    const withMoney = valid.filter(s => (s.amount || 0) > 0);
+    // real recoverable cash. Money items are then ordered biggest first: the Dashboard says
+    // "ordered by estimated profit impact" and the model put $255 above $379 (Buoy Up, 7 Dec).
+    // Stable sort, so equal amounts keep the model's order; $0 items keep the model's order
+    // (account-health urgency).
+    const withMoney = valid.filter(s => (s.amount || 0) > 0).sort((a, b) => (b.amount || 0) - (a.amount || 0));
     const withoutMoney = valid.filter(s => (s.amount || 0) <= 0);
     if (withMoney.length && withoutMoney.length) {
         const firstZeroBeforeMoney = valid.findIndex(s => (s.amount || 0) <= 0)

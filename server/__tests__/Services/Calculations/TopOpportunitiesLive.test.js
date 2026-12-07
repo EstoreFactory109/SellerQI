@@ -42,15 +42,26 @@ describe('refreshStoredOpportunities', () => {
         expect(r.opportunities.map((o) => o.rank)).toEqual(r.opportunities.map((_, i) => i + 1));
     });
 
-    it('an unchanged card keeps its AI copy; a changed amount rewrites the prose', () => {
+    it('every card gets the plain "N item(s) affected" line, changed or not', () => {
         const live = [group('a', 25), group('b', 80), group('c', 35.36), group('e', 0), group('f', 0)];
         const r = run({ stored: STORED, liveGroups: live, rollup: { success: true, potentialProfitImpact: 1, capitalTiedUp: 0 } });
         const a = r.opportunities.find((o) => o.candidateId === 'a');
         const b = r.opportunities.find((o) => o.candidateId === 'b');
-        expect(a.why).toBe('AI prose about the issue.');
+        expect(a.why).toMatch(/^1 item\(s\) affected, with about .*25\.00 recoverable\.$/);
         expect(b.amount).toBe(80);
-        expect(b.why).not.toBe('AI prose about the issue.');
         expect(b.why).toMatch(/80/);
+        expect(r.opportunities.some((o) => o.why === 'AI prose about the issue.')).toBe(false);
+    });
+
+    it('an unchanged set in the wrong stored order is shown biggest first (Buoy Up, 7 Dec)', () => {
+        const ids = ['oos', 'nosales', 'kw', 'acos', 'refund', 'pacos'];
+        const amounts = [700.99, 512.61, 255.05, 379.53, 49.6, 113.86];
+        const stored = { opportunities: ids.map((id, i) => card(id, amounts[i], { rank: i + 1 })) };
+        const live = ids.map((id, i) => group(id, amounts[i])).sort((a, b) => b.totalAmount - a.totalAmount);
+        const r = run({ stored, liveGroups: live, rollup: { success: true, potentialProfitImpact: 1, capitalTiedUp: 0 } });
+        expect(r.opportunities.map((o) => o.amount)).toEqual([700.99, 512.61, 379.53, 255.05, 113.86, 49.6]);
+        expect(r.opportunities.map((o) => o.rank)).toEqual([1, 2, 3, 4, 5, 6]);
+        expect(r.totalEstimatedRecovery).toBe(2011.64);
     });
 
     it('a failed rollup keeps the stored figure and says it may be old', () => {
