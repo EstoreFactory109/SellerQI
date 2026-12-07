@@ -10,9 +10,12 @@
  *  - `capitalAmount` is the value of stock stuck in FBA, a one-off amount. It is
  *    never added to the monthly figure and never expressed per day.
  *  - Account-health tasks carry no amount; their urgency is risk, via impactWeight.
+ *  - Only recurring PROFIT is in the headline (taskMoneyKind). Lost sales are revenue
+ *    and claims are one-off; both are reported beside it, never added to it.
  */
 
 import { groupKeyForTask } from './taskBuckets.js';
+import { MONEY_KIND, moneyKindOf } from './taskMoneyKind.js';
 
 export const DAYS_PER_MONTH = 30;
 
@@ -64,9 +67,13 @@ export function openTasksOf(tasks = [], completedSet = new Set()) {
 /**
  * @param {Array} openTasks
  * @param {Array} [serverGroups] - state.tasks.groups, used only for titles
+ * @param {Object|null} [financialSummary] - server de-duplicated product impact
  */
-export function summarizeUrgency(openTasks = [], serverGroups = []) {
-  let monthly = 0;
+export function summarizeUrgency(openTasks = [], serverGroups = [], financialSummary = null) {
+  let taskTotal = 0;
+  let profitTotal = 0;
+  let lostSales = 0;
+  let oneTime = 0;
   let estimated = 0;
   let capital = 0;
   const byGroup = new Map();
@@ -74,8 +81,14 @@ export function summarizeUrgency(openTasks = [], serverGroups = []) {
 
   for (const t of openTasks) {
     const amount = Math.max(0, money(t.amount));
-    monthly += amount;
-    if (t.amountIsEstimated) estimated += amount;
+    taskTotal += amount;
+    const kind = moneyKindOf(t);
+    if (kind === MONEY_KIND.REVENUE) lostSales += amount;
+    else if (kind === MONEY_KIND.ONE_TIME) oneTime += amount;
+    else {
+      profitTotal += amount;
+      if (t.amountIsEstimated) estimated += amount;
+    }
     capital += Math.max(0, money(t.capitalAmount));
 
     if (amount > 0) {
@@ -104,7 +117,7 @@ export function summarizeUrgency(openTasks = [], serverGroups = []) {
       key,
       amount: cents(g.amount),
       count: g.count,
-      share: monthly > 0 ? g.amount / monthly : 0,
+      share: taskTotal > 0 ? g.amount / taskTotal : 0,
       title: titles.get(key) || null,
     }))
     .sort((a, b) => b.amount - a.amount);
@@ -112,10 +125,24 @@ export function summarizeUrgency(openTasks = [], serverGroups = []) {
 
   risks.sort((a, b) => b.impactWeight - a.impactWeight);
 
+  const hasDeduped = financialSummary
+    && typeof financialSummary.potentialProfitImpact === 'number'
+    && Number.isFinite(financialSummary.potentialProfitImpact);
+  const deduped = hasDeduped ? Math.max(0, financialSummary.potentialProfitImpact) : null;
+  // Without the server's de-duplicated figure, the recurring-profit tasks summed: an
+  // upper bound (overlaps not removed), but never revenue or one-off claims.
+  const monthly = hasDeduped ? deduped : profitTotal;
+  const serverNum = (v, fallback) => (hasDeduped && typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : fallback);
+
   return {
     openCount: openTasks.length,
     monthlyRecoverable: cents(monthly),
-    estimatedShare: monthly > 0 ? estimated / monthly : 0,
+    taskRecoverableTotal: cents(taskTotal),
+    dedupedFinancialTotal: hasDeduped ? cents(deduped) : null,
+    overlapsRemoved: hasDeduped && profitTotal > deduped,
+    lostSalesAtRisk: cents(serverNum(financialSummary?.lostSalesAtRisk, lostSales)),
+    oneTimeRecoverable: cents(serverNum(financialSummary?.oneTimeRecoverable, oneTime)),
+    estimatedShare: profitTotal > 0 ? estimated / profitTotal : 0,
     anyEstimated: estimated > 0,
     dailyCost: cents(monthly / DAYS_PER_MONTH),
     capitalTiedUp: cents(capital),

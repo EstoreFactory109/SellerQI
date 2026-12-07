@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import {
   openTasksOf,
   summarizeUrgency,
@@ -37,6 +38,29 @@ describe('summarizeUrgency', () => {
     expect(u.monthlyRecoverable).toBe(300);
     expect(u.dailyCost).toBe(10);
     expect(u.openCount).toBe(2);
+  });
+
+  it('uses the de-duplicated server product impact for the headline when available', () => {
+    const u = summarizeUrgency(
+      [task({ amount: 200 }), task({ amount: 100 })],
+      [],
+      { potentialProfitImpact: 175 }
+    );
+    expect(u.monthlyRecoverable).toBe(175);
+    expect(u.taskRecoverableTotal).toBe(300);
+    expect(u.overlapsRemoved).toBe(true);
+    expect(u.dailyCost).toBeCloseTo(5.83);
+  });
+
+  it('keeps a real de-duplicated zero instead of falling back to raw task amounts', () => {
+    const u = summarizeUrgency(
+      [task({ amount: 200 })],
+      [],
+      { potentialProfitImpact: 0 }
+    );
+    expect(u.monthlyRecoverable).toBe(0);
+    expect(u.taskRecoverableTotal).toBe(200);
+    expect(u.dedupedFinancialTotal).toBe(0);
   });
 
   // Capital is stock value, not a monthly loss: adding it would overstate the leak.
@@ -158,5 +182,47 @@ describe('accountRiskLabel', () => {
     expect(accountRiskLabel('orderWithDefectsStatus')).toBe('Order Defect Rate');
     expect(accountRiskLabel('orderWithDefectsStatus_unstable')).toBe('Order Defect Rate (unstable)');
     expect(accountRiskLabel('somethingNew')).toBe('somethingNew');
+  });
+});
+
+describe('summarizeUrgency: profit, lost sales and one-time claims are kept apart', () => {
+  // Buoy Up's shape: out-of-stock lost sales and a refund claim made the "monthly
+  // loss" larger than the account's monthly sales when everything was added up.
+  const tasks = [
+    { taskId: 'a', errorCategory: 'profitability', errorType: 'ad_spend_no_sales', amount: 512.61 },
+    { taskId: 'b', errorCategory: 'inventory', errorType: 'out_of_stock', amount: 700.99, amountIsEstimated: true },
+    { taskId: 'c', errorCategory: 'inventory', errorType: 'refund_not_returned', amount: 49.6 },
+    { taskId: 'd', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 499.5, amountIsEstimated: true },
+  ];
+
+  it('without the server figure, the headline is recurring-profit tasks only', () => {
+    const u = summarizeUrgency(tasks);
+    expect(u.monthlyRecoverable).toBe(512.61);
+    expect(u.lostSalesAtRisk).toBe(700.99);
+    expect(u.oneTimeRecoverable).toBe(549.1);
+    expect(u.taskRecoverableTotal).toBe(1762.7);
+    expect(u.anyEstimated).toBe(false);
+  });
+
+  it('with the server figure, all three come from the server', () => {
+    const u = summarizeUrgency(tasks, [], { potentialProfitImpact: 400, lostSalesAtRisk: 700.99, oneTimeRecoverable: 549.1 });
+    expect(u.monthlyRecoverable).toBe(400);
+    expect(u.lostSalesAtRisk).toBe(700.99);
+    expect(u.oneTimeRecoverable).toBe(549.1);
+    expect(u.overlapsRemoved).toBe(true);
+  });
+
+  it('an older server summary without the split still separates them from the tasks', () => {
+    const u = summarizeUrgency(tasks, [], { potentialProfitImpact: 512.61 });
+    expect(u.lostSalesAtRisk).toBe(700.99);
+    expect(u.oneTimeRecoverable).toBe(549.1);
+  });
+});
+
+describe('moneyKindLabel', () => {
+  it('names what a row amount is', () => {
+    expect(moneyKindLabel({ errorType: 'out_of_stock' })).toBe('lost sales');
+    expect(moneyKindLabel({ errorType: 'inbound_shortage' })).toBe('one-time claim');
+    expect(moneyKindLabel({ errorType: 'wasted_spend_keyword' })).toBe('task impact');
   });
 });

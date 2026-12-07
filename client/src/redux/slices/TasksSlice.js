@@ -14,7 +14,7 @@ export const fetchTasks = createAsyncThunk(
       if (response.status === 200 && response.data?.data) {
         // `groups` carries the issue-type aggregates the Dashboard reports, so a
         // task row can show its standing inside the same figure.
-        const { tasks = [], groups = [], taskRenewalDate = null, texts = null } = response.data.data;
+        const { tasks = [], groups = [], financialSummary = null, taskRenewalDate = null, lastReconciledAt = null, accountHealth = null, texts = null } = response.data.data;
 
         // Rehydrate the interned error/solution text.
         //
@@ -35,7 +35,7 @@ export const fetchTasks = createAsyncThunk(
             }))
           : tasks; // older server response: text already inline
 
-        return { tasks: hydrated, groups, taskRenewalDate };
+        return { tasks: hydrated, groups, financialSummary, taskRenewalDate, lastReconciledAt, accountHealth };
       } else {
         return rejectWithValue('Failed to fetch tasks data');
       }
@@ -57,7 +57,9 @@ export const updateTaskStatus = createAsyncThunk(
       );
       
       if (response.status === 200) {
-        return { taskId, status };
+        // The server recomputes the headline for the new open-task set.
+        const financialSummary = response.data?.data?.financialSummary ?? null;
+        return { taskId, status, financialSummary };
       } else {
         return rejectWithValue('Failed to update task status');
       }
@@ -70,7 +72,16 @@ export const updateTaskStatus = createAsyncThunk(
 const initialState = {
   tasks: [],
   groups: [],
+  financialSummary: null,
+  // requestId of the newest status change: only its reply may set the headline, so a
+  // slow earlier reply cannot overwrite a newer total.
+  latestStatusRequestId: null,
   taskRenewalDate: null,
+  // Accounts on the daily reconcile path have no weekly renewal; this is when their
+  // tasks were last checked.
+  lastReconciledAt: null,
+  // Amazon's verdict on the account, so the page says "account at risk" only when Amazon does.
+  accountHealth: null,
   loading: false,
   error: null,
   lastFetched: null,
@@ -112,10 +123,13 @@ const TasksSlice = createSlice({
       })
       .addCase(fetchTasks.fulfilled, (state, action) => {
         state.loading = false;
-        const { tasks = [], groups = [], taskRenewalDate = null } = action.payload;
+        const { tasks = [], groups = [], financialSummary = null, taskRenewalDate = null, lastReconciledAt = null, accountHealth = null } = action.payload;
         state.tasks = tasks;
         state.groups = groups;
+        state.financialSummary = financialSummary;
         state.taskRenewalDate = taskRenewalDate;
+        state.lastReconciledAt = lastReconciledAt;
+        state.accountHealth = accountHealth;
         state.lastFetched = Date.now();
         state.error = null;
         
@@ -137,8 +151,9 @@ const TasksSlice = createSlice({
     
     // Update task status
     builder
-      .addCase(updateTaskStatus.pending, (state) => {
+      .addCase(updateTaskStatus.pending, (state, action) => {
         // Optimistic update - no loading state needed
+        state.latestStatusRequestId = action.meta?.requestId ?? null;
       })
       .addCase(updateTaskStatus.fulfilled, (state, action) => {
         const { taskId, status } = action.payload;
@@ -160,6 +175,13 @@ const TasksSlice = createSlice({
           task.status = status;
           // The server clears this on any seller action (CreateTasksService.updateTaskStatus).
           task.stillDetected = false;
+        }
+
+        // The de-duplicated headline the server computed after this change. Clearing it
+        // instead made the page fall back to the raw task sum, so ticking a task off
+        // raised the headline. Only the newest request's reply is applied.
+        if (action.meta?.requestId === state.latestStatusRequestId && action.payload?.financialSummary) {
+          state.financialSummary = action.payload.financialSummary;
         }
       })
       .addCase(updateTaskStatus.rejected, (state, action) => {

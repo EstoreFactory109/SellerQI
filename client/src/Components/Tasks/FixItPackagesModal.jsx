@@ -5,8 +5,6 @@ import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import {
   packageValue,
-  paybackDays,
-  formatPaybackDays,
   recommendPackageId,
 } from '../../utils/taskUrgency.js';
 import { trackEvent } from '../../utils/analytics.js';
@@ -18,11 +16,11 @@ import { trackEvent } from '../../utils/analytics.js';
  * page passes `onPurchase` (Stripe Checkout) plus `purchasing`/`purchaseError`; without
  * `onPurchase` the modal says buying is not available.
  *
- * Given the seller's open tasks, each package shows what its task count could
- * cover (the highest-value open tasks) and how fast that pays back the price.
+ * Given the seller's open tasks, each package shows the individual task-impact
+ * estimates it covers. These values can overlap and are not the headline total.
  *
  * The Trial is a one-time payment; Standard and Accelerated are monthly subscriptions (N tasks
- * every month until cancelled). Every package is sold per marketplace: the Trial once, a
+ * each billing cycle until cancelled). Every package is sold per marketplace: the Trial once, a
  * monthly one while it is not already live there. `availability` (GET /fix-it/availability)
  * says which are taken for the marketplace on screen; the server refuses them too.
  */
@@ -167,9 +165,6 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
             const isOn = pkg.id === selectedId;
             const isRecommended = pkg.id === recommendedId;
             const value = hasTasks ? packageValue(openTasks, pkg.tasks) : null;
-            const payback = value && currency === PRICE_CURRENCY
-              ? formatPaybackDays(paybackDays(pkg.price, value.monthlyValue))
-              : null;
             return (
               <button
                 key={pkg.id}
@@ -230,19 +225,15 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
                   <div className="mt-3 pt-3 border-t text-xs leading-5" style={{ borderColor: COLORS.border }}>
                     {value.monthlyValue > 0 ? (
                       <div style={{ color: COLORS.textSecondary }}>
-                        Covers your top {value.covered} {value.covered === 1 ? 'task' : 'tasks'}, worth{' '}
+                        Covers your top {value.covered} {value.covered === 1 ? 'task' : 'tasks'}, showing{' '}
                         <span className="font-semibold" style={{ color: COLORS.good }}>
-                          ~{formatCurrencyWithLocale(value.monthlyValue, currency, 0)}/mo
+                          ~{formatCurrencyWithLocale(value.monthlyValue, currency, 0)}
                         </span>
+                        {' '}in individual task impact
                       </div>
                     ) : (
                       <div style={{ color: COLORS.textSecondary }}>
                         Covers your top {value.covered} {value.covered === 1 ? 'task' : 'tasks'}
-                      </div>
-                    )}
-                    {payback && (
-                      <div className="font-medium" style={{ color: COLORS.textPrimary }}>
-                        Could pay for itself in ~{payback}
                       </div>
                     )}
                     {value.unpriced > 0 && value.monthlyValue > 0 && (
@@ -260,7 +251,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
         <div className="px-6 pt-4 pb-6">
           {hasTasks && (
             <p className="m-0 mb-3 text-[11px]" style={{ color: COLORS.textMuted }}>
-              Values are your highest-value open tasks, based on the last 30 days of your data. They are estimates of what fixing could recover, not guarantees.
+              Package values are individual task-impact estimates. Some tasks can overlap, so these may not add up to the headline Potential Profit Impact.
             </p>
           )}
           {(purchaseError || notice) && (

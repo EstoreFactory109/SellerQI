@@ -62,9 +62,13 @@ const V2_CHECKS = [
         // Every policy category, not only listing policy (deriveV2).
         field: 'policyStatus',
         name: 'policy compliance',
-        errorMessage: "Amazon has issued a listing policy violation notification for one or more of your products. Ignoring this could lead to listing suppression, restricted selling privileges, or account suspension.",
-        howToSolve: "Open Account Health in Seller Central and review each listing policy violation. Fix or remove the affected listings, then submit a Plan of Action for any violation that requires one. Check for intellectual property, restricted product and listing-content complaints, and respond before any stated deadline.",
-        successMessage: "Excellent! You have no listing policy violations, ensuring your products remain active and compliant with Amazon’s marketplace guidelines.",
+        // tasks-logics.xlsx "Policy violations". The task covers every policy category,
+        // so the text must not assume a listing policy violation: it used to, and a
+        // food and product safety issue read as "a listing policy violation".
+        // checkAccountHealth names the categories when it can; this is the fallback.
+        errorMessage: "Amazon has raised a policy issue on your account.",
+        howToSolve: "Open Account Health, review the details and fix or appeal before the deadline.",
+        successMessage: "You have no open policy issues.",
     },
     {
         key: 'validTrackingRateStatus',
@@ -290,13 +294,24 @@ const checkAccountHealth=(v2Data,v1Data,v2History=null)=>{
     // Policy: name the categories, and a count that rose this week is a task even
     // while the status still reads GOOD.
     const newestDoc = series?.[0]?.doc || v2Derived;
-    const badCategories = policyCategories(newestDoc)
-        .filter((m) => isVerdict(m.status) && m.status.toUpperCase() !== 'GOOD')
-        .map((m) => policyLabel(m.key));
+    const badRows = policyCategories(newestDoc)
+        .filter((m) => isVerdict(m.status) && m.status.toUpperCase() !== 'GOOD');
+    const badCategories = badRows.map((m) => policyLabel(m.key));
+    // Amazon's own count per flagged category ("food and product safety: 3"). Only the
+    // flagged ones are named, so a category at 0 never appears (Kulture Games showed
+    // one item with no count while Seller Central said 3).
+    const counted = badRows.filter((m) => Number.isFinite(m.count) && m.count > 0);
+    const countNote = counted.length > 0
+        ? ` Open on Amazon: ${counted.map((m) => `${policyLabel(m.key)} ${m.count}`).join(', ')}.`
+        : '';
     const risenPolicies = Object.keys(risenCounts(series, policyCountsOf)).map(policyLabel);
     const policy = result.PolicyViolations;
     if (policy && policy.level === 'error' && badCategories.length > 0) {
-        policy.Message = `Amazon has raised a ${[...new Set(badCategories)].join(', ')} issue on your account. ` + policy.Message;
+        // Replace the generic sentence with the named categories; keep the
+        // "reported for N days in a row" suffix judgeV2Check added after it.
+        const generic = V2_CHECKS.find((c) => c.key === 'PolicyViolations').errorMessage;
+        const suffix = policy.Message.startsWith(generic) ? policy.Message.slice(generic.length) : '';
+        policy.Message = `Amazon has raised a ${[...new Set(badCategories)].join(', ')} issue on your account.` + countNote + suffix;
     }
     if (risenPolicies.length > 0 && !(policy && policy.level === 'error')) {
         if (!policy || policy.status !== 'Error') errorCounter++;

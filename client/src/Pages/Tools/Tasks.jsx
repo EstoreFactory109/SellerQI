@@ -36,6 +36,7 @@ import ApproveChangeModal from '../../Components/Tasks/ApproveChangeModal.jsx';
 import BulkApproveModal from '../../Components/Tasks/BulkApproveModal.jsx';
 import axiosInstance from '../../config/axios.config.js';
 import { openTasksOf, summarizeUrgency } from '../../utils/taskUrgency.js';
+import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { feesAtRiskTaskMatches } from '../../utils/feesAtRiskTasks.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
@@ -343,12 +344,15 @@ export default function Tasks() {
   // Get tasks data from Redux store
   const tasks = useSelector(state => state.tasks?.tasks || []);
   const taskRenewalDate = useSelector(state => state.tasks?.taskRenewalDate);
+  const lastReconciledAt = useSelector(state => state.tasks?.lastReconciledAt);
+  const accountHealth = useSelector(state => state.tasks?.accountHealth || null);
   const loading = useSelector(state => state.tasks?.loading || false);
   const error = useSelector(state => state.tasks?.error);
   const completedTasksArray = useSelector(state => state.tasks?.completedTasks || []);
   // Issue-type aggregates, identical to what the Dashboard's "Top things to fix"
   // reports — used to show a task's standing inside that same figure.
   const taskGroups = useSelector(state => state.tasks?.groups || []);
+  const financialSummary = useSelector(state => state.tasks?.financialSummary || null);
   
   // Convert array to Set for easier checking
   const completedTasks = useMemo(() => new Set(completedTasksArray), [completedTasksArray]);
@@ -603,7 +607,10 @@ export default function Tasks() {
   // the per-package value in the Fix it modal. Open tasks only, so ticking one off
   // lowers the figures straight away.
   const openTasks = useMemo(() => openTasksOf(transformedTasks, completedTasks), [transformedTasks, completedTasks]);
-  const urgency = useMemo(() => summarizeUrgency(openTasks, taskGroups), [openTasks, taskGroups]);
+  const urgency = useMemo(
+    () => summarizeUrgency(openTasks, taskGroups, financialSummary),
+    [openTasks, taskGroups, financialSummary]
+  );
 
   const selectedMarketplace = useSelector(state => state.marketplace?.selected);
   const loadFixItAvailability = useCallback(async () => {
@@ -676,14 +683,14 @@ export default function Tasks() {
     setSearchParams(next, { replace: true });
   };
 
-  // "1 of 93 keywords spending money with zero sales · A$187.41 total" — shown on
-  // highlighted rows so a A$26.37 task reads as part of the Dashboard's A$187.41,
-  // rather than looking like the two pages disagree.
+  // "1 of 93 keywords spending money with zero sales · A$187.41 task-group impact" —
+  // shown on highlighted rows so a A$26.37 task reads as one row inside a group, not
+  // as an amount that should be added directly to the de-duplicated headline.
   const getGroupContext = (item) => {
     const group = groupsById.get(groupKeyForTask(item));
     if (!group || group.count <= 1) return null;
     const money = group.totalAmount > 0
-      ? ` · ${formatCurrencyWithLocale(group.totalAmount, currency)} total`
+      ? ` · ${formatCurrencyWithLocale(group.totalAmount, currency)} task-group impact`
       : '';
     return `1 of ${group.count} · ${group.title}${money}`;
   };
@@ -724,7 +731,7 @@ export default function Tasks() {
   };
 
   const exportRowsToCSV = (rows, filenameSuffix) => {
-    const headers = ['Product', 'ASIN', 'Error Category', 'Error', 'How To Solve', 'Amount', 'Estimated', 'Status'];
+    const headers = ['Product', 'ASIN', 'Error Category', 'Error', 'How To Solve', 'Task Impact', 'Impact Type', 'Estimated', 'Status'];
     const csvContent = [
       headers.join(','),
       ...rows.map(item => [
@@ -734,6 +741,7 @@ export default function Tasks() {
         `"${item.error.replace(/"/g, '""')}"`, // Escape quotes in error message
         `"${item.howToSolve.replace(/"/g, '""')}"`, // Escape quotes in how to solve
         item.amount > 0 ? `"${formatCurrencyWithLocale(item.amount, currency)}"` : '', // Quoted - locale formatting adds commas
+        item.amount > 0 ? moneyKindLabel(item) : '',
         // The on-screen amount carries a '*' when it's an estimate; keep that
         // caveat in the export rather than losing it on download.
         item.amount > 0 && item.amountIsEstimated ? 'Yes' : '',
@@ -892,6 +900,7 @@ export default function Tasks() {
           totalTasks={transformedTasks.length}
           currency={currency}
           onFix={FIX_IT_PACKAGES ? openFixIt : undefined}
+          accountHealth={accountHealth}
         />
       )}
 
@@ -900,9 +909,11 @@ export default function Tasks() {
         <div className="flex items-start gap-2">
           <Info className="text-blue-400 flex-shrink-0 mt-0.5" size={16} />
           <div>
-            <h3 className="text-xs font-semibold text-blue-300 mb-0.5">Tasks renewal</h3>
+            <h3 className="text-xs font-semibold text-blue-300 mb-0.5">{lastReconciledAt ? 'Task updates' : 'Tasks renewal'}</h3>
             <p className="text-xs text-blue-400">
-              {taskRenewalDate
+              {lastReconciledAt
+                ? <>Tasks are checked against your latest data every day, and tasks you complete stay completed. Last checked <strong>{new Date(lastReconciledAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</strong>.</>
+                : taskRenewalDate
                 ? <>Tasks renew on <strong>{new Date(taskRenewalDate).toLocaleDateString(undefined, { dateStyle: 'long' })}</strong>.</>
                 : 'Tasks are renewed periodically. The next renewal date will appear here once your tasks have been loaded.'}
             </p>
@@ -1045,7 +1056,7 @@ export default function Tasks() {
           const visibleItems = items.slice(0, displayLimit);
           const remaining = items.length - visibleItems.length;
           const pendingInGroup = items.filter(i => !completedTasks.has(i.taskId)).length;
-          const recoverableInGroup = items.reduce((sum, i) => sum + (i.amount || 0), 0);
+          const taskImpactInGroup = items.reduce((sum, i) => sum + (i.amount || 0), 0);
           const sc = getBucketColor(groupId);
           const subtitle = BUCKET_SUBTITLES[groupId];
 
@@ -1064,9 +1075,9 @@ export default function Tasks() {
                     <span className="text-[12px] flex-shrink-0" style={{ color: COLORS.textMuted }}>{subtitle}</span>
                   )}
                   <span className="flex-1" />
-                  {recoverableInGroup > 0 && (
+                  {taskImpactInGroup > 0 && (
                     <span className="text-[13px] font-semibold flex-shrink-0" style={{ color: COLORS.good }}>
-                      {formatCurrencyWithLocale(recoverableInGroup, currency)} {feeHighlightActive ? 'in highlighted rows' : 'recoverable'}
+                      {formatCurrencyWithLocale(taskImpactInGroup, currency)} {feeHighlightActive ? 'in highlighted rows' : 'task impact'}
                     </span>
                   )}
                   <span className="text-[13px] flex-shrink-0" style={{ color: COLORS.textSecondary }}>{pendingInGroup} pending</span>
@@ -1272,9 +1283,14 @@ export default function Tasks() {
                           </span>
                         )}
                         {item.amount > 0 && (
-                          <span className="text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: COLORS.good }}>
-                            {formatCurrencyWithLocale(item.amount, currency)}{item.amountIsEstimated ? '*' : ''}
-                          </span>
+                          <div className="text-right">
+                            <span className="block text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: COLORS.good }}>
+                              {formatCurrencyWithLocale(item.amount, currency)}{item.amountIsEstimated ? '*' : ''}
+                            </span>
+                            <span className="block text-[10px] uppercase tracking-wide whitespace-nowrap" style={{ color: COLORS.textMuted }}>
+                              {moneyKindLabel(item)}
+                            </span>
+                          </div>
                         )}
                         {formatEffort(item.effortMinutes) && (
                           <span className="text-[11px] whitespace-nowrap" style={{ color: COLORS.textMuted }}>

@@ -77,8 +77,26 @@ export function compareByImpact(a, b) {
     return String(a.taskId).localeCompare(String(b.taskId));
 }
 
+// tasks-logics.xlsx priority: P1 Urgent, P2 High, P3 Medium, P4 Low. A task stored
+// without a level ranks as P3, the server's default (TaskPriorityLevels.DEFAULT_LEVEL).
+const PRIORITY_RANK = { P1: 0, P2: 1, P3: 2, P4: 3 };
+const priorityRank = (task) => PRIORITY_RANK[task?.priorityLevel] ?? PRIORITY_RANK.P3;
+
 /**
- * Take up to `limit` tasks in impact order, honouring the per-type diversity cap.
+ * The Tasks page order: priority level first, then impact within a level.
+ *
+ * Every row shows its P1-P4 tag, so "High impact · Do these first" must agree with
+ * it. Ordering by money alone put P3 ad tasks above a P1 policy violation and every
+ * P2 task (Kulture Games). Money still decides the order inside a level.
+ */
+export function compareByPriority(a, b) {
+    const level = priorityRank(a) - priorityRank(b);
+    if (level !== 0) return level;
+    return compareByImpact(a, b);
+}
+
+/**
+ * Take up to `limit` tasks in priority order, honouring the per-type diversity cap.
  * @returns {{picked: Array, pickedIds: Set<string>}}
  */
 function pickWithDiversity(candidates, limit) {
@@ -120,7 +138,7 @@ export function selectBuckets(tasks, options = {}) {
         ? options.completedTaskIds
         : new Set(options.completedTaskIds || []);
 
-    const ordered = [...tasks].sort(compareByImpact);
+    const ordered = [...tasks].sort(compareByPriority);
     const actionable = ordered.filter((t) => !completed.has(t.taskId));
 
     const high = pickWithDiversity(actionable, MAX_PER_HIGHLIGHT_BUCKET);

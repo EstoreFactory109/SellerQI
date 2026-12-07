@@ -6,7 +6,7 @@
  * verified as the user actually sees them.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
@@ -77,7 +77,7 @@ const TASKS = [
 
 const makeStore = (tasks, groups = [], currency = 'A$') => configureStore({
   reducer: {
-    tasks: () => ({ tasks, groups, taskRenewalDate: null, loading: false, error: null, completedTasks: [], lastFetched: Date.now() }),
+    tasks: () => ({ tasks, groups, taskRenewalDate: renewal.taskRenewalDate, lastReconciledAt: renewal.lastReconciledAt, accountHealth: renewal.accountHealth, loading: false, error: null, completedTasks: [], lastFetched: Date.now() }),
     currency: () => ({ currency }),
     Auth: () => ({ user: { _id: 'u1' } }),
     Dashboard: () => ({ DashBoardInfo: { TotalProduct: [] } }),
@@ -86,6 +86,10 @@ const makeStore = (tasks, groups = [], currency = 'A$') => configureStore({
 });
 
 // The page reads ?category=&type= for Dashboard deep-links, so it needs a Router.
+// Renewal fields the store seeds; tests reset them below.
+const renewal = { taskRenewalDate: null, lastReconciledAt: null, accountHealth: null };
+afterEach(() => { renewal.taskRenewalDate = null; renewal.lastReconciledAt = null; renewal.accountHealth = null; });
+
 const renderTasks = (tasks = TASKS, { groups = [], route = '/', currency = 'A$' } = {}) =>
   render(
     <Provider store={makeStore(tasks, groups, currency)}>
@@ -110,15 +114,13 @@ describe('Tasks page - recoverable amount', () => {
     renderTasks();
     fireEvent.click(screen.getByText('Everything else').closest('button'));
     expect(screen.getByText(/No amount task/)).toBeInTheDocument();
-    // The only A$0.00 allowed is the live loss counter's starting value.
-    const live = screen.getByTestId('live-loss');
-    screen.queryAllByText('A$0.00').forEach(el => expect(live.contains(el)).toBe(true));
+    expect(screen.queryByText('A$0.00')).not.toBeInTheDocument();
   });
 
-  it('sums the recoverable amount per bucket', () => {
+  it('sums individual task impact per bucket', () => {
     renderTasks();
-    expect(screen.getByText(/A\$1,002\.03 recoverable/)).toBeInTheDocument();
-    expect(screen.getByText(/A\$5\.00 recoverable/)).toBeInTheDocument();
+    expect(screen.getByText(/A\$1,002\.03 task impact/)).toBeInTheDocument();
+    expect(screen.getByText(/A\$5\.00 task impact/)).toBeInTheDocument();
   });
 
   it('does not show a group aggregate when the group has no recoverable amount', () => {
@@ -195,7 +197,7 @@ describe('Tasks page - staying consistent with the Dashboard', () => {
     renderTasks(TASKS, { groups: GROUPS });
     // A A$187.41 keyword task row must read as a slice of the dashboard's A$187.41,
     // not as a contradiction of it.
-    expect(screen.getByText(/1 of 93 · Keywords spending money with zero sales · A\$187\.41 total/)).toBeInTheDocument();
+    expect(screen.getByText(/1 of 93 · Keywords spending money with zero sales · A\$187\.41 task-group impact/)).toBeInTheDocument();
   });
 
   it('omits the standing line when the group holds only one task', () => {
@@ -266,7 +268,7 @@ describe('Tasks page - CSV export', () => {
     vi.restoreAllMocks();
   });
 
-  it('includes Amount and Estimated columns, blank for zero-amount rows, and keeps the comma-safe quoting', () => {
+  it('includes Task Impact and Estimated columns, blank for zero-amount rows, and keeps the comma-safe quoting', () => {
     renderTasks();
     const exportBtn = screen.getByRole('button', { name: /export/i });
     exportBtn.click();
@@ -274,21 +276,22 @@ describe('Tasks page - CSV export', () => {
     expect(capturedCsv).toBeTruthy();
     const lines = capturedCsv.split('\n');
 
-    expect(lines[0]).toBe('Product,ASIN,Error Category,Error,How To Solve,Amount,Estimated,Status');
+    expect(lines[0]).toBe('Product,ASIN,Error Category,Error,How To Solve,Task Impact,Impact Type,Estimated,Status');
 
     // measured amount -> quoted figure, Estimated cell blank
     const bigRow = lines.find(l => l.includes('Big loss'));
     expect(bigRow).toContain('"A$572.57"');
-    expect(bigRow).toMatch(/"A\$572\.57",,Pending$/);
+    expect(bigRow).toMatch(/"A\$572\.57",task impact,,Pending$/);
 
     // estimated amount -> Estimated cell says Yes, so the caveat survives export
     const estRow = lines.find(l => l.includes('Buy box lost'));
-    expect(estRow).toMatch(/"A\$214\.55",Yes,Pending$/);
+    // ...and says the Buy Box figure is lost sales, not profit
+    expect(estRow).toMatch(/"A\$214\.55",lost sales,Yes,Pending$/);
 
     // zero-amount row leaves both cells empty rather than printing A$0.00
     const zeroRow = lines.find(l => l.includes('No amount task'));
     expect(zeroRow).not.toContain('A$0.00');
-    expect(zeroRow).toMatch(/,,,Pending$/);
+    expect(zeroRow).toMatch(/,,,,Pending$/);
   });
 });
 
@@ -356,7 +359,7 @@ describe('Tasks page - Fix it', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Standard/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe for $299/month' }));
     expect(stripe.startFixItCheckout).toHaveBeenCalledWith({
-      packageId: 'standard', openTasks: 9, monthlyRecoverable: 1007.03, atStakeCurrency: 'A$',
+      packageId: 'standard', openTasks: 9, monthlyRecoverable: 792.48, atStakeCurrency: 'A$',
     });
     expect(await screen.findByRole('button', { name: 'Redirecting to secure checkout…' })).toBeDisabled();
   });
@@ -392,49 +395,42 @@ describe('Tasks page - Fix it', () => {
 });
 
 describe('Tasks page - urgency card', () => {
-  // TASKS: A$1,007.03 of open recoverable money over 9 tasks.
+  // TASKS: A$1,007.03 of individual task impact over 9 tasks.
   //   profitability:negative_profit 583.07, conversion:no_buybox 214.55 (est.),
   //   sponsoredAds:wasted_spend_keyword 187.41, search_term_zero_sales 17, high_acos 5
+  // The Buy Box figure is lost REVENUE, so the profit headline is A$792.48 and the
+  // A$214.55 is shown beside it as sales at risk.
   afterEach(() => { vi.useRealTimers(); });
 
-  it('leads with the monthly loss in large type', () => {
+  it('leads with potential profit impact in large type', () => {
     renderTasks(TASKS, { groups: GROUPS });
     const headline = screen.getByTestId('urgency-headline');
-    expect(headline).toHaveTextContent('A$1,007every month');
+    expect(headline).toHaveTextContent('A$792estimate');
     expect(headline).not.toHaveTextContent('(est.)');
     expect(screen.getByText(/across/)).toHaveTextContent('across 9 open tasks');
+    expect(screen.getByText('Potential Profit Impact')).toBeInTheDocument();
   });
 
-  it('projects the same rate per day, over the rest of the month, and per year', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 9, 14)); // Oct 14 -> 18 days left including today
+  it('shows headline and raw task sum as separate figures', () => {
     renderTasks();
-    expect(screen.getByText('Every day').previousSibling).toHaveTextContent('A$34');
-    expect(screen.getByText('Rest of this month (18d)').previousSibling).toHaveTextContent('A$604');
-    expect(screen.getByText('Over a year').previousSibling).toHaveTextContent('A$12,084');
+    expect(screen.getByText('Headline impact').previousSibling).toHaveTextContent('A$792');
+    expect(screen.getByText('Raw task sum').previousSibling).toHaveTextContent('A$1,007');
+    expect(screen.getByText('Open tasks').previousSibling).toHaveTextContent('9');
   });
 
-  it('runs a live counter of money lost while the page is open', () => {
-    vi.useFakeTimers();
+  it('does not show real-time loss language', () => {
     renderTasks();
-    const counter = screen.getByTestId('live-loss');
-    expect(counter).toHaveTextContent('A$0.00 lost since you opened this page');
-    // A$1,007.03 / 30 / 86400 per second -> A$1.40 after an hour.
-    act(() => { vi.advanceTimersByTime(3600 * 1000); });
-    expect(counter).toHaveTextContent('A$1.40');
-  });
-
-  it('hides the live counter when the rate is too small to move', () => {
-    renderTasks([makeTask({ taskId: 's', asin: 'B1', amount: 300 })]); // ~A$0.42/hour
     expect(screen.queryByTestId('live-loss')).not.toBeInTheDocument();
+    expect(screen.queryByText(/lost since you opened this page/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/every month/)).not.toBeInTheDocument();
   });
 
-  it('lists the top leaks with their monthly amounts, biggest first', () => {
+  it('lists individual task impact with amounts, biggest first', () => {
     renderTasks(TASKS, { groups: GROUPS });
-    const leaking = screen.getByText(/Where it.s leaking/).parentElement;
+    const leaking = screen.getByText(/Individual task impact/).parentElement;
     const text = leaking.textContent;
     expect(text).toContain('Products losing money on every sale');
-    expect(text).toContain('A$583/mo');
+    expect(text).toContain('A$583');
     expect(text).toContain('Keywords spending money with zero sales');
     expect(text.indexOf('Products losing')).toBeLessThan(text.indexOf('Keywords spending'));
   });
@@ -446,7 +442,24 @@ describe('Tasks page - urgency card', () => {
 
   it('says the figures are estimates from the last 30 days, not guarantees', () => {
     renderTasks();
-    expect(screen.getByText(/last 30 days of your data.*not guarantees/)).toBeInTheDocument();
+    expect(screen.getByText(/last 30 days.*recurring profit only.*may not add up to the headline/)).toBeInTheDocument();
+  });
+
+  it('shows lost sales beside the profit headline, never inside it', () => {
+    renderTasks();
+    const separate = screen.getByTestId('urgency-separate-figures');
+    expect(separate).toHaveTextContent('Not included above');
+    expect(separate).toHaveTextContent('A$215 of sales at risk');
+    expect(separate).toHaveTextContent('revenue, not profit');
+  });
+
+  it('shows one-time claims beside the profit headline, never inside it', () => {
+    renderTasks([
+      makeTask({ taskId: 'p', asin: 'B1', amount: 100 }),
+      makeTask({ taskId: 's', asin: 'SHIPMENT:FBA1', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 499.5, amountIsEstimated: true }),
+    ]);
+    expect(screen.getByTestId('urgency-headline')).toHaveTextContent('A$100estimate');
+    expect(screen.getByTestId('urgency-separate-figures')).toHaveTextContent('A$500 in one-time claims');
   });
 
   it('shows capital stuck in stock separately, never inside the monthly figure', () => {
@@ -454,7 +467,7 @@ describe('Tasks page - urgency card', () => {
       makeTask({ taskId: 'm', asin: 'B1', amount: 300 }),
       { ...makeTask({ taskId: 'c', asin: 'B2', errorCategory: 'inventory', errorType: 'stranded_inventory' }), capitalAmount: 5000 },
     ]);
-    expect(screen.getByTestId('urgency-headline')).toHaveTextContent('A$300every month');
+    expect(screen.getByTestId('urgency-headline')).toHaveTextContent('A$300estimate');
     expect(screen.getByText(/of capital stuck in unsellable stock/)).toHaveTextContent('A$5,000');
   });
 
@@ -470,7 +483,7 @@ describe('Tasks page - urgency card', () => {
       ...TASKS,
       makeTask({ taskId: 'acct', asin: 'ACCOUNT', errorCategory: 'account', errorType: 'PolicyViolations', impactWeight: 90 }),
     ]);
-    const card = screen.getByRole('region', { name: 'What your open tasks are costing you' });
+    const card = screen.getByRole('region', { name: 'Potential profit impact from open tasks' });
     const risk = within(card).getByRole('alert');
     expect(risk).toHaveTextContent('1 issue puts your selling account at risk');
     expect(risk).toHaveTextContent('Policy Violations');
@@ -478,16 +491,45 @@ describe('Tasks page - urgency card', () => {
     expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 
+  // Kulture Games: a product safety issue on an account Amazon rates Healthy (336).
+  it('does not say "account at risk" when Amazon rates the account Healthy', () => {
+    renewal.accountHealth = { status: 'Healthy', ahrScore: 336, accountStatus: 'NORMAL' };
+    renderTasks([
+      ...TASKS,
+      makeTask({ taskId: 'acct', asin: 'ACCOUNT', errorCategory: 'account', errorType: 'PolicyViolations', impactWeight: 90 }),
+    ]);
+    const card = screen.getByRole('region', { name: 'Potential profit impact from open tasks' });
+    const risk = within(card).getByRole('alert');
+    expect(risk).toHaveTextContent('1 account issue needs attention');
+    expect(risk).toHaveTextContent('Policy Violations');
+    expect(risk).toHaveTextContent('Amazon rates your account Healthy (rating 336). Fix these before they affect it.');
+    // ("sales at risk" elsewhere on the card is about revenue, not the account.)
+    expect(card).not.toHaveTextContent(/account at risk/i);
+    expect(within(card).queryByText(/Action needed — account at risk/)).not.toBeInTheDocument();
+    expect(card).not.toHaveTextContent(/suspended/);
+  });
+
+  it('says "account at risk" when Amazon does', () => {
+    renewal.accountHealth = { status: 'At Risk', ahrScore: 150, accountStatus: 'AT_RISK' };
+    renderTasks([
+      ...TASKS,
+      makeTask({ taskId: 'acct', asin: 'ACCOUNT', errorCategory: 'account', errorType: 'PolicyViolations', impactWeight: 90 }),
+    ]);
+    const card = screen.getByRole('region', { name: 'Potential profit impact from open tasks' });
+    expect(within(card).getByRole('alert')).toHaveTextContent('1 issue puts your selling account at risk');
+    expect(within(card).getByText(/account at risk/i, { selector: 'span' })).toBeInTheDocument();
+  });
+
   it('shows no account risk when no account issue is open', () => {
     renderTasks();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  // Prices are USD; the anchor compares them with recovered money.
-  it('anchors the trial price against what the top tasks are worth (USD only)', () => {
+  // Prices are USD; the anchor describes individual task impact.
+  it('anchors the trial price against the top tasks individual impact (USD only)', () => {
     renderTasks([makeTask({ taskId: 'u1', asin: 'B1', amount: 900 }), makeTask({ taskId: 'u2', asin: 'B2', amount: 600 })], { currency: '$' });
     const anchor = screen.getByTestId('price-anchor');
-    expect(anchor).toHaveTextContent(`Your top 2 tasks are worth ~$1,500/mo. Our team will fix them for $25 — less than one day of what you're losing.`);
+    expect(anchor).toHaveTextContent('Your top 2 tasks show ~$1,500 in individual task impact. Our team will fix them for $25.');
   });
 
   it('uses a plain price line for non-USD marketplaces', () => {
@@ -507,7 +549,7 @@ describe('Tasks page - urgency card', () => {
     fireEvent.click(screen.getByRole('button', { name: /Fix it now/ }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Recommended for your 9 tasks')).toBeInTheDocument();
-    expect(within(dialog).getByText('$25').closest('button')).toHaveTextContent('Covers your top 2 tasks, worth ~A$787/mo');
+    expect(within(dialog).getByText('$25').closest('button')).toHaveTextContent('Covers your top 2 tasks, showing ~A$787 in individual task impact');
   });
 
   it('records where the packages were opened from', () => {
@@ -515,7 +557,7 @@ describe('Tasks page - urgency card', () => {
     renderTasks();
     fireEvent.click(screen.getByRole('button', { name: /Fix it now/ }));
     expect(window.gtag).toHaveBeenCalledWith('event', 'fixit_open', {
-      source: 'hero', open_tasks: 9, monthly_recoverable: 1007.03,
+      source: 'hero', open_tasks: 9, monthly_recoverable: 792.48,
     });
     delete window.gtag;
   });
@@ -544,5 +586,26 @@ describe('Tasks page - Fix it subtasks in Zoho', () => {
     ]);
     expect(screen.getByText('ESF team is on it')).toBeInTheDocument();
     expect(screen.getAllByText('ESF team is on it')).toHaveLength(1);
+  });
+});
+
+describe('Tasks page - renewal note', () => {
+  it('an account on the old weekly system still shows its renewal date', () => {
+    renewal.taskRenewalDate = '2026-12-14T10:00:00.000Z';
+    renderTasks();
+    expect(screen.getByText('Tasks renewal')).toBeInTheDocument();
+    expect(screen.getByText(/Tasks renew on/)).toHaveTextContent('December');
+  });
+
+  // Daily-reconcile accounts have no weekly renewal: their stored date froze (Kulture
+  // Games showed 28 October on 7 December) and must not be printed.
+  it('an account on the daily system shows when tasks were last checked, never the frozen date', () => {
+    renewal.taskRenewalDate = '2026-10-28T10:00:00.000Z';
+    renewal.lastReconciledAt = '2026-12-06T08:00:00.000Z';
+    renderTasks();
+    expect(screen.getByText('Task updates')).toBeInTheDocument();
+    expect(screen.queryByText(/Tasks renew on/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/October/)).not.toBeInTheDocument();
+    expect(screen.getByText(/checked against your latest data every day/)).toHaveTextContent('Last checked December 6, 2026');
   });
 });

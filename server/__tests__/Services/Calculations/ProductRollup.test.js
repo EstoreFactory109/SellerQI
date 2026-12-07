@@ -118,15 +118,18 @@ describe('buildProductRollupFromTasks', () => {
         expect(buildProductRollupFromTasks(null).products).toEqual([]);
     });
 
-    it('sums a product\'s own tasks exactly', () => {
-        const { products } = buildProductRollupFromTasks([
+    it('sums a product\'s own profit tasks exactly; lost Buy Box revenue is kept apart', () => {
+        const { products, potentialProfitImpact, lostSalesAtRisk } = buildProductRollupFromTasks([
             task({ asin: 'B01', amount: 10 }),
             task({ asin: 'B01', errorCategory: 'ranking', errorType: 'titleresult_char_limit', amount: 0 }),
             task({ asin: 'B01', errorCategory: 'conversion', errorType: 'no_buybox', amount: 5 })
         ]);
         expect(products).toHaveLength(1);
-        expect(products[0].profitGap).toBe(15);
-        expect(products[0].profitImpact).toBe(15);
+        expect(products[0].profitGap).toBe(10);
+        expect(products[0].profitImpact).toBe(10);
+        expect(products[0].lostSales).toBe(5);
+        expect(potentialProfitImpact).toBe(10);
+        expect(lostSalesAtRisk).toBe(5);
         expect(products[0].taskCount).toBe(3);
         expect(products[0].categories.sort()).toEqual(['conversion', 'profitability', 'ranking']);
     });
@@ -275,5 +278,65 @@ describe('buildProductRollupFromTasks', () => {
 
     it('does not throw on malformed tasks', () => {
         expect(() => buildProductRollupFromTasks([null, undefined, {}, { asin: 'B01' }])).not.toThrow();
+    });
+});
+
+describe('money kinds and ad overlap (Kulture Games / Buoy Up)', () => {
+    const { removeCampaignOverlap } = require('../../../Services/Calculations/AdsProductAttributionService.js');
+
+    it('keeps lost sales and one-time claims out of the monthly profit headline', () => {
+        const r = buildProductRollupFromTasks([
+            task({ asin: 'B01', errorCategory: 'profitability', errorType: 'ad_spend_no_sales', amount: 50 }),
+            task({ asin: 'B01', errorCategory: 'inventory', errorType: 'out_of_stock', amount: 310, amountIsEstimated: true }),
+            task({ asin: 'B01', errorCategory: 'inventory', errorType: 'refund_not_returned', amount: 49.6 }),
+            task({ asin: 'SHIPMENT:FBA19TQ5JVXM', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 499.5, amountIsEstimated: true })
+        ], { maxProducts: 999 });
+        expect(r.potentialProfitImpact).toBe(50);
+        expect(r.lostSalesAtRisk).toBe(310);
+        expect(r.oneTimeRecoverable).toBe(549.1);
+        // A shipment is not a product.
+        expect(r.products.map(p => p.asin)).toEqual(['B01']);
+    });
+
+    it('a campaign gives back the larger of its high-ACoS excess and its zero-sales spend, not both', () => {
+        const { tasks, overlapRemoved } = removeCampaignOverlap([
+            adsTask({ errorType: 'high_acos', amount: 156.38, campaignId: 'c1' }),
+            adsTask({ amount: 40, campaignId: 'c1' }),
+            adsTask({ amount: 31.74, campaignId: 'c1' }),
+            adsTask({ errorType: 'high_acos', amount: 30.2, campaignId: 'c2' }),
+            adsTask({ amount: 50, campaignId: 'c2' })
+        ]);
+        const byCampaign = (id) => sum(tasks.filter(t => t.renderData.campaignId === id), t => t.amount);
+        expect(byCampaign('c1')).toBe(156.38);
+        expect(byCampaign('c2')).toBe(50);
+        expect(overlapRemoved).toBe(101.94);
+    });
+
+    it('zero-sales search terms and keywords in one campaign count once (the larger side)', () => {
+        const { tasks } = removeCampaignOverlap([
+            adsTask({ amount: 20, campaignId: 'c1' }),
+            adsTask({ errorType: 'search_term_zero_sales', amount: 35, campaignId: 'c1' })
+        ]);
+        expect(sum(tasks, t => t.amount)).toBe(35);
+    });
+
+    it('product ACoS and attributed campaign waste on one product are the same ad dollars', () => {
+        const r = buildProductRollupFromTasks([
+            task({ asin: 'B08JC7WMVS', errorCategory: 'sponsoredAds', errorType: 'product_acos_above_breakeven', amount: 108.6 })
+        ], { adsByAsin: new Map([['B08JC7WMVS', { amount: 464.13, taskCount: 10 }]]), maxProducts: 999 });
+        expect(r.potentialProfitImpact).toBe(464.13);
+    });
+
+    it('product ACoS is no longer dropped when no campaign waste reaches the product', () => {
+        const r = buildProductRollupFromTasks([
+            task({ asin: 'B083LBDG7C', errorCategory: 'sponsoredAds', errorType: 'product_acos_above_breakeven', amount: 16.99 })
+        ], { maxProducts: 999 });
+        expect(r.potentialProfitImpact).toBe(16.99);
+    });
+
+    it('ad waste that matches no product still counts, once', () => {
+        const r = buildProductRollupFromTasks([task({ asin: 'B01', amount: 10 })], { unattributedAdsAmount: 25, maxProducts: 999 });
+        expect(r.potentialProfitImpact).toBe(35);
+        expect(r.unattributableAmount).toBe(25);
     });
 });

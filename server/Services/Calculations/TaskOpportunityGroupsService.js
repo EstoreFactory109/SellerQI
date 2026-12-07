@@ -31,8 +31,11 @@ const {
 } = require('./TaskPrioritizationService.js');
 const {
     loadCampaignAsinIndex,
-    attributeAdsTasksToAsins
+    attributeAdsTasksToAsins,
+    removeCampaignOverlap,
+    ASIN_LEVEL_ADS_TYPES
 } = require('./AdsProductAttributionService.js');
+const { MONEY_KIND, moneyKindOf } = require('./TaskMoneyKind.js');
 const { capProfitOpportunity } = require('./RecoverableAmountUtils.js');
 
 // Bounds the payload handed to the LLM.
@@ -381,7 +384,7 @@ const GROUP_COPY = {
     },
     'account:PolicyViolations_unstable': {
         title: 'Policy violations keep reappearing on your account',
-        action: 'Find and fix the listings that keep getting flagged'
+        action: 'Check Account Health for what keeps getting flagged'
     },
     'account:orderWithDefectsStatus_unstable': {
         title: 'Order defect rate keeps crossing Amazon\'s limit',
@@ -648,11 +651,24 @@ const MAX_TASKS_PER_PRODUCT = 6;
 // a search term that is itself an ASIN ("b07fmhwfwt"), which a shape test happily
 // mistakes for a product — attributing ad waste to a product twice and inventing
 // money that isn't there.
+const isProductAsin = (asin) =>
+    typeof asin === 'string' &&
+    asin !== '' &&
+    asin !== 'N/A' &&
+    asin !== 'ACCOUNT' &&
+    // Shipment-level tasks (inbound shortage) store 'SHIPMENT:<id>': not a product.
+    !asin.startsWith('SHIPMENT:');
+
 const carriesRealAsin = (task) =>
-    task.errorCategory !== 'sponsoredAds' &&
-    typeof task.asin === 'string' &&
-    task.asin !== 'N/A' &&
-    task.asin !== 'ACCOUNT';
+    task.errorCategory !== 'sponsoredAds' && isProductAsin(task.asin);
+
+// Ads tasks raised on a product (product ACoS, ads on an unbuyable product): their
+// `asin` IS a real ASIN, and they have no campaign to attribute through. They used to
+// fall into "unattributed" and drop out of the headline altogether.
+const isAsinLevelAdsTask = (task) =>
+    task.errorCategory === 'sponsoredAds' &&
+    ASIN_LEVEL_ADS_TYPES.has(task.errorType) &&
+    isProductAsin(task.asin);
 
 /**
  * Roll tasks up per product, ranked by potential profit impact.
@@ -667,6 +683,13 @@ const carriesRealAsin = (task) =>
  * 2. Capital locked in unsellable stock is not profit and is tracked separately,
  *    because a single ASIN's $7,902 of dead stock would otherwise outrank every
  *    real profit issue by 62x.
+ * 3. Only recurring PROFIT is in the headline (TaskMoneyKind). Lost sales (out of
+ *    stock, suppressed listing, lost Buy Box) are revenue, and claims Amazon owes
+ *    back are one-off; both are totalled separately. Adding them in once reported a
+ *    monthly "loss" larger than the account's monthly sales.
+ * 4. Every ad measure of one product's overspend (attributed campaign waste,
+ *    product ACoS above break-even, ads on an unbuyable product) describes the same
+ *    ad dollars, so per product the largest counts, not the sum.
  *
  * Ranking uses the capped profit figure alone. A product's current margin is
  * deliberately not an input: `negative_profit`'s amount already IS that loss.
@@ -675,19 +698,24 @@ const carriesRealAsin = (task) =>
  * @param {Object} [options]
  * @param {Map<string, {amount: number, taskCount: number}>} [options.adsByAsin] -
  *   from AdsProductAttributionService.attributeAdsTasksToAsins
+ * @param {number} [options.unattributedAdsAmount] - ad waste (overlap already
+ *   removed) that could not be tied to any product; counted once, account-wide
  * @param {number} [options.maxProducts]
- * @returns {{products, potentialProfitImpact, capitalTiedUp, unattributableAmount, productsConsidered}}
+ * @returns {{products, potentialProfitImpact, lostSalesAtRisk, oneTimeRecoverable, capitalTiedUp, unattributableAmount, productsConsidered}}
  */
 function buildProductRollupFromTasks(tasks, options = {}) {
     const maxProducts = options.maxProducts || MAX_PRODUCTS;
     const adsByAsin = options.adsByAsin instanceof Map ? options.adsByAsin : new Map();
+    const unattributedAdsAmount = Math.max(0, Number(options.unattributedAdsAmount) || 0);
 
     if (!Array.isArray(tasks) || tasks.length === 0) {
         return {
             products: [],
-            potentialProfitImpact: 0,
+            potentialProfitImpact: toCents(unattributedAdsAmount),
+            lostSalesAtRisk: 0,
+            oneTimeRecoverable: 0,
             capitalTiedUp: 0,
-            unattributableAmount: 0,
+            unattributableAmount: toCents(unattributedAdsAmount),
             productsConsidered: 0
         };
     }
@@ -704,6 +732,11 @@ function buildProductRollupFromTasks(tasks, options = {}) {
                 measuredGap: 0,
                 estimatedGap: 0,
                 adWaste: 0,
+                // Product-level ads tasks (product ACoS, ads on unbuyable): the
+                // largest of them, compared with the attributed waste, not added.
+                asinAdWaste: 0,
+                lostSales: 0,
+                oneTime: 0,
                 capitalAmount: 0,
                 taskCount: 0,
                 // Kept separate because an ad issue split across several products
@@ -718,21 +751,39 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         return byAsin.get(asin);
     };
 
-    let unattributableAmount = 0;
+    let unattributableAmount = unattributedAdsAmount;
+    let lostSalesAtRisk = 0;
+    let oneTimeRecoverable = 0;
 
     for (const task of tasks) {
         if (!task || !task.errorCategory || !task.errorType) continue;
+        const kind = moneyKindOf(task);
+        const amount = Math.max(0, Number(task.amount) || 0);
 
-        // Ads tasks are folded in via attribution below, not by their own `asin`.
+        // Revenue and one-off claims are never part of the monthly profit headline.
+        if (kind === MONEY_KIND.REVENUE) lostSalesAtRisk += amount;
+        if (kind === MONEY_KIND.ONE_TIME) oneTimeRecoverable += amount;
+
+        if (isAsinLevelAdsTask(task)) {
+            const p = ensure(task.asin);
+            if (!p.productName && task.productName) p.productName = task.productName;
+            if (amount > p.asinAdWaste) p.asinAdWaste = amount;
+            p.categories.add('sponsoredAds');
+            p.adsTaskCount += 1;
+            continue;
+        }
+
+        // Campaign/keyword ads tasks are folded in via attribution below, not by their own `asin`.
         if (!carriesRealAsin(task)) {
-            if (task.errorCategory !== 'sponsoredAds') unattributableAmount += Number(task.amount) || 0;
+            if (task.errorCategory !== 'sponsoredAds' && kind === MONEY_KIND.PROFIT) unattributableAmount += amount;
             continue;
         }
 
         const p = ensure(task.asin);
-        const amount = Number(task.amount) || 0;
         if (!p.productName && task.productName) p.productName = task.productName;
-        if (task.amountIsEstimated && amount > 0) p.estimatedGap += amount;
+        if (kind === MONEY_KIND.REVENUE) p.lostSales += amount;
+        else if (kind === MONEY_KIND.ONE_TIME) p.oneTime += amount;
+        else if (task.amountIsEstimated && amount > 0) p.estimatedGap += amount;
         else p.measuredGap += amount;
         p.capitalAmount += Number(task.capitalAmount) || 0;
         p.taskCount += 1;
@@ -766,7 +817,7 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         p.topTasks.sort((a, b) => b.amount - a.amount);
 
         const profitGap = toCents(p.measuredGap + p.estimatedGap);
-        const adWaste = toCents(p.adWaste);
+        const adWaste = toCents(Math.max(p.adWaste, p.asinAdWaste));
         const profitImpact = toCents(capProfitOpportunity({ profitGap, adWaste }));
 
         return {
@@ -779,6 +830,9 @@ function buildProductRollupFromTasks(tasks, options = {}) {
             // component of profitImpact rather than an addition to it.
             profitGap,
             adWasteComponent: adWaste,
+            // Shown beside the profit figure, never inside it.
+            lostSales: toCents(p.lostSales),
+            oneTimeRecoverable: toCents(p.oneTime),
             capitalTiedUp: toCents(p.capitalAmount),
             // Inferred whenever any part of the figure is inferred — ad attribution
             // is always inference, and some gaps are estimates too.
@@ -807,6 +861,10 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         potentialProfitImpact: toCents(
             products.reduce((s, p) => s + p.profitImpact, 0) + unattributableAmount
         ),
+        // Sales the account is not making (revenue, not profit).
+        lostSalesAtRisk: toCents(lostSalesAtRisk),
+        // Money Amazon owes back once (claims), not monthly.
+        oneTimeRecoverable: toCents(oneTimeRecoverable),
         capitalTiedUp: toCents(products.reduce((s, p) => s + p.capitalTiedUp, 0)),
         unattributableAmount: toCents(unattributableAmount),
         productsConsidered: products.length
@@ -861,23 +919,30 @@ async function getTopProductsToFix(userId, country, region, options = {}) {
             .lean();
 
         if (tasks.length === 0) {
-            return { success: true, products: [], potentialProfitImpact: 0, capitalTiedUp: 0, unattributableAmount: 0, productsConsidered: 0, tasksConsidered: 0 };
+            return { success: true, products: [], potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0, unattributableAmount: 0, productsConsidered: 0, tasksConsidered: 0 };
         }
 
         // Non-fatal: without the index, ads waste simply stays unattributed rather
         // than the whole product view failing.
+        // Campaign-level ads tasks, with the money a campaign counts twice removed
+        // (high-ACoS excess vs the zero-sales spend inside it) before attribution.
+        const campaignAdsTasks = tasks.filter(t => t.errorCategory === 'sponsoredAds' && !isAsinLevelAdsTask(t));
+        const { tasks: dedupedAdsTasks, overlapRemoved: adsOverlapRemoved } = removeCampaignOverlap(campaignAdsTasks);
+
         let adsByAsin = new Map();
         let adsStats = null;
+        // Without a campaign index nothing attributes; the waste still counts once.
+        let unattributedAdsAmount = dedupedAdsTasks.reduce((s, t) => s + Math.max(0, Number(t.amount) || 0), 0);
         try {
             const index = await loadCampaignAsinIndex(userId, country, region);
-            const adsTasks = tasks.filter(t => t.errorCategory === 'sponsoredAds');
-            adsStats = attributeAdsTasksToAsins(adsTasks, index);
+            adsStats = attributeAdsTasksToAsins(dedupedAdsTasks, index);
             adsByAsin = adsStats.byAsin;
+            unattributedAdsAmount = adsStats.unattributedAmount;
         } catch (err) {
             logger.warn('[TopProductsToFix] ad attribution unavailable; continuing without it', { message: err.message });
         }
 
-        const result = buildProductRollupFromTasks(tasks, { adsByAsin, maxProducts: options.maxProducts });
+        const result = buildProductRollupFromTasks(tasks, { adsByAsin, unattributedAdsAmount, maxProducts: options.maxProducts });
 
         // Fill in titles for products that only surfaced through ad attribution.
         const nameMap = await loadProductNameMap(userId, country);
@@ -906,6 +971,9 @@ async function getTopProductsToFix(userId, country, region, options = {}) {
             adsAttributed: adsStats?.attributedAmount ?? 0,
             adsUnattributed: adsStats?.unattributedAmount ?? 0,
             adsSplitAcrossProducts: adsStats?.splitTasks ?? 0,
+            adsOverlapRemoved,
+            lostSalesAtRisk: result.lostSalesAtRisk,
+            oneTimeRecoverable: result.oneTimeRecoverable,
             productsNotInCatalogue: unnamed,
             duration: Date.now() - startTime
         });
@@ -918,7 +986,8 @@ async function getTopProductsToFix(userId, country, region, options = {}) {
                 ? {
                     attributedAmount: adsStats.attributedAmount,
                     unattributedAmount: adsStats.unattributedAmount,
-                    splitTasks: adsStats.splitTasks
+                    splitTasks: adsStats.splitTasks,
+                    overlapRemoved: adsOverlapRemoved
                 }
                 : null
         };

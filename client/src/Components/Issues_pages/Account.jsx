@@ -5,6 +5,17 @@ import { useSelector, useDispatch } from 'react-redux';
 import { fetchAccountIssues } from '../../redux/slices/PageDataSlice';
 import { COLORS, STATUS, getStatusConfig, HealthGauge, VerdictBanner, StatusPill } from '../Shared/index.js';
 import ReportHistoryStrip from './ReportHistoryStrip.jsx';
+import { openTasksOf, accountRiskLabel } from '../../utils/taskUrgency.js';
+import { fetchTasks } from '../../redux/slices/TasksSlice.js';
+
+// Names for account tasks that have no check of their own on this page.
+const EXTRA_TASK_LABELS = {
+    negative_feedback_order: 'Negative Seller Feedback (order)',
+    invoice_defect_rate: 'Invoice Defect Rate',
+};
+
+// Task text is stored as "Account | Label: message"; the card already shows the label.
+const taskMessage = (error) => String(error || '').replace(/^[^|:]*\|\s*[^:]*:\s*/, '');
 
 // Generic, real Amazon Seller Central destination for account health metrics
 // (not a per-issue deep link - we don't have one - but a genuine working page).
@@ -50,6 +61,18 @@ export default function AccountHealthDashboard() {
 
     const AccountErrors = info?.AccountErrors;
 
+    // Open account tasks: the same list (and rule) as the sidebar Account Issues badge.
+    const taskList = useSelector(state => state.tasks?.tasks);
+    const completedTaskIds = useSelector(state => state.tasks?.completedTasks);
+    const tasksState = useSelector(state => state.tasks || {});
+    const openAccountTasks = openTasksOf(
+        (Array.isArray(taskList) ? taskList : []).filter((t) => t?.errorCategory === 'account'),
+        new Set(completedTaskIds || [])
+    );
+    useEffect(() => {
+        if (!tasksState.lastFetched && !tasksState.loading) dispatch(fetchTasks());
+    }, [tasksState.lastFetched, tasksState.loading, dispatch]);
+
     // On first mount, if we don't have account issues in Redux, fetch from dedicated endpoint.
     // This fixes the "first load works, reload empty" issue without breaking legacy behavior.
     useEffect(() => {
@@ -76,7 +99,7 @@ export default function AccountHealthDashboard() {
     }, []);
 
     // Account health metrics
-    const accountMetrics = [
+    const checkMetrics = [
         {
             key: 'accountStatus',
             name: 'Account Status',
@@ -154,6 +177,30 @@ export default function AccountHealthDashboard() {
             icon: Activity,
             priority: 'low'
         }
+    ];
+
+    // Open account tasks that no check above stands for (a negative feedback on one
+    // order, invoice defect rate, a falling health rating). The Account Issues badge
+    // counts every open account task, so they are listed here too: the badge read 2
+    // while this page said 1 (Kulture Games, a 2-star feedback on one order).
+    const checkKeys = new Set(checkMetrics.map((m) => m.key));
+    const extraTaskMetrics = openAccountTasks
+        .filter((t) => !checkKeys.has(String(t.errorType || '').replace(/_unstable$/, '')))
+        .map((t) => ({
+            key: `task:${t.taskId}`,
+            name: EXTRA_TASK_LABELS[t.errorType] || accountRiskLabel(t.errorType),
+            data: { status: 'Error', Message: taskMessage(t.error), HowTOSolve: t.solution || '' },
+            icon: AlertTriangle,
+            priority: t.priorityLevel === 'P1' ? 'high' : t.priorityLevel === 'P2' ? 'medium' : 'low'
+        }));
+    // Same rule as the server (CreateTasksService): when per-order feedback tasks are
+    // open, the account-level feedback check yields to them, so it is not counted twice.
+    const hasOrderFeedback = extraTaskMetrics.some((m) => m.name === EXTRA_TASK_LABELS.negative_feedback_order);
+    const accountMetrics = [
+        ...checkMetrics.map((m) => (hasOrderFeedback && m.key === 'negativeFeedbacks' && m.data?.status === 'Error'
+            ? { ...m, data: { status: 'Success', Message: 'Listed per order below.', HowTOSolve: '' } }
+            : m)),
+        ...extraTaskMetrics
     ];
 
     // Calculate health overview

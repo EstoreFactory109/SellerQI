@@ -15,6 +15,10 @@ const PRODUCT_ACOS_DAYS = 14;
 const PRODUCT_ACOS_MIN_SPEND = 30;
 const PRODUCT_ACOS_PRICE_MULTIPLE = 2;
 const PRODUCT_ACOS_MIN_CLICKS = 20;
+// The task is DECIDED on 14 days (the spreadsheet rule) but its dollar amount is
+// MEASURED over 30, the window every other task amount uses. A 14-day amount mixed
+// into 30-day figures under-stated this task and made the total add unlike periods.
+const PRODUCT_ACOS_AMOUNT_DAYS = 30;
 
 // Bid cuts proposed with the task (applied only after the seller approves them).
 // Internal guardrails: judge keywords with 10+ clicks, cut at most 30% per change,
@@ -155,11 +159,21 @@ function detectProductAcos({ adsRows, profitRows = [], cogsMap = {}, country, pr
     }
 
     const from = shiftDay(newestDay, -(PRODUCT_ACOS_DAYS - 1));
+    const amountFrom = shiftDay(newestDay, -(PRODUCT_ACOS_AMOUNT_DAYS - 1));
     const byAsin = new Map();
+    const amountByAsin = new Map();
     for (const row of adsRows) {
         const asin = row?.asin;
         const day = rowDay(row);
-        if (!asin || !day || day < from) continue;
+        if (!asin || !day) continue;
+        if (day >= amountFrom) {
+            const m = amountByAsin.get(asin) || { spend: 0, sales: 0, days: new Set() };
+            m.spend += Number(row.spend) || 0;
+            m.sales += Number(row.sales) || 0;
+            m.days.add(day);
+            amountByAsin.set(asin, m);
+        }
+        if (day < from) continue;
         const a = byAsin.get(asin) || { spend: 0, sales: 0, clicks: 0 };
         a.spend += Number(row.spend) || 0;
         a.sales += Number(row.sales) || 0;
@@ -181,6 +195,8 @@ function detectProductAcos({ adsRows, profitRows = [], cogsMap = {}, country, pr
         if (acos <= be.pct) continue;
 
         const bePct = round1(Math.max(0, be.pct));
+        // The 30-day window contains the 14-day one, so it is never smaller.
+        const m30 = amountByAsin.get(asin) || a;
         const bidChanges = Array.isArray(adGroupsByAsin)
             ? proposeBidCuts({ asin, bePct: Math.max(0, be.pct), adGroupsByAsin, keywordRows, keywordSnapshot, targets, country, from })
             : [];
@@ -191,10 +207,10 @@ function detectProductAcos({ adsRows, profitRows = [], cogsMap = {}, country, pr
             productName: product?.itemName || product?.title || asin,
             errorCategory: 'sponsoredAds',
             errorType: 'product_acos_above_breakeven',
-            error: `PPC | ACoS Above Break-Even: Ads for this product cost ${acosText} of the sales they bring, above ${beText}, over the last ${PRODUCT_ACOS_DAYS} days ($${round2(a.spend)} spent, $${round2(a.sales)} in ad sales, ${a.clicks} clicks).`,
+            error: `PPC | ACoS Above Break-Even: Ads for this product cost ${acosText} of the sales they bring, above ${beText}, over the last ${PRODUCT_ACOS_DAYS} days ($${round2(a.spend)} spent, $${round2(a.sales)} in ad sales, ${a.clicks} clicks). Over the last ${PRODUCT_ACOS_AMOUNT_DAYS} days, $${round2(Math.max(0, m30.spend - m30.sales * Math.max(0, be.pct) / 100))} of ad spend went above that.`,
             solution: 'Lower bids or pause the targets that are not profitable.',
-            // Spend above what break-even would allow on these sales.
-            amount: round2(Math.max(0, a.spend - a.sales * Math.max(0, be.pct) / 100)),
+            // Spend above what break-even would allow on the sales, over the last 30 days.
+            amount: round2(Math.max(0, m30.spend - m30.sales * Math.max(0, be.pct) / 100)),
             amountIsEstimated: false,
             renderData: {
                 acos: Number.isFinite(acos) ? round1(acos) : null,
@@ -204,6 +220,9 @@ function detectProductAcos({ adsRows, profitRows = [], cogsMap = {}, country, pr
                 sales: round2(a.sales),
                 clicks: a.clicks,
                 days: PRODUCT_ACOS_DAYS,
+                amountDays: PRODUCT_ACOS_AMOUNT_DAYS,
+                amountSpend: round2(m30.spend),
+                amountSales: round2(m30.sales),
                 newestAdsDay: newestDay,
                 // Proposed keyword bid cuts; sent to Amazon only after the seller approves
                 // them on the Tasks page (TaskActionService 'lower_bids').
@@ -217,6 +236,7 @@ function detectProductAcos({ adsRows, profitRows = [], cogsMap = {}, country, pr
 
 module.exports = {
     PRODUCT_ACOS_DAYS,
+    PRODUCT_ACOS_AMOUNT_DAYS,
     PRODUCT_ACOS_MIN_SPEND,
     PRODUCT_ACOS_PRICE_MULTIPLE,
     PRODUCT_ACOS_MIN_CLICKS,

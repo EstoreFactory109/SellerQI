@@ -244,3 +244,39 @@ describe('formatEffort', () => {
     expect(formatEffort(null)).toBe('');
   });
 });
+
+describe('selectBuckets: High impact follows the P1-P4 tag shown on each row', () => {
+  // Kulture Games: money-first ordering put P3 ad tasks in "Do these first" while a
+  // P1 policy violation and every P2 task sat in "Everything else".
+  const kulture = [
+    task({ taskId: 'shortage', priorityLevel: 'P1', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 499.5 }),
+    task({ taskId: 'acos1', priorityLevel: 'P3', errorType: 'high_acos', amount: 156.38 }),
+    task({ taskId: 'pacos', priorityLevel: 'P3', errorType: 'product_acos_above_breakeven', amount: 108.6 }),
+    task({ taskId: 'acos2', priorityLevel: 'P3', errorType: 'high_acos', amount: 102.43 }),
+    task({ taskId: 'refund', priorityLevel: 'P1', errorCategory: 'inventory', errorType: 'refund_not_returned', amount: 25 }),
+    task({ taskId: 'policy', priorityLevel: 'P1', errorCategory: 'account', errorType: 'PolicyViolations', impactWeight: 90 }),
+    task({ taskId: 'detail', priorityLevel: 'P2', errorCategory: 'ranking', errorType: 'detail_page_changed', impactWeight: 70 }),
+    task({ taskId: 'errs', priorityLevel: 'P2', errorCategory: 'ranking', errorType: 'listing_errors', impactWeight: 66 }),
+  ];
+
+  it('never puts a lower level ahead of a higher one', () => {
+    const { highImpact } = selectBuckets(kulture);
+    expect(highImpact.map(t => t.taskId)).toEqual(['shortage', 'refund', 'policy', 'detail', 'errs', 'acos1']);
+    const levels = highImpact.map(t => t.priorityLevel);
+    expect([...levels].sort()).toEqual(levels);
+  });
+
+  it('within a level, money still comes first', () => {
+    const { highImpact } = selectBuckets(kulture);
+    expect(highImpact.slice(0, 3).map(t => t.taskId)).toEqual(['shortage', 'refund', 'policy']);
+  });
+
+  it('a task stored without a level ranks as P3', () => {
+    const { highImpact } = selectBuckets([
+      task({ taskId: 'none', amount: 500 }),
+      task({ taskId: 'p2', priorityLevel: 'P2', errorCategory: 'ranking', errorType: 'listing_errors' }),
+      task({ taskId: 'p4', priorityLevel: 'P4', errorCategory: 'conversion', errorType: 'missing_video', amount: 900 }),
+    ]);
+    expect(highImpact.map(t => t.taskId)).toEqual(['p2', 'none', 'p4']);
+  });
+});

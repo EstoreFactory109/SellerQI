@@ -1,49 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { AlertTriangle, ShieldAlert, Wrench, TrendingDown, ArrowRight } from 'lucide-react';
 import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
-import { daysLeftInMonth, lossOverSeconds, packageValue } from '../../utils/taskUrgency.js';
+import { packageValue } from '../../utils/taskUrgency.js';
 
 const MAX_LEAKS = 3;
 const MAX_RISK_LABELS = 3;
 const TRIAL_PRICE = 25;
 const TRIAL_TASKS = 2;
-// Below this the live counter barely moves and reads as noise, not urgency.
-const TICKER_MIN_PER_HOUR = 1;
-
 const RED = COLORS.fix;
 const AMBER = COLORS.watch;
 
 const fmt = (n, currency, decimals = 0) => formatCurrencyWithLocale(n, currency, decimals);
-
-/**
- * Money lost at the account's current rate since the page opened, ticking once a
- * second. It is the measured monthly figure spread over time, labelled as such.
- */
-function LiveLossCounter({ monthly, currency }) {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const started = Date.now();
-    const id = setInterval(() => setSeconds((Date.now() - started) / 1000), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div
-      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs"
-      style={{ background: 'rgba(239,68,68,.12)', color: '#FCA5A5' }}
-      data-testid="live-loss"
-    >
-      <span className="relative flex h-2 w-2">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: RED }} />
-        <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: RED }} />
-      </span>
-      <span>
-        ≈ <strong className="tabular-nums" style={{ color: '#FEE2E2' }}>{fmt(lossOverSeconds(monthly, seconds), currency, 2)}</strong>{' '}
-        lost since you opened this page
-      </span>
-    </div>
-  );
-}
 
 /**
  * The single "Fix it" card at the top of the Tasks page: what the open tasks are
@@ -57,11 +25,21 @@ function LiveLossCounter({ monthly, currency }) {
  * @param {string} props.currency - marketplace currency symbol
  * @param {(source: string) => void} [props.onFix] Without it there is no "Fix it now" button
  *   and no price line — the Fix it packages are switched off (VITE_FIX_IT_PACKAGES).
+ * @param {Object|null} [props.accountHealth] - Amazon's own verdict ({status, ahrScore,
+ *   accountStatus}) from the newest seller performance report. "Account at risk" is
+ *   only said when Amazon does not rate the account Healthy and normal; without it,
+ *   the cautious wording stays.
  */
-const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = '$', onFix }) => {
+const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = '$', onFix, accountHealth = null }) => {
   const hasMoney = urgency.monthlyRecoverable > 0;
   const risks = urgency.accountRisks || [];
   const hasRisk = risks.length > 0;
+  // Kulture Games read "account at risk" over a product safety issue while Amazon
+  // rated it Healthy (rating 336). The issues are still listed; only the claim changes.
+  const amazonSaysHealthy = !!accountHealth
+    && accountHealth.status === 'Healthy'
+    && String(accountHealth.accountStatus || '').toUpperCase() === 'NORMAL';
+  const accountAtRisk = hasRisk && !amazonSaysHealthy;
   const hasOpen = urgency.openCount > 0;
   const severe = hasMoney || hasRisk;
   const tone = severe ? RED : AMBER;
@@ -85,8 +63,6 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
     );
   }
 
-  const daysLeft = daysLeftInMonth();
-  const byMonthEnd = urgency.dailyCost * daysLeft;
   const trial = packageValue(openTasks, TRIAL_TASKS);
   const usd = currency === '$';
   const leaks = (urgency.leaks || []).filter((l) => l.title).slice(0, MAX_LEAKS);
@@ -94,7 +70,7 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
 
   return (
     <section
-      aria-label="What your open tasks are costing you"
+      aria-label="Potential profit impact from open tasks"
       className="relative rounded-2xl overflow-hidden mb-3 border"
       style={{
         borderColor: severe ? 'rgba(239,68,68,.45)' : 'rgba(245,166,35,.4)',
@@ -107,49 +83,60 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
       <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, ${tone}, ${severe ? '#F97316' : '#FBBF24'})` }} />
 
       <div className="px-5 sm:px-6 pt-6 pb-5 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
-        {/* Left: the loss */}
+        {/* Left: the account-level impact */}
         <div className="min-w-0">
           <span
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider"
             style={{ background: severe ? 'rgba(239,68,68,.18)' : 'rgba(245,166,35,.18)', color: severe ? '#FCA5A5' : '#FCD34D' }}
           >
             <AlertTriangle size={12} />
-            {hasRisk ? 'Action needed — account at risk' : 'Action needed'}
+            {accountAtRisk ? 'Action needed — account at risk' : 'Action needed'}
           </span>
 
           {hasMoney ? (
             <>
               <div className="mt-3 text-sm font-medium" style={{ color: COLORS.textSecondary }}>
-                Your open tasks are costing you
+                Potential Profit Impact
               </div>
               <div className="flex items-baseline gap-2 flex-wrap" data-testid="urgency-headline">
                 <span className="text-[44px] sm:text-[52px] font-extrabold leading-none tracking-tight tabular-nums" style={{ color: '#F87171' }}>
                   {fmt(urgency.monthlyRecoverable, currency)}
                 </span>
                 <span className="text-lg font-semibold" style={{ color: COLORS.textPrimary }}>
-                  every month{urgency.estimatedShare > 0.5 ? ' (est.)' : ''}
+                  estimate{urgency.estimatedShare > 0.5 ? ' (est.)' : ''}
                 </span>
               </div>
               <div className="mt-1.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
-                across <strong style={{ color: COLORS.textPrimary }}>{urgency.openCount}</strong> open {urgency.openCount === 1 ? 'task' : 'tasks'}, and it keeps going until they&apos;re fixed.
+                a month in recurring profit across <strong style={{ color: COLORS.textPrimary }}>{urgency.openCount}</strong> open {urgency.openCount === 1 ? 'task' : 'tasks'}, de-duplicated where fixes overlap.
               </div>
 
-              {/* Projection: the same rate over the periods sellers think in. */}
+              {/* The headline is de-duplicated; row totals below are intentionally not. */}
               <div className="mt-4 grid grid-cols-3 gap-2 max-w-[460px]">
-                <Stat label="Every day" value={fmt(urgency.dailyCost, currency)} />
-                <Stat label={`Rest of this month (${daysLeft}d)`} value={fmt(byMonthEnd, currency)} />
-                <Stat label="Over a year" value={fmt(urgency.yearlyRecoverable, currency)} strong />
+                <Stat label="Headline impact" value={fmt(urgency.monthlyRecoverable, currency)} strong />
+                <Stat label="Raw task sum" value={fmt(urgency.taskRecoverableTotal, currency)} />
+                <Stat label="Open tasks" value={urgency.openCount.toLocaleString()} />
               </div>
 
-              {urgency.hourlyCost >= TICKER_MIN_PER_HOUR && (
-                <div className="mt-3">
-                  <LiveLossCounter monthly={urgency.monthlyRecoverable} currency={currency} />
-                </div>
-              )}
-
-              {urgency.capitalTiedUp > 0 && (
-                <div className="mt-3 text-[13px]" style={{ color: COLORS.textSecondary }}>
-                  Plus <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.capitalTiedUp, currency)}</strong> of capital stuck in unsellable stock.
+              {(urgency.lostSalesAtRisk > 0 || urgency.oneTimeRecoverable > 0 || urgency.capitalTiedUp > 0) && (
+                <div className="mt-3 flex flex-col gap-1 text-[13px]" style={{ color: COLORS.textSecondary }} data-testid="urgency-separate-figures">
+                  <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: COLORS.textMuted }}>Not included above</div>
+                  {urgency.lostSalesAtRisk > 0 && (
+                    <div>
+                      <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.lostSalesAtRisk, currency)}</strong> of sales at risk
+                      {' '}(out of stock, suppressed listings, lost Buy Box). This is revenue, not profit.
+                    </div>
+                  )}
+                  {urgency.oneTimeRecoverable > 0 && (
+                    <div>
+                      <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.oneTimeRecoverable, currency)}</strong> in one-time claims Amazon may owe you
+                      {' '}(shipment shortages, lost or damaged units, refunds not returned).
+                    </div>
+                  )}
+                  {urgency.capitalTiedUp > 0 && (
+                    <div>
+                      <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.capitalTiedUp, currency)}</strong> of capital stuck in unsellable stock.
+                    </div>
+                  )}
                 </div>
               )}
             </>
@@ -159,7 +146,9 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                 <span className="tabular-nums">{urgency.openCount}</span> open {urgency.openCount === 1 ? 'task is' : 'tasks are'} holding back your listings
               </div>
               <div className="mt-1.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
-                Every day they stay open, shoppers see a weaker listing than your competitors&apos;.
+                Left open, shoppers see a weaker listing than your competitors&apos;.
+                {urgency.lostSalesAtRisk > 0 && <> {fmt(urgency.lostSalesAtRisk, currency)} of sales are at risk (revenue, not profit).</>}
+                {urgency.oneTimeRecoverable > 0 && <> {fmt(urgency.oneTimeRecoverable, currency)} in one-time claims Amazon may owe you.</>}
                 {urgency.capitalTiedUp > 0 && <> {fmt(urgency.capitalTiedUp, currency)} of capital is stuck in unsellable stock.</>}
               </div>
             </>
@@ -171,7 +160,7 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
           {leaks.length > 0 && (
             <div>
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: COLORS.textMuted }}>
-                <TrendingDown size={13} /> Where it&apos;s leaking
+                <TrendingDown size={13} /> Individual task impact
               </div>
               <ul className="m-0 p-0 list-none flex flex-col gap-2.5">
                 {leaks.map((leak) => (
@@ -179,7 +168,7 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                     <div className="flex items-baseline justify-between gap-3 text-[13px]">
                       <span className="truncate" style={{ color: COLORS.textPrimary }} title={leak.title}>{leak.title}</span>
                       <span className="font-semibold tabular-nums flex-shrink-0" style={{ color: '#F87171' }}>
-                        {fmt(leak.amount, currency)}/mo
+                        {fmt(leak.amount, currency)}
                       </span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,.06)' }}>
@@ -199,7 +188,9 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
             >
               <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: '#FEE2E2' }}>
                 <ShieldAlert size={16} style={{ color: '#F87171' }} />
-                {risks.length} {risks.length === 1 ? 'issue puts' : 'issues put'} your selling account at risk
+                {accountAtRisk
+                  ? <>{risks.length} {risks.length === 1 ? 'issue puts' : 'issues put'} your selling account at risk</>
+                  : <>{risks.length} account {risks.length === 1 ? 'issue needs' : 'issues need'} attention</>}
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {riskLabels.slice(0, MAX_RISK_LABELS).map((label) => (
@@ -212,7 +203,9 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                 )}
               </div>
               <div className="mt-1.5 text-[11px]" style={{ color: '#FCA5A5' }}>
-                Left unresolved, issues like these can get a seller account suspended.
+                {accountAtRisk
+                  ? 'Left unresolved, issues like these can get a seller account suspended.'
+                  : `Amazon rates your account Healthy${typeof accountHealth?.ahrScore === 'number' ? ` (rating ${accountHealth.ahrScore})` : ''}. Fix these before they affect it.`}
               </div>
             </div>
           )}
@@ -228,13 +221,13 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
         <div className="text-[13px]" style={{ color: COLORS.textSecondary }} data-testid="price-anchor">
           {usd && trial.monthlyValue > 0 ? (
             <>
-              Your top {trial.covered} {trial.covered === 1 ? 'task is' : 'tasks are'} worth{' '}
-              <strong style={{ color: COLORS.good }}>~{fmt(trial.monthlyValue, currency)}/mo</strong>.{' '}
+              Your top {trial.covered} {trial.covered === 1 ? 'task shows' : 'tasks show'}{' '}
+              <strong style={{ color: COLORS.good }}>~{fmt(trial.monthlyValue, currency)}</strong> in individual task impact.{' '}
               Our team will fix {trial.covered === 1 ? 'it' : 'them'} for <strong style={{ color: COLORS.textPrimary }}>${TRIAL_PRICE}</strong>
-              {urgency.dailyCost > TRIAL_PRICE ? <> — less than one day of what you&apos;re losing.</> : '.'}
+              .
             </>
           ) : (
-            <>Hand these to our team and stop the leak. Plans start at <strong style={{ color: COLORS.textPrimary }}>${TRIAL_PRICE}</strong> for {TRIAL_TASKS} tasks.</>
+            <>Hand these to our team and work through the highest-impact fixes. Plans start at <strong style={{ color: COLORS.textPrimary }}>${TRIAL_PRICE}</strong> for {TRIAL_TASKS} tasks.</>
           )}
         </div>
         ) : <span />}
@@ -261,7 +254,7 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
 
       {hasMoney && (
         <div className="px-5 sm:px-6 pb-3 text-[11px]" style={{ color: COLORS.textMuted, background: 'rgba(0,0,0,.18)' }}>
-          Based on the last 30 days of your data. Amounts are estimates of what fixing could recover, not guarantees; yearly and monthly figures assume nothing changes.
+          Based on the last 30 days of your data. The headline is recurring profit only: duplicate impact is removed when several tasks affect the same product or the same ad spend. Lost sales and one-time claims are shown separately. Individual task amounts may overlap and may not add up to the headline.
         </div>
       )}
     </section>
@@ -286,7 +279,7 @@ function TotalTasks({ totalTasks }) {
         {totalTasks}
       </div>
       <div className="text-[11px] whitespace-nowrap" style={{ color: COLORS.textMuted }}>
-        {totalTasks === 1 ? 'task' : 'tasks'} in total
+        {totalTasks === 1 ? 'task' : 'tasks'} in total, incl. done
       </div>
     </div>
   );

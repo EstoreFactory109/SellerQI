@@ -100,6 +100,82 @@ function splitAcrossAsins(amount, asinSpend) {
     return rounded.filter(r => r.amount !== 0 || rounded.length === 1);
 }
 
+// Ads tasks that are about a product (their `asin` is a real ASIN), not about a
+// campaign, keyword or search term. They have no campaign to attribute through.
+const ASIN_LEVEL_ADS_TYPES = new Set(['product_acos_above_breakeven', 'ads_on_unbuyable']);
+
+const campaignKeyOf = (task) => {
+    const rd = task?.renderData || {};
+    if (rd.campaignId) return `id:${rd.campaignId}`;
+    if (rd.campaignName) return `name:${rd.campaignName}`;
+    return null;
+};
+
+/**
+ * Remove the money that a campaign's ads tasks count twice.
+ *
+ * A high-ACoS campaign task claims the campaign's spend above target ACoS. The
+ * zero-sales keywords and search terms inside that same campaign are part of that
+ * spend: cutting them is one way of closing the same gap. What the campaign can
+ * really give back is the larger of the two, not their sum (cutting $W of zero-sales
+ * spend saves $W; any excess left after that is still recoverable). Kulture Games
+ * had $274.50 counted twice this way across 8 campaigns.
+ *
+ * Zero-sales keywords and zero-sales search terms describe the same clicks from two
+ * sides, so per campaign only the larger of those two sums counts.
+ *
+ * Pure: returns copies, with the high-ACoS task's amount lowered to what is left
+ * after the zero-sales spend; the tasks themselves are untouched.
+ *
+ * @param {Array} adsTasks - sponsoredAds tasks
+ * @returns {{tasks: Array, overlapRemoved: number}}
+ */
+function removeCampaignOverlap(adsTasks) {
+    const list = (Array.isArray(adsTasks) ? adsTasks : []).filter(Boolean);
+    const byCampaign = new Map();
+    for (const t of list) {
+        const key = campaignKeyOf(t);
+        if (!key) continue;
+        const c = byCampaign.get(key) || { keywords: 0, searchTerms: 0 };
+        const amount = Math.max(0, Number(t.amount) || 0);
+        if (t.errorType === 'wasted_spend_keyword') c.keywords += amount;
+        else if (t.errorType === 'search_term_zero_sales') c.searchTerms += amount;
+        byCampaign.set(key, c);
+    }
+
+    let overlapRemoved = 0;
+    const remainingZeroSales = new Map(
+        [...byCampaign.entries()].map(([k, c]) => [k, Math.max(c.keywords, c.searchTerms)])
+    );
+    const tasks = list.map((t) => {
+        const key = campaignKeyOf(t);
+        const amount = Math.max(0, Number(t.amount) || 0);
+        if (!key) return t;
+
+        // Search terms only count when they are the larger side of the campaign.
+        if (t.errorType === 'search_term_zero_sales' || t.errorType === 'wasted_spend_keyword') {
+            const c = byCampaign.get(key);
+            const keywordsWin = c.keywords >= c.searchTerms;
+            const isWinner = (t.errorType === 'wasted_spend_keyword') === keywordsWin;
+            if (isWinner) return t;
+            overlapRemoved += amount;
+            return { ...t, amount: 0 };
+        }
+
+        if (t.errorType === 'high_acos' || t.errorType === 'high_acos_campaign') {
+            const zeroSales = remainingZeroSales.get(key) || 0;
+            const covered = Math.min(amount, zeroSales);
+            if (covered <= 0) return t;
+            remainingZeroSales.set(key, zeroSales - covered);
+            overlapRemoved += covered;
+            return { ...t, amount: round2(amount - covered) };
+        }
+        return t;
+    });
+
+    return { tasks, overlapRemoved: round2(overlapRemoved) };
+}
+
 /**
  * Attribute a set of sponsored-ads tasks to ASINs.
  *
@@ -213,5 +289,7 @@ module.exports = {
     loadCampaignAsinIndex,
     buildCampaignAsinIndex,
     attributeAdsTasksToAsins,
-    splitAcrossAsins
+    splitAcrossAsins,
+    removeCampaignOverlap,
+    ASIN_LEVEL_ADS_TYPES
 };

@@ -54,7 +54,7 @@ describe('wiring', () => {
     expect(tasks).toMatch(/\/api\/pagewise\/dashboard\/fees-at-risk/);
     expect(tasks).toMatch(/feeBreakdown\.matches\.has\(item\.taskId\)/);
     expect(tasks).toMatch(/!feeHighlightActive && \(/);
-    expect(tasks).toMatch(/feeHighlightActive \? 'in highlighted rows' : 'recoverable'/);
+    expect(tasks).toMatch(/feeHighlightActive \? 'in highlighted rows' : 'task impact'/);
     expect(tasks).toMatch(/next\.delete\('highlight'\)/);
   });
 });
