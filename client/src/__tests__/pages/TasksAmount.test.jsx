@@ -407,14 +407,14 @@ describe('Tasks page - urgency card', () => {
     const headline = screen.getByTestId('urgency-headline');
     expect(headline).toHaveTextContent('A$792estimate');
     expect(headline).not.toHaveTextContent('(est.)');
-    expect(screen.getByText(/across/)).toHaveTextContent('across 9 open tasks');
+    expect(screen.getByText(/across/)).toHaveTextContent('across 7 of your 9 open tasks (the others carry no recurring profit amount)');
     expect(screen.getByText('Potential Profit Impact')).toBeInTheDocument();
   });
 
   it('shows headline and raw task sum as separate figures', () => {
     renderTasks();
     expect(screen.getByText('Headline impact').previousSibling).toHaveTextContent('A$792');
-    expect(screen.getByText('Raw task sum').previousSibling).toHaveTextContent('A$1,007');
+    expect(screen.getByText('All task amounts added').previousSibling).toHaveTextContent('A$1,007');
     expect(screen.getByText('Open tasks').previousSibling).toHaveTextContent('9');
   });
 
@@ -473,7 +473,7 @@ describe('Tasks page - urgency card', () => {
 
   it('falls back to a task count when no open task carries money', () => {
     renderTasks([makeTask({ taskId: 'r', asin: 'B1', errorCategory: 'ranking', errorType: 'titleresult_char_limit', amount: 0 })]);
-    expect(screen.getByTestId('urgency-headline')).toHaveTextContent('1 open task is holding back your listings');
+    expect(screen.getByTestId('urgency-headline')).toHaveTextContent('1 open task needs your attention');
     expect(screen.queryByText(/every month/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Fix it/ })).toBeInTheDocument();
   });

@@ -3,11 +3,43 @@ import { AlertTriangle, ShieldAlert, Wrench, TrendingDown, ArrowRight } from 'lu
 import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { packageValue } from '../../utils/taskUrgency.js';
+import { MONEY_KIND, moneyKindOf, moneyKindLabel } from '../../utils/taskMoneyKind.js';
+import { FIX_IT_PACKAGES } from './FixItPackagesModal.jsx';
 
 const MAX_LEAKS = 3;
 const MAX_RISK_LABELS = 3;
-const TRIAL_PRICE = 25;
-const TRIAL_TASKS = 2;
+// The trial package's real price and size, not copies of them.
+const TRIAL = FIX_IT_PACKAGES.find((p) => p.id === 'trial') || { price: 25, tasks: 2 };
+const TRIAL_PRICE = TRIAL.price;
+const TRIAL_TASKS = TRIAL.tasks;
+
+// What each "not included" kind is made of, named only when the seller really has it.
+const KIND_PARTS = {
+  out_of_stock: 'out of stock',
+  listing_suppressed: 'suppressed listings',
+  no_buybox: 'lost Buy Box',
+  budget_limited_profitable: 'budget-limited campaigns',
+  inbound_shortage: 'shipment shortages',
+  lost_damaged_unreimbursed: 'lost or damaged units',
+  refund_not_returned: 'refunds not returned',
+};
+const CATEGORY_NAMES = {
+  account: 'account health',
+  sponsoredAds: 'advertising',
+  profitability: 'profitability',
+  inventory: 'inventory',
+  ranking: 'listing quality',
+  conversion: 'conversion',
+};
+
+const partsFor = (tasks, kind) => {
+  const seen = new Set();
+  for (const t of tasks) {
+    if (moneyKindOf(t) === kind && Number(t.amount) > 0 && KIND_PARTS[t.errorType]) seen.add(KIND_PARTS[t.errorType]);
+  }
+  return [...seen];
+};
+const joinList = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 const RED = COLORS.fix;
 const AMBER = COLORS.watch;
 
@@ -63,9 +95,20 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
     );
   }
 
-  const trial = packageValue(openTasks, TRIAL_TASKS);
+  // Only recurring-profit tasks are valued here, like the headline; lost sales and claims are
+  // different kinds of money and are not added into "individual task impact".
+  const profitTasks = openTasks.filter((t) => moneyKindOf(t) === MONEY_KIND.PROFIT);
+  const pricedCount = profitTasks.filter((t) => Number(t.amount) > 0).length;
+  const trial = packageValue(profitTasks, TRIAL_TASKS);
+  const salesParts = partsFor(openTasks, MONEY_KIND.REVENUE);
+  const claimParts = partsFor(openTasks, MONEY_KIND.ONE_TIME);
+  const byCategory = openTasks.reduce((m, t) => m.set(t.errorCategory, (m.get(t.errorCategory) || 0) + 1), new Map());
+  const categoryText = joinList([...byCategory.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => CATEGORY_NAMES[c] || c).slice(0, 3));
   const usd = currency === '$';
-  const leaks = (urgency.leaks || []).filter((l) => l.title).slice(0, MAX_LEAKS);
+  const leaks = (urgency.leaks || []).filter((l) => l.title).slice(0, MAX_LEAKS).map((l) => {
+    const errorType = String(l.key || '').split(':').slice(1).join(':');
+    return { ...l, errorType, kind: moneyKindOf({ errorType }) };
+  });
   const riskLabels = [...new Set(risks.map((r) => r.label))];
 
   return (
@@ -107,13 +150,16 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                 </span>
               </div>
               <div className="mt-1.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
-                a month in recurring profit across <strong style={{ color: COLORS.textPrimary }}>{urgency.openCount}</strong> open {urgency.openCount === 1 ? 'task' : 'tasks'}, de-duplicated where fixes overlap.
+                a month in recurring profit across <strong style={{ color: COLORS.textPrimary }}>{pricedCount === urgency.openCount || pricedCount === 0 ? urgency.openCount : pricedCount}</strong>
+                {pricedCount === urgency.openCount || pricedCount === 0
+                  ? <> open {urgency.openCount === 1 ? 'task' : 'tasks'}</>
+                  : <> of your {urgency.openCount} open tasks (the others carry no recurring profit amount)</>}, de-duplicated where fixes overlap.
               </div>
 
               {/* The headline is de-duplicated; row totals below are intentionally not. */}
               <div className="mt-4 grid grid-cols-3 gap-2 max-w-[460px]">
                 <Stat label="Headline impact" value={fmt(urgency.monthlyRecoverable, currency)} strong />
-                <Stat label="Raw task sum" value={fmt(urgency.taskRecoverableTotal, currency)} />
+                <Stat label="All task amounts added" value={fmt(urgency.taskRecoverableTotal, currency)} />
                 <Stat label="Open tasks" value={urgency.openCount.toLocaleString()} />
               </div>
 
@@ -123,13 +169,13 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                   {urgency.lostSalesAtRisk > 0 && (
                     <div>
                       <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.lostSalesAtRisk, currency)}</strong> of sales at risk
-                      {' '}(out of stock, suppressed listings, lost Buy Box). This is revenue, not profit.
+                      {salesParts.length > 0 && <>{' '}({joinList(salesParts)})</>}. This is revenue, not profit.
                     </div>
                   )}
                   {urgency.oneTimeRecoverable > 0 && (
                     <div>
                       <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.oneTimeRecoverable, currency)}</strong> in one-time claims Amazon may owe you
-                      {' '}(shipment shortages, lost or damaged units, refunds not returned).
+                      {claimParts.length > 0 && <>{' '}({joinList(claimParts)})</>}.
                     </div>
                   )}
                   {urgency.capitalTiedUp > 0 && (
@@ -143,10 +189,10 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
           ) : (
             <>
               <div className="mt-3 text-[28px] font-extrabold leading-tight" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
-                <span className="tabular-nums">{urgency.openCount}</span> open {urgency.openCount === 1 ? 'task is' : 'tasks are'} holding back your listings
+                <span className="tabular-nums">{urgency.openCount}</span> open {urgency.openCount === 1 ? 'task needs' : 'tasks need'} your attention
               </div>
               <div className="mt-1.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
-                Left open, shoppers see a weaker listing than your competitors&apos;.
+                {categoryText ? <>They cover {categoryText}. </> : null}None of them carries a recurring profit amount.
                 {urgency.lostSalesAtRisk > 0 && <> {fmt(urgency.lostSalesAtRisk, currency)} of sales are at risk (revenue, not profit).</>}
                 {urgency.oneTimeRecoverable > 0 && <> {fmt(urgency.oneTimeRecoverable, currency)} in one-time claims Amazon may owe you.</>}
                 {urgency.capitalTiedUp > 0 && <> {fmt(urgency.capitalTiedUp, currency)} of capital is stuck in unsellable stock.</>}
@@ -166,7 +212,12 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
                 {leaks.map((leak) => (
                   <li key={leak.key}>
                     <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                      <span className="truncate" style={{ color: COLORS.textPrimary }} title={leak.title}>{leak.title}</span>
+                      <span className="truncate" style={{ color: COLORS.textPrimary }} title={leak.title}>
+                        {leak.title}
+                        {leak.kind !== MONEY_KIND.PROFIT && (
+                          <span className="ml-1.5 text-[11px]" style={{ color: COLORS.textMuted }}>({moneyKindLabel({ errorType: leak.errorType })}, not in total)</span>
+                        )}
+                      </span>
                       <span className="font-semibold tabular-nums flex-shrink-0" style={{ color: '#F87171' }}>
                         {fmt(leak.amount, currency)}
                       </span>
