@@ -1351,6 +1351,9 @@ class CreateTaskService {
             return {
                 userId,
                 taskRenewalDate: userTaskDocument?.taskRenewalDate || null,
+                // Set only for accounts on the daily reconcile path, which has no weekly
+                // renewal: the page then shows when tasks were last checked instead.
+                lastReconciledAt: userTaskDocument?.lastReconciledAt || null,
                 tasks: wireTasks,
                 // Dictionary for errorIdx / solutionIdx above.
                 texts,

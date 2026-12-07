@@ -102,22 +102,21 @@ describe('FixItPackagesModal - value for this seller', () => {
 
   it('shows what each package could cover from the seller\'s highest-value tasks', () => {
     open({ openTasks: OPEN, currency: '$' });
-    expect(screen.getByText('$25').closest('button')).toHaveTextContent('Covers your top 2 tasks, worth ~$900/mo');
-    expect(screen.getByText('$299').closest('button')).toHaveTextContent('Covers your top 3 tasks, worth ~$900/mo');
+    expect(screen.getByText('$25').closest('button')).toHaveTextContent('Covers your top 2 tasks, showing ~$900 in individual task impact');
+    expect(screen.getByText('$299').closest('button')).toHaveTextContent('Covers your top 3 tasks, showing ~$900 in individual task impact');
   });
 
-  it('shows payback in days, rounded up, when amounts are in USD', () => {
+  // Task amounts can overlap, so a package's value is not a monthly gain to pay back from.
+  it('makes no payback or per-month claim', () => {
     open({ openTasks: OPEN, currency: '$' });
-    // $25 / ($900 / 30 per day) = 0.83 days; $299 / $30 = 9.97 -> 10 days.
-    expect(screen.getByText('$25').closest('button')).toHaveTextContent('Could pay for itself in ~< 1 day');
-    expect(screen.getByText('$299').closest('button')).toHaveTextContent('Could pay for itself in ~10 days');
+    expect(screen.queryByText(/pay for itself/)).not.toBeInTheDocument();
+    // The price says /month (it is a subscription); the task amounts do not.
+    expect(screen.queryByText(/~\$900\/mo/)).not.toBeInTheDocument();
   });
 
-  // Prices are USD; comparing them with £ or A$ amounts would be a false claim.
-  it('hides payback when the marketplace currency is not USD', () => {
+  it('uses the marketplace currency for task amounts', () => {
     open({ openTasks: OPEN, currency: '£' });
-    expect(screen.getByText('$299').closest('button')).toHaveTextContent('worth ~£900/mo');
-    expect(screen.queryByText(/pay for itself/)).not.toBeInTheDocument();
+    expect(screen.getByText('$299').closest('button')).toHaveTextContent('showing ~£900 in individual task impact');
   });
 
   it('notes tasks with no dollar estimate rather than hiding them', () => {
@@ -127,7 +126,7 @@ describe('FixItPackagesModal - value for this seller', () => {
 
   it('makes no money claim when no open task carries an amount', () => {
     open({ openTasks: [t('x', 0), t('y', 0)], currency: '$' });
-    expect(screen.queryByText(/worth/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/individual task impact/)).not.toBeInTheDocument();
     expect(screen.queryByText(/pay for itself/)).not.toBeInTheDocument();
   });
 

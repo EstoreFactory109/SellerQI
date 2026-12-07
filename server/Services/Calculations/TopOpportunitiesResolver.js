@@ -23,6 +23,8 @@ function refreshStoredOpportunities({ stored, liveGroups, liveTotalRecoverableAm
     }
     if (rollup && rollup.success) {
         out.potentialProfitImpact = cents(rollup.potentialProfitImpact);
+        out.lostSalesAtRisk = cents(rollup.lostSalesAtRisk);
+        out.oneTimeRecoverable = cents(rollup.oneTimeRecoverable);
         out.capitalTiedUp = cents(rollup.capitalTiedUp);
         out.headlineStale = false;
     } else {
@@ -138,8 +140,13 @@ const getTopOpportunitiesForMarketplace = async (userId, country, region) => {
     // Headline figures come from the per-ASIN rollup, never from summing groups.
     const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
     const accountFigures = rollup.success
-        ? { potentialProfitImpact: rollup.potentialProfitImpact || 0, capitalTiedUp: rollup.capitalTiedUp || 0 }
-        : { potentialProfitImpact: 0, capitalTiedUp: 0 };
+        ? {
+            potentialProfitImpact: rollup.potentialProfitImpact || 0,
+            lostSalesAtRisk: rollup.lostSalesAtRisk || 0,
+            oneTimeRecoverable: rollup.oneTimeRecoverable || 0,
+            capitalTiedUp: rollup.capitalTiedUp || 0
+        }
+        : { potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0 };
 
     return {
         data: {
@@ -158,6 +165,8 @@ const getTopOpportunitiesForMarketplace = async (userId, country, region) => {
             // not from summing groups: a product's profit gap already contains its
             // wasted ad spend, and that overlap crosses issue types.
             potentialProfitImpact: accountFigures.potentialProfitImpact,
+            lostSalesAtRisk: accountFigures.lostSalesAtRisk,
+            oneTimeRecoverable: accountFigures.oneTimeRecoverable,
             capitalTiedUp: accountFigures.capitalTiedUp,
             generatedAt: new Date(),
             source: 'api_fallback',

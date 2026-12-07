@@ -76,6 +76,14 @@ const topProductsSchema = new mongoose.Schema({
     // margin-based estimates.
     potentialProfitImpact: { type: Number, default: 0 },
 
+    // Revenue not being made (out of stock, suppressed, lost Buy Box): sales, not
+    // profit, so never part of potentialProfitImpact. See TaskMoneyKind.
+    lostSalesAtRisk: { type: Number, default: 0 },
+
+    // Claims Amazon owes back once (inbound shortage, lost/damaged, refund not
+    // returned): not monthly, so never part of potentialProfitImpact.
+    oneTimeRecoverable: { type: Number, default: 0 },
+
     // Capital locked in unsellable stock, account-wide. A different quantity from
     // profit: freeing it returns working capital, it never lands as profit.
     capitalTiedUp: { type: Number, default: 0 },
@@ -116,6 +124,8 @@ topProductsSchema.statics.upsertForAccount = async function (userId, country, re
                 tasksConsidered: payload.tasksConsidered || 0,
                 totalRecoverableAmount: payload.totalRecoverableAmount || 0,
                 potentialProfitImpact: payload.potentialProfitImpact || 0,
+                lostSalesAtRisk: payload.lostSalesAtRisk || 0,
+                oneTimeRecoverable: payload.oneTimeRecoverable || 0,
                 capitalTiedUp: payload.capitalTiedUp || 0,
                 unattributedAmount: payload.unattributedAmount || 0,
                 generatedAt: new Date(),

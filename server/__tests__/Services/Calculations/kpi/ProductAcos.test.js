@@ -41,6 +41,15 @@ describe('detectProductAcos', () => {
         expect(run(rows('A1', { clicks: 1 })).tasks).toHaveLength(0); // 14 clicks
     });
 
+    it('decides on 14 days but measures the amount over 30, like every other task amount', () => {
+        // 30 days of $5 spend / $7 sales. Decided on the 14-day ACoS (71% > 40%).
+        // Amount over 30 days: $150 - $210 x 40% = $66 (the 14-day figure would be $30.80).
+        const [task] = run(rows('A1', { days: 30 })).tasks;
+        expect(task.renderData).toMatchObject({ days: 14, amountDays: 30, spend: 70, amountSpend: 150, amountSales: 210 });
+        expect(task.amount).toBe(66);
+        expect(task.error).toContain('Over the last 30 days, $66 of ad spend went above that.');
+    });
+
     it('only counts the last 14 ads days', () => {
         const old = rows('A1', { days: 30 }).filter((_, i) => i >= 14);
         expect(run(old).tasks).toHaveLength(0);

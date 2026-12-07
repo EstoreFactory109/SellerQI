@@ -339,12 +339,14 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
         // Internal product-level figures come from the per-ASIN rollup, never from
         // summing groups — see the comment on potentialProfitImpact below. Non-fatal:
         // without them the record simply stores zeros rather than a wrong number.
-        let accountFigures = { potentialProfitImpact: 0, capitalTiedUp: 0 };
+        let accountFigures = { potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0 };
         try {
             const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
             if (rollup.success) {
                 accountFigures = {
                     potentialProfitImpact: rollup.potentialProfitImpact || 0,
+                    lostSalesAtRisk: rollup.lostSalesAtRisk || 0,
+                    oneTimeRecoverable: rollup.oneTimeRecoverable || 0,
                     capitalTiedUp: rollup.capitalTiedUp || 0
                 };
             }
@@ -416,6 +418,8 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             // spend, and that overlap crosses issue types, so only a per-ASIN pass can
             // remove it. Computed by the same rollup the product views use.
             potentialProfitImpact: accountFigures.potentialProfitImpact,
+            lostSalesAtRisk: accountFigures.lostSalesAtRisk,
+            oneTimeRecoverable: accountFigures.oneTimeRecoverable,
             capitalTiedUp: accountFigures.capitalTiedUp,
             source,
             model,

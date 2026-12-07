@@ -812,6 +812,70 @@ const getReimbursementData = asyncHandler(async (req, res) => {
 });
 
 /**
+ * The money figures over a marketplace's OPEN tasks, for the Tasks page headline.
+ * The same per-product rollup the Dashboard's Potential Profit Impact reads, so the
+ * two pages cannot disagree. Null when it cannot be built (the page then falls back
+ * to its own sum of recurring-profit tasks).
+ */
+async function buildTaskFinancialSummary(userId, country, region) {
+    try {
+        const TaskOpportunityGroupsService = require('../../Services/Calculations/TaskOpportunityGroupsService.js');
+        const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
+        if (!rollup?.success) return null;
+        return {
+            // Recurring monthly profit, de-duplicated per product: a product's loss
+            // already includes its ad spend, and a campaign's high-ACoS excess already
+            // includes its zero-sales keywords, so neither is added twice.
+            potentialProfitImpact: rollup.potentialProfitImpact || 0,
+            // Revenue the account is not making (out of stock, suppressed, lost Buy Box). Not profit.
+            lostSalesAtRisk: rollup.lostSalesAtRisk || 0,
+            // Amounts Amazon owes back once (claims). Not monthly.
+            oneTimeRecoverable: rollup.oneTimeRecoverable || 0,
+            capitalTiedUp: rollup.capitalTiedUp || 0,
+            unattributedAmount: rollup.unattributableAmount || 0,
+        };
+    } catch (summaryError) {
+        logger.warn('Could not build task financial summary', {
+            userId,
+            country,
+            region,
+            error: summaryError.message,
+        });
+        return null;
+    }
+}
+
+/**
+ * Amazon's own verdict on the account (newest V2 Seller Performance report), so the
+ * Tasks page only says "account at risk" when Amazon does. Kulture Games is Healthy
+ * on Amazon but read "account at risk" over a product safety issue. Null when there
+ * is no report or it cannot be read; the page then keeps its cautious wording.
+ */
+async function readAmazonAccountHealth(userId, country, region) {
+    try {
+        const V2Report = require('../../models/seller-performance/V2_Seller_Performance_ReportModel.js');
+        const { calculateAccountHealthPercentage } = require('../../Services/Calculations/AccountHealth.js');
+        const filter = { User: userId };
+        if (country) filter.country = country;
+        if (region) filter.region = region;
+        const doc = await V2Report.findOne(filter)
+            .sort({ createdAt: -1 })
+            .select('ahrScore accountStatuses createdAt')
+            .lean();
+        if (!doc) return null;
+        return {
+            status: calculateAccountHealthPercentage(doc).status,
+            ahrScore: doc.ahrScore ?? null,
+            accountStatus: doc.accountStatuses || null,
+            reportedAt: doc.createdAt || null,
+        };
+    } catch (healthError) {
+        logger.warn('Could not read Amazon account health for tasks', { userId, country, region, error: healthError.message });
+        return null;
+    }
+}
+
+/**
  * Get Tasks data
  */
 const getTasksData = asyncHandler(async (req, res) => {
@@ -829,9 +893,14 @@ const getTasksData = asyncHandler(async (req, res) => {
 
         if (!tasksDocument) {
             return res.status(200).json(
-                new ApiResponse(200, { tasks: [], taskRenewalDate: null }, "No tasks found")
+                new ApiResponse(200, { tasks: [], groups: [], financialSummary: null, taskRenewalDate: null }, "No tasks found")
             );
         }
+
+        const [financialSummary, accountHealth] = await Promise.all([
+            buildTaskFinancialSummary(userId, country, region),
+            readAmazonAccountHealth(userId, country, region),
+        ]);
 
         return res.status(200).json(
             new ApiResponse(200, {
@@ -839,10 +908,13 @@ const getTasksData = asyncHandler(async (req, res) => {
                 // Issue-type groups, so a task row can show its standing within the
                 // same figure the Dashboard's "Top things to fix" reports.
                 groups: tasksDocument.groups || [],
+                financialSummary,
                 // Dictionary for the tasks' errorIdx / solutionIdx. Must travel with
                 // them — without it the client has indices and nothing to resolve.
                 texts: tasksDocument.texts || [],
-                taskRenewalDate: tasksDocument.taskRenewalDate
+                taskRenewalDate: tasksDocument.taskRenewalDate,
+                lastReconciledAt: tasksDocument.lastReconciledAt || null,
+                accountHealth
             }, "Tasks data retrieved successfully")
         );
 
@@ -970,10 +1042,19 @@ const updateTaskStatus = asyncHandler(async (req, res) => {
 
         const updatedDocument = await CreateTaskService.updateTaskStatus(userId, taskId, status);
 
+        // The headline changes with every tick: send it back for the task's own
+        // marketplace, so the page never shows a total for the previous open set.
+        const financialSummary = await buildTaskFinancialSummary(
+            userId,
+            updatedDocument?.country || req.country,
+            updatedDocument?.region || req.region
+        );
+
         return res.status(200).json(
             new ApiResponse(200, {
                 tasks: updatedDocument.tasks,
-                taskRenewalDate: updatedDocument.taskRenewalDate
+                taskRenewalDate: updatedDocument.taskRenewalDate,
+                financialSummary
             }, "Task status updated successfully")
         );
 
@@ -2516,7 +2597,10 @@ const getTopProducts = asyncHandler(async (req, res) => {
                 // path and with the Dashboard rather than reporting only the shown subset.
                 potentialProfitImpact: ranked.potentialProfitImpact || 0,
                 capitalTiedUp: ranked.capitalTiedUp || 0,
-                unattributedAmount: (ranked.adsAttribution?.unattributedAmount || 0) + (ranked.unattributableAmount || 0),
+                // Already includes ad waste that could not be tied to a product.
+                unattributedAmount: ranked.unattributableAmount || 0,
+                lostSalesAtRisk: ranked.lostSalesAtRisk || 0,
+                oneTimeRecoverable: ranked.oneTimeRecoverable || 0,
                 generatedAt: new Date(),
                 source: 'api_fallback',
                 usedFallback: true,
@@ -4385,4 +4469,3 @@ module.exports = {
     getProfitabilityIssues,
     getProfitabilityIssuesSummary
 };
-

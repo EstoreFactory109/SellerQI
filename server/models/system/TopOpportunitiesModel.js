@@ -73,6 +73,14 @@ const topOpportunitiesSchema = new mongoose.Schema({
     // matches the Tasks page.
     potentialProfitImpact: { type: Number, default: 0 },
 
+    // Revenue not being made (out of stock, suppressed, lost Buy Box): sales, not
+    // profit, so never part of potentialProfitImpact. See TaskMoneyKind.
+    lostSalesAtRisk: { type: Number, default: 0 },
+
+    // Claims Amazon owes back once (inbound shortage, lost/damaged, refund not
+    // returned): not monthly, so never part of potentialProfitImpact.
+    oneTimeRecoverable: { type: Number, default: 0 },
+
     // Capital locked in unsellable stock — a different quantity, never added to profit.
     capitalTiedUp: { type: Number, default: 0 },
 
@@ -114,6 +122,8 @@ topOpportunitiesSchema.statics.upsertForAccount = async function (userId, countr
                 totalEstimatedRecovery: payload.totalEstimatedRecovery || 0,
                 totalRecoverableAmount: payload.totalRecoverableAmount || 0,
                 potentialProfitImpact: payload.potentialProfitImpact || 0,
+                lostSalesAtRisk: payload.lostSalesAtRisk || 0,
+                oneTimeRecoverable: payload.oneTimeRecoverable || 0,
                 capitalTiedUp: payload.capitalTiedUp || 0,
                 generatedAt: new Date(),
                 source: payload.source || 'schedule',

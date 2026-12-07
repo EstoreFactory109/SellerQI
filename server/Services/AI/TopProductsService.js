@@ -327,9 +327,8 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
 
         // Account-wide and de-duplicated per ASIN — computed once by the rollup and
         // shared with TopOpportunities so no surface contradicts another.
-        const unattributedAmount = Math.round(
-            ((ranked.adsAttribution?.unattributedAmount || 0) + (ranked.unattributableAmount || 0)) * 100
-        ) / 100;
+        // unattributableAmount already includes ad waste that could not be tied to a product.
+        const unattributedAmount = Math.round((ranked.unattributableAmount || 0) * 100) / 100;
 
         const saved = await TopProducts.upsertForAccount(userId, country, region, {
             currencyCode,
@@ -338,6 +337,8 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             tasksConsidered: ranked.tasksConsidered || 0,
             totalRecoverableAmount,
             potentialProfitImpact: ranked.potentialProfitImpact || 0,
+            lostSalesAtRisk: ranked.lostSalesAtRisk || 0,
+            oneTimeRecoverable: ranked.oneTimeRecoverable || 0,
             capitalTiedUp: ranked.capitalTiedUp || 0,
             unattributedAmount,
             source,

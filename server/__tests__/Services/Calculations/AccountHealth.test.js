@@ -344,6 +344,31 @@ describe('checkAccountHealth over the last daily reports', () => {
     expect(r.PolicyViolations.Message).toContain('Amazon has reported this for 2 days in a row.');
   });
 
+  // Kulture Games: Healthy on Amazon, listing policy GOOD, a food and product safety
+  // issue. The task read "Amazon has issued a listing policy violation notification".
+  it('names the policy category Amazon flagged, never "listing policy" unless it is one (tasks-logics.xlsx)', () => {
+    const safety = (count) => ({ policyMetrics: [
+      { key: 'listingPolicyViolations', status: 'GOOD', count: 0 },
+      { key: 'productSafetyCustomerComplaints', status: 'BAD', count },
+      { key: 'foodAndProductSafetyIssues', status: 'BAD', count },
+    ] });
+    const h = [day('2026-12-04', safety(1)), day('2026-12-05', safety(2)), day('2026-12-06', safety(3))];
+    const r = checkAccountHealth(newest(h), V1, h);
+    expect(r.PolicyViolations).toMatchObject({ status: 'Error', level: 'error' });
+    expect(r.PolicyViolations.Message).toBe(
+      'Amazon has raised a product safety complaint, food and product safety issue on your account. Open on Amazon: product safety complaint 3, food and product safety 3. Amazon has reported this for 3 days in a row.'
+    );
+    expect(r.PolicyViolations.Message).not.toMatch(/listing policy/i);
+    expect(r.PolicyViolations.HowTOSolve).toBe('Open Account Health, review the details and fix or appeal before the deadline.');
+    expect(r.PolicyViolations.HowTOSolve).not.toMatch(/listing policy/i);
+  });
+
+  it('a real listing policy violation is named as one', () => {
+    const h = [day('2026-10-12'), day('2026-10-13', { listingPolicyViolations: 'BAD' }), day('2026-10-14', { listingPolicyViolations: 'BAD' })];
+    expect(checkAccountHealth(newest(h), V1, h).PolicyViolations.Message)
+      .toBe('Amazon has raised a listing policy issue on your account. Amazon has reported this for 2 days in a row.');
+  });
+
   it('a one-day blip is a success', () => {
     const h = [day('2026-10-12'), day('2026-10-13', { accountStatuses: 'AT_RISK' }), day('2026-10-14')];
     expect(checkAccountHealth(newest(h), V1, h).accountStatus).toMatchObject({ status: 'Success', level: 'ok' });
