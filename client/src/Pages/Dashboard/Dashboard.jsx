@@ -430,11 +430,13 @@ const DashboardContent = () => {
     // 2. Cache has expired (more than 5 minutes old)
     const shouldFetch = !reimbursementLastFetched || (now - reimbursementLastFetched) > CACHE_DURATION;
     
-    // Defer reimbursement fetch until Phase 1 is complete (don't block initial load)
-    if (shouldFetch && !reimbursementLoading && runSingleFetches) {
+    // Asked for at once, beside the dashboard phases: it needs nothing from them (the range
+    // is applied in the browser), and waiting for phase 1 first put its 0.2-0.7 s after
+    // phase 1's 2 s on a big account.
+    if (shouldFetch && !reimbursementLoading) {
       dispatch(fetchReimbursementSummary());
     }
-  }, [dispatch, reimbursementLastFetched, reimbursementLoading, runSingleFetches])
+  }, [dispatch, reimbursementLastFetched, reimbursementLoading])
 
   // Fetch PPC metrics from PPCMetrics model (cached for 5 minutes)
   // Note: Basic PPC summary is now included in dashboard summary
@@ -583,6 +585,11 @@ const DashboardContent = () => {
   // opportunities. It no longer waits for phase 3 (the sales chart), so a slow chart never holds
   // back the headline.
   const verdictDataReady = isPhase2Complete && !customRangeMoneyWastedLoading && !reimbursementLoading && !topOpportunitiesLoading;
+  // The Potential Profit Impact box needs only the saved opportunities. The wasted-spend and
+  // reimbursement figures matter to it only when there is no saved list and it falls back to
+  // their sum; waiting for phase 2 and both of them held it back for nothing.
+  const profitImpactReady = !topOpportunitiesLoading
+    && (hasAiOpportunities || (!customRangeMoneyWastedLoading && !reimbursementLoading));
 
   // Badge per opportunity category — same destinations the
   // old category rows below already used, so "See issues" behaves identically either way.
@@ -1138,7 +1145,7 @@ const DashboardContent = () => {
               label="Potential Profit Impact"
               meaning="Recurring monthly profit from open tasks · Same as Tasks"
               tooltip="Recurring monthly profit your open tasks could win back, based on the last 30 days. De-duplicated per product and per campaign, so overlapping fixes and the same ad spend are not counted twice. Lost sales (revenue, not profit) and one-time claims Amazon may owe you are shown separately and are not included. Task rows can show individual amounts that do not add up to this headline."
-              loading={!verdictDataReady}
+              loading={!profitImpactReady}
               value={formatFullCurrency(taskRecoverableAmount)}
               status={taskRecoverableAmount > 0 ? STATUS.GOOD : undefined}
               statusLabel={taskRecoverableAmount > 0 ? 'Impact estimate' : undefined}

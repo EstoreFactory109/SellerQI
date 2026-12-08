@@ -78,7 +78,10 @@ const needsFill = (scope) => ({
 });
 
 async function fillSortFields(scope) {
-    if (!(await TaskItem.exists(needsFill(scope)))) return 0;
+    // A task without keys has no priorityRank (null in the order index, whose first fields are
+    // userId, country, region, priorityRank): one index lookup. The version check ($or on a
+    // missing field) read every task of the marketplace, 3 s on a 92k-task account.
+    if (!(await TaskItem.exists({ ...scope, priorityRank: null }))) return 0;
     const started = Date.now();
     let filled = 0;
     // Batches: each pass re-reads the tasks still missing the keys, so a pass never skips one.
@@ -300,6 +303,10 @@ async function aggregateTaskGroups(scope) {
 
 // ── Headline totals (client taskUrgency.js summarizeUrgency) ───────────────────────────────
 
+const leaksOf = (groupRows) => (groupRows || [])
+    .filter((r) => r.moneyCount > 0)
+    .map((r) => ({ key: r._id, amount: cents(r.moneyAmount), count: r.moneyCount }));
+
 async function aggregateUrgencyTotals(scope, groupRows) {
     const pos = (field) => ({ $max: [0, { $ifNull: [field, 0] }] });
     const [totals] = await TaskItem.aggregate([
@@ -327,14 +334,21 @@ async function aggregateUrgencyTotals(scope, groupRows) {
             },
         },
     ]);
-    const [risks, top, topProfit] = await Promise.all([
+    // The biggest amounts: $topN in one grouped pass (a find with a sort that no index serves
+    // fetched and sorted every open task: 4 s on a 92k-task account, 0.2 s this way).
+    const topAmountsOf = async (extra) => {
+        const [row] = await TaskItem.aggregate([
+            { $match: { ...scope, status: { $in: OPEN }, ...extra } },
+            { $group: { _id: null, top: { $topN: { n: TOP_AMOUNTS, sortBy: { sortAmount: -1, taskId: 1 }, output: '$amount' } } } },
+        ]).allowDiskUse(true);
+        return (row?.top || []).map((a) => Number(a) || 0);
+    };
+    const [risks, topAmounts, topProfitAmounts] = await Promise.all([
         TaskItem.find({ ...scope, status: { $in: OPEN }, errorCategory: 'account', impactWeight: { $gte: ACCOUNT_RISK_MIN_WEIGHT } })
             .select('taskId errorType impactWeight').lean(),
-        TaskItem.find({ ...scope, status: { $in: OPEN } }).sort({ sortAmount: -1, taskId: 1 }).limit(TOP_AMOUNTS)
-            .select('amount').lean(),
+        topAmountsOf({}),
         // The Fix it card values its trial on recurring-profit tasks only.
-        TaskItem.find({ ...scope, status: { $in: OPEN }, moneyKind: { $nin: [MONEY_KIND.REVENUE, MONEY_KIND.ONE_TIME] } })
-            .sort({ sortAmount: -1, taskId: 1 }).limit(TOP_AMOUNTS).select('amount').lean(),
+        topAmountsOf({ moneyKind: { $nin: [MONEY_KIND.REVENUE, MONEY_KIND.ONE_TIME] } }),
     ]);
     return {
         openCount: totals?.openCount || 0,
@@ -345,11 +359,9 @@ async function aggregateUrgencyTotals(scope, groupRows) {
         estimatedProfit: cents(totals?.estimatedProfit),
         capital: cents(totals?.capital),
         accountRisks: risks.map((t) => ({ taskId: t.taskId, errorType: t.errorType, impactWeight: Number(t.impactWeight) || 0 })),
-        leaks: (groupRows || [])
-            .filter((r) => r.moneyCount > 0)
-            .map((r) => ({ key: r._id, amount: cents(r.moneyAmount), count: r.moneyCount })),
-        topAmounts: top.map((t) => Number(t.amount) || 0),
-        topProfitAmounts: topProfit.map((t) => Number(t.amount) || 0),
+        leaks: leaksOf(groupRows),
+        topAmounts,
+        topProfitAmounts,
         pricedProfitCount: totals?.pricedProfitCount || 0,
     };
 }
@@ -376,7 +388,7 @@ async function getOverview(userId, country, region, query = {}) {
     const fees = filters.highlightFees ? await loadFeesAtRisk(userId, country, region).catch(() => null) : null;
     const { filter, applied } = await resolveFilter(scope, filters, { fees });
 
-    const [statusCategoryRows, groupResult, [matched], buckets, typeMatched, asinMatched, hasReplenishTasks] = await Promise.all([
+    const [statusCategoryRows, groupResult, [matched], buckets, typeMatched, asinMatched, hasReplenishTasks, urgencyBase] = await Promise.all([
         TaskItem.aggregate([{ $match: scope }, { $group: { _id: { status: '$status', category: '$errorCategory' }, n: { $sum: 1 } } }]),
         aggregateTaskGroups(scope),
         // What the bucket headers show for the filtered set: how many, how many still open, and
@@ -388,9 +400,10 @@ async function getOverview(userId, country, region, query = {}) {
         pickHighlightBuckets(filter),
         filters.type ? TaskItem.exists({ ...scope, ...typeClause(filters.type) }).then(Boolean) : Promise.resolve(false),
         filters.asin ? TaskItem.exists({ ...scope, asin: filters.asin }).then(Boolean) : Promise.resolve(false),
-        TaskItem.exists({ ...scope, errorType: { $regex: '^replenishment_needed' } }).then(Boolean),
+        TaskItem.exists({ ...scope, groupKey: 'inventory:replenishment_needed' }).then(Boolean),
+        aggregateUrgencyTotals(scope, null),
     ]);
-    const urgencyTotals = await aggregateUrgencyTotals(scope, groupResult.rows);
+    const urgencyTotals = { ...urgencyBase, leaks: leaksOf(groupResult.rows) };
 
     const highIds = buckets.highImpact.map((r) => r.taskId);
     const quickIds = buckets.quickWins.map((r) => r.taskId);
