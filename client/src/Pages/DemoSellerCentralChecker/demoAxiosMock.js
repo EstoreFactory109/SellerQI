@@ -1604,6 +1604,21 @@ export const initDemoAxiosMock = () => {
       });
     }
 
+    if (method === 'get' && pathname === '/api/pagewise/ppc/wasted-campaign-spend') {
+      const total = DEMO_PPC?.tabs?.wastedSpend?.totalWastedSpend
+        || DEMO_WASTED_SPEND_ROWS.reduce((s, x) => s + (Number(x.spend) || 0), 0);
+      return makeNestedDataResponse(config, {
+        basis: 'campaigns',
+        totalWastedSpend: Math.round(total * 100) / 100,
+        recentWastedSpend: 0,
+        adSpend: 0,
+        wastedCampaignCount: 0,
+        campaigns: [],
+        daysWithData: 30,
+        noData: false,
+      });
+    }
+
     if (method === 'get' && pathname === '/api/pagewise/ppc/wasted-spend') {
       const params = new URLSearchParams(query);
       const page = Number(params.get('page') || 1);

@@ -26,6 +26,10 @@ export const buildCampaignAuditKpis = ({
   info,
   currency,
   totalWastedSpend = 0,
+  // No ads day stored for the range: nothing could be judged, so the card shows "—", not "$0".
+  wastedNoData = false,
+  // Part of the wasted spend from the last 7 days (Amazon can still credit purchases to it).
+  wastedRecent = 0,
   range = null,
 }) => {
   const exactRange = Boolean(range?.matches && ppcKPISummary);
@@ -191,17 +195,37 @@ export const buildCampaignAuditKpis = ({
     ppcSales,
     acos,
     wastedSpend: totalWastedSpend,
-    wastedSpendValue: formatCurrencyWithLocale(totalWastedSpend, currency),
-    wastedPctOfSpend: spend > 0 ? (totalWastedSpend / spend) * 100 : null,
+    wastedNoData,
+    wastedRecent,
+    wastedRecentValue: formatCurrencyWithLocale(wastedRecent, currency),
+    wastedSpendValue: wastedNoData ? '—' : formatCurrencyWithLocale(totalWastedSpend, currency),
+    wastedPctOfSpend: !wastedNoData && spend > 0 ? (totalWastedSpend / spend) * 100 : null,
   };
 };
 
 export const useCampaignAuditKpis = (args) => {
-  const { ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range } = args;
+  const { ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, wastedNoData, wastedRecent, range } = args;
   return useMemo(
-    () => buildCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range }),
-    [ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info?.TotalSales, info?.TotalWeeklySale, info?.accountFinance, currency, totalWastedSpend, range?.matches],
+    () => buildCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, wastedNoData, wastedRecent, range }),
+    [ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info?.TotalSales, info?.TotalWeeklySale, info?.accountFinance, currency, totalWastedSpend, wastedNoData, wastedRecent, range?.matches],
   );
+};
+
+/**
+ * The Wasted Ad Spend card's note. It says "nothing wasted" only when there was ad data to judge,
+ * and says when part of the spend is too recent for Amazon to have credited every purchase.
+ */
+export const wastedFootnote = (kpiData, hasWaste = kpiData.wastedSpend > 0) => {
+  if (kpiData.wastedNoData) return 'No ad data for this range yet, so wasted spend cannot be worked out.';
+  if (!hasWaste) return 'Every campaign that spent got at least one purchase in this period.';
+  const parts = [];
+  if (kpiData.wastedPctOfSpend != null) parts.push(`${kpiData.wastedPctOfSpend.toFixed(0)}% of your ad spend`);
+  if (kpiData.wastedRecent > 0) {
+    parts.push(kpiData.wastedRecent >= kpiData.wastedSpend - 0.005
+      ? 'all of it from the last 7 days: Amazon can still credit purchases to these clicks'
+      : `${kpiData.wastedRecentValue} of it from the last 7 days: Amazon can still credit purchases to these clicks`);
+  }
+  return parts.join(' · ') || undefined;
 };
 
 /** The 6 primary cards plus the 4 engagement mini-stats (10 boxes). */
@@ -332,8 +356,8 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
         />
         <DashboardCard
           label="Wasted Ad Spend"
-          meaning="Spend on keywords that never sold"
-          tooltip="Money spent on clicks from keywords and search terms that produced no sales. Fix it by pausing or negating them in Campaign Audit."
+          meaning="Spend in campaigns with no purchases"
+          tooltip="Ad spend in campaigns (Sponsored Products, Brands and Display) that got no purchases in these dates, the same view as the Amazon Ads console. Campaign Audit lists the keywords and search terms behind it, to pause or negate."
           value={kpiData.wastedSpendValue}
           valueColor={hasWaste ? '#F87171' : undefined}
           visual={kpiData.wastedPctOfSpend != null && kpiData.spend > 0 ? (
@@ -344,9 +368,7 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
               rightLabel={`${Math.max(0, 100 - kpiData.wastedPctOfSpend).toFixed(0)}% working`}
             />
           ) : null}
-          footnote={hasWaste
-            ? (kpiData.wastedPctOfSpend != null ? `${kpiData.wastedPctOfSpend.toFixed(0)}% of your ad spend` : undefined)
-            : 'No wasted spend found for this period.'}
+          footnote={wastedFootnote(kpiData, hasWaste)}
         />
       </div>
 

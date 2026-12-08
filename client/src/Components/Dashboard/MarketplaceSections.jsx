@@ -42,6 +42,14 @@ export const hintFor = (value, m) => {
   return `≈ ${formatCurrencyWithLocale(usd, getCurrencySymbolForCode(HINT_CURRENCY), Math.abs(usd) < 100 ? 2 : 0)}`
 }
 
+/** The all-marketplaces Wasted ad spend tile's note: never "none wasted" when nothing could be judged. */
+export const wastedTileNote = (x, cur) => {
+  if (x.wastedNoData) return 'No ad data for this period yet'
+  if (!(x.wastedSpend > 0)) return 'Every campaign that spent got a purchase'
+  if (x.wastedRecentSpend > 0) return `${formatMoney(x.wastedRecentSpend, cur)} from the last 7 days: purchases may still be credited`
+  return undefined
+}
+
 /** Account health score → status. Bands follow Amazon's AHR mapping on the server (100/80 healthy, 50 at risk, 30 unhealthy). */
 export const healthStatus = (pct) => {
   if (!present(pct)) return null
@@ -330,10 +338,10 @@ const MarketplaceSection = ({ m, onOpen }) => {
               value={present(x.roas) ? `${x.roas.toFixed(2)}x` : '—'} valueColor={colorOf(roasStatus(x.roas))}>
               {present(x.roas) && <MiniBar pct={(x.roas / ROAS_HEALTHY_MIN) * 100} color={colorOf(roasStatus(x.roas))} leftLabel='0x' rightLabel={`${ROAS_HEALTHY_MIN}x healthy`} />}
             </Tile>
-            <Tile label='Wasted ad spend' tooltip='Spend on keywords that never sold in this period.'
-              value={formatMoney(x.wastedSpend, cur)} valueColor={x.wastedSpend > 0 ? COLORS.fix : undefined} hint={hintFor(x.wastedSpend, m)}
-              note={x.wastedSpend > 0 ? undefined : 'No wasted spend found'}>
-              {wastedPct !== null && x.wastedSpend > 0 && (
+            <Tile label='Wasted ad spend' tooltip='Ad spend in campaigns (Sponsored Products, Brands, Display) that got no purchases in this period, as the Amazon Ads console shows it.'
+              value={x.wastedNoData ? '—' : formatMoney(x.wastedSpend, cur)} valueColor={!x.wastedNoData && x.wastedSpend > 0 ? COLORS.fix : undefined} hint={x.wastedNoData ? null : hintFor(x.wastedSpend, m)}
+              note={wastedTileNote(x, cur)}>
+              {!x.wastedNoData && wastedPct !== null && x.wastedSpend > 0 && (
                 <MiniBar pct={wastedPct} color={COLORS.fix} leftLabel={`${Math.min(100, wastedPct).toFixed(0)}% wasted`} rightLabel={`${Math.max(0, 100 - wastedPct).toFixed(0)}% working`} />
               )}
             </Tile>

@@ -79,6 +79,7 @@ import { useChangeRequest } from '../../Components/Actions/ChangeRequestModal.js
 import CampaignManager from '../../Components/PPC/CampaignManager.jsx';
 import HarvestKeywordDialog from '../../Components/PPC/HarvestKeywordDialog.jsx';
 import useActionCapabilities from '../../hooks/useActionCapabilities.js';
+import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js';
 
 // Helper function to get actual end date (yesterday due to 24-hour data delay)
 const getActualEndDate = () => {
@@ -1874,7 +1875,19 @@ const PPCDashboard = () => {
     endDate: info?.endDate || null,
     calendarMode: info?.calendarMode,
   }), [ppcKPISummary, ppcKPISummaryRangeKey, ppcKPISummaryLoading, ppcKPISummaryError, info?.startDate, info?.endDate, info?.calendarMode]);
-  const kpiData = useCampaignAuditKpis({ ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency, totalWastedSpend, range: ppcKpiRange });
+  // The Wasted Ad Spend card: spend in campaigns with no purchases (all ad types), the same
+  // figure the Dashboard shows. The keyword tab below keeps its own keyword total.
+  const wastedCampaigns = useWastedCampaignSpend({
+    startDate: isTableDateRangeSelected ? info?.startDate : null,
+    endDate: isTableDateRangeSelected ? info?.endDate : null,
+  });
+  const kpiData = useCampaignAuditKpis({
+    ppcKPISummary, ppcSummary, sponsoredAdsMetrics, info, currency,
+    totalWastedSpend: wastedCampaigns.total ?? totalWastedSpend,
+    wastedNoData: !wastedCampaigns.loading && wastedCampaigns.noData,
+    wastedRecent: wastedCampaigns.recent,
+    range: ppcKpiRange,
+  });
 
   const formatYAxis = (value) => {
     return formatYAxisCurrency(value, currency);
@@ -1984,7 +1997,7 @@ const PPCDashboard = () => {
 
     // Wasted Spend tab
     if (wastedRows.length > 0) {
-      csvData.push([`Wasted Spend Keywords - Total: ${wastedRows.length}`, '', '', 'Total Wasted Spend:', money(totalWastedSpend)]);
+      csvData.push([`Wasted Spend Keywords - Total: ${wastedRows.length}`, '', '', 'Spend on these keywords:', money(totalWastedSpend)]);
       csvData.push(['Keyword', 'Campaign', 'Ad Group', 'Sales', 'Spend']);
       wastedRows.forEach(keyword => {
         csvData.push([
@@ -2197,7 +2210,7 @@ const PPCDashboard = () => {
           })()}
 
           {/* KPI Cards + engagement mini-stats - skeleton when summary loading */}
-          <CampaignAuditKpis kpiData={kpiData} loading={ppcKPISummaryLoading} />
+          <CampaignAuditKpis kpiData={kpiData} loading={ppcKPISummaryLoading || wastedCampaigns.loading} />
 
           {/* Manage campaigns (pause / enable / archive, new campaigns, ad groups, keywords) - shown once switched on */}
           <CampaignManager onChanged={refetchPPCData} />
