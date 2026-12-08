@@ -40,6 +40,7 @@ import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { feesAtRiskTaskMatches } from '../../utils/feesAtRiskTasks.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
+import useProductNames from '../../hooks/useProductNames.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
 const PRIORITY_BADGE = {
@@ -363,8 +364,16 @@ export default function Tasks() {
   // Get currency from Redux store
   const currency = useSelector(state => state.currency?.currency) || '$';
   
-  // Get products data from Redux store for product name lookup
-  const totalProducts = useSelector(state => state.Dashboard?.DashBoardInfo?.TotalProduct) || [];
+  // Names only for tasks that lack a real one (missing or the generic "Product <ASIN>"). The whole
+  // product list used to come from the Dashboard's phase 3 (MBs on big accounts).
+  const unnamedTaskAsins = useMemo(() => {
+    const set = new Set();
+    for (const task of tasks) {
+      if (task?.asin && (!task.productName || task.productName.startsWith('Product '))) set.add(task.asin);
+    }
+    return [...set];
+  }, [tasks]);
+  const { products: totalProducts } = useProductNames(unnamedTaskAsins);
 
 
 

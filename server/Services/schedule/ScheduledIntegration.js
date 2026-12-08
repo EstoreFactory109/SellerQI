@@ -4648,15 +4648,28 @@ class ScheduledIntegration {
                 logger.error('[ScheduledIntegration:FinalizePhase] Account history error', { error: historyError.message, userId });
             }
 
-            // Update Redis cache with analysis result
-            const { getRedisClient } = require('../../config/redisConn.js');
+            // The pages cache their answers for up to an hour: drop this marketplace's cached pages so
+            // the first visit after the daily run shows today's data. (This used to write the whole
+            // analysis to a key nothing reads, MBs per account per day.)
             try {
-                const redisClient = getRedisClient();
-                const cacheKey = `analyse_data:${userId}:${Country}:${Region}:null`;
-                await redisClient.setEx(cacheKey, 3600, JSON.stringify(analysisResult.message));
-                logger.info(`[ScheduledIntegration:FinalizePhase] Updated Redis cache for ${cacheKey}`);
+                const { clearAnalyseCache } = require('../../middlewares/redisCache.js');
+                await clearAnalyseCache(userId, Country, Region);
+                logger.info(`[ScheduledIntegration:FinalizePhase] Cleared cached pages for ${userId} ${Country}-${Region}`);
+                // Sellers with several marketplaces open on the "All marketplaces" Dashboard, which
+                // builds a snapshot per marketplace (seconds each). Build this one now, in the
+                // background, so their first visit of the day reads it from the cache.
+                const { listOwnedMarketplaces } = require('../../utils/marketplaceAccess.js');
+                Promise.resolve()
+                    .then(async () => {
+                        const owned = (await listOwnedMarketplaces(userId)).filter((m) => m.isConnected);
+                        if (owned.length > 1) {
+                            const { buildMarketplaceSnapshot } = require('../Calculations/MarketplaceComparisonService.js');
+                            await buildMarketplaceSnapshot(userId, Country, Region, null, { useCache: false });
+                        }
+                    })
+                    .catch((warmError) => logger.warn('[ScheduledIntegration:FinalizePhase] Snapshot pre-build failed', { error: warmError.message }));
             } catch (cacheError) {
-                logger.error('[ScheduledIntegration:FinalizePhase] Cache update error', { error: cacheError.message });
+                logger.error('[ScheduledIntegration:FinalizePhase] Cache clear error', { error: cacheError.message });
                 }
             }
 

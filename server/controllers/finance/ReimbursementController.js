@@ -2,12 +2,12 @@ const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const logger = require('../../utils/Logger.js');
-const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const {
     calculateShipmentDiscrepancy,
     calculateLostInventoryReimbursement,
     calculateDamagedInventoryReimbursement,
-    calculateDisposedInventoryReimbursement
+    calculateDisposedInventoryReimbursement,
+    loadSellerPricing
 } = require('../../Services/Calculations/Reimbursement.js');
 
 /**
@@ -111,7 +111,9 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
         let skuToAsinMap = new Map();
         let asinToSkuMap = new Map();
         try {
-            const sellerData = await Seller.findOne({ User: userId });
+            // ASIN/SKU only, and the same load the four calculations above just used (the whole
+            // seller document took 5-7 s on big accounts).
+            const sellerData = await loadSellerPricing(userId);
             if (sellerData && sellerData.sellerAccount) {
                 const sellerAccount = sellerData.sellerAccount.find(
                     account => account.country === country && account.region === region

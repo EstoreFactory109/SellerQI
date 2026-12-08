@@ -104,6 +104,11 @@ const topProductsSchema = new mongoose.Schema({
     // serves a record only when it is current; older ones are rebuilt by the next run.
     copyVersion: { type: Number, default: 1 },
 
+    // When a task of this marketplace last changed outside the daily job (the seller ticked one
+    // done, an Amazon fix went through, the team closed it). A copy generated before this is out
+    // of date and is rebuilt in the background (TaskViewsFreshness).
+    tasksChangedAt: { type: Date, default: null },
+
     productsConsidered: { type: Number, default: 0 },
     tasksConsidered: { type: Number, default: 0 },
 
@@ -170,7 +175,9 @@ topProductsSchema.statics.upsertForAccount = async function (userId, country, re
                 oneTimeRecoverable: payload.oneTimeRecoverable || 0,
                 capitalTiedUp: payload.capitalTiedUp || 0,
                 unattributedAmount: payload.unattributedAmount || 0,
-                generatedAt: new Date(),
+                // When the build STARTED (callers pass it): a task changed while it ran still
+                // marks this copy as out of date.
+                generatedAt: payload.generatedAt || new Date(),
                 source: payload.source || 'schedule',
                 model: payload.model || '',
                 tokensUsed: payload.tokensUsed || { promptTokens: 0, completionTokens: 0, totalTokens: 0 },

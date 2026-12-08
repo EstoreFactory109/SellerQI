@@ -272,6 +272,7 @@ async function approveTaskActions({ userId, country, region, taskIds = [], appro
                 { userId, country, region, taskId },
                 { $set: { status: 'completed', completedAt: new Date(), stillDetected: false } }
             );
+            require('./TaskViewsFreshness.js').noteTaskViewsChanged(userId, country, region);
             logger.info('[TaskActions] change made on Amazon', { userId: String(userId), country, region, taskId, actionType: action.type });
             results.push({ taskId, status: 'succeeded', message: 'Done on Amazon.' });
         } catch (error) {

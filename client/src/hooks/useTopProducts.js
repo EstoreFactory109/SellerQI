@@ -16,27 +16,45 @@ import axiosInstance from '../config/axios.config.js';
  *
  * @returns {{products: Array, currencyCode: string|null, totalRecoverableAmount: number, potentialProfitImpact: number, capitalTiedUp: number, unattributedAmount: number, loading: boolean, usedFallback: boolean}}
  */
+const RETRY_MS = 15000;
+const RETRY_LIMIT = 8;
+
 export function useTopProducts() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         let cancelled = false;
+        let timer = null;
+        let attempts = 0;
 
-        axiosInstance
-            .get('/api/pagewise/top-products')
-            .then((res) => {
-                if (!cancelled) setData(res.data?.data ?? null);
-            })
-            .catch(() => {
-                if (!cancelled) setData(null);
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
+        // A big account with no saved list yet gets `preparing` at once while the server builds
+        // it (about 20 s): ask again until it is ready instead of showing an empty list for good.
+        const load = () => {
+            axiosInstance
+                .get('/api/pagewise/top-products')
+                .then((res) => {
+                    if (cancelled) return;
+                    const next = res.data?.data ?? null;
+                    if (next?.preparing && attempts < RETRY_LIMIT) {
+                        attempts += 1;
+                        timer = setTimeout(load, RETRY_MS);
+                        return;
+                    }
+                    setData(next);
+                    setLoading(false);
+                })
+                .catch(() => {
+                    if (cancelled) return;
+                    setData(null);
+                    setLoading(false);
+                });
+        };
+        load();
 
         return () => {
             cancelled = true;
+            if (timer) clearTimeout(timer);
         };
     }, []);
 

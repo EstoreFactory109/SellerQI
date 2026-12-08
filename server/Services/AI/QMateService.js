@@ -17,7 +17,7 @@ const QMateProductsService = require('./QMateProductsService.js');
 const QMateAccountService = require('./QMateAccountService.js');
 const QMateKeywordService = require('./QMateKeywordService.js');
 const { interpretPrompt } = require('../../QMate/interpreter/PromptInterpreter.js');
-const { getDashboardPhase3 } = require('../Calculations/DashboardSummaryService.js');
+const { getDashboardMoneyWastedInAds } = require('../Calculations/DashboardSummaryService.js');
 const { runLayeredQMatePipeline } = require('./layers/index.js');
 const { createInterpretationContract } = require('./layers/contracts.js');
 const { buildExecutionPlan } = require('./layers/ServiceRouter.js');
@@ -4007,10 +4007,7 @@ class QMateService {
                 // then fall back to QMate metrics context.
                 let wastedSpend = null;
                 try {
-                    const dashboardPhase3 = await getDashboardPhase3(userId, country, region);
-                    if (dashboardPhase3?.success) {
-                        wastedSpend = dashboardPhase3?.data?.moneyWastedInAds;
-                    }
+                    wastedSpend = await getDashboardMoneyWastedInAds(userId, country, region);
                 } catch (e) {
                     // Non-fatal: fallback handled below.
                 }

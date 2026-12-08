@@ -44,6 +44,10 @@ const MAX_OUTPUT_TOKENS = 1200;
 // intended path is affected: first fetch has no prior record, and the Sunday job is
 // weekly. 'manual' bypasses it so on-demand regeneration still works.
 const MIN_REGENERATE_INTERVAL_HOURS = Number(process.env.TOP_OPPORTUNITIES_MIN_INTERVAL_HOURS) || 6;
+
+// Format of the saved copy (TopOpportunitiesModel.copyVersion). 2 = saved already re-priced and
+// in the live order, exactly as the Dashboard shows it, so the page serves it without a task scan.
+const COPY_VERSION = 2;
 const THROTTLE_EXEMPT_SOURCES = ['manual'];
 
 let openaiClient = null;
@@ -305,7 +309,10 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             : MIN_REGENERATE_INTERVAL_HOURS;
         if (!THROTTLE_EXEMPT_SOURCES.includes(source) && minIntervalHours > 0) {
             const existing = await TopOpportunities.getForAccount(userId, country, region);
-            if (existing?.generatedAt) {
+            // Only a current-format copy no task has changed since is "recent enough"; an
+            // old-format or out-of-date one is always rebuilt.
+            const { isSavedCopyFresh } = require('../Calculations/TaskViewsFreshness.js');
+            if (existing?.generatedAt && (existing.copyVersion || 1) >= COPY_VERSION && isSavedCopyFresh(existing)) {
                 const ageHours = (Date.now() - new Date(existing.generatedAt).getTime()) / 3600000;
                 if (ageHours < minIntervalHours) {
                     logger.info('[TopOpportunities] Skipping regeneration — generated recently', {
@@ -326,6 +333,9 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             }
         }
 
+        // Saved as when the build started: a task changed while it runs marks it out of date.
+        const generatedAt = new Date(startTime);
+
         // Candidates come from the seller's TASKS, grouped by issue type — the same
         // single source of truth the Tasks page renders individually. That is what
         // makes a group's total exactly the sum of the task rows beneath it, and
@@ -343,8 +353,9 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
         // summing groups — see the comment on potentialProfitImpact below. Non-fatal:
         // without them the record simply stores zeros rather than a wrong number.
         let accountFigures = { potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0 };
+        let rollup = null;
         try {
-            const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
+            rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
             if (rollup.success) {
                 accountFigures = {
                     potentialProfitImpact: rollup.potentialProfitImpact || 0,
@@ -369,6 +380,12 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
                 issuesConsidered,
                 totalEstimatedRecovery: 0,
                 totalRecoverableAmount: ranked.totalRecoverableAmount || 0,
+                potentialProfitImpact: accountFigures.potentialProfitImpact,
+                lostSalesAtRisk: accountFigures.lostSalesAtRisk,
+                oneTimeRecoverable: accountFigures.oneTimeRecoverable,
+                capitalTiedUp: accountFigures.capitalTiedUp,
+                copyVersion: COPY_VERSION,
+                generatedAt,
                 source
             });
             return { success: true, data: saved, duration: Date.now() - startTime };
@@ -403,6 +420,19 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             });
         }
 
+        // Finish the cards exactly as the page shows them: today's amounts and counts, plain
+        // "why" lines, the live order (biggest first), bigger groups brought in. The page then
+        // serves this copy as it is instead of redoing this on every load.
+        const { refreshStoredOpportunities } = require('../Calculations/TopOpportunitiesResolver.js');
+        selections = refreshStoredOpportunities({
+            stored: { opportunities: selections },
+            liveGroups: candidates,
+            liveTotalRecoverableAmount: ranked.totalRecoverableAmount,
+            rollup,
+            country,
+            buildDeterministic: buildDeterministicSelections,
+        }).opportunities;
+
         // Sum only what was actually selected. Can double-count across groups and
         // mixes measured with estimated — surfaced as an estimate, not a promise.
         const totalEstimatedRecovery = Math.round(
@@ -424,6 +454,8 @@ async function calculateAndStoreTopOpportunities(userId, country, region, source
             lostSalesAtRisk: accountFigures.lostSalesAtRisk,
             oneTimeRecoverable: accountFigures.oneTimeRecoverable,
             capitalTiedUp: accountFigures.capitalTiedUp,
+            copyVersion: COPY_VERSION,
+            generatedAt,
             source,
             model,
             tokensUsed,
@@ -481,5 +513,6 @@ module.exports = {
     MIN_SELECTIONS,
     MAX_SELECTIONS,
     MIN_REGENERATE_INTERVAL_HOURS,
-    THROTTLE_EXEMPT_SOURCES
+    THROTTLE_EXEMPT_SOURCES,
+    COPY_VERSION
 };

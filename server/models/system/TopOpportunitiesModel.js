@@ -54,6 +54,15 @@ const topOpportunitiesSchema = new mongoose.Schema({
 
     opportunities: { type: [opportunitySchema], default: [] },
 
+    // Format of the saved copy. 1 = AI order and prose, re-priced live on every page load;
+    // 2 = saved already re-priced and ordered exactly as the page shows it, so the page can
+    // serve it as it is (milliseconds instead of walking every open task).
+    copyVersion: { type: Number, default: 1 },
+
+    // When a task of this marketplace last changed outside the daily job. A copy generated
+    // before this is out of date and is rebuilt in the background (TaskViewsFreshness).
+    tasksChangedAt: { type: Date, default: null },
+
     // How many grouped candidates the AI chose from (not the raw issue count)
     candidatesConsidered: { type: Number, default: 0 },
     // Raw issue records the candidates were distilled from — for the "we looked
@@ -117,6 +126,7 @@ topOpportunitiesSchema.statics.upsertForAccount = async function (userId, countr
             $set: {
                 currencyCode: payload.currencyCode || 'USD',
                 opportunities: payload.opportunities || [],
+                copyVersion: payload.copyVersion || 1,
                 candidatesConsidered: payload.candidatesConsidered || 0,
                 issuesConsidered: payload.issuesConsidered || 0,
                 totalEstimatedRecovery: payload.totalEstimatedRecovery || 0,
@@ -125,7 +135,9 @@ topOpportunitiesSchema.statics.upsertForAccount = async function (userId, countr
                 lostSalesAtRisk: payload.lostSalesAtRisk || 0,
                 oneTimeRecoverable: payload.oneTimeRecoverable || 0,
                 capitalTiedUp: payload.capitalTiedUp || 0,
-                generatedAt: new Date(),
+                // When the build STARTED (callers pass it): a task changed while it ran still
+                // marks this copy as out of date.
+                generatedAt: payload.generatedAt || new Date(),
                 source: payload.source || 'schedule',
                 model: payload.model || '',
                 tokensUsed: payload.tokensUsed || { promptTokens: 0, completionTokens: 0, totalTokens: 0 },

@@ -33,6 +33,9 @@ const { normalizeAsin } = require('../../shared/productCounts.js');
 const { getReclaimsVat } = require('../../utils/taxReclaim.js');
 
 const SNAPSHOT_TTL_SECONDS = 60 * 60;
+// The default window's snapshot only changes when the daily run lands (it clears this marketplace's
+// cache and builds it again) or a task changes (TaskViewsFreshness clears it), so it is kept a day.
+const DEFAULT_SNAPSHOT_TTL_SECONDS = 24 * 60 * 60;
 const COMPARISON_TTL_SECONDS = 15 * 60;
 const MAX_PARALLEL_MARKETPLACES = 3;
 
@@ -350,13 +353,18 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
             list: (opportunities.opportunities || []).map((o) => ({ ...o })),
             potentialProfitImpact: num(opportunities.potentialProfitImpact),
             capitalTiedUp: num(opportunities.capitalTiedUp),
+            preparing: !!opportunities.preparing,
         },
         failedSources: failures,
         builtInMs: Date.now() - startedAt,
     };
 
     logger.info(`[MarketplaceComparison] snapshot ${country}:${region} built in ${snapshot.builtInMs}ms${failures.length ? ` (failed: ${failures.join(', ')})` : ''}`);
-    await cacheSet(cacheKey, SNAPSHOT_TTL_SECONDS, snapshot);
+    // A list still being prepared is not kept for a day; the background build clears the
+    // cached answers once it saves, and the next load builds the snapshot with it.
+    if (!snapshot.opportunities.preparing) {
+        await cacheSet(cacheKey, range?.startDate && range?.endDate ? SNAPSHOT_TTL_SECONDS : DEFAULT_SNAPSHOT_TTL_SECONDS, snapshot);
+    }
     return snapshot;
 };
 

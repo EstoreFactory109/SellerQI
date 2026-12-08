@@ -13,6 +13,32 @@ const AsinWiseSalesForBigAccounts = require('../../models/MCP/AsinWiseSalesForBi
 const { calculateFees } = require('./ActualFeesCalculations.js');
 const logger = require('../../utils/Logger.js');
 
+// The reimbursement figures need each product's ASIN, SKU and price, nothing else. Loading the whole
+// seller document (8-16 MB on big accounts, every product's issues included, as full Mongoose
+// documents) took about 4 s per calculation, and a Dashboard visit runs four of them at once.
+// Only those fields are read now, and calculations started together share the one load.
+const SELLER_PRICING_FIELDS = 'sellerAccount.country sellerAccount.region sellerAccount.products.asin sellerAccount.products.sku sellerAccount.products.price';
+const SELLER_PRICING_MEMO_TTL_MS = 60 * 1000;
+const sellerPricingMemo = new Map();
+
+function loadSellerPricing(userId) {
+    const key = String(userId);
+    const now = Date.now();
+    const hit = sellerPricingMemo.get(key);
+    if (hit && hit.expires > now) return hit.promise;
+    const promise = Seller.findOne({ User: userId }).select(SELLER_PRICING_FIELDS).lean();
+    sellerPricingMemo.set(key, { promise, expires: now + SELLER_PRICING_MEMO_TTL_MS });
+    promise.catch(() => sellerPricingMemo.delete(key));
+    if (sellerPricingMemo.size > 500) {
+        for (const [k, v] of sellerPricingMemo) if (v.expires <= now) sellerPricingMemo.delete(k);
+    }
+    return promise;
+}
+
+function clearSellerPricingMemo() {
+    sellerPricingMemo.clear();
+}
+
 // Chunk size for yielding to event loop during large data processing
 const YIELD_CHUNK_SIZE = 500;
 
@@ -121,7 +147,7 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
         }
 
         // 2. Get seller product data to get prices
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
 
         if (!sellerData || !sellerData.sellerAccount || sellerData.sellerAccount.length === 0) {
             logger.warn(`No seller data found for userId: ${userId}`);
@@ -354,7 +380,7 @@ const calculateLostInventoryReimbursement = async (userId, country, region) => {
         const fbaReimbursementsData = await getFBAReimbursementsData(userId, country, region);
 
         // 3. Get seller product data to get prices
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
 
         if (!sellerData || !sellerData.sellerAccount || sellerData.sellerAccount.length === 0) {
             logger.warn(`[Lost Inventory] No seller data found for userId: ${userId}`);
@@ -665,7 +691,7 @@ const calculateDamagedInventoryReimbursement = async (userId, country, region) =
         }
 
         // 2. Get seller product data to get prices
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
 
         if (!sellerData || !sellerData.sellerAccount || sellerData.sellerAccount.length === 0) {
             logger.warn(`[Damaged Inventory] No seller data found for userId: ${userId}`);
@@ -859,7 +885,7 @@ const calculateDamagedInventoryFromSummary = async (userId, country, region) => 
         }
 
         // Get seller and FBA data
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
         const sellerAccount = sellerData?.sellerAccount?.find(
             account => account.country === country && account.region === region
         );
@@ -1002,7 +1028,7 @@ const calculateDisposedInventoryReimbursement = async (userId, country, region) 
         }
 
         // 2. Get seller product data to get prices
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
 
         if (!sellerData || !sellerData.sellerAccount || sellerData.sellerAccount.length === 0) {
             logger.warn(`[Disposed Inventory] No seller data found for userId: ${userId}`);
@@ -1201,7 +1227,7 @@ const calculateDisposedInventoryFromSummary = async (userId, country, region) =>
         }
 
         // Get seller and FBA data
-        const sellerData = await Seller.findOne({ User: userId });
+        const sellerData = await loadSellerPricing(userId);
         const sellerAccount = sellerData?.sellerAccount?.find(
             account => account.country === country && account.region === region
         );
@@ -1624,6 +1650,11 @@ module.exports = {
     calculateShipmentDiscrepancy,
     calculateLostInventoryReimbursement,
     calculateDamagedInventoryReimbursement,
-    calculateDisposedInventoryReimbursement
+    calculateDisposedInventoryReimbursement,
     // calculateFeeReimbursement - Temporarily disabled
+    // ASIN, SKU and price of every product (light, shared by the calculations of one visit)
+    loadSellerPricing,
+    // exported for tests
+    clearSellerPricingMemo,
+    SELLER_PRICING_FIELDS
 };

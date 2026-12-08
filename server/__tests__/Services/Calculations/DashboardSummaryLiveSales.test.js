@@ -37,6 +37,8 @@ const {
     getDashboardSummary,
     getDashboardPhase2,
     getDashboardPhase3,
+    getDashboardMoneyWastedInAds,
+    clearDashboardEconomicsMemo,
     getAdsKeywordsPerformance,
     resolveDashboardTacos,
 } = require('../../../Services/Calculations/DashboardSummaryService.js');
@@ -69,6 +71,7 @@ const chain = (value) => {
 
 beforeEach(() => {
     mockEconomicsDoc = null;
+    clearDashboardEconomicsMemo();
     // jest.config resetMocks clears factory implementations before each test.
     loadLiveEconomics.mockImplementation(async () => mockEconomicsDoc);
     loadV2History.mockResolvedValue([]);
@@ -126,8 +129,9 @@ describe('dashboard sales come from the live economics doc', () => {
         expect(phase3.data.TotalSales).toEqual(expectedSeries);
         expect(summary.data.TotalSales.reduce((s, d) => s + d.sales.amount, 0)).toBe(summary.data.TotalWeeklySale);
 
-        // One load per request, with the default window (same as Analyse).
-        expect(loadLiveEconomics).toHaveBeenCalledTimes(3);
+        // Requests for the same marketplace at the same moment share one load. Always the default
+        // window (same as Analyse).
+        expect(loadLiveEconomics).toHaveBeenCalledTimes(1);
         for (const call of loadLiveEconomics.mock.calls) expect(call).toEqual([USER, 'NA', 'US']);
         expect(SalesOnlyMetrics.getRecentDays).not.toHaveBeenCalled();
     });
@@ -195,7 +199,6 @@ describe('the keyword performance rows', () => {
         expect(result.success).toBe(true);
         expect(result.data).not.toHaveProperty('adsKeywordsPerformanceData');
         expect(adsKeywordsPerformanceModel.findMergedKeywordsData).not.toHaveBeenCalled();
-        expect(result.data).toHaveProperty('moneyWastedInAds');
     });
 
     it('come from their own call, exactly as phase 3 used to load them (every stored day)', async () => {
@@ -205,5 +208,40 @@ describe('the keyword performance rows', () => {
         expect(adsKeywordsPerformanceModel.findMergedKeywordsData).toHaveBeenCalledWith(USER, 'US', 'NA', {});
         adsKeywordsPerformanceModel.findMergedKeywordsData.mockResolvedValue(null);
         expect(await getAdsKeywordsPerformance(USER, 'US', 'NA')).toEqual([]);
+    });
+});
+
+describe('phase 3 sends only what the Dashboard draws', () => {
+    it('does not load or send products, orders, a second PPC series or wasted spend', async () => {
+        jest.spyOn(PPCMetrics, 'rollupLastDays').mockResolvedValue({
+            found: true,
+            summary: { totalSpend: 5 },
+            dateWiseMetrics: [{ date: '2026-10-20', spend: 5, sales: 20, clicks: 3 }],
+        });
+        const { success, data } = await getDashboardPhase3(USER, 'US', 'NA');
+        expect(success).toBe(true);
+        for (const gone of ['TotalProduct', 'ActiveProducts', 'GetOrderData', 'totalOrdersCount', 'ppcDateWiseMetrics', 'moneyWastedInAds']) {
+            expect(data).not.toHaveProperty(gone);
+        }
+        expect(data.dateWiseTotalCosts).toEqual([{ date: '2026-10-20', totalCost: 5, sales: 20 }]);
+        expect(Seller.findOne).not.toHaveBeenCalled();
+        expect(GetOrderDataModel.findOne).not.toHaveBeenCalled();
+        expect(PPCCampaignAnalysisService.getTotalWastedSpend).not.toHaveBeenCalled();
+    });
+
+    it('phase 2 and phase 3 read the economics doc once between them', async () => {
+        mockEconomicsDoc = liveDoc();
+        await Promise.all([getDashboardPhase2(USER, 'US', 'NA'), getDashboardPhase3(USER, 'US', 'NA')]);
+        expect(loadLiveEconomics).toHaveBeenCalledTimes(1);
+        // A different marketplace is its own load.
+        await getDashboardPhase3(USER, 'UK', 'EU');
+        expect(loadLiveEconomics).toHaveBeenCalledTimes(2);
+    });
+
+    it('the assistant still gets money wasted in ads, over the last fetched window', async () => {
+        jest.spyOn(DataFetchTracking, 'findOne').mockReturnValue(chain({ dataRange: { startDate: '2026-09-01', endDate: '2026-09-30' } }));
+        PPCCampaignAnalysisService.getTotalWastedSpend.mockResolvedValue({ totalWastedSpend: 123.45 });
+        expect(await getDashboardMoneyWastedInAds(USER, 'US', 'NA')).toBe(123.45);
+        expect(PPCCampaignAnalysisService.getTotalWastedSpend).toHaveBeenCalledWith(USER, 'US', 'NA', '2026-09-01', '2026-09-30');
     });
 });

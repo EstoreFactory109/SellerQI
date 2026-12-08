@@ -28,6 +28,10 @@ const initialState = {
     // The PPC Dashboard's keyword performance rows. Used to ride along in dashboard phase 3,
     // which made the main Dashboard download them (MBs, every day ever stored) for nothing.
     adsKeywordsPerformance: { data: null, loading: false, error: null, lastFetched: null },
+    // Product names/SKUs by ASIN, fetched only for the ASINs a page shows. They used to come from
+    // dashboard phase 3's full product array (every product with its issues: 5-31 MB on big accounts).
+    // requested: ASINs asked for already (found or not), so each is requested once per session.
+    productNames: { byAsin: {}, requested: {} },
     // Dashboard Summary (Phase 1 - fast, lightweight) - LEGACY, kept for backward compatibility
     dashboardSummary: {
         data: null,
@@ -428,8 +432,8 @@ export const fetchDashboardPhase2 = createAsyncThunk(
 );
 
 /**
- * Phase 3: Charts - datewiseSales, ppcDateWiseMetrics, orders, products.
- * (The keyword performance rows moved to fetchAdsKeywordsPerformance.)
+ * Phase 3: Charts - the date-wise sales and PPC cost series.
+ * (Keyword rows moved to fetchAdsKeywordsPerformance; product names to fetchProductNames.)
  */
 export const fetchDashboardPhase3 = createAsyncThunk(
     'pageData/fetchDashboardPhase3',
@@ -474,6 +478,38 @@ export const fetchAdsKeywordsPerformance = createAsyncThunk(
         } catch (error) {
             return rejectWithValue(error.response?.data?.message || 'Failed to fetch keyword performance');
         }
+    }
+);
+
+const PRODUCT_NAME_BATCH = 500;
+
+/** The ASINs in `asins` not asked for yet this session (deduplicated). */
+export const missingProductNameAsins = (asins, requested = {}) =>
+    [...new Set((asins || []).filter((a) => typeof a === 'string' && a && !requested[a]))];
+
+/**
+ * Names/SKUs for the given ASINs (Tasks, Profitability table). Only ASINs not asked for before
+ * are requested, in batches; callers asking at the same time never request an ASIN twice.
+ */
+export const fetchProductNames = createAsyncThunk(
+    'pageData/fetchProductNames',
+    async ({ asins }, { rejectWithValue }) => {
+        try {
+            const found = [];
+            for (let i = 0; i < asins.length; i += PRODUCT_NAME_BATCH) {
+                const response = await axiosInstance.post('/api/pagewise/product-catalog/lookup', {
+                    asins: asins.slice(i, i + PRODUCT_NAME_BATCH),
+                });
+                const rows = response.data?.data?.products;
+                if (Array.isArray(rows)) found.push(...rows);
+            }
+            return found;
+        } catch (error) {
+            return rejectWithValue(error.response?.data?.message || 'Failed to fetch product names');
+        }
+    },
+    {
+        condition: ({ asins } = {}) => Array.isArray(asins) && asins.length > 0,
     }
 );
 
@@ -2430,6 +2466,18 @@ const pageDataSlice = createSlice({
                 state.dashboardPhase3.error = action.payload;
             })
 
+            .addCase(fetchProductNames.pending, (state, action) => {
+                // Marked at once (not on success), so a failing endpoint is not asked again in a loop.
+                for (const asin of action.meta.arg.asins) state.productNames.requested[asin] = true;
+            })
+            .addCase(fetchProductNames.fulfilled, (state, action) => {
+                for (const product of action.payload) {
+                    // One ASIN can have several SKUs; the first listing gives the name.
+                    if (product?.asin && !state.productNames.byAsin[product.asin]) {
+                        state.productNames.byAsin[product.asin] = product;
+                    }
+                }
+            })
             .addCase(fetchAdsKeywordsPerformance.pending, (state) => {
                 state.adsKeywordsPerformance.loading = true;
                 state.adsKeywordsPerformance.error = null;

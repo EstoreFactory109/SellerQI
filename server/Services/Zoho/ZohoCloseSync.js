@@ -82,6 +82,15 @@ async function handleClosedTasks({ projectId, portalId, closedTasks = [], now = 
                 if (r?.modifiedCount) done.push(m);
             }
             summary.completed += done.length;
+            // The saved "What to fix first" / "Top Products" copies no longer match the tasks.
+            const changedMarketplaces = new Map();
+            for (const m of done) {
+                const t = byId.get(m.taskId);
+                if (t?.country && t?.region) changedMarketplaces.set(`${t.country}|${t.region}`, t);
+            }
+            for (const t of changedMarketplaces.values()) {
+                require('../Calculations/TaskViewsFreshness.js').noteTaskViewsChanged(client._id, t.country, t.region);
+            }
             await ZohoCloseMatch.updateOne({ _id: row._id }, { $set: { appliedAt: now } });
             // Each task closes once: a later closed Zoho task in this run must not claim it again.
             const doneIds = new Set(done.map((m) => m.taskId));

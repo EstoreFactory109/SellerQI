@@ -87,9 +87,8 @@ const TopNav = () => {
         loadingPhase1,
         loadingPhase2,
         loadingPhase3,
-        loadingTop4,
     } = useDashboardData(false)
-    const isRefreshingDashboard = loadingPhase1 || loadingPhase2 || loadingPhase3 || loadingTop4
+    const isRefreshingDashboard = loadingPhase1 || loadingPhase2 || loadingPhase3
 
     useEffect(() => {
         if (!dashboardInfoForDates?.startDate || !dashboardInfoForDates?.endDate) return

@@ -42,6 +42,34 @@ export const fetchTasks = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch tasks');
     }
+  },
+  {
+    // Two components asking at once share the request already running.
+    condition: (_, { getState }) => !getState().tasks?.loading,
+  }
+);
+
+/**
+ * Open-task counts for the sidebar badges (total and per category), without the task list. Every
+ * page used to download the full list (12-33 s and 14-26 MB on big accounts) for two numbers.
+ */
+export const fetchTaskCounts = createAsyncThunk(
+  'tasks/fetchTaskCounts',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.get('/api/pagewise/tasks/counts', { withCredentials: true });
+      const data = response.data?.data || {};
+      return { open: Number(data.open) || 0, byCategory: data.byCategory || {} };
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch task counts');
+    }
+  },
+  {
+    // One request at a time; the list, once loaded, gives exact counts itself.
+    condition: (_, { getState }) => {
+      const tasks = getState().tasks;
+      return !tasks?.counts?.loading && !tasks?.counts?.lastFetched && !tasks?.lastFetched;
+    },
   }
 );
 
@@ -85,7 +113,9 @@ const initialState = {
   loading: false,
   error: null,
   lastFetched: null,
-  completedTasks: [] // Track completed task IDs as array (Sets aren't serializable)
+  completedTasks: [], // Track completed task IDs as array (Sets aren't serializable)
+  // Server counts of open tasks, used by the badges until the list itself is loaded.
+  counts: { open: 0, byCategory: {}, loading: false, lastFetched: null }
 };
 
 const TasksSlice = createSlice({
@@ -112,9 +142,23 @@ const TasksSlice = createSlice({
       state.completedTasks = [];
       state.error = null;
       state.lastFetched = null;
+      state.counts = { open: 0, byCategory: {}, loading: false, lastFetched: null };
     }
   },
   extraReducers: (builder) => {
+    builder
+      .addCase(fetchTaskCounts.pending, (state) => {
+        state.counts.loading = true;
+      })
+      .addCase(fetchTaskCounts.fulfilled, (state, action) => {
+        state.counts = { ...action.payload, loading: false, lastFetched: Date.now() };
+      })
+      .addCase(fetchTaskCounts.rejected, (state) => {
+        // Not retried in a loop: the badge shows its fallback until the next session/marketplace.
+        state.counts.loading = false;
+        state.counts.lastFetched = Date.now();
+      });
+
     // Fetch tasks
     builder
       .addCase(fetchTasks.pending, (state) => {
@@ -200,19 +244,28 @@ export const { setCompletedTasks, toggleTaskStatusLocal, clearTasks } = TasksSli
  */
 const selectTaskList = (state) => state.tasks?.tasks;
 const selectCompletedIds = (state) => state.tasks?.completedTasks;
+const selectListLoaded = (state) => Boolean(state.tasks?.lastFetched);
+const selectCounts = (state) => state.tasks?.counts;
 export const selectOpenTasksCount = createSelector(
-  [selectTaskList, selectCompletedIds],
-  (tasks, completedIds) => openTasksOf(Array.isArray(tasks) ? tasks : [], new Set(completedIds || [])).length
+  [selectTaskList, selectCompletedIds, selectListLoaded, selectCounts],
+  // The list (with the seller's ticks) once loaded; the server count before that.
+  (tasks, completedIds, listLoaded, counts) => (listLoaded
+    ? openTasksOf(Array.isArray(tasks) ? tasks : [], new Set(completedIds || [])).length
+    : Number(counts?.open) || 0)
 );
+/** True once either the list or the server counts are in, so a badge can trust the number. */
+export const selectTaskCountsReady = (state) => Boolean(state.tasks?.lastFetched || state.tasks?.counts?.lastFetched);
 export default TasksSlice.reducer;
 
 
 /** Open tasks of ONE category (e.g. 'account' for the sidebar Account Issues badge). */
 const categoryOf = (_state, category) => category;
 export const selectOpenTasksCountByCategory = createSelector(
-  [selectTaskList, selectCompletedIds, categoryOf],
-  (tasks, completedIds, category) => openTasksOf(
-    (Array.isArray(tasks) ? tasks : []).filter((t) => t?.errorCategory === category),
-    new Set(completedIds || [])
-  ).length
+  [selectTaskList, selectCompletedIds, categoryOf, selectListLoaded, selectCounts],
+  (tasks, completedIds, category, listLoaded, counts) => (listLoaded
+    ? openTasksOf(
+      (Array.isArray(tasks) ? tasks : []).filter((t) => t?.errorCategory === category),
+      new Set(completedIds || [])
+    ).length
+    : Number(counts?.byCategory?.[category]) || 0)
 );
