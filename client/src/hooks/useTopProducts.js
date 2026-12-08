@@ -42,8 +42,6 @@ export function useTopProducts() {
 
     return {
         products: Array.isArray(data?.products) ? data.products : [],
-        // Shipments Amazon checked in short: claims, reported apart from the products.
-        shipments: Array.isArray(data?.shipments) ? data.shipments : [],
         currencyCode: data?.currencyCode ?? null,
         // Sum of the products SHOWN — a subset.
         totalRecoverableAmount: data?.totalRecoverableAmount ?? 0,
