@@ -50,17 +50,21 @@ async function getOpenTaskCounts(userId, country, region) {
     try {
         const TaskItem = require('../../models/MCP/TaskItemModel.js');
         const id = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
-        const rows = await TaskItem.aggregate([
-            { $match: TaskItem.scopeFilter(id, country, region) },
-            { $group: { _id: '$errorCategory', all: { $sum: 1 }, open: { $sum: { $cond: [{ $in: ['$status', TaskItem.OPEN_STATUSES] }, 1, 0] } } } }
+        // Three independent reads, together: the per-category counts, the ASINs with an open task,
+        // and the marketplace's product list (the counts used to finish before the other two
+        // started: 0.9 s instead of 0.5 s on a 92k-task account).
+        // (async wrappers: a synchronous throw in one read must not leave another's rejection unhandled)
+        const [rows, taskAsins, seller] = await Promise.all([
+            (async () => TaskItem.aggregate([
+                { $match: TaskItem.scopeFilter(id, country, region) },
+                { $group: { _id: '$errorCategory', all: { $sum: 1 }, open: { $sum: { $cond: [{ $in: ['$status', TaskItem.OPEN_STATUSES] }, 1, 0] } } } }
+            ]))(),
+            // Products that have at least one open task (distinct ASINs of the product list).
+            (async () => TaskItem.distinct('asin', { ...TaskItem.scopeFilter(id, country, region), status: { $in: TaskItem.OPEN_STATUSES } }))(),
+            (async () => require('../../models/user-auth/sellerCentralModel.js').findOne({ User: id })
+                .select('sellerAccount.country sellerAccount.region sellerAccount.products.asin').lean())(),
         ]);
         const counts = countsFromRows(rows);
-        // Products that have at least one open task (distinct ASINs of the product list).
-        const [taskAsins, seller] = await Promise.all([
-            TaskItem.distinct('asin', { ...TaskItem.scopeFilter(id, country, region), status: { $in: TaskItem.OPEN_STATUSES } }),
-            require('../../models/user-auth/sellerCentralModel.js').findOne({ User: id })
-                .select('sellerAccount.country sellerAccount.region sellerAccount.products.asin').lean(),
-        ]);
         const account = (seller?.sellerAccount || []).find((a) => a.country === country && a.region === region);
         counts.productsWithIssues = countProductsWithIssues(taskAsins, (account?.products || []).map((p) => p.asin));
         return counts;
