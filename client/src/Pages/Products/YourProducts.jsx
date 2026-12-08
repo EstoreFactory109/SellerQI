@@ -337,6 +337,7 @@ const YourProducts = () => {
   // "Top things to fix" and the Tasks page, so the surfaces cannot disagree.
   const {
     products: topProducts,
+    shipments: topShipments,
     loading: topProductsLoading,
     capitalTiedUp: topProductsCapital
   } = useTopProducts();
@@ -749,6 +750,21 @@ const YourProducts = () => {
   const topProductsSection = () => {
     // Same fields ProductsToFixList renders for each card
     const listMoney = (value) => formatCurrencyWithLocale(value, currency);
+    // Shipments are claims, not products: their own block under the product rows.
+    const shipmentRows = topShipments.length > 0
+      ? [
+          [],
+          ['Shipments Amazon checked in short', 'Shipment ID', 'Units sent', 'Units received', 'Units short', 'One-time claim'],
+          ...topShipments.map((s) => [
+            s.shipmentName || s.shipmentId,
+            s.shipmentId || '',
+            s.unitsSent ?? '',
+            s.unitsReceived ?? '',
+            s.unitsShort ?? '',
+            s.claimValue > 0 ? `${listMoney(s.claimValue)}${s.estimated ? '*' : ''}` : ''
+          ])
+        ]
+      : [];
     return [
       ['Rank', 'Product', 'ASIN', 'Not Listed', 'Why', 'Do This', 'Issues', 'Categories', 'Wasted Ad Spend (included)', 'Profit Impact', 'Capital Tied Up'],
       ...topProducts.map((p, index) => {
@@ -767,7 +783,8 @@ const YourProducts = () => {
           hasMoney ? `${listMoney(p.profitImpact)}${p.amountIsEstimated ? '*' : ''}` : 'to review',
           (p.capitalTiedUp || 0) > 0 ? listMoney(p.capitalTiedUp) : ''
         ];
-      })
+      }),
+      ...shipmentRows
     ];
   };
 
@@ -1197,6 +1214,7 @@ const YourProducts = () => {
             <div className="p-[18px]">
               <ProductsToFixList
                 products={topProducts}
+                shipments={topShipments}
                 currency={currency}
                 loading={topProductsLoading}
               />

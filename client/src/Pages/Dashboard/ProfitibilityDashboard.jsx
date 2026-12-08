@@ -179,6 +179,7 @@ const ProfitabilityDashboard = () => {
   // "Top things to fix" and the Tasks page, so the three cannot disagree.
   const {
     products: topProducts,
+    shipments: topShipments,
     loading: topProductsLoading,
     unattributedAmount: topProductsUnattributed,
     capitalTiedUp: topProductsCapital
@@ -1478,6 +1479,7 @@ const ProfitabilityDashboard = () => {
                       </p>
                       <ProductsToFixList
                         products={topProducts}
+                        shipments={topShipments}
                         currency={currency}
                         loading={topProductsLoading}
                       />

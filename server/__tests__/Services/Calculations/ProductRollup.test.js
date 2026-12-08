@@ -340,3 +340,45 @@ describe('money kinds and ad overlap (Kulture Games / Buoy Up)', () => {
         expect(r.unattributableAmount).toBe(25);
     });
 });
+
+describe('Top Products to Fix: shipments, real issue wording, "not listed" (Kulture Games, 1 Dec)', () => {
+    const TopProducts = require('../../../Services/AI/TopProductsService.js');
+
+    it('reports a short shipment on its own, never as a product', () => {
+        const r = buildProductRollupFromTasks([
+            task({ asin: 'SHIPMENT:FBA19SRFTYF4', productName: 'Shipment FBA ASDN (10/11/2026)-SCK4', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 59.96, amountIsEstimated: true, renderData: { shipmentId: 'FBA19SRFTYF4', shipmentName: 'FBA ASDN (10/11/2026)-SCK4', units: 4, unitsSent: 20, unitsReceived: 16 } }),
+            task({ asin: 'SHIPMENT:FBA19SW5Q5MM', errorCategory: 'inventory', errorType: 'inbound_shortage', amount: 12, renderData: { units: 2 } }),
+            task({ asin: 'B01', amount: 30 })
+        ], { maxProducts: 999 });
+        expect(r.products.map(p => p.asin)).toEqual(['B01']);
+        expect(r.shipments).toEqual([
+            { shipmentId: 'FBA19SRFTYF4', shipmentName: 'FBA ASDN (10/11/2026)-SCK4', unitsShort: 4, unitsSent: 20, unitsReceived: 16, claimValue: 59.96, estimated: true },
+            // no sent/received stored yet (task created before this release): only units short
+            expect.objectContaining({ shipmentId: 'FBA19SW5Q5MM', unitsShort: 2, unitsSent: null, unitsReceived: null, claimValue: 12 })
+        ]);
+    });
+
+    it('a refund claim is described as a claim, with the claim action, not as a listing problem', () => {
+        const r = buildProductRollupFromTasks([
+            task({ asin: 'B0CZJLV573', productName: 'Who Would… Christian Voting Card Game', errorCategory: 'inventory', errorType: 'refund_not_returned', amount: 25 }),
+            task({ asin: 'B0CZJLV573', errorCategory: 'ranking', errorType: 'backend_keywords_char_limit', amount: 0 })
+        ], { maxProducts: 999 });
+        const p = r.products[0];
+        expect(p.profitImpact).toBe(0);
+        expect(p.oneTimeRecoverable).toBe(25);
+        const [sel] = TopProducts.buildDeterministicSelections(r.products, 6, 'US');
+        expect(sel.why).toContain('Refunds where the item never came back');
+        expect(sel.why).toMatch(/one-time claim, not monthly profit/);
+        expect(sel.why).toContain('1 other issue');
+        expect(sel.action).toBe('File a claim for each order before 120 days');
+        expect(`${sel.why} ${sel.action}`).not.toMatch(/listing|inventory levels|availability/i);
+        expect(sel.notInCatalogue).toBe(false);
+    });
+
+    it('profit issues keep the monthly-profit wording', () => {
+        const r = buildProductRollupFromTasks([task({ asin: 'B01', errorCategory: 'profitability', errorType: 'negative_profit', amount: 80 })], { maxProducts: 999 });
+        const [sel] = TopProducts.buildDeterministicSelections(r.products, 6, 'US');
+        expect(sel.why).toContain('Products losing money on every sale');
+        expect(sel.why).toMatch(/a month in profit/);
+    });
+});

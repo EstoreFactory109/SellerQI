@@ -521,12 +521,17 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
     for (const s of shipments) {
         let units = 0;
         let value = 0;
+        // What Amazon received on the lines still unpaid, so the task can say "you sent X,
+        // Amazon received Y". Sent is received + still-short, so sent - received = units.
+        let received = 0;
+        let receivedKnown = true;
         for (const line of s.lines) {
             const covered = Math.min(line.short, credit[line.fnsku] || 0);
             if (covered > 0) credit[line.fnsku] -= covered;
             const open = line.short - covered;
             if (open <= 0) continue;
             units += open;
+            if (Number.isFinite(line.received)) received += line.received; else receivedKnown = false;
             value += open * (Number(bySku.get(line.sku)?.price) || 0);
         }
         if (units <= 0) continue;
@@ -540,7 +545,12 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
             solution: 'We will open a case. Please share the invoice and proof of delivery for this shipment.',
             amount: money2(value),
             amountIsEstimated: true,
-            renderData: { shipmentId: s.shipmentId, shipmentName: s.shipmentName, units },
+            renderData: {
+                shipmentId: s.shipmentId,
+                shipmentName: s.shipmentName,
+                units,
+                ...(receivedKnown ? { unitsReceived: received, unitsSent: received + units } : {}),
+            },
             status: PENDING
         });
     }

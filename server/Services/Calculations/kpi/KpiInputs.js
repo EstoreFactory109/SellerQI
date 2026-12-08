@@ -379,8 +379,9 @@ function buildInboundShortage(shipmentDoc, reimbursementsDoc) {
     for (const s of shipmentDoc.shipmentData || []) {
         const lines = [];
         for (const item of s.itemDetails || []) {
-            const short = (parseInt(item.QuantityShipped, 10) || 0) - (parseInt(item.QuantityReceived, 10) || 0);
-            if (short > 0) lines.push({ sku: String(item.SellerSKU || '').trim(), fnsku: String(item.FulfillmentNetworkSKU || '').trim(), short });
+            const received = parseInt(item.QuantityReceived, 10) || 0;
+            const short = (parseInt(item.QuantityShipped, 10) || 0) - received;
+            if (short > 0) lines.push({ sku: String(item.SellerSKU || '').trim(), fnsku: String(item.FulfillmentNetworkSKU || '').trim(), short, received });
         }
         if (lines.length > 0) {
             shipments.push({

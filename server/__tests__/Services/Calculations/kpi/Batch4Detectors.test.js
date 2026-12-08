@@ -105,6 +105,13 @@ describe('detectInboundShortage', () => {
         expect(tasks[0].error).toContain('2 fewer units than you sent in shipment FBA2');
     });
 
+    it('records what was sent and what Amazon received, so the page can say it', () => {
+        const { tasks } = W1.detectInboundShortage({ inboundShortage: buildInboundShortage(shipmentDoc, { data: [] }), products, now: NOW });
+        const fba1 = tasks.find(t => t.asin === 'SHIPMENT:FBA1');
+        // 7 received of 10 sent: 3 short.
+        expect(fba1.renderData).toMatchObject({ units: 3, unitsReceived: 7, unitsSent: 10 });
+    });
+
     it('makes no verdict without the reimbursement report', () => {
         const r = W1.detectInboundShortage({ inboundShortage: buildInboundShortage(shipmentDoc, null), products, now: NOW });
         expect(r.covered).toBe(false);

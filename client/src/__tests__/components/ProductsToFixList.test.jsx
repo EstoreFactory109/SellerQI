@@ -127,4 +127,40 @@ describe('ProductsToFixList', () => {
     expect(screen.getByText('to review')).toBeInTheDocument();
     expect(screen.queryByText(/A\$0\.00/)).not.toBeInTheDocument();
   });
+
+  describe('shipments Amazon checked in short', () => {
+    const shipment = (over = {}) => ({
+      shipmentId: 'FBA19SRFTYF4', shipmentName: 'FBA ASDN (10/11/2026)-SCK4',
+      unitsShort: 4, unitsSent: 20, unitsReceived: 16, claimValue: 59.96, estimated: true, ...over
+    });
+
+    it('lists shipments under their own heading with what was sent, received and how to claim', () => {
+      renderList({ products: [product()], shipments: [shipment()] });
+      const section = screen.getByTestId('shipments-section');
+      expect(section).toHaveTextContent('Shipments Amazon checked in short');
+      expect(section).toHaveTextContent('You sent 20 units; Amazon received 16 (4 units short).');
+      expect(section).toHaveTextContent('A$59.96*');
+      expect(section).toHaveTextContent('one-time claim');
+      expect(section).toHaveTextContent('Open a case in Seller Central with the invoice and proof of delivery');
+      expect(section).not.toHaveTextContent(/inventory levels|availability|listing/i);
+    });
+
+    it('says only what is known when sent / received are not stored yet', () => {
+      renderList({ products: [], shipments: [shipment({ unitsSent: null, unitsReceived: null })] });
+      expect(screen.getByTestId('shipments-section')).toHaveTextContent('4 units short: Amazon checked in fewer units than you sent.');
+    });
+
+    it('is not shown without shipments, and a shipment alone does not read as "no products need attention"', () => {
+      renderList({ products: [product()] });
+      expect(screen.queryByTestId('shipments-section')).not.toBeInTheDocument();
+      renderList({ products: [], shipments: [shipment()] });
+      expect(screen.queryByText('No products need attention right now.')).not.toBeInTheDocument();
+    });
+  });
+
+  it('shows a one-time claim beside, not inside, a product with no profit amount', () => {
+    renderList({ products: [product({ profitImpact: 0, profitGap: 0, adWasteComponent: 0, oneTimeRecoverable: 25 })] });
+    expect(screen.getByText('to review')).toBeInTheDocument();
+    expect(screen.getByText('A$25.00 one-time claim')).toBeInTheDocument();
+  });
 });

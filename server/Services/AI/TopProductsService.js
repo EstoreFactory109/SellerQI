@@ -19,11 +19,15 @@ const OpenAI = require('openai');
 const logger = require('../../utils/Logger.js');
 const TopProducts = require('../../models/system/TopProductsModel.js');
 const TaskOpportunityGroupsService = require('../Calculations/TaskOpportunityGroupsService.js');
+const { MONEY_KIND } = require('../Calculations/TaskMoneyKind.js');
 const { getCurrencyCode, formatMoneyForProse } = require('../../utils/marketplaceCurrency.js');
 
 const TOP_PRODUCTS_MODEL = process.env.TOP_PRODUCTS_MODEL || 'gpt-4o-mini';
 
 const MAX_SELECTIONS = 6;
+// Format of the saved record. 2 = deterministic wording from each product's real issue types,
+// plus shipments. The page serves only current-format records; see TopProductsResolver.
+const COPY_VERSION = 2;
 const MAX_OUTPUT_TOKENS = 1200;
 
 // Cost backstop, mirroring TopOpportunitiesService: the integration flow can fire
@@ -118,6 +122,9 @@ function mergeSelectionWithProduct(selection, product, rank) {
         adsTaskCount: product.adsTaskCount || 0,
         categories: product.categories || [],
         notInCatalogue: !!product.notInCatalogue,
+        lostSales: product.lostSales || 0,
+        oneTimeRecoverable: product.oneTimeRecoverable || 0,
+        issues: Array.isArray(product.issues) ? product.issues : [],
         why: String(selection?.why || '').trim(),
         action: String(selection?.action || '').trim() || defaultActionForProduct(product)
     };
@@ -131,20 +138,35 @@ function mergeSelectionWithProduct(selection, product, rank) {
  */
 function buildDeterministicSelections(products, limit = MAX_SELECTIONS, country = null) {
     return products.slice(0, limit).map((product, idx) => {
-        const issues = product.taskCount + (product.adsTaskCount || 0);
+        const total = product.taskCount + (product.adsTaskCount || 0);
         const money = formatMoneyForProse(product.profitImpact, country);
+        const lead = (product.issues || [])[0] || null;
 
         let why;
+        let action = defaultActionForProduct(product);
         if (product.notInCatalogue) {
             why = `This ASIN is being advertised but isn't in your active listings, and about ${money} is tied up in it.`;
+        } else if (lead) {
+            // Written from the real issue type, with what kind of money it is: a claim is not
+            // monthly profit and lost sales are not profit, and neither is a listing problem.
+            const amt = formatMoneyForProse(lead.amount, country);
+            let phrase = '';
+            if (lead.amount > 0) {
+                if (lead.kind === MONEY_KIND.ONE_TIME) phrase = `: about ${amt} Amazon may owe you (a one-time claim, not monthly profit)`;
+                else if (lead.kind === MONEY_KIND.REVENUE) phrase = `: about ${amt} in lost sales (revenue, not profit)`;
+                else phrase = `: worth about ${amt} a month in profit`;
+            }
+            const others = Math.max(0, total - (lead.count || 1));
+            why = `Biggest issue: ${lead.title}${phrase}.${others > 0 ? ` ${others === 1 ? '1 other issue' : `${others} other issues`} on this product.` : ''}`;
+            if (lead.action) action = lead.action;
         } else if (product.profitImpact > 0) {
             const mostlyAds = (product.adWasteComponent || 0) >= (product.profitGap || 0);
-            why = `${issues} issue(s) across ${(product.categories || []).join(', ') || 'this product'}, worth about ${money}${mostlyAds ? ' — mostly advertising spend attributed to this product' : ''}.`;
+            why = `${total} issue(s) across ${(product.categories || []).join(', ') || 'this product'}, worth about ${money}${mostlyAds ? ' — mostly advertising spend attributed to this product' : ''}.`;
         } else {
-            why = `${issues} issue(s) on this product with no direct monetary loss, but worth fixing.`;
+            why = `${total} issue(s) on this product with no direct monetary loss, but worth fixing.`;
         }
 
-        return mergeSelectionWithProduct({ why, action: defaultActionForProduct(product) }, product, idx + 1);
+        return mergeSelectionWithProduct({ why, action }, product, idx + 1);
     });
 }
 
@@ -265,7 +287,9 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             : MIN_REGENERATE_INTERVAL_HOURS;
         if (!THROTTLE_EXEMPT_SOURCES.includes(source) && minIntervalHours > 0) {
             const existing = await TopProducts.getForAccount(userId, country, region);
-            if (existing?.generatedAt) {
+            // An old-format record is never "recent enough": it still has shipment rows and
+            // AI sentences that do not fit, so it is always rebuilt.
+            if (existing?.generatedAt && (existing.copyVersion || 1) >= COPY_VERSION) {
                 const ageHours = (Date.now() - new Date(existing.generatedAt).getTime()) / 3600000;
                 if (ageHours < minIntervalHours) {
                     logger.info('[TopProducts] Skipping regeneration — generated recently', {
@@ -289,36 +313,22 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             const saved = await TopProducts.upsertForAccount(userId, country, region, {
                 currencyCode, products: [], productsConsidered: 0,
                 tasksConsidered: ranked.tasksConsidered || 0,
-                totalRecoverableAmount: 0, unattributedAmount: 0, source
+                totalRecoverableAmount: 0, unattributedAmount: 0, source,
+                shipments: ranked.shipments || [],
+                oneTimeRecoverable: ranked.oneTimeRecoverable || 0,
+                copyVersion: COPY_VERSION
             });
             return { success: true, data: saved, duration: Date.now() - startTime };
         }
 
-        const aiResult = await selectWithAI(products, country);
-
-        let selections;
-        let usedFallback = false;
-        let fallbackReason = '';
-        let model = '';
-        let tokensUsed = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
-
-        if (aiResult) {
-            selections = validateSelections(aiResult.selections, products, country);
-            model = aiResult.model;
-            tokensUsed = aiResult.tokensUsed;
-            if (!selections.length) {
-                usedFallback = true;
-                fallbackReason = 'AI response contained no valid product selections';
-            }
-        } else {
-            usedFallback = true;
-            fallbackReason = 'AI unavailable or call failed';
-        }
-
-        if (usedFallback) {
-            selections = buildDeterministicSelections(products, MAX_SELECTIONS, country);
-            logger.warn('[TopProducts] Using deterministic fallback', { userId, country, region, reason: fallbackReason });
-        }
+        // The wording is written from each product's real issue types by fixed rules, so it can
+        // never describe the wrong problem (the AI called a refund claim "add this product to
+        // your listings"), costs no OpenAI call, and is the same on every account.
+        const selections = buildDeterministicSelections(products, MAX_SELECTIONS, country);
+        const usedFallback = false;
+        const fallbackReason = '';
+        const model = '';
+        const tokensUsed = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
 
         // Sum of what is SHOWN — a subset, and never a headline figure.
         const totalRecoverableAmount = Math.round(
@@ -341,6 +351,8 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             oneTimeRecoverable: ranked.oneTimeRecoverable || 0,
             capitalTiedUp: ranked.capitalTiedUp || 0,
             unattributedAmount,
+            shipments: ranked.shipments || [],
+            copyVersion: COPY_VERSION,
             source,
             model,
             tokensUsed,
@@ -373,6 +385,7 @@ async function getTopProducts(userId, country, region) {
 }
 
 module.exports = {
+    COPY_VERSION,
     calculateAndStoreTopProducts,
     getTopProducts,
     selectWithAI,
