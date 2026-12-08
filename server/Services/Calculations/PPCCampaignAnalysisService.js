@@ -1285,7 +1285,111 @@ const getTotalWastedSpend = async (userId, country, region, startDate = null, en
     };
 };
 
+const CAMPAIGN_TYPE_LABELS = {
+    sponsoredProducts: 'SP',
+    sponsoredBrands: 'SB',
+    sponsoredDisplay: 'SD',
+    sponsoredTelevision: 'ST',
+};
+
+/**
+ * Campaigns that spent and got no purchase over the given days, from the daily PPCMetrics
+ * docs (one per day, each with campaignSummaries per ad type). Pure.
+ *
+ * A campaign counts when, summed over ALL the days, it spent and has no purchase and no sales:
+ * a purchase on any day clears it. This is the Amazon Ads console's view ("campaigns with 0
+ * purchases" for the dates picked), across Sponsored Products, Brands, Display and TV.
+ *
+ * `recentSpend` is the part of a wasted campaign's spend on days on/after `settleCutoff`
+ * (the last 7 days): Amazon can still credit purchases to those clicks, so the page says so.
+ *
+ * @param {Array<{metricDate: string, campaignSummaries: Object}>} docs
+ * @param {string|null} settleCutoff - YYYY-MM-DD
+ */
+function summariseWastedCampaigns(docs, settleCutoff = null, topN = 10) {
+    const days = new Set();
+    const byCampaign = new Map();
+    let adSpend = 0;
+
+    for (const doc of docs || []) {
+        if (doc?.metricDate) days.add(doc.metricDate);
+        const recent = !!(settleCutoff && doc?.metricDate && doc.metricDate >= settleCutoff);
+        for (const [typeKey, rows] of Object.entries(doc?.campaignSummaries || {})) {
+            if (!Array.isArray(rows)) continue;
+            for (const row of rows) {
+                const spend = Number(row?.spend) || 0;
+                adSpend += spend;
+                const id = row?.campaignId != null ? String(row.campaignId) : `name:${row?.campaignName || ''}`;
+                const key = `${typeKey}:${id}`;
+                let c = byCampaign.get(key);
+                if (!c) {
+                    c = { campaignId: row?.campaignId ?? null, campaignName: row?.campaignName || 'Unknown campaign', type: CAMPAIGN_TYPE_LABELS[typeKey] || typeKey, spend: 0, recentSpend: 0, purchases: 0, sales: 0, clicks: 0 };
+                    byCampaign.set(key, c);
+                }
+                c.spend += spend;
+                if (recent) c.recentSpend += spend;
+                c.purchases += Number(row?.purchases) || 0;
+                c.sales += Number(row?.sales) || 0;
+                c.clicks += Number(row?.clicks) || 0;
+            }
+        }
+    }
+
+    const cents = (n) => Math.round(n * 100) / 100;
+    const wasted = [...byCampaign.values()]
+        .filter((c) => c.spend > 0 && c.purchases === 0 && c.sales < 0.01)
+        .sort((a, b) => b.spend - a.spend);
+
+    return {
+        basis: 'campaigns',
+        totalWastedSpend: cents(wasted.reduce((t, c) => t + c.spend, 0)),
+        recentWastedSpend: cents(wasted.reduce((t, c) => t + c.recentSpend, 0)),
+        adSpend: cents(adSpend),
+        wastedCampaignCount: wasted.length,
+        campaigns: wasted.slice(0, topN).map((c) => ({
+            campaignId: c.campaignId,
+            campaignName: c.campaignName,
+            type: c.type,
+            spend: cents(c.spend),
+            clicks: c.clicks,
+        })),
+        daysWithData: days.size,
+        noData: days.size === 0,
+    };
+}
+
+/**
+ * The Dashboard's "Wasted Ad Spend": spend in campaigns with no purchases in the window.
+ * Same window as the card's Ad Spend (the range picked, else the default report window).
+ *
+ * It used to sum only Sponsored Products KEYWORD rows older than 7 days with 10+ clicks: a
+ * recent range always read $0 ("100% working"), and auto / product-target / Brands / Display
+ * campaigns were never counted (Buoy Up 1-6 Dec: $0 shown, $57.01 in the Ads console). The
+ * keyword list stays on Campaign Audit as the drill-down (getWastedSpendKeywords).
+ */
+const getWastedCampaignSpend = async (userId, country, region, startDate = null, endDate = null) => {
+    const startStr = startDate && endDate ? toYyyyMmDd(startDate) : null;
+    const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
+    const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
+
+    const docs = await PPCMetrics.find({
+        userId: String(userId), // PPCMetrics stores userId as a string
+        country,
+        region,
+        metricDate: { $gte: window.startStr, $lte: window.endStr },
+    })
+        .select('metricDate campaignSummaries')
+        .lean();
+
+    return {
+        ...summariseWastedCampaigns(docs, settleCutoffDay(country)),
+        window: { startDate: window.startStr, endDate: window.endStr },
+    };
+};
+
 module.exports = {
+    summariseWastedCampaigns,
+    getWastedCampaignSpend,
     getPPCKPISummary,
     // TACoS denominator over an exact window — DashboardSummaryService reuses it so its TACoS
     // covers the same days as the PPC spend it divides.

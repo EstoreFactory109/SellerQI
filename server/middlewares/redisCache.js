@@ -65,7 +65,7 @@ const analyseDataCache = (cacheDurationInSeconds = 3600, pageType = 'dashboard')
             // Same date-range awareness for ppc-tab-counts — counts depend on
             // the selected Calendar window (e.g., zero-sales search terms in
             // April 1-30 vs May 1-15). Cache must distinguish those windows.
-            if (pageType === 'ppc-tab-counts') {
+            if (pageType === 'ppc-tab-counts' || pageType === 'ppc-wasted-campaigns') {
                 const startDate = (req.query.startDate || '').toString().trim();
                 const endDate = (req.query.endDate || '').toString().trim();
                 if (startDate || endDate) {

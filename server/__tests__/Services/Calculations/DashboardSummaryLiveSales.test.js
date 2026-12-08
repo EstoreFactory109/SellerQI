@@ -89,7 +89,7 @@ beforeEach(() => {
         summary: { totalSpend: PPC_SPEND, totalSales: 100 },
         dateWiseMetrics: [],
     });
-    jest.spyOn(PPCCampaignAnalysisService, 'getTotalWastedSpend').mockResolvedValue({ totalWastedSpend: 0 });
+    jest.spyOn(PPCCampaignAnalysisService, 'getWastedCampaignSpend').mockResolvedValue({ totalWastedSpend: 0 });
     jest.spyOn(PPCCampaignAnalysisService, 'aggregateTotalSales').mockResolvedValue({ totalSales: 850, daysWithData: 30 });
 });
 
@@ -226,7 +226,7 @@ describe('phase 3 sends only what the Dashboard draws', () => {
         expect(data.dateWiseTotalCosts).toEqual([{ date: '2026-10-20', totalCost: 5, sales: 20 }]);
         expect(Seller.findOne).not.toHaveBeenCalled();
         expect(GetOrderDataModel.findOne).not.toHaveBeenCalled();
-        expect(PPCCampaignAnalysisService.getTotalWastedSpend).not.toHaveBeenCalled();
+        expect(PPCCampaignAnalysisService.getWastedCampaignSpend).not.toHaveBeenCalled();
     });
 
     it('phase 2 and phase 3 read the economics doc once between them', async () => {
@@ -240,8 +240,8 @@ describe('phase 3 sends only what the Dashboard draws', () => {
 
     it('the assistant still gets money wasted in ads, over the last fetched window', async () => {
         jest.spyOn(DataFetchTracking, 'findOne').mockReturnValue(chain({ dataRange: { startDate: '2026-09-01', endDate: '2026-09-30' } }));
-        PPCCampaignAnalysisService.getTotalWastedSpend.mockResolvedValue({ totalWastedSpend: 123.45 });
+        PPCCampaignAnalysisService.getWastedCampaignSpend.mockResolvedValue({ totalWastedSpend: 123.45 });
         expect(await getDashboardMoneyWastedInAds(USER, 'US', 'NA')).toBe(123.45);
-        expect(PPCCampaignAnalysisService.getTotalWastedSpend).toHaveBeenCalledWith(USER, 'US', 'NA', '2026-09-01', '2026-09-30');
+        expect(PPCCampaignAnalysisService.getWastedCampaignSpend).toHaveBeenCalledWith(USER, 'US', 'NA', '2026-09-01', '2026-09-30');
     });
 });

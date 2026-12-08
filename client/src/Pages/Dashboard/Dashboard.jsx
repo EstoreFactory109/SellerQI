@@ -31,6 +31,7 @@ import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx'
 import { openCostsModal } from '../../utils/costsModal.js'
 import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
 import { healthDataMissing, healthWord, healthSummary } from '../../utils/healthLabels.js'
+import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js'
 
 /**
  * The Dashboard page. With VITE_ALL_MARKETPLACES_DASHBOARD on (the default) and 2+ marketplaces it opens on
@@ -298,10 +299,6 @@ const DashboardContent = () => {
   // Fallback to legacy sponsored ads metrics from Redux
   const sponsoredAdsMetrics = useSelector((state) => state.Dashboard.DashBoardInfo?.sponsoredAdsMetrics);
   
-  // Money wasted for custom calendar range (fetched from Campaign Audit aggregation API)
-  const [customRangeMoneyWasted, setCustomRangeMoneyWasted] = useState(null);
-  // Starts true: the verdict waits for this figure, and the fetch below always runs once phase 1 is in.
-  const [customRangeMoneyWastedLoading, setCustomRangeMoneyWastedLoading] = useState(true);
 
   // AI-ranked "Top things to fix" — the top 5-6 money-recovery actions chosen by
   // OpenAI from a pre-ranked shortlist of grouped issues (see
@@ -365,40 +362,16 @@ const DashboardContent = () => {
     return () => { cancelled = true; };
   }, [runSingleFetches]);
 
-  // Wasted ad spend: always ask the same endpoint the Campaign Audit page uses (with the
-  // calendar range when one is selected), so the Dashboard and Campaign Audit agree. The
-  // server's one-time dashboard summary value is only the fallback while this loads/fails.
-  useEffect(() => {
-    if (!runSingleFetches) return;
-
-    let cancelled = false;
-    setCustomRangeMoneyWasted(null);
-    setCustomRangeMoneyWastedLoading(true);
-
-    const params = { page: 1, limit: 1 };
-    if (isDateRangeSelected && dashboardInfo?.startDate && dashboardInfo?.endDate) {
-      params.startDate = dashboardInfo.startDate;
-      params.endDate = dashboardInfo.endDate;
-    }
-
-    axiosInstance
-      .get('/api/pagewise/ppc/wasted-spend', { params })
-      .then((res) => {
-        if (!cancelled) {
-          setCustomRangeMoneyWasted(res.data?.data?.totalWastedSpend ?? null);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCustomRangeMoneyWasted(null);
-      })
-      .finally(() => {
-        if (!cancelled) setCustomRangeMoneyWastedLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [runSingleFetches, isDateRangeSelected, dashboardInfo?.startDate, dashboardInfo?.endDate]);
+  // Wasted ad spend: spend in campaigns with no purchases in the range (all ad types), the
+  // Amazon Ads console's view. The PPC page's card reads the same hook, so the two agree. The
+  // verdict waits for it (loading starts true and stays so until phase 1 lets the fetch run).
+  const wastedCampaigns = useWastedCampaignSpend({
+    startDate: isDateRangeSelected ? dashboardInfo?.startDate : null,
+    endDate: isDateRangeSelected ? dashboardInfo?.endDate : null,
+    enabled: !!runSingleFetches,
+  });
+  const customRangeMoneyWasted = wastedCampaigns.loading ? null : wastedCampaigns.total;
+  const customRangeMoneyWastedLoading = wastedCampaigns.loading;
 
   // Get currency from Redux
   const currency = useSelector(state => state.currency?.currency) || '$';
@@ -525,6 +498,8 @@ const DashboardContent = () => {
     info: dashboardInfo,
     currency,
     totalWastedSpend: moneyWastedInAds,
+    wastedNoData: !wastedCampaigns.loading && wastedCampaigns.noData,
+    wastedRecent: wastedCampaigns.recent,
     range: ppcKpi,
   })
 

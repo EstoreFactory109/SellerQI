@@ -142,11 +142,12 @@ function buildDashboardSales(doc, ppcSpend = 0) {
 }
 
 /**
- * Money wasted in ads — same aggregation as Campaign Audit wasted-spend tab.
+ * Money wasted in ads — spend in campaigns with no purchases in the window, the same figure as
+ * the Dashboard's Wasted Ad Spend card (PPCCampaignAnalysisService.getWastedCampaignSpend).
  */
 async function resolveMoneyWastedInAds(userId, country, region, startDate, endDate) {
     try {
-        const result = await PPCCampaignAnalysisService.getTotalWastedSpend(
+        const result = await PPCCampaignAnalysisService.getWastedCampaignSpend(
             userId,
             country,
             region,

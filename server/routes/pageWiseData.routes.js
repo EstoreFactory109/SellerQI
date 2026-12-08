@@ -99,6 +99,7 @@ const {
     getPPCKPISummary,
     getHighAcosCampaigns,
     getWastedSpendKeywords,
+    getWastedCampaignSpend,
     getCampaignsWithoutNegatives,
     getTopPerformingKeywords,
     getSearchTermsZeroSales,
@@ -266,6 +267,8 @@ router.get('/ppc/high-acos', auth, getLocation, analyseDataCache(600, 'ppc-high-
 // Query params: page, limit, startDate, endDate
 // Cache TTL: 10 minutes (only page 1 cached)
 router.get('/ppc/wasted-spend', auth, getLocation, analyseDataCache(600, 'ppc-wasted-spend'), getWastedSpendKeywords);
+// The Wasted Ad Spend card: spend in campaigns with no purchases in the range (SP, SB, SD, ST).
+router.get('/ppc/wasted-campaign-spend', auth, getLocation, analyseDataCache(600, 'ppc-wasted-campaigns'), getWastedCampaignSpend);
 
 // Campaigns Without Negative Keywords (Tab 2)
 // Query params: page, limit

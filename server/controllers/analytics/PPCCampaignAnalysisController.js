@@ -145,6 +145,26 @@ const getWastedSpendKeywords = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Wasted Ad Spend card: spend in campaigns with no purchases in the range (all ad types).
+ * Query params: startDate, endDate (optional; default report window)
+ */
+const getWastedCampaignSpend = asyncHandler(async (req, res) => {
+    const { userId, country, region } = req;
+    if (!userId || !country || !region) {
+        return res.status(400).json(new ApiError(400, 'User ID, Country, and Region are required'));
+    }
+    try {
+        const result = await PPCCampaignAnalysisService.getWastedCampaignSpend(
+            userId, country, region, req.query.startDate || null, req.query.endDate || null
+        );
+        return res.status(200).json(new ApiResponse(200, result, 'Wasted campaign spend retrieved successfully'));
+    } catch (error) {
+        logger.error('[PPCCampaignAnalysis] Error getting wasted campaign spend:', error);
+        return res.status(500).json(new ApiError(500, `Error fetching wasted campaign spend: ${error.message}`));
+    }
+});
+
+/**
  * Get Campaigns Without Negative Keywords (Tab 2)
  * Query params: page, limit
  */
@@ -348,6 +368,7 @@ module.exports = {
     getPPCKPISummary,
     getHighAcosCampaigns,
     getWastedSpendKeywords,
+    getWastedCampaignSpend,
     getCampaignsWithoutNegatives,
     getTopPerformingKeywords,
     getSearchTermsZeroSales,

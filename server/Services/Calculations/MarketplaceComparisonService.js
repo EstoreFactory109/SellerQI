@@ -267,7 +267,7 @@ const rangeKeyOf = (range) => (range?.startDate && range?.endDate ? `${range.sta
  */
 const buildMarketplaceSnapshot = async (userId, country, region, range = null, { useCache = true } = {}) => {
     // `:v2` — snapshots now carry daily series; older cached ones must not be served.
-    const cacheKey = `dash_snapshot:${userId}:${country}:${region}:${rangeKeyOf(range)}:v2`;
+    const cacheKey = `dash_snapshot:${userId}:${country}:${region}:${rangeKeyOf(range)}:v3`;
     if (useCache) {
         const hit = await cacheGet(cacheKey);
         if (hit) return hit;
@@ -295,7 +295,8 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
     const [phase2Res, ppcRes, wastedRes, reimbRes, oppRes, financeRes] = await Promise.allSettled([
         DashboardSummary.getDashboardPhase2(userId, country, region),
         PPCAnalysis.getPPCKPISummary(userId, country, region, start, end),
-        PPCAnalysis.getWastedSpendKeywords(userId, country, region, 1, 1, start, end),
+        // Spend in campaigns with no purchases (all ad types), as the single Dashboard's card.
+        PPCAnalysis.getWastedCampaignSpend(userId, country, region, start, end),
         // A picked range filters the claims by date; the default window stays the last 30 days.
         getExpectedReimbursements(userId, country, region, new Date(), range?.startDate && range?.endDate ? { startDate: range.startDate, endDate: range.endDate } : null),
         getTopOpportunitiesForMarketplace(userId, country, region),
@@ -347,6 +348,9 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
             })),
         },
         wastedSpend: num(wasted.totalWastedSpend),
+        wastedRecentSpend: num(wasted.recentWastedSpend),
+        // No ads day stored for the window: the card says so instead of "$0, none wasted".
+        wastedNoData: !!wasted.noData,
         reimbursement,
         finance,
         opportunities: {
@@ -409,6 +413,8 @@ const toComparisonRow = (s, hint = null) => {
             tacos: ratio(num(p.spend), num(p.totalSales), 100),
             roas: ratio(num(p.sales), num(p.spend)),
             wastedSpend: round2(s.wastedSpend),
+            wastedRecentSpend: round2(s.wastedRecentSpend),
+            wastedNoData: !!s.wastedNoData,
             unitsFromAds: num(p.unitsSold),
             ctr: ratio(num(p.clicks), num(p.impressions), 100),
             cpc: ratio(num(p.spend), num(p.clicks)),
