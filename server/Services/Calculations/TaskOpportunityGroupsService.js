@@ -745,7 +745,10 @@ function buildProductRollupFromTasks(tasks, options = {}) {
                 adsTaskCount: 0,
                 categories: new Set(),
                 impactWeight: 0,
-                topTasks: []
+                topTasks: [],
+                // What this product actually suffers from, by issue type, so the text
+                // written for it names the real problem (not a guess from the category).
+                issueMap: new Map()
             });
         }
         return byAsin.get(asin);
@@ -754,6 +757,16 @@ function buildProductRollupFromTasks(tasks, options = {}) {
     let unattributableAmount = unattributedAdsAmount;
     let lostSalesAtRisk = 0;
     let oneTimeRecoverable = 0;
+    const shipments = [];
+
+    const noteIssue = (p, task, kind, amount) => {
+        const type = normalizeErrorType(task.errorType);
+        const key = `${task.errorCategory}:${type}`;
+        const cur = p.issueMap.get(key) || { errorCategory: task.errorCategory, errorType: type, kind, count: 0, amount: 0 };
+        cur.count += 1;
+        cur.amount += amount;
+        p.issueMap.set(key, cur);
+    };
 
     for (const task of tasks) {
         if (!task || !task.errorCategory || !task.errorType) continue;
@@ -764,9 +777,29 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         if (kind === MONEY_KIND.REVENUE) lostSalesAtRisk += amount;
         if (kind === MONEY_KIND.ONE_TIME) oneTimeRecoverable += amount;
 
+        // A shipment Amazon checked in short is not a product: it has no listing, stock or ads.
+        // It is reported on its own (what was sent, what arrived, how to claim), never ranked
+        // beside products.
+        if (typeof task.asin === 'string' && task.asin.startsWith('SHIPMENT:') && task.errorType === 'inbound_shortage') {
+            const rd = task.renderData || {};
+            const sent = Number(rd.unitsSent);
+            const received = Number(rd.unitsReceived);
+            shipments.push({
+                shipmentId: rd.shipmentId || task.asin.slice('SHIPMENT:'.length),
+                shipmentName: rd.shipmentName || task.productName || task.asin,
+                unitsShort: Number(rd.units) || null,
+                unitsSent: Number.isFinite(sent) && sent > 0 ? sent : null,
+                unitsReceived: Number.isFinite(received) && received >= 0 && Number.isFinite(sent) && sent > 0 ? received : null,
+                claimValue: toCents(amount),
+                estimated: !!task.amountIsEstimated
+            });
+            continue;
+        }
+
         if (isAsinLevelAdsTask(task)) {
             const p = ensure(task.asin);
             if (!p.productName && task.productName) p.productName = task.productName;
+            noteIssue(p, task, kind, amount);
             if (amount > p.asinAdWaste) p.asinAdWaste = amount;
             p.categories.add('sponsoredAds');
             p.adsTaskCount += 1;
@@ -788,6 +821,7 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         p.capitalAmount += Number(task.capitalAmount) || 0;
         p.taskCount += 1;
         p.categories.add(task.errorCategory);
+        noteIssue(p, task, kind, amount);
 
         const weight = IMPACT_WEIGHT[`${task.errorCategory}:${normalizeErrorType(task.errorType)}`]
             ?? getTaskPriorityMeta(task).impactWeight;
@@ -820,6 +854,17 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         const adWaste = toCents(Math.max(p.adWaste, p.asinAdWaste));
         const profitImpact = toCents(capProfitOpportunity({ profitGap, adWaste }));
 
+        // Issue types for this product, biggest money first. Attributed ad waste is its own line.
+        const issues = [...p.issueMap.values()].map((i) => {
+            const copy = getGroupCopy(i.errorCategory, i.errorType);
+            return { errorCategory: i.errorCategory, errorType: i.errorType, kind: i.kind, count: i.count, amount: toCents(i.amount), title: copy.title, action: copy.action };
+        });
+        if (p.adWaste > 0) {
+            const copy = getGroupCopy('sponsoredAds', 'wasted_spend_keyword');
+            issues.push({ errorCategory: 'sponsoredAds', errorType: 'attributed_ad_waste', kind: MONEY_KIND.PROFIT, count: p.adsTaskCount || 1, amount: toCents(p.adWaste), title: 'Ad spend on this product\'s campaigns that brought no profit', action: copy.action });
+        }
+        issues.sort((a, b) => b.amount - a.amount || b.count - a.count);
+
         return {
             asin: p.asin,
             productName: p.productName || p.asin,
@@ -841,6 +886,7 @@ function buildProductRollupFromTasks(tasks, options = {}) {
             adsTaskCount: p.adsTaskCount,
             categories: [...p.categories],
             impactWeight: p.impactWeight,
+            issues: issues.slice(0, 4),
             topTasks: p.topTasks.slice(0, MAX_TASKS_PER_PRODUCT)
         };
     });
@@ -867,7 +913,8 @@ function buildProductRollupFromTasks(tasks, options = {}) {
         oneTimeRecoverable: toCents(oneTimeRecoverable),
         capitalTiedUp: toCents(products.reduce((s, p) => s + p.capitalTiedUp, 0)),
         unattributableAmount: toCents(unattributableAmount),
-        productsConsidered: products.length
+        productsConsidered: products.length,
+        shipments: shipments.sort((a, b) => b.claimValue - a.claimValue)
     };
 }
 
@@ -915,11 +962,11 @@ async function getTopProductsToFix(userId, country, region, options = {}) {
         // whole blob would drag every keyword/search-term string and metric along
         // with it — needless weight on an account with tens of thousands of tasks.
         const tasks = await TaskItem.find(openTasksFilter(userId, country, region))
-            .select('taskId productName asin errorCategory errorType amount amountIsEstimated capitalAmount renderData.campaignId renderData.campaignName status')
+            .select('taskId productName asin errorCategory errorType amount amountIsEstimated capitalAmount renderData.campaignId renderData.campaignName renderData.shipmentId renderData.shipmentName renderData.units renderData.unitsSent renderData.unitsReceived status')
             .lean();
 
         if (tasks.length === 0) {
-            return { success: true, products: [], potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0, unattributableAmount: 0, productsConsidered: 0, tasksConsidered: 0 };
+            return { success: true, products: [], shipments: [], potentialProfitImpact: 0, lostSalesAtRisk: 0, oneTimeRecoverable: 0, capitalTiedUp: 0, unattributableAmount: 0, productsConsidered: 0, tasksConsidered: 0 };
         }
 
         // Non-fatal: without the index, ads waste simply stays unattributed rather
@@ -951,10 +998,11 @@ async function getTopProductsToFix(userId, country, region, options = {}) {
             if (p.productName === p.asin) {
                 const name = nameMap.get(p.asin);
                 if (name) p.productName = name;
-                else {
+                else if (p.taskCount === 0) {
                     unnamed++;
-                    // Advertised but absent from the catalogue — worth saying plainly,
-                    // since spending on an ASIN you no longer list is its own problem.
+                    // Reached the ranking only through ad attribution (no task of its own) and
+                    // absent from the catalogue: advertised but not listed. A product with its
+                    // own tasks is listed, whether or not we have its name.
                     p.notInCatalogue = true;
                 }
             }
@@ -1005,6 +1053,7 @@ module.exports = {
     getTaskOpportunityGroups,
     buildGroupsFromTasks,
     getTopProductsToFix,
+    openTasksFilter,
     buildProductRollupFromTasks,
     compareByImpact,
     getGroupCopy,

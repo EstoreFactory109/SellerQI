@@ -39,6 +39,26 @@ const productSchema = new mongoose.Schema({
     // Advertised but missing from the seller's catalogue — a finding in itself.
     notInCatalogue: { type: Boolean, default: false },
 
+    // Not profit, so kept beside profitImpact: sales the product is not making, and claims
+    // Amazon owes back once.
+    lostSales: { type: Number, default: 0 },
+    oneTimeRecoverable: { type: Number, default: 0 },
+
+    // What this product actually suffers from, by issue type, biggest money first. The
+    // wording above is written from these.
+    issues: {
+        type: [new mongoose.Schema({
+            errorCategory: String,
+            errorType: String,
+            kind: String,
+            count: { type: Number, default: 0 },
+            amount: { type: Number, default: 0 },
+            title: String,
+            action: String
+        }, { _id: false })],
+        default: []
+    },
+
     // LLM-authored fields.
     why: { type: String, default: '' },
     action: { type: String, default: '' }
@@ -63,6 +83,26 @@ const topProductsSchema = new mongoose.Schema({
     currencyCode: { type: String, default: 'USD' },
 
     products: { type: [productSchema], default: [] },
+
+    // Inbound shipments Amazon checked in short: claims, not products, so they are kept
+    // apart from `products` and never enter a profit figure.
+    shipments: {
+        type: [new mongoose.Schema({
+            shipmentId: String,
+            shipmentName: String,
+            unitsShort: { type: Number, default: null },
+            unitsSent: { type: Number, default: null },
+            unitsReceived: { type: Number, default: null },
+            claimValue: { type: Number, default: 0 },
+            estimated: { type: Boolean, default: false }
+        }, { _id: false })],
+        default: []
+    },
+
+    // Format of the saved copy. 1 = before shipments and issue-based wording (AI prose);
+    // 2 = built by the daily job from the live rollup with deterministic wording. The page
+    // serves a record only when it is current; older ones are rebuilt by the next run.
+    copyVersion: { type: Number, default: 1 },
 
     productsConsidered: { type: Number, default: 0 },
     tasksConsidered: { type: Number, default: 0 },
@@ -120,6 +160,8 @@ topProductsSchema.statics.upsertForAccount = async function (userId, country, re
             $set: {
                 currencyCode: payload.currencyCode || 'USD',
                 products: payload.products || [],
+                shipments: payload.shipments || [],
+                copyVersion: payload.copyVersion || 1,
                 productsConsidered: payload.productsConsidered || 0,
                 tasksConsidered: payload.tasksConsidered || 0,
                 totalRecoverableAmount: payload.totalRecoverableAmount || 0,
