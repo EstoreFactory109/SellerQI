@@ -32,6 +32,7 @@ const {
     getReimbursementData,
     getTasksData,
     updateTaskStatus,
+    getTaskCounts,
     approveTaskActions,
     confirmListingChanges,
     getLeadTime,
@@ -69,6 +70,8 @@ const {
     getDashboardPhase1,
     getDashboardPhase2,
     getDashboardPhase3,
+    getProductCatalog,
+    lookupProductCatalog,
     getAdsKeywordsPerformance,
     // Phased profitability endpoints (parallel loading)
     getProfitabilityMetrics,
@@ -183,8 +186,12 @@ router.get('/dashboard-phase1', auth, getLocation, analyseDataCache(3600, 'dashb
 // Phase 2: Core (~150ms) - sales totals, account health, finance summary, PPC summary
 router.get('/dashboard-phase2', auth, getLocation, analyseDataCache(3600, 'dashboard-phase2'), getDashboardPhase2);
 
-// Phase 3: Charts (~200ms) - datewiseSales, ppcDateWiseMetrics, orders, products, adsKeywordsData
+// Phase 3: Charts - date-wise sales and PPC cost series (products and orders no longer ride along)
 router.get('/dashboard-phase3', auth, getLocation, analyseDataCache(3600, 'dashboard-phase3'), getDashboardPhase3);
+// Light product list for name lookups (Tasks, Profitability); used to ride along in phase 3.
+// The full list is for the Profitability CSV export only; pages look up the ASINs they show.
+router.get('/product-catalog', auth, getLocation, analyseDataCache(3600, 'product-catalog'), getProductCatalog);
+router.post('/product-catalog/lookup', auth, getLocation, lookupProductCatalog);
 // The PPC Dashboard's keyword performance rows (used to ride along in phase 3).
 router.get('/ads-keywords-performance', auth, getLocation, analyseDataCache(3600, 'ads-keywords-performance'), getAdsKeywordsPerformance);
 
@@ -592,6 +599,8 @@ router.get('/account-history', auth, getLocation, analyseDataCache(3600, 'accoun
 // ===== TASKS PAGE =====
 // Returns tasks data
 router.get('/tasks', auth, getLocation, getTasksData);
+// Open-task counts for the sidebar badges (every page), instead of the full task list.
+router.get('/tasks/counts', auth, getLocation, getTaskCounts);
 
 // Update task status
 router.put('/tasks/status', auth, validateTaskStatusBody, updateTaskStatus);

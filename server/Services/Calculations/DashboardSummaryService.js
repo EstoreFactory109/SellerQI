@@ -93,7 +93,7 @@ async function resolveDashboardTacos(userId, country, region, ppcRollup) {
  * Split in two so a caller can load the doc in parallel with its other queries
  * and convert once the PPC spend is known; one load per request.
  */
-async function loadDashboardEconomics(userId, country, region) {
+async function loadDashboardEconomicsUncached(userId, country, region) {
     try {
         return await loadLiveEconomics(userId, region, country);
     } catch (err) {
@@ -101,6 +101,30 @@ async function loadDashboardEconomics(userId, country, region) {
         logger.warn('[DashboardSummary] loadLiveEconomics failed', { error: err.message });
         return null;
     }
+}
+
+// Dashboard phase 2 and phase 3 are requested together and each needs the same economics
+// document; on big accounts loading it is the slow part of both. Share one in-flight load for a
+// short window so a Dashboard visit reads it once. Read-only data, same process; 60 s is far
+// shorter than the hour the phase responses themselves are cached.
+const ECONOMICS_MEMO_TTL_MS = 60 * 1000;
+const economicsMemo = new Map();
+
+function loadDashboardEconomics(userId, country, region) {
+    const key = `${userId}|${country}|${region}`;
+    const now = Date.now();
+    const hit = economicsMemo.get(key);
+    if (hit && hit.expires > now) return hit.promise;
+    const promise = loadDashboardEconomicsUncached(userId, country, region);
+    economicsMemo.set(key, { promise, expires: now + ECONOMICS_MEMO_TTL_MS });
+    if (economicsMemo.size > 500) {
+        for (const [k, v] of economicsMemo) if (v.expires <= now) economicsMemo.delete(k);
+    }
+    return promise;
+}
+
+function clearDashboardEconomicsMemo() {
+    economicsMemo.clear();
 }
 
 /**
@@ -672,15 +696,17 @@ async function getDashboardPhase2(userId, country, region) {
 }
 
 /**
- * PHASE 3: Charts and arrays (~200ms)
- * 
- * Returns larger data arrays for charts and detailed views:
- * - Live economics datewiseSales (loadLiveEconomics): sales chart
- * - PPCMetrics.dateWiseMetrics: PPC chart
- * - adsKeywordsPerformanceData: "Money Wasted" calculation
- * - Orders: filtered orders
- * - Seller.products: full product array
- * 
+ * PHASE 3: Charts
+ *
+ * Only what the Dashboard draws: the date-wise sales series (Total Sales chart) and the date-wise
+ * PPC cost/sales series (PPC Dashboard's last-resort chart fallback).
+ *
+ * It used to also send every product (with its issues), every order row, an "active products"
+ * copy, a second PPC series and a wasted-spend figure. No live screen read those from here; on
+ * big accounts they made this response 5-31 MB and took seconds. Product names now come from
+ * /product-catalog and wasted spend from /ppc/wasted-spend (getDashboardMoneyWastedInAds for the
+ * assistant).
+ *
  * @param {string} userId - User ID
  * @param {string} country - Country code
  * @param {string} region - Region code
@@ -691,70 +717,19 @@ async function getDashboardPhase3(userId, country, region) {
     logger.info(`[PERF] Starting getDashboardPhase3 for user ${userId}, country ${country}, region ${region}`);
 
     try {
-        // The keyword performance rows are NOT loaded here any more: they are every stored day of
-        // keywords (hundreds of MB on large accounts), only the PPC Dashboard shows them, and it
-        // now fetches them itself (getAdsKeywordsPerformance). Carrying them here made the whole
-        // Dashboard — Total Sales and Gross Profit included — wait for them.
-        const [economicsDoc, orderData, sellerData, dataFetchTracking] = await Promise.all([
+        const [economicsDoc, ppcRollupPhase3] = await Promise.all([
             loadDashboardEconomics(userId, country, region),
-            GetOrderDataModel.findOne({ User: userId, country, region })
-                .sort({ createdAt: -1 })
-                .select('RevenueData')
-                .lean(),
-            Seller.findOne({ User: userId })
-                .select('sellerAccount.country sellerAccount.region sellerAccount.products')
-                .lean(),
-            DataFetchTracking.findOne({ User: userId, country, region, status: { $in: ['completed', 'partial'] } })
-                .sort({ fetchedAt: -1 })
-                .select('dataRange status')
-                .lean()
+            PPCMetrics.rollupLastDays(userId.toString(), country, region, 30),
         ]);
-
-        const ppcRollupPhase3 = await PPCMetrics.rollupLastDays(userId.toString(), country, region, 30);
-        const ppcMetrics = ppcRollupPhase3?.found
-            ? { dateWiseMetrics: ppcRollupPhase3.dateWiseMetrics || [], summary: ppcRollupPhase3.summary }
-            : null;
-
-        let sellerAccount = null;
-        if (sellerData?.sellerAccount) {
-            sellerAccount = sellerData.sellerAccount.find(
-                acc => acc.country === country && acc.region === region
-            );
-        }
-
-        const totalProducts = sellerAccount?.products || [];
-        const activeProducts = totalProducts.filter(p => p.status === 'Active');
-
-        let filteredOrders = [];
-        let totalOrdersCount = 0;
-        if (orderData?.RevenueData && Array.isArray(orderData.RevenueData)) {
-            filteredOrders = orderData.RevenueData.filter(order =>
-                order?.orderStatus === 'Shipped' ||
-                order?.orderStatus === 'Unshipped' ||
-                order?.orderStatus === 'PartiallyShipped'
-            );
-            totalOrdersCount = filteredOrders.length;
-        }
-
-        const wastedStart = dataFetchTracking?.dataRange?.startDate || null;
-        const wastedEnd = dataFetchTracking?.dataRange?.endDate || null;
-        const moneyWastedInAds = await resolveMoneyWastedInAds(userId, country, region, wastedStart, wastedEnd);
-
-        const dateWiseMetrics = ppcMetrics?.dateWiseMetrics || [];
+        const dateWiseMetrics = ppcRollupPhase3?.found ? (ppcRollupPhase3.dateWiseMetrics || []) : [];
 
         const phase3Data = {
             TotalSales: buildDashboardSales(economicsDoc).totalSales,
-            TotalProduct: totalProducts,
-            ActiveProducts: activeProducts,
-            GetOrderData: filteredOrders,
-            totalOrdersCount,
-            ppcDateWiseMetrics: dateWiseMetrics,
             dateWiseTotalCosts: dateWiseMetrics.map(item => ({
                 date: item.date,
                 totalCost: item.spend || 0,
                 sales: item.sales || 0
             })),
-            moneyWastedInAds,
             phase: 3
         };
 
@@ -766,6 +741,22 @@ async function getDashboardPhase3(userId, country, region) {
         logger.error('Error in getDashboardPhase3:', { message: error.message, stack: error.stack });
         return { success: false, error: error.message };
     }
+}
+
+/**
+ * Money wasted in ads over the account's last fetched data window: the figure phase 3 used to
+ * carry. Kept for the assistant (QMate), which answers "how much money is wasted in ads".
+ */
+async function getDashboardMoneyWastedInAds(userId, country, region) {
+    const dataFetchTracking = await DataFetchTracking.findOne({ User: userId, country, region, status: { $in: ['completed', 'partial'] } })
+        .sort({ fetchedAt: -1 })
+        .select('dataRange status')
+        .lean();
+    return resolveMoneyWastedInAds(
+        userId, country, region,
+        dataFetchTracking?.dataRange?.startDate || null,
+        dataFetchTracking?.dataRange?.endDate || null
+    );
 }
 
 /**
@@ -784,6 +775,8 @@ module.exports = {
     getDashboardPhase1,
     getDashboardPhase2,
     getDashboardPhase3,
+    getDashboardMoneyWastedInAds,
+    clearDashboardEconomicsMemo,
     getAdsKeywordsPerformance,
     summarizeBuyBoxDays,
     // Exported for tests: the dashboard's TACoS must divide by total sales over the PPC window.

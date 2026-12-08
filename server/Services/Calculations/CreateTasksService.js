@@ -1398,6 +1398,9 @@ class CreateTaskService {
                 throw new Error('Task not found');
             }
 
+            // The saved "What to fix first" / "Top Products" copies no longer match the tasks.
+            require('./TaskViewsFreshness.js').noteTaskViewsChanged(userId, task.country, task.region);
+
             // Un-ticking something the team's closed Zoho task had marked done: note it, so the
             // matching can be judged (ESF portal → Auto-closed tasks).
             if (status !== 'completed') {

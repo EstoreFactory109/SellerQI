@@ -62,10 +62,11 @@ const emptyResult = (data, error) => ({
  * normally just reads that copy: milliseconds, whatever the account's size. Building it live
  * walks every open task, which is fine for a small account and 8-20 s for a large one.
  *
- *  - a current-format saved copy is served as it is;
- *  - an old-format or missing copy is built live when the account is small enough;
- *  - a large account with only an old-format copy keeps showing it (flagged) until the next
- *    daily run replaces it; a large account with no copy at all is built live.
+ *  - a current-format copy no task has changed since is served as it is;
+ *  - otherwise a small account is built live (and a fresh copy saved for the next load);
+ *  - a large account keeps its saved copy on screen (flagged awaitingRefresh) while a background
+ *    rebuild saves a fresh one; a large account with no copy at all gets a "being prepared"
+ *    answer at once (flagged preparing) while the background rebuild saves its first copy.
  *
  * @returns {Promise<{ data: Object, message: string }>}
  */
@@ -74,10 +75,12 @@ async function getTopProductsForMarketplace(userId, country, region) {
     const TaskGroups = require('./TaskOpportunityGroupsService.js');
     const { getCurrencyCode } = require('../../utils/marketplaceCurrency.js');
 
+    const { isSavedCopyFresh, refreshInBackground, clearSavedViewCaches } = require('./TaskViewsFreshness.js');
+
     const storedDoc = await TopProductsService.getTopProducts(userId, country, region);
     const stored = storedDoc ? (typeof storedDoc.toObject === 'function' ? storedDoc.toObject() : storedDoc) : null;
 
-    if (stored && (stored.copyVersion || 1) >= TopProductsService.COPY_VERSION) {
+    if (stored && (stored.copyVersion || 1) >= TopProductsService.COPY_VERSION && isSavedCopyFresh(stored)) {
         return {
             data: { currencyCode: getCurrencyCode(country), ...stored, shipments: stored.shipments || [] },
             message: 'Top products fetched successfully',
@@ -92,11 +95,25 @@ async function getTopProductsForMarketplace(userId, country, region) {
         openTasks = await TaskItem.countDocuments(TaskGroups.openTasksFilter(userId, country, region));
     }
 
-    if (stored && openTasks > LIVE_MAX_TASKS) {
-        return {
-            data: { currencyCode: getCurrencyCode(country), ...stored, shipments: stored.shipments || [], awaitingRefresh: true },
-            message: 'Top products fetched successfully',
-        };
+    // The daily job's own builder (deterministic, no AI); 'manual' skips its throttle.
+    const key = `top-products:${userId}:${country}:${region}`;
+    const rebuild = () => TopProductsService.calculateAndStoreTopProducts(userId, country, region, 'manual');
+
+    if (openTasks > LIVE_MAX_TASKS) {
+        // The cached page answers go once the fresh copy is saved, so the next load shows it.
+        refreshInBackground(key, async () => {
+            await rebuild();
+            await clearSavedViewCaches(userId, country, region);
+        });
+        if (stored) {
+            return {
+                data: { currencyCode: getCurrencyCode(country), ...stored, shipments: stored.shipments || [], awaitingRefresh: true },
+                message: 'Top products fetched successfully',
+            };
+        }
+        // Nothing saved yet: building it here would hold the page about 20 s. Answer now.
+        const pending = emptyResult({ currencyCode: getCurrencyCode(country), preparing: true, awaitingRefresh: true }, 'Being prepared');
+        return { ...pending, message: 'Top products are being prepared' };
     }
 
     const ranked = await TaskGroups.getTopProductsToFix(userId, country, region);
@@ -106,6 +123,9 @@ async function getTopProductsForMarketplace(userId, country, region) {
         country,
         buildDeterministic: TopProductsService.buildDeterministicSelections,
     });
+
+    // Save a fresh copy so the next load reads it (small accounts: about a second, in the background).
+    if (ranked && ranked.success) refreshInBackground(key, rebuild);
 
     if (data && (data.products.length > 0 || (data.shipments || []).length > 0)) {
         return {

@@ -288,8 +288,10 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
         if (!THROTTLE_EXEMPT_SOURCES.includes(source) && minIntervalHours > 0) {
             const existing = await TopProducts.getForAccount(userId, country, region);
             // An old-format record is never "recent enough": it still has shipment rows and
-            // AI sentences that do not fit, so it is always rebuilt.
-            if (existing?.generatedAt && (existing.copyVersion || 1) >= COPY_VERSION) {
+            // AI sentences that do not fit, so it is always rebuilt. Nor is one a task has
+            // changed since (TaskViewsFreshness).
+            const { isSavedCopyFresh } = require('../Calculations/TaskViewsFreshness.js');
+            if (existing?.generatedAt && (existing.copyVersion || 1) >= COPY_VERSION && isSavedCopyFresh(existing)) {
                 const ageHours = (Date.now() - new Date(existing.generatedAt).getTime()) / 3600000;
                 if (ageHours < minIntervalHours) {
                     logger.info('[TopProducts] Skipping regeneration — generated recently', {
@@ -302,6 +304,8 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             }
         }
 
+        // Saved as when the build started: a task changed while it runs marks it out of date.
+        const generatedAt = new Date(startTime);
         const ranked = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
         if (!ranked.success) return { success: false, error: ranked.error };
 
@@ -316,7 +320,8 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
                 totalRecoverableAmount: 0, unattributedAmount: 0, source,
                 shipments: ranked.shipments || [],
                 oneTimeRecoverable: ranked.oneTimeRecoverable || 0,
-                copyVersion: COPY_VERSION
+                copyVersion: COPY_VERSION,
+                generatedAt
             });
             return { success: true, data: saved, duration: Date.now() - startTime };
         }
@@ -353,6 +358,7 @@ async function calculateAndStoreTopProducts(userId, country, region, source = 's
             unattributedAmount,
             shipments: ranked.shipments || [],
             copyVersion: COPY_VERSION,
+            generatedAt,
             source,
             model,
             tokensUsed,

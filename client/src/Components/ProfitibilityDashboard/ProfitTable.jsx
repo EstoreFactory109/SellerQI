@@ -10,6 +10,7 @@ import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js';
 import axiosInstance from '../../config/axios.config';
 import { SkeletonBar } from '../Skeleton/Skeleton.jsx';
 import { COLORS } from '../Shared/index.js';
+import useProductNames from '../../hooks/useProductNames.js';
 
 // Currency symbol mapping by country code
 const CURRENCY_SYMBOLS = {
@@ -87,8 +88,24 @@ const ProfitTable = ({
     const lastProcessedProductsRef = useRef(null);
     
     // Get profitability data from Redux store
-    const profitibilityData = useSelector((state) => state.Dashboard.DashBoardInfo?.profitibilityData) || [];
-    const totalProducts = useSelector((state) => state.Dashboard.DashBoardInfo?.TotalProduct) || [];
+    const profitibilityDataRaw = useSelector((state) => state.Dashboard.DashBoardInfo?.profitibilityData);
+    const profitibilityData = profitibilityDataRaw || [];
+    // Names/SKUs for the ASINs this table shows (rows, their parents, legacy rows). The whole
+    // product list used to come from the Dashboard's phase 3 (MBs on big accounts).
+    const productNameAsins = useMemo(() => {
+        const set = new Set();
+        const asinToParent = financeDashRelationships?.asinToParent || {};
+        for (const row of Array.isArray(financeDashAsinWise) ? financeDashAsinWise : []) {
+            if (!row?.asin) continue;
+            set.add(row.asin);
+            if (asinToParent[row.asin]) set.add(asinToParent[row.asin]);
+        }
+        for (const row of Array.isArray(profitibilityDataRaw) ? profitibilityDataRaw : []) {
+            if (row?.asin) set.add(row.asin);
+        }
+        return [...set];
+    }, [financeDashAsinWise, financeDashRelationships, profitibilityDataRaw]);
+    const { products: totalProducts } = useProductNames(productNameAsins);
     
     // Get EconomicsMetrics data from Redux store (preferred source for fees and gross profit)
     // Note: Backend returns 'economicsMetrics' (lowercase 'e')

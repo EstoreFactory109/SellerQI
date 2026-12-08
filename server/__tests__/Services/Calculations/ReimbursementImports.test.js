@@ -35,6 +35,8 @@ const {
     calculateLostInventoryReimbursement,
     calculateDamagedInventoryReimbursement,
     calculateDisposedInventoryReimbursement,
+    clearSellerPricingMemo,
+    SELLER_PRICING_FIELDS,
 } = require('../../../Services/Calculations/Reimbursement.js');
 
 const USER = '6a40e42712ce56d674f734a0';
@@ -54,8 +56,15 @@ const fbaData = {
     fbaData: [{ asin: 'B0TESTASIN', fnsku: 'X00TESTFN', sku: 'SKU-1', 'estimated-fee-total': '5.00' }],
 };
 
+// Seller.findOne(...).select(fields).lean(): only ASIN, SKU and price are read.
+const sellerQuery = (doc) => {
+    const q = { select: jest.fn(() => q), lean: jest.fn(async () => doc) };
+    return q;
+};
+
 beforeEach(() => {
-    Seller.findOne.mockResolvedValue(sellerDoc);
+    clearSellerPricingMemo();
+    Seller.findOne.mockImplementation(() => sellerQuery(sellerDoc));
     getProductWiseFBAData.mockResolvedValue(fbaData);
 });
 
@@ -181,5 +190,39 @@ describe('Reimbursement.js has no undefined identifiers', () => {
         } finally {
             fs.unlinkSync(tmp);
         }
+    });
+});
+
+describe('the seller document is read lightly, once per visit', () => {
+    const summaryRows = { data: [{ date: '09/2026', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', title: 'Widget', lost: '-5', found: '1', damaged: '2' }] };
+    const detailRows = { data: [
+        { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'E', reference_id: 'R1', unreconciled_quantity: '2', quantity: '-2' },
+        { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'D', disposition: 'SELLABLE', reference_id: 'D1', quantity: '-3' },
+    ] };
+
+    test('only ASIN, SKU and price of the products, as plain objects', async () => {
+        getLedgerSummaryViewData.mockResolvedValue(summaryRows);
+        getFBAReimbursementsData.mockResolvedValue({ data: [] });
+        await calculateLostInventoryReimbursement(USER, COUNTRY, REGION);
+        const query = Seller.findOne.mock.results[0].value;
+        expect(query.select).toHaveBeenCalledWith(SELLER_PRICING_FIELDS);
+        expect(SELLER_PRICING_FIELDS.split(' ').sort()).toEqual([
+            'sellerAccount.country', 'sellerAccount.products.asin', 'sellerAccount.products.price',
+            'sellerAccount.products.sku', 'sellerAccount.region',
+        ]);
+        expect(query.lean).toHaveBeenCalled();
+    });
+
+    test('calculations run together share one load', async () => {
+        getLedgerSummaryViewData.mockResolvedValue(summaryRows);
+        getLedgerDetailViewData.mockResolvedValue(detailRows);
+        getFBAReimbursementsData.mockResolvedValue({ data: [] });
+        const results = await Promise.all([
+            calculateLostInventoryReimbursement(USER, COUNTRY, REGION),
+            calculateDamagedInventoryReimbursement(USER, COUNTRY, REGION),
+            calculateDisposedInventoryReimbursement(USER, COUNTRY, REGION),
+        ]);
+        expect(results.map((r) => r.success)).toEqual([true, true, true]);
+        expect(Seller.findOne).toHaveBeenCalledTimes(1);
     });
 });

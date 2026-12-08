@@ -200,7 +200,10 @@ export const useProductCheckerData = (autoFetch = false) => {
  * - Phase 3: Charts (~200ms) - datewiseSales, ppcDateWiseMetrics, orders, products
  * - Phase 4: Top Products (~50ms) - top 4 products by issues
  */
-export const useDashboardData = (autoFetch = true) => {
+export const useDashboardData = (autoFetch = true, { withTop4 = false } = {}) => {
+    // withTop4: the top-4 / top-priority product lists are shown only by the Demo dashboard.
+    // The live Dashboard never renders them, and on big accounts those two calls load the whole
+    // seller document (1-10 s), so they are fetched only when a page asks for them.
     const dispatch = useDispatch();
     
     // Get all 4 phase states
@@ -229,7 +232,7 @@ export const useDashboardData = (autoFetch = true) => {
             const needsPhase1 = !phase1State.data && !phase1State.loading;
             const needsPhase2 = !phase2State.data && !phase2State.loading;
             const needsPhase3 = !phase3State.data && !phase3State.loading;
-            const needsPhase4 = !phase4State.data && !phase4State.loading;
+            const needsPhase4 = withTop4 && !phase4State.data && !phase4State.loading;
             
             if (needsPhase1 || needsPhase2 || needsPhase3 || needsPhase4) {
                 hasFetchedRef.current = true;
@@ -243,10 +246,10 @@ export const useDashboardData = (autoFetch = true) => {
         }
         
         // Reset ref when all data is loaded (for refresh scenarios)
-        if (phase1State.data && phase2State.data && phase3State.data && phase4State.data) {
+        if (phase1State.data && phase2State.data && phase3State.data && (!withTop4 || phase4State.data)) {
             hasFetchedRef.current = false;
         }
-    }, [autoFetch, phase1State.data, phase1State.loading, phase2State.data, phase2State.loading, 
+    }, [autoFetch, withTop4, phase1State.data, phase1State.loading, phase2State.data, phase2State.loading, 
         phase3State.data, phase3State.loading, phase4State.data, phase4State.loading, dispatch]);
     
     // Merge all phase data
@@ -294,14 +297,10 @@ export const useDashboardData = (autoFetch = true) => {
         buyBoxSummary: p2.buyBoxSummary || {},
         
         // Phase 3: Charts and arrays
+        // Only what the screens show: the product list, order rows and a second PPC series were
+        // dropped from phase 3 (5-31 MB on big accounts). Product names come from /product-catalog.
         TotalSales: p3.TotalSales || [],
-        TotalProduct: p3.TotalProduct || [],
-        ActiveProducts: p3.ActiveProducts || [],
-        GetOrderData: p3.GetOrderData || [],
-        totalOrdersCount: p3.totalOrdersCount ?? 0,
-        ppcDateWiseMetrics: p3.ppcDateWiseMetrics || [],
         dateWiseTotalCosts: p3.dateWiseTotalCosts || [],
-        moneyWastedInAds: p3.moneyWastedInAds ?? 0,
         
         // Phase 4: Top 4 products
         first: p4Issues.first || null,
@@ -320,19 +319,19 @@ export const useDashboardData = (autoFetch = true) => {
         dispatch(forceRefresh('dashboardPhase1'));
         dispatch(forceRefresh('dashboardPhase2'));
         dispatch(forceRefresh('dashboardPhase3'));
-        dispatch(forceRefresh('top4Products'));
+        if (withTop4) dispatch(forceRefresh('top4Products'));
         hasFetchedRef.current = false;
         
         // Fire all requests simultaneously for parallel loading
         dispatch(fetchDashboardPhase1());
         dispatch(fetchDashboardPhase2());
         dispatch(fetchDashboardPhase3());
-        dispatch(fetchTop4Products());
+        if (withTop4) dispatch(fetchTop4Products());
         // The ads summary for the window on screen is cached for 5 minutes; Refresh must bypass that.
         if (effectiveData.startDate && effectiveData.endDate) {
             dispatch(fetchPPCKPISummary({ startDate: effectiveData.startDate, endDate: effectiveData.endDate, force: true }));
         }
-    }, [dispatch, effectiveData.startDate, effectiveData.endDate]);
+    }, [dispatch, withTop4, effectiveData.startDate, effectiveData.endDate]);
     
     // Manual refetch
     const refetch = useCallback(() => {
@@ -346,8 +345,8 @@ export const useDashboardData = (autoFetch = true) => {
         loadingPhase1: phase1State.loading,
         loadingPhase2: phase2State.loading,
         loadingPhase3: phase3State.loading,
-        loadingTop4: phase4State.loading,
-        error: phase1State.error || phase2State.error || phase3State.error || phase4State.error,
+        loadingTop4: withTop4 && phase4State.loading,
+        error: phase1State.error || phase2State.error || phase3State.error || (withTop4 ? phase4State.error : null),
         lastFetched: phase1State.lastFetched,
         refetch,
         forceRefresh: forceRefreshData,
@@ -356,7 +355,7 @@ export const useDashboardData = (autoFetch = true) => {
         isPhase2Complete: !!phase2State.data,
         isPhase3Complete: !!phase3State.data,
         isPhase4Complete: !!phase4State.data,
-        isFullyLoaded: !!phase1State.data && !!phase2State.data && !!phase3State.data && !!phase4State.data,
+        isFullyLoaded: !!phase1State.data && !!phase2State.data && !!phase3State.data && (!withTop4 || !!phase4State.data),
         // Helper for checking if data is stale
         isStale: phase1State.lastFetched ? (Date.now() - phase1State.lastFetched) > CACHE_TTL_MS : true,
         // Dashboard-specific computed values
@@ -367,9 +366,7 @@ export const useDashboardData = (autoFetch = true) => {
             (finalData.TotalRankingerrors || 0) +
             (finalData.totalErrorInConversion || 0) +
             (finalData.totalErrorInAccount || 0)
-        ) : 0,
-        activeProductsCount: finalData?.ActiveProducts?.length || finalData?.activeProductCount || 0,
-        totalProductsCount: finalData?.TotalProduct?.length || finalData?.totalProductCount || 0
+        ) : 0
     };
 };
 

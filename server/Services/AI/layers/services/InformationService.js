@@ -1,4 +1,4 @@
-const { getDashboardPhase3 } = require('../../../Calculations/DashboardSummaryService.js');
+const { getDashboardMoneyWastedInAds } = require('../../../Calculations/DashboardSummaryService.js');
 const { buildDerivedParityContext } = require('./helpers/FrontendParityCalculations.js');
 const { generateFollowUps } = require('../helpers/FollowUpGenerator.js');
 
@@ -206,8 +206,7 @@ async function handleInformationIntent({ interpretation, unifiedData, question, 
         if (wasted === null) wasted = numeric(metrics?.data?.wastedAds?.totalWastedSpend);
         if (wasted === null) {
             try {
-                const d = await getDashboardPhase3(resolvedContext.userId, resolvedContext.country, resolvedContext.region);
-                if (d?.success) wasted = numeric(d?.data?.moneyWastedInAds);
+                wasted = numeric(await getDashboardMoneyWastedInAds(resolvedContext.userId, resolvedContext.country, resolvedContext.region));
             } catch (e) {}
         }
         if (wasted !== null) {

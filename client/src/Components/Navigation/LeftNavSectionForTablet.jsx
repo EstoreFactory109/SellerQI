@@ -12,7 +12,7 @@ import {setPosition} from '../../redux/slices/MobileMenuSlice.js'
 import { AnimatePresence, motion } from "framer-motion";
 import NavSearch from './NavSearch.jsx';
 import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slices/PageDataSlice.js';
-import { fetchTasks, selectOpenTasksCount, selectOpenTasksCountByCategory } from '../../redux/slices/TasksSlice.js';
+import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, selectTaskCountsReady } from '../../redux/slices/TasksSlice.js';
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
@@ -158,7 +158,7 @@ const LeftNavSection = () => {
     // Open account tasks, the same list the Dashboard's account issues and the Tasks page use; the stored
     // per-check count is only the fallback until the tasks have loaded.
     const openAccountTasks = useSelector((state) => selectOpenTasksCountByCategory(state, 'account'));
-    const tasksLoaded = useSelector((state) => Boolean(state.tasks?.lastFetched));
+    const tasksLoaded = useSelector(selectTaskCountsReady);
     const accountIssuesCount = tasksLoaded ? openAccountTasks : (accountInfo?.totalAccountErrors || 0);
 
     React.useEffect(() => {
@@ -178,15 +178,15 @@ const LeftNavSection = () => {
     }, [yourProductsSummaryState.data, yourProductsSummaryState.loading, dispatch]);
 
     // Real pending Tasks count for the sidebar badge - same tasks list the Tasks page uses.
-    const tasksState = useSelector((state) => state.tasks || { tasks: [], loading: false, lastFetched: null });
     // Same rule as the Tasks page: tasks the system resolved by itself are not pending.
     const pendingTasksCount = useSelector(selectOpenTasksCount);
 
+    // The badges need two numbers, not the task list: ask for the counts (one cheap query). The
+    // Tasks page loads the list itself; once it is in, the badges count from it. Re-asked after a
+    // marketplace switch clears the tasks (fetchTaskCounts skips when it is not needed).
     React.useEffect(() => {
-        if (!tasksState.lastFetched && !tasksState.loading) {
-            dispatch(fetchTasks());
-        }
-    }, [tasksState.lastFetched, tasksState.loading, dispatch]);
+        if (!tasksLoaded) dispatch(fetchTaskCounts());
+    }, [tasksLoaded, dispatch]);
 
     // Real subscription renewal date for the bottom account box - fetched once locally.
     const [nextBillingDate, setNextBillingDate] = useState(null);

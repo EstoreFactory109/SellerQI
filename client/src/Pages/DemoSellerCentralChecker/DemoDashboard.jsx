@@ -90,7 +90,7 @@ const Dashboard = () => {
     isPhase3Complete,
     isPhase4Complete,
     isFullyLoaded
-  } = useDashboardData()
+  } = useDashboardData(true, { withTop4: true })
   
   // Get reimbursement data from Redux (cached)
   const reimbursementData = useSelector(state => state.reimbursement)

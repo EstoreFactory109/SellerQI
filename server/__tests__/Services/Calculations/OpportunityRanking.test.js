@@ -451,7 +451,7 @@ describe('TopOpportunitiesService', () => {
     });
 
     it('skips regeneration when a record was generated inside the interval', async () => {
-      const existing = { opportunities: [{ rank: 1 }], generatedAt: hoursAgo(1), source: 'integration' };
+      const existing = { opportunities: [{ rank: 1 }], generatedAt: hoursAgo(1), source: 'integration', copyVersion: 2 };
       getForAccountSpy.mockResolvedValue(existing);
 
       const result = await TopOpportunitiesService.calculateAndStoreTopOpportunities('u1', 'AU', 'FE', 'integration');
@@ -491,6 +491,21 @@ describe('TopOpportunitiesService', () => {
       expect(getForAccountSpy).not.toHaveBeenCalled();
     });
 
+    // The page serves a current-format copy as it is, so an old-format one (re-priced on every
+    // load before) and one a task has changed since must both be rebuilt, however recent.
+    it('does not throttle a recent old-format record', async () => {
+      getForAccountSpy.mockResolvedValue({ opportunities: [{ rank: 1 }], generatedAt: hoursAgo(1) });
+      const result = await TopOpportunitiesService.calculateAndStoreTopOpportunities('u1', 'AU', 'FE', 'schedule');
+      expect(rankingSpy).toHaveBeenCalled();
+      expect(result.skippedByThrottle).toBeUndefined();
+    });
+
+    it('does not throttle a recent record a task has changed since', async () => {
+      getForAccountSpy.mockResolvedValue({ opportunities: [{ rank: 1 }], generatedAt: hoursAgo(2), tasksChangedAt: hoursAgo(1), copyVersion: 2 });
+      await TopOpportunitiesService.calculateAndStoreTopOpportunities('u1', 'AU', 'FE', 'schedule');
+      expect(rankingSpy).toHaveBeenCalled();
+    });
+
     it('does not throttle a record with no generatedAt', async () => {
       getForAccountSpy.mockResolvedValue({ opportunities: [] }); // legacy/partial doc
 
@@ -520,7 +535,7 @@ describe('TopOpportunitiesService', () => {
       it('skips a record younger than a widened window (Sunday stale-view net)', async () => {
         // Older than the 6h default — would regenerate normally — but the Sunday
         // sweep must leave it alone, or every account generates twice a week.
-        const existing = { opportunities: [{ rank: 1 }], generatedAt: hoursAgo(48) };
+        const existing = { opportunities: [{ rank: 1 }], generatedAt: hoursAgo(48), copyVersion: 2 };
         getForAccountSpy.mockResolvedValue(existing);
 
         const result = await TopOpportunitiesService.calculateAndStoreTopOpportunities(
@@ -543,7 +558,7 @@ describe('TopOpportunitiesService', () => {
       });
 
       it('falls back to the default window when no option is given', async () => {
-        getForAccountSpy.mockResolvedValue({ generatedAt: hoursAgo(1) });
+        getForAccountSpy.mockResolvedValue({ generatedAt: hoursAgo(1), copyVersion: 2 });
 
         const result = await TopOpportunitiesService.calculateAndStoreTopOpportunities('u1', 'AU', 'FE', 'schedule', {});
 

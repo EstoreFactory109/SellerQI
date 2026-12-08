@@ -38,6 +38,7 @@ import { COLORS, ProductsToFixList } from '../../Components/Shared/index.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import { summarizeProducts, formatProductsAndListings } from '../../utils/productCounts.js';
+import axiosInstance from '../../config/axios.config';
 
 // Helper function to get actual end date (yesterday due to 24-hour data delay)
 const getActualEndDate = () => {
@@ -492,11 +493,20 @@ const ProfitabilityDashboard = () => {
   }, [queryDates.ready, queryDates.startDate, queryDates.endDate, adWindow.apiSpend, adWindow.apiSales, adWindow.adsDataPresent, marketplaceCountry, reclaimsVat, currency, financeDashTotals, hasFinanceData, financeDashOverhead, financeDashAsinWise, cogsValues, cogsCompletion]);
 
   // Prepare data for CSV/Excel export
-  const prepareProfitabilityData = () => {
+  const prepareProfitabilityData = async () => {
     // No finance data: nothing real to export. Returning null tells DownloadReport the user was already told.
     if (financeDashFetched && !financeDashLoading && !hasFinanceData) {
       alert('No finance data is available for this period yet, so there is nothing to export.');
       return null;
+    }
+    // The full product list (names, brand, price) is loaded only for the export: pages no longer
+    // receive it with the Dashboard. If it fails the export still goes out, with ASINs only.
+    let catalogProducts = [];
+    try {
+      const res = await axiosInstance.get('/api/pagewise/product-catalog');
+      catalogProducts = Array.isArray(res.data?.data?.products) ? res.data.data.products : [];
+    } catch (e) {
+      catalogProducts = [];
     }
     try {
       devLog('=== Starting profitability data preparation ===');
@@ -709,7 +719,7 @@ const ProfitabilityDashboard = () => {
       csvData.push(['ASIN', 'Product Name', 'Units Sold', 'Sales Revenue', 'Revenue per Unit', 'COGS/Unit', 'COGS %', 'Total COGS', 'Ad Spend', 'Ad Spend %', 'Amazon Fees', 'Fees %', 'Gross Profit', 'Net Profit (with COGS)', 'Profit Margin %', 'Status', 'Issues', 'Recommendations']);
       
       // Get product details and COGS values to match the table display exactly
-      const totalProducts = dashboardCatalog?.TotalProduct || [];
+      const totalProducts = catalogProducts;
       const productDetailsMap = new Map();
       totalProducts.forEach(product => {
         productDetailsMap.set(product.asin, product);
@@ -839,7 +849,7 @@ const ProfitabilityDashboard = () => {
       csvData.push([`Sales by Products - Total: ${salesByProducts.length} products`]);
       csvData.push(['ASIN', 'Product Name', 'Quantity Sold', 'Sales Amount']);
       
-      const totalProducts = dashboardCatalog?.TotalProduct || [];
+      const totalProducts = catalogProducts;
       const productDetailsMap = new Map();
       totalProducts.forEach(product => {
         productDetailsMap.set(product.asin, product);
@@ -858,7 +868,7 @@ const ProfitabilityDashboard = () => {
     }
     
     // Add Total Products data - ALL PRODUCTS
-    const totalProducts = dashboardCatalog?.TotalProduct || [];
+    const totalProducts = catalogProducts;
     if (totalProducts.length > 0) {
       const catalogCounts = summarizeProducts(totalProducts);
       csvData.push([`All Products Catalog - Total: ${formatProductsAndListings(catalogCounts.products, catalogCounts.listings)} (one row per listing)`]);
@@ -1038,7 +1048,7 @@ const ProfitabilityDashboard = () => {
       csvData.push(['Product-wise Sponsored Ads Performance Data']);
       csvData.push(['ASIN', 'Product Name', 'Impressions', 'Clicks', 'CTR %', 'Spend', 'Sales', 'ACOS %', 'ROAS']);
       
-      const totalProducts = dashboardCatalog?.TotalProduct || [];
+      const totalProducts = catalogProducts;
       const productDetailsMap = new Map();
       totalProducts.forEach(product => {
         productDetailsMap.set(product.asin, product);

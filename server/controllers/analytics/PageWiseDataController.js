@@ -927,6 +927,39 @@ const getTasksData = asyncHandler(async (req, res) => {
 });
 
 /**
+ * GET /api/pagewise/tasks/counts
+ * Open tasks for the sidebar badges: the total and per category (e.g. 'account'). Open means the
+ * same as on the Tasks page: not done by the seller and not resolved by the system
+ * (TaskItem.OPEN_STATUSES). One indexed count query instead of the full task list, which every
+ * page used to download for two numbers (12-33 s and 14-26 MB on big accounts).
+ */
+const getTaskCounts = asyncHandler(async (req, res) => {
+    const { userId, country, region } = req;
+    if (!userId || !country || !region) {
+        return res.status(400).json(new ApiError(400, 'User ID, country, and region are required'));
+    }
+    try {
+        const mongoose = require('mongoose');
+        const TaskItem = require('../../models/MCP/TaskItemModel.js');
+        const userObjectId = mongoose.Types.ObjectId.isValid(String(userId)) ? new mongoose.Types.ObjectId(String(userId)) : userId;
+        const rows = await TaskItem.aggregate([
+            { $match: { userId: userObjectId, country, region, status: { $in: TaskItem.OPEN_STATUSES } } },
+            { $group: { _id: '$errorCategory', count: { $sum: 1 } } },
+        ]);
+        const byCategory = {};
+        let open = 0;
+        for (const row of rows) {
+            byCategory[row._id || 'other'] = (byCategory[row._id || 'other'] || 0) + row.count;
+            open += row.count;
+        }
+        return res.status(200).json(new ApiResponse(200, { open, byCategory }, 'Task counts retrieved'));
+    } catch (error) {
+        logger.error('Error in getTaskCounts:', { message: error.message });
+        return res.status(500).json(new ApiError(500, `Error getting task counts: ${error.message}`));
+    }
+});
+
+/**
  * Update task status
  */
 /**
@@ -975,6 +1008,7 @@ const confirmListingChanges = asyncHandler(async (req, res) => {
         ? await ListingChangeEvent.updateMany({ _id: { $in: ids }, User: req.userId, country: req.country, region: req.region }, { $set: { sellerConfirmed: true } })
         : { modifiedCount: 0 };
     await TaskItem.updateOne({ _id: task._id }, { $set: { status: 'completed', completedAt: new Date(), stillDetected: false } });
+    require('../../Services/Calculations/TaskViewsFreshness.js').noteTaskViewsChanged(req.userId, req.country, req.region);
     return res.status(200).json(new ApiResponse(200, { confirmed: updated.modifiedCount || 0 }, 'Marked as your change'));
 });
 
@@ -4285,8 +4319,69 @@ const getDashboardPhase2 = asyncHandler(async (req, res) => {
 });
 
 /**
- * PHASE 3: Charts and arrays (~200ms)
- * Returns: datewiseSales, ppcDateWiseMetrics, orders, products, adsKeywordsData
+ * The account's products as a light list (asin, sku, name, status, brand, price) for name
+ * lookups on Tasks and Profitability. Replaces the full product array phase 3 used to send.
+ */
+const getProductCatalog = asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const Region = req.region;
+    const Country = req.country;
+
+    if (!userId || !Country || !Region) {
+        return res.status(400).json(
+            new ApiError(400, 'User ID, country, and region are required')
+        );
+    }
+
+    try {
+        const { getProductCatalog: loadCatalog } = require('../../Services/Calculations/ProductCatalogService.js');
+        const products = await loadCatalog(userId, Country, Region);
+        return res.status(200).json(
+            new ApiResponse(200, { products }, "Product catalog retrieved")
+        );
+    } catch (error) {
+        logger.error("Error in getProductCatalog:", { message: error.message, stack: error.stack });
+        return res.status(500).json(
+            new ApiError(500, `Error getting product catalog: ${error.message}`)
+        );
+    }
+});
+
+/**
+ * Names/SKUs for the given ASINs only (body: { asins: [...] }, up to 1000), so a page loads names
+ * for the rows it shows instead of every product.
+ */
+const lookupProductCatalog = asyncHandler(async (req, res) => {
+    const userId = req.userId;
+    const Region = req.region;
+    const Country = req.country;
+    const asins = req.body?.asins;
+
+    if (!userId || !Country || !Region) {
+        return res.status(400).json(
+            new ApiError(400, 'User ID, country, and region are required')
+        );
+    }
+    if (!Array.isArray(asins)) {
+        return res.status(400).json(new ApiError(400, 'asins must be an array'));
+    }
+
+    try {
+        const { getProductCatalog: loadCatalog } = require('../../Services/Calculations/ProductCatalogService.js');
+        const products = await loadCatalog(userId, Country, Region, { asins });
+        return res.status(200).json(
+            new ApiResponse(200, { products }, "Product names retrieved")
+        );
+    } catch (error) {
+        logger.error("Error in lookupProductCatalog:", { message: error.message, stack: error.stack });
+        return res.status(500).json(
+            new ApiError(500, `Error looking up products: ${error.message}`)
+        );
+    }
+});
+
+/**
+ * PHASE 3: Charts (date-wise sales and PPC cost series only)
  */
 const getDashboardPhase3 = asyncHandler(async (req, res) => {
     const startTime = Date.now();
@@ -4372,6 +4467,7 @@ module.exports = {
     getReimbursementData,
     getTasksData,
     updateTaskStatus,
+    getTaskCounts,
     getInventoryData,
     getAsinWiseSalesData,
     getYourProductsData,
@@ -4406,6 +4502,8 @@ module.exports = {
     getDashboardPhase1,
     getDashboardPhase2,
     getDashboardPhase3,
+    getProductCatalog,
+    lookupProductCatalog,
     // Phased profitability endpoints (parallel loading)
     getProfitabilityMetrics,
     getProfitabilityChart,

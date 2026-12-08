@@ -40,6 +40,10 @@ import { healthDataMissing, healthWord, healthSummary } from '../../utils/health
  * A seller with ONE marketplace gets the same switcher ("All marketplaces" or their marketplace),
  * but opens on that marketplace's full Dashboard: "All" would only repeat it as a single section.
  */
+// "What to fix first" still being prepared server-side: ask again every 15 s, for up to 2 minutes.
+const TOP_OPPS_RETRY_MS = 15000;
+const TOP_OPPS_MAX_RETRIES = 8;
+
 const Dashboard = () => {
   const { isAll, select, marketplaces } = useMarketplace({ allowAll: ALL_MARKETPLACES_DASHBOARD })
   const [searchParams] = useSearchParams()
@@ -296,7 +300,8 @@ const DashboardContent = () => {
   
   // Money wasted for custom calendar range (fetched from Campaign Audit aggregation API)
   const [customRangeMoneyWasted, setCustomRangeMoneyWasted] = useState(null);
-  const [customRangeMoneyWastedLoading, setCustomRangeMoneyWastedLoading] = useState(false);
+  // Starts true: the verdict waits for this figure, and the fetch below always runs once phase 1 is in.
+  const [customRangeMoneyWastedLoading, setCustomRangeMoneyWastedLoading] = useState(true);
 
   // AI-ranked "Top things to fix" — the top 5-6 money-recovery actions chosen by
   // OpenAI from a pre-ranked shortlist of grouped issues (see
@@ -307,22 +312,38 @@ const DashboardContent = () => {
 
   useEffect(() => {
     let cancelled = false;
+    let timer = null;
+    let attempts = 0;
 
-    axiosInstance
-      .get('/api/pagewise/top-opportunities')
-      .then((res) => {
-        if (!cancelled) setTopOpportunities(res.data?.data ?? null);
-      })
-      .catch(() => {
-        // Fails open — visibleFixes below falls back to the heuristic list.
-        if (!cancelled) setTopOpportunities(null);
-      })
-      .finally(() => {
-        if (!cancelled) setTopOpportunitiesLoading(false);
-      });
+    // A big account with no saved list yet gets `preparing` at once while the server builds it
+    // (about half a minute): ask again until it is ready, rather than holding the page or
+    // telling the seller nothing needs attention.
+    const load = () => {
+      axiosInstance
+        .get('/api/pagewise/top-opportunities')
+        .then((res) => {
+          if (cancelled) return;
+          const data = res.data?.data ?? null;
+          if (data?.preparing && attempts < TOP_OPPS_MAX_RETRIES) {
+            attempts += 1;
+            timer = setTimeout(load, TOP_OPPS_RETRY_MS);
+            return;
+          }
+          setTopOpportunities(data?.preparing ? null : data);
+          setTopOpportunitiesLoading(false);
+        })
+        .catch(() => {
+          // Fails open — visibleFixes below falls back to the heuristic list.
+          if (cancelled) return;
+          setTopOpportunities(null);
+          setTopOpportunitiesLoading(false);
+        });
+    };
+    load();
 
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
     };
   }, []);
 
@@ -470,16 +491,6 @@ const DashboardContent = () => {
 
   // Calculate real data from backend
   
-  // Store filtered orders array where status is Shipped, Unshipped, or PartiallyShipped
-  const totalOrders = dashboardInfo?.GetOrderData?.filter(order => 
-    order?.orderStatus === 'Shipped' || 
-    order?.orderStatus === 'Unshipped' || 
-    order?.orderStatus === 'PartiallyShipped'
-  ) || [];
-  
-  // Get the count of filtered orders
-  const totalOrdersCount = totalOrders.length;
-  
   // Calculate total issues from ProductChecker data
   const totalIssues = (
     (dashboardInfo?.totalProfitabilityErrors || 0) +
@@ -494,17 +505,16 @@ const DashboardContent = () => {
   // used everywhere in the redesigned sections (KPI cards, Verdict Banner, Top Things to Fix).
   const formatFullCurrency = (value) => formatCurrencyWithLocale(value, currency, 2);
 
-  // Money Wasted in Ads — Campaign Audit's wasted-spend total (fetched above); phase-3 summary value is the fallback
+  // Money Wasted in Ads — Campaign Audit's wasted-spend total (fetched above). The server answers 0
+  // (not "nothing") for a window without ads data, so a number here is always for the window on
+  // screen. Phase 3 no longer computes a fallback copy (it cost seconds on every Dashboard load).
   const moneyWastedInAds = useMemo(() => {
-    // The server answers 0 (not "nothing") for a window without ads data, so a number here is always
-    // for the window on screen. Phase 3's figure is another window's: only if the request failed.
     if (customRangeMoneyWasted != null) {
       return customRangeMoneyWasted;
     }
-    return dashboardInfo?.moneyWastedInAds ?? dashboardInfo?.ppcSummary?.moneyWastedInAds ?? 0;
+    return dashboardInfo?.ppcSummary?.moneyWastedInAds ?? 0;
   }, [
     customRangeMoneyWasted,
-    dashboardInfo?.moneyWastedInAds,
     dashboardInfo?.ppcSummary?.moneyWastedInAds,
   ]);
 
@@ -594,7 +604,10 @@ const DashboardContent = () => {
     oneTimeRecoverable > 0 ? `${formatFullCurrency(oneTimeRecoverable)} one-time claims` : null,
     capitalTiedUp > 0 ? `${formatFullCurrency(capitalTiedUp)} capital tied up` : null,
   ].filter(Boolean);
-  const verdictDataReady = isPhase2Complete && isPhase3Complete && !reimbursementLoading && !topOpportunitiesLoading;
+  // The verdict needs phase 2 (sales, health), the wasted-spend figure, reimbursements and the
+  // opportunities. It no longer waits for phase 3 (the sales chart), so a slow chart never holds
+  // back the headline.
+  const verdictDataReady = isPhase2Complete && !customRangeMoneyWastedLoading && !reimbursementLoading && !topOpportunitiesLoading;
 
   // Badge per opportunity category — same destinations the
   // old category rows below already used, so "See issues" behaves identically either way.
