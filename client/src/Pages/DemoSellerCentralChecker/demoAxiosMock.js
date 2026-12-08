@@ -17,6 +17,7 @@ import {
 } from './demoMockData.js';
 
 import { DEMO_RECENT_ORDERS, DEMO_ACCOUNT_HISTORY } from './demoMockDataMore.js';
+import { buildTaskOverviewLocal, buildTaskListLocal } from '../../utils/taskPageLocal.js';
 
 const DEMO_PREFIX = '/seller-central-checker-demo';
 
@@ -781,6 +782,22 @@ export const initDemoAxiosMock = () => {
     // Tasks
     if (method === 'get' && pathname === '/api/pagewise/tasks') {
       return makeNestedDataResponse(config, tasksState);
+    }
+
+    // The Tasks page a page at a time (server TaskPageService), built from the demo's tasks.
+    if (method === 'get' && ['/api/pagewise/tasks/overview', '/api/pagewise/tasks/list', '/api/pagewise/tasks/counts'].includes(pathname)) {
+      const taskQuery = { ...Object.fromEntries(params), ...(config.params || {}) };
+      const demoTasks = Array.isArray(tasksState?.tasks) ? tasksState.tasks : [];
+      if (pathname === '/api/pagewise/tasks/list') return makeNestedDataResponse(config, buildTaskListLocal(demoTasks, taskQuery));
+      const overview = buildTaskOverviewLocal(demoTasks, taskQuery, {
+        groups: tasksState?.groups || [],
+        financialSummary: tasksState?.financialSummary ?? null,
+        taskRenewalDate: tasksState?.taskRenewalDate ?? null,
+      });
+      if (pathname === '/api/pagewise/tasks/counts') {
+        return makeNestedDataResponse(config, { open: overview.counts.open, byCategory: overview.counts.openByCategory });
+      }
+      return makeNestedDataResponse(config, overview);
     }
 
     if (method === 'put' && pathname === '/api/pagewise/tasks/status') {

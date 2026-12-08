@@ -199,6 +199,8 @@ function withoutUndefined(obj) {
     return out;
 }
 
+const { taskSortFields } = require('./TaskSortFields.js');
+
 const CONTENT_FIELDS = ['productName', 'error', 'solution', 'renderData', 'amount', 'amountIsEstimated', 'capitalAmount'];
 
 /**
@@ -263,26 +265,25 @@ function planReconcile({ existing = [], desired = [], coverage = {}, priorRailTr
         const content = contentOf(want);
 
         if (!have) {
-            ops.push({
-                insertOne: {
-                    document: {
-                        userId: scope.userId,
-                        country: scope.country,
-                        region: scope.region,
-                        taskId: want.taskId,
-                        identityKey: k,
-                        asin: want.asin,
-                        errorCategory: want.errorCategory,
-                        errorType: want.errorType,
-                        ...withoutUndefined(content),
-                        status: 'pending',
-                        firstSeenAt: now,
-                        lastSeenAt: now,
-                        reopenCount: 0,
-                        stillDetected: false
-                    }
-                }
-            });
+            const document = {
+                userId: scope.userId,
+                country: scope.country,
+                region: scope.region,
+                taskId: want.taskId,
+                identityKey: k,
+                asin: want.asin,
+                errorCategory: want.errorCategory,
+                errorType: want.errorType,
+                ...withoutUndefined(content),
+                status: 'pending',
+                firstSeenAt: now,
+                lastSeenAt: now,
+                reopenCount: 0,
+                stillDetected: false
+            };
+            // The Tasks page's sort/filter keys (TaskSortFields), stored so MongoDB can page it.
+            Object.assign(document, taskSortFields(document));
+            ops.push({ insertOne: { document } });
             summary.inserted++;
             summary.openAmountAfter += content.amount;
             continue;
@@ -312,6 +313,14 @@ function planReconcile({ existing = [], desired = [], coverage = {}, priorRailTr
         // Rides along with any write; never a reason to write on its own (the migration
         // backfills identities; matching does not need them stored).
         if (have.identityKey !== k) $set.identityKey = k;
+
+        // What the page sorts and searches on follows the content: recompute it from the task
+        // as it will be after this write.
+        if (contentChanged) {
+            const after = { ...have, ...withoutUndefined(content), ...$set };
+            for (const f of Object.keys($unset)) delete after[f];
+            Object.assign($set, taskSortFields(after));
+        }
 
         let status = have.status;
         const gotWorse = severityRank(want) > severityRank(have);

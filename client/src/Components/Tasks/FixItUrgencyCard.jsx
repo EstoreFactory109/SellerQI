@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle, ShieldAlert, Wrench, TrendingDown, ArrowRight } from 'lucide-react';
 import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
-import { packageValue } from '../../utils/taskUrgency.js';
+import { packageValueFromAmounts } from '../../utils/taskUrgency.js';
 import { MONEY_KIND, moneyKindOf, moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { FIX_IT_PACKAGES } from './FixItPackagesModal.jsx';
 
@@ -32,10 +32,12 @@ const CATEGORY_NAMES = {
   conversion: 'conversion',
 };
 
-const partsFor = (tasks, kind) => {
+// The issue types carrying money of `kind`, from the per-type totals (urgency.leaks).
+const partsFor = (leaks, kind) => {
   const seen = new Set();
-  for (const t of tasks) {
-    if (moneyKindOf(t) === kind && Number(t.amount) > 0 && KIND_PARTS[t.errorType]) seen.add(KIND_PARTS[t.errorType]);
+  for (const l of leaks || []) {
+    const errorType = String(l.key || '').split(':').slice(1).join(':');
+    if (moneyKindOf({ errorType }) === kind && Number(l.amount) > 0 && KIND_PARTS[errorType]) seen.add(KIND_PARTS[errorType]);
   }
   return [...seen];
 };
@@ -52,7 +54,8 @@ const fmt = (n, currency, decimals = 0) => formatCurrencyWithLocale(n, currency,
  *
  * @param {Object} props
  * @param {Object} props.urgency - summarizeUrgency() result
- * @param {Array} props.openTasks
+ * @param {Object} props.openSummary - what the server summed over the open tasks:
+ *   {topProfitAmounts, pricedProfitCount, openByCategory} (GET /tasks/overview)
  * @param {number} props.totalTasks - every task for the marketplace, any status
  * @param {string} props.currency - marketplace currency symbol
  * @param {(source: string) => void} [props.onFix] Without it there is no "Fix it now" button
@@ -62,7 +65,7 @@ const fmt = (n, currency, decimals = 0) => formatCurrencyWithLocale(n, currency,
  *   only said when Amazon does not rate the account Healthy and normal; without it,
  *   the cautious wording stays.
  */
-const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = '$', onFix, accountHealth = null }) => {
+const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency = '$', onFix, accountHealth = null }) => {
   const hasMoney = urgency.monthlyRecoverable > 0;
   const risks = urgency.accountRisks || [];
   const hasRisk = risks.length > 0;
@@ -97,12 +100,11 @@ const FixItUrgencyCard = ({ urgency, openTasks = [], totalTasks = 0, currency = 
 
   // Only recurring-profit tasks are valued here, like the headline; lost sales and claims are
   // different kinds of money and are not added into "individual task impact".
-  const profitTasks = openTasks.filter((t) => moneyKindOf(t) === MONEY_KIND.PROFIT);
-  const pricedCount = profitTasks.filter((t) => Number(t.amount) > 0).length;
-  const trial = packageValue(profitTasks, TRIAL_TASKS);
-  const salesParts = partsFor(openTasks, MONEY_KIND.REVENUE);
-  const claimParts = partsFor(openTasks, MONEY_KIND.ONE_TIME);
-  const byCategory = openTasks.reduce((m, t) => m.set(t.errorCategory, (m.get(t.errorCategory) || 0) + 1), new Map());
+  const pricedCount = Number(openSummary.pricedProfitCount) || 0;
+  const trial = packageValueFromAmounts(openSummary.topProfitAmounts || [], TRIAL_TASKS);
+  const salesParts = partsFor(urgency.leaks, MONEY_KIND.REVENUE);
+  const claimParts = partsFor(urgency.leaks, MONEY_KIND.ONE_TIME);
+  const byCategory = new Map(Object.entries(openSummary.openByCategory || {}).filter(([, n]) => n > 0));
   const categoryText = joinList([...byCategory.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => CATEGORY_NAMES[c] || c).slice(0, 3));
   const usd = currency === '$';
   const leaks = (urgency.leaks || []).filter((l) => l.title).slice(0, MAX_LEAKS).map((l) => {

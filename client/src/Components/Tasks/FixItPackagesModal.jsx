@@ -4,7 +4,7 @@ import { Check, X } from 'lucide-react';
 import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import {
-  packageValue,
+  packageValueFromAmounts,
   recommendPackageId,
 } from '../../utils/taskUrgency.js';
 import { trackEvent } from '../../utils/analytics.js';
@@ -63,10 +63,11 @@ const PRICE_CURRENCY = '$';
  * @param {boolean} props.open
  * @param {() => void} props.onClose
  * @param {(pkg) => void} [props.onPurchase]
- * @param {Array} [props.openTasks] - tasks still to do, with `amount`
+ * @param {number} [props.openCount] - tasks still to do
+ * @param {number[]} [props.topAmounts] - the open tasks' amounts, biggest first (top 60)
  * @param {string} [props.currency] - the marketplace currency symbol for task amounts
  */
-const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '$', purchasing = false, purchaseError = '', availability, marketplaceLabel = '' }) => {
+const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmounts = [], currency = '$', purchasing = false, purchaseError = '', availability, marketplaceLabel = '' }) => {
   const [selectedId, setSelectedId] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -89,8 +90,8 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
   if (!open) return null;
 
   const selected = FIX_IT_PACKAGES.find((p) => p.id === selectedId) || null;
-  const hasTasks = Array.isArray(openTasks) && openTasks.length > 0;
-  const recommendedId = hasTasks ? recommendPackageId(openTasks.length) : null;
+  const hasTasks = openCount > 0;
+  const recommendedId = hasTasks ? recommendPackageId(openCount) : null;
 
   // undefined: the page does not check (every package open); null: still loading.
   const loadingAvailability = availability === null;
@@ -164,7 +165,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
           {FIX_IT_PACKAGES.map((pkg) => {
             const isOn = pkg.id === selectedId;
             const isRecommended = pkg.id === recommendedId;
-            const value = hasTasks ? packageValue(openTasks, pkg.tasks) : null;
+            const value = hasTasks ? packageValueFromAmounts(topAmounts, Math.min(pkg.tasks, openCount)) : null;
             return (
               <button
                 key={pkg.id}
@@ -194,7 +195,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openTasks, currency = '
                     className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
                     style={{ background: COLORS.accent, color: '#061021' }}
                   >
-                    Recommended for your {openTasks.length} {openTasks.length === 1 ? 'task' : 'tasks'}
+                    Recommended for your {openCount} {openCount === 1 ? 'task' : 'tasks'}
                   </span>
                 )}
                 <div className="flex items-center justify-between gap-2">

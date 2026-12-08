@@ -31,6 +31,9 @@ const {
     getKeywordAnalysisData,
     getReimbursementData,
     getTasksData,
+    getTasksOverview,
+    getTasksList,
+    exportTasksCsv,
     updateTaskStatus,
     getTaskCounts,
     approveTaskActions,
@@ -604,6 +607,11 @@ router.get('/account-history', auth, getLocation, analyseDataCache(3600, 'accoun
 router.get('/tasks', auth, getLocation, getTasksData);
 // Open-task counts for the sidebar badges (every page), instead of the full task list.
 router.get('/tasks/counts', auth, getLocation, getTaskCounts);
+// The Tasks page a page at a time (TaskPageService): summary + highlighted rows, the next page
+// of the rest, and the CSV export. Not cached: a tick must show at once.
+router.get('/tasks/overview', auth, getLocation, getTasksOverview);
+router.get('/tasks/list', auth, getLocation, getTasksList);
+router.get('/tasks/export.csv', auth, getLocation, exportTasksCsv);
 
 // Update task status
 router.put('/tasks/status', auth, validateTaskStatusBody, updateTaskStatus);

@@ -6,7 +6,10 @@ import { fetchAccountIssues } from '../../redux/slices/PageDataSlice';
 import { COLORS, STATUS, getStatusConfig, HealthGauge, VerdictBanner, StatusPill } from '../Shared/index.js';
 import ReportHistoryStrip from './ReportHistoryStrip.jsx';
 import { openTasksOf, accountRiskLabel } from '../../utils/taskUrgency.js';
-import { fetchTasks } from '../../redux/slices/TasksSlice.js';
+import useTaskList from '../../hooks/useTaskList.js';
+
+// The open account tasks (GET /tasks/list).
+const ACCOUNT_TASKS_QUERY = { category: 'account', status: 'pending' };
 
 // Names for account tasks that have no check of their own on this page.
 const EXTRA_TASK_LABELS = {
@@ -61,17 +64,10 @@ export default function AccountHealthDashboard() {
 
     const AccountErrors = info?.AccountErrors;
 
-    // Open account tasks: the same list (and rule) as the sidebar Account Issues badge.
-    const taskList = useSelector(state => state.tasks?.tasks);
-    const completedTaskIds = useSelector(state => state.tasks?.completedTasks);
-    const tasksState = useSelector(state => state.tasks || {});
-    const openAccountTasks = openTasksOf(
-        (Array.isArray(taskList) ? taskList : []).filter((t) => t?.errorCategory === 'account'),
-        new Set(completedTaskIds || [])
-    );
-    useEffect(() => {
-        if (!tasksState.lastFetched && !tasksState.loading) dispatch(fetchTasks());
-    }, [tasksState.lastFetched, tasksState.loading, dispatch]);
+    // Open account tasks: the same list (and rule) as the sidebar Account Issues badge, without
+    // downloading every task of the marketplace.
+    const { tasks: accountTaskList } = useTaskList(ACCOUNT_TASKS_QUERY);
+    const openAccountTasks = openTasksOf(accountTaskList, new Set());
 
     // On first mount, if we don't have account issues in Redux, fetch from dedicated endpoint.
     // This fixes the "first load works, reload empty" issue without breaking legacy behavior.

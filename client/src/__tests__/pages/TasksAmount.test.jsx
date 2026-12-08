@@ -11,9 +11,11 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import Tasks from '../../Pages/Tools/Tasks.jsx';
+import tasksReducer from '../../redux/slices/TasksSlice.js';
+import { seedTasksState } from '../helpers/seedTasksPage.js';
 
-// The component dispatches a fetch thunk on mount; stub the network layer so the
-// pre-seeded store state is what renders.
+// The store is seeded with what GET /tasks/overview and the first page of /tasks/list return
+// for these tasks (helpers/seedTasksPage.js), so the page renders without a request.
 // The Fix it packages are on by default (VITE_FIX_IT_PACKAGES=false hides them); the
 // "switched off" block below flips it.
 const flags = vi.hoisted(() => ({ FIX_IT_PACKAGES: true }));
@@ -33,7 +35,8 @@ vi.mock('../../redux/slices/TasksSlice.js', async () => {
   const actual = await vi.importActual('../../redux/slices/TasksSlice.js');
   return {
     ...actual,
-    fetchTasks: () => ({ type: 'tasks/fetchTasks/fulfilled', payload: { tasks: [], taskRenewalDate: null } }),
+    fetchTaskOverview: () => ({ type: 'tasks/fetchTaskOverview/noop' }),
+    fetchTaskRows: () => ({ type: 'tasks/fetchTaskRows/noop' }),
     updateTaskStatus: () => ({ type: 'tasks/updateTaskStatus/noop' }),
   };
 });
@@ -75,13 +78,19 @@ const TASKS = [
   adsQuick({ taskId: 't-q4', asin: 'B009', errorType: 'high_acos', error: 'Acos two', amount: 2, effortMinutes: 5, impactWeight: 58 }),
 ];
 
-const makeStore = (tasks, groups = [], currency = 'A$') => configureStore({
+const makeStore = (tasks, groups = [], currency = 'A$', route = '/') => configureStore({
   reducer: {
-    tasks: () => ({ tasks, groups, taskRenewalDate: renewal.taskRenewalDate, lastReconciledAt: renewal.lastReconciledAt, accountHealth: renewal.accountHealth, loading: false, error: null, completedTasks: [], lastFetched: Date.now() }),
+    tasks: tasksReducer,
     currency: () => ({ currency }),
     Auth: () => ({ user: { _id: 'u1' } }),
     Dashboard: () => ({ DashBoardInfo: { TotalProduct: [] } }),
     pageData: () => ({}),
+  },
+  preloadedState: {
+    tasks: seedTasksState(tasks, {
+      route,
+      extras: { groups, taskRenewalDate: renewal.taskRenewalDate, lastReconciledAt: renewal.lastReconciledAt, accountHealth: renewal.accountHealth },
+    }),
   },
 });
 
@@ -92,7 +101,7 @@ afterEach(() => { renewal.taskRenewalDate = null; renewal.lastReconciledAt = nul
 
 const renderTasks = (tasks = TASKS, { groups = [], route = '/', currency = 'A$' } = {}) =>
   render(
-    <Provider store={makeStore(tasks, groups, currency)}>
+    <Provider store={makeStore(tasks, groups, currency, route)}>
       <MemoryRouter initialEntries={[route]}><Tasks /></MemoryRouter>
     </Provider>
   );
@@ -268,10 +277,14 @@ describe('Tasks page - CSV export', () => {
     vi.restoreAllMocks();
   });
 
-  it('includes Task Impact and Estimated columns, blank for zero-amount rows, and keeps the comma-safe quoting', () => {
+  it('"Export selected" includes Task Impact and Estimated columns, blank for zero-amount rows, and keeps the comma-safe quoting', () => {
     renderTasks();
-    const exportBtn = screen.getByRole('button', { name: /export/i });
-    exportBtn.click();
+    fireEvent.click(screen.getByText('Everything else').closest('button'));
+    for (const header of ['High impact', 'Quick wins', 'Everything else']) {
+      const row = screen.getByText(header).closest('div');
+      fireEvent.click(within(row).getByRole('button', { name: 'Select group' }));
+    }
+    screen.getByRole('button', { name: 'Export selected' }).click();
 
     expect(capturedCsv).toBeTruthy();
     const lines = capturedCsv.split('\n');
@@ -292,6 +305,17 @@ describe('Tasks page - CSV export', () => {
     const zeroRow = lines.find(l => l.includes('No amount task'));
     expect(zeroRow).not.toContain('A$0.00');
     expect(zeroRow).toMatch(/,,,,Pending$/);
+  });
+
+  it('"Export CSV" downloads every matching task from the server, with the page\'s filters', async () => {
+    const axiosInstance = (await import('../../config/axios.config.js')).default;
+    const get = vi.spyOn(axiosInstance, 'get').mockResolvedValue({ data: new global.Blob(['csv']) });
+    renderTasks(TASKS, { route: '/?category=profitability&type=negative_profit' });
+    fireEvent.click(screen.getByRole('button', { name: /export csv/i }));
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/api/pagewise/tasks/export.csv', expect.objectContaining({
+      params: { category: 'profitability', type: 'negative_profit' },
+      responseType: 'blob',
+    })));
   });
 });
 

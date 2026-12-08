@@ -22,7 +22,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import axiosInstance from '../../config/axios.config.js';
 import { formatCurrencyWithLocale, formatYAxisCurrency } from '../../utils/currencyUtils.js';
 import { resolveProfitabilityQueryDates } from '../../utils/profitabilityDateRange.js';
-import { fetchTasks } from '../../redux/slices/TasksSlice.js';
+import useTaskList from '../../hooks/useTaskList.js';
 import { openTasksForAsin, buildProductTaskRows } from '../../utils/productTaskRows.js';
 import ProductPPCIssuesTable from '../../Components/ProductDetails/ProductPPCIssuesTable.jsx';
 import FbaInventorySection from '../../Components/ProductDetails/FbaInventorySection.jsx';
@@ -963,16 +963,12 @@ const Dashboard = () => {
     // Issues = this product's OPEN TASKS: the same list (and count) as the Tasks page and the sidebar
     // badge. They used to come from the older per-check data, cached for an hour, which also never
     // showed ads, profitability or account issues. (utils/productTaskRows.js)
-    const tasksList = useSelector((state) => state.tasks?.tasks);
-    const completedTaskIds = useSelector((state) => state.tasks?.completedTasks);
-    const tasksLastFetched = useSelector((state) => state.tasks?.lastFetched);
-    const tasksLoading = useSelector((state) => state.tasks?.loading);
-    useEffect(() => {
-        if (!tasksLastFetched && !tasksLoading) dispatch(fetchTasks());
-    }, [tasksLastFetched, tasksLoading, dispatch]);
+    // This product's open tasks only (GET /tasks/list), not every task of the marketplace.
+    const productTaskQuery = useMemo(() => (normalizedAsin ? { asin: normalizedAsin, status: 'pending' } : null), [normalizedAsin]);
+    const { tasks: tasksList } = useTaskList(productTaskQuery);
     const productOpenTasks = useMemo(
-        () => openTasksForAsin(tasksList, completedTaskIds, normalizedAsin),
-        [tasksList, completedTaskIds, normalizedAsin]
+        () => openTasksForAsin(tasksList, [], normalizedAsin),
+        [tasksList, normalizedAsin]
     );
     const taskRows = useMemo(() => buildProductTaskRows(productOpenTasks, {
         sku: updatedProduct?.sku || '',
