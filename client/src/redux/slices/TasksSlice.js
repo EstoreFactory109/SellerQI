@@ -2,7 +2,100 @@ import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit'
 import axiosInstance from '../../config/axios.config.js';
 import { openTasksOf } from '../../utils/taskUrgency.js';
 
-// Async thunk for fetching tasks
+/**
+ * Expand the interned text of a tasks response: the server sends each distinct error /
+ * solution / product name once in `texts` and an index per task.
+ */
+export const hydrateTaskTexts = (tasks = [], texts = null) => (Array.isArray(texts) && texts.length
+  ? tasks.map((t) => ({
+      ...t,
+      error: t.errorIdx != null ? texts[t.errorIdx] : t.error,
+      solution: t.solutionIdx != null ? texts[t.solutionIdx] : t.solution,
+      productName: t.productNameIdx != null ? texts[t.productNameIdx] : t.productName,
+    }))
+  : tasks);
+
+/** The Tasks page's filters as query parameters (GET /tasks/overview, /tasks/list, /tasks/export.csv). */
+export const taskFilterParams = (filters = {}) => {
+  const params = {};
+  if (filters.status && filters.status !== 'all') params.status = filters.status;
+  if (filters.category && filters.category !== 'all') params.category = filters.category;
+  if (filters.type) params.type = filters.type;
+  if (filters.asin) params.asin = filters.asin;
+  if (filters.q) params.q = filters.q;
+  if (filters.highlightFees) params.highlight = 'fees';
+  return params;
+};
+
+// Which marketplace and filters a reply belongs to: a reply for anything else is dropped.
+const pageKeyOf = (getState, filters) => {
+  const m = getState().marketplace?.selected;
+  return `${m?.country || ''}:${m?.region || ''}|${JSON.stringify(taskFilterParams(filters))}`;
+};
+
+export const PAGE_SIZE = 50;
+
+/**
+ * The Tasks page without its full list (server TaskPageService): counts, issue-type groups,
+ * headline totals, the High impact and Quick wins rows and the size of Everything else.
+ * The full list was 43 MB and 34 s on a 92k-task account; this is ~30 KB.
+ */
+export const fetchTaskOverview = createAsyncThunk(
+  'tasks/fetchTaskOverview',
+  async ({ filters = {}, quiet = false } = {}, { getState, rejectWithValue }) => {
+    const key = pageKeyOf(getState, filters);
+    try {
+      const response = await axiosInstance.get('/api/pagewise/tasks/overview', { params: taskFilterParams(filters), withCredentials: true });
+      const data = response.data?.data;
+      if (!data) return rejectWithValue({ key, message: 'Failed to fetch tasks' });
+      const texts = data.texts || null;
+      return {
+        key,
+        quiet,
+        overview: {
+          ...data,
+          texts: undefined,
+          buckets: {
+            ...data.buckets,
+            highImpact: hydrateTaskTexts(data.buckets?.highImpact || [], texts),
+            quickWins: hydrateTaskTexts(data.buckets?.quickWins || [], texts),
+          },
+        },
+      };
+    } catch (error) {
+      return rejectWithValue({ key, message: error.response?.data?.message || 'Failed to fetch tasks' });
+    }
+  },
+  { getPendingMeta: ({ arg = {} }, { getState }) => ({ key: pageKeyOf(getState, arg.filters || {}) }) }
+);
+
+/**
+ * The next page of Everything else, in the page's order. `reset` replaces the loaded rows
+ * (after a refetch of the overview), reloading as many as were shown.
+ */
+export const fetchTaskRows = createAsyncThunk(
+  'tasks/fetchTaskRows',
+  async ({ filters = {}, reset = false, limit = PAGE_SIZE } = {}, { getState, rejectWithValue }) => {
+    const key = pageKeyOf(getState, filters);
+    const page = getState().tasks?.page || {};
+    const overview = page.overview;
+    const exclude = [...(overview?.buckets?.highImpact || []), ...(overview?.buckets?.quickWins || [])].map((t) => t.taskId).join(',');
+    const offset = reset ? 0 : (page.nextOffset || 0);
+    try {
+      const response = await axiosInstance.get('/api/pagewise/tasks/list', {
+        params: { ...taskFilterParams(filters), exclude, offset, limit: Math.min(200, limit) },
+        withCredentials: true,
+      });
+      const data = response.data?.data || {};
+      return { key, reset, tasks: hydrateTaskTexts(data.tasks || [], data.texts), hasMore: !!data.hasMore, nextOffset: data.nextOffset ?? offset };
+    } catch (error) {
+      return rejectWithValue({ key, message: error.response?.data?.message || 'Failed to load more tasks' });
+    }
+  },
+  { condition: ({ reset = false } = {}, { getState }) => reset || !getState().tasks?.page?.rowsLoading }
+);
+
+// Async thunk for fetching tasks (the demo's full list; the real page uses the two above)
 export const fetchTasks = createAsyncThunk(
   'tasks/fetchTasks',
   async (_, { rejectWithValue }) => {
@@ -115,8 +208,63 @@ const initialState = {
   lastFetched: null,
   completedTasks: [], // Track completed task IDs as array (Sets aren't serializable)
   // Server counts of open tasks, used by the badges until the list itself is loaded.
-  counts: { open: 0, byCategory: {}, loading: false, lastFetched: null }
+  counts: { open: 0, byCategory: {}, loading: false, lastFetched: null },
+  // The Tasks page, a page at a time: the overview for the current filters and the rows of
+  // Everything else loaded so far. `key` names the marketplace and filters they belong to.
+  page: {
+    key: null,
+    overview: null,
+    rows: [],
+    hasMore: false,
+    nextOffset: 0,
+    loading: false,
+    rowsLoading: false,
+    error: null,
+    lastFetched: null,
+    // Set by a tick: the page refetches the overview shortly after (several ticks, one refetch).
+    staleAt: null,
+  },
 };
+
+const DONE_STATUSES = ['completed', 'resolved'];
+
+/** Every loaded row of the Tasks page (highlighted and Everything else). */
+const pageRowsOf = (page) => [
+  ...(page?.overview?.buckets?.highImpact || []),
+  ...(page?.overview?.buckets?.quickWins || []),
+  ...(page?.rows || []),
+];
+
+/**
+ * A status change on the Tasks page: the row, the counts and the badges follow at once; the
+ * buckets and figures are refetched shortly after (staleAt).
+ */
+function applyPageStatus(state, taskId, status) {
+  const page = state.page;
+  if (!page) return;
+  const rows = pageRowsOf(page).filter((t) => t.taskId === taskId);
+  if (rows.length === 0) return;
+  const wasDone = DONE_STATUSES.includes(rows[0].status);
+  const isDone = DONE_STATUSES.includes(status);
+  for (const row of rows) {
+    row.status = status;
+    row.stillDetected = false;
+  }
+  if (wasDone !== isDone) {
+    const delta = isDone ? -1 : 1;
+    const category = rows[0].errorCategory;
+    const counts = page.overview?.counts;
+    if (counts) {
+      counts.open = Math.max(0, (counts.open || 0) + delta);
+      if (category && counts.openByCategory) counts.openByCategory[category] = Math.max(0, (counts.openByCategory[category] || 0) + delta);
+    }
+    if (state.counts?.lastFetched) {
+      state.counts.open = Math.max(0, (state.counts.open || 0) + delta);
+      if (category) state.counts.byCategory = { ...state.counts.byCategory, [category]: Math.max(0, (state.counts.byCategory?.[category] || 0) + delta) };
+    }
+  }
+  page.staleAt = Date.now();
+}
 
 const TasksSlice = createSlice({
   name: 'tasks',
@@ -135,6 +283,9 @@ const TasksSlice = createSlice({
       } else {
         state.completedTasks.push(taskId);
       }
+      // The Tasks page: done on the server already (an approved change, a confirmation).
+      const row = pageRowsOf(state.page).find((t) => t.taskId === taskId);
+      if (row) applyPageStatus(state, taskId, DONE_STATUSES.includes(row.status) ? 'pending' : 'completed');
     },
     
     clearTasks: (state) => {
@@ -143,10 +294,59 @@ const TasksSlice = createSlice({
       state.error = null;
       state.lastFetched = null;
       state.counts = { open: 0, byCategory: {}, loading: false, lastFetched: null };
+      state.page = { ...initialState.page };
     }
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchTaskOverview.pending, (state, action) => {
+        const key = action.meta.key;
+        // A quiet refetch (after a tick) keeps the page on screen; a new filter shows loading.
+        if (!action.meta.arg?.quiet || state.page.key !== key) {
+          state.page.loading = true;
+          state.page.error = null;
+        }
+        state.page.pendingKey = key;
+      })
+      .addCase(fetchTaskOverview.fulfilled, (state, action) => {
+        const { key, overview, quiet } = action.payload;
+        if (key !== state.page.pendingKey) return; // a reply for older filters
+        const sameView = state.page.key === key;
+        state.page.key = key;
+        state.page.overview = overview;
+        state.page.loading = false;
+        state.page.error = null;
+        state.page.lastFetched = Date.now();
+        state.page.staleAt = null;
+        if (!(quiet && sameView)) {
+          state.page.rows = [];
+          state.page.hasMore = (overview.buckets?.everythingElseCount || 0) > 0;
+          state.page.nextOffset = 0;
+        }
+        // The sidebar badges, from the same numbers.
+        state.counts = { open: overview.counts?.open || 0, byCategory: overview.counts?.openByCategory || {}, loading: false, lastFetched: Date.now() };
+      })
+      .addCase(fetchTaskOverview.rejected, (state, action) => {
+        if (action.payload?.key && action.payload.key !== state.page.pendingKey) return;
+        state.page.loading = false;
+        state.page.error = action.payload?.message || 'Failed to fetch tasks';
+      })
+      .addCase(fetchTaskRows.pending, (state) => {
+        state.page.rowsLoading = true;
+      })
+      .addCase(fetchTaskRows.fulfilled, (state, action) => {
+        state.page.rowsLoading = false;
+        const { key, reset, tasks, hasMore, nextOffset } = action.payload;
+        if (key !== state.page.key) return;
+        const have = reset ? [] : state.page.rows;
+        const seen = new Set(have.map((t) => t.taskId));
+        state.page.rows = have.concat(tasks.filter((t) => !seen.has(t.taskId)));
+        state.page.hasMore = hasMore;
+        state.page.nextOffset = nextOffset;
+      })
+      .addCase(fetchTaskRows.rejected, (state) => {
+        state.page.rowsLoading = false;
+      })
       .addCase(fetchTaskCounts.pending, (state) => {
         state.counts.loading = true;
       })
@@ -220,6 +420,7 @@ const TasksSlice = createSlice({
           // The server clears this on any seller action (CreateTasksService.updateTaskStatus).
           task.stillDetected = false;
         }
+        applyPageStatus(state, taskId, status);
 
         // The de-duplicated headline the server computed after this change. Clearing it
         // instead made the page fall back to the raw task sum, so ticking a task off

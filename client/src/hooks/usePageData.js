@@ -32,7 +32,6 @@ import {
     fetchIssuesByProductData,
     fetchKeywordAnalysisData,
     fetchReimbursementData,
-    fetchTasksData,
     fetchInventoryData,
     fetchAccountHistoryData,
     forceRefresh
@@ -54,7 +53,6 @@ const fetchActions = {
     issuesByProduct: fetchIssuesByProductData,
     keywordAnalysis: fetchKeywordAnalysisData,
     reimbursement: fetchReimbursementData,
-    tasks: fetchTasksData,
     inventory: fetchInventoryData,
     accountHistory: fetchAccountHistoryData
 };
@@ -687,13 +685,6 @@ export const useReimbursementData = (autoFetch = true) => {
         forceRefresh: forceRefreshData,
         isStale: lastFetched ? (Date.now() - lastFetched) > CACHE_TTL_MS : true
     };
-};
-
-/**
- * Hook specifically for tasks data
- */
-export const useTasksData = (autoFetch = true) => {
-    return usePageData('tasks', autoFetch);
 };
 
 /**

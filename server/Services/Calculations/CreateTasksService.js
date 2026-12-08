@@ -50,6 +50,8 @@ const fixItSyncSoon = (userId, country, region) => {
     FixItZohoSync.syncInBackground(() => FixItZohoSync.syncForMarketplace(userId, country, region), `tasks ${userId} ${country}-${region}`);
 };
 
+// Fields the Tasks page list never reads (getUserTasks strips them before sending).
+const TASK_LIST_EXCLUDE = '-identityKey -firstSeenAt -lastSeenAt -createdAt -updatedAt -__v -userId -searchText -sortFieldsVersion -sortAmount -groupKey -moneyKind -priorityRank';
 const RECONCILE_FIELDS = '_id taskId identityKey asin errorCategory errorType status completedBy productName error solution renderData amount amountIsEstimated capitalAmount firstSeenAt lastSeenAt completedAt resolvedAt createdAt updatedAt';
 
 /**
@@ -1250,6 +1252,87 @@ class CreateTaskService {
     }
 
     /**
+     * The rows the Tasks page shows, for the given TaskItem documents only: text rendered,
+     * priority meta, the change SellerQI can make once approved, the Fix it state, and the
+     * text dictionary for the wire. Shared by the full list (getUserTasks) and the paged
+     * endpoints (TaskPageService), so a row is built the same way everywhere.
+     *
+     * @param {string} userId
+     * @param {Array} rawTasks - lean TaskItem documents
+     * @returns {Promise<{rendered: Array, wireTasks: Array, texts: string[]}>}
+     */
+    async buildTaskRows(userId, rawTasks) {
+        // Each fix SellerQI can make on Amazon once the seller approves it
+        // (TaskActionService) rides along as proposedAction.
+        const tasks = await require('./TaskActionService.js').annotateProposedActions(userId, (rawTasks || []).map(task => ({
+            ...this.renderTaskIfNeeded(task),
+            ...getTaskPriorityMeta(task)
+        })));
+        // Fix it buyers: which tasks the ESF team has (mirrored as Zoho subtasks), and
+        // which they finished. One query, only rows that have a mapping.
+        const fixIt = tasks.length === 0 ? [] : await require('../../models/system/FixItSubtaskModel.js')
+            .find({ userId, taskId: { $in: tasks.map((t) => t.taskId) }, state: { $in: ['open', 'closed'] } })
+            .select('taskId state closedBy').lean()
+            .catch(() => []);
+        if (fixIt.length) {
+            const byTask = new Map(fixIt.map((m) => [m.taskId, m]));
+            for (const t of tasks) {
+                const m = byTask.get(t.taskId);
+                if (m) t.fixIt = { state: m.state === 'open' ? 'with_team' : (m.closedBy === 'zoho' ? 'done_by_team' : 'closed') };
+            }
+        }
+        // Completed by the team in Zoho (Fix it, or a closed Zoho task matched by
+        // ZohoCloseSync for a staff-added ESF client).
+        for (const t of tasks) {
+            if (t.completedBy === 'esf_team' && t.status === 'completed' && !t.fixIt) t.fixIt = { state: 'done_by_team' };
+        }
+
+        // Intern the rendered text before it goes over the wire.
+        //
+        // `error` and `solution` are ~62% of this response, and `solution` is
+        // massively repeated: on a 25,455-task account there were 73 distinct
+        // solution strings sent 25,455 times — 7.0 MB of payload for 23 KB of
+        // unique content (319x). Sending a dictionary plus an index per task
+        // cuts the response roughly 5x with no change to what the client
+        // displays or to bucketing (which never reads either field).
+        //
+        // Deduped by string identity, NOT by errorType: some solutions embed
+        // per-task specifics such as a search term, so the same type can carry
+        // several distinct strings (46 type keys vs 73 strings on that account).
+        const texts = [];
+        const textIndex = new Map();
+        const intern = (s) => {
+            if (typeof s !== 'string' || s === '') return undefined;
+            let i = textIndex.get(s);
+            if (i === undefined) {
+                i = texts.length;
+                texts.push(s);
+                textIndex.set(s, i);
+            }
+            return i;
+        };
+        // productName is interned for the same reason: one product owns many
+        // tasks, so a 100-character title was repeated once per task (1.9 MB on
+        // the account above, for ~80 distinct titles). The stored sort/search keys
+        // are the server's business, not the page's.
+        const wireTasks = tasks.map((t) => {
+            const {
+                error, solution, productName, userId: _uid, _id, __v, createdAt, updatedAt,
+                sortAmount: _sa, groupKey: _gk, moneyKind: _mk, searchText: _st, sortFieldsVersion: _sv, priorityRank: _pr,
+                ...rest
+            } = t;
+            return {
+                ...rest,
+                errorIdx: intern(error),
+                solutionIdx: intern(solution),
+                productNameIdx: intern(productName)
+            };
+        });
+
+        return { rendered: tasks, wireTasks, texts };
+    }
+
+    /**
      * Get all tasks for a user
      *
      * OPTIMIZED: Now queries TaskItem collection instead of embedded array.
@@ -1273,31 +1356,11 @@ class CreateTaskService {
             // Get tasks from TaskItem collection. Each task is rendered (for the
             // lean renderData-backed types) and annotated with effort/impact so
             // the client can sort them into High impact / Quick wins / the rest.
-            const rawTasks = await TaskItem.findByUserId(userId, options);
-            // Each fix SellerQI can make on Amazon once the seller approves it
-            // (TaskActionService) rides along as proposedAction.
-            const tasks = await require('./TaskActionService.js').annotateProposedActions(userId, rawTasks.map(task => ({
-                ...this.renderTaskIfNeeded(task),
-                ...getTaskPriorityMeta(task)
-            })));
-            // Fix it buyers: which tasks the ESF team has (mirrored as Zoho subtasks), and
-            // which they finished. One query, only rows that have a mapping.
-            const fixIt = await require('../../models/system/FixItSubtaskModel.js')
-                .find({ userId, taskId: { $in: tasks.map((t) => t.taskId) }, state: { $in: ['open', 'closed'] } })
-                .select('taskId state closedBy').lean()
-                .catch(() => []);
-            if (fixIt.length) {
-                const byTask = new Map(fixIt.map((m) => [m.taskId, m]));
-                for (const t of tasks) {
-                    const m = byTask.get(t.taskId);
-                    if (m) t.fixIt = { state: m.state === 'open' ? 'with_team' : (m.closedBy === 'zoho' ? 'done_by_team' : 'closed') };
-                }
-            }
-            // Completed by the team in Zoho (Fix it, or a closed Zoho task matched by
-            // ZohoCloseSync for a staff-added ESF client).
-            for (const t of tasks) {
-                if (t.completedBy === 'esf_team' && t.status === 'completed' && !t.fixIt) t.fixIt = { state: 'done_by_team' };
-            }
+            // Only what the page and the steps below use: the bookkeeping fields (identity key,
+            // seen-at and timestamps) were 20% of each document and were stripped before
+            // sending anyway. On a 92k-task account the read is 92 MB, so they cost seconds.
+            const rawTasks = await TaskItem.findByUserId(userId, { select: TASK_LIST_EXCLUDE, ...options });
+            const { rendered: tasks, wireTasks, texts } = await this.buildTaskRows(userId, rawTasks);
             const taskCounts = await TaskItem.countByStatus(userId, country, region);
 
             // The same issue-type groups the Dashboard's "Top things to fix" shows,
@@ -1310,43 +1373,6 @@ class CreateTaskService {
                 tasks.filter(t => TaskItem.OPEN_STATUSES.includes(t.status)),
                 { maxGroups: Infinity }
             );
-
-            // Intern the rendered text before it goes over the wire.
-            //
-            // `error` and `solution` are ~62% of this response, and `solution` is
-            // massively repeated: on a 25,455-task account there were 73 distinct
-            // solution strings sent 25,455 times — 7.0 MB of payload for 23 KB of
-            // unique content (319x). Sending a dictionary plus an index per task
-            // cuts the response roughly 5x with no change to what the client
-            // displays or to bucketing (which never reads either field).
-            //
-            // Deduped by string identity, NOT by errorType: some solutions embed
-            // per-task specifics such as a search term, so the same type can carry
-            // several distinct strings (46 type keys vs 73 strings on that account).
-            const texts = [];
-            const textIndex = new Map();
-            const intern = (s) => {
-                if (typeof s !== 'string' || s === '') return undefined;
-                let i = textIndex.get(s);
-                if (i === undefined) {
-                    i = texts.length;
-                    texts.push(s);
-                    textIndex.set(s, i);
-                }
-                return i;
-            };
-            // productName is interned for the same reason: one product owns many
-            // tasks, so a 100-character title was repeated once per task (1.9 MB on
-            // the account above, for ~80 distinct titles).
-            const wireTasks = tasks.map((t) => {
-                const { error, solution, productName, userId: _uid, _id, __v, createdAt, updatedAt, ...rest } = t;
-                return {
-                    ...rest,
-                    errorIdx: intern(error),
-                    solutionIdx: intern(solution),
-                    productNameIdx: intern(productName)
-                };
-            });
 
             return {
                 userId,
@@ -1446,5 +1472,6 @@ const createTaskServiceInstance = new CreateTaskService();
 createTaskServiceInstance.renderProfitabilityTaskText = renderProfitabilityTaskText;
 createTaskServiceInstance.renderSponsoredAdsTaskText = renderSponsoredAdsTaskText;
 createTaskServiceInstance.renderBuyBoxTaskText = renderBuyBoxTaskText;
+createTaskServiceInstance.TASK_LIST_EXCLUDE = TASK_LIST_EXCLUDE;
 
 module.exports = createTaskServiceInstance;

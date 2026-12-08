@@ -109,21 +109,57 @@ export function summarizeUrgency(openTasks = [], serverGroups = [], financialSum
     }
   }
 
+  return finishUrgency({
+    openCount: openTasks.length,
+    taskTotal, profitTotal, lostSales, oneTime, estimated, capital,
+    groupMoney: [...byGroup.entries()].map(([key, g]) => ({ key, amount: g.amount, count: g.count })),
+    risks,
+  }, serverGroups, financialSummary);
+}
+
+/**
+ * The same figures from the totals the server summed over the open tasks
+ * (GET /tasks/overview `urgencyTotals`), so the page no longer needs every task.
+ * @param {Object} totals - {openCount, taskTotal, profitTotal, lostSales, oneTime,
+ *   estimatedProfit, capital, accountRisks, leaks}
+ */
+export function summarizeUrgencyFromTotals(totals, serverGroups = [], financialSummary = null) {
+  const t = totals || {};
+  return finishUrgency({
+    openCount: Number(t.openCount) || 0,
+    taskTotal: money(t.taskTotal),
+    profitTotal: money(t.profitTotal),
+    lostSales: money(t.lostSales),
+    oneTime: money(t.oneTime),
+    estimated: money(t.estimatedProfit),
+    capital: money(t.capital),
+    groupMoney: (t.leaks || []).map((l) => ({ key: l.key, amount: money(l.amount), count: Number(l.count) || 0 })),
+    risks: (t.accountRisks || []).map((r) => ({
+      taskId: r.taskId,
+      errorType: r.errorType,
+      label: accountRiskLabel(r.errorType),
+      impactWeight: money(r.impactWeight),
+    })),
+  }, serverGroups, financialSummary);
+}
+
+function finishUrgency(sums, serverGroups, financialSummary) {
+  const { openCount, taskTotal, profitTotal, lostSales, oneTime, estimated, capital, groupMoney, risks } = sums;
   // Every money-carrying issue type, biggest first, titled from the server groups
   // (the same wording as the Dashboard's "Top things to fix").
   const titles = new Map((serverGroups || []).filter(Boolean).map((g) => [g.id, g.title]));
-  const leaks = [...byGroup.entries()]
-    .map(([key, g]) => ({
-      key,
+  const leaks = groupMoney
+    .map((g) => ({
+      key: g.key,
       amount: cents(g.amount),
       count: g.count,
       share: taskTotal > 0 ? g.amount / taskTotal : 0,
-      title: titles.get(key) || null,
+      title: titles.get(g.key) || null,
     }))
     .sort((a, b) => b.amount - a.amount);
   const biggestLeak = leaks[0] || null;
 
-  risks.sort((a, b) => b.impactWeight - a.impactWeight);
+  const sortedRisks = [...risks].sort((a, b) => b.impactWeight - a.impactWeight);
 
   const hasDeduped = financialSummary
     && typeof financialSummary.potentialProfitImpact === 'number'
@@ -135,7 +171,7 @@ export function summarizeUrgency(openTasks = [], serverGroups = [], financialSum
   const serverNum = (v, fallback) => (hasDeduped && typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : fallback);
 
   return {
-    openCount: openTasks.length,
+    openCount,
     monthlyRecoverable: cents(monthly),
     taskRecoverableTotal: cents(taskTotal),
     dedupedFinancialTotal: hasDeduped ? cents(deduped) : null,
@@ -148,7 +184,7 @@ export function summarizeUrgency(openTasks = [], serverGroups = [], financialSum
     capitalTiedUp: cents(capital),
     yearlyRecoverable: cents(monthly * 12),
     hourlyCost: monthly / DAYS_PER_MONTH / 24,
-    accountRisks: risks,
+    accountRisks: sortedRisks,
     leaks,
     biggestLeak,
   };
@@ -158,6 +194,14 @@ export function summarizeUrgency(openTasks = [], serverGroups = [], financialSum
  * What a package of `n` tasks could cover, if it took the highest-value open tasks.
  * @returns {{ monthlyValue: number, covered: number, unpriced: number }}
  */
+/**
+ * packageValue from the open tasks' amounts, biggest first (the server's
+ * `urgencyTotals.topAmounts`, which holds the top 60: the biggest package).
+ */
+export function packageValueFromAmounts(amounts = [], n = 0) {
+  return packageValue((amounts || []).map((amount) => ({ amount })), n);
+}
+
 export function packageValue(openTasks = [], n = 0) {
   const top = [...openTasks]
     .sort((a, b) => money(b.amount) - money(a.amount))

@@ -98,40 +98,42 @@ describe('FixItPackagesModal', () => {
 describe('FixItPackagesModal - value for this seller', () => {
   const t = (id, amount) => ({ taskId: id, amount, errorCategory: 'sponsoredAds', errorType: 'wasted_spend_keyword' });
   // 3 open tasks: the trial covers the top 2 ($600 + $300), standard covers all 3.
+  // What the page passes: the open count and the open tasks' amounts, biggest first.
+  const openOf = (tasks) => ({ openCount: tasks.length, topAmounts: tasks.map((x) => x.amount).sort((a, b) => b - a) });
   const OPEN = [t('a', 300), t('b', 600), t('c', 0)];
 
   it('shows what each package could cover from the seller\'s highest-value tasks', () => {
-    open({ openTasks: OPEN, currency: '$' });
+    open({ ...openOf(OPEN), currency: '$' });
     expect(screen.getByText('$25').closest('button')).toHaveTextContent('Covers your top 2 tasks, showing ~$900 in individual task impact');
     expect(screen.getByText('$299').closest('button')).toHaveTextContent('Covers your top 3 tasks, showing ~$900 in individual task impact');
   });
 
   // Task amounts can overlap, so a package's value is not a monthly gain to pay back from.
   it('makes no payback or per-month claim', () => {
-    open({ openTasks: OPEN, currency: '$' });
+    open({ ...openOf(OPEN), currency: '$' });
     expect(screen.queryByText(/pay for itself/)).not.toBeInTheDocument();
     // The price says /month (it is a subscription); the task amounts do not.
     expect(screen.queryByText(/~\$900\/mo/)).not.toBeInTheDocument();
   });
 
   it('uses the marketplace currency for task amounts', () => {
-    open({ openTasks: OPEN, currency: '£' });
+    open({ ...openOf(OPEN), currency: '£' });
     expect(screen.getByText('$299').closest('button')).toHaveTextContent('showing ~£900 in individual task impact');
   });
 
   it('notes tasks with no dollar estimate rather than hiding them', () => {
-    open({ openTasks: OPEN, currency: '$' });
+    open({ ...openOf(OPEN), currency: '$' });
     expect(screen.getByText('$299').closest('button')).toHaveTextContent('Includes 1 task with no dollar estimate');
   });
 
   it('makes no money claim when no open task carries an amount', () => {
-    open({ openTasks: [t('x', 0), t('y', 0)], currency: '$' });
+    open({ ...openOf([t('x', 0), t('y', 0)]), currency: '$' });
     expect(screen.queryByText(/individual task impact/)).not.toBeInTheDocument();
     expect(screen.queryByText(/pay for itself/)).not.toBeInTheDocument();
   });
 
   it('recommends the smallest package that covers the open tasks, without selecting it', () => {
-    open({ openTasks: OPEN, currency: '$' });
+    open({ ...openOf(OPEN), currency: '$' });
     expect(screen.getByText('Recommended for your 3 tasks').closest('button')).toHaveTextContent('$299');
     screen.getAllByRole('radio').forEach(r => expect(r).toHaveAttribute('aria-checked', 'false'));
   });
@@ -144,7 +146,7 @@ describe('FixItPackagesModal - value for this seller', () => {
 
   it('tracks package selection and the purchase click', () => {
     window.gtag = vi.fn();
-    open({ openTasks: OPEN, currency: '$' });
+    open({ ...openOf(OPEN), currency: '$' });
     fireEvent.click(screen.getByText('$499').closest('button'));
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe for $499/month' }));
     expect(window.gtag).toHaveBeenCalledWith('event', 'fixit_package_select', { package_id: 'accelerated' });

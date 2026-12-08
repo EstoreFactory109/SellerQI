@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from "framer-motion";
@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Info
 } from 'lucide-react';
-import { fetchTasks, updateTaskStatus, toggleTaskStatusLocal } from '../../redux/slices/TasksSlice.js';
+import { fetchTaskOverview, fetchTaskRows, updateTaskStatus, toggleTaskStatusLocal, taskFilterParams, PAGE_SIZE } from '../../redux/slices/TasksSlice.js';
 import { TasksPageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS } from '../../Components/Shared/index.js';
 
@@ -20,7 +20,6 @@ import {
   BUCKET_ORDER,
   BUCKET_LABELS,
   BUCKET_SUBTITLES,
-  selectBuckets,
   formatEffort,
   groupKeyForTask,
   indexGroups
@@ -35,9 +34,8 @@ import RemovalReceiptModal from '../../Components/Tasks/RemovalReceiptModal.jsx'
 import ApproveChangeModal from '../../Components/Tasks/ApproveChangeModal.jsx';
 import BulkApproveModal from '../../Components/Tasks/BulkApproveModal.jsx';
 import axiosInstance from '../../config/axios.config.js';
-import { openTasksOf, summarizeUrgency } from '../../utils/taskUrgency.js';
+import { summarizeUrgencyFromTotals } from '../../utils/taskUrgency.js';
 import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
-import { feesAtRiskTaskMatches } from '../../utils/feesAtRiskTasks.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
@@ -54,6 +52,9 @@ const PRIORITY_BADGE = {
 const escapeRegex = (str) => {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 };
+
+// Category pills, in this order.
+const CATEGORY_ORDER = ['ranking', 'conversion', 'inventory', 'profitability', 'sponsoredAds', 'account'];
 
 // Tasks are grouped by what's worth doing, not by which category they came from.
 // Ordering/capping lives in utils/taskBuckets.js; the effort and impact data it
@@ -316,18 +317,15 @@ export default function Tasks() {
   const [filterType, setFilterType] = useState(linkedType || null);
   const [filterAsin, setFilterAsin] = useState(linkedAsin || null);
   // Arrived from the Dashboard's Fees at Risk card (?highlight=fees): show and highlight the tasks that
-  // make up that figure. The figure itself comes from the same endpoint the card uses.
+  // make up that figure. The server matches them against the same figure the card shows.
   const [highlightFees, setHighlightFees] = useState(searchParams.get('highlight') === 'fees');
-  const [feesAtRisk, setFeesAtRisk] = useState(null);
-  useEffect(() => {
-    if (!highlightFees) return undefined;
-    let cancelled = false;
-    axiosInstance.get('/api/pagewise/dashboard/fees-at-risk')
-      .then((res) => { if (!cancelled) setFeesAtRisk(res.data?.data ?? null); })
-      .catch(() => { if (!cancelled) setFeesAtRisk(null); });
-    return () => { cancelled = true; };
-  }, [highlightFees]);
   const [filterStatus, setFilterStatus] = useState('all');
+  // The search goes to the server once typing pauses.
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300);
+    return () => clearTimeout(id);
+  }, [searchQuery]);
   const [selectedTaskIds, setSelectedTaskIds] = useState(() => new Set());
   const [expandedGroups, setExpandedGroups] = useState({
     [BUCKET.HIGH_IMPACT]: true,
@@ -342,28 +340,71 @@ export default function Tasks() {
   });
   const GROUP_PAGE_SIZE = 10;
 
-  // Get tasks data from Redux store
-  const tasks = useSelector(state => state.tasks?.tasks || []);
-  const taskRenewalDate = useSelector(state => state.tasks?.taskRenewalDate);
-  const lastReconciledAt = useSelector(state => state.tasks?.lastReconciledAt);
-  const accountHealth = useSelector(state => state.tasks?.accountHealth || null);
-  const loading = useSelector(state => state.tasks?.loading || false);
-  const error = useSelector(state => state.tasks?.error);
-  const completedTasksArray = useSelector(state => state.tasks?.completedTasks || []);
+  // The Tasks page a page at a time (server TaskPageService): the overview for the current
+  // filters, and the rows of Everything else loaded so far. The page used to download every
+  // task (43 MB and 34 s on a 92k-task account) to show 6 + 6 + 10 rows.
+  const page = useSelector(state => state.tasks?.page) || {};
+  const overview = page.overview || null;
+  const taskRenewalDate = overview?.taskRenewalDate || null;
+  const lastReconciledAt = overview?.lastReconciledAt || null;
+  const accountHealth = overview?.accountHealth || null;
+  const error = page.error;
   // Issue-type aggregates, identical to what the Dashboard's "Top things to fix"
   // reports — used to show a task's standing inside that same figure.
-  const taskGroups = useSelector(state => state.tasks?.groups || []);
-  const financialSummary = useSelector(state => state.tasks?.financialSummary || null);
-  
-  // Convert array to Set for easier checking
-  const completedTasks = useMemo(() => new Set(completedTasksArray), [completedTasksArray]);
+  const taskGroups = useMemo(() => overview?.groups || [], [overview]);
+  const financialSummary = overview?.financialSummary || null;
+  const selectedMarketplaceForKey = useSelector(state => state.marketplace?.selected);
 
   // Get user data from Redux store
   const userData = useSelector(state => state.Auth?.user);
-  
+
   // Get currency from Redux store
   const currency = useSelector(state => state.currency?.currency) || '$';
-  
+
+  const filters = useMemo(() => ({
+    status: filterStatus,
+    category: filterCategory,
+    type: filterType,
+    asin: filterAsin,
+    q: debouncedQuery,
+    highlightFees,
+  }), [filterStatus, filterCategory, filterType, filterAsin, debouncedQuery, highlightFees]);
+  const pageKey = `${selectedMarketplaceForKey?.country || ''}:${selectedMarketplaceForKey?.region || ''}|${JSON.stringify(taskFilterParams(filters))}`;
+
+  // The overview for these filters (kept when coming back to the page with the same ones).
+  useEffect(() => {
+    if (!userData?.userId) return;
+    if (page.key === pageKey || page.pendingKey === pageKey) return;
+    dispatch(fetchTaskOverview({ filters }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData?.userId, pageKey, dispatch]);
+
+  // After a tick: the buckets and figures follow shortly (several ticks, one refetch), with as
+  // many Everything else rows as were shown.
+  const loadedRowCount = useRef(0);
+  loadedRowCount.current = (page.rows || []).length;
+  useEffect(() => {
+    if (!page.staleAt) return undefined;
+    const id = setTimeout(async () => {
+      const shown = loadedRowCount.current;
+      await dispatch(fetchTaskOverview({ filters, quiet: true }));
+      if (shown > 0) dispatch(fetchTaskRows({ filters, reset: true, limit: Math.max(PAGE_SIZE, shown) }));
+    }, 1500);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page.staleAt, dispatch]);
+
+  const highImpactTasks = overview?.buckets?.highImpact || [];
+  const quickWinTasks = overview?.buckets?.quickWins || [];
+  const restTasks = page.rows || [];
+  const tasks = useMemo(() => [...highImpactTasks, ...quickWinTasks, ...restTasks], [highImpactTasks, quickWinTasks, restTasks]);
+
+  // Done by the seller or resolved by the system, from the loaded rows (a tick updates them).
+  const completedTasks = useMemo(
+    () => new Set(tasks.filter(t => t.status === 'completed' || t.status === 'resolved').map(t => t.taskId)),
+    [tasks]
+  );
+
   // Names only for tasks that lack a real one (missing or the generic "Product <ASIN>"). The whole
   // product list used to come from the Dashboard's phase 3 (MBs on big accounts).
   const unnamedTaskAsins = useMemo(() => {
@@ -375,23 +416,8 @@ export default function Tasks() {
   }, [tasks]);
   const { products: totalProducts } = useProductNames(unnamedTaskAsins);
 
-
-
-
-  // Fetch tasks data from Redux (only if not already loaded)
-  useEffect(() => {
-    if (!userData?.userId) {
-      return;
-    }
-
-    // Only fetch if tasks are empty or haven't been fetched recently
-    if (tasks.length === 0) {
-      dispatch(fetchTasks());
-    }
-  }, [userData?.userId, tasks.length, dispatch]);
-
   // The lead time replenishment tasks are judged on, only when there are any.
-  const hasReplenishTasks = tasks.some((t) => String(t.errorType || '').startsWith('replenishment_needed'));
+  const hasReplenishTasks = !!overview?.hasReplenishTasks;
   useEffect(() => {
     if (!hasReplenishTasks || leadTime) return;
     axiosInstance.get('/api/pagewise/inventory/lead-time', { withCredentials: true })
@@ -413,9 +439,9 @@ export default function Tasks() {
     return map;
   }, [totalProducts]);
 
-  // Transform API data to match table structure
-  const transformedTasks = useMemo(() => {
-    return tasks.map((task, index) => {
+  // Transform API data to match table structure (loaded rows only)
+  const toRows = useCallback((list) => {
+    return list.map((task, index) => {
       // Get product details from the map
       const productDetails = productDetailsMap.get(task.asin);
       
@@ -471,7 +497,8 @@ export default function Tasks() {
         fixIt: task.fixIt || null
       };
     });
-  }, [tasks, productDetailsMap]);
+  }, [productDetailsMap]);
+  const transformedTasks = useMemo(() => toRows(tasks), [toRows, tasks]);
 
   // Tasks the server closed because the issue stopped being detected. They are in
   // completedTasks too (see TasksSlice), so progress and filters treat them as done.
@@ -495,92 +522,22 @@ export default function Tasks() {
     return undefined;
   };
 
-  // Real completion progress (over ALL tasks, not just the current filtered/paginated view)
-  const totalTasksCount = transformedTasks.length;
-  const completedTasksCount = useMemo(
-    () => transformedTasks.filter(t => completedTasks.has(t.taskId)).length,
-    [transformedTasks, completedTasks]
-  );
-  const pendingTasksCount = totalTasksCount - completedTasksCount;
-  const progressPct = totalTasksCount > 0 ? Math.round((completedTasksCount / totalTasksCount) * 100) : 0;
-  const progressWidth = completedTasksCount > 0 ? Math.max(1.5, progressPct) : 0;
+  // The tasks behind the Fees at Risk figure (server-matched; empty unless arriving from that card).
+  const feeBreakdown = useMemo(() => {
+    const f = overview?.fees;
+    return {
+      matches: new Map(Object.entries(f?.matches || {})),
+      taskAmount: f?.taskAmount || 0,
+      noTaskAmount: f?.noTaskAmount || 0,
+      total: f?.total || 0,
+    };
+  }, [overview]);
+  const feeHighlightActive = !!overview?.filters?.highlightFees && feeBreakdown.matches.size > 0;
 
-  // completedTasks is now managed by Redux, no need for this effect
-
-  // Filter and sort data
-  // The tasks behind the Fees at Risk figure (empty until the figure has loaded).
-  const feeBreakdown = useMemo(
-    () => feesAtRiskTaskMatches(transformedTasks, completedTasks, highlightFees ? feesAtRisk : null),
-    [transformedTasks, completedTasks, highlightFees, feesAtRisk]
-  );
-  const feeHighlightActive = highlightFees && feeBreakdown.matches.size > 0;
-
-  const filteredAndSortedData = useMemo(() => {
-    let filtered = transformedTasks;
-
-    // Apply status filter
-    if (filterStatus === 'pending') {
-      filtered = filtered.filter(item => !completedTasks.has(item.taskId));
-    } else if (filterStatus === 'completed') {
-      filtered = filtered.filter(item => completedTasks.has(item.taskId));
-    }
-    // If filterStatus is 'all', show all tasks
-
-    // Apply search filter
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item =>
-        item.product.toLowerCase().includes(query) ||
-        item.asin.toLowerCase().includes(query) ||
-        item.error.toLowerCase().includes(query) ||
-        item.errorCategory.toLowerCase().includes(query)
-      );
-    }
-
-    // Apply category filter
-    if (filterCategory !== 'all') {
-      filtered = filtered.filter(item =>
-        item.errorCategory.toLowerCase() === filterCategory.toLowerCase()
-      );
-    }
-
-    // Narrows to one issue type when arriving from a Dashboard opportunity. Applied
-    // only if it actually matches something — a stale link (an opportunity stored
-    // under an older issueType name) then degrades to the category view instead of
-    // stranding the seller on an empty page.
-    if (filterType) {
-      const ofType = filtered.filter(item => groupKeyForTask(item).endsWith(`:${filterType}`));
-      if (ofType.length > 0) filtered = ofType;
-    }
-
-    // Narrows to one product when arriving from a "top products to fix" row. Same
-    // degrade-rather-than-strand rule.
-    if (filterAsin) {
-      const ofAsin = filtered.filter(item => item.asin === filterAsin);
-      if (ofAsin.length > 0) filtered = ofAsin;
-    }
-
-    // From the Fees at Risk card: only the tasks behind that figure (kept only if it matches something,
-    // like the other deep links, so a stale link never strands the seller on an empty page).
-    if (highlightFees && feeBreakdown.matches.size > 0) {
-      const behind = filtered.filter(item => feeBreakdown.matches.has(item.taskId));
-      if (behind.length > 0) filtered = behind;
-    }
-
-    return filtered;
-  }, [transformedTasks, searchQuery, filterCategory, filterType, filterAsin, filterStatus, completedTasks, highlightFees, feeBreakdown]);
-
-  // True only when the deep-linked type really narrowed the list, so the banner
-  // can't claim a filter that isn't in effect.
-  const linkedTypeMatched = useMemo(
-    () => !!filterType && transformedTasks.some(item => groupKeyForTask(item).endsWith(`:${filterType}`)),
-    [filterType, transformedTasks]
-  );
-
-  const linkedAsinMatched = useMemo(
-    () => !!filterAsin && transformedTasks.some(item => item.asin === filterAsin),
-    [filterAsin, transformedTasks]
-  );
+  // True only when the deep-linked type / product really narrowed the list, so the banner
+  // can't claim a filter that isn't in effect (the server drops one that matches nothing).
+  const linkedTypeMatched = !!filterType && !!overview?.typeMatched;
+  const linkedAsinMatched = !!filterAsin && !!overview?.asinMatched;
 
   // Clears whichever deep-link narrowing is active and drops it from the URL.
   const clearDeepLink = () => {
@@ -596,30 +553,45 @@ export default function Tasks() {
     setSearchParams(next, { replace: true });
   };
 
-  // High impact / Quick wins / Everything else. Computed from the FILTERED list so
-  // narrowing to one section re-buckets within that section, and from completedTasks
-  // so a ticked-off task doesn't hold a "do this first" slot.
-  const groupedTasks = useMemo(
-    () => selectBuckets(filteredAndSortedData, { completedTaskIds: completedTasks }),
-    [filteredAndSortedData, completedTasks]
-  );
+  // High impact / Quick wins / Everything else, bucketed by the server for the current filters
+  // (a ticked-off task leaves a highlighted slot at the next refetch). Everything else holds
+  // the rows loaded so far; its size and figures come from the server.
+  const groupedTasks = useMemo(() => ({
+    [BUCKET.HIGH_IMPACT]: toRows(highImpactTasks),
+    [BUCKET.QUICK_WINS]: toRows(quickWinTasks),
+    [BUCKET.EVERYTHING_ELSE]: toRows(restTasks),
+  }), [toRows, highImpactTasks, quickWinTasks, restTasks]);
+  const bucketTotals = {
+    [BUCKET.HIGH_IMPACT]: highImpactTasks.length,
+    [BUCKET.QUICK_WINS]: quickWinTasks.length,
+    [BUCKET.EVERYTHING_ELSE]: overview?.buckets?.everythingElseCount || 0,
+  };
+  const highlightedAmount = [...highImpactTasks, ...quickWinTasks].reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const bucketPending = (groupId, items) => (groupId === BUCKET.EVERYTHING_ELSE
+    ? overview?.buckets?.everythingElseOpenCount || 0
+    : items.filter(i => !completedTasks.has(i.taskId)).length);
+  const bucketImpact = (groupId, items) => (groupId === BUCKET.EVERYTHING_ELSE
+    ? Math.max(0, (overview?.buckets?.matchedAmount || 0) - highlightedAmount)
+    : items.reduce((sum, i) => sum + (i.amount || 0), 0));
+  const matchedCount = overview?.buckets?.matchedCount || 0;
 
   // An empty bucket is hidden rather than rendered as a permanently-empty group.
-  const bucketsPresent = useMemo(
-    () => new Set(BUCKET_ORDER.filter(id => (groupedTasks[id] || []).length > 0)),
-    [groupedTasks]
-  );
+  const bucketsPresent = new Set(BUCKET_ORDER.filter(id => bucketTotals[id] > 0));
 
   const groupsById = useMemo(() => indexGroups(taskGroups), [taskGroups]);
 
   // What leaving the open tasks undone costs: drives the hero, the risk banner and
-  // the per-package value in the Fix it modal. Open tasks only, so ticking one off
-  // lowers the figures straight away.
-  const openTasks = useMemo(() => openTasksOf(transformedTasks, completedTasks), [transformedTasks, completedTasks]);
+  // the per-package value in the Fix it modal. Summed by the server over the open tasks.
   const urgency = useMemo(
-    () => summarizeUrgency(openTasks, taskGroups, financialSummary),
-    [openTasks, taskGroups, financialSummary]
+    () => summarizeUrgencyFromTotals(overview?.urgencyTotals, taskGroups, financialSummary),
+    [overview, taskGroups, financialSummary]
   );
+  const openSummary = useMemo(() => ({
+    topAmounts: overview?.urgencyTotals?.topAmounts || [],
+    topProfitAmounts: overview?.urgencyTotals?.topProfitAmounts || [],
+    pricedProfitCount: overview?.urgencyTotals?.pricedProfitCount || 0,
+    openByCategory: overview?.counts?.openByCategory || {},
+  }), [overview]);
 
   const selectedMarketplace = useSelector(state => state.marketplace?.selected);
   const loadFixItAvailability = useCallback(async () => {
@@ -712,6 +684,16 @@ export default function Tasks() {
     setGroupDisplayLimits(prev => ({ ...prev, [groupId]: prev[groupId] + GROUP_PAGE_SIZE }));
   };
 
+  // Everything else loads 50 rows at a time, when it is open and more are to be shown.
+  const restOpen = !!expandedGroups[BUCKET.EVERYTHING_ELSE];
+  const restLimit = groupDisplayLimits[BUCKET.EVERYTHING_ELSE];
+  useEffect(() => {
+    if (!overview || !restOpen || page.rowsLoading || !page.hasMore) return;
+    if (restTasks.length >= restLimit) return;
+    dispatch(fetchTaskRows({ filters }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overview, restOpen, restLimit, restTasks.length, page.hasMore, page.rowsLoading, dispatch]);
+
   const toggleSelectTask = (taskId) => {
     setSelectedTaskIds(prev => {
       const next = new Set(prev);
@@ -769,7 +751,31 @@ export default function Tasks() {
     document.body.removeChild(link);
   };
 
-  const exportToCSV = () => exportRowsToCSV(filteredAndSortedData, 'export');
+  // Every task matching the filters, streamed by the server (only the loaded rows are here).
+  const [exporting, setExporting] = useState(false);
+  const exportToCSV = async () => {
+    setExporting(true);
+    try {
+      const res = await axiosInstance.get('/api/pagewise/tasks/export.csv', {
+        params: taskFilterParams(filters),
+        responseType: 'blob',
+        withCredentials: true,
+      });
+      const url = URL.createObjectURL(res.data);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `tasks_export_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      window.alert('Could not export the tasks. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
   const exportSelectedToCSV = () => exportRowsToCSV(transformedTasks.filter(t => selectedTaskIds.has(t.taskId)), 'selected');
 
   const toggleTaskStatus = async (taskId) => {
@@ -784,7 +790,7 @@ export default function Tasks() {
 
   const refreshTasks = () => {
     if (!userData?.userId) return;
-    dispatch(fetchTasks());
+    dispatch(fetchTaskOverview({ filters }));
   };
 
   const getBucketColor = (bucketId) => {
@@ -818,17 +824,18 @@ export default function Tasks() {
     }
   };
 
-  // Get unique categories from tasks
+  // Categories with tasks (server counts, any status), in a fixed order.
   const categories = useMemo(() => {
-    const uniqueCategories = [...new Set(tasks.map(task => task.errorCategory))];
-    return ['all', ...uniqueCategories];
-  }, [tasks]);
+    const present = Object.keys(overview?.counts?.byCategory || {});
+    const known = CATEGORY_ORDER.filter(c => present.includes(c));
+    return ['all', ...known, ...present.filter(c => !CATEGORY_ORDER.includes(c)).sort()];
+  }, [overview]);
 
-  if (loading) {
+  if (!overview && !error) {
     return <TasksPageSkeleton rows={10} />;
   }
 
-  if (error) {
+  if (error && !overview) {
     return (
       <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#1a1a1a' }}>
         <div className="flex flex-col items-center gap-2">
@@ -862,21 +869,22 @@ export default function Tasks() {
           {/* Export Button */}
           <button
             onClick={exportToCSV}
-            className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border transition-colors"
+            disabled={exporting}
+            className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border transition-colors disabled:opacity-50"
             style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
           >
             <Download size={15} />
-            Export CSV
+            {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
 
           {/* Refresh Button */}
           <button
             onClick={refreshTasks}
-            disabled={loading}
+            disabled={page.loading}
             className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
           >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={15} className={page.loading ? 'animate-spin' : ''} />
             Refresh
           </button>
         </div>
@@ -905,8 +913,8 @@ export default function Tasks() {
       {!feeHighlightActive && (
         <FixItUrgencyCard
           urgency={urgency}
-          openTasks={openTasks}
-          totalTasks={transformedTasks.length}
+          openSummary={openSummary}
+          totalTasks={overview?.counts?.total || 0}
           currency={currency}
           onFix={FIX_IT_PACKAGES ? openFixIt : undefined}
           accountHealth={accountHealth}
@@ -1063,9 +1071,10 @@ export default function Tasks() {
           const isOpen = expandedGroups[groupId];
           const displayLimit = groupDisplayLimits[groupId];
           const visibleItems = items.slice(0, displayLimit);
-          const remaining = items.length - visibleItems.length;
-          const pendingInGroup = items.filter(i => !completedTasks.has(i.taskId)).length;
-          const taskImpactInGroup = items.reduce((sum, i) => sum + (i.amount || 0), 0);
+          const total = bucketTotals[groupId];
+          const remaining = Math.max(0, total - visibleItems.length);
+          const pendingInGroup = bucketPending(groupId, items);
+          const taskImpactInGroup = bucketImpact(groupId, items);
           const sc = getBucketColor(groupId);
           const subtitle = BUCKET_SUBTITLES[groupId];
 
@@ -1079,7 +1088,7 @@ export default function Tasks() {
                 >
                   <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: sc.color }} />
                   <span className="text-base font-semibold" style={{ color: COLORS.textPrimary }}>{BUCKET_LABELS[groupId]}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{items.length}</span>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{total.toLocaleString()}</span>
                   {subtitle && (
                     <span className="text-[12px] flex-shrink-0" style={{ color: COLORS.textMuted }}>{subtitle}</span>
                   )}
@@ -1105,6 +1114,8 @@ export default function Tasks() {
                 {items.length > 0 && (
                   <button
                     type="button"
+                    // The rows loaded so far (Everything else loads a page at a time).
+                    title={items.length < total ? `Selects the ${items.length} loaded rows` : undefined}
                     onClick={() => selectGroup(items)}
                     className="flex-none px-[11px] py-1.5 rounded-lg text-xs border transition-colors whitespace-nowrap"
                     style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}
@@ -1337,9 +1348,14 @@ export default function Tasks() {
                     </motion.div>
                   ))}
 
-                  {items.length === 0 && (
+                  {items.length === 0 && total === 0 && (
                     <div className="px-5 py-[22px] text-[13px]" style={{ borderTop: `1px solid ${COLORS.border}`, color: COLORS.textMuted }}>
                       Nothing in this group matches the current filters.
+                    </div>
+                  )}
+                  {items.length < Math.min(total, displayLimit) && page.rowsLoading && (
+                    <div className="px-5 py-[14px] text-[13px]" style={{ borderTop: `1px solid ${COLORS.border}`, color: COLORS.textMuted }}>
+                      Loading tasks…
                     </div>
                   )}
 
@@ -1347,13 +1363,14 @@ export default function Tasks() {
                     <div className="flex items-center gap-3.5 px-5 py-[13px]" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                       <button
                         type="button"
+                        disabled={page.rowsLoading}
                         onClick={() => showMoreInGroup(groupId)}
                         className="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors"
                         style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: COLORS.bgBase }}
                       >
                         Show {Math.min(GROUP_PAGE_SIZE, remaining)} more
                       </button>
-                      <span className="text-xs" style={{ color: COLORS.textMuted }}>{remaining} more not shown.</span>
+                      <span className="text-xs" style={{ color: COLORS.textMuted }}>{remaining.toLocaleString()} more not shown.</span>
                     </div>
                   )}
                 </div>
@@ -1362,7 +1379,7 @@ export default function Tasks() {
           );
         })}
 
-        {filteredAndSortedData.length === 0 && (
+        {matchedCount === 0 && (
           <div className="rounded-2xl border py-12 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
             <AlertTriangle className="w-6 h-6 mx-auto mb-2" style={{ color: COLORS.textMuted }} />
             <h3 className="text-[15px] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No tasks found</h3>
@@ -1428,7 +1445,8 @@ export default function Tasks() {
       <FixItPackagesModal
         open={showFixIt}
         onClose={() => setShowFixIt(false)}
-        openTasks={openTasks}
+        openCount={urgency.openCount}
+        topAmounts={openSummary.topAmounts}
         currency={currency}
         onPurchase={FIX_IT_PACKAGES ? purchaseFixIt : undefined}
         purchasing={fixItPurchasing}

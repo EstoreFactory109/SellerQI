@@ -97,6 +97,20 @@ const TaskItemSchema = new mongoose.Schema({
         default: 'pending'
     },
 
+    // ── Tasks page sort/filter keys (Services/Calculations/TaskSortFields.js) ──
+    // Derived from the fields above when a task is written, so MongoDB can sort, filter and
+    // page the list. Indexes for them are built by scripts/migrations/addTaskPageIndexes.js,
+    // NOT declared here: autoIndex is on, and a schema index would be built on every boot.
+    priorityRank: { type: Number },
+    sortAmount: { type: Number },
+    impactWeight: { type: Number },
+    effortMinutes: { type: Number },
+    isQuickWin: { type: Boolean },
+    groupKey: { type: String },
+    moneyKind: { type: String },
+    searchText: { type: String },
+    sortFieldsVersion: { type: Number },
+
     // ── Lifecycle (written by CreateTasksService.reconcileTasks) ──
     // First and most recent run that detected this issue.
     firstSeenAt: { type: Date },
@@ -179,9 +193,10 @@ TaskItemSchema.statics.scopeFilter = function(userId, country = null, region = n
  * Find all tasks for a user, optionally limited to one marketplace.
  */
 TaskItemSchema.statics.findByUserId = function(userId, options = {}) {
-    const { limit, skip, status, sort = { createdAt: -1 }, country = null, region = null } = options;
+    const { limit, skip, status, sort = { createdAt: -1 }, country = null, region = null, select = null } = options;
 
     const query = this.find(this.scopeFilter(userId, country, region));
+    if (select) query.select(select);
     
     if (status) {
         query.where('status', status);
@@ -257,6 +272,9 @@ TaskItemSchema.statics.countByStatus = async function(userId, country = null, re
  */
 TaskItemSchema.statics.bulkInsertTasks = async function(userId, tasks, chunkSize = 500, country = null, region = null) {
     if (!tasks || tasks.length === 0) return { insertedCount: 0 };
+    // The Tasks page's sort/filter keys, stored so MongoDB can page the list (lazy: the
+    // module reads the prioritization tables, which do not belong in the model's load).
+    const { taskSortFields } = require('../../Services/Calculations/TaskSortFields.js');
     
     let insertedCount = 0;
     const userObjectId = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
@@ -282,7 +300,7 @@ TaskItemSchema.statics.bulkInsertTasks = async function(userId, tasks, chunkSize
             amountIsEstimated: !!task.amountIsEstimated,
             capitalAmount: task.capitalAmount || 0,
             status: task.status || 'pending'
-        }));
+        })).map((doc) => Object.assign(doc, taskSortFields(doc)));
         
         try {
             // Use ordered: false to continue on duplicate key errors

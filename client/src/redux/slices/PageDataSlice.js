@@ -1678,39 +1678,6 @@ export const fetchReimbursementData = createAsyncThunk(
     }
 );
 
-export const fetchTasksData = createAsyncThunk(
-    'pageData/fetchTasks',
-    async (_, { getState, rejectWithValue }) => {
-        try {
-            const state = getState();
-            const lastFetched = state.pageData?.tasks?.lastFetched;
-            if (lastFetched && (Date.now() - lastFetched) < CACHE_TTL_MS) {
-                return state.pageData.tasks.data;
-            }
-            
-            const response = await axiosInstance.get('/api/pagewise/tasks');
-            return response.data.data;
-        } catch (error) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to fetch tasks data');
-        }
-    }
-);
-
-export const updateTaskStatus = createAsyncThunk(
-    'pageData/updateTaskStatus',
-    async ({ taskId, status }, { rejectWithValue }) => {
-        try {
-            const response = await axiosInstance.put('/api/pagewise/tasks/status', {
-                taskId,
-                status
-            });
-            return response.data.data;
-        } catch (error) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to update task status');
-        }
-    }
-);
-
 export const fetchInventoryData = createAsyncThunk(
     'pageData/fetchInventory',
     async (_, { getState, rejectWithValue }) => {
@@ -2915,24 +2882,6 @@ const pageDataSlice = createSlice({
             .addCase(fetchReimbursementData.rejected, (state, action) => {
                 state.reimbursement.loading = false;
                 state.reimbursement.error = action.payload;
-            })
-        
-        // Tasks
-            .addCase(fetchTasksData.pending, (state) => {
-                state.tasks.loading = true;
-                state.tasks.error = null;
-            })
-            .addCase(fetchTasksData.fulfilled, (state, action) => {
-                state.tasks.loading = false;
-                state.tasks.data = action.payload;
-                state.tasks.lastFetched = Date.now();
-            })
-            .addCase(fetchTasksData.rejected, (state, action) => {
-                state.tasks.loading = false;
-                state.tasks.error = action.payload;
-            })
-            .addCase(updateTaskStatus.fulfilled, (state, action) => {
-                state.tasks.data = action.payload;
             })
         
         // Inventory

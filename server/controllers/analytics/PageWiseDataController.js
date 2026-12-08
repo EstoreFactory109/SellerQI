@@ -816,23 +816,31 @@ const getReimbursementData = asyncHandler(async (req, res) => {
  * The same per-product rollup the Dashboard's Potential Profit Impact reads, so the
  * two pages cannot disagree. Null when it cannot be built (the page then falls back
  * to its own sum of recurring-profit tasks).
+ *
+ * Read through the Top Products resolver: the saved copy when it is current, a live build
+ * for a small account, and for a large account the saved copy while a background rebuild
+ * refreshes it. Rebuilding it live here took 12-24 s on big accounts, on every Tasks page
+ * load and on every tick.
  */
 async function buildTaskFinancialSummary(userId, country, region) {
     try {
-        const TaskOpportunityGroupsService = require('../../Services/Calculations/TaskOpportunityGroupsService.js');
-        const rollup = await TaskOpportunityGroupsService.getTopProductsToFix(userId, country, region);
-        if (!rollup?.success) return null;
+        const { getTopProductsForMarketplace } = require('../../Services/Calculations/TopProductsResolver.js');
+        const { data } = await getTopProductsForMarketplace(userId, country, region);
+        // Nothing saved yet on a large account (being prepared), or the build failed.
+        if (!data || data.preparing || data.headlineStale) return null;
         return {
             // Recurring monthly profit, de-duplicated per product: a product's loss
             // already includes its ad spend, and a campaign's high-ACoS excess already
             // includes its zero-sales keywords, so neither is added twice.
-            potentialProfitImpact: rollup.potentialProfitImpact || 0,
+            potentialProfitImpact: data.potentialProfitImpact || 0,
             // Revenue the account is not making (out of stock, suppressed, lost Buy Box). Not profit.
-            lostSalesAtRisk: rollup.lostSalesAtRisk || 0,
+            lostSalesAtRisk: data.lostSalesAtRisk || 0,
             // Amounts Amazon owes back once (claims). Not monthly.
-            oneTimeRecoverable: rollup.oneTimeRecoverable || 0,
-            capitalTiedUp: rollup.capitalTiedUp || 0,
-            unattributedAmount: rollup.unattributableAmount || 0,
+            oneTimeRecoverable: data.oneTimeRecoverable || 0,
+            capitalTiedUp: data.capitalTiedUp || 0,
+            unattributedAmount: data.unattributedAmount || 0,
+            // A large account's figure from before the latest change; a fresh one is being built.
+            pendingRefresh: !!data.awaitingRefresh,
         };
     } catch (summaryError) {
         logger.warn('Could not build task financial summary', {
@@ -888,19 +896,19 @@ const getTasksData = asyncHandler(async (req, res) => {
     try {
         logger.info(`Getting tasks data for user ${userId} [${country}-${region}]`);
 
-        // Get tasks from CreateTaskService
-        const tasksDocument = await CreateTaskService.getUserTasks(userId, { country, region });
+        // The list, the headline and Amazon's health verdict are independent: read them
+        // together (the headline used to wait for the list, adding 12-24 s on big accounts).
+        const [tasksDocument, financialSummary, accountHealth] = await Promise.all([
+            CreateTaskService.getUserTasks(userId, { country, region }),
+            buildTaskFinancialSummary(userId, country, region),
+            readAmazonAccountHealth(userId, country, region),
+        ]);
 
         if (!tasksDocument) {
             return res.status(200).json(
                 new ApiResponse(200, { tasks: [], groups: [], financialSummary: null, taskRenewalDate: null }, "No tasks found")
             );
         }
-
-        const [financialSummary, accountHealth] = await Promise.all([
-            buildTaskFinancialSummary(userId, country, region),
-            readAmazonAccountHealth(userId, country, region),
-        ]);
 
         return res.status(200).json(
             new ApiResponse(200, {
@@ -923,6 +931,81 @@ const getTasksData = asyncHandler(async (req, res) => {
         return res.status(500).json(
             new ApiError(500, `Error getting tasks data: ${error.message}`)
         );
+    }
+});
+
+/**
+ * GET /api/pagewise/tasks/overview
+ * The Tasks page without its full list: counts, issue-type groups, headline totals, the High
+ * impact and Quick wins rows and the size of "Everything else", for the page's filters
+ * (status, category, type, asin, q, highlight=fees). TaskPageService.
+ */
+const getTasksOverview = asyncHandler(async (req, res) => {
+    const { userId, country, region } = req;
+    if (!userId || !country || !region) {
+        return res.status(400).json(new ApiError(400, 'User ID, country, and region are required'));
+    }
+    try {
+        const TaskPageService = require('../../Services/Calculations/TaskPageService.js');
+        const Task = require('../../models/MCP/TaskModel.js');
+        const [overview, financialSummary, accountHealth, meta] = await Promise.all([
+            TaskPageService.getOverview(userId, country, region, req.query),
+            buildTaskFinancialSummary(userId, country, region),
+            readAmazonAccountHealth(userId, country, region),
+            Task.findOne({ userId, country, region }).select('taskRenewalDate lastReconciledAt').lean().catch(() => null),
+        ]);
+        return res.status(200).json(new ApiResponse(200, {
+            ...overview,
+            financialSummary,
+            accountHealth,
+            taskRenewalDate: meta?.taskRenewalDate || null,
+            lastReconciledAt: meta?.lastReconciledAt || null,
+        }, 'Tasks overview'));
+    } catch (error) {
+        logger.error('Error in getTasksOverview:', { message: error.message });
+        return res.status(500).json(new ApiError(500, `Error getting tasks overview: ${error.message}`));
+    }
+});
+
+/**
+ * GET /api/pagewise/tasks/list
+ * One page of tasks in the Tasks page's order, for the same filters as the overview, plus
+ * offset, limit (max 200) and exclude (the highlighted rows already shown).
+ */
+const getTasksList = asyncHandler(async (req, res) => {
+    const { userId, country, region } = req;
+    if (!userId || !country || !region) {
+        return res.status(400).json(new ApiError(400, 'User ID, country, and region are required'));
+    }
+    try {
+        const TaskPageService = require('../../Services/Calculations/TaskPageService.js');
+        const page = await TaskPageService.getList(userId, country, region, req.query);
+        return res.status(200).json(new ApiResponse(200, page, 'Tasks page'));
+    } catch (error) {
+        logger.error('Error in getTasksList:', { message: error.message });
+        return res.status(500).json(new ApiError(500, `Error getting tasks: ${error.message}`));
+    }
+});
+
+/**
+ * GET /api/pagewise/tasks/export.csv
+ * The filtered tasks as CSV, streamed (the page used to build it from the full list).
+ */
+const exportTasksCsv = asyncHandler(async (req, res) => {
+    const { userId, country, region } = req;
+    if (!userId || !country || !region) {
+        return res.status(400).json(new ApiError(400, 'User ID, country, and region are required'));
+    }
+    const TaskPageService = require('../../Services/Calculations/TaskPageService.js');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="tasks-${country}-${new Date().toISOString().slice(0, 10)}.csv"`);
+    try {
+        await TaskPageService.writeCsv(userId, country, region, req.query, res);
+        res.end();
+    } catch (error) {
+        logger.error('Error in exportTasksCsv:', { message: error.message });
+        if (!res.headersSent) return res.status(500).json(new ApiError(500, 'Error exporting tasks'));
+        res.destroy(error);
     }
 });
 
@@ -1075,14 +1158,16 @@ const updateTaskStatus = asyncHandler(async (req, res) => {
         logger.info(`Updating task ${taskId} status to ${status} for user ${userId}`);
 
         const updatedDocument = await CreateTaskService.updateTaskStatus(userId, taskId, status);
+        const taskCountry = updatedDocument?.country || req.country;
+        const taskRegion = updatedDocument?.region || req.region;
 
         // The headline changes with every tick: send it back for the task's own
         // marketplace, so the page never shows a total for the previous open set.
-        const financialSummary = await buildTaskFinancialSummary(
-            userId,
-            updatedDocument?.country || req.country,
-            updatedDocument?.region || req.region
-        );
+        // Stamp the saved copies as changed first (updateTaskStatus does it in the
+        // background), so a small account's headline is rebuilt with this tick in it; a
+        // large account gets its saved figure while a background rebuild catches up.
+        await require('../../Services/Calculations/TaskViewsFreshness.js').markTaskViewsChanged(userId, taskCountry, taskRegion);
+        const financialSummary = await buildTaskFinancialSummary(userId, taskCountry, taskRegion);
 
         return res.status(200).json(
             new ApiResponse(200, {
@@ -4466,6 +4551,9 @@ module.exports = {
     getKeywordAnalysisData,
     getReimbursementData,
     getTasksData,
+    getTasksOverview,
+    getTasksList,
+    exportTasksCsv,
     updateTaskStatus,
     getTaskCounts,
     getInventoryData,

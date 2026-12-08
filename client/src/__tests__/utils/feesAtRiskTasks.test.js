@@ -50,8 +50,11 @@ describe('wiring', () => {
     expect(dash).toMatch(/Dollar rows total/);
     expect(dash).not.toMatch(/tasks\?category=inventory&highlight=fees/);
   });
-  it('the Tasks page reads the same endpoint, narrows to the matching tasks and can be cleared', () => {
-    expect(tasks).toMatch(/\/api\/pagewise\/dashboard\/fees-at-risk/);
+  it('the Tasks page reads the same figure, narrows to the matching tasks and can be cleared', () => {
+    // The server matches the tasks against the figure the card shows (feesAtRiskFromPlanning).
+    const service = fs.readFileSync(path.resolve(__dirname, '../../../../server/Services/Calculations/TaskPageService.js'), 'utf8');
+    expect(service).toMatch(/feesAtRiskFromPlanning/);
+    expect(tasks).toMatch(/highlightFees,/);
     expect(tasks).toMatch(/feeBreakdown\.matches\.has\(item\.taskId\)/);
     expect(tasks).toMatch(/!feeHighlightActive && \(/);
     expect(tasks).toMatch(/feeHighlightActive \? 'in highlighted rows' : 'task impact'/);
