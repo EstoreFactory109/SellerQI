@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Star, LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import useEsfPageAccess from '../../hooks/useEsfPageAccess.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice.js'
@@ -84,7 +84,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
             <>
                 {inSub
                     ? <span className="bb-bullet" aria-hidden="true" />
-                    : <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />}
+                    : <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />}
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
@@ -120,8 +120,8 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
 
     // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
     const itemClass = (active) => collapsed
-        ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-sm${active ? ' is-active' : ''}`
-        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 font-medium text-sm${active ? ' is-active' : ''}`;
+        ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-[14px]${active ? ' is-active' : ''}`
+        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 min-h-[40px] font-medium text-[14px]${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -186,7 +186,7 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
   );
 };
 
-const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors";
+const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[14px] font-medium transition-colors";
 
 // The profile row at the foot of the sidebar: photo, name, email and a gear. It opens a small card
 // (My Profile, Account Settings, Sign Out). The card is drawn in a portal because the sidebar clips
@@ -553,7 +553,7 @@ const LeftNavSection = () => {
                                     count={accountIssuesCount}
                                 />
                                 {SHOW_RECENT_ORDERS_NAV && (
-                                    <NavItem to="/seller-central-checker/review-request" icon={Clock8} label="Review Requests" locked={isPremiumLocked} />
+                                    <NavItem to="/seller-central-checker/review-request" icon={Star} label="Review Requests" locked={isPremiumLocked} />
                                 )}
                                 {/* Only once confirming FBM shipments is switched on for the account */}
                                 {canChange('orders.confirm_shipment') && (
@@ -567,7 +567,7 @@ const LeftNavSection = () => {
                                 {isSuperAdmin && (
                                     <NavLink
                                         to="/seller-central-checker/user-logging"
-                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-sm transition-colors`}
+                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-[14px] transition-colors`}
                                         title={collapsed ? 'User Logging' : undefined}
                                         style={({ isActive }) => ({
                                             background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
@@ -658,7 +658,7 @@ const LeftNavSection = () => {
                         {false && (
                             <NavLink
                                 to="/seller-central-checker/ecommerce-calendar"
-                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-sm transition-colors"
+                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-[14px] transition-colors"
                             >
                                 {({ isActive }) => (
                                     <>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, Settings, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot } from 'lucide-react';
+import { Star, LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, Settings, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice.js'
 import { clearCogsData } from '../../redux/slices/cogsSlice.js'
@@ -401,7 +401,7 @@ const LeftNavSection = () => {
                             >
                                 {({ isActive }) => (
                                     <>
-                                        <Clock8 className={`${iconClass} ${isActive ? iconActiveClass : iconInactiveClass}`} />
+                                        <Star className={`${iconClass} ${isActive ? iconActiveClass : iconInactiveClass}`} />
                                         <span className="font-medium flex-1">Review Requests</span>
                                         {isPremiumLocked && (
                                             <Lock className="w-3.5 h-3.5 text-amber-500" />

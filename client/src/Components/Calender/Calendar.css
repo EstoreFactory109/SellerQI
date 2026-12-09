@@ -672,10 +672,11 @@
 /* Presets: flat rows; hover and the chosen one are solid brand red with white text */
 .ga-cal-menuItem {
   border-radius: 0;
-  padding: 10px 16px;
+  padding: 8px 16px;
   font-size: 14px;
-  font-weight: 500;
-  color: #D5DAE1;
+  font-weight: 400;
+  line-height: 22px;
+  color: #F8FAFC;
 }
 .ga-cal-menuItem:hover:not(:disabled) {
   background: #E5484D;

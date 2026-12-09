@@ -5,6 +5,8 @@ export { default as KPICard } from './KPICard.jsx';
 export { default as StatCard, ChangeBadge, STAT_GRID } from './StatCard.jsx';
 export { default as SectionHeading } from './SectionHeading.jsx';
 export { default as SectionBox } from './SectionBox.jsx';
+export { default as TabPills } from './TabPills.jsx';
+export { default as CardHeading } from './CardHeading.jsx';
 export { default as TablePagination, PAGE_SIZES } from './TablePagination.jsx';
 export { default as VerdictBanner } from './VerdictBanner.jsx';
 export { default as HealthGauge } from './HealthGauge.jsx';

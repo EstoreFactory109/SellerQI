@@ -1095,13 +1095,13 @@ const DashboardContent = () => {
               icon={HeartPulse}
               tone={healthPillStatus === STATUS.GOOD ? 'good' : healthPillStatus === STATUS.WATCH ? 'watch' : 'bad'}
               loading={!isPhase2Complete}
-              value={healthMissing ? '—' : `${healthPercentage}%`}
-              footer={
-                <>
-                  <FooterNote text={`${totalIssues.toLocaleString()} issues`} title={`${totalIssues.toLocaleString()} open issues (the same list as Tasks)`} />
+              value={healthMissing ? '—' : (
+                <span className='inline-flex items-center gap-2'>
+                  {healthPercentage}%
                   <StatusPill status={healthPillStatus} compact />
-                </>
-              }
+                </span>
+              )}
+              footer={<FooterNote text={`${totalIssues.toLocaleString()} issues`} title={`${totalIssues.toLocaleString()} open issues (the same list as Tasks)`} />}
             />
 
             <StatCard

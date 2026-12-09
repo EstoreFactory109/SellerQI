@@ -2,15 +2,21 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Calendar, TrendingUp, TrendingDown, AlertCircle, CheckCircle, History } from 'lucide-react';
+import { filterHistoryByRange } from '../../utils/historyRange.js';
+import { TablePagination } from '../Shared/index.js';
 
-const ITEMS_PER_PAGE = 10;
 
 const AccountSnapshotTable = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
   const pageDataHistory = useSelector(state => state.pageData?.accountHistory?.data?.accountHistory);
   const legacyHistoryInfo = useSelector(state => state.History?.HistoryInfo || []);
-  const info = pageDataHistory || legacyHistoryInfo;
+  const allInfo = pageDataHistory || legacyHistoryInfo;
+  // Same range as the chart above: the one chosen in the top bar
+  const startDate = useSelector(state => state.Dashboard?.DashBoardInfo?.startDate);
+  const endDate = useSelector(state => state.Dashboard?.DashBoardInfo?.endDate);
+  const info = useMemo(() => filterHistoryByRange(allInfo, startDate, endDate), [allInfo, startDate, endDate]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [ITEMS_PER_PAGE, setPageSize] = useState(10);
 
   console.log("🔍 ACCOUNT HISTORY DATA IN TABLE COMPONENT:");
   console.log("Page Data History:", pageDataHistory);
@@ -24,7 +30,7 @@ const AccountSnapshotTable = () => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     const reversedInfo = [...info].reverse();
     return reversedInfo.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, info]);
+  }, [currentPage, info, ITEMS_PER_PAGE]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -105,7 +111,7 @@ const AccountSnapshotTable = () => {
       {/* Table */}
       <div className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full">
+          <table className="bb-table min-w-full">
             <thead>
               <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
@@ -201,77 +207,13 @@ const AccountSnapshotTable = () => {
         </div>
       </div>
 
-      {/* Enhanced Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between px-2 py-4">
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-gray-400">
-              Showing <span className="font-medium text-gray-300">{info.length > 0 ? ((currentPage - 1) * ITEMS_PER_PAGE) + 1 : 0}</span> to{' '}
-              <span className="font-medium text-gray-300">{Math.min(currentPage * ITEMS_PER_PAGE, info.length)}</span> of{' '}
-              <span className="font-medium text-gray-300">{info.length}</span> records
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                currentPage === 1
-                  ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]' 
-                  : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
-              }`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Previous
-            </button>
-            
-            <div className="flex items-center gap-1">
-              {getPaginationGroup().map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
-                    currentPage === page
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-              {totalPages > 5 && currentPage <= totalPages - 3 && (
-                <span className="px-2 text-gray-500">...</span>
-              )}
-              {totalPages > 5 && !getPaginationGroup().includes(totalPages) && (
-                <button
-                  onClick={() => setCurrentPage(totalPages)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
-                    currentPage === totalPages
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
-                  }`}
-                >
-                  {totalPages}
-                </button>
-              )}
-            </div>
-            
-            <button
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                currentPage === totalPages
-                  ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]' 
-                  : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
-              }`}
-            >
-              Next
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <TablePagination
+        page={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        total={info.length}
+        onPage={setCurrentPage}
+        onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+      />
     </motion.div>
   );
 };

@@ -24,6 +24,11 @@ import {
   setMonth,
   setYear,
   startOfMonth,
+  startOfWeek,
+  startOfYear,
+  endOfMonth,
+  endOfWeek,
+  isSameDay,
   format,
 } from 'date-fns';
 import { parseLocalDate } from '../../utils/dateUtils.js';
@@ -54,17 +59,15 @@ function readPortalStyle(anchorRef, dropdownEl) {
   const r = anchorRef.current.getBoundingClientRect();
   const gap = 8;
   const edge = 8; // minimum distance from the viewport edges
-  const rightShift = 24; // nudges the dropdown further right relative to its anchor
   const viewportWidth = document.documentElement.clientWidth;
   const base = { position: 'fixed', top: r.bottom + gap, zIndex: 10050 };
   const width = dropdownEl?.offsetWidth;
   if (!width) {
-    // First paint, before the dropdown has been measured.
-    return { ...base, right: Math.max(edge, viewportWidth - r.right - rightShift), left: 'auto' };
+    // First paint, before the dropdown has been measured: already centred.
+    return { ...base, left: 0, right: 0, marginInline: 'auto', width: 'max-content' };
   }
-  // Right-align to the anchor, then clamp so the dropdown never leaves the viewport
-  // on either side (the Custom pane makes it much wider than the preset menu).
-  const preferredLeft = r.right + rightShift - width;
+  // Centred in the window, like Bid Bison's picker, and never past either edge.
+  const preferredLeft = (viewportWidth - width) / 2;
   const maxLeft = Math.max(edge, viewportWidth - width - edge);
   const left = Math.min(Math.max(edge, preferredLeft), maxLeft);
   return { ...base, left, right: 'auto' };
@@ -361,6 +364,21 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
       case 'custom':
         handleActive('custom');
         break;
+      case 'yesterday':
+      case 'thisWeek':
+      case 'lastWeek':
+      case 'thisMonth':
+      case 'lastMonth':
+      case 'yearToDate':
+      case 'lifeTime': {
+        const [from, to] = presetRangeOf(type);
+        const range = { startDate: clampStart(from), endDate: to, key: 'selection' };
+        handleActive('custom');
+        setSelectedRange(range);
+        if (setSelectedPeriod) setSelectedPeriod(presetDefs.find((p) => p.id === type)?.label || 'Custom');
+        await applyDateRange(range, 'custom');
+        break;
+      }
       default:
         break;
     }
@@ -527,12 +545,47 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
     if (!customActive) handleActive('custom');
   };
 
-  const presets = [
-    { id: 'last30', label: 'Last 30 days', active: thirtyDaysActive },
-    { id: 'last7', label: 'Last 7 days', active: sevenDaysActive },
-    { id: 'last14', label: 'Last 14 days', active: fourteenDaysActive },
-    { id: 'custom', label: 'Custom range', active: customActive },
+  // The same nine presets as Bid Bison, every one counted back from the latest day that has data.
+  const latestDay = parseLocalDate(latestSelectableYmd);
+  const clampStart = (d) => (d < minimumDate ? minimumDate : d);
+  const presetRangeOf = (id) => {
+    const l = latestDay;
+    switch (id) {
+      case 'yesterday': return [l, l];
+      case 'last7': return [subDays(l, 6), l];
+      case 'thisWeek': return [startOfWeek(l), l];
+      case 'lastWeek': { const p = subDays(startOfWeek(l), 1); return [startOfWeek(p), endOfWeek(p)]; }
+      case 'last30': return [subDays(l, 29), l];
+      case 'thisMonth': return [startOfMonth(l), l];
+      case 'lastMonth': { const p = subMonths(l, 1); return [startOfMonth(p), endOfMonth(p)]; }
+      case 'yearToDate': return [startOfYear(l), l];
+      case 'lifeTime': return [minimumDate, l];
+      default: return null;
+    }
+  };
+  const matchesPreset = (id) => {
+    const r = presetRangeOf(id);
+    if (!r || !selectedRange?.startDate || !selectedRange?.endDate) return false;
+    return isSameDay(clampStart(r[0]), selectedRange.startDate) && isSameDay(r[1], selectedRange.endDate);
+  };
+  const presetDefs = [
+    { id: 'yesterday', label: 'Yesterday' },
+    { id: 'last7', label: 'Last 7 days' },
+    { id: 'thisWeek', label: 'This week' },
+    { id: 'lastWeek', label: 'Last week' },
+    { id: 'last30', label: 'Last 30 days' },
+    { id: 'thisMonth', label: 'This month' },
+    { id: 'lastMonth', label: 'Last month' },
+    { id: 'yearToDate', label: 'Year to date' },
+    { id: 'lifeTime', label: 'Life Time' },
   ];
+  const presets = presetDefs.map((p) => ({
+    ...p,
+    active: p.id === 'last30' ? thirtyDaysActive
+      : p.id === 'last7' ? sevenDaysActive
+        : customActive && matchesPreset(p.id),
+  }));
+  presets.push({ id: 'custom', label: 'Custom range', active: customActive && !presets.some((p) => p.active) });
 
   /** Apply in the same row as month/year dropdowns + arrows (navigatorRenderer API) */
   const customNavigatorRenderer = useCallback(

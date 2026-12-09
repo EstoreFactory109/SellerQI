@@ -3,12 +3,18 @@ import Chart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Activity } from 'lucide-react';
+import { filterHistoryByRange, rangeBounds } from '../../utils/historyRange.js';
 
 const IssuesLineChart = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
   const pageDataHistory = useSelector(state => state.pageData?.accountHistory?.data?.accountHistory);
   const legacyHistoryInfo = useSelector(state => state.History?.HistoryInfo);
-  const info = pageDataHistory || legacyHistoryInfo;
+  const allInfo = pageDataHistory || legacyHistoryInfo;
+  // Follows the date range chosen in the top bar (Nov 9 – Dec 8, say), not just the last few snapshots.
+  const startDate = useSelector(state => state.Dashboard?.DashBoardInfo?.startDate);
+  const endDate = useSelector(state => state.Dashboard?.DashBoardInfo?.endDate);
+  const info = filterHistoryByRange(allInfo, startDate, endDate);
+  const bounds = rangeBounds(startDate, endDate);
 
   console.log("🔍 ACCOUNT HISTORY DATA IN CHART COMPONENT:");
   console.log("Page Data History:", pageDataHistory);
@@ -30,7 +36,7 @@ const IssuesLineChart = () => {
           <div className="space-y-2">
             <h4 className="text-lg font-semibold text-gray-900">No Historical Data</h4>
             <p className="text-sm text-gray-600 max-w-md">
-              No historical data found. Data will appear here once your account analysis runs.
+              {Array.isArray(allInfo) && allInfo.length > 0 ? 'No snapshots were taken in the selected date range. Pick another range in the top bar.' : 'No historical data found. Data will appear here once your account analysis runs.'}
             </p>
           </div>
         </div>
@@ -38,19 +44,13 @@ const IssuesLineChart = () => {
     );
   }
 
-  // Get the most recent 10 records (same logic as table)
-  const reversedInfo = [...info].reverse();
-  const recentData = reversedInfo.slice(0, 10);
-  // Reverse again to show chronological order in chart (oldest to newest)
-  const chartData = [...recentData].reverse();
+  // Every snapshot in the range, oldest to newest
+  const chartData = [...info].sort((a, b) => new Date(a.Date) - new Date(b.Date));
 
-  const categories = chartData.map(item => 
-    new Date(item.Date).toLocaleDateString('en-GB', { 
-      day: '2-digit', 
-      month: 'short' 
-    })
-  );
+  const fmtDate = (t) => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  const categories = chartData.map(item => fmtDate(item.Date));
   const seriesData = chartData.map(item => item.TotalNumberOfIssues);
+  const points = chartData.map(item => ({ x: new Date(item.Date).getTime(), y: item.TotalNumberOfIssues }));
 
   // Calculate trend and get latest exact total issues
   const latestValue = seriesData[seriesData.length - 1] || 0;
@@ -183,8 +183,13 @@ const IssuesLineChart = () => {
       }
     },
     xaxis: {
-      categories,
+      // A real time axis spanning the chosen range, so a few snapshots sit where they belong in it
+      type: 'datetime',
+      ...(bounds ? { min: bounds.start, max: bounds.end + 24 * 60 * 60 * 1000 - 1 } : {}),
+      tooltip: { enabled: false },
       labels: {
+        datetimeUTC: false,
+        format: 'dd MMM',
         rotate: -45,
         style: {
           colors: '#9AA4B2',
@@ -228,7 +233,7 @@ const IssuesLineChart = () => {
   const series = [
     {
       name: 'Issues Count',
-      data: seriesData
+      data: points
     }
   ];
 

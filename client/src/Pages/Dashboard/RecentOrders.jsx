@@ -4,6 +4,18 @@ import axios from 'axios';
 import { reviewSummaryBoxes } from '../../utils/reviewSummary.js';
 import { COLORS } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
+import { getCurrencySymbolForCode } from '../../utils/amazonAllowedCountries.js';
+
+// An order amount shows with its currency sign ($, CA$, £, €), not the ISO code ("USD").
+const orderMoney = (amount, code) => {
+  if (amount == null || !Number.isFinite(Number(amount))) return '—';
+  const c = String(code || '').toUpperCase();
+  const sign = c === 'CAD' ? 'CA$' : (c ? getCurrencySymbolForCode(c) : '$');
+  return `${sign}${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
+
+// Every box at the top of the page wears the same dashed Bid Bison border.
+const BOX = { border: '1px dashed #3A4352', borderRadius: '8px', background: COLORS.surfaceElevated, padding: '14px 16px' };
 
 const REVIEW_STATUS_CONFIG = {
   not_requested: { label: 'Not requested', bg: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary },
@@ -60,7 +72,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
     if (!priceObj) return '—';
     const amt = priceObj.Amount ?? priceObj.amount;
     const cur = priceObj.CurrencyCode ?? priceObj.currencyCode ?? '';
-    return amt != null ? `${Number(amt).toFixed(2)} ${cur}` : '—';
+    return amt != null ? orderMoney(amt, cur) : '—';
   };
 
   return (
@@ -301,7 +313,7 @@ const RecentOrders = () => {
             </p>
             <MarketplaceSwitcher className="mt-3 inline-block" />
           </div>
-          <div style={{ flex: 'none', border: `1px solid ${COLORS.border}`, borderRadius: '12px', background: COLORS.surface, padding: '14px 16px', minWidth: '300px' }}>
+          <div style={{ ...BOX, flex: 'none', minWidth: '300px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '7px' }}>
               <span style={{ fontSize: '14px', fontWeight: 600, flex: 1, color: COLORS.textPrimary }}>Auto review requests</span>
               <button
@@ -325,7 +337,7 @@ const RecentOrders = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
           {reviewSummaryBoxes(summary).map((kpi) => (
-            <div key={kpi.label} style={{ border: `1px solid ${COLORS.border}`, borderRadius: '12px', background: COLORS.surface, padding: '14px 16px' }}>
+            <div key={kpi.label} style={{ ...BOX, minHeight: '112px' }}>
               <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: COLORS.textSecondary, marginBottom: '8px' }}>
                 {kpi.label}
               </div>
@@ -337,12 +349,12 @@ const RecentOrders = () => {
           ))}
         </div>
 
-        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '13px', background: COLORS.surface, overflow: 'hidden' }}>
+        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '0.85rem', background: COLORS.surface, overflow: 'hidden' }}>
           <div style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '13px', color: COLORS.textSecondary }}>
             Most recent orders first. Eligibility is calculated from the delivery date, not the order date.
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="bb-table min-w-full text-sm">
               <thead style={{ background: COLORS.surfaceElevated }}>
                 <tr>
                   <th className="w-8" style={{ borderBottom: `1px solid ${COLORS.border}` }} />
@@ -364,7 +376,7 @@ const RecentOrders = () => {
                     : '—';
                   const total =
                     order.orderTotalAmount != null
-                      ? `${order.orderTotalAmount.toFixed(2)} ${order.orderTotalCurrencyCode || ''}`
+                      ? orderMoney(order.orderTotalAmount, order.orderTotalCurrencyCode)
                       : '—';
                   // Three states: Amazon said yes / Amazon said no / not asked yet. `canRequestReview`
                   // alone made "not asked yet" look like "Amazon said no".
