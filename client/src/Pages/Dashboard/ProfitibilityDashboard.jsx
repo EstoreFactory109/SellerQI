@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import MetricCard from '../../Components/ProfitibilityDashboard/MetricCard';
 import ProfitTable from '../../Components/ProfitibilityDashboard/ProfitTable';
 import SuggestionList from '../../Components/ProfitibilityDashboard/SuggestionList';
 import { useSelector, useDispatch } from "react-redux";
 import { motion } from 'framer-motion';
-import { TrendingUp, Calendar, BarChart3, HelpCircle, Loader2 } from 'lucide-react';
+import { TrendingUp, Calendar, HelpCircle, Loader2 } from 'lucide-react';
 import Calender, { isClickInsideGaCalDropdown } from '../../Components/Calender/Calender.jsx';
 import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx';
-import { formatCurrencyWithLocale, formatYAxisCurrency } from '../../utils/currencyUtils.js';
+import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { hasFinanceDashboardData } from '../../utils/financeDashboardData.js';
 import { computeCostCoverage } from '../../utils/costCoverage.js';
 import { overheadExpenseItems, withoutAdBilling, overheadLabel, chooseAdCost } from '../../utils/adBilling.js';
@@ -34,7 +33,7 @@ import {
 import { setDashboardDateRange } from '../../redux/slices/DashboardSlice.js';
 import { fetchCogs } from '../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../utils/cogsCalculations.js';
-import { COLORS, ProductsToFixList, TabPills, CardHeading } from '../../Components/Shared/index.js';
+import { COLORS, ProductsToFixList, TabPills, CardHeading, TrendChart } from '../../Components/Shared/index.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import { summarizeProducts, formatProductsAndListings } from '../../utils/productCounts.js';
@@ -289,6 +288,14 @@ const ProfitabilityDashboard = () => {
 
     return createEmptyProfitabilityData(rangeStart, rangeEnd);
   }, [queryDates, financeDashDateWise, ppcGraphData]);
+
+  // The chart's inputs, kept stable so it is only redrawn when the data (or currency) really changes.
+  const trendCategories = useMemo(() => chartData.map((d) => d.date), [chartData]);
+  const trendSeries = useMemo(() => ([
+    { name: 'Total Sales', data: chartData.map((d) => d.totalSales) },
+    { name: 'Sales minus fees & ads', data: chartData.map((d) => d.grossProfit) },
+  ]), [chartData]);
+  const formatTrendValue = useCallback((v) => formatCurrencyWithLocale(v, currency, 2), [currency]);
 
   // Get COGs values from Redux store
   const cogsValues = useSelector((state) => state.cogs.cogsValues);
@@ -1284,118 +1291,42 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4" style={{ color: '#F2686C' }} />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
-                          {(financeDashLoading || !queryDates.ready) && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: '#F2686C' }} />
-                          )}
-                          <div className="relative group">
-                            <HelpCircle className="w-3.5 h-3.5 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
-                            <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                              <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
-                                Visual comparison of your gross profit (sales minus Amazon fees and ad spend) versus total sales over time. The green area shows your gross profit, while the blue area represents total sales revenue. Use this to identify profitability trends and seasonal patterns.
-                              </div>
-                              <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
-                            </div>
-                          </div>
+              {/* Bid Bison's chart card: dashed header rule, bold title with a muted note, grouped columns */}
+              <div className="rounded-[0.85rem] border overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+                <div className="px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
+                  <div className="flex items-center gap-2">
+                    <h3 className="m-0 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.3rem', lineHeight: 1.25 }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
+                    {(financeDashLoading || !queryDates.ready) && (
+                      <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#F2686C' }} />
+                    )}
+                    <div className="relative group">
+                      <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
+                      <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
+                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
+                          Daily comparison of your total sales with what is left of them after Amazon fees and ad spend, before product costs, overhead and reimbursements. Use it to spot profitability trends and seasonal patterns.
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#12B76A' }}></div>
-                        <span style={{ color: '#9AA4B2' }} title="Sales minus Amazon fees and ad spend, before product costs, overhead and reimbursements. The Gross Profit figure above also includes those.">Sales minus fees &amp; ads</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#E5484D' }}></div>
-                        <span style={{ color: '#9AA4B2' }}>Total Sales</span>
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
                       </div>
                     </div>
                   </div>
+                  <p className="m-0 mt-1" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>
+                    Sales minus fees &amp; ads is before product costs, overhead and reimbursements; the Gross Profit figure above also includes those.
+                  </p>
                 </div>
-                <div style={{ padding: '8px' }}>
+                <div className="py-2 px-2">
                   {(financeDashLoading || !queryDates.ready || !financeDashFetched) ? (
-                    <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '8px' }}>
+                    <div className="animate-pulse flex items-center justify-center" style={{ height: 480, background: '#151922', borderRadius: '8px' }}>
                       <div className="text-center">
                         <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" style={{ color: '#F2686C' }} />
                         <span style={{ color: '#9AA4B2', fontSize: '12px' }}>Loading chart data...</span>
                       </div>
                     </div>
                   ) : !hasFinanceData ? (
-                    <div className="flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '8px' }}>
+                    <div className="flex items-center justify-center" style={{ height: 225, background: '#151922', borderRadius: '8px' }}>
                       <span style={{ color: '#9AA4B2', fontSize: '12px' }}>No finance data available for this period yet.</span>
                     </div>
                   ) : (
-                  <ResponsiveContainer width="100%" height={280}>
-                    <AreaChart
-                      data={chartData}
-                      margin={{ top: 10, right: 30, left: 10, bottom: 10 }}
-                    >
-                      <defs>
-                        <linearGradient id="grossProfitGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#12B76A" stopOpacity={0.6}/>
-                          <stop offset="95%" stopColor="#12B76A" stopOpacity={0.1}/>
-                        </linearGradient>
-                        <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#E5484D" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="#E5484D" stopOpacity={0.02}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
-                      <XAxis
-                        dataKey="date"
-                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
-                        stroke="#2E3542"
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
-                        stroke="#2E3542"
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(value) => formatYAxisCurrency(value, currency)}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#1B202A',
-                          border: '1px solid #2E3542',
-                          borderRadius: '12px',
-                          padding: '12px',
-                          boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
-                          fontSize: '14px',
-                          color: '#F8FAFC'
-                        }}
-                        formatter={(value, name) => [formatCurrencyWithLocale(value, currency, 2), name === 'grossProfit' ? 'Sales minus fees & ads' : 'Total Sales']}
-                        labelFormatter={(label) => `Date: ${label}`}
-                        labelStyle={{ color: '#F8FAFC' }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="totalSales"
-                        stroke="#E5484D"
-                        fill="url(#salesGradient)"
-                        name="totalSales"
-                        strokeWidth={3}
-                        dot={false}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="grossProfit"
-                        stroke="#12B76A"
-                        fill="url(#grossProfitGradient)"
-                        name="grossProfit"
-                        strokeWidth={3}
-                        dot={false}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                    <TrendChart categories={trendCategories} series={trendSeries} formatValue={formatTrendValue} />
                   )}
                 </div>
               </div>

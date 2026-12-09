@@ -15,3 +15,4 @@ export { default as ProductsToFixList } from './ProductsToFixList.jsx';
 export { default as PhoneNumberInput } from './PhoneNumberInput.jsx';
 export { getCountryFlag, getCountryForCode, validatePhoneParts, buildPhoneValue, defaultCountryData } from './PhoneNumberInput.jsx';
 export * from './tokens.js';
+export { default as TrendChart, TREND_COLORS } from './TrendChart.jsx';
