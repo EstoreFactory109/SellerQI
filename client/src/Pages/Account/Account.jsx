@@ -31,6 +31,9 @@ const AccountHistoryPanel = () => {
             <h1 className="text-base font-bold" style={{ color: '#f3f4f6' }}>
               Account History
             </h1>
+            <span className="text-xs" style={{ color: '#9ca3af' }} title="One snapshot is saved each week. This page always shows every saved week, so the date range picker does not change it.">
+              Weekly snapshots · not affected by the date range
+            </span>
             <MarketplaceSwitcher className="ml-auto" />
           </div>
         </motion.div>

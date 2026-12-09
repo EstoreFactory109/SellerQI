@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { DollarSign, Percent, List, TrendingUp, TrendingDown, Zap, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { COLORS, STATUS, StatusPill } from '../Shared/index.js';
+import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 
 const EXPENSES_LABEL = 'Expenses';
 const EXPENSES_DROPDOWN_WIDTH = 340;
@@ -97,7 +98,7 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
                   >
                     <span className="text-[10px] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
                     <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: amtColor }}>
-                      {currency}{amt.toFixed(2)}
+                      {formatCurrencyWithLocale(amt, currency, 2)}
                     </span>
                   </div>
                 );

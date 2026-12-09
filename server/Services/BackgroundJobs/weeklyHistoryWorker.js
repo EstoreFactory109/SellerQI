@@ -95,7 +95,8 @@ async function processUserHistory(userId, country, region) {
             totalProducts,
             numberOfProductsWithIssues,
             totalIssues,
-            productCounts.listings
+            productCounts.listings,
+            { ahrScore: analyseResult.message.AccountData?.getAccountHealthPercentge?.ahrScore }
         );
 
         logger.info(`[WeeklyHistory] Successfully recorded history for user ${userId}`, {

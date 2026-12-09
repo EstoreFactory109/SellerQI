@@ -43,7 +43,29 @@ const AccountHistorySchema = mongoose.Schema({
             expireDate:{
                 type:Date,
                 required:true
-            }
+            },
+            // How TotalNumberOfIssues was counted. 2 = open tasks (from 3 Dec 2026). Older
+            // entries have no value: they were counted by the earlier per-check engine, so
+            // their totals are not comparable with version 2.
+            countVersion:{
+                type:Number
+            },
+            // Amazon's Account Health Rating (0-1000) behind HealthScore, which is only its bucket.
+            ahrScore:{
+                type:Number
+            },
+            // Open tasks per category when the snapshot was saved.
+            byCategory:{
+                type:mongoose.Schema.Types.Mixed
+            },
+            // Issue types with the most open tasks when the snapshot was saved.
+            topTypes:[{
+                _id:false,
+                category:String,
+                errorType:String,
+                label:String,
+                count:Number
+            }]
         },{timestamps:true}
     ],
 },
