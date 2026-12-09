@@ -1,9 +1,76 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Calendar, TrendingUp, TrendingDown, AlertCircle, CheckCircle, History } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, ChevronDown, Calendar, AlertCircle, CheckCircle, History, Info } from 'lucide-react';
+import {
+  AHR_EXPLANATION,
+  comparable,
+  countingChangeIndex,
+  formatChange,
+  ratingText,
+  snapshotDetails,
+} from '../../utils/accountHistory.js';
 
 const ITEMS_PER_PAGE = 10;
+
+const COUNT_CHANGE_NOTE = 'From this snapshot the total counts every open task on the Tasks page. Earlier weeks used an older count, so they are not comparable.';
+
+const changeClass = (n) => (n > 0 ? 'text-red-300' : n < 0 ? 'text-green-300' : 'text-gray-500');
+
+/** What one snapshot was made of, and what rose or fell from the week before. */
+export const SnapshotDetails = ({ item, previous, isCountChange }) => {
+  const details = snapshotDetails(item, previous);
+  if (!details.available) {
+    return (
+      <p className="text-xs text-gray-400">
+        This snapshot only saved its totals. Weekly snapshots from now on also save the open tasks
+        by category and by issue type, so you can see what was added or fixed.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      {isCountChange && <p className="text-xs text-amber-300">{COUNT_CHANGE_NOTE}</p>}
+      {!details.compared && !isCountChange && previous && (
+        <p className="text-xs text-gray-400">The week before did not save a breakdown, so changes are not shown.</p>
+      )}
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Open tasks by category</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {details.categories.map((c) => (
+            <div key={c.key} className="rounded-md border border-[#30363d] px-3 py-2">
+              <p className="text-xs text-gray-400">{c.label}</p>
+              <p className="text-sm font-semibold text-white">{c.count}</p>
+              {c.change !== null && (
+                <p className={`text-[11px] ${changeClass(c.change)}`}>{formatChange(c.change)}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      {details.types.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Most common issues</p>
+          <ul className="divide-y divide-[#30363d]">
+            {details.types.map((t) => (
+              <li key={t.key} className="flex items-center justify-between gap-4 py-1.5 text-sm">
+                <span className="text-gray-200">
+                  {t.label} <span className="text-xs text-gray-500">· {t.category}</span>
+                </span>
+                <span className="flex items-center gap-3 whitespace-nowrap">
+                  <span className="font-semibold text-white">{t.count}</span>
+                  {t.change !== null && (
+                    <span className={`text-[11px] w-16 text-right ${changeClass(t.change)}`}>{formatChange(t.change)}</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const AccountSnapshotTable = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
@@ -11,19 +78,17 @@ const AccountSnapshotTable = () => {
   const legacyHistoryInfo = useSelector(state => state.History?.HistoryInfo || []);
   const info = pageDataHistory || legacyHistoryInfo;
   const [currentPage, setCurrentPage] = useState(1);
-
-  console.log("🔍 ACCOUNT HISTORY DATA IN TABLE COMPONENT:");
-  console.log("Page Data History:", pageDataHistory);
-  console.log("Legacy History Info:", legacyHistoryInfo);
-  console.log("Final History Info:", info);
-  console.log("Number of history records:", info ? info.length : 0);
+  const [openRow, setOpenRow] = useState(null);
 
   const totalPages = Math.max(1, Math.ceil(info.length / ITEMS_PER_PAGE));
+  const changeIndex = useMemo(() => countingChangeIndex(info), [info]);
 
+  // Newest first; each row keeps its position in the date-ordered list so it can be
+  // compared with the snapshot before it.
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    const reversedInfo = [...info].reverse();
-    return reversedInfo.slice(start, start + ITEMS_PER_PAGE);
+    const withIndex = info.map((item, i) => ({ item, i })).reverse();
+    return withIndex.slice(start, start + ITEMS_PER_PAGE);
   }, [currentPage, info]);
 
   useEffect(() => {
@@ -54,14 +119,6 @@ const AccountSnapshotTable = () => {
     }
 
     return group;
-  };
-
-  // Helper function to get health score status
-  const getHealthStatus = (score) => {
-    if (score >= 85) return { status: 'excellent', color: 'text-green-400', bg: 'bg-green-500/10', icon: CheckCircle };
-    if (score >= 70) return { status: 'good', color: 'text-blue-400', bg: 'bg-blue-500/10', icon: TrendingUp };
-    if (score >= 50) return { status: 'warning', color: 'text-yellow-400', bg: 'bg-yellow-500/10', icon: AlertCircle };
-    return { status: 'critical', color: 'text-red-400', bg: 'bg-red-500/10', icon: TrendingDown };
   };
 
   // Helper function to format date nicely
@@ -102,6 +159,17 @@ const AccountSnapshotTable = () => {
       transition={{ duration: 0.6 }}
       className="space-y-6"
     >
+      {changeIndex >= 0 && (
+        <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <span>
+            From {formatDate(info[changeIndex].Date)} the issue total counts every open task on the Tasks page.
+            Earlier weeks used an older count that left out most ads, inventory and profitability checks,
+            so the change from the week before is mostly the new counting, not new or fixed problems.
+          </span>
+        </div>
+      )}
+
       {/* Table */}
       <div className="overflow-hidden">
         <div className="overflow-x-auto">
@@ -114,44 +182,45 @@ const AccountSnapshotTable = () => {
                     Date
                   </div>
                 </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">
-                  Health Score
+                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title={AHR_EXPLANATION}>
+                  <span className="inline-flex items-center gap-1">
+                    Amazon health rating
+                    <Info className="w-3.5 h-3.5 text-gray-400" aria-label={AHR_EXPLANATION} />
+                  </span>
                 </th>
                 <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">
                   Products with Issues
                 </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title="Open tasks when this weekly snapshot was saved (older weeks were counted by the previous check engine), so it can differ from the live Dashboard number.">
+                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title="Open tasks when this weekly snapshot was saved, so it can differ from the live Dashboard number. Snapshots before 3 Dec 2026 were counted by an older engine and are not comparable. Click a row to see what it was made of.">
                   Total Issues
                 </th>
               </tr>
             </thead>
             <tbody className="bg-[#161b22] divide-y divide-[#30363d]">
-              <AnimatePresence>
-                {paginatedData.map((item, index) => {
-                  console.log(`🔍 ACCOUNT HISTORY TABLE ROW ${index + 1} DATA:`, {
-                    Date: item.Date,
-                    HealthScore: item.HealthScore,
-                    TotalProducts: item.TotalProducts,
-                    ProductsWithIssues: item.ProductsWithIssues,
-                    TotalNumberOfIssues: item.TotalNumberOfIssues,
-                    fullItem: item
-                  });
-                  
-                  // HealthScore is stored as String in DB, convert to number for display
-                  const healthScore = item.HealthScore !== undefined && item.HealthScore !== null ? Number(item.HealthScore) : 0;
-                  const healthInfo = getHealthStatus(healthScore);
-                  
-                  return (
+              {paginatedData.map(({ item, i }, index) => {
+                // HealthScore is stored as a String: the band of Amazon's rating (see AHR_EXPLANATION).
+                const healthScore = item.HealthScore !== undefined && item.HealthScore !== null ? Number(item.HealthScore) : 0;
+                const previous = i > 0 ? info[i - 1] : null;
+                const isOpen = openRow === i;
+                const isCountChange = i === changeIndex;
+                const issues = item.TotalNumberOfIssues ?? 0;
+                const issueChange = comparable(item, previous) ? issues - (previous.TotalNumberOfIssues ?? 0) : null;
+
+                return (
+                  <React.Fragment key={`${item.Date}-${i}`}>
                     <motion.tr
-                      key={`${item.Date}-${index}`}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="hover:bg-[#21262d] transition-colors duration-200"
+                      className="hover:bg-[#21262d] transition-colors duration-200 cursor-pointer"
+                      onClick={() => setOpenRow(isOpen ? null : i)}
+                      aria-expanded={isOpen}
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
+                          {isOpen
+                            ? <ChevronDown className="w-4 h-4 flex-shrink-0 text-gray-400" />
+                            : <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />}
                           <Calendar className="w-4 h-4 flex-shrink-0" style={{ color: '#60a5fa' }} />
                           <div>
                             <p className="text-sm font-medium text-gray-100">
@@ -163,39 +232,49 @@ const AccountSnapshotTable = () => {
                           </div>
                         </div>
                       </td>
-                      
+
                       <td className="px-6 py-4 text-center">
-                        <span className="text-sm font-semibold text-white">
-                          {healthScore}%
+                        <span className="text-sm font-semibold text-white" title={AHR_EXPLANATION}>
+                          {ratingText(healthScore, item.ahrScore)}
                         </span>
                       </td>
-                      
+
                       <td className="px-6 py-4 text-center">
                         <span className="text-sm font-medium text-white">
                           {item.ProductsWithIssues !== undefined && item.ProductsWithIssues !== null ? item.ProductsWithIssues : 0}
                         </span>
                       </td>
-                      
+
                       <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-1">
-                          {(item.TotalNumberOfIssues || 0) > 0 ? (
-                            <span className="text-sm font-semibold text-red-400">
-                              {item.TotalNumberOfIssues !== undefined && item.TotalNumberOfIssues !== null ? item.TotalNumberOfIssues : 0} Issues
-                            </span>
+                        <div className="flex flex-col items-center gap-0.5">
+                          {issues > 0 ? (
+                            <span className="text-sm font-semibold text-red-400">{issues} Issues</span>
                           ) : (
-                            <>
+                            <span className="flex items-center gap-1">
                               <CheckCircle className="w-3 h-3 text-green-400" />
-                              <span className="text-sm font-semibold text-green-400">
-                                No Issues
-                              </span>
-                            </>
+                              <span className="text-sm font-semibold text-green-400">No Issues</span>
+                            </span>
                           )}
+                          {isCountChange ? (
+                            <span className="text-[11px] font-medium text-amber-400" title={COUNT_CHANGE_NOTE}>New way of counting</span>
+                          ) : issueChange !== null && issueChange !== 0 ? (
+                            <span className={`text-[11px] ${issueChange > 0 ? 'text-red-300' : 'text-green-300'}`}>
+                              {formatChange(issueChange)} from previous week
+                            </span>
+                          ) : null}
                         </div>
                       </td>
                     </motion.tr>
-                  );
-                })}
-              </AnimatePresence>
+                    {isOpen && (
+                      <tr className="bg-[#0d1117]">
+                        <td colSpan={4} className="px-6 py-4">
+                          <SnapshotDetails item={item} previous={previous} isCountChange={isCountChange} />
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

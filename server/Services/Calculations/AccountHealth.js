@@ -35,9 +35,13 @@ const calculateAccountHealthPercentage=(data)=>{
         status="Unhealthy";
         percentage=30;
     }
+    // ahrScore is Amazon's own Account Health Rating (0-1000). Percentage is only the
+    // bucket it falls in (800+ -> 100, 200-799 -> 80, 100-199 -> 50, below -> 30),
+    // so it is shown next to the rating, never on its own as an issue-based score.
     return{
         status:status,
-        Percentage:percentage
+        Percentage:percentage,
+        ahrScore:Number(ahrScore)
     }
 }
 

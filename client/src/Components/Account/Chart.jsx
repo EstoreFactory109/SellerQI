@@ -2,19 +2,14 @@ import React from 'react';
 import Chart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
+import { comparable, countingChangeIndex } from '../../utils/accountHistory.js';
 
 const IssuesLineChart = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
   const pageDataHistory = useSelector(state => state.pageData?.accountHistory?.data?.accountHistory);
   const legacyHistoryInfo = useSelector(state => state.History?.HistoryInfo);
   const info = pageDataHistory || legacyHistoryInfo;
-
-  console.log("🔍 ACCOUNT HISTORY DATA IN CHART COMPONENT:");
-  console.log("Page Data History:", pageDataHistory);
-  console.log("Legacy History Info:", legacyHistoryInfo);
-  console.log("Final History Info for Chart:", info);
-  console.log("Chart data length:", info ? info.length : 0);
 
   // Handle empty or invalid data
   if (!info || !Array.isArray(info) || info.length === 0) {
@@ -52,24 +47,8 @@ const IssuesLineChart = () => {
   );
   const seriesData = chartData.map(item => item.TotalNumberOfIssues);
 
-  // Calculate trend and get latest exact total issues
-  const latestValue = seriesData[seriesData.length - 1] || 0;
-  const previousValue = seriesData[seriesData.length - 2] || 0;
-  const trendDirection = latestValue > previousValue ? 'up' : latestValue < previousValue ? 'down' : 'stable';
-  const trendValue = Math.abs(latestValue - previousValue);
-  const trendPercentage = previousValue > 0 ? ((trendValue / previousValue) * 100).toFixed(1) : 0;
-
-  // Get the latest history record for detailed logging
-  const latestHistoryRecord = info[info.length - 1];
-  
-  console.log("🔍 TOTAL ISSUES DISPLAY ABOVE GRAPH:");
-  console.log("Latest History Record:", latestHistoryRecord);
-  console.log("Latest Total Issues (TotalNumberOfIssues):", latestValue);
-  // Each weekly snapshot holds the OPEN TASKS at the time it was saved (older weeks were counted from
-  // the previous per-check engine), so it can differ from the live Dashboard number until the next snapshot.
-  console.log("Trend Direction:", trendDirection);
-  console.log("Trend Percentage:", trendPercentage + "%");
-
+  // Where the issue total started counting open tasks: the weeks either side are not comparable.
+  const changeAt = countingChangeIndex(chartData);
   const options = {
     chart: {
       type: 'line',
@@ -149,6 +128,18 @@ const IssuesLineChart = () => {
         left: 0
       }
     },
+    annotations: changeAt > 0 ? {
+      xaxis: [{
+        x: categories[changeAt],
+        borderColor: '#f59e0b',
+        strokeDashArray: 4,
+        label: {
+          text: 'New way of counting',
+          orientation: 'horizontal',
+          style: { background: '#f59e0b', color: '#111827', fontSize: '11px' }
+        }
+      }]
+    } : {},
     tooltip: {
       enabled: true,
       custom: function({ series, seriesIndex, dataPointIndex, w }) {
@@ -173,7 +164,11 @@ const IssuesLineChart = () => {
             <div style="font-size: 14px; font-weight: 600; color: #f3f4f6; margin-bottom: 4px;">
               ${issues} Issues
             </div>
-            ${dataPointIndex > 0 ? `
+            ${dataPointIndex === changeAt ? `
+              <div style="font-size: 12px; color: #f59e0b; font-weight: 500; max-width: 220px; white-space: normal;">
+                Counts every open task from here. Earlier weeks used an older count, so they are not comparable.
+              </div>
+            ` : dataPointIndex > 0 && comparable(chartData[dataPointIndex], chartData[dataPointIndex - 1]) ? `
               <div style="font-size: 12px; color: ${trendColor}; font-weight: 500;">
                 ${sign}${Math.abs(diff)} from previous
               </div>

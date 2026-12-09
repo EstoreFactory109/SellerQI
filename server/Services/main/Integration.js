@@ -2297,7 +2297,8 @@ class Integration {
                 totalProducts,
                 numberOfProductsWithIssues,
                 totalIssues,
-                productCounts.listings
+                productCounts.listings,
+                { ahrScore: getAnalyseData.message.AccountData?.getAccountHealthPercentge?.ahrScore }
             );
 
             if (!addAccountHistoryData) {
