@@ -17,13 +17,13 @@ const HealthGauge = ({ percentage = 0, status, size = 100, trackSize = 78 }) => 
       }}
     >
       <div
-        className="rounded-full grid place-items-center"
+        className="rounded-full flex flex-col items-center justify-center gap-0.5"
         style={{ width: trackSize, height: trackSize, background: COLORS.surface }}
       >
-        <div className="text-[24px] font-bold tracking-tight leading-7" style={{ color: COLORS.textPrimary }}>
+        <div className="text-[24px] font-bold tracking-tight leading-none" style={{ color: COLORS.textPrimary }}>
           {Math.round(percentage)}
         </div>
-        <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: config.color }}>
+        <div className="text-[11px] font-semibold uppercase tracking-wide leading-none" style={{ color: config.color }}>
           {config.label}
         </div>
       </div>

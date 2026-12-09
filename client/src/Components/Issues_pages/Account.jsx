@@ -229,7 +229,9 @@ export default function AccountHealthDashboard() {
     const healthyMetrics = accountMetrics.filter(m => m.data?.status !== "Error" && matchesSearch(m));
 
     const showIssueCards = activeTab !== 'healthy';
-    const showHealthyList = activeTab !== 'needs' || healthyOpen;
+    // "Needs attention" folds the healthy metrics away, "All metrics" lists every one of them as a card of its own,
+    // "Healthy" shows only the healthy ones.
+    const showHealthyList = activeTab === 'healthy' || (activeTab === 'needs' && healthyOpen);
 
     const tabs = [
         { id: 'needs', label: 'Needs attention', count: totalIssues },
@@ -435,7 +437,7 @@ export default function AccountHealthDashboard() {
                             );
                         })}
                     </div>
-                ) : (
+                ) : (activeTab === 'needs' || (searchQuery && healthyMetrics.length === 0)) ? (
                     <div className="rounded-[0.85rem] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
                         {searchQuery ? (
                             <>
@@ -449,7 +451,46 @@ export default function AccountHealthDashboard() {
                             </>
                         )}
                     </div>
-                )
+                ) : null
+            )}
+
+            {/* All metrics: the healthy ones follow the problems, each as a card in the same format */}
+            {activeTab === 'all' && healthyMetrics.length > 0 && (
+                <div className="flex flex-col gap-3">
+                    {healthyMetrics.map((metric, index) => {
+                        const Icon = metric.icon;
+                        const noData = hasNoData(metric);
+                        const tone = noData ? STATUS.SETUP : STATUS.GOOD;
+                        const toneColor = noData ? COLORS.textMuted : getStatusConfig(STATUS.GOOD).color;
+                        return (
+                            <motion.div
+                                key={metric.key}
+                                data-metric-card
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.25, delay: (issueMetrics.length + index) * 0.03 }}
+                                className="relative overflow-hidden rounded-[0.85rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                style={{ background: COLORS.surface }}
+                            >
+                                <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: toneColor }} />
+                                <div className="pl-5 pr-5 py-4 flex items-start gap-3 flex-wrap">
+                                    <Icon size={18} style={{ color: toneColor }} className="flex-shrink-0 mt-0.5" />
+                                    <div className="flex-1 min-w-[220px]">
+                                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                                            <span data-metric-name className="text-[18px] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
+                                            <StatusPill status={tone} label={noData ? 'No data yet' : 'Healthy'} compact />
+                                        </div>
+                                        <div className="text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+                                            {noData
+                                                ? 'Amazon has not sent a report for this metric yet.'
+                                                : (metric.data?.Message || 'No problems reported.')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        );
+                    })}
+                </div>
             )}
 
             {/* Healthy metrics - collapsed summary or full list */}

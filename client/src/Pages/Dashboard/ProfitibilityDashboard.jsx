@@ -1410,7 +1410,7 @@ const ProfitabilityDashboard = () => {
               style={{ marginBottom: '10px' }}
             >
               <div style={{ background: COLORS.surface, borderRadius: '6px', border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
-                <div className="px-4 pt-4">
+                <div className="px-4 pt-4 pb-4">
                   <TabPills
                     ariaLabel="Profitability views"
                     value={profitabilityTab}
