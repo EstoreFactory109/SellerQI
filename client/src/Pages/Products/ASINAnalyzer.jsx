@@ -857,7 +857,7 @@ const ASINAnalyzer = () => {
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
-              <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>Product Analysis Results</h1>
+              <h1 data-keep-title className="text-base font-bold" style={{ color: '#F8FAFC' }}>Product Analysis Results</h1>
               <p className="text-xs" style={{ color: '#F8FAFC' }}>ASIN: {asin} | Market: {market}</p>
             </div>
           </div>

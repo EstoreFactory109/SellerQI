@@ -384,7 +384,7 @@ const ReportDocumentPreview = ({ report, marketplace, currency, clientName = '',
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <img src={LOGO_SRC} alt={LOGO_ALT} style={{ width: 176, height: 'auto', flex: 'none', display: 'block' }} />
                 <div style={{ textAlign: 'right', minWidth: 0 }}>
-                    <h1 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BRAND.blue, textTransform: 'uppercase', letterSpacing: '.4px' }}>
+                    <h1 data-keep-title style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BRAND.blue, textTransform: 'uppercase', letterSpacing: '.4px' }}>
                         {report.name}
                     </h1>
                     <div style={{ marginTop: 2, fontSize: 10.5, color: BRAND.muted }}>

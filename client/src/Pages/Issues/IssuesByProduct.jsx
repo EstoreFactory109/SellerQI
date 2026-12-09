@@ -1546,7 +1546,7 @@ const IssuesByProduct = () => {
                     <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mb-3 mx-auto border border-green-500/30">
                         <Star className="w-6 h-6 text-green-400" />
                     </div>
-                    <h1 className="text-lg font-bold text-gray-100 mb-1">No Product Issues Found</h1>
+                    <h1 data-keep-title className="text-lg font-bold text-gray-100 mb-1">No Product Issues Found</h1>
                     <p className="text-xs text-gray-400">Excellent! All your products are performing optimally without any detected issues.</p>
                 </motion.div>
             ) : (
@@ -1559,7 +1559,7 @@ const IssuesByProduct = () => {
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2 mb-1">
                                             <Box className="w-4 h-4 text-blue-400" />
-                                            <h1 className="text-lg font-bold text-gray-100">
+                                            <h1 data-keep-title className="text-lg font-bold text-gray-100">
                                                 Issues by Product
                                             </h1>
                                         </div>

@@ -14,7 +14,7 @@ export const BRAND = {
   primarySoft: 'rgba(229, 72, 77, 0.12)',
   primarySoftStrong: 'rgba(229, 72, 77, 0.18)',
   success: '#12B76A',
-  warning: '#F79009',
+  warning: '#F5A524', // Bid Bison's BETA amber
   error: '#E5484D',
   info: '#2E90FA',
 };

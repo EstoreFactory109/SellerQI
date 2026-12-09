@@ -486,12 +486,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   }, [effectiveFinanceDates.ready, grossProfitRaw, totalSales, hasFinanceData, loading, visibleSlices, periodLabel, costCoverage, onGrossProfitChange]);
 
   return (
-    <div className="p-5 h-full flex flex-col">
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
+    <div className="px-4 py-3 h-full flex flex-col">
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-2.5">
         <div className="flex items-start gap-1.5 min-w-0">
           <div className="min-w-0">
-            <h2 className="m-0 text-lg font-semibold" style={{ color: COLORS.textPrimary }}>Where your money goes</h2>
-            <p className="m-0 mt-1 text-sm" style={{ color: COLORS.textSecondary }}>
+            <h2 className="m-0 text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>Where your money goes</h2>
+            <p className="m-0 mt-0.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
               {loading
                 ? 'Loading your sales for this period…'
                 : showEmptyState
@@ -510,9 +510,9 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
             />
           </div>
           {loading ? (
-            <div className="h-8 w-28 rounded animate-pulse mt-1 ml-auto" style={{ background: COLORS.border }} />
+            <div className="h-6 w-24 rounded animate-pulse mt-1 ml-auto" style={{ background: COLORS.border }} />
           ) : (
-            <div className="text-2xl font-bold tabular-nums" style={{ color: grossProfitRaw >= 0 ? '#12B76A' : '#F04438' }}>
+            <div className="text-xl font-bold tabular-nums leading-6" style={{ color: grossProfitRaw >= 0 ? '#12B76A' : '#F04438' }}>
               {formatCurrencyWithLocale(grossProfitRaw, currency, 2)}
             </div>
           )}
@@ -528,7 +528,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ) : (
         <>
           {/* No overflow-hidden here: it clipped the hover popup. Each segment rounds its own colour layer. */}
-          <div className="flex h-[34px] gap-[2px] mb-4">
+          <div className="flex h-[18px] gap-[2px] mb-2.5">
             {(() => {
               const barSlices = visibleSlices
                 .map((slice, index) => ({ slice, index, pct: totalSales > 0 ? (slice.value / totalSales) * 100 : 0 }))
@@ -563,7 +563,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
             })()}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-1">
             {visibleSlices.map((slice, index) => {
               const pct = totalSales > 0 ? Math.round((slice.value / totalSales) * 100) : 0;
               return (
@@ -578,8 +578,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                     <BreakdownPopup slice={slice} currency={currency} rect={hovered.rect} align={index % 3 === 2 ? 'right' : 'left'} />
                   )}
                   <span className="w-2.5 h-2.5 rounded-sm flex-none" style={{ background: sliceColors[index] }} />
-                  <span className="text-sm flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
-                  <span className="text-sm font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>
+                  <span className="text-[13px] flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
+                  <span className="text-[13px] font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>
                     {formatCurrencyWithLocale(slice.displayAmount, currency, 2)}
                   </span>
                   <span className="text-xs w-9 text-right tabular-nums" style={{ color: COLORS.textMuted }}>{pct}%</span>
@@ -589,12 +589,12 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
           </div>
 
           {reimbursementsCredit > 0.005 && (
-            <p className="m-0 mt-3 text-xs" style={{ color: COLORS.textSecondary }} data-testid="reimbursements-credit">
+            <p className="m-0 mt-2 text-xs" style={{ color: COLORS.textSecondary }} data-testid="reimbursements-credit">
               + {formatCurrencyWithLocale(reimbursementsCredit, currency, 2)} reimbursements from Amazon added back to Gross Profit.
             </p>
           )}
           {visibleSlices.some((slice) => slice.id === 'overhead') && (
-            <p className="m-0 mt-3 text-xs" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
+            <p className="m-0 mt-2 text-[11px]" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
               {OVERHEAD_EXPLANATION}
             </p>
           )}

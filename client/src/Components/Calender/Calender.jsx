@@ -13,8 +13,8 @@ import { addBrand } from '../../redux/slices/authSlice.js'
 // No need to fetch filtered metrics from API
 import PulseLoader from "react-spinners/PulseLoader";
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 
 import {
   subDays,
@@ -183,7 +183,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
    * even if Custom is the currently-applied mode (its row still shows a checkmark). */
   const [customPanelOpen, setCustomPanelOpen] = useState(false);
   /** Keeps split popover layout until custom panel exit animation finishes (avoids layout jump) */
-  const [splitLayout, setSplitLayout] = useState(false);
+  const [splitLayout, setSplitLayout] = useState(true);
 
   const dropdownRef = useRef(null);
   const [portalPosition, setPortalPosition] = useState(() => readPortalStyle(anchorRef));
@@ -360,8 +360,6 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         break;
       case 'custom':
         handleActive('custom');
-        setSplitLayout(true);
-        setCustomPanelOpen(true);
         break;
       default:
         break;
@@ -524,17 +522,16 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   };
 
   const handleRangeChange = (item) => {
-    // Only allow changes if in custom mode
-    if (customActive) {
-      setSelectedRange(item.selection);
-    }
+    // Picking dates in the calendar (always shown beside the presets, like Bid Bison) makes it a custom range.
+    setSelectedRange(item.selection);
+    if (!customActive) handleActive('custom');
   };
 
   const presets = [
     { id: 'last30', label: 'Last 30 days', active: thirtyDaysActive },
     { id: 'last7', label: 'Last 7 days', active: sevenDaysActive },
     { id: 'last14', label: 'Last 14 days', active: fourteenDaysActive },
-    { id: 'custom', label: 'Custom', active: customActive },
+    { id: 'custom', label: 'Custom range', active: customActive },
   ];
 
   /** Apply in the same row as month/year dropdowns + arrows (navigatorRenderer API) */
@@ -742,7 +739,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         transition={{ layout: gaCalLayoutSpring }}
         style={{ borderRadius: 8 }}
       >
-        {!customPanelOpen && (
+        {(
           <div className="ga-cal-menu">
             {presets.map((p) => (
               <button
@@ -758,8 +755,6 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                 <span className="ga-cal-menuItemAffix">
                   {p.active ? (
                     <Check className="w-4 h-4" aria-hidden />
-                  ) : p.id === 'custom' ? (
-                    <ChevronRight className="w-4 h-4 opacity-50" aria-hidden />
                   ) : null}
                 </span>
               </button>
@@ -767,24 +762,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
           </div>
         )}
 
-        <AnimatePresence
-          onExitComplete={() => {
-            if (!customPanelOpen) setSplitLayout(false);
-          }}
-        >
-          {customPanelOpen && (
-            <motion.div
-              key="ga-cal-custom-pane"
-              className="ga-cal-customPane"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{
-                opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-                x: { ...gaCalLayoutSpring },
-              }}
-              style={{ transformOrigin: 'left center' }}
-            >
+        {(
+            <div className="ga-cal-customPane">
               <div className="ga-cal__rangePills ga-cal__rangePills--compact">
                 <div className="ga-cal__pill is-active">
                   <div className="ga-cal__pillLabel">From</div>
@@ -814,19 +793,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                 />
               </div>
 
-              <div className="ga-cal__footer ga-cal__footer--custom ga-cal__footer--backOnly">
-                <button
-                  type="button"
-                  onClick={() => setCustomPanelOpen(false)}
-                  className="ga-cal__btn ga-cal__btn--ghost"
-                  disabled={Loader}
-                >
-                  Back
-                </button>
-              </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </motion.div>
     </motion.div>
   );

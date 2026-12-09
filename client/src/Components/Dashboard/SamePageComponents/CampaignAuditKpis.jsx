@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, DollarSign, Gauge, Package, Target, Eye, MousePointerClick, Percent, Coins } from 'lucide-react';
-import { COLORS, InfoTooltip } from '../../Shared/index.js';
+import { TrendingUp, DollarSign, Gauge, Package, Target, Eye, MousePointerClick, Percent, Coins, ShoppingCart, Ban } from 'lucide-react';
+import { COLORS, InfoTooltip, StatCard, SectionHeading, SectionBox } from '../../Shared/index.js';
 import { SkeletonBar } from '../../Skeleton/Skeleton.jsx';
 import { formatCurrencyWithLocale } from '../../../utils/currencyUtils.js';
 import { computeTacos, formatPercentOrNA } from '../../../utils/ppcKpis.js';
+import { pctChange } from '../../../utils/previousPeriod.js';
 
 /**
  * Builds the 10 Campaign Audit KPI boxes (6 primary + 4 engagement mini-stats).
@@ -187,6 +188,9 @@ export const buildCampaignAuditKpis = ({
 
   return {
     notes,
+    currency,
+    // The figures themselves (not text), for comparing with the previous period.
+    raw: { spend, sales: ppcSales, acos, tacos, roas, unitsSold, orders, impressions, clicks, ctr, cpc },
     adsSharePct: pctOfTotalSales,
     primary,
     mini,
@@ -227,11 +231,6 @@ export const wastedFootnote = (kpiData, hasWaste = kpiData.wastedSpend > 0) => {
   }
   return parts.join(' · ') || undefined;
 };
-
-/** The 6 primary cards plus the 4 engagement mini-stats (10 boxes). */
-const GroupLabel = ({ children }) => (
-  <div className="text-[11px] font-semibold uppercase tracking-wider mb-2 mt-1" style={{ color: COLORS.textMuted }}>{children}</div>
-);
 
 // Dashboard card — same anatomy as the Performance KPI cards (label + plain meaning + info icon,
 // big value, divider, footnote). `rows` gives the two-value variant (e.g. PPC Sales & Ad Spend).
@@ -296,90 +295,95 @@ const MEANINGS = {
   CPC: 'Average cost per click',
 };
 
-const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
-  const byLabel = (list, label) => list.find((k) => k.label === label) || {};
-  const sales = byLabel(kpiData.primary, 'PPC Sales');
-  const spend = byLabel(kpiData.primary, 'Ad Spend');
-  const acos = byLabel(kpiData.primary, 'ACoS');
-  const tacos = byLabel(kpiData.primary, 'TACoS');
-  const roas = byLabel(kpiData.primary, 'ROAS');
-  const units = byLabel(kpiData.primary, 'Units from Ads');
-  const hasWaste = kpiData.wastedSpend > 0;
-  const gridClass = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+/**
+ * The Dashboard's Ads and Reach & traffic cards: small cards in Bid Bison's style (StatCard), each
+ * with the previous period's figure and a red / green up-or-down badge. `previous` is
+ * hooks/usePreviousPeriod's result (or null); a figure it has no value for shows "—".
+ */
+// Side by side when the page is wide enough for two boxes of three cards, stacked when it is not.
+const BOXES = 'grid grid-cols-1 min-[1360px]:grid-cols-2 gap-4';
+
+const DashboardLayout = ({ kpiData, loading, groupLabels, previous = null, previousLoading = false }) => {
+  const { currency } = kpiData;
+  // Two Bid Bison style boxes side by side, each with its own heading and 6 cards in 3 columns x 2 rows.
+  const gridClass = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5';
+  const boxHeading = (title, subtitle) => groupLabels && <SectionHeading size="sm" className="mb-3" title={title} subtitle={subtitle} />;
 
   if (loading) {
     return (
-      <div className={gridClass}>
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i} className="rounded-2xl border h-[150px] animate-pulse" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-hidden />
-        ))}
+      <div className={BOXES}>
+        <SectionBox>
+          {boxHeading('Spend & returns', 'What your ads earned and what they cost.')}
+          <div className={gridClass}>{[0, 1, 2, 3, 4, 5].map((i) => <StatCard key={i} dense loading />)}</div>
+        </SectionBox>
+        <SectionBox>
+          {boxHeading('Reach & traffic', 'How many shoppers saw and clicked your ads.')}
+          <div className={gridClass}>{[0, 1, 2, 3, 4, 5].map((i) => <StatCard key={i} dense loading />)}</div>
+        </SectionBox>
       </div>
     );
   }
 
-  return (
-    <>
-      {groupLabels && <GroupLabel>Spend &amp; returns</GroupLabel>}
-      <div className={gridClass}>
-        <DashboardCard
-          label="PPC Sales & Ad Spend"
-          meaning="What ads earned vs. what they cost"
-          tooltip="Ad Spend here is what the Amazon Ads API reports for this period. In 'Where your money goes', PPC Spend is the same figure when the Ads API has data for the period; if it has none, it uses the per-product ad spend or the Amazon ad invoices instead."
-          rows={[{ label: 'PPC Sales', value: sales.value }, { label: 'Ad Spend (Ads API)', value: spend.value }]}
-          footnote={[sales.caption, kpiData.notes.salesVsSpend].filter(Boolean).join(' · ') || undefined}
-        />
-        <DashboardCard
-          label="ACoS & TACoS"
-          meaning="Ad cost as a share of sales"
-          tooltip={`${acos.tooltip} ${tacos.tooltip}`}
-          rows={[
-            { label: 'ACoS', value: acos.value, color: acos.valueColor },
-            { label: 'TACoS', value: tacos.value, color: tacos.valueColor },
-          ]}
-          footnote={kpiData.notes.acos || acos.caption}
-        />
-        <DashboardCard
-          label="ROAS"
-          meaning={MEANINGS.ROAS}
-          tooltip={roas.tooltip}
-          value={roas.value}
-          valueColor={roas.valueColor}
-          visual={kpiData.spend > 0 ? (
-            <MiniBar
-              pct={(kpiData.roas / 4) * 100}
-              color={kpiData.roas >= 4 ? COLORS.good : kpiData.roas >= 1 ? COLORS.watch : '#F2686C'}
-              leftLabel="0x"
-              rightLabel="4x healthy mark"
-            />
-          ) : null}
-          footnote={kpiData.notes.roas || roas.caption}
-        />
-        <DashboardCard
-          label="Wasted Ad Spend"
-          meaning="Spend in campaigns with no purchases"
-          tooltip="Ad spend in campaigns (Sponsored Products, Brands and Display) that got no purchases in these dates, the same view as the Amazon Ads console. Campaign Audit lists the keywords and search terms behind it, to pause or negate."
-          value={kpiData.wastedSpendValue}
-          valueColor={hasWaste ? '#F2686C' : undefined}
-          visual={kpiData.wastedPctOfSpend != null && kpiData.spend > 0 ? (
-            <MiniBar
-              pct={kpiData.wastedPctOfSpend}
-              color="#F2686C"
-              leftLabel={`${Math.min(100, kpiData.wastedPctOfSpend).toFixed(0)}% wasted`}
-              rightLabel={`${Math.max(0, 100 - kpiData.wastedPctOfSpend).toFixed(0)}% working`}
-            />
-          ) : null}
-          footnote={wastedFootnote(kpiData, hasWaste)}
-        />
-      </div>
+  const cur = kpiData.raw || {};
+  const prev = previous?.ppc || null;
+  const money = (v) => formatCurrencyWithLocale(v, currency);
+  const num = (v) => Number(v || 0).toLocaleString();
+  const pct2 = (v) => `${Number(v || 0).toFixed(2)}%`;
 
-      {groupLabels && <div className="mt-5"><GroupLabel>Reach &amp; traffic</GroupLabel></div>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {kpiData.mini.map((kpi) => (
-          <DashboardCard key={kpi.label} label={kpi.label} meaning={MEANINGS[kpi.label]} value={kpi.value} footnote={kpiData.notes[kpi.label.toLowerCase()]} />
-        ))}
-        <DashboardCard label="Units from Ads" meaning={MEANINGS['Units from Ads']} value={units.value} footnote={kpiData.notes.units} />
-      </div>
-    </>
+  // One card from a figure that exists in both periods: prev text + change.
+  const compared = (key, format, goodWhen) => ({
+    prev: prev && prev[key] != null ? format(prev[key]) : undefined,
+    prevLoading: previousLoading,
+    change: prev ? pctChange(cur[key], prev[key]) : null,
+    goodWhen,
+  });
+  const note = (...parts) => parts.filter(Boolean).join(' ');
+
+  const hasWaste = kpiData.wastedSpend > 0;
+  const wastedPrev = previous?.wastedSpend;
+
+  const ads = [
+    { label: 'PPC Sales', icon: TrendingUp, value: money(cur.sales), tooltip: note('What your ads earned.', kpiData.notes.salesVsSpend), ...compared('sales', money, 'up') },
+    { label: 'Ad Spend', icon: DollarSign, value: money(cur.spend), tooltip: 'What your ads cost, as the Amazon Ads API reports it for this period.', ...compared('spend', money, 'up') },
+    { label: 'ACoS', icon: Gauge, value: pct2(cur.acos), tooltip: note('Ad cost as a share of ad sales. Lower is better. Healthy: under 25%.', kpiData.notes.acos), ...compared('acos', pct2, 'down') },
+    { label: 'TACoS', icon: Gauge, value: formatPercentOrNA(cur.tacos), tooltip: 'Ad spend as a share of ALL your sales: how dependent the business is on ads. Lower is better.', ...compared('tacos', formatPercentOrNA, 'down') },
+    { label: 'ROAS', icon: Target, value: `${Number(cur.roas || 0).toFixed(2)}x`, tooltip: note('Return on ad spend: sales earned per 1 spent. Healthy: above 4x.', kpiData.notes.roas), ...compared('roas', (v) => `${Number(v).toFixed(2)}x`, 'up') },
+    {
+      label: 'Wasted Ad Spend',
+      icon: Ban,
+      value: kpiData.wastedSpendValue,
+      tooltip: note('Spend in campaigns with no purchases in these dates, the same view as the Amazon Ads console.', wastedFootnote(kpiData, hasWaste)),
+      prev: wastedPrev != null ? money(wastedPrev) : undefined,
+      prevLoading: previousLoading,
+      change: wastedPrev != null && !kpiData.wastedNoData ? pctChange(kpiData.wastedSpend, wastedPrev) : null,
+      goodWhen: 'down',
+    },
+  ];
+
+  const reach = [
+    { label: 'Impressions', icon: Eye, value: num(cur.impressions), tooltip: note(MEANINGS.Impressions + '.', kpiData.notes.impressions), ...compared('impressions', num, 'up') },
+    { label: 'Clicks', icon: MousePointerClick, value: num(cur.clicks), tooltip: note(MEANINGS.Clicks + '.', kpiData.notes.clicks), ...compared('clicks', num, 'up') },
+    { label: 'CTR', icon: Percent, value: pct2(cur.ctr), tooltip: note(MEANINGS.CTR + '.', kpiData.notes.ctr), ...compared('ctr', pct2, 'up') },
+    { label: 'CPC', icon: Coins, value: money(cur.cpc), tooltip: note(MEANINGS.CPC + '. Lower is better.', kpiData.notes.cpc), ...compared('cpc', money, 'down') },
+    { label: 'Units from Ads', icon: Package, value: num(cur.unitsSold), tooltip: note(MEANINGS['Units from Ads'] + '.', kpiData.notes.units), ...compared('unitsSold', num, 'up') },
+    { label: 'Orders from Ads', icon: ShoppingCart, value: cur.orders != null ? num(cur.orders) : '—', tooltip: 'Orders placed through your ads in this period.', ...(cur.orders != null ? compared('orders', num, 'up') : { change: null }) },
+  ];
+
+  return (
+    <div className={BOXES}>
+      <SectionBox>
+        {boxHeading('Spend & returns', 'What your ads earned and what they cost.')}
+        <div className={gridClass}>
+          {ads.map((c) => <StatCard key={c.label} dense {...c} />)}
+        </div>
+      </SectionBox>
+      <SectionBox>
+        {boxHeading('Reach & traffic', 'How many shoppers saw and clicked your ads.')}
+        <div className={gridClass}>
+          {reach.map((c) => <StatCard key={c.label} dense {...c} />)}
+        </div>
+      </SectionBox>
+    </div>
   );
 };
 
@@ -388,8 +392,8 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
  * ACoS + TACoS merged; the default compact layout is what the Campaign Audit page uses.
  * `groupLabels` adds the small sub-headings (dashboard only).
  */
-const CampaignAuditKpis = ({ kpiData, loading, groupLabels = false, variant = 'compact' }) => {
-  if (variant === 'dashboard') return <DashboardLayout kpiData={kpiData} loading={loading} groupLabels={groupLabels} />;
+const CampaignAuditKpis = ({ kpiData, loading, groupLabels = false, variant = 'compact', previous = null, previousLoading = false }) => {
+  if (variant === 'dashboard') return <DashboardLayout kpiData={kpiData} loading={loading} groupLabels={groupLabels} previous={previous} previousLoading={previousLoading} />;
   return (
   <>
     <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '10px' }}>

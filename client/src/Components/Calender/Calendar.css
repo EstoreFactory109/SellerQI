@@ -654,3 +654,77 @@
   margin: 0 4px;
   border-radius: 8px !important;
 }
+/* ───────── Bid Bison look: presets on the left, the calendar on the right, red range ───────── */
+.ga-cal-popover {
+  background: #151922;
+  border: 1px solid #2E3542;
+  border-radius: 12px !important;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.ga-cal-popover--split .ga-cal-menu {
+  min-width: 168px;
+  padding: 8px 0;
+  border-right: 1px solid #2E3542;
+}
+
+/* Presets: flat rows; hover and the chosen one are solid brand red with white text */
+.ga-cal-menuItem {
+  border-radius: 0;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #D5DAE1;
+}
+.ga-cal-menuItem:hover:not(:disabled) {
+  background: #E5484D;
+  color: #fff;
+}
+.ga-cal-menuItem.is-active {
+  background: #E5484D;
+  color: #fff;
+}
+
+.ga-cal-customPane {
+  background: transparent;
+  padding: 12px 14px 14px;
+}
+
+/* The calendar sits straight on the panel: no second box around it */
+.ga-cal__calendar--embedded .rdrDateRangeWrapper,
+.ga-cal__calendar--embedded .rdrCalendarWrapper {
+  border: none;
+  background: transparent;
+}
+.ga-cal__calendar--embedded .rdrMonthsHorizontal > .rdrMonth + .rdrMonth {
+  border-left: none;
+}
+
+/* Selected range: solid red ends, a soft red band between them, today outlined in red */
+.ga-cal__calendar--embedded .rdrStartEdge,
+.ga-cal__calendar--embedded .rdrEndEdge {
+  background: #E5484D !important;
+  border-radius: 6px !important;
+}
+.ga-cal__calendar--embedded .rdrInRange {
+  background: rgba(229, 72, 77, 0.16) !important;
+  border-radius: 0 !important;
+}
+.ga-cal__calendar--embedded .rdrDayToday .rdrDayNumber span:after {
+  display: none;
+}
+.ga-cal__calendar--embedded .rdrDayToday:not(.rdrDayDisabled) .rdrDayNumber::before {
+  content: '';
+  position: absolute;
+  inset: 4px 2px;
+  border: 1px solid #E5484D;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.ga-cal__calendar--embedded .rdrDayStartPreview,
+.ga-cal__calendar--embedded .rdrDayEndPreview,
+.ga-cal__calendar--embedded .rdrDayInPreview {
+  border-color: #E5484D !important;
+  border-radius: 6px;
+}

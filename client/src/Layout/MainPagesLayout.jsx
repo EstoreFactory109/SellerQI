@@ -142,7 +142,7 @@ const MainPagesLayout = () => {
                 <div
                   // Each page slides in from the right (Bid Bison's fadeInLeftAllPage); the key restarts it per page.
                   key={location.pathname}
-                  className={`fadeInLeftAllPage ${
+                  className={`fadeInLeftAllPage bb-page ${
                     ownsItsScrolling
                       ? 'flex-1 min-h-0 flex flex-col lg:pt-0 pt-[8vh] pb-0'
                       : fillsViewport

@@ -31,7 +31,7 @@ export const STATUS = {
 // three-tier status rule — keeps this accessible to color-blind users.
 const STATUS_CONFIG = {
   [STATUS.GOOD]: { label: 'Good', color: COLORS.good, bg: 'rgba(18,183,106,0.14)', icon: '●' },
-  [STATUS.WATCH]: { label: 'Watch', color: COLORS.watch, bg: 'rgba(247,144,9,0.14)', icon: '⚑' },
+  [STATUS.WATCH]: { label: 'Watch', color: COLORS.watch, bg: 'rgba(245,165,36,0.14)', icon: '⚑' },
   [STATUS.FIX]: { label: 'Fix', color: COLORS.fix, bg: 'rgba(229,72,77,0.14)', icon: '▲' },
   [STATUS.SETUP]: { label: 'Set up', color: COLORS.setup, bg: 'rgba(46,144,250,0.14)', icon: '◆' },
 };

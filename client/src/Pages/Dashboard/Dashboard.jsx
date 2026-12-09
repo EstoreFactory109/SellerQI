@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
-import { TrendingUp, AlertTriangle, DollarSign, Box, ShoppingBag, Activity, LineChart, PieChart, Users, Filter, Award, Target, Receipt, TrendingDown, Gauge, FileWarning } from 'lucide-react'
+import { TrendingUp, AlertTriangle, DollarSign, Box, ShoppingBag, Activity, LineChart, PieChart, Users, Filter, Award, Target, Receipt, TrendingDown, Gauge, FileWarning, Landmark, HeartPulse, Sparkles } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import CampaignAuditKpis, { useCampaignAuditKpis, MiniBar } from '../../Components/Dashboard/SamePageComponents/CampaignAuditKpis.jsx'
+import CampaignAuditKpis, { useCampaignAuditKpis } from '../../Components/Dashboard/SamePageComponents/CampaignAuditKpis.jsx'
 import TotalSales from '../../Components/Dashboard/SamePageComponents/TotalSales.jsx'
 import ErrorBoundary from '../../Components/ErrorBoundary/ErrorBoundary.jsx'
 import { SkeletonChart } from '../../Components/Skeleton/PageSkeletons.jsx'
@@ -29,7 +29,10 @@ import EsfAccessReminder from '../../Components/Tasks/EsfAccessReminder.jsx'
 import ProductCostsControl from '../../Components/Costs/ProductCostsControl.jsx'
 import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx'
 import { openCostsModal } from '../../utils/costsModal.js'
-import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
+import { StatusPill, StatCard, SectionHeading, SectionBox, VerdictBanner, ActionCard, InfoTooltip, STATUS, COLORS, getStatusConfig } from '../../Components/Shared/index.js'
+import usePreviousPeriod from '../../hooks/usePreviousPeriod.js'
+import { pctChange } from '../../utils/previousPeriod.js'
+import { resolveProfitabilityQueryDates } from '../../utils/profitabilityDateRange.js'
 import { healthDataMissing, healthWord, healthSummary } from '../../utils/healthLabels.js'
 import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js'
 
@@ -44,6 +47,11 @@ import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js'
 // "What to fix first" still being prepared server-side: ask again every 15 s, for up to 2 minutes.
 const TOP_OPPS_RETRY_MS = 15000;
 const TOP_OPPS_MAX_RETRIES = 8;
+
+// The left text of a StatCard's footer when the card has a note of its own instead of the previous period.
+const FooterNote = ({ text, title }) => (
+  <span className='text-xs truncate min-w-0' style={{ color: COLORS.textMuted }} title={title || text}>{text}</span>
+)
 
 const Dashboard = () => {
   const { isAll, select, marketplaces } = useMarketplace({ allowAll: ALL_MARKETPLACES_DASHBOARD })
@@ -492,6 +500,18 @@ const DashboardContent = () => {
     range: ppcKpi,
   })
 
+  // The cards compare themselves with the window of the same length right before this one.
+  const currentWindow = resolveProfitabilityQueryDates({
+    calendarMode: dashboardInfo?.calendarMode || 'default',
+    startDate: dashboardInfo?.startDate,
+    endDate: dashboardInfo?.endDate,
+  })
+  const previous = usePreviousPeriod({
+    startDate: currentWindow.startDate,
+    endDate: currentWindow.endDate,
+    enabled: !!runSingleFetches && currentWindow.ready,
+  })
+
   // PPC Sales / Spend / ACoS for the verdict banner and export: the very numbers the Ads boxes show
   // (one source, so the banner can never disagree with them).
   const acos = campaignAuditKpis.acos.toFixed(2);
@@ -517,10 +537,6 @@ const DashboardContent = () => {
     rangeStart: 0,
     rangeEnd: (25 / ACOS_BAR_SCALE) * 100,
     markerPosition: (Math.min(acosNum, ACOS_BAR_SCALE) / ACOS_BAR_SCALE) * 100,
-  };
-
-  const scrollToTotalSales = () => {
-    totalSalesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const scrollToTopFixes = () => {
@@ -767,18 +783,6 @@ const DashboardContent = () => {
   const grossProfitFootnote = grossProfitData.hasFinanceData && cogsIncomplete
     ? `Costs missing for ${costCoverage.missing.toLocaleString()} of ${costCoverage.total.toLocaleString()} products that sold in this period`
     : undefined;
-  const marginPct = grossProfitData.hasFinanceData && grossProfitData.totalSales > 0
-    ? (grossProfitData.grossProfitRaw / grossProfitData.totalSales) * 100
-    : null;
-  const marginBar = marginPct != null ? (
-    <MiniBar
-      pct={Math.max(0, marginPct)}
-      color={marginPct >= 15 ? COLORS.good : marginPct >= 0 ? COLORS.watch : '#F2686C'}
-      leftLabel={marginPct >= 0 ? `${marginPct.toFixed(1)}% of sales kept` : `${Math.abs(marginPct).toFixed(1)}% loss on sales`}
-      rightLabel={marginPct >= 0 ? `${(100 - marginPct).toFixed(1)}% went to costs` : undefined}
-    />
-  ) : null;
-
   // Data-driven footnotes for the Performance cards (computed from the same figures shown above).
   const reimbursementTopPart = [...reimbursementBreakdown.parts].sort((a, b) => b.amount - a.amount)[0];
   const reimbursementNote = expectedReimbursement > 0 && reimbursementTopPart?.amount > 0
@@ -786,17 +790,6 @@ const DashboardContent = () => {
     : undefined;
 
   const adsShare = campaignAuditKpis.adsSharePct != null ? Math.min(100, campaignAuditKpis.adsSharePct) : null;
-  const totalSalesNote = adsShare != null ? (
-    <div className='flex flex-col gap-2'>
-      <MiniBar
-        pct={adsShare}
-        color={COLORS.accent}
-        leftLabel={`${adsShare.toFixed(0)}% from ads`}
-        rightLabel={`${(100 - adsShare).toFixed(0)}% other sales`}
-      />
-      <span>Ad-driven vs. other sales this period</span>
-    </div>
-  ) : `Sales for ${grossProfitData.periodLabel || selectedPeriod}`;
 
   const biggestCostSlice = (grossProfitData.visibleSlices || [])
     .filter((slice) => slice.id !== 'grossProfit' && slice.value > 0)
@@ -1016,11 +1009,25 @@ const DashboardContent = () => {
             )}
           </div>
 
-          <div className='mb-3 mt-2 flex items-end justify-between gap-x-6 gap-y-2 flex-wrap'>
-            <div>
-              <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Performance</h2>
-              <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>Your profit, account health and money owed at a glance.</p>
-            </div>
+          <SectionBox className='mb-[22px]'>
+          <SectionHeading className='mb-3' title="Sales & profit" subtitle="What you sold and where the money goes." />
+          {/* Where your money goes */}
+          <motion.div ref={totalSalesSectionRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className='rounded-xl overflow-visible' style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352' }}>
+            {/* Phase 1 is all it needs (the date window). Waiting for phase 3 — the slowest
+                request on the page — used to hold Total Sales / Gross Profit back for seconds. */}
+            {!isPhase1Complete ? (
+              <div className="p-5"><SkeletonChart height={220} /></div>
+            ) : (
+              <ErrorBoundary title="Sales Data Unavailable" message="Unable to load sales data.">
+                <TotalSales onGrossProfitChange={setGrossProfitData} />
+              </ErrorBoundary>
+            )}
+          </motion.div>
+          </SectionBox>
+
+          <SectionBox className='mb-[22px]'>
+          <div className='mb-3 flex items-end justify-between gap-x-6 gap-y-2 flex-wrap'>
+            <SectionHeading title="Performance" subtitle="Your profit, account health and money owed at a glance." />
             <div className='flex items-center gap-3 flex-wrap'>
               <ProductCountsNote
                 total={productsInMarketplace}
@@ -1030,158 +1037,122 @@ const DashboardContent = () => {
               <ProductCostsControl />
             </div>
           </div>
-          {/* KPI row — real data: reimbursements owed, wasted ad spend, net profit, account health */}
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
-            <KPICard
+          {/* Performance — small cards, same height. Total Sales and Gross Profit compare with the previous
+              period (red / green); the rest are "as of now" figures and keep their own note. */}
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3'>
+            <StatCard
               label="Money Amazon Owes You"
-              meaning="Unclaimed FBA reimbursements"
-              tooltip="Estimated amount Amazon may owe you for lost, damaged or over-charged items. Most claims must be filed within 60 days, and you still have to file each one."
+              tooltip={`Estimated amount Amazon may owe you for lost, damaged or over-charged items. Most claims must be filed within 60 days, and you still have to file each one.${reimbursementNote ? ` ${reimbursementNote}.` : ''}`}
+              icon={Landmark}
+              tone={expectedReimbursement > 0 ? 'good' : 'neutral'}
               loading={!isPhase1Complete || reimbursementLoading}
               value={formatFullCurrency(expectedReimbursement)}
-              status={expectedReimbursement > 0 ? STATUS.SETUP : undefined}
-              statusLabel={expectedReimbursement > 0 ? 'Ready to claim' : undefined}
-              noData={expectedReimbursement > 0 ? undefined : {
-                message: 'No unclaimed reimbursements found for this period.',
-                actionLabel: 'View reimbursements',
-                href: '/seller-central-checker/reimbursement-dashboard',
-              }}
-              footnote={[reimbursementNote, formatRelativeTime(reimbursementLastFetched) ? `Updated ${formatRelativeTime(reimbursementLastFetched)}` : null].filter(Boolean).join(' · ') || undefined}
               onClick={() => navigate('/seller-central-checker/reimbursement-dashboard')}
-            />
-
-            <KPICard
-              label="Total Sales"
-              meaning="Everything you sold this period"
-              tooltip="Total revenue in the selected date range, before Amazon fees, refunds, ad spend and product costs."
-              loading={grossProfitData.loading}
-              value={formatFullCurrency(grossProfitData.totalSales)}
-              footnote={totalSalesNote}
-              noData={grossProfitData.hasFinanceData ? undefined : {
-                message: 'No finance data available for this period yet.',
-                actionLabel: 'View breakdown',
-                onAction: (e) => { e.preventDefault(); e.stopPropagation(); scrollToTotalSales(); },
-              }}
-              onClick={() => navigate('/seller-central-checker/profitibility-dashboard')}
-            />
-
-            <KPICard
-              label="Gross Profit"
-              meaning={grossProfitMarginLabel || 'What you kept after costs'}
-              tooltip="Sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided. The same figure shown in Where Your Money Goes below."
-              loading={grossProfitData.loading}
-              value={formatFullCurrency(grossProfitData.grossProfitRaw)}
-              status={grossProfitStatus}
-              statusLabel={grossProfitStatusLabel}
-              footnote={(marginBar || biggestCostNote || grossProfitFootnote) ? (
-                <div className='flex flex-col gap-2'>
-                  {marginBar}
-                  {biggestCostNote && <span>{biggestCostNote}</span>}
-                  {grossProfitFootnote && (
-                    <span>
-                      {grossProfitFootnote}{' '}
-                      <button
-                        type='button'
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCostsModal(); }}
-                        className='underline font-semibold'
-                        style={{ color: COLORS.accent }}
-                      >
-                        Add costs
-                      </button>
-                    </span>
-                  )}
-                </div>
-              ) : undefined}
-              noData={grossProfitData.hasFinanceData ? undefined : {
-                message: 'No finance data available for this period yet.',
-                actionLabel: 'View breakdown',
-                onAction: (e) => { e.preventDefault(); e.stopPropagation(); scrollToTotalSales(); },
-              }}
-              onClick={() => navigate('/seller-central-checker/profitibility-dashboard')}
-            />
-
-            <div className='rounded-2xl border flex items-center gap-4 p-5' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-              <div className='flex-1 min-w-0 flex flex-col gap-2.5'>
-                <div>
-                  <div className='text-sm font-semibold uppercase tracking-wide' style={{ color: COLORS.textSecondary }}>Account Health</div>
-                  <div className='text-xs mt-0.5' style={{ color: COLORS.textMuted }}>Amazon-facing risk · Current</div>
-                </div>
-                {isPhase2Complete ? (
-                  <>
-                    <StatusPill status={healthPillStatus} />
-                    <div className='text-sm' style={{ color: COLORS.textSecondary }}>
-                      {healthSummary(healthLevel, healthMissing)}
-                    </div>
-                    <div className='h-px' style={{ background: COLORS.border }} />
-                    <div className='text-sm' style={{ color: COLORS.textMuted }}>{totalIssues.toLocaleString()} open issues (the same list as Tasks)</div>
-                  </>
-                ) : (
-                  <>
-                    <div className='h-5 w-20 rounded animate-pulse' style={{ background: COLORS.border }} />
-                    <div className='h-8 w-full rounded animate-pulse' style={{ background: COLORS.border }} />
-                  </>
-                )}
-              </div>
-              {isPhase2Complete && (
-                <HealthGauge percentage={healthPercentage} status={healthPillStatus} />
+              footer={expectedReimbursement > 0 ? (
+                <>
+                  <FooterNote text='Unclaimed' title={['Unclaimed FBA reimbursements', formatRelativeTime(reimbursementLastFetched) ? `updated ${formatRelativeTime(reimbursementLastFetched)}` : null].filter(Boolean).join(' · ')} />
+                  <StatusPill status={STATUS.SETUP} label='Claim' compact />
+                </>
+              ) : (
+                <>
+                  <FooterNote text='None found' title='No unclaimed reimbursements for this period' />
+                  <span className='text-[12px] font-semibold whitespace-nowrap' style={{ color: COLORS.accent }}>View →</span>
+                </>
               )}
-            </div>
-          </div>
+            />
 
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-[22px]'>
-            <KPICard
+            <StatCard
+              label="Total Sales"
+              tooltip={`Total revenue in the selected date range, before Amazon fees, refunds, ad spend and product costs.${adsShare != null ? ` ${adsShare.toFixed(0)}% of it came from ads.` : ''}`}
+              icon={ShoppingBag}
+              loading={grossProfitData.loading}
+              value={grossProfitData.hasFinanceData ? formatFullCurrency(grossProfitData.totalSales) : '—'}
+              prev={previous.totalSales != null ? formatFullCurrency(previous.totalSales) : undefined}
+              prevLoading={previous.loading}
+              change={grossProfitData.hasFinanceData ? pctChange(grossProfitData.totalSales, previous.totalSales) : null}
+              onClick={() => navigate('/seller-central-checker/profitibility-dashboard')}
+              footer={grossProfitData.hasFinanceData ? undefined : <FooterNote text='No data yet' title='No finance data for this period yet' />}
+            />
+
+            <StatCard
+              label="Gross Profit"
+              tooltip={['What you kept after costs: sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided. The same figure shown in Where Your Money Goes.', grossProfitMarginLabel, biggestCostNote, grossProfitFootnote].filter(Boolean).join(' ')}
+              icon={TrendingUp}
+              tone={grossProfitStatus === STATUS.FIX ? 'bad' : cogsIncomplete ? 'watch' : undefined}
+              labelBadge={grossProfitStatusLabel ? { text: grossProfitStatusLabel, color: '#F79009' } : null}
+              loading={grossProfitData.loading}
+              value={grossProfitData.hasFinanceData ? formatFullCurrency(grossProfitData.grossProfitRaw) : '—'}
+              prev={previous.grossProfit != null ? formatFullCurrency(previous.grossProfit) : undefined}
+              prevLoading={previous.loading}
+              change={grossProfitData.hasFinanceData ? pctChange(grossProfitData.grossProfitRaw, previous.grossProfit) : null}
+              onClick={() => navigate('/seller-central-checker/profitibility-dashboard')}
+              footer={grossProfitData.hasFinanceData ? undefined : <FooterNote text='No data yet' title='No finance data for this period yet' />}
+            />
+
+            <StatCard
+              label="Account Health"
+              tooltip={`Amazon-facing risk · Current. ${healthSummary(healthLevel, healthMissing)}`}
+              icon={HeartPulse}
+              tone={healthPillStatus === STATUS.GOOD ? 'good' : healthPillStatus === STATUS.WATCH ? 'watch' : 'bad'}
+              loading={!isPhase2Complete}
+              value={healthMissing ? '—' : `${healthPercentage}%`}
+              footer={
+                <>
+                  <FooterNote text={`${totalIssues.toLocaleString()} issues`} title={`${totalIssues.toLocaleString()} open issues (the same list as Tasks)`} />
+                  <StatusPill status={healthPillStatus} compact />
+                </>
+              }
+            />
+
+            <StatCard
               label="Potential Profit Impact"
-              meaning="Recurring monthly profit from open tasks · Same as Tasks"
               tooltip="Recurring monthly profit your open tasks could win back, based on the last 30 days. De-duplicated per product and per campaign, so overlapping fixes and the same ad spend are not counted twice. Lost sales (revenue, not profit) and one-time claims Amazon may owe you are shown separately and are not included. Task rows can show individual amounts that do not add up to this headline."
+              icon={Sparkles}
+              tone={taskRecoverableAmount > 0 ? 'good' : 'neutral'}
               loading={!profitImpactReady}
               value={formatFullCurrency(taskRecoverableAmount)}
-              status={taskRecoverableAmount > 0 ? STATUS.GOOD : undefined}
-              statusLabel={taskRecoverableAmount > 0 ? 'Impact estimate' : undefined}
-              footnote={separateFiguresNote.length > 0 ? `Not included: ${separateFiguresNote.join(' · ')}` : undefined}
-              className="min-h-[188px]"
+              footer={
+                <>
+                  <FooterNote text='Per month' title={separateFiguresNote.length > 0 ? `Monthly profit from open tasks. Not included: ${separateFiguresNote.join(' · ')}` : 'Recurring monthly profit from open tasks'} />
+                  {taskRecoverableAmount > 0 && <StatusPill status={STATUS.GOOD} label='Estimate' compact />}
+                </>
+              }
             />
-            {runSingleFetches && (
-              <KPICard
-                label="Fees at Risk"
-                meaning="Fees you can still avoid this month · Current"
-                tooltip="Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is separate from Potential Profit Impact. Returns processing fees are not included yet."
-                loading={feesAtRiskLoading}
-                value={feesAtRiskTotal != null ? formatFullCurrency(feesAtRiskTotal) : undefined}
-                secondaryValue={feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} low-inventory fee product${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'}` : undefined}
-                status={(feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? STATUS.WATCH : undefined}
-                statusLabel={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
-                  ? ((feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? 'Avoidable' : undefined)
-                  : 'Waiting for data'}
-                noData={(feesAtRisk?.available || feesAtRisk?.storageUtilization) ? undefined : {
-                  // Nothing for the seller to set up: Amazon's report has to arrive (or be re-read).
-                  message: feesAtRisk?.reason === 'stale'
-                    ? 'Amazon\'s inventory planning report for this marketplace is out of date. Fees at risk appear after the next one is read.'
-                    : feesAtRisk?.reason === 'columns_missing'
-                      ? 'Fees at risk appear after the next daily read of Amazon\'s inventory planning report.'
-                      : 'Fees at risk appear once Amazon\'s inventory planning report has been read for this marketplace.',
-                }}
-                footnote={(feesAtRisk?.available || feesAtRisk?.storageUtilization) ? 'Amazon estimates; returns fees not included.' : undefined}
-                onClick={() => setFeesAtRiskModalOpen(true)}
-                className="min-h-[188px]"
-              />
-            )}
-          </div>
 
-          <div className='mb-3 mt-2'>
-            <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Ads</h2>
-            <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>How your ad campaigns are performing for this period.</p>
+            <StatCard
+              label="Fees at Risk"
+              tooltip={(feesAtRisk?.available || feesAtRisk?.storageUtilization)
+                ? "Amazon's estimate of fees you can still avoid this month: aged inventory surcharge, low-inventory fee and storage utilization surcharge. It is separate from Potential Profit Impact. Returns processing fees are not included yet."
+                : (feesAtRisk?.reason === 'stale'
+                  ? "Amazon's inventory planning report for this marketplace is out of date. Fees at risk appear after the next one is read."
+                  : "Fees at risk appear once Amazon's inventory planning report has been read for this marketplace.")}
+              icon={Receipt}
+              tone={(feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) ? 'watch' : 'neutral'}
+              loading={!runSingleFetches || feesAtRiskLoading}
+              value={feesAtRiskTotal != null ? formatFullCurrency(feesAtRiskTotal) : '—'}
+              onClick={() => setFeesAtRiskModalOpen(true)}
+              footer={
+                <>
+                  <FooterNote text={feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} item${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'}` : 'This month'} title={feesAtRisk?.lowInventoryFee ? `${feesAtRisk.lowInventoryFee.products} low-inventory fee product${feesAtRisk.lowInventoryFee.products === 1 ? '' : 's'}. Amazon estimates; returns fees not included.` : 'Fees you can still avoid this month'} />
+                  {(feesAtRisk?.available || feesAtRisk?.storageUtilization)
+                    ? ((feesAtRisk?.agedSurcharge?.amount > 0 || feesAtRisk?.lowInventoryFee?.products > 0 || feesAtRisk?.storageUtilization?.amount > 0) && <StatusPill status={STATUS.WATCH} label='Avoidable' compact />)
+                    : <StatusPill status={STATUS.SETUP} label='Waiting for data' compact />}
+                </>
+              }
+            />
           </div>
+          </SectionBox>
+
+          <SectionHeading className='mb-3 mt-2' title="Ads" subtitle="How your ad campaigns are performing for this period." />
           {/* Advertising — the same 10 PPC boxes as the Campaign Audit page */}
           <div className='mb-[22px]'>
-            <CampaignAuditKpis kpiData={campaignAuditKpis} loading={ppcKPISummaryLoading || ppcKpi.waiting || customRangeMoneyWastedLoading} groupLabels variant='dashboard' />
+            <CampaignAuditKpis kpiData={campaignAuditKpis} loading={ppcKPISummaryLoading || ppcKpi.waiting || customRangeMoneyWastedLoading} groupLabels variant='dashboard' previous={previous} previousLoading={previous.loading} />
           </div>
 
-          <div className='mb-3 mt-2'>
-            <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>What to fix first</h2>
-            <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>The actions worth the most to your profit, in order.</p>
-          </div>
+          <SectionHeading className='mb-3 mt-2' title="What to fix first" subtitle="The actions worth the most to your profit, in order." />
           {/* Top Things to Fix — every row reuses a value already computed above, or already
               shown elsewhere on this page (ProductChecker.jsx's category counts). */}
-          <div ref={topFixesSectionRef} className='rounded-2xl border overflow-hidden mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <div ref={topFixesSectionRef} className='rounded-[14px] border overflow-hidden mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
             <div className='flex items-center gap-4 px-7 py-5 border-b flex-wrap' style={{ borderColor: COLORS.border }}>
               <div className='flex-1 min-w-[240px]'>
                 <div className='flex items-center gap-2'>
@@ -1260,23 +1231,6 @@ const DashboardContent = () => {
               </div>
             )}
           </div>
-
-          <div className='mb-3 mt-2'>
-            <h2 className='m-0 text-lg font-semibold tracking-[-0.01em]' style={{ color: COLORS.textPrimary }}>Sales & profit</h2>
-            <p className='m-0 mt-0.5 text-sm' style={{ color: COLORS.textMuted }}>What you sold and where the money goes.</p>
-          </div>
-          {/* Where your money goes */}
-          <motion.div ref={totalSalesSectionRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className='rounded-2xl border overflow-visible mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-            {/* Phase 1 is all it needs (the date window). Waiting for phase 3 — the slowest
-                request on the page — used to hold Total Sales / Gross Profit back for seconds. */}
-            {!isPhase1Complete ? (
-              <div className="p-5"><SkeletonChart height={220} /></div>
-            ) : (
-              <ErrorBoundary title="Sales Data Unavailable" message="Unable to load sales data.">
-                <TotalSales onGrossProfitChange={setGrossProfitData} />
-              </ErrorBoundary>
-            )}
-          </motion.div>
 
       </div>
       <AnimatePresence>

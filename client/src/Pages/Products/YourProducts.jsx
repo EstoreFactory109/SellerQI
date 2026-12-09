@@ -31,7 +31,7 @@ import {
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { SkeletonTableBody } from '../../Components/Skeleton/PageSkeletons.jsx';
 import AmazonFbaInventoryCell from '../../Components/Products/AmazonFbaInventoryCell.jsx';
-import { COLORS, KPICard, STATUS, ProductsToFixList } from '../../Components/Shared/index.js';
+import { COLORS, KPICard, STATUS, ProductsToFixList, TablePagination } from '../../Components/Shared/index.js';
 import { PRODUCTS_VS_LISTINGS_EXPLANATION } from '../../utils/productCounts.js';
 import { formatPeriod } from '../../utils/formatPeriod.js';
 import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx';
@@ -248,8 +248,8 @@ const FormattedIssueText = ({ text, hasHTML, processedHTML, onClick }) => {
 // when a product has no synced photo yet.
 const ProductThumb = ({ src }) => (
   <div
-    className="w-9 h-9 rounded-md shrink-0 overflow-hidden flex items-center justify-center"
-    style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}
+    className="bb-prod-img shrink-0 overflow-hidden flex items-center justify-center"
+    style={{ background: COLORS.surfaceElevated }}
   >
     {src ? (
       <LazyLoadImage
@@ -276,9 +276,10 @@ const YourProducts = () => {
   // Opens on the ranked list — "where do I start" before the raw inventory.
   const [activeTab, setActiveTab] = useState('topProductsToFix');
   const [sortConfig, setSortConfig] = useState({ key: 'title', direction: 'asc' });
-  const [loadingMore, setLoadingMore] = useState(false);
-  const itemsPerPage = 20;
-  const [optimizationDisplayLimit, setOptimizationDisplayLimit] = useState(20);
+  // Pagination: rows per page and the page being shown (each tab starts on page 1).
+  const [itemsPerPage, setItemsPerPage] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
+  const [topPageNo, setTopPageNo] = useState(1);
   const fetchingRef = useRef(false);
 
   const [selectedProductColumns, setSelectedProductColumns] = useState(loadSelectedProductColumns);
@@ -309,9 +310,11 @@ const YourProducts = () => {
     } catch (_) {}
   }, [selectedOptimizationColumns]);
 
-  // Collapse any open row detail when switching tabs
+  // Collapse any open row detail when switching tabs; every tab opens on its first page
   useEffect(() => {
     setExpandedRows(new Set());
+    setPageNo(1);
+    setTopPageNo(1);
   }, [activeTab]);
 
   useEffect(() => {
@@ -419,8 +422,9 @@ const YourProducts = () => {
         limit: itemsPerPage,
         append: false,
         search: normalizedSearch,
-        forceRefresh: clearingSearch
+        forceRefresh: clearingSearch || cachedTabIsNotFirstPage(activeTab)
       };
+      setPageNo(1);
       switch (activeTab) {
         case 'active':
           dispatch(fetchYourProductsActiveV3(opts));
@@ -443,7 +447,7 @@ const YourProducts = () => {
     return () => {
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     };
-  }, [dispatch, activeTab, searchQuery]); // intentionally omit itemsPerPage (constant)
+  }, [dispatch, activeTab, searchQuery]); // page size changes are handled by changePageSize
 
   // Tab switch: lazy load data for other tabs
   useEffect(() => {
@@ -481,60 +485,40 @@ const YourProducts = () => {
     }
   }, [dispatch, activeTab, currentTabData, optimizationProductsRaw, optimizationLoading, v3Optimization?.lastFetched]);
 
-  // Handle loading more products
-  const handleLoadMoreFromBackend = async () => {
-    if (loadingMore || loading) return;
-    const normalizedSearch = (searchQuery || '').toString().trim();
-    
-    // For optimization tab, use its own pagination
-    if (activeTab === 'optimization') {
-      const totalItems = optimizationPagination.totalItems || 0;
-      if (optimizationProductsRaw.length >= totalItems) return;
-      
-      setLoadingMore(true);
-      try {
-        const currentPage = optimizationPagination.page || 1;
-        const nextPage = currentPage + 1;
-        await dispatch(fetchOptimizationProductsV3({ page: nextPage, limit: itemsPerPage, append: true, search: normalizedSearch })).unwrap();
-        // After successfully loading more products, increase display limit to show them
-        setOptimizationDisplayLimit(prev => prev + itemsPerPage);
-      } catch (err) {
-        console.error('[v3] Error loading more optimization products:', err);
-      } finally {
-        setLoadingMore(false);
-      }
-      return;
-    }
-    
-    if (!pagination.hasMore) return;
-    
-    setLoadingMore(true);
-    try {
-      const currentPage = pagination.page || 1;
-      const nextPage = currentPage + 1;
-      
-      switch (activeTab) {
-        case 'active':
-          await dispatch(fetchYourProductsActiveV3({ page: nextPage, limit: itemsPerPage, append: true, search: normalizedSearch })).unwrap();
-          break;
-        case 'nonSellable':
-          await dispatch(fetchYourProductsNonSellableV3({ page: nextPage, limit: itemsPerPage, append: true, search: normalizedSearch })).unwrap();
-          break;
-        case 'withoutAPlus':
-          await dispatch(fetchYourProductsWithoutAPlusV3({ page: nextPage, limit: itemsPerPage, append: true, search: normalizedSearch })).unwrap();
-          break;
-        case 'notTargetedInAds':
-          await dispatch(fetchYourProductsNotTargetedInAdsV3({ page: nextPage, limit: itemsPerPage, append: true, search: normalizedSearch })).unwrap();
-          break;
-      }
-    } catch (err) {
-      console.error('[v3] Error loading more products:', err);
-    } finally {
-      setLoadingMore(false);
+  // ----- Pagination (server-side: each page is its own request) -----
+  const tabStateRef = useRef({});
+  tabStateRef.current = { active: v3Active, nonSellable: v3NonSellable, withoutAPlus: v3WithoutAPlus, notTargetedInAds: v3NotTargetedInAds, optimization: v3Optimization };
+  // The cache holds whatever page was fetched last: it only stands in for page 1 when it is page 1 at this page size.
+  const cachedTabIsNotFirstPage = (tab) => {
+    const d = tabStateRef.current[tab];
+    if (!d?.lastFetched) return false;
+    const total = d.pagination?.totalItems;
+    const have = d.products?.length ?? 0;
+    return (d.pagination?.page ?? 1) !== 1 || (typeof total === 'number' && have !== Math.min(itemsPerPage, total));
+  };
+  const fetchTabPage = (tab, page, size) => {
+    const opts = { page, limit: size, append: false, search: (searchQuery || '').toString().trim(), forceRefresh: true };
+    switch (tab) {
+      case 'active': return dispatch(fetchYourProductsActiveV3(opts));
+      case 'nonSellable': return dispatch(fetchYourProductsNonSellableV3(opts));
+      case 'withoutAPlus': return dispatch(fetchYourProductsWithoutAPlusV3(opts));
+      case 'notTargetedInAds': return dispatch(fetchYourProductsNotTargetedInAdsV3(opts));
+      case 'optimization': return dispatch(fetchOptimizationProductsV3(opts));
+      default: return null;
     }
   };
+  const goToPage = (n) => {
+    if (activeTab === 'topProductsToFix') { setTopPageNo(n); return; }
+    setPageNo(n);
+    fetchTabPage(activeTab, n, itemsPerPage);
+  };
+  const changePageSize = (size) => {
+    setItemsPerPage(size);
+    setPageNo(1);
+    setTopPageNo(1);
+    if (activeTab !== 'topProductsToFix') fetchTabPage(activeTab, 1, size);
+  };
 
-  // Show table skeleton
   const showTableSkeleton = useMemo(() => {
     if (activeTab === 'optimization') return optimizationLoading;
     return loading && products.length === 0;
@@ -606,45 +590,22 @@ const YourProducts = () => {
     return sortOptimizationList(optimizationProducts, sortConfig);
   }, [activeTab, optimizationProducts, sortConfig]);
 
-  const displayedOptimizationProducts = useMemo(() => {
-    if (activeTab !== 'optimization') return [];
-    return sortedOptimizationProducts.slice(0, optimizationDisplayLimit);
-  }, [activeTab, sortedOptimizationProducts, optimizationDisplayLimit]);
-
-  const prevActiveTabRef = useRef(activeTab);
-  const prevSearchQueryRef = useRef(searchQuery);
-  useEffect(() => {
-    const switchedToOptimization = prevActiveTabRef.current !== 'optimization' && activeTab === 'optimization';
-    const searchChanged = prevSearchQueryRef.current !== searchQuery;
-    prevActiveTabRef.current = activeTab;
-    prevSearchQueryRef.current = searchQuery;
-    if (switchedToOptimization || (activeTab === 'optimization' && searchChanged)) {
-      setOptimizationDisplayLimit(20);
-    }
-  }, [activeTab, searchQuery]);
+  const displayedOptimizationProducts = activeTab === 'optimization' ? sortedOptimizationProducts : [];
 
   const displayedProducts = activeTab === 'optimization' ? displayedOptimizationProducts : sortedProducts;
   
-  // Optimization: client-side display limit (for already loaded products)
-  const hasMoreOptimizationClientSide = activeTab === 'optimization' && optimizationDisplayLimit < sortedOptimizationProducts.length;
-  const loadMoreOptimization = () => setOptimizationDisplayLimit(prev => prev + itemsPerPage);
-  
-  // Optimization: backend pagination (when server has more products)
-  // Show backend Load More when: we've displayed all loaded products AND there are more on server
-  const optimizationTotalItems = optimizationPagination.totalItems || 0;
-  const allLoadedProductsDisplayed = optimizationDisplayLimit >= sortedOptimizationProducts.length;
-  const hasMoreOptimizationFromBackend = activeTab === 'optimization' && allLoadedProductsDisplayed && optimizationProductsRaw.length < optimizationTotalItems;
 
   const productTableColCount = 8; // + expand-caret + sales column
   const optimizationTableColCount = 8; // + expand-caret + sales column
   const nonSellableTableColCount = 8; // + expand-caret + price + stock + view columns
   const withoutAPlusTableColCount = 10; // + expand-caret + sales + issues + price + stock columns
-  const chosenColumnWidth = '14%';
+  const chosenColumnWidth = '12%';
   const CARET_COL_WIDTH = '32px';
-  const productFixedWidths = { asin: '11%', title: '24%', issues: '14%', sales: '12%', view: '9%' };
-  const optimizationFixedWidths = { asin: '11%', title: '22%', recommendation: '16%', sales: '11%', view: '8%' };
+  const productFixedWidths = { asin: '11%', title: '33%', issues: '8%', sales: '10%', view: '8%' };
+  const optimizationFixedWidths = { asin: '11%', title: '29%', recommendation: '15%', sales: '11%', view: '8%' };
   
-  const hasMoreFromBackend = pagination.hasMore;
+  // Total rows on the tab (the server's count, which respects the search) and the rows on this page
+  const totalItems = activeTab === 'optimization' ? (optimizationPagination.totalItems || 0) : (pagination.totalItems || 0);
 
   const handleSort = (key) => {
     setSortConfig(prev => ({
@@ -1036,104 +997,6 @@ const YourProducts = () => {
           </div>
         </div>
 
-        {/* Search and Filters — hidden on the ranked list, which isn't searchable;
-            an inert search box reads as broken. */}
-        {activeTab !== 'topProductsToFix' && (
-        <div className="rounded-2xl border p-2.5 mb-3" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-          <div className="flex flex-col md:flex-row gap-2 md:items-center">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
-              <input
-                type="text"
-                placeholder="Search by ASIN, SKU, or Title..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] focus:outline-none transition-colors"
-                style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
-                onFocus={(e) => { e.target.style.borderColor = COLORS.accent; }}
-                onBlur={(e) => { e.target.style.borderColor = COLORS.border; }}
-              />
-            </div>
-            {['active', 'optimization'].includes(activeTab) && (
-              <div className="relative flex-shrink-0" ref={columnDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setColumnDropdownOpen(prev => !prev)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors"
-                  style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
-                >
-                  <Box size={15} style={{ color: COLORS.textMuted }} />
-                  Columns
-                  <ChevronDown size={14} className={`transition-transform ${columnDropdownOpen ? 'rotate-180' : ''}`} style={{ color: COLORS.textMuted }} />
-                </button>
-                {columnDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[220px] rounded-xl shadow-lg py-3 px-3" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}>
-                    <p className="text-xs mb-3" style={{ color: COLORS.textMuted }}>Choose up to 2 columns for the table.</p>
-                    {activeTab === 'optimization' ? (
-                      <div className="space-y-2">
-                        <label className="block text-xs" style={{ color: COLORS.textMuted }}>Column 5</label>
-                        <select
-                          value={selectedOptimizationColumns[0]}
-                          onChange={(e) => {
-                            const v = e.target.value;
-                            setSelectedOptimizationColumns(prev => [v, prev[1] === v ? OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
-                          }}
-                          className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
-                          style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
-                        >
-                          {OPTIMIZATION_SELECTABLE_COLUMNS.map(({ id, label }) => (
-                            <option key={id} value={id}>{label}</option>
-                          ))}
-                        </select>
-                        <label className="block text-xs mt-2" style={{ color: COLORS.textMuted }}>Column 6</label>
-                        <select
-                          value={selectedOptimizationColumns[1]}
-                          onChange={(e) => setSelectedOptimizationColumns(prev => [prev[0], e.target.value])}
-                          className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
-                          style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
-                        >
-                          {OPTIMIZATION_SELECTABLE_COLUMNS.filter(c => c.id !== selectedOptimizationColumns[0]).map(({ id, label }) => (
-                            <option key={id} value={id}>{label}</option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <label className="block text-xs" style={{ color: COLORS.textMuted }}>Column 5</label>
-                        <select
-                          value={selectedProductColumns[0]}
-                          onChange={(e) => {
-                            const v = e.target.value;
-                            setSelectedProductColumns(prev => [v, prev[1] === v ? PRODUCT_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
-                          }}
-                          className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
-                          style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
-                        >
-                          {PRODUCT_SELECTABLE_COLUMNS.map(({ id, label }) => (
-                            <option key={id} value={id}>{label}</option>
-                          ))}
-                        </select>
-                        <label className="block text-xs mt-2" style={{ color: COLORS.textMuted }}>Column 6</label>
-                        <select
-                          value={selectedProductColumns[1]}
-                          onChange={(e) => setSelectedProductColumns(prev => [prev[0], e.target.value])}
-                          className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
-                          style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
-                        >
-                          {PRODUCT_SELECTABLE_COLUMNS.filter(c => c.id !== selectedProductColumns[0]).map(({ id, label }) => (
-                            <option key={id} value={id}>{label}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-        )}
-
         {/* Tabs — same data/logic as before, restyled to the mock's underline + count-pill style */}
         <div className="flex gap-1.5 overflow-x-auto mb-4" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
           {[
@@ -1196,10 +1059,19 @@ const YourProducts = () => {
             </div>
             <div className="p-[18px]">
               <ProductsToFixList
-                products={topProducts}
+                products={topProducts.slice((topPageNo - 1) * itemsPerPage, topPageNo * itemsPerPage)}
                 currency={currency}
                 loading={topProductsLoading}
               />
+              {!topProductsLoading && (
+                <TablePagination
+                  page={topPageNo}
+                  pageSize={itemsPerPage}
+                  total={topProducts.length}
+                  onPage={goToPage}
+                  onPageSize={changePageSize}
+                />
+              )}
               {topProductsCapital > 0 && (
                 <p className="m-0 mt-3 text-[11px]" style={{ color: COLORS.textMuted }}>
                   A further {formatCurrencyWithLocale(topProductsCapital, currency)} is capital locked
@@ -1212,17 +1084,112 @@ const YourProducts = () => {
         ) : (
         <>
         {/* Products Table */}
-        <div className="rounded-2xl border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
-          <div className="px-[18px] py-3 text-[13px]" style={{ borderBottom: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}>
+        <div className="rounded-[0.85rem] border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
+          {/* Search + column picker, then a dashed rule, like Bid Bison's table cards */}
+          <div className="p-4">
+          <div className="flex flex-col md:flex-row gap-2 md:items-center">
+  <div className="relative flex-1">
+    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
+    <input
+      type="text"
+      placeholder="Search by ASIN, SKU, or Title..."
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+      className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] focus:outline-none transition-colors"
+      style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+      onFocus={(e) => { e.target.style.borderColor = COLORS.accent; }}
+      onBlur={(e) => { e.target.style.borderColor = COLORS.border; }}
+    />
+  </div>
+  {['active', 'optimization'].includes(activeTab) && (
+    <div className="relative flex-shrink-0" ref={columnDropdownRef}>
+      <button
+        type="button"
+        onClick={() => setColumnDropdownOpen(prev => !prev)}
+        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors"
+        style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
+      >
+        <Box size={15} style={{ color: COLORS.textMuted }} />
+        Columns
+        <ChevronDown size={14} className={`transition-transform ${columnDropdownOpen ? 'rotate-180' : ''}`} style={{ color: COLORS.textMuted }} />
+      </button>
+      {columnDropdownOpen && (
+        <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[220px] rounded-xl shadow-lg py-3 px-3" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}>
+          <p className="text-xs mb-3" style={{ color: COLORS.textMuted }}>Choose up to 2 columns for the table.</p>
+          {activeTab === 'optimization' ? (
+            <div className="space-y-2">
+              <label className="block text-xs" style={{ color: COLORS.textMuted }}>Column 5</label>
+              <select
+                value={selectedOptimizationColumns[0]}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setSelectedOptimizationColumns(prev => [v, prev[1] === v ? OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
+                }}
+                className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
+                style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+              >
+                {OPTIMIZATION_SELECTABLE_COLUMNS.map(({ id, label }) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+              <label className="block text-xs mt-2" style={{ color: COLORS.textMuted }}>Column 6</label>
+              <select
+                value={selectedOptimizationColumns[1]}
+                onChange={(e) => setSelectedOptimizationColumns(prev => [prev[0], e.target.value])}
+                className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
+                style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+              >
+                {OPTIMIZATION_SELECTABLE_COLUMNS.filter(c => c.id !== selectedOptimizationColumns[0]).map(({ id, label }) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <label className="block text-xs" style={{ color: COLORS.textMuted }}>Column 5</label>
+              <select
+                value={selectedProductColumns[0]}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setSelectedProductColumns(prev => [v, prev[1] === v ? PRODUCT_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
+                }}
+                className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
+                style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+              >
+                {PRODUCT_SELECTABLE_COLUMNS.map(({ id, label }) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+              <label className="block text-xs mt-2" style={{ color: COLORS.textMuted }}>Column 6</label>
+              <select
+                value={selectedProductColumns[1]}
+                onChange={(e) => setSelectedProductColumns(prev => [prev[0], e.target.value])}
+                className="w-full px-2 py-1.5 rounded-lg text-sm focus:outline-none"
+                style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+              >
+                {PRODUCT_SELECTABLE_COLUMNS.filter(c => c.id !== selectedProductColumns[0]).map(({ id, label }) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )}
+</div>
+          <div className="border-t border-dashed mt-4" style={{ borderColor: '#3A4352' }} />
+          <p className="m-0 mt-3 text-[13px]" style={{ color: COLORS.textSecondary }}>
             Click a column header to re-sort. Click a row to see full detail. Click View to open a product's full details.
+          </p>
           </div>
           {showTableSkeleton ? (
             <div className="p-2">
               <SkeletonTableBody rows={10} />
             </div>
           ) : (
-          <div className="w-full" style={{ overflowX: 'hidden', overflowY: 'visible', maxWidth: '100%' }}>
-            <table className="w-full" style={{ tableLayout: 'fixed', width: '100%', maxWidth: '100%' }}>
+          <div className="w-full px-4 pb-2 transition-opacity" style={{ overflowX: 'hidden', overflowY: 'visible', maxWidth: '100%', opacity: (activeTab === 'optimization' ? optimizationLoading : loading) ? 0.55 : 1 }}>
+            <table className="bb-table w-full" style={{ tableLayout: 'fixed', width: '100%', maxWidth: '100%' }}>
               <thead style={{ background: COLORS.surfaceElevated }}>
                 <tr>
                   {activeTab === 'optimization' ? (
@@ -1239,7 +1206,7 @@ const YourProducts = () => {
                   ) : activeTab === 'nonSellable' ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '26%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '34%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>Issues</th>
@@ -1261,14 +1228,14 @@ const YourProducts = () => {
                   ) : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '22%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '28%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('price')}>Price {sortConfig.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
+                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
                       <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
                     </>
                   ) : null}
@@ -1298,11 +1265,11 @@ const YourProducts = () => {
                             </button>
                           </td>
                           <td className="pl-1 pr-2 py-3 text-left align-top">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
                                 <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.name || product.title}>{product.name || product.title || '—'}</div>
-                                <div className="text-xs mt-0.5 break-words" style={{ color: COLORS.textMuted }}>{product.sku || '—'}</div>
+                                <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
                           </td>
@@ -1417,11 +1384,11 @@ const YourProducts = () => {
                             </button>
                           </td>
                           <td className="pl-1 pr-2 py-3 text-left align-top">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
                                 <div className="text-sm font-medium leading-relaxed break-words" style={{ color: COLORS.textPrimary }}>{product.title || '—'}</div>
-                                <div className="text-xs mt-0.5 break-words" style={{ color: COLORS.textMuted }}>{product.sku || '—'}</div>
+                                <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
                           </td>
@@ -1534,11 +1501,11 @@ const YourProducts = () => {
                             </button>
                           </td>
                           <td className="pl-1.5 pr-2 py-3 text-left align-top">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
                                 <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
-                                <div className="text-xs mt-0.5 break-words" style={{ color: COLORS.textMuted }}>{product.sku || '—'}</div>
+                                <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
                           </td>
@@ -1659,11 +1626,11 @@ const YourProducts = () => {
                             </button>
                           </td>
                           <td className="pl-1 pr-2 py-3 text-left align-top">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
                                 <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
-                                <div className="text-xs mt-0.5 break-words" style={{ color: COLORS.textMuted }}>{product.sku || '—'}</div>
+                                <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
                           </td>
@@ -1792,43 +1759,22 @@ const YourProducts = () => {
                     </td>
                   </tr>
                 )}
-
-                {loadingMore && displayedProducts.length > 0 && activeTab !== 'optimization' && (
-                  <tr>
-                    <td colSpan={activeTab === 'nonSellable' ? nonSellableTableColCount : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? withoutAPlusTableColCount : productTableColCount} className="px-4 py-8 text-center" style={{ background: COLORS.surfaceElevated }}>
-                      <div className="flex items-center justify-center gap-3">
-                        <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: COLORS.accent, borderTopColor: 'transparent' }}></div>
-                        <span className="text-sm" style={{ color: COLORS.textMuted }}>Loading more products...</span>
-                      </div>
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
           )}
 
-          {activeTab !== 'optimization' && hasMoreFromBackend && !loadingMore && (
-            <div className="px-4 py-3 flex items-center justify-center gap-3" style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated }}>
-              <button onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#fff' }}>
-                Load More
-                <ChevronDown size={16} />
-              </button>
-            </div>
-          )}
-          {activeTab === 'optimization' && displayedProducts.length > 0 && (hasMoreOptimizationClientSide || hasMoreOptimizationFromBackend) && (
-            <div className="px-4 py-3 flex items-center justify-center gap-3" style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated }}>
-              {hasMoreOptimizationClientSide ? (
-                <button type="button" onClick={loadMoreOptimization} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors" style={{ background: COLORS.accent, color: '#fff' }}>
-                  Load More
-                  <ChevronDown size={16} />
-                </button>
-              ) : hasMoreOptimizationFromBackend && !loadingMore ? (
-                <button type="button" onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#fff' }}>
-                  Load More
-                  <ChevronDown size={16} />
-                </button>
-              ) : null}
+          {!showTableSkeleton && (
+            <div className="px-4 pb-4">
+              <TablePagination
+                page={pageNo}
+                pageSize={itemsPerPage}
+                total={totalItems}
+                shown={displayedProducts.length}
+                loading={activeTab === 'optimization' ? optimizationLoading : loading}
+                onPage={goToPage}
+                onPageSize={changePageSize}
+              />
             </div>
           )}
         </div>
