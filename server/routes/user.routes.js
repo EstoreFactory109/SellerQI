@@ -12,6 +12,7 @@ const { validateAgencyClientRegistration } = require('../middlewares/validator/a
 const { validateAgencyAdminProfile } = require('../middlewares/validator/agencyAdminProfileValidate.js');
 const { validateUpdateSubscriptionPlan } = require('../middlewares/validator/subscriptionValidate.js');
 const auth=require('../middlewares/Auth/auth.js')
+const { selfServeClosed } = require('../middlewares/Auth/selfServeClosed.js');
 // The owner's own details (name, phone, photo, emails, password) - members can't change them.
 const ownerOnly=require('../middlewares/Auth/ownerOnly.js')
 const { refuseIfOtherSession } = require('../middlewares/Auth/singleSession.js');
@@ -31,7 +32,7 @@ const {
 
 
 // Rate limiting applied to authentication endpoints
-router.post('/register', registerRateLimiter, registerValidate, registerUser);
+router.post('/register', selfServeClosed('signup'), registerRateLimiter, registerValidate, registerUser);
 // One session per browser: a seller login may replace a seller/agency session,
 // but not stack on top of an admin or ESF one (see middlewares/Auth/singleSession.js).
 const sellerLoginOnly = refuseIfOtherSession('user', 'agency');
@@ -62,7 +63,7 @@ router.get('/check-first-analysis-status', auth, checkFirstAnalysisStatus); // R
 
 
 router.post('/google-login', authRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleLoginUser);
-router.post('/google-register', registerRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleRegisterUser);
+router.post('/google-register', selfServeClosed('signup'), registerRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleRegisterUser);
 router.post('/register-agency-client', auth, validateAgencyClientRegistration, registerAgencyClient);
 
 // ===== EMAIL ADDRESSES =====

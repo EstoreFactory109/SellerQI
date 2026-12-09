@@ -101,3 +101,22 @@ describe('Fix it subscriptions never reach the SellerQI plan', () => {
     expect(FixItSubs.handleSubscriptionEvent).not.toHaveBeenCalled();
   });
 });
+
+describe('objects eStore Factory billed (same Stripe account)', () => {
+  const esfMeta = { esfUserId: '11111111-1111-4111-8111-111111111111', app: 'sellerqi', purchaseType: 'fixit', packageId: 'standard' };
+
+  it('a subscription event is left to eStore Factory, which tells SellerQI itself', async () => {
+    const out = await webhooks.handleWebhookEvent({ id: 'evt_e1', type: 'customer.subscription.updated', data: { object: { id: 'sub_e', metadata: esfMeta } } });
+    expect(out).toMatchObject({ skipped: true, reason: 'esf_billed' });
+    expect(FixItSubs.handleSubscriptionEvent).not.toHaveBeenCalled();
+    expect(Subscription.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('a renewal invoice of its subscription is not booked as a Fix it month or a plan payment', async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue({ id: 'sub_e', metadata: esfMeta });
+    const invoice = { id: 'in_e', subscription: 'sub_e', billing_reason: 'subscription_cycle', lines: { data: [{ metadata: {} }] } };
+    await webhooks.handleWebhookEvent({ id: 'evt_e2', type: 'invoice.payment_succeeded', data: { object: invoice } });
+    expect(FixItSubs.recordRenewal).not.toHaveBeenCalled();
+    expect(Subscription.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+});

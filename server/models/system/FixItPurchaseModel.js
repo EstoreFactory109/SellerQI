@@ -21,6 +21,13 @@ const fixItPurchaseSchema = new mongoose.Schema(
         currency: { type: String, default: 'USD' },
         status: { type: String, enum: ['pending', 'paid', 'refunded', 'expired'], default: 'pending', index: true },
         stripeSessionId: { type: String, required: true, unique: true },
+        // Who charged it: SellerQI's own Stripe Checkout, or eStore Factory (the platform that bills
+        // its people's packages and tells SellerQI: Services/Stripe/FixItEsfBilling.js). eStore Factory
+        // purchases use `esf:<esfPurchaseId>` as their stripeSessionId and bring the card with them.
+        source: { type: String, enum: ['stripe', 'esf'], default: 'stripe' },
+        esfPurchaseId: { type: String, default: null },
+        cardBrand: { type: String, default: null },
+        cardLast4: { type: String, default: null },
         // Subscription packages: which subscription, which invoice, which month (1 = first).
         billing: { type: String, enum: ['one_time', 'monthly'], default: 'one_time' },
         // The marketplace the seller bought from: whose tasks the team works on.

@@ -165,6 +165,13 @@ const userSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
+      // This person's id on eStore Factory, the platform that signs them in and bills their Fix it
+      // packages. Set when eStore Factory provisions the account (Services/Esf/EsfProvisioning.js);
+      // null for accounts that signed up on SellerQI itself.
+      sfUserId: {
+        type: String,
+        default: null,
+      },
       // Made an ESF client by buying a Fix it package (not by staff): dropped back to a
       // normal seller when their Fix it ends (Services/Stripe/FixItEsfClient.js).
       esfViaFixIt: {
@@ -462,6 +469,11 @@ const userSchema = new mongoose.Schema(
 userSchema.index(
   { phone: 1 },
   { unique: true, name: "phone_1", partialFilterExpression: { phone: { $type: "string" } } }
+);
+// One SellerQI account per eStore Factory person (partial: most accounts have none).
+userSchema.index(
+  { sfUserId: 1 },
+  { unique: true, name: "sfUserId_1", partialFilterExpression: { sfUserId: { $type: "string" } } }
 );
 userSchema.index({ packageType: 1 });
 userSchema.index({ subscriptionStatus: 1 });
