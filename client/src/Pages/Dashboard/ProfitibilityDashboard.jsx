@@ -34,7 +34,7 @@ import {
 import { setDashboardDateRange } from '../../redux/slices/DashboardSlice.js';
 import { fetchCogs } from '../../redux/slices/cogsSlice.js';
 import { computeTotalCogs } from '../../utils/cogsCalculations.js';
-import { COLORS, ProductsToFixList } from '../../Components/Shared/index.js';
+import { COLORS, ProductsToFixList, TabPills, CardHeading } from '../../Components/Shared/index.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import { summarizeProducts, formatProductsAndListings } from '../../utils/productCounts.js';
@@ -1238,8 +1238,8 @@ const ProfitabilityDashboard = () => {
                       setProfitabilityTab('table');
                       tabsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
-                    style={{ padding: '10px 16px', background: COLORS.accent, color: '#fff' }}
+                    className="bb-btn-gray flex-shrink-0 text-[13px]"
+                    style={{ padding: '10px 16px' }}
                   >
                     Add costs
                   </button>
@@ -1258,18 +1258,18 @@ const ProfitabilityDashboard = () => {
             >
               {/* Show skeleton when loading OR when metricsData is not yet available (initial state) */}
               {(!profitabilityDates.bootstrapped || !queryDates.ready || financeDashLoading || !financeDashFetched || adWindow.waiting) ? (
-                <div className="flex flex-nowrap items-stretch gap-2 w-full overflow-visible">
+                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} className="animate-pulse flex-1 min-w-[120px]" style={{ background: COLORS.surface, borderRadius: '6px', border: `1px solid ${COLORS.border}`, padding: '16px' }}>
+                    <div key={i} className="animate-pulse h-[116px]" style={{ background: COLORS.surfaceElevated, borderRadius: '8px', border: '1px dashed #3A4352', padding: '14px' }}>
                         <div style={{ background: COLORS.border, height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
                         <div style={{ background: COLORS.border, height: '24px', width: '80%', borderRadius: '4px' }}></div>
                       </div>
                     ))}
                 </div>
               ) : (
-                <div className="flex flex-nowrap items-stretch gap-2 w-full overflow-visible">
+                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
                   {[...metrics.row1, ...metrics.row2].map((metric) => (
-                    <div key={metric.label} className="flex-1 min-w-[120px] overflow-visible">
+                    <div key={metric.label} className="min-w-0 overflow-visible">
                       <MetricCard label={metric.label} value={metric.value} icon={metric.icon} breakdown={metric.breakdown} isExpandable={metric.isExpandable} currency={currency} caption={metric.caption} tintColor={metric.tintColor} noData={metric.noData} />
                     </div>
                   ))}
@@ -1410,45 +1410,17 @@ const ProfitabilityDashboard = () => {
               style={{ marginBottom: '10px' }}
             >
               <div style={{ background: COLORS.surface, borderRadius: '6px', border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
-                <div className="flex" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                  <button
-                    type="button"
-                    onClick={() => setProfitabilityTab('table')}
-                    className="px-4 py-2.5 text-sm font-medium transition-colors"
-                    style={{
-                      color: profitabilityTab === 'table' ? COLORS.textPrimary : COLORS.textSecondary,
-                      borderBottom: profitabilityTab === 'table' ? `2px solid ${COLORS.accent}` : '2px solid transparent',
-                      marginBottom: '-1px',
-                    }}
-                  >
-                    Product profitability
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setProfitabilityTab('issues')}
-                    className="px-4 py-2.5 text-sm font-medium transition-colors"
-                    style={{
-                      color: profitabilityTab === 'issues' ? COLORS.textPrimary : COLORS.textSecondary,
-                      borderBottom: profitabilityTab === 'issues' ? `2px solid ${COLORS.accent}` : '2px solid transparent',
-                      marginBottom: '-1px',
-                    }}
-                  >
-                    Issues & suggestions
-                  </button>
-                  {/* Product-level view of every category's recoverable money, not just
-                      profitability issues. Same source as the Dashboard and Tasks page. */}
-                  <button
-                    type="button"
-                    onClick={() => setProfitabilityTab('products')}
-                    className="px-4 py-2.5 text-sm font-medium transition-colors"
-                    style={{
-                      color: profitabilityTab === 'products' ? COLORS.textPrimary : COLORS.textSecondary,
-                      borderBottom: profitabilityTab === 'products' ? `2px solid ${COLORS.accent}` : '2px solid transparent',
-                      marginBottom: '-1px',
-                    }}
-                  >
-                    Products to fix
-                  </button>
+                <div className="px-4 pt-4">
+                  <TabPills
+                    ariaLabel="Profitability views"
+                    value={profitabilityTab}
+                    onChange={setProfitabilityTab}
+                    tabs={[
+                      { key: 'table', label: 'Product profitability' },
+                      { key: 'issues', label: 'Issues & suggestions' },
+                      { key: 'products', label: 'Products to fix' },
+                    ]}
+                  />
                 </div>
                 <div className="p-0">
                   {profitabilityTab === 'table' && (
@@ -1477,7 +1449,8 @@ const ProfitabilityDashboard = () => {
                   )}
                   {profitabilityTab === 'products' && (
                     <div className="p-4">
-                      <p className="m-0 mb-3 text-[13px]" style={{ color: COLORS.textSecondary }}>
+                      <CardHeading title="Products to fix" />
+                      <p className="m-0 mb-3 mt-1 text-[14px]" style={{ color: COLORS.textSecondary }}>
                         Ranked by the profit you would gain by fixing each product — across
                         pricing, ads, inventory, listing quality and conversion.
                         {topProductsCapital > 0 && (

@@ -60,7 +60,7 @@ describe('Reimbursement page: refunds never returned', () => {
   it('lists each case with its orders and amount', () => {
     page.summary = SUMMARY;
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Refunds Not Returned/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Refunds Not Returned/ }));
     expect(screen.getByText('B0G42F5DRC')).toBeTruthy();
     expect(screen.getByText('111-2')).toBeTruthy();
     expect(screen.getByText('$49.60')).toBeTruthy();
@@ -79,7 +79,7 @@ describe('Reimbursement page: refunds never returned', () => {
     page.summary = older;
     renderPage();
     expect(screen.getAllByText('$60.00').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: /Refunds Not Returned/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Refunds Not Returned/ }));
     expect(screen.getByText('No refunds waiting on a return')).toBeTruthy();
   });
 });

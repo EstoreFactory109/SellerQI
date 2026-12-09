@@ -111,12 +111,9 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
     return (
       <div ref={cardRef} className="relative">
         <motion.div
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.2 }}
-          className="group rounded-lg transition-all duration-300 flex flex-col w-full"
-          style={{ background: COLORS.surface, border: `1px solid ${tintColor || COLORS.border}`, borderRadius: '12px', padding: '14px 16px', cursor: canExpand ? 'pointer' : 'default' }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = COLORS.accent; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = tintColor || COLORS.border; }}
+          className="group transition-colors flex flex-col w-full h-[116px]"
+          // Every card has the same dashed border and the same size; a tint only colours the caption.
+          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '8px', padding: '12px 14px', cursor: canExpand ? 'pointer' : 'default' }}
           onClick={handleClick}
         >
           <div className="flex items-center gap-2 mb-2">

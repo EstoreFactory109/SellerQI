@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Lightbulb, ChevronDown, ChevronUp, Loader2, Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { COLORS } from '../Shared/index.js';
+import { fixLook, isHugeLoss } from '../Shared/severity.js';
 
 /**
  * SuggestionList - Displays profitability issues as one card per issue (loss figure + product + fix sentence)
@@ -86,12 +87,15 @@ const SuggestionList = ({
       <div className="p-3 border-b" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Lightbulb className="w-4 h-4" style={{ color: COLORS.textPrimary }} />
-            <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: COLORS.textPrimary }}>Issues & suggestions</h3>
+            <Lightbulb className="w-5 h-5" style={{ color: COLORS.watch }} />
+            <div>
+              <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Issues &amp; suggestions</h3>
+              <p className="m-0 text-[14px]" style={{ color: COLORS.textMuted }}>Products losing money or earning thin margins, and what to do about each.</p>
+            </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>Total Issues</div>
-            <div className="text-base font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
+            <div className="text-[12px] font-semibold" style={{ color: COLORS.textSecondary }}>Total Issues</div>
+            <div className="text-[20px] font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
               {issuesLoading ? <Loader2 className="w-4 h-4 animate-spin inline" /> : totalIssuesCount}
             </div>
           </div>
@@ -114,17 +118,20 @@ const SuggestionList = ({
         ) : rowsToDisplay.length > 0 ? (
           <>
             <div className="flex flex-col gap-3">
-              {rowsToDisplay.map((row, idx) => (
+              {rowsToDisplay.map((row, idx) => {
+                // Red only for a big loss; a thin margin or a small loss is amber, not an alarm
+                const look = fixLook(isHugeLoss(row.lossAmount));
+                return (
                 <div
                   key={idx}
                   className="relative overflow-hidden rounded-lg"
                   style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '16px 20px 16px 22px' }}
                 >
-                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: '#F04438' }} />
+                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: look.bar }} />
                   <div className="flex items-center gap-5 flex-wrap">
                     <div className="min-w-0 flex-1">
                       {row.lossAmount != null && (
-                        <div className="text-base font-bold" style={{ color: '#F2686C', marginBottom: '3px' }}>
+                        <div className="text-base font-bold" style={{ color: look.text, marginBottom: '3px' }}>
                           Losing ${Math.abs(row.lossAmount).toFixed(2)}
                         </div>
                       )}
@@ -141,14 +148,15 @@ const SuggestionList = ({
                         type="button"
                         onClick={() => onFixNow(row.asin)}
                         className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
-                        style={{ padding: '9px 15px', background: COLORS.accent, color: '#fff' }}
+                        style={{ padding: '9px 15px', background: look.bg, color: look.fg }}
                       >
                         Fix now
                       </button>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {!useBackendIssues && rows.length > 10 && (

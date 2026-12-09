@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, AlertTriangle, XCircle, Download, ChevronDown, Search, ExternalLink, Activity } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchAccountIssues } from '../../redux/slices/PageDataSlice';
-import { COLORS, STATUS, getStatusConfig, HealthGauge, VerdictBanner, StatusPill } from '../Shared/index.js';
+import { COLORS, STATUS, getStatusConfig, HealthGauge, VerdictBanner, StatusPill, TabPills } from '../Shared/index.js';
 import ReportHistoryStrip from './ReportHistoryStrip.jsx';
 import { openTasksOf, accountRiskLabel } from '../../utils/taskUrgency.js';
 import useTaskList from '../../hooks/useTaskList.js';
@@ -323,27 +323,15 @@ export default function AccountHealthDashboard() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-1.5 overflow-x-auto" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                {tabs.map(tab => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className="flex items-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
-                        style={{
-                            borderBottom: `2px solid ${activeTab === tab.id ? COLORS.accent : 'transparent'}`,
-                            color: activeTab === tab.id ? COLORS.textPrimary : COLORS.textSecondary,
-                        }}
-                    >
-                        {tab.label}
-                        <span className="px-1.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ background: COLORS.surfaceElevated, color: COLORS.textSecondary }}>
-                            {tab.count}
-                        </span>
-                    </button>
-                ))}
-            </div>
+            <TabPills
+                ariaLabel="Account issue views"
+                value={activeTab}
+                onChange={setActiveTab}
+                tabs={tabs.map(t => ({ key: t.id, label: t.label, count: t.count }))}
+            />
 
             {/* Search + Export toolbar */}
-            <div className="rounded-2xl border p-2.5 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+            <div className="rounded-[0.85rem] border border-dashed p-3 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }}>
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
                     <input
@@ -360,8 +348,7 @@ export default function AccountHealthDashboard() {
                 <div className="relative flex-shrink-0" ref={exportRef}>
                     <button
                         onClick={() => setShowExportDropdown(prev => !prev)}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors"
-                        style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
+                        className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-2 text-[13px]"
                     >
                         <Download size={15} />
                         Export
@@ -404,11 +391,12 @@ export default function AccountHealthDashboard() {
                             return (
                                 <motion.div
                                     key={metric.key}
+                                    data-metric-card
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.25, delay: index * 0.03 }}
-                                    className="relative overflow-hidden rounded-2xl border"
-                                    style={{ borderColor: COLORS.border, background: COLORS.surface }}
+                                    className="relative overflow-hidden rounded-[0.85rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                    style={{ background: COLORS.surface }}
                                 >
                                     <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: fixColor }} />
                                     <div className="pl-5 pr-5 py-4">
@@ -416,17 +404,17 @@ export default function AccountHealthDashboard() {
                                             <Icon size={18} style={{ color: fixColor }} className="flex-shrink-0 mt-0.5" />
                                             <div className="flex-1 min-w-[220px]">
                                                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <span className="text-base font-semibold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
+                                                    <span data-metric-name className="text-[18px] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
                                                     <StatusPill status={tone} label={unstable ? 'Unstable' : 'Issue'} compact />
                                                 </div>
-                                                <div className="text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
+                                                <div className="text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
                                                     {metric.data?.Message || 'No details available.'}
                                                 </div>
                                                 <ReportHistoryStrip days={metric.data?.days} badDays={metric.data?.badDays} tone={tone} />
                                             </div>
                                         </div>
-                                        <div className="mt-3.5 pt-3.5 flex items-center gap-4 flex-wrap" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                                            <div className="flex-1 min-w-0 text-sm" style={{ color: COLORS.textPrimary }}>
+                                        <div className="mt-3.5 pt-3.5 flex items-center gap-4 flex-wrap" style={{ borderTop: `1px dashed ${COLORS.borderStrong}` }}>
+                                            <div className="flex-1 min-w-0 text-[14px]" style={{ color: COLORS.textPrimary }}>
                                                 <span style={{ color: COLORS.textMuted }}>Next step — </span>
                                                 {metric.data?.HowTOSolve?.length > 0 ? metric.data.HowTOSolve : 'Contact support for assistance.'}
                                             </div>
@@ -434,8 +422,9 @@ export default function AccountHealthDashboard() {
                                                 href={SELLER_CENTRAL_HEALTH_URL}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors"
-                                                style={{ background: COLORS.accent, color: '#fff' }}
+                                                className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-[filter,transform] duration-200 hover:brightness-110 hover:-translate-y-px"
+                                                // Amber for an unstable metric, red for a real issue (Bid Bison's BETA amber)
+                                                style={unstable ? { background: COLORS.watch, color: '#3F2E00' } : { background: COLORS.accent, color: '#fff' }}
                                             >
                                                 Open Seller Central
                                                 <ExternalLink size={12} />
@@ -447,7 +436,7 @@ export default function AccountHealthDashboard() {
                         })}
                     </div>
                 ) : (
-                    <div className="rounded-2xl border py-10 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
+                    <div className="rounded-[0.85rem] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
                         {searchQuery ? (
                             <>
                                 <div className="text-[15px] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No metrics match your search.</div>
@@ -467,8 +456,8 @@ export default function AccountHealthDashboard() {
             {activeTab === 'needs' && !showHealthyList && totalHealthy > 0 && (
                 <button
                     onClick={() => setHealthyOpen(true)}
-                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-2xl border transition-colors"
-                    style={{ borderColor: COLORS.border, background: COLORS.bgBase, color: COLORS.textSecondary }}
+                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-[0.85rem] border border-dashed hover:!border-[#6F7887] transition-colors"
+                    style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase, color: COLORS.textSecondary }}
                 >
                     <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
                     <span className="flex-1 text-[13px]">
@@ -479,7 +468,7 @@ export default function AccountHealthDashboard() {
             )}
 
             {showHealthyList && totalHealthy > 0 && (
-                <div className="rounded-2xl border px-5 py-4" style={{ borderColor: COLORS.border, background: COLORS.bgBase }}>
+                <div className="rounded-[0.85rem] border border-dashed px-5 py-4" style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase }}>
                     <div className="flex items-center gap-2.5 mb-3">
                         <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
                         <span className="text-[13px] font-semibold" style={{ color: COLORS.textPrimary }}>

@@ -31,7 +31,7 @@ import {
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { SkeletonTableBody } from '../../Components/Skeleton/PageSkeletons.jsx';
 import AmazonFbaInventoryCell from '../../Components/Products/AmazonFbaInventoryCell.jsx';
-import { COLORS, KPICard, STATUS, ProductsToFixList, TablePagination } from '../../Components/Shared/index.js';
+import { COLORS, KPICard, STATUS, ProductsToFixList, TablePagination, TabPills } from '../../Components/Shared/index.js';
 import { PRODUCTS_VS_LISTINGS_EXPLANATION } from '../../utils/productCounts.js';
 import { formatPeriod } from '../../utils/formatPeriod.js';
 import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx';
@@ -998,8 +998,7 @@ const YourProducts = () => {
         </div>
 
         {/* Tabs — same data/logic as before, restyled to the mock's underline + count-pill style */}
-        <div className="flex gap-1.5 overflow-x-auto mb-4" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-          {[
+        <TabPills className="mb-4" ariaLabel="Product lists" value={activeTab} onChange={setActiveTab} tabs={[
             // First, and the tab the page opens on: ranked by profit impact from the
             // same task data the Dashboard and Tasks page use, so it cannot disagree
             // with them. No count badge — it is a capped top-N, not a total, and a
@@ -1010,28 +1009,7 @@ const YourProducts = () => {
             { key: 'withoutAPlus', label: 'Without A+', count: summary.productsWithoutAPlus || 0 },
             { key: 'notTargetedInAds', label: 'Not Targeted to Ads', count: summary.productsNotTargetedInAds || 0 },
             { key: 'nonSellable', label: 'Non-sellable listings', count: (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0) }
-          ].map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
-              style={{
-                borderBottom: `2px solid ${activeTab === tab.key ? COLORS.accent : 'transparent'}`,
-                color: activeTab === tab.key ? COLORS.textPrimary : COLORS.textSecondary,
-              }}
-            >
-              {tab.label}
-              {tab.count != null && (
-                <span
-                  className="px-1.5 py-0.5 rounded-full text-[11px] font-semibold"
-                  style={{ background: COLORS.surfaceElevated, color: COLORS.textSecondary }}
-                >
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+          ]} />
 
         {/* Top Products to Fix — its own tab rather than a table of products, because
             it answers a different question: not "what do I have" but "where do I

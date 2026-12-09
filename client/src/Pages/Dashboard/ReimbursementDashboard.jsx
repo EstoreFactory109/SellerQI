@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { useReimbursementData } from '../../hooks/usePageData';
 import { reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
 import { PageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
-import { COLORS } from '../../Components/Shared/index.js';
+import { COLORS, TabPills } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 
 const ReimbursementDashboard = () => {
@@ -497,8 +497,7 @@ const ReimbursementDashboard = () => {
 
                 <button
                   onClick={exportToCSV}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium"
-                  style={{ background: COLORS.accent, color: '#fff' }}
+                  className="bb-btn-gray flex items-center gap-1.5 px-3 py-1.5 text-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -594,13 +593,13 @@ const ReimbursementDashboard = () => {
                   className="rounded-xl transition-all w-full flex flex-col"
                   style={box.hero ? {
                     background: `linear-gradient(140deg, rgba(18, 183, 106,.10), transparent 65%), ${COLORS.surface}`,
-                    border: '1px solid rgba(18, 183, 106,.28)',
+                    border: '1px dashed rgba(18, 183, 106,.45)',
                     padding: '12px 16px',
                   } : {
-                    background: COLORS.surface, border: `1px solid ${COLORS.border}`, padding: '10px 14px',
+                    background: COLORS.surface, border: '1px dashed #3A4352', padding: '10px 14px',
                   }}
                   onMouseEnter={(e) => { if (!box.hero) e.currentTarget.style.borderColor = COLORS.accent; }}
-                  onMouseLeave={(e) => { if (!box.hero) e.currentTarget.style.borderColor = COLORS.border; }}
+                  onMouseLeave={(e) => { if (!box.hero) e.currentTarget.style.borderColor = '#3A4352'; }}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Icon className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted }} />
@@ -651,37 +650,18 @@ const ReimbursementDashboard = () => {
               animate={{ opacity: 1, y: 0 }}
               style={{ marginBottom: '10px' }}
             >
-              <div className="flex overflow-x-auto" style={{ gap: '6px', borderBottom: `1px solid ${COLORS.border}` }}>
-                {[
-                  { id: 'shipment', label: 'Shipment Discrepancy', count: summary?.feeProtector?.backendShipmentItems?.data?.length || 0 },
-                  { id: 'lost', label: 'Lost Inventory', count: filteredLostInventoryData.length },
-                  { id: 'damaged', label: 'Damaged Inventory', count: filteredDamagedInventoryData.length },
-                  { id: 'disposed', label: 'Disposed Inventory', count: filteredDisposedInventoryData.length },
-                  { id: 'refunds', label: 'Refunds Not Returned', count: refundCount },
-                ].map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className="px-3 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"
-                      style={{
-                        color: isActive ? COLORS.textPrimary : COLORS.textSecondary,
-                        borderBottom: isActive ? `2px solid ${COLORS.accent}` : '2px solid transparent',
-                        marginBottom: '-1px',
-                        background: 'transparent',
-                      }}
-                    >
-                      {tab.label}
-                      {tab.count > 0 && (
-                        <span className="px-1.5 py-0.5 text-[11px] rounded-full" style={{ background: 'rgba(229, 72, 77, 0.16)', color: '#F2686C' }}>
-                          {tab.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <TabPills
+                ariaLabel="Reimbursement types"
+                value={activeTab}
+                onChange={setActiveTab}
+                tabs={[
+                  { key: 'shipment', label: 'Shipment Discrepancy', count: summary?.feeProtector?.backendShipmentItems?.data?.length || 0 },
+                  { key: 'lost', label: 'Lost Inventory', count: filteredLostInventoryData.length },
+                  { key: 'damaged', label: 'Damaged Inventory', count: filteredDamagedInventoryData.length },
+                  { key: 'disposed', label: 'Disposed Inventory', count: filteredDisposedInventoryData.length },
+                  { key: 'refunds', label: 'Refunds Not Returned', count: refundCount },
+                ]}
+              />
             </motion.div>
 
             {/* Reimbursement table box */}

@@ -863,3 +863,23 @@ table tbody > tr > td {
 }
 .bb-prod-sku b { color: #D5DAE1; font-weight: 600; }
 .bb-prod-sku span { color: #E5484D; }
+
+/* Grey action buttons (Bid Bison's Export look). Hover turns green like the Keyword Harvesting button. */
+.bb-btn-gray,
+[data-download-button] > button {
+  background: #242A35 !important;
+  color: #F8FAFC !important;
+  border: 1px solid #3A4352 !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  font-weight: 600;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.bb-btn-gray:hover:not(:disabled),
+[data-download-button] > button:hover:not(:disabled) {
+  background: #12B76A !important;
+  border-color: #12B76A !important;
+  color: #fff !important;
+}
+.bb-btn-gray:disabled,
+[data-download-button] > button:disabled { opacity: .6; cursor: not-allowed; }

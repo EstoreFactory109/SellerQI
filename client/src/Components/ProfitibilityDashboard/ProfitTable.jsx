@@ -1083,13 +1083,13 @@ const ProfitTable = ({
           <div className="p-3 border-b" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center gap-2 mb-1.5">
               <Table className="w-4 h-4" style={{ color: COLORS.accent }} />
-              <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.textPrimary }}>Product Profitability Analysis</h3>
+              <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Product Profitability Analysis</h3>
               <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.15)', color: '#F2686C' }}>{filteredRows.length.toLocaleString()} {filteredRows.length === 1 ? 'product' : 'products'} sold in this period</span>
               {childCount > 0 && (
                 <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.1)', color: '#F2686C' }} title="Products of the same variation family are grouped under one parent row.">grouped in {parentCount} variation {parentCount === 1 ? 'family' : 'families'}</span>
               )}
             </div>
-            <p className="text-xs" style={{ color: COLORS.textMuted }}>
+            <p className="text-[14px]" style={{ color: COLORS.textMuted }}>
               Sorted by net profit, worst first — money-losers surface at the top. Gross is before your product cost; net is after.
             </p>
           </div>
@@ -1240,7 +1240,7 @@ const ProfitTable = ({
             <div className="flex items-center gap-2">
               <Table className="w-4 h-4" style={{ color: '#E5484D' }} />
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Product Profitability Analysis</h3>
+                <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: '#F8FAFC' }}>Product Profitability Analysis</h3>
                 {isDateRangeSelected && (
                   <span className="ml-0 mt-0.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
                     <Calendar className="w-2.5 h-2.5 inline mr-1" />

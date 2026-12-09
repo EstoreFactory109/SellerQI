@@ -78,8 +78,7 @@ export default function ProductCostsControl({ isAll = false, autoOpen = true }) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-medium transition-colors"
-        style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
+        className="bb-btn-gray inline-flex items-center gap-2 px-3 py-2 text-[13px]"
       >
         <Tags size={14} />
         Product costs
