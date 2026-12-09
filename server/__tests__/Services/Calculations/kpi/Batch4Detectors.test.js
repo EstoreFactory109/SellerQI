@@ -116,4 +116,19 @@ describe('detectInboundShortage', () => {
         const r = W1.detectInboundShortage({ inboundShortage: buildInboundShortage(shipmentDoc, null), products, now: NOW });
         expect(r.covered).toBe(false);
     });
+
+    it('values each unit at price minus Amazon\'s estimated fee, like the Reimbursement page', () => {
+        const input = { ...buildInboundShortage(shipmentDoc, { data: [] }), feeByFnsku: { X1: 4.27 } };
+        const { tasks } = W1.detectInboundShortage({ inboundShortage: input, products, now: NOW });
+        // FBA1: 3 units x (15 - 4.27); FBA2: 2 units x (15 - 4.27).
+        expect(tasks.map(t => [t.asin, t.amount])).toEqual([['SHIPMENT:FBA1', 32.19], ['SHIPMENT:FBA2', 21.46]]);
+    });
+
+    it('raises no task for units worth nothing (no price, or fees at or above the price)', () => {
+        const input = { ...buildInboundShortage(shipmentDoc, { data: [] }), feeByFnsku: { X1: 15 } };
+        expect(W1.detectInboundShortage({ inboundShortage: input, products, now: NOW }).tasks).toEqual([]);
+        const noPrice = W1.detectInboundShortage({ inboundShortage: buildInboundShortage(shipmentDoc, { data: [] }), products: [], now: NOW });
+        expect(noPrice.tasks).toEqual([]);
+        expect(noPrice.covered).toBe(true);
+    });
 });

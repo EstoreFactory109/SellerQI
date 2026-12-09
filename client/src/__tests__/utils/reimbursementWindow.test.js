@@ -46,6 +46,15 @@ describe('computeReimbursementBreakdown', () => {
     expect(computeReimbursementBreakdown(RAW, { now: NOW }).parts[0].label).toBe('shipment discrepancies');
   });
 
+  it('refunds never returned are open cases: counted in any window, the same total the page shows', () => {
+    const raw = { ...RAW, refundsNotReturned: { data: [], count: 2, totalExpectedAmount: 84.6 } };
+    const byDefault = computeReimbursementBreakdown(raw, { now: NOW });
+    const picked = computeReimbursementBreakdown(raw, { calendarMode: 'custom', startDate: '2026-01-01', endDate: '2026-01-02', now: NOW });
+    expect(part(byDefault, 'refunds')).toBe(84.6);
+    expect(part(picked, 'refunds')).toBe(84.6);
+    expect(byDefault.total).toBeCloseTo(40 + 20 + 7 + 84.6);
+  });
+
   it('no data', () => {
     expect(computeReimbursementBreakdown(null)).toEqual({ total: 0, parts: [] });
   });

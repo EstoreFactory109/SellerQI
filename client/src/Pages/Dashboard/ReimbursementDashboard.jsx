@@ -128,7 +128,8 @@ const ReimbursementDashboard = () => {
     const lostInventoryTotal = summary?.backendLostInventory?.totalExpectedAmount || 0;
     const damagedInventoryTotal = summary?.backendDamagedInventory?.totalExpectedAmount || 0;
     const disposedInventoryTotal = summary?.backendDisposedInventory?.totalExpectedAmount || 0;
-    const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal;
+    const refundsTotal = summary?.refundsNotReturned?.totalExpectedAmount || 0;
+    const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal + refundsTotal;
 
     // Add Summary Section
     csvRows.push('REIMBURSEMENT SUMMARY');
@@ -139,6 +140,7 @@ const ReimbursementDashboard = () => {
     csvRows.push(`Lost Inventory,${lostInventoryTotal.toFixed(2)}`);
     csvRows.push(`Damaged Inventory,${damagedInventoryTotal.toFixed(2)}`);
     csvRows.push(`Disposed Inventory,${disposedInventoryTotal.toFixed(2)}`);
+    csvRows.push(`Refunds Not Returned,${refundsTotal.toFixed(2)}`);
     csvRows.push('');
     csvRows.push('');
 
@@ -225,6 +227,26 @@ const ReimbursementDashboard = () => {
           (item.salesPrice || 0).toFixed(2),
           (item.fees || 0).toFixed(2),
           (item.reimbursementPerUnit || 0).toFixed(2),
+          (item.expectedAmount || 0).toFixed(2)
+        ].join(','));
+      });
+      csvRows.push('');
+      csvRows.push('');
+    }
+
+    // Refunds where the item never came back
+    const refundData = summary?.refundsNotReturned?.data || [];
+    if (refundData.length > 0) {
+      csvRows.push('REFUNDS NOT RETURNED DETAILS');
+      csvRows.push('ASIN,Product,Refunds,Orders,First Refund,Claim Deadline,Expected Amount');
+      refundData.forEach(item => {
+        csvRows.push([
+          item.asin || '',
+          `"${(item.productName || '').replace(/"/g, '""')}"`,
+          item.refundCount || 0,
+          `"${(item.orders || []).join(' ')}"`,
+          `"${formatDate(item.firstRefund)}"`,
+          `"${formatDate(item.claimDeadline)}"`,
           (item.expectedAmount || 0).toFixed(2)
         ].join(','));
       });
@@ -345,15 +367,21 @@ const ReimbursementDashboard = () => {
     return filteredDisposedInventoryData.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
   }, [filteredDisposedInventoryData]);
   
+  // Refunds where the item never came back: the open cases the Dashboard shows (same amounts),
+  // listed until each is filed or resolved, so not filtered by the date window.
+  const refundCases = summary?.refundsNotReturned?.data || [];
+  const refundsTotal = summary?.refundsNotReturned?.totalExpectedAmount || 0;
+  const refundCount = summary?.refundsNotReturned?.count ?? refundCases.length;
+
   // Calculate total reimbursement (sum of all types)
-  const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal;
+  const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal + refundsTotal;
 
   // Real case/unit counts for KPI captions (no fabricated numbers)
   const shipmentCount = summary?.feeProtector?.backendShipmentItems?.data?.length || 0;
   const lostCount = filteredLostInventoryData.length;
   const damagedCount = filteredDamagedInventoryData.length;
   const disposedCount = filteredDisposedInventoryData.length;
-  const totalCases = shipmentCount + lostCount + damagedCount + disposedCount;
+  const totalCases = shipmentCount + lostCount + damagedCount + disposedCount + refundCount;
   const lostUnitsTotal = useMemo(() => filteredLostInventoryData.reduce((sum, item) => sum + (item.lostUnits || 0), 0), [filteredLostInventoryData]);
   const damagedUnitsTotal = useMemo(() => filteredDamagedInventoryData.reduce((sum, item) => sum + (item.damagedUnits || 0), 0), [filteredDamagedInventoryData]);
   const disposedUnitsTotal = useMemo(() => filteredDisposedInventoryData.reduce((sum, item) => sum + (item.disposedUnits || 0), 0), [filteredDisposedInventoryData]);
@@ -390,6 +418,12 @@ const ReimbursementDashboard = () => {
       value: formatCurrency(disposedInventoryTotal),
       icon: Package,
       subtitle: `${disposedUnitsTotal} unit${disposedUnitsTotal === 1 ? '' : 's'}`
+    },
+    {
+      label: 'Refunds Not Returned',
+      value: formatCurrency(refundsTotal),
+      icon: AlertCircle,
+      subtitle: `${refundCount} product${refundCount === 1 ? '' : 's'}`
     }
   ];
 
@@ -443,7 +477,7 @@ const ReimbursementDashboard = () => {
                   <h1 style={{ margin: '0 0 4px', fontSize: '24px', lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>
                     Reimbursement
                   </h1>
-                  <p style={{ margin: 0, fontSize: '14px', color: COLORS.textSecondary }}>Money Amazon may owe you from the last 18 months. You still have to file each claim.</p>
+                  <p style={{ margin: 0, fontSize: '14px', color: COLORS.textSecondary }}>Money Amazon may owe you. Lost, damaged and disposed items: {windowLabel}. Short shipments and refund cases: every open case. You still have to file each claim.</p>
                 </div>
               </div>
 
@@ -546,8 +580,8 @@ const ReimbursementDashboard = () => {
             <PageSkeleton statCards={4} sections={2} />
           ) : (
           <>
-          {/* Summary Boxes — hero "Total Reimbursement" card (wider, green-tinted) + 4 standard cards */}
-          <div className="grid" style={{ gridTemplateColumns: '1.35fr repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '10px' }}>
+          {/* Summary Boxes — hero "Total Reimbursement" card (wider, green-tinted) + 5 standard cards */}
+          <div className="grid" style={{ gridTemplateColumns: '1.35fr repeat(5, minmax(0, 1fr))', gap: '12px', marginBottom: '10px' }}>
             {summaryBoxes.map((box, index) => {
               const Icon = box.icon;
 
@@ -595,7 +629,7 @@ const ReimbursementDashboard = () => {
                     You may be owed {formatCurrency(totalReimbursement)} — here&rsquo;s how to file
                   </div>
                   <p className="text-[13px]" style={{ color: COLORS.textSecondary, margin: 0, maxWidth: '86ch' }}>
-                    Each case needs a separate case in Seller Central with the shipment or order ID. Cases older than 18 months are no longer eligible.
+                    Each one needs its own case in Seller Central with the shipment or order ID. Amazon only accepts claims for a limited time (a refund claim, 60 to 120 days after the refund), so file the oldest first.
                   </p>
                 </div>
                 <button
@@ -623,6 +657,7 @@ const ReimbursementDashboard = () => {
                   { id: 'lost', label: 'Lost Inventory', count: filteredLostInventoryData.length },
                   { id: 'damaged', label: 'Damaged Inventory', count: filteredDamagedInventoryData.length },
                   { id: 'disposed', label: 'Disposed Inventory', count: filteredDisposedInventoryData.length },
+                  { id: 'refunds', label: 'Refunds Not Returned', count: refundCount },
                 ].map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
@@ -941,6 +976,63 @@ const ReimbursementDashboard = () => {
                   ) : (
                     <div className="text-center py-10 text-[13px]" style={{ color: COLORS.textSecondary }}>
                       No disposed inventory data found
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Refunds Not Returned Tab */}
+              {activeTab === 'refunds' && (
+                <div>
+                  {refundCases.length > 0 ? (
+                    <>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                        <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>
+                          {refundCount} product{refundCount === 1 ? '' : 's'} where a customer was refunded more than 60 days ago, the item never came back, and Amazon has not reimbursed you. File a claim per order in Seller Central before its deadline.
+                        </span>
+                        <span className="text-[15px] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(refundsTotal)}</span>
+                      </div>
+                      <div className="w-full overflow-x-auto">
+                        <table className="w-full table-fixed" style={{ tableLayout: 'fixed' }}>
+                          <colgroup>
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '26%' }} />
+                            <col style={{ width: '8%' }} />
+                            <col style={{ width: '22%' }} />
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '12%' }} />
+                          </colgroup>
+                          <thead style={{ background: COLORS.surfaceElevated }}>
+                            <tr>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>ASIN</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Product</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Refunds</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Orders</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>First Refund</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Claim By</th>
+                              <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Expected Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {refundCases.map((item) => (
+                              <tr key={item.taskId || item.asin} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                                <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
+                                <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textPrimary }}>{item.productName || 'N/A'}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.refundCount || 0}</td>
+                                <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{(item.orders || []).join(', ') || 'N/A'}</td>
+                                <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.firstRefund ? formatDate(item.firstRefund) : 'N/A'}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.textPrimary }}>{item.claimDeadline ? formatDate(item.claimDeadline) : 'N/A'}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-10 text-[13px]" style={{ color: COLORS.textSecondary }}>
+                      No refunds waiting on a return
                     </div>
                   )}
                 </div>

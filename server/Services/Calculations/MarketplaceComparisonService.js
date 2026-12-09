@@ -152,20 +152,24 @@ const sumRecent = (result, now, range = null) => (result?.data || [])
 
 const getExpectedReimbursements = async (userId, country, region, now = new Date(), range = null) => {
     const R = require('./Reimbursement.js');
-    const [shipment, lost, damaged, disposed] = await Promise.all([
+    const { loadOpenRefundCases } = require('./RefundsNotReturned.js');
+    const [shipment, lost, damaged, disposed, refunds] = await Promise.all([
         R.calculateShipmentDiscrepancy(userId, country, region),
         R.calculateLostInventoryReimbursement(userId, country, region),
         R.calculateDamagedInventoryReimbursement(userId, country, region),
         R.calculateDisposedInventoryReimbursement(userId, country, region),
+        loadOpenRefundCases(userId, country, region).catch(() => null),
     ]);
-    // Shipment discrepancies carry no usable date: one all-time total, in every window.
+    // Shipment discrepancies carry no usable date: one all-time total, in every window. Refunds
+    // never returned are open cases, counted in every window too (as on the Reimbursement page).
     const parts = {
         shipment: num(shipment?.totalReimbursement),
         lost: sumRecent(lost, now, range),
         damaged: sumRecent(damaged, now, range),
         disposed: sumRecent(disposed, now, range),
+        refunds: num(refunds?.totalExpectedAmount),
     };
-    return { ...parts, total: parts.shipment + parts.lost + parts.damaged + parts.disposed };
+    return { ...parts, total: parts.shipment + parts.lost + parts.damaged + parts.disposed + parts.refunds };
 };
 
 /**
@@ -306,7 +310,7 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
     const phase2 = settledValue(phase2Res, null, 'phase2', failures)?.data || {};
     const ppc = settledValue(ppcRes, {}, 'ppc', failures) || {};
     const wasted = settledValue(wastedRes, {}, 'wastedSpend', failures) || {};
-    const reimbursement = settledValue(reimbRes, { shipment: 0, lost: 0, damaged: 0, disposed: 0, total: 0 }, 'reimbursements', failures);
+    const reimbursement = settledValue(reimbRes, { shipment: 0, lost: 0, damaged: 0, disposed: 0, refunds: 0, total: 0 }, 'reimbursements', failures);
     const opportunities = settledValue(oppRes, { data: {} }, 'topOpportunities', failures)?.data || {};
     const finance = settledValue(financeRes, { hasFinanceData: false }, 'finance', failures);
 

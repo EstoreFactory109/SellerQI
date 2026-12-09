@@ -20,6 +20,7 @@
 
 const { rowDay, shiftDay, newestRowDay, isAdsDataStale } = require('../AdsSignals.js');
 const R = require('./KpiRules.js');
+const { priceBySku, unitClaimValue } = require('../ShipmentValue.js');
 const { receiptKey, isReturnShippedLine, receiptsByKey, linesAwaitingConfirmation } = require('./RemovalReceipts.js');
 
 const PENDING = 'pending';
@@ -534,8 +535,10 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
     if (!inboundShortage || !inboundShortage.reimbursementsRead || ageDays(inboundShortage.fetchedAt, now) > REIMBURSEMENT_INPUT_MAX_AGE_DAYS) {
         return { tasks: [], covered: false };
     }
-    const bySku = new Map();
-    for (const p of products) if (p?.sku && !bySku.has(String(p.sku).trim())) bySku.set(String(p.sku).trim(), p);
+    // Each unit is valued at price minus Amazon's estimated fees, like the Reimbursement page
+    // (ShipmentValue.js); a line worth nothing is not claimed on either.
+    const prices = priceBySku(products);
+    const fees = inboundShortage.feeByFnsku || {};
 
     const tasks = [];
     for (const s of openInboundShortages(inboundShortage)) {
@@ -546,10 +549,12 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
         let received = 0;
         let receivedKnown = true;
         for (const line of s.lines) {
+            const { perUnit } = unitClaimValue(line.sku, line.fnsku, prices, fees);
+            if (perUnit <= 0) continue;
             const open = line.open;
             units += open;
             if (Number.isFinite(line.received)) received += line.received; else receivedKnown = false;
-            value += open * (Number(bySku.get(line.sku)?.price) || 0);
+            value += open * perUnit;
         }
         if (units <= 0) continue;
         const id = s.shipmentId || s.shipmentName;

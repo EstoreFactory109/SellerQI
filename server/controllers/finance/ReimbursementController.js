@@ -9,6 +9,7 @@ const {
     calculateDisposedInventoryReimbursement,
     loadSellerPricing
 } = require('../../Services/Calculations/Reimbursement.js');
+const { loadOpenRefundCases } = require('../../Services/Calculations/RefundsNotReturned.js');
 
 /**
  * Get reimbursement summary for all types with pagination support
@@ -38,12 +39,18 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
             shipmentResult,
             lostInventoryResult,
             damagedInventoryResult,
-            disposedInventoryResult
+            disposedInventoryResult,
+            refundCases
         ] = await Promise.all([
             calculateShipmentDiscrepancy(userId, country, region),
             calculateLostInventoryReimbursement(userId, country, region),
             calculateDamagedInventoryReimbursement(userId, country, region),
-            calculateDisposedInventoryReimbursement(userId, country, region)
+            calculateDisposedInventoryReimbursement(userId, country, region),
+            // Refunds where the item never came back: the same open cases the Dashboard shows.
+            loadOpenRefundCases(userId, country, region).catch((error) => {
+                logger.warn(`Refund cases unavailable for user ${userId}: ${error.message}`);
+                return { data: [], count: 0, totalExpectedAmount: 0 };
+            })
         ]);
 
         // Calculate totals first (always needed for summary)
@@ -51,7 +58,14 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
             (shipmentResult.totalReimbursement || 0) +
             (lostInventoryResult.totalExpectedAmount || 0) +
             (damagedInventoryResult.totalExpectedAmount || 0) +
-            (disposedInventoryResult.totalExpectedAmount || 0);
+            (disposedInventoryResult.totalExpectedAmount || 0) +
+            (refundCases.totalExpectedAmount || 0);
+        // Open cases, not dated items: every open case counts in every window, like shipments.
+        const refundsNotReturned = {
+            data: summaryOnly ? [] : refundCases.data,
+            count: refundCases.count,
+            totalExpectedAmount: refundCases.totalExpectedAmount
+        };
 
         // Get raw data lengths for counts
         const shipmentData = shipmentResult.data || [];
@@ -63,7 +77,8 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
             shipmentData.length +
             lostInventoryData.length +
             damagedInventoryData.length +
-            disposedInventoryData.length;
+            disposedInventoryData.length +
+            refundCases.count;
 
         // If summary only, return just the totals without detailed data
         if (summaryOnly) {
@@ -95,6 +110,7 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
                     itemCount: disposedInventoryData.length,
                     totalExpectedAmount: disposedInventoryResult.totalExpectedAmount || 0
                 },
+                refundsNotReturned,
                 pagination: {
                     page,
                     limit,
@@ -290,7 +306,8 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
                     totalPages: disposedPaginated.totalPages,
                     hasMore: disposedPaginated.hasMore
                 }
-            }
+            },
+            refundsNotReturned
         };
 
         return res.status(200).json(
