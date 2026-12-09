@@ -39,6 +39,7 @@ import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
+import { displayProductName, isPlaceholderName } from '../../utils/productName.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
 const PRIORITY_BADGE = {
@@ -448,16 +449,16 @@ export default function Tasks() {
       // Get the product name - prioritize the one from products list if the task has a generic name
       let productName = task.productName;
       
-      // If product name is generic (starts with "Product " followed by ASIN), look it up
-      if (productName && productName.startsWith('Product ') && task.asin) {
+      // If the task's name is a placeholder ("Product <ASIN>" or "Title missing"), look the real one up
+      if (productName && isPlaceholderName(productName) && task.asin) {
         if (productDetails?.name) {
           productName = productDetails.name;
         }
       }
       
-      // If no product name at all, try to look it up
+      // If no product name at all, try to look it up; otherwise say the title is missing
       if (!productName && task.asin) {
-        productName = productDetails?.name || `Product ${task.asin}`;
+        productName = displayProductName(productDetails?.name, task.asin);
       }
       
       // Get SKU from product details
@@ -1180,7 +1181,7 @@ export default function Tasks() {
                               </span>
                             );
                           })()}
-                          <span className="text-[13px] truncate" style={{ color: COLORS.textSecondary }} title={item.product}>{item.product}</span>
+                          <span className="text-[13px] truncate" style={{ color: COLORS.textSecondary, fontStyle: isPlaceholderName(item.product) ? 'italic' : 'normal' }} title={item.product}>{item.product}</span>
                           <span className="text-xs tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
                           {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0" style={{ background: 'rgba(245,158,11,.16)', color: '#f59e0b' }}>

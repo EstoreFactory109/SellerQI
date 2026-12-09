@@ -15,6 +15,8 @@ import { useDashboardData } from '../../hooks/usePageData.js'
 import useEsfPageAccess, { clearEsfPageAccessCache } from '../../hooks/useEsfPageAccess.js'
 import MarketplaceLabel from '../Marketplace/MarketplaceLabel.jsx'
 import { PER_PAGE_MARKETPLACE } from '../../utils/featureFlags.js'
+import useDashboardWindow from '../../hooks/useDashboardWindow.js'
+import { formatWindowLabel } from '../../utils/dateUtils.js'
 
 const DASHBOARD_ROUTES = ['/seller-central-checker/dashboard', '/seller-central-checker-demo/dashboard']
 
@@ -74,7 +76,9 @@ const TopNav = () => {
     // Date-range control: always visible, beside the marketplace pill, on every page.
     // Dashboard.jsx used to render its own trigger + dropdown; moved up here per redesign.
     const isDashboardRoute = DASHBOARD_ROUTES.includes(location.pathname)
-    const dashboardInfoForDates = useSelector(state => state.Dashboard?.DashBoardInfo)
+    // The Dashboard's window (or the picked range), or, when the Dashboard has not loaded on this page,
+    // the same default window fetched on its own, so every page shows real dates (hooks/useDashboardWindow.js).
+    const dashboardWindow = useDashboardWindow({ enabled: !isDemoNotificationsContext })
     const [openCalender, setOpenCalender] = useState(false)
     const [selectedPeriod, setSelectedPeriod] = useState('Last 30 Days')
     const calenderRef = useRef(null)
@@ -91,16 +95,10 @@ const TopNav = () => {
     const isRefreshingDashboard = loadingPhase1 || loadingPhase2 || loadingPhase3
 
     useEffect(() => {
-        if (!dashboardInfoForDates?.startDate || !dashboardInfoForDates?.endDate) return
-
-        const parseLocal = (dateString) => {
-            const [year, month, day] = dateString.split('-').map(Number)
-            return new Date(year, month - 1, day)
-        }
-        const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-
-        setSelectedPeriod(`${formatDate(parseLocal(dashboardInfoForDates.startDate))} - ${formatDate(parseLocal(dashboardInfoForDates.endDate))}`)
-    }, [dashboardInfoForDates?.startDate, dashboardInfoForDates?.endDate, dashboardInfoForDates?.calendarMode])
+        // No dates known (another marketplace still loading, or none on record): the generic label, never
+        // the previous marketplace's dates.
+        setSelectedPeriod(formatWindowLabel(dashboardWindow.startDate, dashboardWindow.endDate, 'Last 30 Days'))
+    }, [dashboardWindow.startDate, dashboardWindow.endDate, dashboardWindow.calendarMode])
 
     useEffect(() => {
         const handleClickOutsideCalendar = (event) => {

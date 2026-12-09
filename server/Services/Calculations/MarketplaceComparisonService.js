@@ -95,7 +95,8 @@ const settledValue = (result, fallback, label, failures) => {
 
 /**
  * The single Dashboard's "money Amazon owes you": every shipment discrepancy (all time) plus
- * lost/damaged/disposed items dated in the last 30 days (undated items count). Mirrors the
+ * lost/damaged/disposed items dated in the window (the Dashboard's window, or the last 30 days when none is
+ * known; undated items count). Mirrors the
  * expectedReimbursement block in Dashboard.jsx — but over ALL rows, where the page only had the
  * first 20 per category.
  */
@@ -142,13 +143,36 @@ const isWithinRange = (dateValue, startDate, endDate) => {
 };
 
 /**
- * Sum of the items whose date is in the window: the caller's picked range when there is one,
- * else the last 30 days (the default window, as the single Dashboard uses).
+ * Sum of the items whose date is in the window: the window given (a picked range, or the marketplace's
+ * Dashboard window), else the last 30 days when none is known.
  */
 const sumRecent = (result, now, range = null) => (result?.data || [])
     .filter((item) => (item.expectedAmount || 0) > 0
         && (range ? isWithinRange(item.date, range.startDate, range.endDate) : isWithinLast30Days(item.date, now)))
     .reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
+
+/**
+ * A marketplace's own Dashboard window counts for claims only while it is current (its last day within this
+ * many days of today). A marketplace whose data stopped syncing months ago keeps the last-30-days rule, so its
+ * claims are not swapped for months-old ones. Mirrors CURRENT_WINDOW_MAX_AGE_DAYS in
+ * client/src/utils/reimbursementWindow.js.
+ */
+const CURRENT_WINDOW_MAX_AGE_DAYS = 3;
+
+/**
+ * The window claims are counted over: a picked range as is; else the marketplace's Dashboard window when it is
+ * current; else null (the last 30 days).
+ * @param {{startDate?:string,endDate?:string}|null} financeWindow - picked range, else the Dashboard window
+ * @param {boolean} picked - the caller picked this range
+ */
+const reimbursementWindowFor = (financeWindow, picked, now = new Date()) => {
+    if (!financeWindow?.startDate || !financeWindow?.endDate) return null;
+    if (picked) return { startDate: financeWindow.startDate, endDate: financeWindow.endDate };
+    const oldest = new Date(now.getTime() - CURRENT_WINDOW_MAX_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return String(financeWindow.endDate).slice(0, 10) >= oldest
+        ? { startDate: financeWindow.startDate, endDate: financeWindow.endDate }
+        : null;
+};
 
 const getExpectedReimbursements = async (userId, country, region, now = new Date(), range = null) => {
     const R = require('./Reimbursement.js');
@@ -301,8 +325,9 @@ const buildMarketplaceSnapshot = async (userId, country, region, range = null, {
         PPCAnalysis.getPPCKPISummary(userId, country, region, start, end),
         // Spend in campaigns with no purchases (all ad types), as the single Dashboard's card.
         PPCAnalysis.getWastedCampaignSpend(userId, country, region, start, end),
-        // A picked range filters the claims by date; the default window stays the last 30 days.
-        getExpectedReimbursements(userId, country, region, new Date(), range?.startDate && range?.endDate ? { startDate: range.startDate, endDate: range.endDate } : null),
+        // Claims are counted over the same window as everything else here: a picked range, else the marketplace's
+        // own Dashboard window while it is current (so the dates shown are the dates counted). Otherwise the last 30 days.
+        getExpectedReimbursements(userId, country, region, new Date(), reimbursementWindowFor(financeWindow, Boolean(range?.startDate && range?.endDate))),
         getTopOpportunitiesForMarketplace(userId, country, region),
         getFinanceSlices(userId, country, region, financeWindow),
     ]);
@@ -642,5 +667,6 @@ module.exports = {
     isWithinLast30Days,
     isWithinRange,
     getExpectedReimbursements,
+    reimbursementWindowFor,
     mapLimited,
 };

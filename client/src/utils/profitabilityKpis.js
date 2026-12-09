@@ -1,11 +1,11 @@
-import { NOT_AVAILABLE, isMissingNumber } from './currencyUtils.js';
+import { NOT_AVAILABLE, isMissingNumber, formatCurrencyWithLocale } from './currencyUtils.js';
 
 /**
- * Amount as the Profitability KPI cards show it: `${currency}1234.56`, or '—'
- * when there is no number (no finance data). A real 0 stays `${currency}0.00`.
+ * Amount as the Profitability KPI cards show it, the same way as the Dashboard: `${currency}1,234.56`
+ * (thousands separator), or '—' when there is no number (no finance data). A real 0 stays `${currency}0.00`.
  */
 export const formatKpiAmount = (value, currency = '$') =>
-  isMissingNumber(value) ? NOT_AVAILABLE : `${currency}${Number(value).toFixed(2)}`;
+  isMissingNumber(value) ? NOT_AVAILABLE : formatCurrencyWithLocale(Number(value), currency, 2);
 
 /**
  * First row of Profitability KPI cards (Total Sales, Units, Expenses, Net Profit).

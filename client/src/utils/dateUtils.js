@@ -110,3 +110,15 @@ export const formatDateDisplay = (date, options = { month: 'short', day: 'numeri
   return dateObj.toLocaleDateString('en-US', options);
 };
 
+
+/**
+ * The date range shown at the top of a page, e.g. "Nov 8, 2026 - Dec 7, 2026". One format for the top bar
+ * and for page text that names the same window. `fallback` is used when the dates are not known.
+ * @param {string} [startDate] - YYYY-MM-DD (a longer ISO string is cut to its date)
+ * @param {string} [endDate] - YYYY-MM-DD
+ * @param {string} [fallback]
+ */
+export const formatWindowLabel = (startDate, endDate, fallback = 'Last 30 Days') => {
+  if (!startDate || !endDate) return fallback;
+  return `${formatDateDisplay(String(startDate).slice(0, 10))} - ${formatDateDisplay(String(endDate).slice(0, 10))}`;
+};

@@ -8,6 +8,8 @@
  */
 const mongoose = require('mongoose');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const ProductWiseFBADataItem = require('../../models/inventory/ProductWiseFBADataItemModel.js');
+const { ownStoreRows } = require('../inventory/FeeReportStore.js');
 
 function toObjectId(userId) {
     if (userId instanceof mongoose.Types.ObjectId) return userId;
@@ -22,6 +24,35 @@ function toNumber(value) {
 }
 
 const MAX_LOOKUP_ASINS = 1000;
+
+/**
+ * Titles for ASINs that are not in the seller's product list any more (an old or removed listing that
+ * still has ad spend, FBA stock or sales). The FBA fee/inventory report carries each product's title
+ * (`product-name`), so a row can still be named. Only the ASINs asked for, only the latest batch, and
+ * only this account's own store. Best effort: a failed read just leaves those ASINs without a name.
+ */
+async function loadFbaTitles(userId, country, region, asins) {
+    if (!asins.length) return new Map();
+    try {
+        const uid = toObjectId(userId);
+        const latest = await ProductWiseFBADataItem.findOne({ userId: uid, country, region })
+            .sort({ createdAt: -1 })
+            .select('batchId')
+            .lean();
+        if (!latest?.batchId) return new Map();
+        const rows = await ProductWiseFBADataItem.find({ batchId: latest.batchId, asin: { $in: asins } })
+            .select('asin sku product-name amazon-store currency')
+            .lean();
+        const titles = new Map();
+        for (const row of ownStoreRows(rows, country)) {
+            const name = typeof row?.['product-name'] === 'string' ? row['product-name'].trim() : '';
+            if (row?.asin && name && !titles.has(row.asin)) titles.set(row.asin, { name, sku: row.sku || null });
+        }
+        return titles;
+    } catch (e) {
+        return new Map();
+    }
+}
 
 /**
  * @param {Object} [options]
@@ -81,7 +112,7 @@ async function getProductCatalog(userId, country, region, { asins } = {}) {
         const seen = new Set();
         products = products.filter((p) => (seen.has(p.asin) ? false : (seen.add(p.asin), true)));
     }
-    return products.map((p) => ({
+    const rowsOut = products.map((p) => ({
         asin: p.asin || null,
         sku: p.sku || null,
         itemName: p.itemName || null,
@@ -93,6 +124,15 @@ async function getProductCatalog(userId, country, region, { asins } = {}) {
         price: toNumber(p.price),
         quantity: Number(p.quantity) || 0,
     }));
+
+    if (onlyAsins) {
+        const known = new Set(rowsOut.map((r) => r.asin));
+        const fba = await loadFbaTitles(userId, country, region, onlyAsins.filter((a) => !known.has(a)));
+        for (const [asin, { name, sku }] of fba) {
+            rowsOut.push({ asin, sku, itemName: name, title: name, status: null, brand: null, price: 0, quantity: 0 });
+        }
+    }
+    return rowsOut;
 }
 
 module.exports = { getProductCatalog, MAX_LOOKUP_ASINS };

@@ -11,6 +11,8 @@ import { reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
 import { PageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
+import useDashboardWindow from '../../hooks/useDashboardWindow.js';
+import { formatWindowLabel } from '../../utils/dateUtils.js';
 
 const ReimbursementDashboard = () => {
   const currency = useSelector(state => state.currency?.currency) || '$';
@@ -109,14 +111,14 @@ const ReimbursementDashboard = () => {
 
   // The window the Dashboard is showing: the last 30 days by default, or the picked range (same rule
   // and same helper as the Dashboard's "Money Amazon Owes You" card).
-  const calendarMode = useSelector((state) => state.Dashboard?.DashBoardInfo?.calendarMode);
-  const windowStart = useSelector((state) => state.Dashboard?.DashBoardInfo?.startDate);
-  const windowEnd = useSelector((state) => state.Dashboard?.DashBoardInfo?.endDate);
-  const { picked: rangePicked, inWindow } = useMemo(
+  // The Dashboard's window or the picked range, or (this page opened before the Dashboard) the same default
+  // window fetched on its own: the dates the top bar shows are the dates counted here.
+  const { calendarMode, startDate: windowStart, endDate: windowEnd } = useDashboardWindow();
+  const { inWindow, startDate: countedStart, endDate: countedEnd } = useMemo(
     () => reimbursementWindowFilter({ calendarMode, startDate: windowStart, endDate: windowEnd }),
     [calendarMode, windowStart, windowEnd]
   );
-  const windowLabel = rangePicked ? `${String(windowStart).slice(0, 10)} to ${String(windowEnd).slice(0, 10)}` : 'last 30 days';
+  const windowLabel = countedStart && countedEnd ? formatWindowLabel(countedStart, countedEnd) : 'last 30 days';
   const filterByWindow = (data, dateField = 'date') => (Array.isArray(data) ? data.filter((item) => inWindow(item[dateField])) : []);
 
   // Export to CSV - includes summary totals and all table data
