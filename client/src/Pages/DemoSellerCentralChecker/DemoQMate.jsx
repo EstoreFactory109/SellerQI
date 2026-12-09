@@ -99,7 +99,7 @@ function QMateMessageContent({ content, animate = true }) {
   );
 }
 
-const CHART_LINE_COLORS = ['#3B82F6', '#10B981', '#F59E0B'];
+const CHART_LINE_COLORS = ['#E5484D', '#12B76A', '#F79009'];
 
 const APPLIED_SUCCESS_MESSAGE = 'Fix has been applied. You will be able to see the changes in your listing when Amazon accepts it.';
 
@@ -165,7 +165,7 @@ function ContentSuggestionsPanel({
   };
 
   return (
-    <div className="mt-4 bg-[#161b22] border border-[#30363d] rounded-xl p-4">
+    <div className="mt-4 bg-[#151922] border border-[#2E3542] rounded-xl p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Wand2 className="w-4 h-4 text-blue-400" />
@@ -187,7 +187,7 @@ function ContentSuggestionsPanel({
               className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
                 selectedIndex === index
                   ? 'bg-blue-500/10 border-blue-500/50'
-                  : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58]'
+                  : 'bg-[#0E1116] border-[#2E3542] hover:border-[#3A4352]'
               }`}
             >
               <input
@@ -212,7 +212,7 @@ function ContentSuggestionsPanel({
           {suggestions.map((bullet, index) => (
             <div
               key={index}
-              className="p-3 bg-[#0d1117] border border-[#30363d] rounded-lg"
+              className="p-3 bg-[#0E1116] border border-[#2E3542] rounded-lg"
             >
               <div className="flex items-start gap-2">
                 <span className="text-blue-400 font-semibold text-sm">{index + 1}.</span>
@@ -226,7 +226,7 @@ function ContentSuggestionsPanel({
 
       {/* Description */}
       {isDescriptionSuggestion && (
-        <div className="mb-4 p-3 bg-[#0d1117] border border-[#30363d] rounded-lg max-h-40 overflow-y-auto">
+        <div className="mb-4 p-3 bg-[#0E1116] border border-[#2E3542] rounded-lg max-h-40 overflow-y-auto">
           <p className="text-sm text-gray-200 whitespace-pre-wrap">{suggestions}</p>
           <span className="text-xs text-gray-500 mt-2 block">({suggestions.length} chars)</span>
         </div>
@@ -234,7 +234,7 @@ function ContentSuggestionsPanel({
 
       {/* Backend Keywords */}
       {isKeywordSuggestion && (
-        <div className="mb-4 p-3 bg-[#0d1117] border border-[#30363d] rounded-lg">
+        <div className="mb-4 p-3 bg-[#0E1116] border border-[#2E3542] rounded-lg">
           <p className="text-sm text-gray-200 font-mono">{suggestions}</p>
           <span className="text-xs text-gray-500 mt-2 block">
             ({new TextEncoder().encode(suggestions).length} bytes)
@@ -263,7 +263,7 @@ function ContentSuggestionsPanel({
             disabled={isApplying || isApplied}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               isApplied
-                ? 'bg-[#30363d] text-gray-500 cursor-not-allowed'
+                ? 'bg-[#2E3542] text-gray-500 cursor-not-allowed'
                 : 'bg-blue-600 hover:bg-blue-700 text-white'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
@@ -450,7 +450,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
   const hasMore = totalCount && displayedCount < totalCount;
 
   return (
-    <div className="mt-4 bg-[#161b22] border border-[#30363d] rounded-xl p-4">
+    <div className="mt-4 bg-[#151922] border border-[#2E3542] rounded-xl p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className="text-amber-400 text-lg">⚠️</span>
@@ -463,7 +463,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
 
       {/* Bulk action bar */}
       {selectedKeys.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 py-2 px-3 rounded-md bg-[#21262d] border border-[#30363d]">
+        <div className="mb-3 flex flex-wrap items-center gap-2 py-2 px-3 rounded-md bg-[#1B202A] border border-[#2E3542]">
           <span className="text-xs text-gray-300">
             {selectedKeys.length}/{MAX_QMATE_BULK_KEYWORDS} selected
           </span>
@@ -500,7 +500,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-[#30363d] text-gray-400">
+            <tr className="border-b border-[#2E3542] text-gray-400">
               <th className="w-8 py-2 px-1 text-center">
                 <input
                   type="checkbox"
@@ -513,7 +513,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
                       setSelectedKeys([]);
                     }
                   }}
-                  className="rounded border-[#30363d] bg-[#161b22] text-amber-500 focus:ring-amber-500/50"
+                  className="rounded border-[#2E3542] bg-[#151922] text-amber-500 focus:ring-amber-500/50"
                 />
               </th>
               <th className="text-left py-2 px-2">Keyword</th>
@@ -531,7 +531,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
               const isLoading = loadingAction?.key === key;
 
               return (
-                <tr key={idx} className="border-b border-[#30363d]">
+                <tr key={idx} className="border-b border-[#2E3542]">
                   <td className="py-2 px-1 text-center">
                     {canPause(kw) ? (
                       <input
@@ -543,7 +543,7 @@ function WastedKeywordsPanel({ keywords, totalCount, currentOffset = 0, onAction
                             prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
                           );
                         }}
-                        className="rounded border-[#30363d] bg-[#161b22] text-amber-500 focus:ring-amber-500/50 disabled:opacity-40"
+                        className="rounded border-[#2E3542] bg-[#151922] text-amber-500 focus:ring-amber-500/50 disabled:opacity-40"
                       />
                     ) : (
                       <span className="text-gray-600">—</span>
@@ -718,11 +718,11 @@ function QMateChart({ chart }) {
           data={data}
           margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#30363d" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
           <XAxis
             dataKey={xField}
-            tick={{ fontSize: 10, fill: '#9ca3af' }}
-            stroke="#30363d"
+            tick={{ fontSize: 10, fill: '#9AA4B2' }}
+            stroke="#2E3542"
             tickLine={false}
             axisLine={false}
             tickFormatter={(v) => {
@@ -731,20 +731,20 @@ function QMateChart({ chart }) {
             }}
           />
           <YAxis
-            tick={{ fontSize: 10, fill: '#9ca3af' }}
-            stroke="#30363d"
+            tick={{ fontSize: 10, fill: '#9AA4B2' }}
+            stroke="#2E3542"
             tickLine={false}
             axisLine={false}
             tickFormatter={formatTick}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: '#21262d',
-              border: '1px solid #30363d',
+              backgroundColor: '#1B202A',
+              border: '1px solid #2E3542',
               borderRadius: '8px',
               padding: '8px 12px',
               fontSize: '12px',
-              color: '#f3f4f6',
+              color: '#F8FAFC',
             }}
             formatter={(value) => [typeof value === 'number' ? formatTick(value) : value]}
             labelFormatter={(label) => String(label)}
@@ -763,7 +763,7 @@ function QMateChart({ chart }) {
               name={y.label || y.field}
               stroke={CHART_LINE_COLORS[i % CHART_LINE_COLORS.length]}
               strokeWidth={2}
-              dot={{ r: 2, fill: '#21262d' }}
+              dot={{ r: 2, fill: '#1B202A' }}
               activeDot={{ r: 4 }}
             />
           ))}
@@ -1223,16 +1223,16 @@ const QMate = () => {
   };
 
   return (
-    <div className="flex h-full min-h-0 bg-[#0f0f0f] text-gray-100 overflow-hidden">
+    <div className="flex h-full min-h-0 bg-[#0E1116] text-gray-100 overflow-hidden">
       {/* Sidebar - Chat History */}
-      <aside className="w-64 bg-[#161b22] border-r border-[#30363d] flex flex-col flex-shrink-0">
+      <aside className="w-64 bg-[#151922] border-r border-[#2E3542] flex flex-col flex-shrink-0">
         {/* QMate title */}
-        <div className="p-3 border-b border-[#30363d] flex items-center gap-2">
+        <div className="p-3 border-b border-[#2E3542] flex items-center gap-2">
           <Bot className="w-5 h-5 text-blue-400 flex-shrink-0" />
           <h1 className="text-sm font-semibold text-white">QMate</h1>
         </div>
         {/* Search history */}
-        <div className="p-3 border-b border-[#30363d]">
+        <div className="p-3 border-b border-[#2E3542]">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
             <input
@@ -1240,16 +1240,16 @@ const QMate = () => {
               value={historySearch}
               onChange={(e) => setHistorySearch(e.target.value)}
               placeholder="Search chats..."
-              className="w-full pl-9 pr-3 py-2 bg-[#21262d] border border-[#30363d] rounded-lg text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+              className="w-full pl-9 pr-3 py-2 bg-[#1B202A] border border-[#2E3542] rounded-lg text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
             />
           </div>
         </div>
 
         {/* New Chat Button */}
-        <div className="p-3 border-b border-[#30363d]">
+        <div className="p-3 border-b border-[#2E3542]">
           <button
             onClick={handleNewChat}
-            className="w-full flex items-center gap-2 px-3 py-2.5 bg-[#21262d] hover:bg-[#1c2128] border border-[#30363d] rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors duration-200"
+            className="w-full flex items-center gap-2 px-3 py-2.5 bg-[#1B202A] hover:bg-[#1B202A] border border-[#2E3542] rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors duration-200"
           >
             <Plus className="w-4 h-4" />
             New Chat
@@ -1273,8 +1273,8 @@ const QMate = () => {
                 animate={{ opacity: 1, x: 0 }}
                 className={`group relative flex items-center gap-2 px-3 py-2.5 rounded-lg cursor-pointer transition-colors duration-200 ${
                   activeChatId === chat.id
-                    ? 'bg-[#21262d] border border-blue-500/50'
-                    : 'hover:bg-[#1c2128]'
+                    ? 'bg-[#1B202A] border border-blue-500/50'
+                    : 'hover:bg-[#1B202A]'
                 } ${loadingChatId === chat.id ? 'opacity-70 pointer-events-none' : ''}`}
                 onClick={() => handleChatSelect(chat)}
               >
@@ -1293,7 +1293,7 @@ const QMate = () => {
                 </div>
                 <button
                   onClick={(e) => handleDeleteChat(chat.id, e)}
-                  className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[#30363d] rounded transition-all duration-200"
+                  className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[#2E3542] rounded transition-all duration-200"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-gray-400 hover:text-red-400" />
                 </button>
@@ -1322,7 +1322,7 @@ const QMate = () => {
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.1, duration: 0.4 }}
-                    className="w-14 h-14 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/20 ring-2 ring-blue-400/20"
+                    className="w-14 h-14 bg-[#E5484D] rounded-xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/20 ring-2 ring-blue-400/20"
                   >
                     <Bot className="w-7 h-7 text-white" />
                   </motion.div>
@@ -1353,7 +1353,7 @@ const QMate = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                       onClick={() => handleSuggestionClick(suggestion.message)}
-                      className="group relative p-3 bg-[#21262d] border border-[#30363d] rounded-xl hover:border-blue-500/50 hover:bg-[#1c2128] transition-all duration-200 text-left"
+                      className="group relative p-3 bg-[#1B202A] border border-[#2E3542] rounded-xl hover:border-blue-500/50 hover:bg-[#1B202A] transition-all duration-200 text-left"
                     >
                       <div className="flex items-start gap-3">
                         <div className="text-2xl flex-shrink-0">{suggestion.icon}</div>
@@ -1390,7 +1390,7 @@ const QMate = () => {
                   }`}
                 >
                   {message.role === 'assistant' && (
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 bg-[#E5484D] rounded-lg flex items-center justify-center flex-shrink-0">
                       <Bot className="w-5 h-5 text-white" />
                     </div>
                   )}
@@ -1398,7 +1398,7 @@ const QMate = () => {
                     className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                       message.role === 'user'
                         ? 'bg-blue-600 text-white'
-                        : 'bg-[#21262d] text-gray-100 border border-[#30363d]'
+                        : 'bg-[#1B202A] text-gray-100 border border-[#2E3542]'
                     }`}
                   >
                     <div className="text-sm leading-relaxed">
@@ -1421,7 +1421,7 @@ const QMate = () => {
                         {message.charts.map((chart, index) => (
                           <div
                             key={chart.id || index}
-                            className="bg-[#101318] border border-[#30363d] rounded-xl p-3"
+                            className="bg-[#151922] border border-[#2E3542] rounded-xl p-3"
                           >
                             <p className="text-xs font-semibold text-gray-200 mb-1">
                               {chart.title || 'Chart'}
@@ -1450,7 +1450,7 @@ const QMate = () => {
                               key={idx}
                               type="button"
                               onClick={() => handleSuggestionClick(q)}
-                              className="text-[11px] px-2 py-1 rounded-full bg-[#161b22] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
+                              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
                             >
                               {q}
                             </button>
@@ -1470,7 +1470,7 @@ const QMate = () => {
                               key={idx}
                               type="button"
                               onClick={() => handleSuggestionClick(q)}
-                              className="text-[11px] px-2 py-1 rounded-full bg-[#161b22] border border-[#30363d] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
+                              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
                             >
                               {q}
                             </button>
@@ -1481,7 +1481,7 @@ const QMate = () => {
 
                     {/* Load More Button for paginated data */}
                     {message.role === 'assistant' && message.loadMoreAvailable?.enabled && (
-                      <div className="mt-4 pt-3 border-t border-[#30363d]">
+                      <div className="mt-4 pt-3 border-t border-[#2E3542]">
                         <div className="flex items-center justify-between">
                           <p className="text-[11px] text-gray-400">
                             Showing {message.loadMoreAvailable.shown} of {message.loadMoreAvailable.total} items
@@ -1489,7 +1489,7 @@ const QMate = () => {
                           <button
                             type="button"
                             onClick={() => handleSuggestionClick(message.loadMoreAvailable.next_prompt)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium rounded-lg bg-gradient-to-r from-blue-600/80 to-blue-700/80 hover:from-blue-500 hover:to-blue-600 text-white shadow-sm transition-all duration-200"
+                            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium rounded-lg bg-[#E5484D] hover:from-blue-500 hover:to-blue-600 text-white shadow-sm transition-all duration-200"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1579,7 +1579,7 @@ const QMate = () => {
                     )}
                   </div>
                   {message.role === 'user' && (
-                    <div className="w-8 h-8 bg-[#30363d] rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 bg-[#2E3542] rounded-lg flex items-center justify-center flex-shrink-0">
                       <User className="w-5 h-5 text-gray-400" />
                     </div>
                   )}
@@ -1593,10 +1593,10 @@ const QMate = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex gap-4 justify-start"
                   >
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 bg-[#E5484D] rounded-lg flex items-center justify-center flex-shrink-0">
                       <Bot className="w-5 h-5 text-white" />
                     </div>
-                    <div className="bg-[#21262d] border border-[#30363d] rounded-2xl px-4 py-3">
+                    <div className="bg-[#1B202A] border border-[#2E3542] rounded-2xl px-4 py-3">
                       <div className="flex gap-1">
                         <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
                         <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
@@ -1630,14 +1630,14 @@ const QMate = () => {
                   }}
                   placeholder="Message QMate..."
                   rows={1}
-                  className="w-full px-4 py-3 pr-12 bg-[#21262d] border border-[#30363d] rounded-xl text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none max-h-32 overflow-y-auto scrollbar-hide"
+                  className="w-full px-4 py-3 pr-12 bg-[#1B202A] border border-[#2E3542] rounded-xl text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none max-h-32 overflow-y-auto scrollbar-hide"
                   style={{ minHeight: '48px' }}
                 />
               </div>
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className="p-3 bg-blue-600 hover:bg-blue-700 disabled:bg-[#30363d] disabled:cursor-not-allowed rounded-xl transition-colors duration-200 flex-shrink-0"
+                className="p-3 bg-blue-600 hover:bg-blue-700 disabled:bg-[#2E3542] disabled:cursor-not-allowed rounded-xl transition-colors duration-200 flex-shrink-0"
                 onClick={() => setShowTryFreeTrialPopup(true)}
               >
                 <Send className={`w-5 h-5 ${!input.trim() || isLoading ? 'text-gray-500' : 'text-white'}`} />
@@ -1687,17 +1687,17 @@ const QMate = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-[#161b22] border border-[#30363d] rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col"
+            className="bg-[#151922] border border-[#2E3542] rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#30363d]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#2E3542]">
               <h2 id="qmate-info-title" className="text-base font-semibold text-white">
                 About QMate AI
               </h2>
               <button
                 type="button"
                 onClick={() => setShowInfoModal(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#30363d] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#2E3542] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -1721,7 +1721,7 @@ const QMate = () => {
                 QMate uses the same data as your SellerQI dashboard. If something looks wrong, refresh your data or check the relevant dashboard section. Chat history is stored so you can revisit past conversations.
               </p>
             </div>
-            <div className="px-5 py-3 border-t border-[#30363d] flex justify-end">
+            <div className="px-5 py-3 border-t border-[#2E3542] flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowInfoModal(false)}

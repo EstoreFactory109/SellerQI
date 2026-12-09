@@ -249,12 +249,11 @@ const EsfUsers = () => {
   };
 
   return (
-    <div className="relative min-h-full w-full overflow-hidden bg-[#0b0f17] p-4 md:p-6">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.18),transparent_34%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_30%)]" />
+    <div className="relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
       <div className="relative max-w-[1600px] w-full">
         {/* Loading State */}
         {loading && (
-          <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#101722]/80 py-20 shadow-2xl shadow-black/20">
+          <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#151922]/80 py-20 shadow-2xl shadow-black/20">
             <div className="animate-spin rounded-full h-10 w-10 border-2 border-white/10 border-t-blue-500" />
             <p className="ml-3 text-sm text-gray-400">Loading team members…</p>
           </div>
@@ -276,9 +275,9 @@ const EsfUsers = () => {
         {!loading && !error && (
           <>
             {/* Search and Actions */}
-            <div className="rounded-2xl border border-white/10 bg-[#101722]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
+            <div className="rounded-2xl border border-white/10 bg-[#151922]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
               <div className="flex flex-col xl:flex-row gap-5 items-stretch">
-                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0b0f17]/70 p-4">
+                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0E1116]/70 p-4">
                   <div className="relative flex-1 min-w-0">
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
                     <input
@@ -295,7 +294,7 @@ const EsfUsers = () => {
                 </div>
 
                 <div className="flex flex-1 items-center justify-end gap-4">
-                  <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 px-4 py-3">
+                  <div className="rounded-xl border border-white/10 bg-[#0E1116]/70 px-4 py-3">
                     <p className="text-xl font-semibold tabular-nums text-gray-100">{filteredUsers.length}</p>
                     <p className="text-xs text-gray-500">Team members</p>
                   </div>
@@ -315,7 +314,7 @@ const EsfUsers = () => {
 
             {/* Pending invitations — people who have been emailed but not joined yet */}
             {canManageTeam && invites.length > 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#101722]/90 mb-6 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
+              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 mb-6 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
                 <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-300" />
                   <h2 className="text-sm font-semibold text-gray-100">
@@ -366,11 +365,11 @@ const EsfUsers = () => {
             )}
 
             {/* Table */}
-            <div className="rounded-2xl border border-white/10 bg-[#101722]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
+            <div className="rounded-2xl border border-white/10 bg-[#151922]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[960px]">
                   <thead>
-                    <tr className="border-b border-white/10 bg-[#080c12]/90">
+                    <tr className="border-b border-white/10 bg-[#0E1116]/90">
                       <th className="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[150px]">Member</th>
                       <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Role</th>
                       <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Page Access</th>
@@ -503,7 +502,7 @@ const EsfUsers = () => {
               </div>
 
               {totalPages > 1 && (
-                <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#080c12]/90">
+                <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#0E1116]/90">
                   <p className="text-xs text-gray-500">
                     {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length}
                   </p>
@@ -541,7 +540,7 @@ const EsfUsers = () => {
             </div>
 
             {filteredUsers.length === 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#101722]/90 py-16 text-center shadow-2xl shadow-black/20">
+              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 py-16 text-center shadow-2xl shadow-black/20">
                 <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
                   <UserCog className="w-6 h-6 text-gray-500" />
                 </div>
@@ -563,7 +562,7 @@ const EsfUsers = () => {
                   aria-labelledby="esf-add-user-modal-title"
                 >
                   <div
-                    className="bg-[#101722] rounded-2xl border border-white/10 w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl"
+                    className="bg-[#151922] rounded-2xl border border-white/10 w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10">
@@ -609,7 +608,7 @@ const EsfUsers = () => {
               return createPortal(
                 <div
                   ref={dropdownRef}
-                  className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#1a1a1a] border border-[#252525] shadow-lg"
+                  className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#1B202A] shadow-lg"
                   style={{
                     left: dropdownPosition.left,
                     top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - DROPDOWN_MENU_HEIGHT - 8)),
@@ -622,7 +621,7 @@ const EsfUsers = () => {
                       setDropdownPosition(null);
                       setPermissionsMember(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-400 hover:bg-[#252525] hover:text-blue-300"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-400 hover:bg-[#1B202A] hover:text-blue-300"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     Page access
@@ -634,7 +633,7 @@ const EsfUsers = () => {
                       setDropdownPosition(null);
                       setClientsMember(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-400 hover:bg-[#252525] hover:text-blue-300"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-400 hover:bg-[#1B202A] hover:text-blue-300"
                   >
                     <Users className="w-3.5 h-3.5" />
                     Client access
@@ -646,7 +645,7 @@ const EsfUsers = () => {
                       setDropdownPosition(null);
                       setRenameTarget(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#252525] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     Set name
@@ -658,7 +657,7 @@ const EsfUsers = () => {
                       setDropdownPosition(null);
                       openRoleConfirm(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#252525] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     {user.esfRole === 'admin' ? 'Make member' : 'Make admin'}
@@ -671,7 +670,7 @@ const EsfUsers = () => {
                       setDeleteConfirmUser(user);
                     }}
                     disabled={deletingId === user._id}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#252525] hover:text-red-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Remove access
@@ -691,7 +690,7 @@ const EsfUsers = () => {
                 aria-labelledby="esf-role-dialog-title"
               >
                 <div
-                  className="bg-[#101722] rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl"
+                  className="bg-[#151922] rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center gap-2 mb-3">
@@ -778,7 +777,7 @@ const EsfUsers = () => {
                 onClick={() => !deletingId && setDeleteConfirmUser(null)}
               >
                 <div
-                  className="bg-[#101722] rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl"
+                  className="bg-[#151922] rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <h3 className="text-base font-semibold text-gray-100 mb-2">Remove access</h3>

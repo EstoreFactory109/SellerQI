@@ -15,12 +15,12 @@ function getAlertTitle(alertType) {
 }
 
 function getTypeBadgeClass(alertType) {
-  if (alertType === 'ProductContentChange') return 'bg-amber-100 text-amber-800 border-amber-200';
-  if (alertType === 'BuyBoxMissing') return 'bg-blue-100 text-blue-700 border-blue-200';
-  if (alertType === 'NegativeReviews') return 'bg-red-100 text-red-700 border-red-200';
-  if (alertType === 'APlusMissing') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-  if (alertType === 'ConversionRates') return 'bg-indigo-100 text-indigo-800 border-indigo-200';
-  return 'bg-gray-100 text-gray-700 border-gray-200';
+  if (alertType === 'ProductContentChange') return 'bg-[#F79009]/15 text-[#FDB022] border-[#F79009]/30';
+  if (alertType === 'BuyBoxMissing') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
+  if (alertType === 'NegativeReviews') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
+  if (alertType === 'APlusMissing') return 'bg-[#12B76A]/15 text-[#32D583] border-[#12B76A]/30';
+  if (alertType === 'ConversionRates') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
+  return 'bg-[#242A35] text-[#D5DAE1] border-[#2E3542]';
 }
 
 function formatDate(createdAt) {
@@ -78,7 +78,7 @@ export default function NotificationDetailsPage() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col items-center justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-2 border-blue-500 border-t-transparent mb-4" />
-          <p className="text-gray-500">Loading notification details...</p>
+          <p className="text-[#9AA4B2]">Loading notification details...</p>
         </div>
       </div>
     );
@@ -90,13 +90,13 @@ export default function NotificationDetailsPage() {
         <button
           type="button"
           onClick={handleBack}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
+          className="flex items-center gap-2 text-[#9AA4B2] hover:text-[#F8FAFC] mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to notifications
         </button>
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-          <p className="text-red-700 font-medium">{error || 'Notification not found'}</p>
+        <div className="rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 p-6 text-center">
+          <p className="text-[#F2686C] font-medium">{error || 'Notification not found'}</p>
         </div>
       </div>
     );
@@ -116,12 +116,12 @@ export default function NotificationDetailsPage() {
         : [];
       if (rows.length === 0) {
         return (
-          <p className="text-gray-500 py-6 text-center">No conversion rate data for this alert.</p>
+          <p className="text-[#9AA4B2] py-6 text-center">No conversion rate data for this alert.</p>
         );
       }
       return (
-        <div className="rounded-xl border border-gray-200 w-full overflow-hidden">
-          <table className="w-full table-fixed divide-y divide-gray-200 text-sm" style={{ tableLayout: 'fixed' }}>
+        <div className="rounded-xl border border-[#2E3542] w-full overflow-hidden">
+          <table className="w-full table-fixed divide-y divide-[#2E3542] text-sm" style={{ tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: '6%' }} />
               <col style={{ width: '22%' }} />
@@ -130,25 +130,25 @@ export default function NotificationDetailsPage() {
               <col style={{ width: '15%' }} />
               <col style={{ width: '15%' }} />
             </colgroup>
-            <thead className="bg-gray-50">
+            <thead className="bg-[#1B202A]">
               <tr>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">#</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Date</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold text-gray-700">Sessions</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold text-gray-700">Conversion rate (%)</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold text-gray-700">Page views</th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold text-gray-700">Units ordered</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">#</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Date</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold text-[#D5DAE1]">Sessions</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold text-[#D5DAE1]">Conversion rate (%)</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold text-[#D5DAE1]">Page views</th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold text-[#D5DAE1]">Units ordered</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
               {rows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-gray-50/50">
-                  <td className="px-3 py-3 text-gray-500">{idx + 1}</td>
-                  <td className="px-3 py-3 text-gray-900">{row.date ?? '—'}</td>
-                  <td className="px-3 py-3 text-right font-mono text-gray-700">{row.sessions != null ? Number(row.sessions).toLocaleString() : '—'}</td>
-                  <td className="px-3 py-3 text-right font-mono text-gray-700">{row.conversionRate != null ? Number(row.conversionRate).toFixed(2) : '—'}</td>
-                  <td className="px-3 py-3 text-right font-mono text-gray-700">{row.pageViews != null ? Number(row.pageViews).toLocaleString() : '—'}</td>
-                  <td className="px-3 py-3 text-right font-mono text-gray-700">{row.unitsOrdered != null ? Number(row.unitsOrdered).toLocaleString() : '—'}</td>
+                <tr key={idx} className="hover:bg-[#1B202A]/50">
+                  <td className="px-3 py-3 text-[#9AA4B2]">{idx + 1}</td>
+                  <td className="px-3 py-3 text-[#F8FAFC]">{row.date ?? '—'}</td>
+                  <td className="px-3 py-3 text-right font-mono text-[#D5DAE1]">{row.sessions != null ? Number(row.sessions).toLocaleString() : '—'}</td>
+                  <td className="px-3 py-3 text-right font-mono text-[#D5DAE1]">{row.conversionRate != null ? Number(row.conversionRate).toFixed(2) : '—'}</td>
+                  <td className="px-3 py-3 text-right font-mono text-[#D5DAE1]">{row.pageViews != null ? Number(row.pageViews).toLocaleString() : '—'}</td>
+                  <td className="px-3 py-3 text-right font-mono text-[#D5DAE1]">{row.unitsOrdered != null ? Number(row.unitsOrdered).toLocaleString() : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -159,14 +159,14 @@ export default function NotificationDetailsPage() {
 
     if (products.length === 0) {
       return (
-        <p className="text-gray-500 py-6 text-center">No product details for this alert.</p>
+        <p className="text-[#9AA4B2] py-6 text-center">No product details for this alert.</p>
       );
     }
 
     if (alertType === 'ProductContentChange') {
       return (
-        <div className="rounded-xl border border-gray-200 w-full overflow-hidden">
-          <table className="w-full table-fixed divide-y divide-gray-200 text-sm" style={{ tableLayout: 'fixed' }}>
+        <div className="rounded-xl border border-[#2E3542] w-full overflow-hidden">
+          <table className="w-full table-fixed divide-y divide-[#2E3542] text-sm" style={{ tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: '4%' }} />
               <col style={{ width: '32%' }} />
@@ -175,29 +175,29 @@ export default function NotificationDetailsPage() {
               <col style={{ width: '18%' }} />
               <col style={{ width: '22%' }} />
             </colgroup>
-            <thead className="bg-gray-50">
+            <thead className="bg-[#1B202A]">
               <tr>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">#</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Product name</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">ASIN</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">SKU</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Change types</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Message</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">#</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Product name</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">ASIN</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">SKU</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Change types</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Message</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
               {products.map((row, idx) => (
-                <tr key={idx} className="hover:bg-gray-50/50">
-                  <td className="px-3 py-3 text-gray-500">{idx + 1}</td>
-                  <td className="px-3 py-3 text-gray-900 break-words">{row.title ?? '—'}</td>
-                  <td className="px-3 py-3 font-mono text-gray-900 break-all">{row.asin ?? '—'}</td>
-                  <td className="px-3 py-3 text-gray-700 font-mono break-all">{row.sku ?? '—'}</td>
-                  <td className="px-3 py-3 text-gray-700 break-words">
+                <tr key={idx} className="hover:bg-[#1B202A]/50">
+                  <td className="px-3 py-3 text-[#9AA4B2]">{idx + 1}</td>
+                  <td className="px-3 py-3 text-[#F8FAFC] break-words">{row.title ?? '—'}</td>
+                  <td className="px-3 py-3 font-mono text-[#F8FAFC] break-all">{row.asin ?? '—'}</td>
+                  <td className="px-3 py-3 text-[#D5DAE1] font-mono break-all">{row.sku ?? '—'}</td>
+                  <td className="px-3 py-3 text-[#D5DAE1] break-words">
                     {Array.isArray(row.changeTypes) && row.changeTypes.length
                       ? row.changeTypes.join(', ')
                       : '—'}
                   </td>
-                  <td className="px-3 py-3 text-gray-600 break-words">{row.message ?? '—'}</td>
+                  <td className="px-3 py-3 text-[#9AA4B2] break-words">{row.message ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -208,8 +208,8 @@ export default function NotificationDetailsPage() {
 
     if (alertType === 'NegativeReviews') {
       return (
-        <div className="rounded-xl border border-gray-200 w-full overflow-hidden">
-          <table className="w-full table-fixed divide-y divide-gray-200 text-sm" style={{ tableLayout: 'fixed' }}>
+        <div className="rounded-xl border border-[#2E3542] w-full overflow-hidden">
+          <table className="w-full table-fixed divide-y divide-[#2E3542] text-sm" style={{ tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: '4%' }} />
               <col style={{ width: '30%' }} />
@@ -219,27 +219,27 @@ export default function NotificationDetailsPage() {
               <col style={{ width: '12%' }} />
               <col style={{ width: '20%' }} />
             </colgroup>
-            <thead className="bg-gray-50">
+            <thead className="bg-[#1B202A]">
               <tr>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">#</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Product name</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">ASIN</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">SKU</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Rating</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Review count</th>
-                <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Message</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">#</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Product name</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">ASIN</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">SKU</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Rating</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Review count</th>
+                <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Message</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
               {products.map((row, idx) => (
-                <tr key={idx} className="hover:bg-gray-50/50">
-                  <td className="px-3 py-3 text-gray-500">{idx + 1}</td>
-                  <td className="px-3 py-3 text-gray-900 break-words">{row.title ?? '—'}</td>
-                  <td className="px-3 py-3 font-mono text-gray-900 break-all">{row.asin ?? '—'}</td>
-                  <td className="px-3 py-3 text-gray-700 font-mono break-all">{row.sku ?? '—'}</td>
-                  <td className="px-3 py-3 text-gray-700">{row.rating != null ? row.rating : '—'}</td>
-                  <td className="px-3 py-3 text-gray-700">{row.reviewCount != null ? row.reviewCount : '—'}</td>
-                  <td className="px-3 py-3 text-gray-600 break-words">{row.message ?? '—'}</td>
+                <tr key={idx} className="hover:bg-[#1B202A]/50">
+                  <td className="px-3 py-3 text-[#9AA4B2]">{idx + 1}</td>
+                  <td className="px-3 py-3 text-[#F8FAFC] break-words">{row.title ?? '—'}</td>
+                  <td className="px-3 py-3 font-mono text-[#F8FAFC] break-all">{row.asin ?? '—'}</td>
+                  <td className="px-3 py-3 text-[#D5DAE1] font-mono break-all">{row.sku ?? '—'}</td>
+                  <td className="px-3 py-3 text-[#D5DAE1]">{row.rating != null ? row.rating : '—'}</td>
+                  <td className="px-3 py-3 text-[#D5DAE1]">{row.reviewCount != null ? row.reviewCount : '—'}</td>
+                  <td className="px-3 py-3 text-[#9AA4B2] break-words">{row.message ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -250,8 +250,8 @@ export default function NotificationDetailsPage() {
 
     // BuyBoxMissing, APlusMissing, or other product-based
     return (
-      <div className="rounded-xl border border-gray-200 w-full overflow-hidden">
-        <table className="w-full table-fixed divide-y divide-gray-200 text-sm" style={{ tableLayout: 'fixed' }}>
+      <div className="rounded-xl border border-[#2E3542] w-full overflow-hidden">
+        <table className="w-full table-fixed divide-y divide-[#2E3542] text-sm" style={{ tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: '4%' }} />
             <col style={{ width: '36%' }} />
@@ -259,23 +259,23 @@ export default function NotificationDetailsPage() {
             <col style={{ width: '14%' }} />
             <col style={{ width: '32%' }} />
           </colgroup>
-          <thead className="bg-gray-50">
+          <thead className="bg-[#1B202A]">
             <tr>
-              <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">#</th>
-              <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Product name</th>
-              <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">ASIN</th>
-              <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">SKU</th>
-              <th scope="col" className="px-3 py-3 text-left font-semibold text-gray-700">Message</th>
+              <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">#</th>
+              <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Product name</th>
+              <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">ASIN</th>
+              <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">SKU</th>
+              <th scope="col" className="px-3 py-3 text-left font-semibold text-[#D5DAE1]">Message</th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
             {products.map((row, idx) => (
-              <tr key={idx} className="hover:bg-gray-50/50">
-                <td className="px-3 py-3 text-gray-500">{idx + 1}</td>
-                <td className="px-3 py-3 text-gray-900 break-words">{row.title ?? '—'}</td>
-                <td className="px-3 py-3 font-mono text-gray-900 break-all">{row.asin ?? '—'}</td>
-                <td className="px-3 py-3 text-gray-700 font-mono break-all">{row.sku ?? '—'}</td>
-                <td className="px-3 py-3 text-gray-600 break-words">{row.message ?? '—'}</td>
+              <tr key={idx} className="hover:bg-[#1B202A]/50">
+                <td className="px-3 py-3 text-[#9AA4B2]">{idx + 1}</td>
+                <td className="px-3 py-3 text-[#F8FAFC] break-words">{row.title ?? '—'}</td>
+                <td className="px-3 py-3 font-mono text-[#F8FAFC] break-all">{row.asin ?? '—'}</td>
+                <td className="px-3 py-3 text-[#D5DAE1] font-mono break-all">{row.sku ?? '—'}</td>
+                <td className="px-3 py-3 text-[#9AA4B2] break-words">{row.message ?? '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -289,39 +289,39 @@ export default function NotificationDetailsPage() {
       <button
         type="button"
         onClick={handleBack}
-        className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+        className="flex items-center gap-2 text-[#9AA4B2] hover:text-[#F8FAFC] mb-6 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to notifications
       </button>
 
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+        <div className="w-10 h-10 bg-[#E5484D] rounded-xl flex items-center justify-center">
           <FileText className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notification details</h1>
-          <p className="text-sm text-gray-500">Complete details for this alert</p>
+          <h1 className="text-2xl font-bold text-[#F8FAFC]">Notification details</h1>
+          <p className="text-sm text-[#9AA4B2]">Complete details for this alert</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/80">
+      <div className="rounded-xl border border-[#2E3542] bg-[#151922] shadow-sm overflow-hidden mb-6">
+        <div className="px-6 py-4 border-b border-[#2E3542] bg-[#1B202A]/80">
           <div className="flex flex-wrap items-center gap-3">
             <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium ${getTypeBadgeClass(alertType)}`}>
               <Bell className="w-4 h-4" />
               {title}
             </span>
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-[#9AA4B2]">
               {formatDate(alert.createdAt)}
             </span>
           </div>
           {alert.message && (
-            <p className="mt-3 text-sm text-gray-700">{alert.message}</p>
+            <p className="mt-3 text-sm text-[#D5DAE1]">{alert.message}</p>
           )}
         </div>
         <div className="px-6 py-4">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">
+          <h2 className="text-sm font-semibold text-[#D5DAE1] mb-3">
             {alertType === 'ConversionRates'
               ? `Conversion rates by date (${conversionRates.length} day${conversionRates.length === 1 ? '' : 's'})`
               : `Products (${products.length})`}

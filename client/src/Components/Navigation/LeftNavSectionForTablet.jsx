@@ -44,8 +44,8 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     if (to && !isPageAllowed(pageKeyFromPath(to))) return null;
 
     const countStyle = countTone === 'watch'
-        ? { background: 'rgba(245,166,35,.14)', color: COLORS.watch }
-        : { background: 'rgba(239,68,68,.14)', color: COLORS.fix };
+        ? { background: 'rgba(247, 144, 9,.14)', color: COLORS.watch }
+        : { background: 'rgba(229, 72, 77,.14)', color: COLORS.fix };
     const content = ({ isActive: linkActive }) => {
         const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
         return (
@@ -57,7 +57,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {tag && (
                     <span
                         className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                        style={{ letterSpacing: '.04em', background: 'rgba(59,130,246,.16)', color: '#7EA8F8' }}
+                        style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
                     </span>
@@ -83,7 +83,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     const baseStyle = ({ isActive: linkActive }) => {
         const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
         return {
-            background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
+            background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
             color: isActive ? COLORS.textPrimary : COLORS.textSecondary,
         };
     };
@@ -243,10 +243,12 @@ const LeftNavSection = () => {
     const currentSettingsTab = searchParams.get('tab') || 'profile';
     const isIssuesPage = location.pathname === '/seller-central-checker/issues';
     const isSettingsPage = location.pathname === '/seller-central-checker/settings';
+    // Add Member sits in the main list, not in the Account & Settings group.
+    const isMembersPage = isSettingsPage && (currentSettingsTab === 'members' || currentSettingsTab === 'teams');
     // Two dropdown groups (Your Growth Team, Account & Settings), one open at a time (an accordion); the group holding the current page
     // opens by itself.
     const isGrowthTeamPage = location.pathname.includes('/client-dashboard') || location.pathname.includes('/estore-factory/');
-    const groupForPath = isGrowthTeamPage ? 'growth' : isSettingsPage ? 'account' : null;
+    const groupForPath = isGrowthTeamPage ? 'growth' : (isSettingsPage && !isMembersPage) ? 'account' : null;
     const [openGroup, setOpenGroup] = useState(groupForPath);
     React.useEffect(() => {
         if (groupForPath) setOpenGroup(groupForPath);
@@ -273,7 +275,7 @@ const LeftNavSection = () => {
 
     const closeMenu = () => dispatch(setPosition("-100%"));
     const dropdownItemStyle = (isActive) => ({
-        background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
+        background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
         color: isActive ? COLORS.accent : COLORS.textMuted,
     });
 
@@ -291,12 +293,12 @@ const LeftNavSection = () => {
                 (MainPagesLayout) from snapping the menu back to the top */}
             <aside
                 data-preserve-scroll
-                className="h-screen w-2/5 lg:w-1/5 shadow-xl block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out flex flex-col"
-                style={{ left: position, background: COLORS.bgBase, borderRight: `1px solid ${COLORS.border}` }}
+                className="bb-aside h-screen w-2/5 lg:w-1/5 shadow-xl block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out flex flex-col"
+                style={{ left: position }}
             >
             {/* Logo Section - unchanged */}
-            <div className="w-full px-4 py-8 flex-shrink-0">
-                <div className="flex items-center justify-between">
+            <div className="w-full px-4 pb-4 flex-shrink-0">
+                <div className="bb-logo-card flex items-center justify-between px-4 py-4">
                     <img
                         src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png"
                         alt="Seller QI Logo"
@@ -370,11 +372,15 @@ const LeftNavSection = () => {
                             <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Fix it history" onNavigate={closeMenu} />
                         )}
 
+                        {/* Add Member — its own row in the main list */}
+                        {!isAgencyAdminViewingClient && (
+                            <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isMembersPage} onNavigate={closeMenu} />
+                        )}
+
                         {/* Account & Settings — hidden for an agency admin viewing a client */}
                         {!isAgencyAdminViewingClient && (
-                            <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage}>
+                            <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                 <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} onNavigate={closeMenu} />
-                                <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isSettingsPage && currentSettingsTab === 'members'} onNavigate={closeMenu} />
                                 {!isLiteUser && !isAgencyUser && (
                                     <NavItem to="/seller-central-checker/settings?tab=account-integration" icon={Link2} label="Account Integration" isActive={isSettingsPage && currentSettingsTab === 'account-integration'} onNavigate={closeMenu} />
                                 )}

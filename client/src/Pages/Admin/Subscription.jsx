@@ -14,7 +14,7 @@ const formatCurrency = (amount, currency) => {
 };
 
 const DetailRow = ({ sub }) => (
-  <tr className="bg-[#1a1a1a]">
+  <tr className="bg-[#151922]">
     <td colSpan={7} className="px-4 py-4">
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-3 text-sm">
         <div>
@@ -118,7 +118,7 @@ const AdminSubscription = () => {
           {/* Summary */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {data.summary?.map((s) => (
-              <div key={s._id} className="rounded-lg border border-[#252525] bg-[#161b22] px-4 py-3">
+              <div key={s._id} className="rounded-lg border border-[#1B202A] bg-[#151922] px-4 py-3">
                 <p className="text-xl font-semibold tabular-nums text-gray-100">{s.total}</p>
                 <p className="text-xs text-gray-500 mt-0.5">{s._id}</p>
                 {s.byStatus?.length > 0 && (
@@ -136,7 +136,7 @@ const AdminSubscription = () => {
             <select
               value={planFilter}
               onChange={(e) => { setPlanFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
             >
               <option value="">All plans</option>
               <option value="LITE">Lite</option>
@@ -146,7 +146,7 @@ const AdminSubscription = () => {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
             >
               <option value="">All statuses</option>
               <option value="active">Active</option>
@@ -159,7 +159,7 @@ const AdminSubscription = () => {
             <select
               value={gatewayFilter}
               onChange={(e) => { setGatewayFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
             >
               <option value="">All gateways</option>
               <option value="stripe">Stripe</option>
@@ -168,11 +168,11 @@ const AdminSubscription = () => {
           </div>
 
           {/* Table */}
-          <div className="rounded-lg border border-[#252525] bg-[#161b22] overflow-hidden">
+          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[#252525] bg-[#0d0d0d]">
+                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
                     <th className="w-10 px-2 py-3" aria-label="Expand" />
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
                     <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan</th>
@@ -182,20 +182,20 @@ const AdminSubscription = () => {
                     <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Billing</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252525]">
+                <tbody className="divide-y divide-[#1B202A]">
                   {records.map((sub) => {
                     const user = sub.userId;
                     const isExpanded = expandedId === sub._id;
                     return (
                       <React.Fragment key={sub._id}>
                         <tr
-                          className="hover:bg-[#1a1a1a] transition-colors"
+                          className="hover:bg-[#151922] transition-colors"
                           onClick={() => setExpandedId(isExpanded ? null : sub._id)}
                         >
                           <td className="px-2 py-3 text-gray-500">
                             <button
                               type="button"
-                              className="p-1 rounded hover:bg-[#252525]"
+                              className="p-1 rounded hover:bg-[#1B202A]"
                               aria-expanded={isExpanded}
                               onClick={(e) => { e.stopPropagation(); setExpandedId(isExpanded ? null : sub._id); }}
                             >
@@ -238,7 +238,7 @@ const AdminSubscription = () => {
             </div>
 
             {data.pagination && data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-[#252525] bg-[#0d0d0d]">
+              <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
                 <p className="text-xs text-gray-500">
                   {(data.pagination.currentPage - 1) * data.pagination.limit + 1}–{Math.min(data.pagination.currentPage * data.pagination.limit, data.pagination.totalCount)} of {data.pagination.totalCount}
                 </p>
@@ -247,7 +247,7 @@ const AdminSubscription = () => {
                     type="button"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -256,7 +256,7 @@ const AdminSubscription = () => {
                     type="button"
                     onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
                     disabled={page >= data.pagination.totalPages}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

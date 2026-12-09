@@ -3,8 +3,8 @@ import { COLORS } from '../Shared/index.js';
 
 // Onboarding-specific surface shades (between bgBase and surface) used by the
 // wizard chrome. Not part of the shared token set since only this flow uses them.
-const SIDEBAR_BG = '#0E121A';
-const PANEL_BG = '#10141C';
+const SIDEBAR_BG = '#0E1116';
+const PANEL_BG = '#151922';
 
 /**
  * The 4 steps of the real onboarding flow.
@@ -41,9 +41,9 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
       const current = stepNo === currentStep;
 
       const circleStyle = done
-        ? { background: COLORS.good, borderColor: COLORS.good, color: '#061021' }
+        ? { background: COLORS.good, borderColor: COLORS.good, color: '#fff' }
         : current
-          ? { background: COLORS.accent, borderColor: COLORS.accent, color: '#061021' }
+          ? { background: COLORS.accent, borderColor: COLORS.accent, color: '#fff' }
           : { background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted };
 
       return (
@@ -172,7 +172,7 @@ const OnboardingShell = ({
         <div className="flex items-center gap-2.5">
           <div
             className="flex items-center justify-center flex-shrink-0"
-            style={{ width: 30, height: 30, borderRadius: 8, background: COLORS.accent, fontSize: 15, fontWeight: 700, color: '#061021' }}
+            style={{ width: 30, height: 30, borderRadius: 8, background: COLORS.accent, fontSize: 15, fontWeight: 700, color: '#fff' }}
           >
             Q
           </div>
@@ -198,9 +198,9 @@ const OnboardingShell = ({
               const current = stepNo === idx + 1;
 
               const dotStyle = done
-                ? { background: 'rgba(34,197,94,.16)', color: COLORS.good, border: '1px solid rgba(34,197,94,.4)' }
+                ? { background: 'rgba(18, 183, 106,.16)', color: COLORS.good, border: '1px solid rgba(18, 183, 106,.4)' }
                 : current
-                  ? { background: COLORS.accent, color: '#061021', border: `1px solid ${COLORS.accent}` }
+                  ? { background: COLORS.accent, color: '#fff', border: `1px solid ${COLORS.accent}` }
                   : { background: 'transparent', color: COLORS.textMuted, border: `1px solid ${COLORS.border}` };
 
               return (
@@ -211,8 +211,8 @@ const OnboardingShell = ({
                     gap: 13,
                     padding: '11px 12px',
                     borderRadius: 10,
-                    background: current ? 'rgba(59,130,246,.10)' : 'transparent',
-                    border: `1px solid ${current ? 'rgba(59,130,246,.3)' : 'transparent'}`,
+                    background: current ? 'rgba(229, 72, 77,.10)' : 'transparent',
+                    border: `1px solid ${current ? 'rgba(229, 72, 77,.3)' : 'transparent'}`,
                   }}
                 >
                   <div
@@ -235,8 +235,8 @@ const OnboardingShell = ({
                             fontWeight: 700,
                             letterSpacing: '.04em',
                             textTransform: 'uppercase',
-                            background: s.tagTone === 'req' ? 'rgba(239,68,68,.14)' : 'rgba(59,130,246,.14)',
-                            color: s.tagTone === 'req' ? '#F87171' : '#7EA8F8',
+                            background: s.tagTone === 'req' ? 'rgba(229, 72, 77,.14)' : 'rgba(229, 72, 77,.14)',
+                            color: s.tagTone === 'req' ? '#F2686C' : '#F2686C',
                           }}
                         >
                           {s.tag}
@@ -245,7 +245,7 @@ const OnboardingShell = ({
                     </div>
                     <div style={{ fontSize: 12, lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
                   </div>
-                  <div className="flex-none" style={{ fontSize: 11, color: '#4C5566', paddingTop: 2 }}>{s.time}</div>
+                  <div className="flex-none" style={{ fontSize: 11, color: '#4A5363', paddingTop: 2 }}>{s.time}</div>
                 </div>
               );
             })}
@@ -261,7 +261,7 @@ const OnboardingShell = ({
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: '#4C5566' }}>Amazon-approved SP-API developer</div>
+        <div style={{ fontSize: 11, color: '#4A5363' }}>Amazon-approved SP-API developer</div>
       </aside>
 
       <main

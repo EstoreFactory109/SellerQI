@@ -1,45 +1,23 @@
 import React from 'react'
+import { UploadCloud } from 'lucide-react'
 
-
-const Upload = ({handleFile}) => {
-
-
-  
-
+// The empty photo box (Bid Bison's "upload zone": dashed, turns red on hover).
+const Upload = ({ handleFile }) => {
   const handleFileChange = (e) => {
     handleFile(e.target.files[0]);
   };
 
- 
-
   return (
-    <div className='mb-4'>
-      <p className='mb-2 text-gray-100'>Upload</p>
-      <div className="border border-dashed border-[#30363d] rounded-lg bg-[#1a1a1a] w-full h-48 flex flex-col items-center justify-center text-center p-4">
-      <div className="text-gray-400 flex flex-col items-center space-y-2">
-      <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-10 w-10 text-gray-500"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"
-          />
-        </svg>
-        <p className="text-sm">Drag & drop to upload or</p>
-        <label className="mt-2">
-          <input type="file" className="hidden"  onChange={handleFileChange}/>
-          <span className="inline-block px-4 py-2 border border-[#30363d] rounded-md bg-[#21262d] text-sm font-semibold text-gray-200 cursor-pointer hover:bg-[#30363d] transition">
-            Choose File
-          </span>
+    <div>
+      <div className="upload-label">Profile photo</div>
+      <div className="upload-zone">
+        <UploadCloud className="w-6 h-6 mx-auto mb-2" style={{ color: 'var(--color-text-muted)' }} />
+        <p className="upload-hint">Upload a photo for your account</p>
+        <label>
+          <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+          <span className="upload-choose-btn">Choose File</span>
         </label>
       </div>
-    </div>
     </div>
   )
 }

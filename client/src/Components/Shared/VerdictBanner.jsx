@@ -30,7 +30,7 @@ const VerdictBanner = ({ status, eyebrow = "Today's verdict", children, actionLa
           type="button"
           onClick={onAction}
           className="flex-none px-[18px] py-[11px] rounded-[9px] text-sm font-semibold"
-          style={{ background: config.color, color: '#16120A' }}
+          style={{ background: config.color, color: '#fff' }}
         >
           {actionLabel}
         </button>

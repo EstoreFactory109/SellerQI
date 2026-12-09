@@ -157,7 +157,7 @@ export default function AccountCards() {
   return (
     <>
     {open &&<AmazonConnectPopup closeAddAccount={closeAddAccount}/>}
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
       {/* Header Section */}
       <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="relative z-10">
@@ -205,7 +205,7 @@ export default function AccountCards() {
               return (
                 <div
                   key={index}
-                  className="group bg-[#1a1a1a] border border-[#30363d] rounded-2xl p-4 hover:border-[#21262d] hover:shadow-lg transition-all duration-300 relative overflow-hidden min-w-[350px]"
+                  className="group bg-[#151922] border border-[#2E3542] rounded-2xl p-4 hover:border-[#1B202A] hover:shadow-lg transition-all duration-300 relative overflow-hidden min-w-[350px]"
                 >
                   {/* Gradient accent */}
                   <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
@@ -275,7 +275,7 @@ export default function AccountCards() {
 
                   {/* Account details */}
                   <div className="space-y-2">
-                    <div className="flex items-center gap-3 p-2 bg-[#161b22] rounded-xl border border-[#30363d]">
+                    <div className="flex items-center gap-3 p-2 bg-[#151922] rounded-xl border border-[#2E3542]">
                       <Building className="w-4 h-4 text-gray-400" />
                       <div>
                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Brand</p>
@@ -283,7 +283,7 @@ export default function AccountCards() {
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 p-2 bg-[#161b22] rounded-xl border border-[#30363d]">
+                    <div className="flex items-center gap-3 p-2 bg-[#151922] rounded-xl border border-[#2E3542]">
                       <Globe className="w-4 h-4 text-gray-400" />
                       <div>
                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Region</p>
@@ -291,7 +291,7 @@ export default function AccountCards() {
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 p-2 bg-[#161b22] rounded-xl border border-[#30363d]">
+                    <div className="flex items-center gap-3 p-2 bg-[#151922] rounded-xl border border-[#2E3542]">
                       <MapPin className="w-4 h-4 text-gray-400" />
                       <div>
                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Marketplace</p>
@@ -304,7 +304,7 @@ export default function AccountCards() {
 
                   {/* Connection Button */}
                   {buttonInfo && (
-                    <div className="mt-4 pt-3 border-t border-[#30363d]">
+                    <div className="mt-4 pt-3 border-t border-[#2E3542]">
                       <button
                         onClick={() => handleConnectAccount(account.country, account.region, account.SpAPIrefreshTokenStatus)}
                         className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl font-medium text-sm whitespace-nowrap ${buttonInfo.color.replace('bg-gradient-to-r ', 'bg-').replace('hover:from-', 'hover:bg-').replace('hover:to-', '').replace('from-', '').replace('to-', '').replace('via-', '')}`}
@@ -321,7 +321,7 @@ export default function AccountCards() {
         ) : (
           /* Empty state */
           <div className="text-center py-8">
-            <div className="w-16 h-16 bg-[#1a1a1a] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#30363d]">
+            <div className="w-16 h-16 bg-[#151922] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#2E3542]">
               <Link className="w-8 h-8 text-gray-500" />
             </div>
             <h3 className="text-lg font-semibold text-gray-100 mb-2">No accounts connected</h3>

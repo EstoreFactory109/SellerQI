@@ -113,7 +113,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             className="absolute inset-0"
-            style={{ background: 'rgba(4,6,10,.6)', backdropFilter: 'blur(2px)' }}
+            style={{ background: 'rgba(14, 17, 22,.6)', backdropFilter: 'blur(2px)' }}
             onClick={onClose}
           />
           <motion.div
@@ -122,10 +122,10 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
             exit={{ x: 420 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
             className="relative h-full flex flex-col"
-            style={{ width: 420, maxWidth: '100vw', background: '#0E121A', borderLeft: `1px solid ${COLORS.border}` }}
+            style={{ width: 420, maxWidth: '100vw', background: '#0E1116', borderLeft: `1px solid ${COLORS.border}` }}
           >
             <div className="flex items-center gap-2.5" style={{ padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
-              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-[13px] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#061021' }}>
+              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-[13px] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#fff' }}>
                 Q
               </div>
               <div className="flex-1 min-w-0">
@@ -173,7 +173,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
                     borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
                     background: m.role === 'user' ? COLORS.surfaceElevated : COLORS.surface,
                     border: m.role === 'user' ? 'none' : `1px solid ${COLORS.border}`,
-                    color: '#E2E7F0',
+                    color: '#D5DAE1',
                     whiteSpace: 'pre-wrap',
                   }}
                 >
@@ -207,7 +207,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
                   type="submit"
                   disabled={isLoading || !input.trim()}
                   className="w-[26px] h-[26px] rounded-md flex items-center justify-center flex-shrink-0 disabled:opacity-40"
-                  style={{ background: COLORS.accent, color: '#061021' }}
+                  style={{ background: COLORS.accent, color: '#fff' }}
                 >
                   <Send className="w-3 h-3" />
                 </button>

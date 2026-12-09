@@ -27,7 +27,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         </p>
       </div>
 
-      <div className="bg-[#0d1117] border border-[#30363d] rounded-lg p-4 flex flex-col gap-2">
+      <div className="bg-[#0E1116] border border-[#2E3542] rounded-lg p-4 flex flex-col gap-2">
         {checklist.map((item) => (
           <div key={item.label} className="flex items-center gap-2 text-sm">
             {item.done ? (
@@ -40,7 +40,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         ))}
       </div>
 
-      <div className="rounded-lg overflow-hidden border border-[#30363d]">
+      <div className="rounded-lg overflow-hidden border border-[#2E3542]">
         <CalendlyWidget />
       </div>
 

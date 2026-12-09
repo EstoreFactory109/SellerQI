@@ -279,7 +279,7 @@ export default function AccountHealthDashboard() {
                         <button
                             onClick={() => window.location.reload()}
                             className="px-4 py-1.5 rounded text-xs transition-all font-medium"
-                            style={{ background: COLORS.accent, color: '#061021' }}
+                            style={{ background: COLORS.accent, color: '#fff' }}
                         >
                             Refresh Page
                         </button>
@@ -435,7 +435,7 @@ export default function AccountHealthDashboard() {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors"
-                                                style={{ background: COLORS.accent, color: '#061021' }}
+                                                style={{ background: COLORS.accent, color: '#fff' }}
                                             >
                                                 Open Seller Central
                                                 <ExternalLink size={12} />

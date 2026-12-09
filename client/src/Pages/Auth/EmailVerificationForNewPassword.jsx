@@ -78,7 +78,7 @@ const EmailVerificationForNewPassword = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center relative overflow-hidden">
+        <div className="min-h-screen bg-[#0E1116] flex items-center justify-center relative overflow-hidden">
             {/* Form Section */}
             <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
                 <div className="w-full max-w-lg">
@@ -86,7 +86,7 @@ const EmailVerificationForNewPassword = () => {
                         initial={{ opacity: 0, y: 30, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={{ duration: 0.8, type: "spring", stiffness: 100 }}
-                        className="bg-[#161b22] rounded-3xl border border-[#30363d] p-8 relative overflow-hidden"
+                        className="bg-[#151922] rounded-3xl border border-[#2E3542] p-8 relative overflow-hidden"
                     >
                         {/* Logo and Header */}
                         <div className="relative text-center mb-8">
@@ -95,7 +95,7 @@ const EmailVerificationForNewPassword = () => {
                                 initial={{ scale: 0, rotate: -180 }}
                                 animate={{ scale: 1, rotate: 0 }}
                                 transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
-                                className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full mb-6 shadow-lg"
+                                className="inline-flex items-center justify-center w-20 h-20 bg-[#E5484D] rounded-full mb-6 shadow-lg"
                             >
                                 <Shield className="w-10 h-10 text-white" />
                             </motion.div>
@@ -184,10 +184,10 @@ const EmailVerificationForNewPassword = () => {
                                         value={email}
                                         onChange={handleChange}
                                         onFocus={handleFocus}
-                                        className={`relative w-full pl-12 pr-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#21262d] text-gray-100 placeholder-gray-500 ${
+                                        className={`relative w-full pl-12 pr-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#1B202A] text-gray-100 placeholder-gray-500 ${
                                             errors.email 
                                                 ? 'border-red-500 bg-red-500/10 focus:border-red-500 focus:ring-red-500/20' 
-                                                : 'border-[#30363d] hover:border-gray-500'
+                                                : 'border-[#2E3542] hover:border-gray-500'
                                         }`}
                                         placeholder="Enter your email address"
                                     />
@@ -214,7 +214,7 @@ const EmailVerificationForNewPassword = () => {
                                 className={`relative w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden group ${
                                     loading
                                         ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transform hover:scale-[1.02] active:scale-[0.98]'
+                                        : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transform hover:scale-[1.02] active:scale-[0.98]'
                                 }`}
                             >
                                 {!loading && (
@@ -278,7 +278,7 @@ const EmailVerificationForNewPassword = () => {
                                 transition={{ delay: 1.3, duration: 0.5 }}
                                 className="text-center pt-4"
                             >
-                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#21262d] border border-[#30363d] hover:bg-[#1c2128] transition-all duration-300">
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1B202A] border border-[#2E3542] hover:bg-[#1B202A] transition-all duration-300">
                                     <span className="text-gray-400 text-sm">Remember your password?</span>
                                     <button
                                         type="button"

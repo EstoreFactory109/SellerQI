@@ -138,7 +138,7 @@ const ResetPassword = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#1a1a1a] relative overflow-hidden">
+        <div className="min-h-screen bg-[#0E1116] relative overflow-hidden">
             {/* Loading Screen */}
             <AnimatePresence>
                 {verifyingCode && (
@@ -147,16 +147,16 @@ const ResetPassword = () => {
                         initial={{ opacity: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 1, ease: "easeInOut" }}
-                        className="fixed inset-0 z-50 bg-[#1a1a1a] flex justify-center items-center"
+                        className="fixed inset-0 z-50 bg-[#151922] flex justify-center items-center"
                     >
                         <motion.div
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="flex flex-col items-center gap-8 p-8 bg-[#161b22] backdrop-blur-xl rounded-3xl border border-[#30363d] shadow-2xl"
+                            className="flex flex-col items-center gap-8 p-8 bg-[#151922] backdrop-blur-xl rounded-3xl border border-[#2E3542] shadow-2xl"
                         >
                             <div className="relative">
                                 <RingLoader 
-                                    color="#3b82f6" 
+                                    color="#E5484D" 
                                     size={80} 
                                     speedMultiplier={1.2}
                                 />
@@ -187,7 +187,7 @@ const ResetPassword = () => {
                         initial={{ opacity: 0, y: 30, scale: 0.9 }}
                         animate={{ opacity: verifyingCode ? 0 : 1, y: verifyingCode ? 30 : 0, scale: verifyingCode ? 0.9 : 1 }}
                         transition={{ duration: 0.8, type: "spring", stiffness: 100, delay: verifyingCode ? 0 : 1.2 }}
-                        className="bg-[#161b22] rounded-3xl border border-[#30363d] p-8 relative overflow-hidden"
+                        className="bg-[#151922] rounded-3xl border border-[#2E3542] p-8 relative overflow-hidden"
                     >
                         {/* Header */}
                         <div className="relative text-center mb-8">
@@ -196,7 +196,7 @@ const ResetPassword = () => {
                                 initial={{ scale: 0, rotate: -180 }}
                                 animate={{ scale: verifyingCode ? 0 : 1, rotate: verifyingCode ? -180 : 0 }}
                                 transition={{ delay: verifyingCode ? 0 : 1.5, type: "spring", stiffness: 200 }}
-                                className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full mb-6 shadow-lg"
+                                className="inline-flex items-center justify-center w-20 h-20 bg-[#E5484D] rounded-full mb-6 shadow-lg"
                             >
                                 <Key className="w-10 h-10 text-white" />
                             </motion.div>
@@ -275,12 +275,12 @@ const ResetPassword = () => {
                                         value={newPassword}
                                         onChange={handleChange}
                                         onFocus={() => handleFocus('newPassword')}
-                                        className={`w-full pl-12 pr-12 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#21262d] text-gray-100 placeholder-gray-500 ${
+                                        className={`w-full pl-12 pr-12 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#1B202A] text-gray-100 placeholder-gray-500 ${
                                             errors.newPassword || errors.mismatch || passwordIncomplete
                                                 ? 'border-red-500 bg-red-500/10'
                                                 : newPassword
                                                     ? 'border-green-500/60'
-                                                    : 'border-[#30363d] hover:border-gray-500'
+                                                    : 'border-[#2E3542] hover:border-gray-500'
                                         }`}
                                         placeholder="Enter your new password"
                                     />
@@ -308,10 +308,10 @@ const ResetPassword = () => {
                                         value={confirmPassword}
                                         onChange={handleChange}
                                         onFocus={() => handleFocus('confirmPassword')}
-                                        className={`w-full pl-12 pr-12 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#21262d] text-gray-100 placeholder-gray-500 ${
+                                        className={`w-full pl-12 pr-12 py-4 border-2 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-[#1B202A] text-gray-100 placeholder-gray-500 ${
                                             errors.confirmPassword || errors.mismatch
                                                 ? 'border-red-500 bg-red-500/10' 
-                                                : 'border-[#30363d] hover:border-gray-500'
+                                                : 'border-[#2E3542] hover:border-gray-500'
                                         }`}
                                         placeholder="Confirm your new password"
                                     />
@@ -335,7 +335,7 @@ const ResetPassword = () => {
                                 className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-300 flex items-center justify-center gap-3 ${
                                     loading || successMessage
                                         ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30'
+                                        : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30'
                                 }`}
                             >
                                 {loading ? (

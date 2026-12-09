@@ -346,8 +346,8 @@ const KeywordAnalysisDashboard = () => {
       <div className="dashboard-container">
         <div className="container" style={{ padding: '10px 0' }}>
           <div className="rounded p-4 text-center" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-            <AlertCircle size={32} color="#F87171" className="mx-auto mb-2" />
-            <p style={{ color: '#F87171', fontSize: '12px' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
+            <AlertCircle size={32} color="#F2686C" className="mx-auto mb-2" />
+            <p style={{ color: '#F2686C', fontSize: '12px' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
           </div>
         </div>
       </div>
@@ -365,8 +365,8 @@ const KeywordAnalysisDashboard = () => {
           flexDirection: 'column',
           gap: '10px'
         }}>
-          <AlertCircle size={32} color="#F87171" />
-          <p style={{ color: '#F87171', fontSize: '12px' }}>{reduxError}</p>
+          <AlertCircle size={32} color="#F2686C" />
+          <p style={{ color: '#F2686C', fontSize: '12px' }}>{reduxError}</p>
         </div>
       </div>
     );
@@ -382,7 +382,7 @@ const KeywordAnalysisDashboard = () => {
           min-height: 100vh;
           background: ${COLORS.bgBase};
           padding: 10px;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-family: Inter, Helvetica, sans-serif;
         }
 
         .container {
@@ -461,7 +461,7 @@ const KeywordAnalysisDashboard = () => {
         .asin-filter-select:focus:not(:disabled) {
           outline: none;
           border-color: ${COLORS.accent};
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+          box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.2);
         }
 
         .asin-filter-select:disabled {
@@ -615,7 +615,7 @@ const KeywordAnalysisDashboard = () => {
         }
 
         tbody tr:hover {
-          background: #1A202B;
+          background: #1B202A;
         }
 
         .keyword-cell {
@@ -767,7 +767,7 @@ const KeywordAnalysisDashboard = () => {
                 gap: '6px',
                 padding: '6px 12px',
                 backgroundColor: COLORS.accent,
-                color: '#061021',
+                color: '#fff',
                 border: 'none',
                 borderRadius: '8px',
                 cursor: 'pointer',
@@ -775,7 +775,7 @@ const KeywordAnalysisDashboard = () => {
                 fontWeight: '600',
                 transition: 'background-color 0.2s'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#5A97F8'}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F2686C'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = COLORS.accent}
             >
               <Download size={14} />
@@ -964,8 +964,8 @@ const KeywordAnalysisDashboard = () => {
                             padding: '8px 10px',
                             textAlign: 'left',
                             border: 'none',
-                            background: isSelected ? 'rgba(59, 130, 246, 0.16)' : 'transparent',
-                            color: isSelected ? '#7EA8F8' : COLORS.textPrimary,
+                            background: isSelected ? 'rgba(229, 72, 77, 0.16)' : 'transparent',
+                            color: isSelected ? '#F2686C' : COLORS.textPrimary,
                             cursor: 'pointer',
                             fontSize: '11px',
                             transition: 'background-color 0.15s',
@@ -988,7 +988,7 @@ const KeywordAnalysisDashboard = () => {
                           {productName && (
                             <div style={{
                               fontSize: '10px',
-                              color: isSelected ? '#7EA8F8' : COLORS.textSecondary,
+                              color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap'
@@ -999,7 +999,7 @@ const KeywordAnalysisDashboard = () => {
                           {asinItem.keywordCount !== undefined && (
                             <div style={{
                               fontSize: '10px',
-                              color: isSelected ? '#7EA8F8' : COLORS.textSecondary,
+                              color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               marginTop: '2px'
                             }}>
                               {asinItem.keywordCount} keywords
@@ -1126,10 +1126,10 @@ const KeywordAnalysisDashboard = () => {
                             className="rank-pill"
                             style={
                               keyword.rank <= 5
-                                ? { background: 'rgba(34,197,94,.14)', color: COLORS.good }
+                                ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
                                 : keyword.rank <= 10
-                                  ? { background: 'rgba(245,166,35,.16)', color: COLORS.watch }
-                                  : { background: 'rgba(239,68,68,.14)', color: '#F87171' }
+                                  ? { background: 'rgba(247, 144, 9,.16)', color: COLORS.watch }
+                                  : { background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }
                             }
                           >
                             #{keyword.rank}
@@ -1147,7 +1147,7 @@ const KeywordAnalysisDashboard = () => {
                           <span style={{ fontSize: '13px', color: COLORS.textSecondary }}>
                             ${(keyword.suggestedBid.rangeStart / 100).toFixed(2)} - ${(keyword.suggestedBid.rangeEnd / 100).toFixed(2)}
                             <br />
-                            <span style={{ color: '#7EA8F8', fontWeight: 600 }}>
+                            <span style={{ color: '#F2686C', fontWeight: 600 }}>
                               Median: ${(keyword.suggestedBid.rangeMedian / 100).toFixed(2)}
                             </span>
                           </span>
@@ -1190,7 +1190,7 @@ const KeywordAnalysisDashboard = () => {
                   border: `1px solid ${COLORS.accent}`,
                   borderRadius: '4px',
                   background: loadingMoreKeywords ? COLORS.border : COLORS.accent,
-                  color: '#061021',
+                  color: '#fff',
                   cursor: loadingMoreKeywords ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1200,7 +1200,7 @@ const KeywordAnalysisDashboard = () => {
                   transition: 'background-color 0.2s'
                 }}
                 onMouseEnter={(e) => {
-                  if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = '#5A97F8';
+                  if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = '#F2686C';
                 }}
                 onMouseLeave={(e) => {
                   if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = COLORS.accent;

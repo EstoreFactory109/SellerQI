@@ -98,8 +98,8 @@ const PhoneNumberInput = ({
       <div className="flex">
         {/* Country Code Input */}
         <div className="relative">
-          <div className={`flex items-center gap-2 px-3 py-2.5 h-11 border rounded-l-lg bg-[#21262d] ${
-            errors.countryCode ? 'border-red-500 bg-red-500/10' : 'border-[#30363d]'
+          <div className={`flex items-center gap-2 px-3 py-2.5 h-11 border rounded-l-lg bg-[#1B202A] ${
+            errors.countryCode ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542]'
           }`}>
             <div className="w-5 h-4 flex items-center justify-center">
               {countryFlag.startsWith('http') ? (
@@ -140,7 +140,7 @@ const PhoneNumberInput = ({
             autoFocus={autoFocus}
             disabled={disabled}
             className={`w-full pl-10 pr-4 py-2.5 h-11 border-t border-r border-b rounded-r-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 disabled:opacity-60 ${
-              errors.phone ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+              errors.phone ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
             }`}
             placeholder={selectedCountry.placeholder}
             maxLength={selectedCountry.maxLength + Math.floor(selectedCountry.maxLength / 3)} // Extra space for formatting

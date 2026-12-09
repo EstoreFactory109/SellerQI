@@ -91,7 +91,7 @@ const SuggestionList = ({
           </div>
           <div className="text-right">
             <div className="text-[10px] uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>Total Issues</div>
-            <div className="text-base font-bold" style={{ color: totalIssuesCount > 0 ? '#F87171' : COLORS.good }}>
+            <div className="text-base font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
               {issuesLoading ? <Loader2 className="w-4 h-4 animate-spin inline" /> : totalIssuesCount}
             </div>
           </div>
@@ -120,28 +120,28 @@ const SuggestionList = ({
                   className="relative overflow-hidden rounded-lg"
                   style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '16px 20px 16px 22px' }}
                 >
-                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: '#EF4444' }} />
+                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: '#F04438' }} />
                   <div className="flex items-center gap-5 flex-wrap">
                     <div className="min-w-0 flex-1">
                       {row.lossAmount != null && (
-                        <div className="text-base font-bold" style={{ color: '#F87171', marginBottom: '3px' }}>
+                        <div className="text-base font-bold" style={{ color: '#F2686C', marginBottom: '3px' }}>
                           Losing ${Math.abs(row.lossAmount).toFixed(2)}
                         </div>
                       )}
                       <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '9px' }}>
                         <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>{row.productName}</span>
                         {row.asin !== '—' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ color: '#60a5fa', background: 'rgba(59,130,246,0.15)' }}>{row.asin}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ color: '#F2686C', background: 'rgba(229, 72, 77,0.15)' }}>{row.asin}</span>
                         )}
                       </div>
-                      <p className="text-[13px] leading-5" style={{ color: '#C7CFDD', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
+                      <p className="text-[13px] leading-5" style={{ color: '#D5DAE1', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
                     </div>
                     {onFixNow && (
                       <button
                         type="button"
                         onClick={() => onFixNow(row.asin)}
                         className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
-                        style={{ padding: '9px 15px', background: COLORS.accent, color: '#061021' }}
+                        style={{ padding: '9px 15px', background: COLORS.accent, color: '#fff' }}
                       >
                         Fix now
                       </button>
@@ -158,7 +158,7 @@ const SuggestionList = ({
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setShowAllSuggestions(!showAllSuggestions)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border"
-                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: '#60a5fa' }}
+                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: '#F2686C' }}
                 >
                   {showAllSuggestions ? (
                     <><ChevronUp className="w-3 h-3" /> Show Less</>
@@ -177,7 +177,7 @@ const SuggestionList = ({
                   onClick={onLoadMore}
                   disabled={issuesLoading}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: issuesLoading ? COLORS.textMuted : '#60a5fa' }}
+                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: issuesLoading ? COLORS.textMuted : '#F2686C' }}
                 >
                   {issuesLoading ? (
                     <><Loader2 className="w-3 h-3 animate-spin" /> Loading...</>

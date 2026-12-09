@@ -9,9 +9,9 @@ import KeywordListEditor, { parseKeywordLines } from './KeywordListEditor.jsx';
 import NewCampaignWizard from './NewCampaignWizard.jsx';
 
 const STATE_STYLE = {
-  ENABLED: { background: 'rgba(34,197,94,.14)', color: COLORS.good, label: 'Enabled' },
-  PAUSED: { background: 'rgba(165,174,192,.14)', color: COLORS.textSecondary, label: 'Paused' },
-  ARCHIVED: { background: 'rgba(239,68,68,.12)', color: COLORS.fix, label: 'Archived' },
+  ENABLED: { background: 'rgba(18, 183, 106,.14)', color: COLORS.good, label: 'Enabled' },
+  PAUSED: { background: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary, label: 'Paused' },
+  ARCHIVED: { background: 'rgba(229, 72, 77,.12)', color: COLORS.fix, label: 'Archived' },
 };
 const StateBadge = ({ state }) => {
   const s = STATE_STYLE[state] || STATE_STYLE.PAUSED;
@@ -169,7 +169,7 @@ const CampaignManager = ({ onChanged }) => {
           <p className="m-0 text-xs" style={{ color: COLORS.textSecondary }}>Live from Amazon Ads. Every change is shown to you for approval first.</p>
         </div>
         {can('ads.create_campaign') && (
-          <button type="button" onClick={() => setDialog({ kind: 'newCampaign' })} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+          <button type="button" onClick={() => setDialog({ kind: 'newCampaign' })} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
             <Plus size={14} /> New campaign
           </button>
         )}

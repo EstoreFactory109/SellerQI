@@ -2,21 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-/* App-wide dark theme (Ahrefs-style): minimal whitespace, professional */
+/* App-wide Bid Bison dark theme. Keep in step with tailwind.config.js and src/styles/tokens.js. */
 :root {
-  --bg-base: #1a1a1a;
-  --bg-surface: #161b22;
-  --bg-elevated: #21262d;
-  --border-dark: #30363d;
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted: #6e7681;
-  --accent: #388bfd;
-  --accent-hover: #58a6ff;
+  /* Bid Bison names */
+  --color-primary: #E5484D;
+  --color-primary-hover: #DC3E42;
+  --color-primary-active: #B92B31;
+  --color-primary-soft: rgba(229, 72, 77, 0.12);
+  --color-app-bg: #0E1116;
+  --color-surface: #151922;
+  --color-surface-raised: #1B202A;
+  --color-surface-muted: #242A35;
+  --color-border: #2E3542;
+  --color-border-strong: #3A4352;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #D5DAE1;
+  --color-text-muted: #9AA4B2;
+  --color-text-disabled: #6F7887;
+  --color-hover-bg: rgba(255, 255, 255, 0.06);
+  --color-success: #12B76A;
+  --color-warning: #F79009;
+  --color-error: #E5484D;
+  --color-info: #2E90FA;
+  --sidebar-width: 300px;
+
+  /* Names the app already used */
+  --bg-base: var(--color-app-bg);
+  --bg-surface: var(--color-surface);
+  --bg-elevated: var(--color-surface-raised);
+  --border-dark: var(--color-border);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-muted);
+  --text-muted: var(--color-text-disabled);
+  --accent: var(--color-primary);
+  --accent-hover: var(--color-primary-hover);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 html, body {
@@ -24,51 +48,63 @@ html, body {
   overflow-y: auto;
   max-width: 100vw;
   height: 100%;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
   overscroll-behavior-y: auto;
   overscroll-behavior-x: contain;
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-app-bg);
+  color: var(--color-text-primary);
+  font-family: Inter, Helvetica, sans-serif;
   scroll-behavior: smooth;
 }
 
 #root {
   height: 100%;
-  background-color: var(--bg-base);
+  background-color: var(--color-app-bg);
+}
+
+::selection {
+  background: rgba(229, 72, 77, 0.35);
+  color: #fff;
 }
 
 /* Form elements in dark theme */
+input, textarea, select, button {
+  font-family: inherit;
+}
 input, textarea, select {
-  color: var(--text-primary);
+  color: var(--color-text-primary);
 }
 input::placeholder, textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--color-text-disabled);
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.15rem rgba(229, 72, 77, 0.2);
 }
 
-/* Hide scrollbar for webkit browsers (Chrome, Safari, Opera) */
+/* Scrollbars: thin and themed, as in Bid Bison (6px, strong-border thumb). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-app-bg);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-disabled);
+}
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
-/* Hide scrollbars globally on all elements - but don't prevent scrolling */
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  /* Only apply overscroll-behavior to elements that explicitly need it */
-  /* overscroll-behavior removed from universal selector to allow normal scrolling */
-}
-
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
+  background: var(--color-app-bg);
 }
 
 /* Custom animations for ASINAnalyzer */
@@ -146,13 +182,13 @@ body::-webkit-scrollbar {
 }
 
 .esf-scroll--light {
-  scrollbar-color: rgba(31, 56, 100, 0.35) transparent;
+  scrollbar-color: rgba(58, 67, 82, 0.35) transparent;
 }
 .esf-scroll--light::-webkit-scrollbar-thumb {
-  background: rgba(31, 56, 100, 0.3);
+  background: rgba(58, 67, 82, 0.3);
 }
 .esf-scroll--light::-webkit-scrollbar-thumb:hover {
-  background: rgba(31, 56, 100, 0.5);
+  background: rgba(58, 67, 82, 0.5);
 }
 
 /* Line clamp utilities */
@@ -188,20 +224,18 @@ body::-webkit-scrollbar {
 }
 
 .scrollbar-thumb-gray-300::-webkit-scrollbar-thumb {
-  background-color: #30363d;
+  background-color: #3A4352;
   border-radius: 4px;
 }
 
 .scrollbar-track-gray-100::-webkit-scrollbar-track {
-  background-color: #161b22;
+  background-color: #151922;
   border-radius: 4px;
 }
 
 /* Ensure table scrolling works properly (scrollbar hidden) */
 .overflow-x-auto {
   overflow-x: auto !important;
-  scrollbar-width: none; /* Firefox - hide scrollbar */
-  -ms-overflow-style: none; /* IE and Edge - hide scrollbar */
   scroll-behavior: smooth;
   /* Prevent scroll chaining */
   overscroll-behavior-x: contain;
@@ -233,14 +267,6 @@ table {
   overflow: hidden;
 }
 
-/* Hide horizontal scrollbar for tables (but keep scrolling functionality) */
-.overflow-x-auto::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
 /* Prevent scroll chaining for all overflow containers - but allow scrolling */
 .overflow-y-auto,
 .overflow-x-auto,
@@ -265,3 +291,382 @@ table {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* =====================================================================================
+ * Bid Bison theme: animations and the shared layout pieces
+ * (ported from Bid Bison app/theme/GlobalStyle.tsx, public/assets/css/style.css and
+ * modules/layout/*). The layouts (main, admin, ESF, agency...) share these classes so the
+ * corners, borders and active states are the same everywhere.
+ * ===================================================================================== */
+
+/* Loading shimmer */
+.shinnerLoader {
+  -webkit-mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.11), #000 70%) right center / 300% 100%;
+  mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.11), #000 70%) right center / 300% 100%;
+  background-repeat: no-repeat;
+  animation: shinnerLoader 1.5s ease 0s infinite normal none running;
+}
+@keyframes shinnerLoader {
+  100% {
+    -webkit-mask-position: left center;
+    mask-position: left center;
+  }
+}
+
+/* Page and panel entrances */
+.fadeInLeftAllPage {
+  animation: fadeInLeftAllPage 0.5s both;
+}
+@keyframes fadeInLeftAllPage {
+  0% { opacity: 0; transform: translateX(100px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.fadeInLeftSidebar {
+  animation: fadeInLeftSidebar 0.5s both;
+}
+@keyframes fadeInLeftSidebar {
+  0% { opacity: 0; transform: translateX(-40px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.authFadeInBottomRuleFilter {
+  animation: authFadeInBottomRuleFilter 1s both;
+}
+@keyframes authFadeInBottomRuleFilter {
+  from { opacity: 0; transform: translateY(-10%); }
+  to { opacity: 1; }
+}
+.jello-horizontal {
+  animation: jello-horizontal 0.9s both;
+}
+@keyframes jello-horizontal {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+.flip-diagonal-1-bl {
+  animation: flip-diagonal-1-bl 1.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+@keyframes flip-diagonal-1-bl {
+  0% { transform: rotate3d(1, 1, 0, 0deg); }
+  100% { transform: rotate3d(1, 1, 0, -180deg); }
+}
+.slit-in-vertical {
+  animation: slit-in-vertical 0.45s ease-out both;
+}
+@keyframes slit-in-vertical {
+  0% { transform: translateZ(-800px) rotateY(90deg); opacity: 0; }
+  54% { transform: translateZ(-160px) rotateY(87deg); opacity: 1; }
+  100% { transform: translateZ(0) rotateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fadeInLeftAllPage, .fadeInLeftSidebar, .authFadeInBottomRuleFilter, .jello-horizontal,
+  .flip-diagonal-1-bl, .slit-in-vertical { animation: none; }
+}
+
+/* The brand splash: the product name drawn in as a red outline, then filled (Bid Bison's loader).
+   Used by <BrandSplash/> and by the static #boot-loader in index.html. */
+.bb-splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 200px;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+.bb-splash--full {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-app-bg);
+}
+.bb-splash svg {
+  font-family: Inter, Helvetica, sans-serif;
+  width: min(100%, 680px);
+  height: auto;
+  font-size: 96px;
+  font-weight: 800;
+  overflow: visible;
+}
+.bb-splash svg text,
+.bb-stroke {
+  /* paint-order: the fill (page colour while only the outline shows) is painted over the stroke,
+     so the font's overlapping contours (the bar of the e, the tail of the Q) never show as lines
+     inside the letters; only the outer half of the stroke remains. */
+  animation: bb-stroke 3s ease-in-out infinite;
+  paint-order: stroke fill;
+  stroke-width: 4;
+  stroke: #E5484D;
+}
+.bb-splash--done svg text {
+  animation: none;
+  clip-path: none;
+  opacity: 1;
+  fill: #E5484D;
+  stroke-width: 0;
+}
+@keyframes bb-stroke {
+  0%   { clip-path: inset(-10% 100% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; opacity: 1; }
+  38%  { clip-path: inset(-10% -4% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; }
+  55%  { clip-path: inset(-10% -4% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; }
+  75%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; stroke-width: 4; opacity: 1; }
+  92%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 1; }
+  100% { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 0; }
+}
+
+/* ---- Layout pieces ---------------------------------------------------------------- */
+
+/* Sidebar: surface, a hairline on the right, the 2px brand line on top (desktop). */
+.bb-aside {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+@media (min-width: 992px) {
+  .bb-aside { border-top: 2px solid var(--color-primary); }
+}
+
+/* The logo card hanging from the top of the sidebar: only the bottom corners are round. */
+.bb-logo-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+}
+
+/* The floating top bar: app background, hairline, bottom corners 20px. */
+.bb-header {
+  background: var(--color-app-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 20px 20px;
+}
+@media (max-width: 991.98px) {
+  .bb-header { border-radius: 0; }
+}
+
+/* Sidebar entries: .65rem corners; active = solid brand red with white text. */
+.bb-nav-item {
+  border-radius: 0.65rem;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.bb-nav-item:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-text-primary);
+}
+.bb-nav-item.is-active,
+.bb-nav-item[aria-current="page"] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.bb-nav-item.is-active svg,
+.bb-nav-item[aria-current="page"] svg {
+  color: #fff !important;
+}
+
+/* Cards: surface, hairline, 12px corners (Bid Bison .card). */
+.bb-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Folded corner on report cards (Bid Bison .cornerCardReport): a bent top-right corner. */
+.bb-corner-fold {
+  position: relative;
+}
+.bb-corner-fold::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 25px 25px 0;
+  border-color: transparent var(--color-app-bg) transparent transparent;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 0 12px 0 0;
+  z-index: 1;
+}
+.bb-corner-fold::after {
+  content: '';
+  width: 25px;
+  height: 25px;
+  background-image: linear-gradient(226deg, #7a7a7a, transparent, transparent);
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 0 12px 0 0;
+  z-index: 1;
+  animation: flip-diagonal-1-bl 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+
+/* Left tab on list rows (Bid Bison .bdr-left-user): a thin brand bar and a rounded notch. */
+.bb-row-tab {
+  position: relative;
+  z-index: 2;
+}
+.bb-row-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 27%;
+  width: 2px;
+  height: 30px;
+  background: var(--color-primary);
+  z-index: 9;
+}
+.bb-row-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 21%;
+  width: 42px;
+  height: 40px;
+  background: var(--color-surface-raised);
+  border-radius: 0 10px 10px 0;
+  z-index: -1;
+}
+
+/* Dashed row separators on tables, as in Bid Bison's .table-row-dashed. */
+.bb-table-dashed tbody tr {
+  border-bottom: 1px dashed var(--color-border);
+}
+
+/* Charts: Inter everywhere, like Bid Bison's Highcharts panels (ApexCharts and recharts default to Helvetica/Arial). */
+.apexcharts-canvas text,
+.apexcharts-tooltip,
+.apexcharts-legend-text,
+.recharts-wrapper text,
+.recharts-legend-item-text {
+  font-family: Inter, Helvetica, sans-serif !important;
+}
+.apexcharts-tooltip.apexcharts-theme-dark,
+.apexcharts-tooltip {
+  background: var(--color-surface-raised) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+.apexcharts-gridline { stroke: var(--color-border) !important; }
+
+/* ---- Profile page (Bid Bison's Profile Details look) --------------------------------- */
+.bb-profile { max-width: 860px; margin: 0 auto; }
+.bb-profile .profile-page-header {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-active) 100%);
+  border-radius: 12px 12px 0 0;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bb-profile .profile-page-header-icon {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.bb-profile .profile-page-header-title { font-size: 15px; font-weight: 700; margin: 0; color: #fff; line-height: 1.2; }
+.bb-profile .profile-page-header-sub { font-size: 12px; color: rgba(255, 255, 255, 0.78); margin: 2px 0 0; }
+.bb-profile .profile-body-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.bb-profile .profile-section-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.bb-profile .upload-label,
+.bb-profile .field-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+}
+.bb-profile .upload-label { margin-bottom: 10px; }
+.bb-profile .field-label { margin-bottom: 6px; }
+.bb-profile .upload-zone {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 10px;
+  padding: 28px 24px 22px;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 24px;
+}
+.bb-profile .upload-zone:hover { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.bb-profile .upload-avatar-img {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--color-primary); margin: 0 auto 12px; display: block;
+}
+.bb-profile .upload-avatar-initials {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--color-primary); color: #fff; font-size: 24px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+}
+.bb-profile .upload-hint { font-size: 13px; color: var(--color-text-muted); margin-bottom: 12px; }
+.bb-profile .upload-choose-btn {
+  display: inline-block; padding: 6px 18px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: 6px;
+  font-size: 13px; font-weight: 500; color: var(--color-text-secondary);
+  cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.bb-profile .upload-choose-btn:hover {
+  background: var(--color-hover-bg); border-color: var(--color-border-strong); color: var(--color-text-primary);
+}
+.bb-profile .profile-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .bb-profile .profile-form-grid { grid-template-columns: 1fr; } }
+.bb-profile .field-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: 8px;
+  padding: 0 10px 0 12px; height: 42px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.bb-profile .field-wrap:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.bb-profile .field-wrap.readonly:focus-within { border-color: var(--color-border); box-shadow: none; }
+.bb-profile .field-icon { color: var(--color-text-muted); flex-shrink: 0; width: 16px; display: flex; justify-content: center; }
+.bb-profile .field-input {
+  flex: 1; border: none; background: transparent; color: var(--color-text-primary);
+  font-size: 13px; font-weight: 500; padding: 0; outline: none; min-width: 0; height: 100%;
+}
+.bb-profile .field-input::placeholder { color: var(--color-text-disabled); font-weight: 400; }
+.bb-profile .field-input:read-only { color: var(--color-text-secondary); cursor: default; }
+.bb-profile .field-eye-btn {
+  background: none; border: none; padding: 4px; cursor: pointer; color: var(--color-text-muted);
+  border-radius: 4px; display: flex; align-items: center; transition: color 0.15s; flex-shrink: 0;
+}
+.bb-profile .field-eye-btn:hover { color: var(--color-text-primary); }
+.bb-profile .form-action-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+.bb-profile .btn-primary-action {
+  background: var(--color-primary); color: #fff; border: none; border-radius: 8px;
+  padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 160px;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(229, 72, 77, 0.22);
+}
+.bb-profile .btn-primary-action:hover:not(:disabled) { background: var(--color-primary-hover); box-shadow: 0 4px 14px rgba(229, 72, 77, 0.32); }
+.bb-profile .btn-primary-action:disabled { opacity: 0.62; cursor: not-allowed; }
+.bb-profile .pw-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.bb-profile .pw-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--color-primary); color: #fff; font-size: 17px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.bb-profile .pw-title { font-size: 14px; font-weight: 700; color: var(--color-text-primary); margin: 0 0 2px; line-height: 1.3; }
+.bb-profile .pw-sub { font-size: 12px; color: var(--color-text-muted); margin: 0; }
+.bb-profile .profile-note {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 20px;
+  background: var(--color-primary-soft); border: 1px solid rgba(229, 72, 77, 0.3);
+  border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--color-text-secondary);
+}
+.bb-profile .profile-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+.bb-profile .profile-alert.ok { background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.4); color: #12B76A; }
+.bb-profile .profile-alert.err { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); color: #F2686C; }

@@ -27,7 +27,7 @@ const Reports_First_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>${info.accountFinance.Gross_Profit}</p>
-           {/* <p className='text-[10px] text-[#68a88f] bg-[#edfdfb] w-12 h-4 px-1 rounded-full'>+2.50%</p>*/}
+           {/* <p className='text-[10px] text-[#98cabb] bg-[#ECFDF3] w-12 h-4 px-1 rounded-full'>+2.50%</p>*/}
           </div>
         </div>
         <hr className='hidden md:block w-[2px] h-[9vh] bg-slate-200 my-auto mx-2'/>
@@ -41,7 +41,7 @@ const Reports_First_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>${info.TotalWeeklySale}</p>
-           {/* <p className='text-[10px] text-[#d87a81] bg-[#fef2ef] w-12 h-4 px-1 rounded-full'>-15.05%</p>*/}
+           {/* <p className='text-[10px] text-[#ca8787] bg-[#fef2ef] w-12 h-4 px-1 rounded-full'>-15.05%</p>*/}
           </div>
         </div>
         <hr className='hidden md:block w-[2px] h-[9vh] bg-slate-200 my-auto mx-2'/>
@@ -55,7 +55,7 @@ const Reports_First_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>{info.productsWithOutBuyboxError}</p>
-           { /*<p className='text-[10px] text-[#68a88f] bg-[#edfdfb] w-8 h-4 px-2 rounded-full'>+2</p>*/}
+           { /*<p className='text-[10px] text-[#98cabb] bg-[#ECFDF3] w-8 h-4 px-2 rounded-full'>+2</p>*/}
           </div>
         </div>
         <hr className='hidden md:block w-[2px] h-[9vh] bg-slate-200 my-auto mx-2'/>

@@ -53,8 +53,8 @@ const [loading, setLoading] = useState(false);
   return (
     <div className='w-full h-full flex items-center justify-center z-[99] fixed top-0 left-0 right-0 bg-black/50'>
 
-      <div className="text-center bg-[#161b22] w-[40rem] h-[27rem] flex flex-col justify-center items-center rounded-lg border-[#30363d] border-2">
-        <div className="w-[50%] h-[72%] rounded-full bg-[#1a1a1a] mx-auto overflow-hidden border-2 border-[#30363d] shadow-md relative">
+      <div className="text-center bg-[#151922] w-[40rem] h-[27rem] flex flex-col justify-center items-center rounded-lg border-[#2E3542] border-2">
+        <div className="w-[50%] h-[72%] rounded-full bg-[#151922] mx-auto overflow-hidden border-2 border-[#2E3542] shadow-md relative">
           <Cropper
             image={imageSrc}
             crop={crop}
@@ -94,7 +94,7 @@ const [loading, setLoading] = useState(false);
         </button>
         <button
           onClick={close}
-          className="w-[8rem] mt-4 px-5 py-2 bg-[#30363d] text-gray-200 font-medium rounded transition hover:bg-[#21262d]"
+          className="w-[8rem] mt-4 px-5 py-2 bg-[#2E3542] text-gray-200 font-medium rounded transition hover:bg-[#1B202A]"
         >
           Cancel
         </button>

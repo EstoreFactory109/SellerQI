@@ -113,7 +113,7 @@ export default function FixItSuccess() {
               type="button"
               onClick={backToTasks}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold"
-              style={{ background: COLORS.accent, color: '#061021' }}
+              style={{ background: COLORS.accent, color: '#fff' }}
             >
               Back to Tasks
             </button>

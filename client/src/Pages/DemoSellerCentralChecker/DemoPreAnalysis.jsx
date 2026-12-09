@@ -704,14 +704,14 @@ export default function PreAnalysis() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#1a1a1a', padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         {/* Header Section */}
-        <div style={{ background: '#161b22', padding: '10px 15px', borderRadius: '6px', border: '1px solid #30363d', marginBottom: '10px' }}>
+        <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', marginBottom: '10px' }}>
           <div className='flex items-center gap-2'>
-            <FileText className="w-4 h-4" style={{ color: '#60a5fa' }} />
+            <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
-              <h1 className='text-base font-bold' style={{ color: '#f3f4f6' }}>Listing Analyzer</h1>
+              <h1 className='text-base font-bold' style={{ color: '#F8FAFC' }}>Listing Analyzer</h1>
             </div>
           </div>
         </div>
@@ -724,18 +724,18 @@ export default function PreAnalysis() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            style={{ background: '#161b22', borderLeft: '3px solid #3b82f6', borderRadius: '6px', padding: '10px 12px', marginBottom: '10px', border: '1px solid #30363d' }}
+            style={{ background: '#151922', borderLeft: '3px solid #E5484D', borderRadius: '6px', padding: '10px 12px', marginBottom: '10px', border: '1px solid #2E3542' }}
           >
             <div className="flex items-start gap-2">
-              <Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+              <Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
               <div className="flex-1">
-                <h3 className="font-semibold text-xs mb-1" style={{ color: '#f3f4f6' }}>What is Listing Analyzer?</h3>
-                <p className="text-[11px] leading-relaxed mb-2" style={{ color: '#9ca3af' }}>
+                <h3 className="font-semibold text-xs mb-1" style={{ color: '#F8FAFC' }}>What is Listing Analyzer?</h3>
+                <p className="text-[11px] leading-relaxed mb-2" style={{ color: '#9AA4B2' }}>
                   Listing Analyzer helps you identify potential ranking issues before listing your product on Amazon. 
                   Fill in any product details below, and we'll instantly analyze them for common ranking errors and optimization opportunities.
                 </p>
-                <div className="flex items-center gap-1.5 text-[10px] font-medium" style={{ color: '#60a5fa' }}>
-                  <div className="w-1 h-1 rounded-full" style={{ background: '#3b82f6' }}></div>
+                <div className="flex items-center gap-1.5 text-[10px] font-medium" style={{ color: '#F2686C' }}>
+                  <div className="w-1 h-1 rounded-full" style={{ background: '#E5484D' }}></div>
                   <span>Fill at least one field to get started</span>
                 </div>
               </div>
@@ -748,14 +748,14 @@ export default function PreAnalysis() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             onSubmit={handleSubmit}
-            style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', padding: '12px', marginBottom: '10px' }}
+            style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}
             className="space-y-4"
           >
         {/* Product Title */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 mb-2">
-            <FileText className="w-4 h-4" style={{ color: '#60a5fa' }} />
-            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Product Title</h2>
+            <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
+            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Product Title</h2>
           </div>
           <div className="space-y-1.5">
             <input
@@ -765,21 +765,21 @@ export default function PreAnalysis() {
               onChange={handleChange}
               className="w-full rounded-lg px-3 py-2 text-xs transition-all duration-300"
               style={{ 
-                background: '#1a1a1a', 
-                border: `1px solid ${errors.product_title ? '#60a5fa' : '#30363d'}`, 
-                color: '#f3f4f6',
-                placeholder: '#6b7280'
+                background: '#151922', 
+                border: `1px solid ${errors.product_title ? '#F2686C' : '#2E3542'}`, 
+                color: '#F8FAFC',
+                placeholder: '#6F7887'
               }}
               placeholder="Enter your product title here..."
-              onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-              onBlur={(e) => e.target.style.borderColor = errors.product_title ? '#60a5fa' : '#30363d'}
+              onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+              onBlur={(e) => e.target.style.borderColor = errors.product_title ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9ca3af' }}>
+              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.product_title.length} characters
               </p>
               {errors.product_title && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#60a5fa' }}>
+                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.product_title}
                 </p>
@@ -791,8 +791,8 @@ export default function PreAnalysis() {
         {/* Backend Keywords Section */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 mb-2">
-            <Tag className="w-4 h-4" style={{ color: '#60a5fa' }} />
-            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Backend Keywords</h2>
+            <Tag className="w-4 h-4" style={{ color: '#F2686C' }} />
+            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Backend Keywords</h2>
           </div>
           <div className="space-y-1.5">
             <textarea
@@ -802,31 +802,31 @@ export default function PreAnalysis() {
               rows={4}
               className="w-full rounded-lg px-3 py-2 text-xs transition-all duration-300 resize-none"
               style={{ 
-                background: '#1a1a1a', 
-                border: `1px solid ${errors.backendKeywords ? '#60a5fa' : '#30363d'}`, 
-                color: '#f3f4f6'
+                background: '#151922', 
+                border: `1px solid ${errors.backendKeywords ? '#F2686C' : '#2E3542'}`, 
+                color: '#F8FAFC'
               }}
               placeholder="Enter backend keywords/search terms separated by commas or spaces..."
-              onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-              onBlur={(e) => e.target.style.borderColor = errors.backendKeywords ? '#60a5fa' : '#30363d'}
+              onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+              onBlur={(e) => e.target.style.borderColor = errors.backendKeywords ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9ca3af' }}>
+              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.backendKeywords.length} characters
               </p>
               {errors.backendKeywords && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#60a5fa' }}>
+                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.backendKeywords}
                 </p>
               )}
             </div>
-            <div className="rounded-lg p-2" style={{ background: '#21262d', border: '1px solid #30363d' }}>
+            <div className="rounded-lg p-2" style={{ background: '#1B202A', border: '1px solid #2E3542' }}>
               <div className="flex items-start gap-1.5">
-                <Info className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                <Info className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                 <div>
-                  <p className="text-[10px] font-semibold mb-0.5" style={{ color: '#f3f4f6' }}>Pro Tip</p>
-                  <p className="text-[10px] leading-relaxed" style={{ color: '#9ca3af' }}>
+                  <p className="text-[10px] font-semibold mb-0.5" style={{ color: '#F8FAFC' }}>Pro Tip</p>
+                  <p className="text-[10px] leading-relaxed" style={{ color: '#9AA4B2' }}>
                     Include synonyms, alternate terms, and relevant keywords. Each word should be unique (no duplicates) for maximum effectiveness.
                   </p>
                 </div>
@@ -838,14 +838,14 @@ export default function PreAnalysis() {
         {/* Bullet Points Section */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 mb-2">
-            <FileText className="w-4 h-4" style={{ color: '#60a5fa' }} />
-            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Bullet Points</h2>
+            <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
+            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Bullet Points</h2>
           </div>
           <div className="space-y-2">
             {form.about_product.map((bullet, index) => (
               <div key={index} className="relative group">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[11px] font-semibold" style={{ color: '#f3f4f6' }}>
+                  <label className="block text-[11px] font-semibold" style={{ color: '#F8FAFC' }}>
                     Bullet Point {index + 1}
                   </label>
                   {form.about_product.length > 1 && (
@@ -853,8 +853,8 @@ export default function PreAnalysis() {
                       type="button"
                       onClick={() => removeBulletPoint(index)}
                       className="text-[10px] font-medium px-2 py-1 rounded transition-colors"
-                      style={{ color: '#60a5fa' }}
-                      onMouseEnter={(e) => e.target.style.background = 'rgba(96, 165, 250, 0.2)'}
+                      style={{ color: '#F2686C' }}
+                      onMouseEnter={(e) => e.target.style.background = 'rgba(242, 104, 108, 0.2)'}
                       onMouseLeave={(e) => e.target.style.background = 'transparent'}
                     >
                       Remove
@@ -867,15 +867,15 @@ export default function PreAnalysis() {
                   rows={2}
                   className="w-full rounded-lg px-3 py-2 text-xs transition-all duration-300 resize-none"
                   style={{ 
-                    background: '#1a1a1a', 
-                    border: '1px solid #30363d', 
-                    color: '#f3f4f6'
+                    background: '#151922', 
+                    border: '1px solid #2E3542', 
+                    color: '#F8FAFC'
                   }}
                   placeholder={`Enter key feature ${index + 1}...`}
-                  onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                  onBlur={(e) => e.target.style.borderColor = '#30363d'}
+                  onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+                  onBlur={(e) => e.target.style.borderColor = '#2E3542'}
                 />
-                <p className="text-[10px] font-medium mt-1" style={{ color: '#9ca3af' }}>
+                <p className="text-[10px] font-medium mt-1" style={{ color: '#9AA4B2' }}>
                   {bullet.length} characters
                 </p>
               </div>
@@ -885,19 +885,19 @@ export default function PreAnalysis() {
               onClick={addBulletPoint}
               className="w-full py-2 px-3 border border-dashed rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-300"
               style={{ 
-                borderColor: '#30363d', 
-                color: '#9ca3af',
-                background: '#1a1a1a'
+                borderColor: '#2E3542', 
+                color: '#9AA4B2',
+                background: '#151922'
               }}
               onMouseEnter={(e) => {
-                e.target.style.borderColor = '#60a5fa';
-                e.target.style.color = '#60a5fa';
-                e.target.style.background = 'rgba(96, 165, 250, 0.1)';
+                e.target.style.borderColor = '#F2686C';
+                e.target.style.color = '#F2686C';
+                e.target.style.background = 'rgba(242, 104, 108, 0.1)';
               }}
               onMouseLeave={(e) => {
-                e.target.style.borderColor = '#30363d';
-                e.target.style.color = '#9ca3af';
-                e.target.style.background = '#1a1a1a';
+                e.target.style.borderColor = '#2E3542';
+                e.target.style.color = '#9AA4B2';
+                e.target.style.background = '#151922';
               }}
             >
               <span className="text-sm">+</span>
@@ -909,8 +909,8 @@ export default function PreAnalysis() {
         {/* Product Description */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 mb-2">
-            <FileText className="w-4 h-4" style={{ color: '#60a5fa' }} />
-            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Product Description</h2>
+            <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
+            <h2 className="text-xs font-bold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Product Description</h2>
           </div>
           <div className="space-y-1.5">
             <textarea
@@ -920,20 +920,20 @@ export default function PreAnalysis() {
               rows={6}
               className="w-full rounded-lg px-3 py-2 text-xs transition-all duration-300 resize-none"
               style={{ 
-                background: '#1a1a1a', 
-                border: `1px solid ${errors.product_description ? '#60a5fa' : '#30363d'}`, 
-                color: '#f3f4f6'
+                background: '#151922', 
+                border: `1px solid ${errors.product_description ? '#F2686C' : '#2E3542'}`, 
+                color: '#F8FAFC'
               }}
               placeholder="Enter your product description. Include features, benefits, specifications, and usage instructions..."
-              onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-              onBlur={(e) => e.target.style.borderColor = errors.product_description ? '#60a5fa' : '#30363d'}
+              onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+              onBlur={(e) => e.target.style.borderColor = errors.product_description ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9ca3af' }}>
+              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.product_description.length} characters
               </p>
               {errors.product_description && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#60a5fa' }}>
+                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.product_description}
                 </p>
@@ -948,31 +948,31 @@ export default function PreAnalysis() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="rounded-lg p-2"
-            style={{ background: 'rgba(96, 165, 250, 0.2)', borderLeft: '3px solid #60a5fa', border: '1px solid rgba(96, 165, 250, 0.3)' }}
+            style={{ background: 'rgba(242, 104, 108, 0.2)', borderLeft: '3px solid #F2686C', border: '1px solid rgba(242, 104, 108, 0.3)' }}
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
               <div>
-                <h4 className="font-semibold text-xs mb-0.5" style={{ color: '#60a5fa' }}>Validation Error</h4>
-                <p className="text-[11px]" style={{ color: '#60a5fa' }}>{errors.general}</p>
+                <h4 className="font-semibold text-xs mb-0.5" style={{ color: '#F2686C' }}>Validation Error</h4>
+                <p className="text-[11px]" style={{ color: '#F2686C' }}>{errors.general}</p>
               </div>
             </div>
           </motion.div>
         )}
 
         {/* Submit Button */}
-        <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t" style={{ borderColor: '#30363d' }}>
+        <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t" style={{ borderColor: '#2E3542' }}>
           <button
             type="submit"
             disabled={isSubmitting}
             className="flex-1 py-2 px-4 rounded-lg font-medium text-xs transition-all duration-300 flex items-center justify-center gap-2"
             style={{ 
-              background: isSubmitting ? '#6b7280' : '#3b82f6', 
+              background: isSubmitting ? '#6F7887' : '#E5484D', 
               color: 'white',
               cursor: isSubmitting ? 'not-allowed' : 'pointer'
             }}
-            onMouseEnter={(e) => !isSubmitting && (e.target.style.background = '#2563eb')}
-            onMouseLeave={(e) => !isSubmitting && (e.target.style.background = '#3b82f6')}
+            onMouseEnter={(e) => !isSubmitting && (e.target.style.background = '#DC3E42')}
+            onMouseLeave={(e) => !isSubmitting && (e.target.style.background = '#E5484D')}
           >
             {isSubmitting ? (
               <>
@@ -999,9 +999,9 @@ export default function PreAnalysis() {
               setAnalysisResults(null);
             }}
             className="px-4 py-2 rounded-lg font-medium text-xs transition-all duration-300"
-            style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-            onMouseEnter={(e) => e.target.style.borderColor = '#3b82f6'}
-            onMouseLeave={(e) => e.target.style.borderColor = '#30363d'}
+            style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+            onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'}
+            onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}
           >
             Clear Form
           </button>

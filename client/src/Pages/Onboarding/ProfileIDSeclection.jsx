@@ -13,7 +13,7 @@ import { COLORS } from '../../Components/Shared/index.js';
 import { loadAdsProfiles } from '../../utils/adsProfiles.js';
 
 // Matches the onboarding shell's inset panel shade.
-const PANEL_BG = '#10141C';
+const PANEL_BG = '#151922';
 
 
 const ProfileIDSelection = () => {
@@ -542,7 +542,7 @@ const ProfileIDSelection = () => {
             <div style={{ marginBottom: 22 }}>
               <div
                 className="inline-flex items-center gap-2"
-                style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(59,130,246,.12)', color: '#7EA8F8', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
+                style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
               >
                 Step 3 of 5 · Almost done
               </div>
@@ -561,7 +561,7 @@ const ProfileIDSelection = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 className="flex items-center gap-3"
-                style={{ marginBottom: 16, padding: 14, borderRadius: 11, background: 'rgba(245,166,35,.1)', border: '1px solid rgba(245,166,35,.35)' }}
+                style={{ marginBottom: 16, padding: 14, borderRadius: 11, background: 'rgba(247, 144, 9,.1)', border: '1px solid rgba(247, 144, 9,.35)' }}
               >
                 <motion.div
                   className="flex-shrink-0"
@@ -585,7 +585,7 @@ const ProfileIDSelection = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 className="flex items-center gap-3"
-                style={{ marginBottom: 16, padding: 14, borderRadius: 11, background: 'rgba(59,130,246,.1)', border: '1px solid rgba(59,130,246,.4)' }}
+                style={{ marginBottom: 16, padding: 14, borderRadius: 11, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
               >
                 <motion.div
                   className="flex-shrink-0"
@@ -594,7 +594,7 @@ const ProfileIDSelection = () => {
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                 />
                 <div className="flex-1">
-                  <h3 style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 600, color: '#7EA8F8' }}>Analysis started</h3>
+                  <h3 style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 600, color: '#F2686C' }}>Analysis started</h3>
                   <p style={{ margin: 0, fontSize: 12, color: COLORS.textSecondary }}>
                     The scan is running in the background. Taking you to the plan step…
                   </p>
@@ -606,10 +606,10 @@ const ProfileIDSelection = () => {
                 mismatches Seller and Advertising data, so it's called out before the list. */}
             <div
               className="flex items-start gap-2.5"
-              style={{ padding: '13px 15px', border: '1px solid rgba(245,166,35,.3)', borderRadius: 11, background: 'rgba(245,166,35,.07)', marginBottom: 16 }}
+              style={{ padding: '13px 15px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 11, background: 'rgba(247, 144, 9,.07)', marginBottom: 16 }}
             >
               <AlertTriangle className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.watch, marginTop: 1 }} />
-              <div style={{ fontSize: 13, lineHeight: '20px', color: '#C7CFDD' }}>
+              <div style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>
                 <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Pick one profile, from the same account.</span>{' '}
                 Only one advertising profile can be connected, and it must belong to the same Amazon account and
                 marketplace{connectedCountry ? <> you connected as Seller Central (<span style={{ color: COLORS.textPrimary, fontWeight: 500 }}>{connectedCountry}</span>)</> : ' you connected as Seller Central'}.
@@ -647,7 +647,7 @@ const ProfileIDSelection = () => {
               >
                 <div
                   className="mx-auto flex items-center justify-center"
-                  style={{ width: 40, height: 40, borderRadius: 11, background: 'rgba(245,166,35,.14)', marginBottom: 14 }}
+                  style={{ width: 40, height: 40, borderRadius: 11, background: 'rgba(247, 144, 9,.14)', marginBottom: 14 }}
                 >
                   <User className="w-5 h-5" style={{ color: COLORS.watch }} />
                 </div>
@@ -688,7 +688,7 @@ const ProfileIDSelection = () => {
                     style={{
                       padding: '11px 18px', border: 0, borderRadius: 9,
                       background: (loading || waitingForAnalysis) ? COLORS.surfaceElevated : COLORS.accent,
-                      color: (loading || waitingForAnalysis) ? COLORS.textMuted : '#061021',
+                      color: (loading || waitingForAnalysis) ? COLORS.textMuted : '#fff',
                       fontSize: 13, fontWeight: 600,
                       cursor: (loading || waitingForAnalysis) ? 'not-allowed' : 'pointer',
                     }}
@@ -740,9 +740,9 @@ const ProfileIDSelection = () => {
                                 className="transition-colors cursor-pointer"
                                 style={{
                                   borderBottom: `1px solid ${COLORS.border}`,
-                                  background: isSelected ? 'rgba(59,130,246,.10)' : 'transparent',
+                                  background: isSelected ? 'rgba(229, 72, 77,.10)' : 'transparent',
                                 }}
-                                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#1A202B'; }}
+                                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#1B202A'; }}
                                 onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
                                 onClick={() => handleProfileSelect(profile)}
                               >
@@ -758,7 +758,7 @@ const ProfileIDSelection = () => {
                                         style={{
                                           padding: '1px 6px', borderRadius: 5, fontSize: 10, fontWeight: 700,
                                           letterSpacing: '.04em', textTransform: 'uppercase',
-                                          background: 'rgba(34,197,94,.16)', color: COLORS.good,
+                                          background: 'rgba(18, 183, 106,.16)', color: COLORS.good,
                                         }}
                                       >
                                         Matches your account
@@ -794,7 +794,7 @@ const ProfileIDSelection = () => {
                                         style={{
                                           padding: '1px 6px', borderRadius: 5, fontSize: 10, fontWeight: 700,
                                           letterSpacing: '.04em', textTransform: 'uppercase',
-                                          background: 'rgba(245,166,35,.16)', color: COLORS.watch,
+                                          background: 'rgba(247, 144, 9,.16)', color: COLORS.watch,
                                         }}
                                       >
                                         Different marketplace
@@ -816,7 +816,7 @@ const ProfileIDSelection = () => {
                                       fontSize: 12,
                                       fontWeight: 600,
                                       background: isSelected ? COLORS.accent : 'transparent',
-                                      color: isSelected ? '#061021' : COLORS.textSecondary,
+                                      color: isSelected ? '#fff' : COLORS.textSecondary,
                                       border: `1px solid ${isSelected ? COLORS.accent : COLORS.border}`,
                                     }}
                                   >
@@ -868,7 +868,7 @@ const ProfileIDSelection = () => {
                               style={{
                                 padding: '6px 11px', borderRadius: 8, fontSize: 12, fontWeight: 600,
                                 background: currentPage === page ? COLORS.accent : 'transparent',
-                                color: currentPage === page ? '#061021' : COLORS.textSecondary,
+                                color: currentPage === page ? '#fff' : COLORS.textSecondary,
                                 border: `1px solid ${currentPage === page ? COLORS.accent : 'transparent'}`,
                               }}
                             >
@@ -900,7 +900,7 @@ const ProfileIDSelection = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
-                    style={{ marginTop: 16, border: '1px solid rgba(59,130,246,.4)', borderRadius: 13, background: 'rgba(59,130,246,.06)', padding: 20 }}
+                    style={{ marginTop: 16, border: '1px solid rgba(229, 72, 77,.4)', borderRadius: 13, background: 'rgba(229, 72, 77,.06)', padding: 20 }}
                   >
                     <div className="flex items-center justify-between flex-wrap" style={{ gap: 20 }}>
                       <div className="min-w-0">
@@ -941,7 +941,7 @@ const ProfileIDSelection = () => {
                           style={{
                             padding: '11px 18px', border: 0, borderRadius: 9,
                             background: loading ? COLORS.surfaceElevated : COLORS.accent,
-                            color: loading ? COLORS.textMuted : '#061021',
+                            color: loading ? COLORS.textMuted : '#fff',
                             fontSize: 13, fontWeight: 600,
                             cursor: loading ? 'not-allowed' : 'pointer',
                           }}

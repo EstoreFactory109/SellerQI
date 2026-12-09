@@ -30,7 +30,7 @@ export default function ClarificationCard({
               type="button"
               onClick={() => onSelectOption(option.resolved_prompt || option.label)}
               disabled={disabled}
-              className="text-left text-[12px] px-3 py-2 rounded-lg bg-[#161b22] border border-amber-500/40 hover:border-amber-400/70 hover:bg-[#1a2028] text-gray-200 hover:text-white transition-colors flex items-center gap-2"
+              className="text-left text-[12px] px-3 py-2 rounded-lg bg-[#151922] border border-amber-500/40 hover:border-amber-400/70 hover:bg-[#1B202A] text-gray-200 hover:text-white transition-colors flex items-center gap-2"
             >
               <span className="flex-1 leading-snug">{option.label}</span>
               {option.needs_followup && (
@@ -61,7 +61,7 @@ export default function ClarificationCard({
                 type="button"
                 onClick={() => onSelectOption(q)}
                 disabled={disabled}
-                className="text-[11px] px-2 py-1 rounded-full bg-[#161b22] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
+                className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
               >
                 {label}
               </button>

@@ -349,7 +349,7 @@ const EsfMessages = () => {
             collapsing address bar, which pushed the composer below the fold with no way
             to scroll to it.
         */
-        <div className="h-[calc(100dvh-132px)] min-h-[520px] w-full bg-[#0b0f17] p-3 md:p-6">
+        <div className="h-[calc(100dvh-132px)] min-h-[520px] w-full bg-[#0E1116] p-3 md:p-6">
             <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-xl border border-white/10">
 
                 {/* ── Conversation list ── */}
@@ -434,7 +434,7 @@ const EsfMessages = () => {
                                         {thread.unread ? (
                                             /* The count is UNREAD, not total — a "5" here on a
                                                thread with one new message would be a lie. */
-                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-emerald-500/80 px-1 text-[10px] font-bold text-[#0b0f17]">
+                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-emerald-500/80 px-1 text-[10px] font-bold text-white">
                                                 {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
                                             </span>
                                         ) : thread.needsReply ? (
@@ -653,7 +653,7 @@ const EsfMessages = () => {
                                         onClick={sendReply}
                                         disabled={sending || !draft.trim()}
                                         title="Send"
-                                        className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/80 text-[#0b0f17] transition-opacity hover:bg-emerald-500 disabled:opacity-30"
+                                        className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/80 text-white transition-opacity hover:bg-emerald-500 disabled:opacity-30"
                                     >
                                         <Send className="h-4 w-4" />
                                     </button>

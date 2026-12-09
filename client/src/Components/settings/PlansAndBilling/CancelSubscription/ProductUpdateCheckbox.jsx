@@ -8,7 +8,7 @@ export default function ProductUpdateCheckbox({ checked, onChange }) {
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="w-4 h-4 rounded cursor-pointer"
-        style={{ accentColor: '#3b82f6', background: '#1a1a1a', border: '1px solid #30363d' }}
+        style={{ accentColor: '#E5484D', background: '#151922', border: '1px solid #2E3542' }}
       />
       Send me product updates and feature announcements.
     </label>

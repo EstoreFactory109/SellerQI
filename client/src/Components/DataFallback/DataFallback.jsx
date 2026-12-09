@@ -53,7 +53,7 @@ const DataFallback = ({
   return (
     <div className={`flex items-center justify-center ${getSizeClasses()} ${className}`}>
       <div className="text-center max-w-md">
-        <div className="w-16 h-16 bg-[#21262d] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#30363d]">
+        <div className="w-16 h-16 bg-[#1B202A] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#2E3542]">
           {getIcon()}
         </div>
         

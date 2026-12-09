@@ -526,30 +526,30 @@ const YourProducts = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Active':
-        return { bg: '#d1fae5', color: '#065f46', icon: <CheckCircle size={12} /> };
+        return { bg: '#D1FADF', color: '#05603A', icon: <CheckCircle size={12} /> };
       case 'Inactive':
-        return { bg: '#fee2e2', color: '#991b1b', icon: <XCircle size={12} /> };
+        return { bg: '#FEE4E2', color: '#912126', icon: <XCircle size={12} /> };
       case 'Incomplete':
-        return { bg: '#fef3c7', color: '#92400e', icon: <AlertCircle size={12} /> };
+        return { bg: '#FEF0C7', color: '#93370D', icon: <AlertCircle size={12} /> };
       default:
-        return { bg: '#f1f5f9', color: '#475569', icon: null };
+        return { bg: '#F8FAFC', color: '#4A5363', icon: null };
     }
   };
 
   const getIssuesBadge = (totalIssues) => {
     if (totalIssues === null || totalIssues === undefined) {
-      return { bg: '#f1f5f9', color: '#94a3b8', text: '—' };
+      return { bg: '#F8FAFC', color: '#9AA4B2', text: '—' };
     }
     if (totalIssues === 0) {
-      return { bg: '#d1fae5', color: '#065f46', text: '0' };
+      return { bg: '#D1FADF', color: '#05603A', text: '0' };
     }
     if (totalIssues >= 5) {
-      return { bg: '#fee2e2', color: '#991b1b', text: totalIssues.toString() };
+      return { bg: '#FEE4E2', color: '#912126', text: totalIssues.toString() };
     }
     if (totalIssues >= 2) {
-      return { bg: '#fef3c7', color: '#92400e', text: totalIssues.toString() };
+      return { bg: '#FEF0C7', color: '#93370D', text: totalIssues.toString() };
     }
-    return { bg: '#dbeafe', color: '#1e40af', text: totalIssues.toString() };
+    return { bg: '#FEE4E2', color: '#912126', text: totalIssues.toString() };
   };
 
   // Export to CSV
@@ -587,7 +587,7 @@ const YourProducts = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
         <div className="text-center">
           <AlertCircle size={48} className="text-red-400 mx-auto mb-4" />
           <p className="text-red-400">{error}</p>
@@ -597,7 +597,7 @@ const YourProducts = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] p-2 md:p-3 font-sans overflow-x-hidden" style={{ overflowY: 'visible' }}>
+    <div className="min-h-screen bg-[#0E1116] p-2 md:p-3 font-sans overflow-x-hidden" style={{ overflowY: 'visible' }}>
       <style>{`
         .issues-cell { max-width: 0; overflow: hidden; }
         .issues-content { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
@@ -610,7 +610,7 @@ const YourProducts = () => {
 
       <div className="w-full mx-auto px-2 lg:px-3 py-1.5" style={{ overflowX: 'hidden', overflowY: 'visible' }}>
         {/* Header */}
-        <div className="bg-[#161b22] rounded border border-[#30363d] p-2 mb-2">
+        <div className="bg-[#151922] rounded border border-[#2E3542] p-2 mb-2">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
             <div className="flex items-center gap-2">
               <Box className="w-4 h-4 text-blue-400" />
@@ -636,43 +636,43 @@ const YourProducts = () => {
           {v3Summary?.loading && !summary.totalProducts ? (
             <>
               {Array.from({ length: 6 }).map((_, idx) => (
-                <div key={idx} className="bg-[#161b22] rounded border border-[#30363d] p-2">
-                  <div className="mb-1 h-3 w-20 rounded bg-[#30363d] animate-pulse" />
-                  <div className="h-6 w-12 rounded bg-[#21262d] animate-pulse" />
+                <div key={idx} className="bg-[#151922] rounded border border-[#2E3542] p-2">
+                  <div className="mb-1 h-3 w-20 rounded bg-[#2E3542] animate-pulse" />
+                  <div className="h-6 w-12 rounded bg-[#1B202A] animate-pulse" />
                 </div>
               ))}
             </>
           ) : (
             <>
-              <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+              <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
                   <Box className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />
                   <span>Total Products</span>
                 </div>
                 <div className="text-lg font-bold text-white">{summary.totalProducts || 0}</div>
               </div>
-              <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+              <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
                   <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />
                   <span>Sellable Products</span>
                 </div>
                 <div className="text-lg font-bold text-white">{summary.activeProducts || 0}</div>
               </div>
-              <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+              <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
                   <XCircle className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />
                   <span>Non-Sellable Products</span>
                 </div>
                 <div className="text-lg font-bold text-white">{(summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0)}</div>
               </div>
-              <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+              <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
                   <FileText className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />
                   <span>Without A+</span>
                 </div>
                 <div className="text-lg font-bold text-white">{summary.productsWithoutAPlus || 0}</div>
               </div>
-              <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+              <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
                   <BookOpen className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />
                   <span>Brand Story</span>
@@ -712,7 +712,7 @@ const YourProducts = () => {
         </div>
 
         {/* Search and Filters */}
-        <div className="bg-[#161b22] rounded border border-[#30363d] p-2 mb-2">
+        <div className="bg-[#151922] rounded border border-[#2E3542] p-2 mb-2">
           <div className="flex flex-col md:flex-row gap-2 md:items-center">
             <div className="relative flex-1">
               <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
@@ -721,7 +721,7 @@ const YourProducts = () => {
                 placeholder="Search by ASIN, SKU, or Title..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 bg-[#21262d] border border-[#30363d] rounded text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                className="w-full pl-8 pr-3 py-1.5 bg-[#1B202A] border border-[#2E3542] rounded text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
               />
             </div>
             {['active', 'optimization'].includes(activeTab) && (
@@ -729,14 +729,14 @@ const YourProducts = () => {
                 <button
                   type="button"
                   onClick={() => setColumnDropdownOpen(prev => !prev)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#21262d] border border-[#30363d] rounded text-sm text-gray-300 hover:bg-[#30363d] hover:border-[#484f58] transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1B202A] border border-[#2E3542] rounded text-sm text-gray-300 hover:bg-[#2E3542] hover:border-[#3A4352] transition-colors"
                 >
                   <Box size={16} className="text-gray-400" />
                   Columns
                   <ChevronDown size={14} className={`text-gray-400 transition-transform ${columnDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {columnDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1 z-50 min-w-[220px] bg-[#21262d] border border-[#30363d] rounded shadow-lg py-3 px-3">
+                  <div className="absolute right-0 top-full mt-1 z-50 min-w-[220px] bg-[#1B202A] border border-[#2E3542] rounded shadow-lg py-3 px-3">
                     <p className="text-xs text-gray-400 mb-3">Choose up to 2 columns for the table.</p>
                     {activeTab === 'optimization' ? (
                       <div className="space-y-2">
@@ -747,7 +747,7 @@ const YourProducts = () => {
                             const v = e.target.value;
                             setSelectedOptimizationColumns(prev => [v, prev[1] === v ? OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
                           }}
-                          className="w-full px-2 py-1.5 bg-[#161b22] border border-[#30363d] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-2 py-1.5 bg-[#151922] border border-[#2E3542] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
                         >
                           {OPTIMIZATION_SELECTABLE_COLUMNS.map(({ id, label }) => (
                             <option key={id} value={id}>{label}</option>
@@ -757,7 +757,7 @@ const YourProducts = () => {
                         <select
                           value={selectedOptimizationColumns[1]}
                           onChange={(e) => setSelectedOptimizationColumns(prev => [prev[0], e.target.value])}
-                          className="w-full px-2 py-1.5 bg-[#161b22] border border-[#30363d] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-2 py-1.5 bg-[#151922] border border-[#2E3542] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
                         >
                           {OPTIMIZATION_SELECTABLE_COLUMNS.filter(c => c.id !== selectedOptimizationColumns[0]).map(({ id, label }) => (
                             <option key={id} value={id}>{label}</option>
@@ -773,7 +773,7 @@ const YourProducts = () => {
                             const v = e.target.value;
                             setSelectedProductColumns(prev => [v, prev[1] === v ? PRODUCT_SELECTABLE_COLUMNS.find(c => c.id !== v)?.id ?? prev[1] : prev[1]]);
                           }}
-                          className="w-full px-2 py-1.5 bg-[#161b22] border border-[#30363d] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-2 py-1.5 bg-[#151922] border border-[#2E3542] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
                         >
                           {PRODUCT_SELECTABLE_COLUMNS.map(({ id, label }) => (
                             <option key={id} value={id}>{label}</option>
@@ -783,7 +783,7 @@ const YourProducts = () => {
                         <select
                           value={selectedProductColumns[1]}
                           onChange={(e) => setSelectedProductColumns(prev => [prev[0], e.target.value])}
-                          className="w-full px-2 py-1.5 bg-[#161b22] border border-[#30363d] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-2 py-1.5 bg-[#151922] border border-[#2E3542] rounded text-sm text-gray-200 focus:ring-1 focus:ring-blue-500"
                         >
                           {PRODUCT_SELECTABLE_COLUMNS.filter(c => c.id !== selectedProductColumns[0]).map(({ id, label }) => (
                             <option key={id} value={id}>{label}</option>
@@ -799,7 +799,7 @@ const YourProducts = () => {
         </div>
 
         {/* Tabs */}
-        <div className="bg-[#161b22] rounded-t border border-b-0 border-[#30363d] px-2 flex gap-1 overflow-x-auto">
+        <div className="bg-[#151922] rounded-t border border-b-0 border-[#2E3542] px-2 flex gap-1 overflow-x-auto">
           {[
             { key: 'active', label: 'Sellable Products', count: summary.activeProducts || 0 },
             { key: 'optimization', label: 'Optimization', count: null },
@@ -822,7 +822,7 @@ const YourProducts = () => {
         </div>
 
         {/* Products Table */}
-        <div className="bg-[#161b22] rounded-b border border-[#30363d] relative" style={{ overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
+        <div className="bg-[#151922] rounded-b border border-[#2E3542] relative" style={{ overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
           {showTableSkeleton ? (
             <div className="p-2">
               <SkeletonTableBody rows={10} />
@@ -830,45 +830,45 @@ const YourProducts = () => {
           ) : (
           <div className="w-full" style={{ overflowX: 'hidden', overflowY: 'visible', maxWidth: '100%' }}>
             <table className="w-full" style={{ tableLayout: 'fixed', width: '100%', maxWidth: '100%' }}>
-              <thead className="bg-[#21262d]">
+              <thead className="bg-[#1B202A]">
                 <tr>
                   {activeTab === 'optimization' ? (
                     <>
-                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: optimizationFixedWidths.asin }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: optimizationFixedWidths.title }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedOptimizationColumns[0])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[0])?.label ?? selectedOptimizationColumns[0]} {sortConfig.key === selectedOptimizationColumns[0] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedOptimizationColumns[1])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[1])?.label ?? selectedOptimizationColumns[1]} {sortConfig.key === selectedOptimizationColumns[1] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: optimizationFixedWidths.recommendation }}>Recommendation</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: optimizationFixedWidths.view }}>View Details</th>
+                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: optimizationFixedWidths.asin }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: optimizationFixedWidths.title }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedOptimizationColumns[0])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[0])?.label ?? selectedOptimizationColumns[0]} {sortConfig.key === selectedOptimizationColumns[0] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedOptimizationColumns[1])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[1])?.label ?? selectedOptimizationColumns[1]} {sortConfig.key === selectedOptimizationColumns[1] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: optimizationFixedWidths.recommendation }}>Recommendation</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: optimizationFixedWidths.view }}>View Details</th>
                     </>
                   ) : activeTab === 'nonSellable' ? (
                     <>
-                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '10%' }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '24%' }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '10%' }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: '56%' }}>Issues</th>
+                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '10%' }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '24%' }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '10%' }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: '56%' }}>Issues</th>
                     </>
                   ) : activeTab === 'active' ? (
                     <>
-                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: productFixedWidths.asin }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: productFixedWidths.title }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: productFixedWidths.issues }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[0])?.label ?? selectedProductColumns[0]} {sortConfig.key === (selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[1])?.label ?? selectedProductColumns[1]} {sortConfig.key === (selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: productFixedWidths.view }}>View Details</th>
+                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: productFixedWidths.asin }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: productFixedWidths.title }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: productFixedWidths.issues }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[0])?.label ?? selectedProductColumns[0]} {sortConfig.key === (selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: chosenColumnWidth }} onClick={() => handleSort(selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[1])?.label ?? selectedProductColumns[1]} {sortConfig.key === (selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: productFixedWidths.view }}>View Details</th>
                     </>
                   ) : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? (
                     <>
-                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '12%' }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '48%' }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#30363d]" style={{ width: '15%' }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: '15%' }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
-                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#30363d]" style={{ width: '10%' }}>View Details</th>
+                      <th className="px-1.5 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '12%' }} onClick={() => handleSort('asin')}>ASIN/SKU {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="pl-1 pr-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '48%' }} onClick={() => handleSort('title')}>Title {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-300 border-b border-[#2E3542]" style={{ width: '15%' }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: '15%' }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
+                      <th className="px-2 py-2 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2E3542]" style={{ width: '10%' }}>View Details</th>
                     </>
                   ) : null}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#30363d]">
+              <tbody className="divide-y divide-[#2E3542]">
                 {displayedProducts.length > 0 ? (
                   displayedProducts.map((product, index) => {
                     const statusBadge = getStatusBadge(product.status);
@@ -878,7 +878,7 @@ const YourProducts = () => {
                       const perf = product.performance || {};
                       const rec = product.primaryRecommendation;
                       return (
-                        <tr key={`opt-${product.asin}-${index}`} onClick={() => navigate(`/seller-central-checker-demo/${product.asin}`)} className="border-b border-[#30363d] hover:bg-[#21262d] cursor-pointer transition-colors">
+                        <tr key={`opt-${product.asin}-${index}`} onClick={() => navigate(`/seller-central-checker-demo/${product.asin}`)} className="border-b border-[#2E3542] hover:bg-[#1B202A] cursor-pointer transition-colors">
                           <td className="px-1.5 py-2 text-left align-top">
                             <div className="flex flex-col gap-1">
                               <code className="text-xs font-mono text-blue-400 break-all">{product.asin || '—'}</code>
@@ -928,10 +928,10 @@ const YourProducts = () => {
                       const issueCount = product.issues?.length || 0;
                       const statusColor = product.status === 'Inactive' ? 'text-red-400' : 'text-yellow-400';
                       return (
-                        <tr key={`${product.asin}-${index}`} className="border-b border-[#30363d]">
+                        <tr key={`${product.asin}-${index}`} className="border-b border-[#2E3542]">
                           <td className="px-1.5 py-2 text-left align-top">
                             <div className="flex flex-col gap-1 items-start">
-                              <code className="text-xs font-mono text-gray-100 bg-[#21262d] px-1.5 py-0.5 rounded break-all">{product.asin || '—'}</code>
+                              <code className="text-xs font-mono text-gray-100 bg-[#1B202A] px-1.5 py-0.5 rounded break-all">{product.asin || '—'}</code>
                               <span className="text-xs font-medium text-gray-400 break-words">{product.sku || '—'}</span>
                             </div>
                           </td>
@@ -947,7 +947,7 @@ const YourProducts = () => {
                                 {product.issues.map((issue, issueIndex) => {
                                   const { hasHTML, processedHTML } = processIssueHTML(issue);
                                   return (
-                                    <div key={issueIndex} className="flex items-start gap-2.5 p-2.5 bg-[#21262d] border border-[#30363d] rounded hover:border-yellow-500/40 hover:bg-[#1c2128] transition-all min-w-0">
+                                    <div key={issueIndex} className="flex items-start gap-2.5 p-2.5 bg-[#1B202A] border border-[#2E3542] rounded hover:border-yellow-500/40 hover:bg-[#1B202A] transition-all min-w-0">
                                       <div className="flex-shrink-0 mt-0.5">
                                         <AlertTriangle size={14} className="text-yellow-400" />
                                       </div>
@@ -959,7 +959,7 @@ const YourProducts = () => {
                                 })}
                               </div>
                             ) : (
-                              <div className="flex items-center gap-2 px-2.5 py-2 bg-[#21262d] rounded border border-[#30363d]">
+                              <div className="flex items-center gap-2 px-2.5 py-2 bg-[#1B202A] rounded border border-[#2E3542]">
                                 <CheckCircle size={12} className="text-green-400 flex-shrink-0" />
                                 <span className="text-xs text-gray-400 italic">No issues recorded</span>
                               </div>
@@ -983,7 +983,7 @@ const YourProducts = () => {
                         return '—';
                       };
                       return (
-                        <tr key={`${product.asin}-${index}`} className="border-b border-[#30363d]">
+                        <tr key={`${product.asin}-${index}`} className="border-b border-[#2E3542]">
                           <td className="px-1.5 py-2 text-left align-top">
                             <div className="flex flex-col gap-1">
                               <code className="text-xs font-mono text-gray-100 break-all">{product.asin || '—'}</code>
@@ -1011,7 +1011,7 @@ const YourProducts = () => {
                     // Without A+ and Not Targeted to Ads tabs
                     if (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') {
                       return (
-                        <tr key={`${product.asin}-${index}`} className="border-b border-[#30363d]">
+                        <tr key={`${product.asin}-${index}`} className="border-b border-[#2E3542]">
                           <td className="px-1.5 py-2 text-left align-top">
                             <div className="flex flex-col gap-1">
                               <code className="text-xs font-mono text-gray-100 break-all">{product.asin || '—'}</code>
@@ -1052,7 +1052,7 @@ const YourProducts = () => {
                 
                 {loadingMore && displayedProducts.length > 0 && activeTab !== 'optimization' && (
                   <tr>
-                    <td colSpan={activeTab === 'nonSellable' ? 4 : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? 5 : productTableColCount} className="px-4 py-8 text-center bg-[#21262d]">
+                    <td colSpan={activeTab === 'nonSellable' ? 4 : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? 5 : productTableColCount} className="px-4 py-8 text-center bg-[#1B202A]">
                       <div className="flex items-center justify-center gap-3">
                         <div className="w-5 h-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
                         <span className="text-sm text-gray-400">Loading more products...</span>
@@ -1066,7 +1066,7 @@ const YourProducts = () => {
           )}
 
           {activeTab !== 'optimization' && hasMoreFromBackend && !loadingMore && (
-            <div className="px-4 py-3 border-t border-[#30363d] bg-[#21262d] flex items-center justify-center gap-3">
+            <div className="px-4 py-3 border-t border-[#2E3542] bg-[#1B202A] flex items-center justify-center gap-3">
               <button onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white rounded text-xs font-medium hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                 Load More
                 <ChevronDown size={16} />
@@ -1074,7 +1074,7 @@ const YourProducts = () => {
             </div>
           )}
           {activeTab === 'optimization' && displayedProducts.length > 0 && (hasMoreOptimizationClientSide || hasMoreOptimizationFromBackend) && (
-            <div className="px-4 py-3 border-t border-[#30363d] bg-[#21262d] flex items-center justify-center gap-3">
+            <div className="px-4 py-3 border-t border-[#2E3542] bg-[#1B202A] flex items-center justify-center gap-3">
               {hasMoreOptimizationClientSide ? (
                 <button type="button" onClick={loadMoreOptimization} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white rounded text-xs font-medium hover:bg-blue-600 transition-colors">
                   Load More

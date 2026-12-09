@@ -23,13 +23,13 @@ import sellerQILogo from "../../../assets/Logo/sellerQILogo.png";
 import axiosInstance from "../../../config/axios.config.js";
 
 const COLORS = {
-  cyan: "#22d3ee",
-  blue: "#60a5fa",
-  violet: "#a78bfa",
-  emerald: "#34d399",
-  amber: "#fbbf24",
-  rose: "#fb7185",
-  sky: "#38bdf8",
+  cyan: "#2E90FA",
+  blue: "#F2686C",
+  violet: "#8992d4",
+  emerald: "#32D583",
+  amber: "#FDB022",
+  rose: "#F2686C",
+  sky: "#53B1FD",
 };
 
 const MiniBarChart = ({ accent = COLORS.blue }) => (
@@ -47,7 +47,7 @@ const MiniBarChart = ({ accent = COLORS.blue }) => (
   </div>
 );
 const MiniLineChart = () => (
-  <svg viewBox="0 0 60 24" className="w-full h-8 text-[#34d399]" fill="none" stroke="currentColor" strokeWidth="1.8">
+  <svg viewBox="0 0 60 24" className="w-full h-8 text-[#32D583]" fill="none" stroke="currentColor" strokeWidth="1.8">
     <motion.path
       d="M 0 18 L 10 14 L 20 16 L 30 8 L 40 12 L 50 6 L 60 10"
       stroke="currentColor"
@@ -207,10 +207,10 @@ const AgencyAnalysingAccount = () => {
 
   if (isAuthChecking) {
     return (
-      <div className="min-h-screen w-full bg-[#111827] flex items-center justify-center">
+      <div className="min-h-screen w-full bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-[#22d3ee] animate-spin" />
-          <p className="text-[#9ca3af] text-sm">Verifying authentication...</p>
+          <Loader2 className="w-8 h-8 text-[#2E90FA] animate-spin" />
+          <p className="text-[#9AA4B2] text-sm">Verifying authentication...</p>
         </div>
       </div>
     );
@@ -221,10 +221,8 @@ const AgencyAnalysingAccount = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#111827] text-[#e6edf3] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen w-full bg-[#0E1116] text-[#F8FAFC] flex flex-col relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[#a78bfa]/10 blur-[140px]" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[#22d3ee]/8 blur-[120px]" />
       </div>
 
       <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 relative z-10">
@@ -252,22 +250,22 @@ const AgencyAnalysingAccount = () => {
           variants={container}
         >
           <div className="lg:col-span-7 flex flex-col justify-center w-full">
-            <motion.p variants={item} className="text-[#9ca3af] text-xs font-medium uppercase tracking-wider mb-0.5">
+            <motion.p variants={item} className="text-[#9AA4B2] text-xs font-medium uppercase tracking-wider mb-0.5">
               Client analysis in progress
             </motion.p>
             <motion.h1
               variants={item}
-              className="text-3xl sm:text-4xl font-bold mb-2 text-[#e6edf3]"
+              className="text-3xl sm:text-4xl font-bold mb-2 text-[#F8FAFC]"
             >
               Account Analysis Started
             </motion.h1>
-            <motion.p variants={item} className="text-[#8b949e] text-sm mb-4">
+            <motion.p variants={item} className="text-[#9AA4B2] text-sm mb-4">
               Your client's SellerQI command center is being prepared. Use the dashboard when it's ready.
             </motion.p>
             {!analysisComplete && (
               <motion.div
                 variants={item}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl mb-4 border border-[#fbbf24]/50 bg-[#fbbf24]/15 text-[#fbbf24] text-sm font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl mb-4 border border-[#FDB022]/50 bg-[#FDB022]/15 text-[#FDB022] text-sm font-medium"
               >
                 <span className="font-semibold">Account Analysis may take up to 24 hours. Thank you for your patience.</span>
               </motion.div>
@@ -277,34 +275,34 @@ const AgencyAnalysingAccount = () => {
                 <>
                   <button
                     onClick={handleGoToDashboard}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#22d3ee] text-[#111827] border border-[#22d3ee] text-sm font-medium cursor-pointer select-none relative overflow-hidden hover:bg-[#06b6d4] transition-colors duration-200"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E90FA] text-[#151922] border border-[#2E90FA] text-sm font-medium cursor-pointer select-none relative overflow-hidden hover:bg-[#2E90FA] transition-colors duration-200"
                     title="Go to your dashboard"
                   >
                     <Unlock className="w-4 h-4" />
                     <span>Go to Dashboard</span>
                     <LayoutDashboard className="w-4 h-4 opacity-80" />
                   </button>
-                  <span className="text-[#34d399] text-xs font-medium">Analysis complete!</span>
+                  <span className="text-[#32D583] text-xs font-medium">Analysis complete!</span>
                 </>
               ) : (
                 <>
                   <span
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#21262d] text-[#6e7681] border border-[#30363d] text-sm font-medium cursor-not-allowed select-none relative overflow-hidden"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B202A] text-[#6F7887] border border-[#2E3542] text-sm font-medium cursor-not-allowed select-none relative overflow-hidden"
                     title="Unlocks when your analysis is ready"
                   >
-                    <span className="absolute inset-0 bg-[#22d3ee]/10 -translate-x-full animate-shimmer" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
+                    <span className="absolute inset-0 bg-[#2E90FA]/10 -translate-x-full animate-shimmer" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
                     <Lock className="w-4 h-4 relative z-10" />
                     <span className="relative z-10">Go to Dashboard</span>
                     <LayoutDashboard className="w-4 h-4 opacity-60 relative z-10" />
                   </span>
-                  <span className="text-[#6e7681] text-xs">
+                  <span className="text-[#6F7887] text-xs">
                     Unlocks when your analysis is ready
                   </span>
                 </>
               )}
             </motion.div>
             <motion.div variants={item} className="flex flex-wrap items-center gap-2">
-              <span className="text-[#6e7681] text-xs uppercase tracking-wider mr-1">Data we use:</span>
+              <span className="text-[#6F7887] text-xs uppercase tracking-wider mr-1">Data we use:</span>
               {ANALYZING_ITEMS.map(({ label, icon, color }) => (
                 <span
                   key={label}
@@ -320,34 +318,34 @@ const AgencyAnalysingAccount = () => {
             variants={item}
             className="lg:col-span-5 flex flex-col justify-center"
           >
-            <div className="rounded-2xl border-2 border-[#374151] bg-[#1f2937]/80 p-4 lg:p-5 w-full max-w-md">
-              <h3 className="text-[#e6edf3] text-sm font-semibold mb-3 flex items-center gap-2">
-                <span className="w-1 h-4 rounded-full bg-[#60a5fa]" />
+            <div className="rounded-2xl border-2 border-[#4A5363] bg-[#1B202A]/80 p-4 lg:p-5 w-full max-w-md">
+              <h3 className="text-[#F8FAFC] text-sm font-semibold mb-3 flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#F2686C]" />
                 Your workspace
               </h3>
-              <ul className="space-y-2 text-[#9ca3af] text-sm">
+              <ul className="space-y-2 text-[#9AA4B2] text-sm">
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Dashboard, Issues, Keywords, PPC, Profitability, and Reimbursement in one place.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Switch accounts or profiles from the top nav bar.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Connect more marketplaces from Settings.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Use date filters on the Dashboard to compare periods.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Issues are grouped by category and by product for quick fixes.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-[#34d399] mt-0.5 flex-shrink-0">•</span>
+                  <span className="text-[#32D583] mt-0.5 flex-shrink-0">•</span>
                   <span>Keyword analysis and PPC dashboards are in the left menu.</span>
                 </li>
               </ul>
@@ -362,19 +360,19 @@ const AgencyAnalysingAccount = () => {
           transition={{ duration: 0.4, delay: 0.25 }}
         >
           {canAccessDashboard ? (
-            <div className="rounded-xl border border-[#34d399]/50 bg-[#064e3b]/30 p-4 flex items-center gap-4 border-l-4 border-l-[#34d399]">
-              <CheckCircle2 className="w-6 h-6 text-[#34d399] flex-shrink-0" />
+            <div className="rounded-xl border border-[#32D583]/50 bg-[#054F31]/30 p-4 flex items-center gap-4 border-l-4 border-l-[#32D583]">
+              <CheckCircle2 className="w-6 h-6 text-[#32D583] flex-shrink-0" />
               <div>
-                <p className="text-[#e6edf3] font-medium">Your client's analysis is ready!</p>
-                <p className="text-[#8b949e] text-sm mt-0.5">The dashboard is now unlocked. You can explore it or add more clients to your agency.</p>
+                <p className="text-[#F8FAFC] font-medium">Your client's analysis is ready!</p>
+                <p className="text-[#9AA4B2] text-sm mt-0.5">The dashboard is now unlocked. You can explore it or add more clients to your agency.</p>
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#34d399]/30 bg-[#064e3b]/20 p-4 flex items-center gap-4 border-l-4 border-l-[#34d399]">
-              <Mail className="w-6 h-6 text-[#34d399] flex-shrink-0" />
+            <div className="rounded-xl border border-[#32D583]/30 bg-[#054F31]/20 p-4 flex items-center gap-4 border-l-4 border-l-[#32D583]">
+              <Mail className="w-6 h-6 text-[#32D583] flex-shrink-0" />
               <div>
-                <p className="text-[#e6edf3] font-medium">You can close this tab</p>
-                <p className="text-[#8b949e] text-sm mt-0.5">We'll email your agency when everything's ready. The dashboard will unlock once the analysis is complete.</p>
+                <p className="text-[#F8FAFC] font-medium">You can close this tab</p>
+                <p className="text-[#9AA4B2] text-sm mt-0.5">We'll email your agency when everything's ready. The dashboard will unlock once the analysis is complete.</p>
               </div>
             </div>
           )}
@@ -386,19 +384,19 @@ const AgencyAnalysingAccount = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <h2 className="text-[#e6edf3] text-sm font-semibold mb-3 flex items-center gap-2">
-            <span className="w-1 h-4 rounded-full bg-[#a78bfa]" />
+          <h2 className="text-[#F8FAFC] text-sm font-semibold mb-3 flex items-center gap-2">
+            <span className="w-1 h-4 rounded-full bg-[#8992d4]" />
             What you get with SellerQI
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {KEY_FEATURES.map((f, i) => (
               <div
                 key={f.title}
-                className="rounded-xl border border-[#374151] bg-[#1f2937]/80 p-3"
+                className="rounded-xl border border-[#4A5363] bg-[#1B202A]/80 p-3"
               >
                 <span className="text-xl leading-none block mb-1.5">{f.icon}</span>
-                <p className="text-[#e6edf3] text-sm font-medium mb-0.5">{f.title}</p>
-                <p className="text-[#9ca3af] text-xs leading-snug">{f.desc}</p>
+                <p className="text-[#F8FAFC] text-sm font-medium mb-0.5">{f.title}</p>
+                <p className="text-[#9AA4B2] text-xs leading-snug">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -410,9 +408,9 @@ const AgencyAnalysingAccount = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.35 }}
         >
-          <h2 className="text-[#e6edf3] text-base font-semibold mb-3 flex items-center gap-2">
-            <span className="w-1 h-5 rounded-full bg-[#60a5fa]" />
-            <span className="text-[#e6edf3]">Inside your command center</span>
+          <h2 className="text-[#F8FAFC] text-base font-semibold mb-3 flex items-center gap-2">
+            <span className="w-1 h-5 rounded-full bg-[#F2686C]" />
+            <span className="text-[#F8FAFC]">Inside your command center</span>
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {INNER_PAGES.map((page, i) => (
@@ -437,7 +435,7 @@ const AgencyAnalysingAccount = () => {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2.5">
                     <page.icon className="w-5 h-5 flex-shrink-0" style={{ color: page.accent }} />
-                    <span className="text-[#e6edf3] font-medium text-sm">{page.title}</span>
+                    <span className="text-[#F8FAFC] font-medium text-sm">{page.title}</span>
                   </div>
                   <div className="opacity-80 group-hover:opacity-100 transition-opacity">
                     {(() => {
@@ -446,7 +444,7 @@ const AgencyAnalysingAccount = () => {
                     })()}
                   </div>
                 </div>
-                <p className="text-[#9ca3af] text-xs leading-snug">{page.desc}</p>
+                <p className="text-[#9AA4B2] text-xs leading-snug">{page.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -458,15 +456,15 @@ const AgencyAnalysingAccount = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
         >
-          <h2 className="text-[#e6edf3] text-sm font-semibold mb-3 flex items-center gap-2">
-            <span className="w-1 h-4 rounded-full bg-[#fbbf24]" />
+          <h2 className="text-[#F8FAFC] text-sm font-semibold mb-3 flex items-center gap-2">
+            <span className="w-1 h-4 rounded-full bg-[#FDB022]" />
             Quick tips
           </h2>
-          <div className="rounded-xl border border-[#374151] bg-[#1f2937]/80 p-4">
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[#9ca3af] text-sm">
+          <div className="rounded-xl border border-[#4A5363] bg-[#1B202A]/80 p-4">
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[#9AA4B2] text-sm">
               {QUICK_TIPS.map((tip, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="text-[#fbbf24] flex-shrink-0 mt-0.5">•</span>
+                  <span className="text-[#FDB022] flex-shrink-0 mt-0.5">•</span>
                   <span>{tip}</span>
                 </li>
               ))}
@@ -480,22 +478,22 @@ const AgencyAnalysingAccount = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <div className="rounded-xl border-2 border-[#34d399]/30 bg-[#064e3b]/15 p-4">
-            <h3 className="text-[#34d399] text-xs uppercase tracking-wider mb-3 flex items-center gap-2 font-semibold">
+          <div className="rounded-xl border-2 border-[#32D583]/30 bg-[#054F31]/15 p-4">
+            <h3 className="text-[#32D583] text-xs uppercase tracking-wider mb-3 flex items-center gap-2 font-semibold">
               <CheckCircle2 className="w-4 h-4" />
               Getting started
             </h3>
             <ul className="space-y-2">
               {WHATS_NEXT.map((line, i) => (
-                <li key={i} className="flex items-center gap-2.5 text-[#d1d5db] text-sm">
-                  <span className="w-2 h-2 rounded-full bg-[#34d399] flex-shrink-0" />
+                <li key={i} className="flex items-center gap-2.5 text-[#D5DAE1] text-sm">
+                  <span className="w-2 h-2 rounded-full bg-[#32D583] flex-shrink-0" />
                   {line}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border-2 border-[#60a5fa]/30 bg-[#1e3a5f]/20 p-4">
-            <h3 className="text-[#60a5fa] text-xs uppercase tracking-wider mb-3 font-semibold">Explore</h3>
+          <div className="rounded-xl border-2 border-[#F2686C]/30 bg-[#3A4352]/20 p-4">
+            <h3 className="text-[#F2686C] text-xs uppercase tracking-wider mb-3 font-semibold">Explore</h3>
             <div className="flex flex-wrap gap-2">
               {FOOTER_LINKS.map(({ href, label, icon: Icon }) => (
                 <a
@@ -503,7 +501,7 @@ const AgencyAnalysingAccount = () => {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e3a5f]/40 border-2 border-[#60a5fa]/40 text-[#93c5fd] hover:text-white hover:border-[#60a5fa] hover:bg-[#60a5fa]/20 text-sm font-medium transition-all duration-200"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3A4352]/40 border-2 border-[#F2686C]/40 text-[#FDA29B] hover:text-white hover:border-[#F2686C] hover:bg-[#F2686C]/20 text-sm font-medium transition-all duration-200"
                 >
                   <Icon className="w-4 h-4" />
                   {label}
@@ -515,13 +513,13 @@ const AgencyAnalysingAccount = () => {
         </motion.div>
 
         <motion.div
-          className="rounded-xl border border-[#374151] bg-[#1f2937]/60 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-xl border border-[#4A5363] bg-[#1B202A]/60 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.55 }}
         >
-          <p className="text-[#9ca3af] text-sm">
-            Need help? Visit our <a href="https://www.sellerqi.com" target="_blank" rel="noopener noreferrer" className="text-[#60a5fa] hover:underline font-medium">help center</a> or reach out to support from Settings.
+          <p className="text-[#9AA4B2] text-sm">
+            Need help? Visit our <a href="https://www.sellerqi.com" target="_blank" rel="noopener noreferrer" className="text-[#F2686C] hover:underline font-medium">help center</a> or reach out to support from Settings.
           </p>
         </motion.div>
 

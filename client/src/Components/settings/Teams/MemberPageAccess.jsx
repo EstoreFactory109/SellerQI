@@ -54,14 +54,14 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
           <button
             type="button"
             onClick={() => onChange(new Set(pages.map((p) => p.key)))}
-            className="px-2.5 py-1 rounded-md text-xs font-medium border border-[#30363d] text-gray-300 hover:bg-white/[0.05]"
+            className="px-2.5 py-1 rounded-md text-xs font-medium border border-[#2E3542] text-gray-300 hover:bg-white/[0.05]"
           >
             Allow all
           </button>
           <button
             type="button"
             onClick={() => onChange(new Set())}
-            className="px-2.5 py-1 rounded-md text-xs font-medium border border-[#30363d] text-gray-300 hover:bg-white/[0.05]"
+            className="px-2.5 py-1 rounded-md text-xs font-medium border border-[#2E3542] text-gray-300 hover:bg-white/[0.05]"
           >
             Block all
           </button>
@@ -69,7 +69,7 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
       </div>
       <div className="space-y-3">
         {groups.map(([group, items]) => (
-          <div key={group} className="rounded-xl border border-[#30363d] bg-[#161b22] p-3">
+          <div key={group} className="rounded-xl border border-[#2E3542] bg-[#151922] p-3">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{group}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
               {items.map((page) => (
@@ -81,7 +81,7 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
                     type="checkbox"
                     checked={allowed.has(page.key)}
                     onChange={() => toggle(page.key)}
-                    className="w-4 h-4 rounded border-[#30363d] bg-[#21262d] accent-blue-600 cursor-pointer"
+                    className="w-4 h-4 rounded border-[#2E3542] bg-[#1B202A] accent-blue-600 cursor-pointer"
                   />
                   <span className={`text-sm ${allowed.has(page.key) ? 'text-gray-200' : 'text-gray-500'}`}>{page.label}</span>
                 </label>
@@ -121,10 +121,10 @@ export const MemberPageAccessModal = ({ member, pages, onClose, onSaved }) => {
       aria-labelledby="member-access-title"
     >
       <div
-        className="bg-[#161b22] rounded-2xl border border-[#30363d] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
+        className="bg-[#151922] rounded-2xl border border-[#2E3542] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-4 md:p-5 border-b border-[#30363d] shrink-0">
+        <div className="flex items-center justify-between p-4 md:p-5 border-b border-[#2E3542] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4 text-blue-400" />
@@ -153,17 +153,17 @@ export const MemberPageAccessModal = ({ member, pages, onClose, onSaved }) => {
             </div>
           )}
           <PageAccessPicker pages={pages} allowed={allowed} onChange={setAllowed} />
-          <p className="mt-4 text-xs text-gray-500 border-t border-[#30363d] pt-4">
+          <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
             Blocked pages are hidden from their sidebar and their data is refused by the server.
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 p-4 border-t border-[#30363d] shrink-0">
+        <div className="flex items-center justify-end gap-2 p-4 border-t border-[#2E3542] shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-[#30363d] hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+            className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-[#2E3542] hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
           >
             Cancel
           </button>

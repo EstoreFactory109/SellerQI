@@ -33,7 +33,7 @@ export default function FollowUpChips({ followUps, onSelect, disabled }) {
               type="button"
               onClick={() => onSelect(prompt)}
               disabled={disabled}
-              className="text-[11px] px-2 py-1 rounded-full bg-[#161b22] border border-[#30363d] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
+              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
             >
               {label}
             </button>

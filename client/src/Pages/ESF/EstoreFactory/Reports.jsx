@@ -243,7 +243,7 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
         return (
             <p
                 className="m-0 text-[13px] rounded-md"
-                style={{ color: PALETTE.good, background: 'rgba(34,197,94,.08)', padding: '12px 14px' }}
+                style={{ color: PALETTE.good, background: 'rgba(18, 183, 106,.08)', padding: '12px 14px' }}
             >
                 {report.summary.emptyMessage}
             </p>
@@ -852,7 +852,7 @@ const Reports = () => {
     return (
         <div
             className="flex w-full flex-1 flex-col"
-            style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}
+            style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}
         >
             <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[30px] px-8 md:px-10 py-9 md:py-11">
 

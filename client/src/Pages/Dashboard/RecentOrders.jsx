@@ -6,10 +6,10 @@ import { COLORS } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 
 const REVIEW_STATUS_CONFIG = {
-  not_requested: { label: 'Not requested', bg: 'rgba(165,174,192,.14)', color: COLORS.textSecondary },
-  queued: { label: 'Queued', bg: 'rgba(245,166,35,.16)', color: COLORS.watch },
-  sent: { label: 'Sent', bg: 'rgba(34,197,94,.14)', color: COLORS.good },
-  failed: { label: 'Failed', bg: 'rgba(239,68,68,.14)', color: '#F87171' },
+  not_requested: { label: 'Not requested', bg: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary },
+  queued: { label: 'Queued', bg: 'rgba(247, 144, 9,.16)', color: COLORS.watch },
+  sent: { label: 'Sent', bg: 'rgba(18, 183, 106,.14)', color: COLORS.good },
+  failed: { label: 'Failed', bg: 'rgba(229, 72, 77,.14)', color: '#F2686C' },
 };
 
 const ORDERS_PAGE_SIZE = 10;
@@ -82,10 +82,10 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
               {items.map((item, i) => (
                 <tr
                   key={item._id || i}
-                  className="transition-colors hover:bg-[#1A202B]"
+                  className="transition-colors hover:bg-[#1B202A]"
                   style={{ borderTop: `1px solid ${COLORS.border}` }}
                 >
-                  <td className="px-4 py-3 font-mono text-sm" style={{ color: '#7EA8F8' }}>{item.asin || '—'}</td>
+                  <td className="px-4 py-3 font-mono text-sm" style={{ color: '#F2686C' }}>{item.asin || '—'}</td>
                   <td className="px-4 py-3 text-sm" style={{ color: COLORS.textSecondary }}>{item.sellerSKU || '—'}</td>
                   <td className="px-4 py-3 text-sm max-w-[260px] truncate" style={{ color: COLORS.textPrimary }}>
                     {item.title || '—'}
@@ -125,8 +125,8 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
               <button
                 onClick={fetchItems}
                 className="text-xs font-medium px-4 py-1.5 rounded-md transition-colors"
-                style={{ color: '#7EA8F8' }}
-                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59,130,246,.1)'}
+                style={{ color: '#F2686C' }}
+                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(229, 72, 77,.1)'}
                 onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
               >
                 Load More Items
@@ -308,7 +308,7 @@ const RecentOrders = () => {
                 onClick={handleToggleAutoSend}
                 disabled={autoSendLoading}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${autoSendLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                style={{ background: autoSendEnabled ? 'rgba(34,197,94,.5)' : COLORS.borderStrong }}
+                style={{ background: autoSendEnabled ? 'rgba(18, 183, 106,.5)' : COLORS.borderStrong }}
               >
                 <span
                   className={`pointer-events-none inline-block h-5 w-5 rounded-full shadow-lg transform transition-transform duration-200 ease-in-out ${autoSendEnabled ? 'translate-x-5' : 'translate-x-0'}`}
@@ -371,8 +371,8 @@ const RecentOrders = () => {
                   const eligibilityState = order.eligibilityState
                     || (order.canRequestReview ? 'eligible' : 'ineligible');
                   const canRequestStyle = eligibilityState === 'eligible'
-                    ? { background: 'rgba(34,197,94,.14)', color: COLORS.good }
-                    : { background: 'rgba(165,174,192,.14)', color: COLORS.textSecondary };
+                    ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
+                    : { background: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary };
                   const eligibilityLabel = eligibilityState === 'eligible'
                     ? 'Can be sent'
                     : eligibilityState === 'unchecked'
@@ -383,7 +383,7 @@ const RecentOrders = () => {
                   return (
                     <Fragment key={id}>
                       <tr
-                        className="transition-colors cursor-pointer hover:bg-[#1A202B]"
+                        className="transition-colors cursor-pointer hover:bg-[#1B202A]"
                         style={{ borderBottom: `1px solid ${COLORS.border}`, background: isExpanded ? COLORS.surfaceElevated : 'transparent' }}
                         onClick={() => toggleExpand(order.amazonOrderId)}
                       >
@@ -425,7 +425,7 @@ const RecentOrders = () => {
 
                 {error && (
                   <tr>
-                    <td colSpan={COL_COUNT} className="px-4 py-4 text-center text-sm" style={{ color: '#F87171' }}>
+                    <td colSpan={COL_COUNT} className="px-4 py-4 text-center text-sm" style={{ color: '#F2686C' }}>
                       {error}
                     </td>
                   </tr>

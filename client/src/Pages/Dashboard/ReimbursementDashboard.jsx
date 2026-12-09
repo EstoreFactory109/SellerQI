@@ -450,18 +450,18 @@ const ReimbursementDashboard = () => {
   // Error state
   if (error) {
     return (
-        <div className="min-h-screen flex items-center justify-center" style={{ background: '#1a1a1a' }}>
+        <div className="min-h-screen flex items-center justify-center" style={{ background: '#0E1116' }}>
           <div className="text-center">
-          <AlertCircle className="w-6 h-6 mx-auto mb-2" style={{ color: '#f87171' }} />
-          <p className="font-semibold mb-2 text-sm" style={{ color: '#f3f4f6' }}>Error loading reimbursement data</p>
-          <p className="text-xs" style={{ color: '#9ca3af' }}>{error}</p>
+          <AlertCircle className="w-6 h-6 mx-auto mb-2" style={{ color: '#F2686C' }} />
+          <p className="font-semibold mb-2 text-sm" style={{ color: '#F8FAFC' }}>Error loading reimbursement data</p>
+          <p className="text-xs" style={{ color: '#9AA4B2' }}>{error}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div className="w-full" style={{ maxWidth: '1400px', margin: '0 auto' }}>
         <div>
           {/* Header */}
@@ -498,7 +498,7 @@ const ReimbursementDashboard = () => {
                 <button
                   onClick={exportToCSV}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium"
-                  style={{ background: COLORS.accent, color: '#061021' }}
+                  style={{ background: COLORS.accent, color: '#fff' }}
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -593,8 +593,8 @@ const ReimbursementDashboard = () => {
                   transition={{ delay: index * 0.1 }}
                   className="rounded-xl transition-all w-full flex flex-col"
                   style={box.hero ? {
-                    background: `linear-gradient(140deg, rgba(34,197,94,.10), transparent 65%), ${COLORS.surface}`,
-                    border: '1px solid rgba(34,197,94,.28)',
+                    background: `linear-gradient(140deg, rgba(18, 183, 106,.10), transparent 65%), ${COLORS.surface}`,
+                    border: '1px solid rgba(18, 183, 106,.28)',
                     padding: '12px 16px',
                   } : {
                     background: COLORS.surface, border: `1px solid ${COLORS.border}`, padding: '10px 14px',
@@ -622,7 +622,7 @@ const ReimbursementDashboard = () => {
           {/* Action banner — real total, only shown when there's something to file */}
           {totalReimbursement > 0 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '10px' }}>
-              <div className="relative overflow-hidden flex items-center gap-5 flex-wrap" style={{ border: '1px solid rgba(34,197,94,.25)', borderRadius: '13px', background: COLORS.surface, padding: '16px 20px 16px 22px' }}>
+              <div className="relative overflow-hidden flex items-center gap-5 flex-wrap" style={{ border: '1px solid rgba(18, 183, 106,.25)', borderRadius: '13px', background: COLORS.surface, padding: '16px 20px 16px 22px' }}>
                 <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: COLORS.good }} />
                 <div style={{ flex: 1 }} className="min-w-0">
                   <div className="text-[15px] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '4px' }}>
@@ -636,7 +636,7 @@ const ReimbursementDashboard = () => {
                   type="button"
                   onClick={() => tabsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
-                  style={{ padding: '10px 16px', background: COLORS.accent, color: '#061021' }}
+                  style={{ padding: '10px 16px', background: COLORS.accent, color: '#fff' }}
                 >
                   View cases
                 </button>
@@ -674,7 +674,7 @@ const ReimbursementDashboard = () => {
                     >
                       {tab.label}
                       {tab.count > 0 && (
-                        <span className="px-1.5 py-0.5 text-[11px] rounded-full" style={{ background: 'rgba(59, 130, 246, 0.16)', color: '#7EA8F8' }}>
+                        <span className="px-1.5 py-0.5 text-[11px] rounded-full" style={{ background: 'rgba(229, 72, 77, 0.16)', color: '#F2686C' }}>
                           {tab.count}
                         </span>
                       )}
@@ -731,7 +731,7 @@ const ReimbursementDashboard = () => {
                         </thead>
                         <tbody>
                           {summary.feeProtector.backendShipmentItems.data.map((item, index) => (
-                            <tr key={index} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                            <tr key={index} className="transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                               <td className="px-3 py-4 text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
                               <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textPrimary }}>{item.shipmentId || 'N/A'}</td>
                               <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textPrimary }}>{item.shipmentName || 'N/A'}</td>
@@ -739,7 +739,7 @@ const ReimbursementDashboard = () => {
                               <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                               <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityShipped || 0}</td>
                               <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityReceived || 0}</td>
-                              <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.discrepancyUnits || 0}</td>
+                              <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F2686C' }}>{item.discrepancyUnits || 0}</td>
                               <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
                             </tr>
                           ))}
@@ -773,7 +773,7 @@ const ReimbursementDashboard = () => {
                           <button
                             onClick={() => setShowUnderpaidOnly(!showUnderpaidOnly)}
                             className="px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all"
-                            style={showUnderpaidOnly ? { background: 'rgba(245,166,35,0.16)', borderColor: 'rgba(245,166,35,0.35)', color: COLORS.watch } : { background: COLORS.bgBase, borderColor: COLORS.border, color: COLORS.textPrimary }}
+                            style={showUnderpaidOnly ? { background: 'rgba(247, 144, 9,0.16)', borderColor: 'rgba(247, 144, 9,0.35)', color: COLORS.watch } : { background: COLORS.bgBase, borderColor: COLORS.border, color: COLORS.textPrimary }}
                             onMouseEnter={(e) => !showUnderpaidOnly && (e.target.style.borderColor = COLORS.accent)}
                             onMouseLeave={(e) => !showUnderpaidOnly && (e.target.style.borderColor = COLORS.border)}
                           >
@@ -812,14 +812,14 @@ const ReimbursementDashboard = () => {
                             {filteredLostInventoryData
                               .filter(item => !showUnderpaidOnly || item.isUnderpaid)
                               .map((item, index) => (
-                              <tr key={index} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}`, background: item.isUnderpaid ? 'rgba(245,166,35,0.07)' : 'transparent' }}>
+                              <tr key={index} className="transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}`, background: item.isUnderpaid ? 'rgba(247, 144, 9,0.07)' : 'transparent' }}>
                                 <td className="px-3 py-4 text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatMonthName(item.date)}</td>
                                 <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.lostUnits || 0}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.foundUnits || 0}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.reimbursedUnits || 0}</td>
-                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.discrepancyUnits || 0}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F2686C' }}>{item.discrepancyUnits || 0}</td>
                                 <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.good }}>
                                   {item.isUnderpaid && item.underpaidExpectedAmount ? (
                                     <div>
@@ -832,11 +832,11 @@ const ReimbursementDashboard = () => {
                                 </td>
                                 <td className="px-3 py-4align-top">
                                   {item.isUnderpaid ? (
-                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-medium" style={{ background: 'rgba(245,166,35,0.16)', color: COLORS.watch }}>
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-medium" style={{ background: 'rgba(247, 144, 9,0.16)', color: COLORS.watch }}>
                                       Underpaid
                                     </span>
                                   ) : (
-                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-medium" style={{ background: 'rgba(165,174,192,0.14)', color: COLORS.textSecondary }}>
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-medium" style={{ background: 'rgba(154, 164, 178,0.14)', color: COLORS.textSecondary }}>
                                       Normal
                                     </span>
                                   )}
@@ -894,12 +894,12 @@ const ReimbursementDashboard = () => {
                         </thead>
                         <tbody>
                             {filteredDamagedInventoryData.map((item, index) => (
-                              <tr key={index} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                              <tr key={index} className="transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                                 <td className="px-3 py-4 text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
                                 <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.fnsku || 'N/A'}</td>
-                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.damagedUnits || 0}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F2686C' }}>{item.damagedUnits || 0}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.salesPrice || 0)}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.fees || 0)}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
@@ -957,12 +957,12 @@ const ReimbursementDashboard = () => {
                 </thead>
                 <tbody>
                             {filteredDisposedInventoryData.map((item, index) => (
-                      <tr key={index} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                      <tr key={index} className="transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                                 <td className="px-3 py-4 text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
                                 <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.fnsku || 'N/A'}</td>
-                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.disposedUnits || 0}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F2686C' }}>{item.disposedUnits || 0}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.salesPrice || 0)}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.fees || 0)}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
@@ -1016,10 +1016,10 @@ const ReimbursementDashboard = () => {
                           </thead>
                           <tbody>
                             {refundCases.map((item) => (
-                              <tr key={item.taskId || item.asin} className="transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                              <tr key={item.taskId || item.asin} className="transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                                 <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textPrimary }}>{item.productName || 'N/A'}</td>
-                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.refundCount || 0}</td>
+                                <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F2686C' }}>{item.refundCount || 0}</td>
                                 <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{(item.orders || []).join(', ') || 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.firstRefund ? formatDate(item.firstRefund) : 'N/A'}</td>
                                 <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.textPrimary }}>{item.claimDeadline ? formatDate(item.claimDeadline) : 'N/A'}</td>

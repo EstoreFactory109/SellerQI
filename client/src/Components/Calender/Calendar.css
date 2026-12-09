@@ -1,15 +1,15 @@
 /* GA-style Calendar Modal (dark, professional, subtle) */
 :root {
-  --ga-cal-bg: #0f141b;
-  --ga-cal-panel: #111827;
-  --ga-cal-surface: #0b1220;
-  --ga-cal-border: rgba(148, 163, 184, 0.18);
-  --ga-cal-border-strong: rgba(148, 163, 184, 0.28);
-  --ga-cal-text: #e5e7eb;
-  --ga-cal-muted: rgba(229, 231, 235, 0.72);
-  --ga-cal-subtle: rgba(229, 231, 235, 0.12);
-  --ga-cal-accent: #3b82f6;
-  --ga-cal-accent-2: rgba(59, 130, 246, 0.18);
+  --ga-cal-bg: #0E1116;
+  --ga-cal-panel: #151922;
+  --ga-cal-surface: #0E1116;
+  --ga-cal-border: rgba(154, 164, 178, 0.18);
+  --ga-cal-border-strong: rgba(154, 164, 178, 0.28);
+  --ga-cal-text: #D5DAE1;
+  --ga-cal-muted: rgba(213, 218, 225, 0.72);
+  --ga-cal-subtle: rgba(213, 218, 225, 0.12);
+  --ga-cal-accent: #E5484D;
+  --ga-cal-accent-2: rgba(229, 72, 77, 0.18);
   --ga-cal-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
   --ga-cal-cell: 2rem;
   --ga-cal-month-pad-x: 0.625rem;
@@ -24,7 +24,7 @@
 
 /* Compact menu-only dropdown; expands horizontally when Custom is chosen */
 .ga-cal-popover {
-  background: #161b22;
+  background: #151922;
   border: 1px solid var(--ga-cal-border);
   border-radius: 8px;
   box-shadow: var(--ga-cal-shadow);
@@ -141,14 +141,14 @@
 }
 
 .ga-cal__pill.is-active {
-  border-color: rgba(59, 130, 246, 0.45);
+  border-color: rgba(229, 72, 77, 0.45);
 }
 
 .ga-cal__pillLabel {
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(229, 231, 235, 0.5);
+  color: rgba(213, 218, 225, 0.5);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -330,20 +330,20 @@
 }
 
 .ga-cal__btn--ghost {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #f87171;
+  background: rgba(229, 72, 77, 0.08);
+  border-color: rgba(229, 72, 77, 0.35);
+  color: #F2686C;
 }
 
 .ga-cal__btn--ghost:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.14);
-  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(229, 72, 77, 0.14);
+  border-color: rgba(229, 72, 77, 0.55);
   transform: translateY(-1px);
 }
 
 .ga-cal__btn--primary {
   background: var(--ga-cal-accent);
-  border-color: rgba(59, 130, 246, 0.8);
+  border-color: rgba(229, 72, 77, 0.8);
   color: white;
 }
 
@@ -362,7 +362,7 @@
 .calendar-container .rdrCalendarWrapper {
   border-radius: 14px;
   border: 1px solid var(--ga-cal-border);
-  background: rgba(17, 24, 39, 0.55);
+  background: rgba(21, 25, 34, 0.55);
   overflow: visible;
   color: var(--ga-cal-text);
 }
@@ -374,11 +374,11 @@
 
 .calendar-container .rdrWeekDays {
   padding: 0 0.9rem;
-  color: rgba(229, 231, 235, 0.55);
+  color: rgba(213, 218, 225, 0.55);
 }
 
 .calendar-container .rdrWeekDay {
-  color: rgba(229, 231, 235, 0.55) !important;
+  color: rgba(213, 218, 225, 0.55) !important;
   font-weight: 600;
   font-size: 11px;
 }
@@ -419,25 +419,25 @@
 
 /* Other-month days: still show the number, not clickable */
 .calendar-container .rdrDayPassive .rdrDayNumber span {
-  color: #94a3b8 !important;
+  color: #9AA4B2 !important;
   opacity: 1 !important;
   font-weight: 500 !important;
 }
 
 /* Out-of-range (before min / after max): visible, not selectable */
 .calendar-container .rdrDayDisabled {
-  background-color: rgba(30, 41, 59, 0.35) !important;
+  background-color: rgba(27, 32, 42, 0.35) !important;
   cursor: not-allowed !important;
 }
 
 .calendar-container .rdrDayDisabled .rdrDayNumber span {
-  color: #64748b !important;
+  color: #6F7887 !important;
   opacity: 1 !important;
   font-weight: 500 !important;
 }
 
 .calendar-container .rdrDayPassive.rdrDayDisabled .rdrDayNumber span {
-  color: #64748b !important;
+  color: #6F7887 !important;
 }
 
 /* Keep date text above range highlight layers */
@@ -458,7 +458,7 @@
 }
 
 .calendar-container .rdrInRange {
-  background: rgba(59, 130, 246, 0.26) !important;
+  background: rgba(229, 72, 77, 0.26) !important;
   border-radius: 10px;
   z-index: 0;
 }
@@ -489,7 +489,7 @@
   margin: 0;
   overflow: visible;
   border: 1px solid var(--ga-cal-border-strong);
-  background: rgba(17, 24, 39, 0.65);
+  background: rgba(21, 25, 34, 0.65);
 }
 
 .ga-cal__calendar--embedded .rdrMonthsHorizontal {
@@ -520,7 +520,7 @@
 .ga-cal__calendar--embedded .rdrMonthName {
   font-size: 0.8125rem;
   font-weight: 650;
-  color: rgba(229, 231, 235, 0.65);
+  color: rgba(213, 218, 225, 0.65);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 0 0 10px 2px;
@@ -539,7 +539,7 @@
   font-weight: 650 !important;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(148, 163, 184, 0.95) !important;
+  color: rgba(154, 164, 178, 0.95) !important;
   line-height: 1.2;
   padding: 0 2px 2px;
   text-align: center;
@@ -560,7 +560,7 @@
   font-size: 13px;
   font-weight: 650;
   border-radius: 7px;
-  border-color: rgba(148, 163, 184, 0.22);
+  border-color: rgba(154, 164, 178, 0.22);
   background: rgba(15, 23, 42, 0.45);
 }
 

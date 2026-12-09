@@ -7,14 +7,11 @@ const featureIcons = [Target, FileText, TrendingUp, Package, Shield, Bell];
 
 export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe, handleContactUs }) {
   return (
-    <div className="w-full bg-[#0d1117]">
+    <div className="w-full bg-[#0E1116]">
       {/* Hero Section - gradient and glow */}
-      <section className="relative overflow-hidden border-b border-[#30363d] text-gray-100 py-24 px-4">
+      <section className="relative overflow-hidden border-b border-[#2E3542] text-gray-100 py-24 px-4">
         {/* Background gradient orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-[500px] h-[300px] bg-emerald-500/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[250px] bg-blue-600/5 rounded-full blur-3xl" />
         </div>
         <div className="relative max-w-6xl mx-auto text-center">
           <motion.div
@@ -29,7 +26,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-8"
             >
-              <div className="inline-block rounded-2xl px-8 py-4 bg-gradient-to-br from-[#161b22] to-[#21262d] border border-[#30363d] shadow-xl">
+              <div className="inline-block rounded-2xl px-8 py-4 bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] shadow-xl">
                 <img src={sellerQILogo} alt="SellerQI Logo" className="h-11 w-auto" />
               </div>
             </motion.div>
@@ -38,7 +35,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.15 }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600/30 to-blue-500/20 border border-blue-500/50 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 text-blue-200 shadow-lg shadow-blue-500/10"
+              className="inline-flex items-center gap-2 bg-[#E5484D]/20 border border-[#E5484D]/50 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 text-[#F2686C] shadow-lg shadow-blue-500/10"
             >
               <span className="text-lg">🇮🇳</span>
               <span>Special Pricing for Indian Sellers</span>
@@ -46,7 +43,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             </motion.div>
             <h1 className="text-4xl md:text-6xl font-extrabold mb-4 text-white tracking-tight">
               Built for India,<br />
-              <span className="bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Priced for Indian Sellers</span>
+              <span className="text-[#F2686C]">Priced for Indian Sellers</span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed">
               World-class Amazon selling tools at prices that work for Indian entrepreneurs
@@ -59,8 +56,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               transition={{ duration: 0.6, delay: 0.2 }}
               className="relative max-w-md mx-auto"
             >
-              <div className="absolute -inset-[1px] bg-gradient-to-r from-blue-500/50 via-emerald-500/30 to-blue-500/50 rounded-2xl blur-sm opacity-80" />
-              <div className="relative bg-gradient-to-br from-[#161b22] to-[#21262d] border border-[#30363d] text-gray-100 p-10 rounded-2xl shadow-2xl">
+              <div className="relative bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] text-gray-100 p-10 rounded-2xl shadow-2xl">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center gap-1.5 bg-amber-500 text-gray-900 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
                     <Zap className="w-3.5 h-3.5" />
@@ -70,7 +66,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                 <div className="mb-6 pt-2">
                   <div className="text-2xl line-through text-gray-500 mb-2">$99/month</div>
                   <div className="flex items-baseline justify-center gap-1 flex-wrap">
-                    <span className="text-5xl md:text-6xl font-extrabold bg-gradient-to-r from-blue-400 to-blue-300 bg-clip-text text-transparent">$10</span>
+                    <span className="text-5xl md:text-6xl font-extrabold text-[#F2686C]">$10</span>
                     <span className="text-xl text-gray-400">/month</span>
                   </div>
                   <div className="text-sm text-gray-400 mt-2">For Indian registered sellers</div>
@@ -90,8 +86,8 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                   disabled={loading.freeTrial}
                   className={`w-full py-4 px-8 rounded-xl text-lg font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
                     loading.freeTrial
-                      ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
-                      : 'bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5'
+                      ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
+                      : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5'
                   }`}
                 >
                   {loading.freeTrial ? (
@@ -111,7 +107,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       </section>
 
       {/* Mission Section */}
-      <section className="relative bg-[#161b22] py-24 px-4 border-t border-[#30363d]">
+      <section className="relative bg-[#151922] py-24 px-4 border-t border-[#2E3542]">
         <div className="max-w-4xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -137,7 +133,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             transition={{ duration: 0.6, delay: 0.1 }}
             className="space-y-6 text-lg leading-relaxed text-gray-300"
           >
-            <p className="bg-[#21262d]/50 border-l-4 border-blue-500 pl-6 py-4 rounded-r-xl">
+            <p className="bg-[#1B202A]/50 border-l-4 border-blue-500 pl-6 py-4 rounded-r-xl">
               SellerQI is built in India, by Indians who understand the challenges of selling on Amazon.
               We've been there — dealing with inventory headaches, PPC budgets that disappear, and reimbursements that take forever.
             </p>
@@ -145,7 +141,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               We're committed to <strong className="text-white">Atmanirbhar Bharat</strong> by making world-class tools accessible to Indian sellers at Indian prices.
               When local sellers succeed with better tools and insights, India's e-commerce ecosystem succeeds.
             </p>
-            <p className="bg-[#21262d]/50 border-l-4 border-emerald-500/70 pl-6 py-4 rounded-r-xl">
+            <p className="bg-[#1B202A]/50 border-l-4 border-emerald-500/70 pl-6 py-4 rounded-r-xl">
               This isn't a trial or temporary discount. This is <strong className="text-gray-100">permanent pricing</strong> for Indian businesses — because we believe
               Indian sellers deserve the same tools that international brands use, without paying international prices.
             </p>
@@ -154,7 +150,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       </section>
 
       {/* Features Section */}
-      <section className="bg-[#0d1117] py-24 px-4 border-t border-[#30363d]">
+      <section className="bg-[#0E1116] py-24 px-4 border-t border-[#2E3542]">
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -193,7 +189,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
                   whileHover={{ y: -4 }}
-                  className="group bg-gradient-to-br from-[#161b22] to-[#21262d] border border-[#30363d] p-6 rounded-2xl border-l-4 border-l-blue-500 hover:border-l-blue-400 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300"
+                  className="group bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] p-6 rounded-2xl border-l-4 border-l-blue-500 hover:border-l-blue-400 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300"
                 >
                   <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-4 group-hover:bg-blue-600/30 transition-colors">
                     <Icon className="w-6 h-6 text-blue-400" />
@@ -208,7 +204,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       </section>
 
       {/* Initiatives Section */}
-      <section className="bg-[#161b22] py-20 px-4 border-t border-[#30363d]">
+      <section className="bg-[#151922] py-20 px-4 border-t border-[#2E3542]">
         <div className="max-w-6xl mx-auto">
           <motion.h3
             initial={{ opacity: 0 }}
@@ -245,7 +241,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       </section>
 
       {/* Eligibility Section */}
-      <section className="bg-[#0d1117] py-24 px-4 border-t border-[#30363d]">
+      <section className="bg-[#0E1116] py-24 px-4 border-t border-[#2E3542]">
         <div className="max-w-3xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -269,7 +265,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="bg-gradient-to-br from-[#161b22] to-[#21262d] border border-[#30363d] p-8 md:p-10 rounded-2xl shadow-xl"
+            className="bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] p-8 md:p-10 rounded-2xl shadow-xl"
           >
             <ul className="space-y-1">
               {[
@@ -278,7 +274,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                 'Payment via Indian bank account, UPI, or Indian credit/debit card',
                 'Selling on Amazon.in or managing Indian inventory on global Amazon stores'
               ].map((item, i) => (
-                <li key={i} className="flex items-center gap-4 py-4 px-4 rounded-xl hover:bg-[#21262d]/80 transition-colors border-b border-[#30363d]/50 last:border-0 text-gray-300">
+                <li key={i} className="flex items-center gap-4 py-4 px-4 rounded-xl hover:bg-[#1B202A]/80 transition-colors border-b border-[#2E3542]/50 last:border-0 text-gray-300">
                   <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center flex-shrink-0">
                     <Check className="w-5 h-5 text-emerald-400" />
                   </div>
@@ -291,9 +287,8 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       </section>
 
       {/* Final CTA Section */}
-      <section className="relative bg-gradient-to-b from-[#161b22] to-[#0d1117] border-t border-[#30363d] py-24 px-4 overflow-hidden">
+      <section className="relative bg-gradient-to-b from-[#151922] to-[#0E1116] border-t border-[#2E3542] py-24 px-4 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-blue-500/10 rounded-full blur-3xl" />
         </div>
         <div className="relative max-w-4xl mx-auto text-center">
           <motion.h2
@@ -323,8 +318,8 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             disabled={loading.freeTrial}
             className={`max-w-md mx-auto w-full py-5 px-8 rounded-xl text-lg font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
               loading.freeTrial
-                ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
-                : 'bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:from-blue-500 hover:to-blue-600 shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-1'
+                ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
+                : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-1'
             }`}
           >
             {loading.freeTrial ? (

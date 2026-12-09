@@ -564,8 +564,8 @@ const RankingIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#30363d]">
-                <div className="flex items-center justify-between px-2 py-2 border-b border-[#30363d] bg-[#0d1117]">
+            <div className="w-full rounded border border-[#2E3542]">
+                <div className="flex items-center justify-between px-2 py-2 border-b border-[#2E3542] bg-[#0E1116]">
                     <p className="text-xs font-semibold text-gray-300">Ranking Issues</p>
                     {allIssuesFixed ? (
                         <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
@@ -582,17 +582,17 @@ const RankingIssuesTable = ({ product }) => {
                         </button>
                     )}
                 </div>
-                <table className="w-full table-fixed bg-[#161b22]">
+                <table className="w-full table-fixed bg-[#151922]">
                     <thead>
-                        <tr className="bg-[#21262d] border-b border-[#30363d]">
+                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#30363d]">
+                    <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#30363d] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">
                                     <div className="flex items-center gap-1.5">
                                         <span>{error.issueHeading}</span>
@@ -636,7 +636,7 @@ const RankingIssuesTable = ({ product }) => {
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="bg-[#0d1117] border border-[#30363d] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl relative"
+                            className="bg-[#0E1116] border border-[#2E3542] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl relative"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -674,7 +674,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <input
                                             type="text"
-                                            className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             placeholder="Enter optimized product title"
                                             value={fixForm.title}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, title: e.target.value }))}
@@ -694,7 +694,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <textarea
                                             rows={4}
-                                            className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
                                             placeholder="Enter optimized product description"
                                             value={fixForm.description}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -718,7 +718,7 @@ const RankingIssuesTable = ({ product }) => {
                                                     <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                                                     <textarea
                                                         rows={2}
-                                                        className="flex-1 px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
+                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
                                                         placeholder={`Bullet point ${idx + 1}`}
                                                         value={bullet}
                                                         onChange={(e) => setFixForm(prev => ({
@@ -754,7 +754,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <textarea
                                             rows={4}
-                                            className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
                                             placeholder="Enter backend search keywords (comma or newline separated)"
                                             value={fixForm.backendKeywords ?? ''}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}
@@ -775,7 +775,7 @@ const RankingIssuesTable = ({ product }) => {
                                 <div className="flex justify-end gap-2 pt-2">
                                     <button
                                         type="button"
-                                        className="px-3 py-1.5 text-xs rounded border border-[#30363d] text-gray-300 hover:bg-[#21262d] disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3 py-1.5 text-xs rounded border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] disabled:opacity-50 disabled:cursor-not-allowed"
                                         onClick={handleCloseFixModal}
                                         disabled={applyLoading || generateTitleLoading}
                                     >
@@ -804,7 +804,7 @@ const RankingIssuesTable = ({ product }) => {
                                 <div className="hidden sm:flex flex-col gap-2 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                                     <button
                                         type="button"
-                                        className="w-8 h-8 rounded-full bg-[#161b22]/80 border border-[#30363d] flex items-center justify-center text-gray-300 hover:bg-[#1f2937] hover:text-white transition-colors pointer-events-auto"
+                                        className="w-8 h-8 rounded-full bg-[#151922]/80 border border-[#2E3542] flex items-center justify-center text-gray-300 hover:bg-[#1B202A] hover:text-white transition-colors pointer-events-auto"
                                         onClick={() => {
                                             if (modalContentRef.current) {
                                                 modalContentRef.current.scrollTo({
@@ -818,7 +818,7 @@ const RankingIssuesTable = ({ product }) => {
                                     </button>
                                     <button
                                         type="button"
-                                        className="w-8 h-8 rounded-full bg-[#161b22]/80 border border-[#30363d] flex items-center justify-center text-gray-300 hover:bg-[#1f2937] hover:text-white transition-colors pointer-events-auto"
+                                        className="w-8 h-8 rounded-full bg-[#151922]/80 border border-[#2E3542] flex items-center justify-center text-gray-300 hover:bg-[#1B202A] hover:text-white transition-colors pointer-events-auto"
                                         onClick={() => {
                                             if (modalContentRef.current) {
                                                 modalContentRef.current.scrollTo({
@@ -844,7 +844,7 @@ const RankingIssuesTable = ({ product }) => {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#161b22]"
+                        className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#151922]"
                     >
                         <div className="flex items-center gap-2">
                             <CheckCircle className="w-5 h-5 shrink-0 text-green-400" />
@@ -929,18 +929,18 @@ const ConversionIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#30363d]">
-                <table className="w-full table-fixed bg-[#161b22]">
+            <div className="w-full rounded border border-[#2E3542]">
+                <table className="w-full table-fixed bg-[#151922]">
                     <thead>
-                        <tr className="bg-[#21262d] border-b border-[#30363d]">
+                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#30363d]">
+                    <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#30363d] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
                                 <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
@@ -1057,18 +1057,18 @@ const InventoryIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#30363d]">
-                <table className="w-full table-fixed bg-[#161b22]">
+            <div className="w-full rounded border border-[#2E3542]">
+                <table className="w-full table-fixed bg-[#151922]">
                     <thead>
-                        <tr className="bg-[#21262d] border-b border-[#30363d]">
+                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#30363d]">
+                    <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#30363d] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
                                 <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
@@ -1510,9 +1510,9 @@ const IssuesByProduct = () => {
     const total = pagination?.total || products.length;
 
     return (
-        <div className="min-h-screen bg-[#1a1a1a]">
+        <div className="min-h-screen bg-[#0E1116]">
             {/* Modern Header Section */}
-            <div className='bg-[#161b22] border-b border-[#30363d] sticky top-0 z-40'>
+            <div className='bg-[#151922] border-b border-[#2E3542] sticky top-0 z-40'>
                 <div className='px-2 lg:px-3 py-1.5'>
                     <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
                         <div className='flex items-center gap-2'>
@@ -1538,7 +1538,7 @@ const IssuesByProduct = () => {
                 <IssuesByProductPageSkeleton />
             ) : !products || products.length === 0 ? (
                 <motion.div 
-                    className="bg-[#161b22] rounded border border-[#30363d] p-4 text-center"
+                    className="bg-[#151922] rounded border border-[#2E3542] p-4 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
@@ -1553,7 +1553,7 @@ const IssuesByProduct = () => {
                 <div className="space-y-2">
                     {/* Enhanced Banner Section with margins */}
                     <div className="mx-1">
-                        <div className="bg-[#161b22] border border-[#30363d] rounded p-2 relative overflow-hidden">
+                        <div className="bg-[#151922] border border-[#2E3542] rounded p-2 relative overflow-hidden">
                             <div className="relative z-10 px-2 py-2">
                                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                                     <div className="space-y-1">
@@ -1574,11 +1574,11 @@ const IssuesByProduct = () => {
                                     
                                     {/* Stats Cards */}
                                     <div className="grid grid-cols-2 gap-2">
-                                        <div className="bg-[#21262d] border border-[#30363d] rounded p-2 text-center">
+                                        <div className="bg-[#1B202A] border border-[#2E3542] rounded p-2 text-center">
                                             <div className="text-lg font-bold text-gray-100 mb-0.5">{stats.totalProducts}</div>
                                             <div className="text-xs text-gray-400">Products with Issues</div>
                                         </div>
-                                        <div className="bg-[#21262d] border border-[#30363d] rounded p-2 text-center">
+                                        <div className="bg-[#1B202A] border border-[#2E3542] rounded p-2 text-center">
                                             <div className="text-lg font-bold text-orange-400 mb-0.5">{stats.totalIssues}</div>
                                             <div className="text-xs text-gray-400">Total Issues</div>
                                             <div className="text-xs text-gray-500 mt-0.5">(Ranking + Conversion + Inventory)</div>
@@ -1590,7 +1590,7 @@ const IssuesByProduct = () => {
                     </div>
 
                     {/* Product count */}
-                    <div className="bg-[#161b22] border border-[#30363d] rounded p-2">
+                    <div className="bg-[#151922] border border-[#2E3542] rounded p-2">
                         <div className="px-2 py-1.5 text-xs text-gray-400">
                             Showing <span className="font-semibold text-blue-400">{products.length}</span> of <span className="font-semibold text-gray-300">{total}</span> products
                         </div>
@@ -1600,12 +1600,12 @@ const IssuesByProduct = () => {
                     <div className="space-y-6">
                 {products.length === 0 ? (
                     <motion.div 
-                        className="bg-[#161b22] rounded border border-[#30363d] p-4 text-center"
+                        className="bg-[#151922] rounded border border-[#2E3542] p-4 text-center"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
                     >
-                        <div className="w-12 h-12 bg-[#21262d] rounded-full flex items-center justify-center mb-3 mx-auto border border-[#30363d]">
+                        <div className="w-12 h-12 bg-[#1B202A] rounded-full flex items-center justify-center mb-3 mx-auto border border-[#2E3542]">
                             <Box className="w-6 h-6 text-gray-400" />
                         </div>
                         <p className="text-sm font-semibold text-gray-100 mb-1">No products found</p>
@@ -1628,7 +1628,7 @@ const IssuesByProduct = () => {
                                 return (
                                     <motion.div 
                                         key={product.asin} 
-                                        className="bg-[#161b22] rounded border border-[#30363d] transition-all duration-300"
+                                        className="bg-[#151922] rounded border border-[#2E3542] transition-all duration-300"
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -1638,7 +1638,7 @@ const IssuesByProduct = () => {
                                         }}
                                     >
                                         {/* Enhanced Product Header */}
-                                        <div className="p-2 border-b border-[#30363d]">
+                                        <div className="p-2 border-b border-[#2E3542]">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center space-x-2">
                                                     <div className="relative">
@@ -1650,7 +1650,7 @@ const IssuesByProduct = () => {
                                                                 effect="blur"
                                                             />
                                                         ) : (
-                                                            <div className="w-12 h-12 rounded bg-[#21262d] border border-[#30363d] flex items-center justify-center text-gray-500">
+                                                            <div className="w-12 h-12 rounded bg-[#1B202A] border border-[#2E3542] flex items-center justify-center text-gray-500">
                                                                 <ImageOff className="w-6 h-6" />
                                                             </div>
                                                         )}
@@ -1704,7 +1704,7 @@ const IssuesByProduct = () => {
                                                 <div className="flex items-center gap-3">
                                                     {product.performance && (
                                                         <div className="hidden lg:flex items-center gap-2 text-xs">
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                                 <span className="text-gray-400">Sessions</span>
                                                                 <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                                 {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
@@ -1714,7 +1714,7 @@ const IssuesByProduct = () => {
                                                                     />
                                                                 )}
                                                             </div>
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                                 <span className="text-gray-400">Conv %</span>
                                                                 <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-green-400' : product.performance.conversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'}`}>
                                                                     {product.performance.conversionRate?.toFixed(1) || 0}%
@@ -1726,7 +1726,7 @@ const IssuesByProduct = () => {
                                                                     />
                                                                 )}
                                                             </div>
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                                 <span className="text-gray-400">Sales</span>
                                                                 <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                                 {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
@@ -1737,7 +1737,7 @@ const IssuesByProduct = () => {
                                                                 )}
                                                             </div>
                                                             {product.performance.hasPPC && (
-                                                                <div className="flex flex-col items-center px-2 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                                <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                                     <span className="text-gray-400">ACOS</span>
                                                                     <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-green-400' : product.performance.acos <= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
                                                                         {product.performance.acos?.toFixed(1) || 0}%
@@ -1767,10 +1767,10 @@ const IssuesByProduct = () => {
                                         
                                         {/* Mobile Performance Metrics Strip */}
                                         {product.performance && (
-                                            <div className="lg:hidden border-b border-[#30363d] p-2 bg-[#1a1a1a]">
+                                            <div className="lg:hidden border-b border-[#2E3542] p-2 bg-[#151922]">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="grid grid-cols-4 gap-2 flex-1 text-xs">
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                             <span className="text-gray-400 text-[10px]">Sessions</span>
                                                             <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
@@ -1780,7 +1780,7 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                             <span className="text-gray-400 text-[10px]">Conv %</span>
                                                             <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-green-400' : product.performance.conversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'}`}>
                                                                 {product.performance.conversionRate?.toFixed(1) || 0}%
@@ -1792,7 +1792,7 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                             <span className="text-gray-400 text-[10px]">Sales</span>
                                                             <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
@@ -1802,7 +1802,7 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#21262d] rounded border border-[#30363d]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
                                                             <span className="text-gray-400 text-[10px]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
                                                             {product.performance.hasPPC ? (
                                                                 <>
@@ -1839,12 +1839,12 @@ const IssuesByProduct = () => {
                                         )}
                                         
                                         {/* Enhanced Product Tabs */}
-                                        <div className="flex border-b border-[#30363d]">
+                                        <div className="flex border-b border-[#2E3542]">
                                             <button
                                                 className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
                                                     activeTab === 'ranking'
                                                         ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#21262d]'
+                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
                                                 }`}
                                                 onClick={() => setActiveTab(product.asin, 'ranking')}
                                             >
@@ -1863,7 +1863,7 @@ const IssuesByProduct = () => {
                                                 className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
                                                     activeTab === 'conversion'
                                                         ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#21262d]'
+                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
                                                 }`}
                                                 onClick={() => setActiveTab(product.asin, 'conversion')}
                                             >
@@ -1882,7 +1882,7 @@ const IssuesByProduct = () => {
                                                 className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
                                                     activeTab === 'inventory'
                                                         ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#21262d]'
+                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
                                                 }`}
                                                 onClick={() => setActiveTab(product.asin, 'inventory')}
                                             >
@@ -1900,7 +1900,7 @@ const IssuesByProduct = () => {
                                         </div>
                                         
                                         {/* Enhanced Tab Content */}
-                                        <div className="p-2 relative bg-[#1a1a1a]" style={{ minHeight: '200px' }}>
+                                        <div className="p-2 relative bg-[#151922]" style={{ minHeight: '200px' }}>
                                             <AnimatePresence custom={getDirection(product.asin)} mode="sync">
                                                 <motion.div
                                                     key={activeTab}

@@ -20,7 +20,7 @@ import OnboardingShell from '../../Components/Onboarding/OnboardingShell.jsx';
 import { COLORS } from '../../Components/Shared/index.js';
 
 // Matches the onboarding shell's inset panel shade.
-const PANEL_BG = '#10141C';
+const PANEL_BG = '#151922';
 
 // Marketplace configuration mapping
 const MARKETPLACE_CONFIG = {
@@ -961,7 +961,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <div
           className="inline-flex items-center gap-2"
-          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(59,130,246,.12)', color: '#7EA8F8', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
+          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
         >
           {onAdsStep ? 'Step 3 of 5 · About 40 seconds' : 'Step 2 of 5 · About 60 seconds'}
         </div>
@@ -981,13 +981,13 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
 
         <div className="flex flex-col" style={{ gap: 12, marginBottom: 18 }}>
           {/* Seller Central Connection */}
-          <div style={{ border: `1px solid ${isSellerCentralConnected ? 'rgba(34,197,94,.28)' : COLORS.border}`, borderRadius: 13, background: COLORS.surface, padding: 20 }}>
+          <div style={{ border: `1px solid ${isSellerCentralConnected ? 'rgba(18, 183, 106,.28)' : COLORS.border}`, borderRadius: 13, background: COLORS.surface, padding: 20 }}>
             <div className="flex items-start gap-3.5" style={{ marginBottom: 14 }}>
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 10, background: isSellerCentralConnected ? 'rgba(34,197,94,.14)' : 'rgba(59,130,246,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 10, background: isSellerCentralConnected ? 'rgba(18, 183, 106,.14)' : 'rgba(229, 72, 77,.14)' }}
               >
-                <Store className="w-5 h-5" style={{ color: isSellerCentralConnected ? COLORS.good : '#7EA8F8' }} />
+                <Store className="w-5 h-5" style={{ color: isSellerCentralConnected ? COLORS.good : '#F2686C' }} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -995,7 +995,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   <span
                     style={{
                       padding: '1px 6px', borderRadius: 5, fontSize: 10, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
-                      background: 'rgba(239,68,68,.14)', color: '#F87171',
+                      background: 'rgba(229, 72, 77,.14)', color: '#F2686C',
                     }}
                   >
                     Required
@@ -1016,8 +1016,8 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                 borderRadius: 9,
                 fontSize: 13,
                 fontWeight: 600,
-                background: isSellerCentralConnected ? 'rgba(34,197,94,.14)' : (sellerCentralLoading || !marketplaceConfig) ? COLORS.surfaceElevated : COLORS.accent,
-                color: isSellerCentralConnected ? COLORS.good : (sellerCentralLoading || !marketplaceConfig) ? COLORS.textMuted : '#061021',
+                background: isSellerCentralConnected ? 'rgba(18, 183, 106,.14)' : (sellerCentralLoading || !marketplaceConfig) ? COLORS.surfaceElevated : COLORS.accent,
+                color: isSellerCentralConnected ? COLORS.good : (sellerCentralLoading || !marketplaceConfig) ? COLORS.textMuted : '#fff',
                 cursor: (sellerCentralLoading || !marketplaceConfig || isSellerCentralConnected) ? 'default' : 'pointer',
               }}
             >
@@ -1045,9 +1045,9 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
             <div className="flex items-start gap-3.5" style={{ marginBottom: 14 }}>
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(59,130,246,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(229, 72, 77,.14)' }}
               >
-                <TrendingUp className="w-5 h-5" style={{ color: '#7EA8F8' }} />
+                <TrendingUp className="w-5 h-5" style={{ color: '#F2686C' }} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -1055,7 +1055,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   <span
                     style={{
                       padding: '1px 6px', borderRadius: 5, fontSize: 10, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
-                      background: 'rgba(59,130,246,.14)', color: '#7EA8F8',
+                      background: 'rgba(229, 72, 77,.14)', color: '#F2686C',
                     }}
                   >
                     Recommended
@@ -1078,7 +1078,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: '8px 20px', fontSize: 13, lineHeight: '19px', color: COLORS.textSecondary }}>
                 {['Wasted spend keywords', 'Campaign audit and ACoS', 'Keyword opportunities', 'True net profit (ads are a cost)'].map((f) => (
                   <div key={f} className="flex" style={{ gap: 9 }}>
-                    <span style={{ color: '#4C5566' }}>✕</span>{f}
+                    <span style={{ color: '#4A5363' }}>✕</span>{f}
                   </div>
                 ))}
               </div>
@@ -1096,7 +1096,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   fontSize: 13,
                   fontWeight: 600,
                   background: (amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi) ? COLORS.surfaceElevated : COLORS.accent,
-                  color: (amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi) ? COLORS.textMuted : '#061021',
+                  color: (amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi) ? COLORS.textMuted : '#fff',
                   cursor: (amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi) ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -1155,10 +1155,10 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center justify-center gap-2"
-            style={{ marginTop: 16, padding: 14, borderRadius: 11, background: 'rgba(59,130,246,.1)', border: '1px solid rgba(59,130,246,.4)' }}
+            style={{ marginTop: 16, padding: 14, borderRadius: 11, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
           >
-            <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#7EA8F8' }} />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#7EA8F8' }}>Starting analysis… Please wait</p>
+            <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#F2686C' }} />
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#F2686C' }}>Starting analysis… Please wait</p>
           </motion.div>
         )}
 
@@ -1169,7 +1169,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              style={{ marginTop: 16, padding: 14, borderRadius: 11, textAlign: 'center', background: 'rgba(34,197,94,.1)', border: '1px solid rgba(34,197,94,.4)' }}
+              style={{ marginTop: 16, padding: 14, borderRadius: 11, textAlign: 'center', background: 'rgba(18, 183, 106,.1)', border: '1px solid rgba(18, 183, 106,.4)' }}
             >
               <p style={{ margin: 0, fontSize: 13, color: COLORS.good }}>{successMessage}</p>
             </motion.div>
@@ -1183,9 +1183,9 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              style={{ marginTop: 16, padding: 14, borderRadius: 11, textAlign: 'center', background: 'rgba(239,68,68,.1)', border: '1px solid rgba(239,68,68,.4)' }}
+              style={{ marginTop: 16, padding: 14, borderRadius: 11, textAlign: 'center', background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
             >
-              <p style={{ margin: 0, fontSize: 13, color: '#F87171' }}>{errorMessage}</p>
+              <p style={{ margin: 0, fontSize: 13, color: '#F2686C' }}>{errorMessage}</p>
             </motion.div>
           )}
         </AnimatePresence>

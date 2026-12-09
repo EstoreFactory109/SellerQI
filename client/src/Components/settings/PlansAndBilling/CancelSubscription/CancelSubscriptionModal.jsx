@@ -151,7 +151,7 @@ export default function CancelSubscriptionModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-subscription-title"
-          className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-2xl w-full max-w-[820px] max-h-[90vh] overflow-y-auto p-6 md:p-8 relative"
+          className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-2xl w-full max-w-[820px] max-h-[90vh] overflow-y-auto p-6 md:p-8 relative"
         >
           {step !== 'success' && step !== 'paused' && (
             <button

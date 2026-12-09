@@ -219,7 +219,7 @@ const AdminUserLogs = () => {
       {/* Search and Filter Bar */}
       {!loading && !error && (
         <>
-          <div className="rounded-lg border border-[#252525] bg-[#161b22] p-4 md:p-5 mb-6">
+          <div className="rounded-lg border border-[#1B202A] bg-[#151922] p-4 md:p-5 mb-6">
             <div className="flex flex-col lg:flex-row gap-3">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
@@ -228,7 +228,7 @@ const AdminUserLogs = () => {
                   placeholder="Search by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 placeholder-gray-500"
                 />
               </div>
               <div className="lg:w-44 relative">
@@ -236,7 +236,7 @@ const AdminUserLogs = () => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 appearance-none"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 appearance-none"
                 >
                   <option value="all">All types</option>
                   <option value="LITE">Lite</option>
@@ -246,7 +246,7 @@ const AdminUserLogs = () => {
               </div>
               <button
                 onClick={fetchAccounts}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#21262d] text-gray-300 border border-[#30363d] hover:bg-[#30363d] transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1B202A] text-gray-300 border border-[#2E3542] hover:bg-[#2E3542] transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -254,7 +254,7 @@ const AdminUserLogs = () => {
             </div>
 
             {/* Stats */}
-            <div className="mt-4 pt-4 border-t border-[#252525] flex items-center justify-between">
+            <div className="mt-4 pt-4 border-t border-[#1B202A] flex items-center justify-between">
               <p className="text-sm text-gray-400">
                 {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''} found
               </p>
@@ -262,11 +262,11 @@ const AdminUserLogs = () => {
           </div>
 
           {/* Table */}
-          <div className="rounded-lg border border-[#252525] bg-[#161b22] overflow-hidden">
+          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full table-fixed min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-[#252525] bg-[#0d0d0d]">
+                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
                     <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[28%]">User</th>
                     <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Type</th>
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Brand</th>
@@ -275,16 +275,16 @@ const AdminUserLogs = () => {
                     <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[24%]">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252525]">
+                <tbody className="divide-y divide-[#1B202A]">
                   {paginatedData.map((user) => {
                     const packageInfo = getPackageTypeInfo(user);
                     const statusInfo = getSubscriptionStatus(user);
                     const PackageIcon = packageInfo.icon;
                     return (
-                      <tr key={user._id} className="hover:bg-[#1a1a1a] transition-colors">
+                      <tr key={user._id} className="hover:bg-[#151922] transition-colors">
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="w-9 h-9 rounded-lg bg-[#252525] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-lg bg-[#1B202A] flex items-center justify-center shrink-0">
                               <span className="text-gray-300 text-xs font-medium">
                                 {(user.firstName?.[0] || '') + (user.lastName?.[0] || '')}
                               </span>
@@ -330,11 +330,11 @@ const AdminUserLogs = () => {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-[#252525] bg-[#0d0d0d]">
+              <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
                 <button
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -343,7 +343,7 @@ const AdminUserLogs = () => {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`min-w-[32px] py-2 px-2 rounded-lg text-sm font-medium ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a]'
+                      className={`min-w-[32px] py-2 px-2 rounded-lg text-sm font-medium ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-[#2E3542] text-gray-400 hover:bg-[#151922]'
                         }`}
                     >
                       {page}
@@ -353,7 +353,7 @@ const AdminUserLogs = () => {
                 <button
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -362,8 +362,8 @@ const AdminUserLogs = () => {
           </div>
 
           {filteredUsers.length === 0 && (
-            <div className="rounded-lg border border-[#252525] bg-[#161b22] py-16 text-center">
-              <div className="w-12 h-12 rounded-lg bg-[#252525] flex items-center justify-center mx-auto mb-3">
+            <div className="rounded-lg border border-[#1B202A] bg-[#151922] py-16 text-center">
+              <div className="w-12 h-12 rounded-lg bg-[#1B202A] flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6 text-gray-500" />
               </div>
               <h4 className="text-sm font-medium text-gray-300">No users found</h4>

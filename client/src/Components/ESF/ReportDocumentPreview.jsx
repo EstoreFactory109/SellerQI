@@ -24,16 +24,16 @@ import LOGO_SRC from '../../assets/Logo/esf-logo.png?inline';
 const BRAND = {
     blue: '#0B4F8C',
     navy: '#0A3A66',
-    red: '#E3342F',
+    red: '#E5484D',
     teal: '#12A3B4',
-    ink: '#1F2937',
-    muted: '#6B7280',
-    faint: '#9CA3AF',
+    ink: '#1B202A',
+    muted: '#6F7887',
+    faint: '#9AA4B2',
     tile: '#F3F5F8',
-    tileBorder: '#DCE1E8',
+    tileBorder: '#D5DAE1',
     takeaway: '#EAF1F8',
-    zebra: '#F5F7FA',
-    grid: '#E1E6ED',
+    zebra: '#F8FAFC',
+    grid: '#D5DAE1',
     white: '#FFFFFF',
 };
 

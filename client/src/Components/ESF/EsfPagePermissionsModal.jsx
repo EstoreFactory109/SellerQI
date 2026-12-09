@@ -90,7 +90,7 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
       aria-labelledby="esf-permissions-title"
     >
       <div
-        className="bg-[#101722] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
+        className="bg-[#151922] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10 shrink-0">
@@ -157,7 +157,7 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
 
               <div className="space-y-4">
                 {groups.map(([group, items]) => (
-                  <div key={group} className="rounded-xl border border-white/10 bg-[#0b0f17]/70 p-3">
+                  <div key={group} className="rounded-xl border border-white/10 bg-[#0E1116]/70 p-3">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{group}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                       {items.map((page) => (

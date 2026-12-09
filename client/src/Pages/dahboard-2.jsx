@@ -448,7 +448,7 @@ const Dashboard = () => {
                   className='bg-gradient-to-br from-emerald-50 via-emerald-25 to-emerald-100 rounded-xl border border-emerald-200/60 hover:border-emerald-300 transition-all duration-300 hover:shadow-xl overflow-hidden shadow-lg'
                   style={{
                     boxShadow: `
-                      0 8px 25px -5px rgba(16, 185, 129, 0.15),
+                      0 8px 25px -5px rgba(18, 183, 106, 0.15),
                       0 4px 6px -2px rgba(0, 0, 0, 0.05),
                       inset 0 1px 0 rgba(255, 255, 255, 0.4)
                     `
@@ -470,7 +470,7 @@ const Dashboard = () => {
                   className='bg-gradient-to-br from-blue-50 via-blue-25 to-blue-100 rounded-xl border border-blue-200/60 hover:border-blue-300 transition-all duration-300 hover:shadow-xl overflow-hidden shadow-lg'
                   style={{
                     boxShadow: `
-                      0 8px 25px -5px rgba(59, 130, 246, 0.15),
+                      0 8px 25px -5px rgba(229, 72, 77, 0.15),
                       0 4px 6px -2px rgba(0, 0, 0, 0.05),
                       inset 0 1px 0 rgba(255, 255, 255, 0.4)
                     `
@@ -492,7 +492,7 @@ const Dashboard = () => {
                   className='bg-gradient-to-br from-orange-50 via-orange-25 to-orange-100 rounded-xl border border-orange-200/60 hover:border-orange-300 transition-all duration-300 hover:shadow-xl overflow-hidden shadow-lg'
                   style={{
                     boxShadow: `
-                      0 8px 25px -5px rgba(251, 146, 60, 0.15),
+                      0 8px 25px -5px rgba(253, 176, 34, 0.15),
                       0 4px 6px -2px rgba(0, 0, 0, 0.05),
                       inset 0 1px 0 rgba(255, 255, 255, 0.4)
                     `

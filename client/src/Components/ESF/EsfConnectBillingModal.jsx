@@ -149,7 +149,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
             <div
                 role="dialog"
                 aria-label="Link Zoho Billing"
-                className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-white/10 bg-[#101722] shadow-2xl"
+                className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-white/10 bg-[#151922] shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-start gap-3 border-b border-white/10 p-5">
@@ -227,7 +227,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search by name, company or billing email…"
-                            className="w-full rounded-xl border border-white/10 bg-[#0b0f17] py-2.5 pl-9 pr-3 text-sm text-gray-100 placeholder-gray-600 outline-none focus:border-blue-500/50"
+                            className="w-full rounded-xl border border-white/10 bg-[#0E1116] py-2.5 pl-9 pr-3 text-sm text-gray-100 placeholder-gray-600 outline-none focus:border-blue-500/50"
                         />
                     </div>
                 </div>

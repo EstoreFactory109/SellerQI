@@ -9,10 +9,10 @@ const VARIANT_CLASSES = {
     dark: {
         wrapper: 'relative w-full px-3 pb-3',
         inputWrapper: 'relative',
-        input: 'w-full pl-8 pr-3 py-1.5 rounded-lg text-sm bg-[#21262d] border border-[#30363d] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors',
+        input: 'w-full pl-8 pr-3 py-1.5 rounded-lg text-sm bg-[#1B202A] border border-[#2E3542] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors',
         icon: 'absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500 cursor-pointer',
-        dropdown: 'absolute left-3 right-3 top-full mt-1 bg-[#21262d] border border-[#30363d] rounded-2xl shadow-lg z-50 max-h-72 overflow-y-auto',
-        row: 'flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-200 hover:bg-[#30363d] cursor-pointer transition-colors',
+        dropdown: 'absolute left-3 right-3 top-full mt-1 bg-[#1B202A] border border-[#2E3542] rounded-2xl shadow-lg z-50 max-h-72 overflow-y-auto',
+        row: 'flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-200 hover:bg-[#2E3542] cursor-pointer transition-colors',
         empty: 'px-3 py-2 text-sm text-gray-500',
         lock: 'w-3.5 h-3.5 text-amber-500 shrink-0',
     },

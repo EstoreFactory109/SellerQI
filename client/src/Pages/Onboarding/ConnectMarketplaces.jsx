@@ -24,7 +24,7 @@ import {
  * "Continue". Everything is read back from the server, so a reload or a later visit resumes.
  */
 
-const PANEL_BG = '#10141C';
+const PANEL_BG = '#151922';
 const SKIPPED_ADS_KEY = 'sqi_mm_ads_skipped';
 
 const readSkipped = () => {
@@ -42,9 +42,9 @@ const FETCH_LABELS = {
 
 const Pill = ({ tone = 'muted', children }) => {
   const tones = {
-    good: { background: 'rgba(34,197,94,.12)', color: '#4ADE80', border: '1px solid rgba(34,197,94,.3)' },
-    accent: { background: 'rgba(59,130,246,.12)', color: '#7EA8F8', border: '1px solid rgba(59,130,246,.3)' },
-    watch: { background: 'rgba(245,166,35,.10)', color: COLORS.watch, border: '1px solid rgba(245,166,35,.3)' },
+    good: { background: 'rgba(18, 183, 106,.12)', color: '#32D583', border: '1px solid rgba(18, 183, 106,.3)' },
+    accent: { background: 'rgba(229, 72, 77,.12)', color: '#F2686C', border: '1px solid rgba(229, 72, 77,.3)' },
+    watch: { background: 'rgba(247, 144, 9,.10)', color: COLORS.watch, border: '1px solid rgba(247, 144, 9,.3)' },
     muted: { background: COLORS.surfaceElevated, color: COLORS.textSecondary, border: `1px solid ${COLORS.border}` },
   };
   return (
@@ -69,7 +69,7 @@ const Button = ({ onClick, disabled, busy, variant = 'primary', children }) => {
         fontWeight: 600,
         border: primary ? 0 : `1px solid ${COLORS.border}`,
         background: disabled ? COLORS.surfaceElevated : primary ? COLORS.accent : 'transparent',
-        color: disabled ? COLORS.textMuted : primary ? '#061021' : COLORS.textSecondary,
+        color: disabled ? COLORS.textMuted : primary ? '#fff' : COLORS.textSecondary,
         cursor: disabled || busy ? 'not-allowed' : 'pointer',
       }}
     >
@@ -143,8 +143,8 @@ const MarketplacePicker = ({ region, primary, onSaved, onError }) => {
               style={{
                 padding: '10px 12px',
                 borderRadius: 10,
-                border: `1px solid ${on ? 'rgba(59,130,246,.45)' : COLORS.border}`,
-                background: on ? 'rgba(59,130,246,.08)' : PANEL_BG,
+                border: `1px solid ${on ? 'rgba(229, 72, 77,.45)' : COLORS.border}`,
+                background: on ? 'rgba(229, 72, 77,.08)' : PANEL_BG,
                 color: COLORS.textPrimary,
                 fontSize: 13,
                 cursor: isLocked ? 'default' : 'pointer',
@@ -154,7 +154,7 @@ const MarketplacePicker = ({ region, primary, onSaved, onError }) => {
                 className="flex items-center justify-center flex-none"
                 style={{ width: 18, height: 18, borderRadius: 5, background: on ? COLORS.accent : 'transparent', border: `1px solid ${on ? COLORS.accent : COLORS.borderStrong}` }}
               >
-                {on && <Check className="w-3 h-3" style={{ color: '#061021' }} />}
+                {on && <Check className="w-3 h-3" style={{ color: '#fff' }} />}
               </span>
               <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
               <span className="flex-1 min-w-0 truncate">{countryName(m.country)}</span>
@@ -293,7 +293,7 @@ const RegionCard = ({ region, checklist, adsSkipped, onSkipAds, onChecklist, onE
           type="button"
           onClick={() => setAddingMore(true)}
           className="inline-flex items-center gap-1.5"
-          style={{ marginTop: 10, fontSize: 12, color: '#7EA8F8' }}
+          style={{ marginTop: 10, fontSize: 12, color: '#F2686C' }}
         >
           <Plus className="w-3.5 h-3.5" /> Add more marketplaces from {REGION_NAMES[region.region]}
         </button>
@@ -417,7 +417,7 @@ const ConnectMarketplaces = () => {
         </p>
 
         {error && (
-          <div className="flex items-start gap-2.5" role="alert" style={{ padding: '12px 14px', border: '1px solid rgba(239,68,68,.35)', borderRadius: 11, background: 'rgba(239,68,68,.08)', marginBottom: 14, fontSize: 13, color: '#FCA5A5' }}>
+          <div className="flex items-start gap-2.5" role="alert" style={{ padding: '12px 14px', border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 11, background: 'rgba(229, 72, 77,.08)', marginBottom: 14, fontSize: 13, color: '#FDA29B' }}>
             <AlertTriangle className="w-4 h-4 flex-none" style={{ marginTop: 2 }} />
             <span className="flex-1">{error}</span>
             <button type="button" onClick={() => setError('')} style={{ color: COLORS.textMuted, fontSize: 12 }}>Dismiss</button>
@@ -437,9 +437,9 @@ const ConnectMarketplaces = () => {
         ))}
 
         {nextRegions.map((r) => (
-          <div key={r} style={{ border: '1px solid rgba(59,130,246,.35)', borderRadius: 13, background: 'rgba(59,130,246,.05)', padding: 18, marginBottom: 12 }}>
+          <div key={r} style={{ border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 13, background: 'rgba(229, 72, 77,.05)', padding: 18, marginBottom: 12 }}>
             <div className="flex items-center gap-2 flex-wrap">
-              <Globe className="w-4 h-4" style={{ color: '#7EA8F8' }} />
+              <Globe className="w-4 h-4" style={{ color: '#F2686C' }} />
               <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.textPrimary }}>{REGION_NAMES[r]}</span>
               <Pill tone="accent">Next to connect</Pill>
             </div>

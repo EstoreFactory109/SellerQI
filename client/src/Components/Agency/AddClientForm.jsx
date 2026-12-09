@@ -103,8 +103,8 @@ const AddClientForm = ({ onCancel, showCancelButton = false, agencyName = '' }) 
   };
 
   const inputClass = (hasError) =>
-    `w-full pl-10 pr-4 py-2.5 rounded-lg border bg-[#21262d] text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
-      hasError ? 'border-red-500/60' : 'border-[#30363d] hover:border-[#484f58]'
+    `w-full pl-10 pr-4 py-2.5 rounded-lg border bg-[#1B202A] text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+      hasError ? 'border-red-500/60' : 'border-[#2E3542] hover:border-[#3A4352]'
     }`;
   const labelClass = 'block text-sm font-medium text-gray-400 mb-1.5';
 
@@ -195,7 +195,7 @@ const AddClientForm = ({ onCancel, showCancelButton = false, agencyName = '' }) 
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-[#30363d] hover:bg-[#21262d] hover:text-gray-200 transition-colors"
+              className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-[#2E3542] hover:bg-[#1B202A] hover:text-gray-200 transition-colors"
             >
               Cancel
             </button>
@@ -217,7 +217,7 @@ const AddClientForm = ({ onCancel, showCancelButton = false, agencyName = '' }) 
         </div>
       </form>
 
-      <p className="mt-4 text-xs text-gray-500 border-t border-[#252525] pt-4">
+      <p className="mt-4 text-xs text-gray-500 border-t border-[#1B202A] pt-4">
         The client will be added to your agency. You can access their account using the "Login as client" option from the Clients list.
       </p>
     </>

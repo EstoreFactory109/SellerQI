@@ -8,7 +8,7 @@ const EsfActivity = () => {
   const esfUser = useEsfUser();
   if (!canViewClientActivity(esfUser)) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#101722]/90 p-8 text-center text-sm text-gray-400">
+      <div className="rounded-2xl border border-white/10 bg-[#151922]/90 p-8 text-center text-sm text-gray-400">
         Only the portal owner and admins can see client activity.
       </div>
     );

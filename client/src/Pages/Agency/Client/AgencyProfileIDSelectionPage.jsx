@@ -250,7 +250,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#1a1a1a] w-full p-6 overflow-y-auto">
+    <div className="min-h-screen bg-[#0E1116] w-full p-6 overflow-y-auto">
       <div className="max-w-[1600px] mx-auto">
         {dataLoading ? (
           <div className="flex items-center justify-center min-h-[60vh]">
@@ -311,12 +311,12 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
             {/* Search + stats */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
-              className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm p-6 mb-6">
+              className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm p-6 mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input type="text" placeholder="Search by name, profile ID, or country..."
-                    className="pl-11 pr-4 py-2.5 border border-[#30363d] bg-[#21262d] text-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full transition-all duration-200 shadow-sm hover:shadow-md placeholder-gray-500"
+                    className="pl-11 pr-4 py-2.5 border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full transition-all duration-200 shadow-sm hover:shadow-md placeholder-gray-500"
                     value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
                 <div className="flex items-center gap-6">
@@ -324,7 +324,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                     <div className="text-sm text-gray-400">Total Profiles</div>
                     <div className="text-xl font-bold text-gray-100">{profileData.length}</div>
                   </div>
-                  <div className="w-px h-12 bg-[#30363d]"></div>
+                  <div className="w-px h-12 bg-[#2E3542]"></div>
                   <div className="text-center">
                     <div className="text-sm text-gray-400">Filtered Results</div>
                     <div className="text-xl font-bold text-blue-400">{filteredProfiles.length}</div>
@@ -336,7 +336,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Empty state */}
             {profileData.length === 0 ? (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm p-8 text-center">
+                className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm p-8 text-center">
                 <User className="w-8 h-8 text-gray-500 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-100 mb-2">
                   {loadError === 'unavailable'
@@ -359,24 +359,24 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <>
                 {/* Table */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                  className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm overflow-hidden">
+                  className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="min-w-full">
                       <thead>
-                        <tr className="bg-[#21262d] border-b border-[#30363d]">
+                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Brand Name</th>
                           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Profile ID</th>
                           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Country</th>
                           <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="bg-[#161b22] divide-y divide-[#30363d]">
+                      <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
                         <AnimatePresence>
                           {paginatedProfiles.map((profile, index) => (
                             <motion.tr key={profile.id}
                               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                               transition={{ duration: 0.3, delay: index * 0.05 }}
-                              className={`hover:bg-[#21262d] transition-colors duration-200 cursor-pointer ${selectedProfile?.id === profile.id ? 'bg-blue-500/10 border-l-4 border-blue-500' : ''}`}
+                              className={`hover:bg-[#1B202A] transition-colors duration-200 cursor-pointer ${selectedProfile?.id === profile.id ? 'bg-blue-500/10 border-l-4 border-blue-500' : ''}`}
                               onClick={() => handleProfileSelect(profile)}>
                               <td className="px-6 py-4">
                                 <div className="flex items-center gap-2">
@@ -386,7 +386,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                                     <span
                                       title="This profile belongs to this client's Seller Central account in this marketplace."
                                       className="ml-2 rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
-                                      style={{ background: 'rgba(34,197,94,.16)', color: '#22C55E' }}
+                                      style={{ background: 'rgba(18, 183, 106,.16)', color: '#12B76A' }}
                                     >
                                       Matches account
                                     </span>
@@ -410,7 +410,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                               </td>
                               <td className="px-6 py-4 text-center">
                                 <button onClick={(e) => { e.stopPropagation(); handleProfileSelect(profile); }}
-                                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedProfile?.id === profile.id ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'bg-[#21262d] text-gray-300 hover:bg-blue-500/10 hover:text-blue-400 border border-[#30363d]'}`}>
+                                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedProfile?.id === profile.id ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'bg-[#1B202A] text-gray-300 hover:bg-blue-500/10 hover:text-blue-400 border border-[#2E3542]'}`}>
                                   {selectedProfile?.id === profile.id ? (
                                     <div className="flex items-center gap-1"><Check className="w-4 h-4" />Selected</div>
                                   ) : 'Select'}
@@ -425,24 +425,24 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="px-6 py-4 border-t border-[#30363d] bg-[#21262d]">
+                    <div className="px-6 py-4 border-t border-[#2E3542] bg-[#1B202A]">
                       <div className="flex items-center justify-between">
                         <div className="text-sm text-gray-400">
                           Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, filteredProfiles.length)} of {filteredProfiles.length} results
                         </div>
                         <div className="flex items-center gap-2">
                           <button onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1}
-                            className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#161b22] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+                            className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
                             <ChevronLeft className="w-4 h-4" />
                           </button>
                           {getPaginationGroup().map(page => (
                             <button key={page} onClick={() => setCurrentPage(page)}
-                              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${currentPage === page ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'text-gray-300 hover:bg-[#161b22]'}`}>
+                              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${currentPage === page ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'text-gray-300 hover:bg-[#151922]'}`}>
                               {page}
                             </button>
                           ))}
                           <button onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages}
-                            className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#161b22] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+                            className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
                             <ChevronRight className="w-4 h-4" />
                           </button>
                         </div>
@@ -483,7 +483,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                           )}
                         </button>
                         <button onClick={() => { setSelectedProfile(null); setProfileId(''); setCurrencyCode(''); }}
-                          className="px-6 py-2 bg-[#21262d] text-gray-300 rounded-lg hover:bg-[#1c2128] transition-colors duration-200 font-medium border border-[#30363d]">
+                          className="px-6 py-2 bg-[#1B202A] text-gray-300 rounded-lg hover:bg-[#1B202A] transition-colors duration-200 font-medium border border-[#2E3542]">
                           Clear
                         </button>
                       </div>

@@ -88,12 +88,12 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
             <div className="p-2">
               {breakdown.map((item, idx) => {
                 const amt = Number(item.amount || 0);
-                const amtColor = amt > 0 ? COLORS.good : amt < 0 ? '#F87171' : COLORS.textSecondary;
+                const amtColor = amt > 0 ? COLORS.good : amt < 0 ? '#F2686C' : COLORS.textSecondary;
                 return (
                   <div
                     key={`${item.label}-${idx}`}
                     className="flex items-center justify-between px-2 py-1.5 rounded"
-                    style={{ background: idx % 2 === 0 ? 'transparent' : 'rgba(59,130,246,0.06)' }}
+                    style={{ background: idx % 2 === 0 ? 'transparent' : 'rgba(229, 72, 77,0.06)' }}
                   >
                     <span className="text-[10px] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
                     <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: amtColor }}>

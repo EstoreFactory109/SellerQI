@@ -130,14 +130,14 @@ const FormattedMessage = ({ message, errorCategory, currency }) => {
   
   return (
     <>
-      {mainText && <span style={{ color: '#f3f4f6' }}>{mainText}</span>}
+      {mainText && <span style={{ color: '#F8FAFC' }}>{mainText}</span>}
       {highlightedText && (
         <>
           <br />
           {shouldBold ? (
-            <strong className="mt-1 block" style={{ color: '#f3f4f6' }}>{highlightedText}</strong>
+            <strong className="mt-1 block" style={{ color: '#F8FAFC' }}>{highlightedText}</strong>
           ) : (
-            <span className="mt-1 block" style={{ color: '#f3f4f6' }}>{highlightedText}</span>
+            <span className="mt-1 block" style={{ color: '#F8FAFC' }}>{highlightedText}</span>
           )}
         </>
       )}
@@ -433,13 +433,13 @@ export default function Tasks() {
   const getSeverityColor = (severity) => {
     switch (severity.toLowerCase()) {
       case 'high':
-        return { color: '#f87171', background: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(229, 72, 77, 0.2)', border: 'rgba(229, 72, 77, 0.3)' };
       case 'medium':
-        return { color: '#fbbf24', background: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 0.3)' };
+        return { color: '#FDB022', background: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.3)' };
       case 'low':
-        return { color: '#22c55e', background: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 0.3)' };
+        return { color: '#12B76A', background: 'rgba(18, 183, 106, 0.2)', border: 'rgba(18, 183, 106, 0.3)' };
       default:
-        return { color: '#9ca3af', background: 'rgba(156, 163, 175, 0.2)', border: 'rgba(156, 163, 175, 0.3)' };
+        return { color: '#9AA4B2', background: 'rgba(154, 164, 178, 0.2)', border: 'rgba(154, 164, 178, 0.3)' };
     }
   };
 
@@ -447,19 +447,19 @@ export default function Tasks() {
   const getCategoryColor = (category) => {
     switch (category?.toLowerCase()) {
       case 'ranking':
-        return { color: '#fbbf24', background: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 0.3)' };
+        return { color: '#FDB022', background: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.3)' };
       case 'conversion':
-        return { color: '#f87171', background: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(229, 72, 77, 0.2)', border: 'rgba(229, 72, 77, 0.3)' };
       case 'inventory':
-        return { color: '#fb923c', background: 'rgba(251, 146, 60, 0.2)', border: 'rgba(251, 146, 60, 0.3)' };
+        return { color: '#FDB022', background: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.3)' };
       case 'account health':
-        return { color: '#60a5fa', background: 'rgba(96, 165, 250, 0.2)', border: 'rgba(96, 165, 250, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(242, 104, 108, 0.2)', border: 'rgba(242, 104, 108, 0.3)' };
       case 'profitability':
-        return { color: '#22c55e', background: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 0.3)' };
+        return { color: '#12B76A', background: 'rgba(18, 183, 106, 0.2)', border: 'rgba(18, 183, 106, 0.3)' };
       case 'sponsored ads':
-        return { color: '#c084fc', background: 'rgba(192, 132, 252, 0.2)', border: 'rgba(192, 132, 252, 0.3)' };
+        return { color: '#c483cc', background: 'rgba(196, 131, 204, 0.2)', border: 'rgba(196, 131, 204, 0.3)' };
       default:
-        return { color: '#9ca3af', background: 'rgba(156, 163, 175, 0.2)', border: 'rgba(156, 163, 175, 0.3)' };
+        return { color: '#9AA4B2', background: 'rgba(154, 164, 178, 0.2)', border: 'rgba(154, 164, 178, 0.3)' };
     }
   };
 
@@ -475,16 +475,16 @@ export default function Tasks() {
 
   if (error) {
     return (
-      <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#1a1a1a' }}>
+      <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="flex flex-col items-center gap-2">
-          <AlertTriangle className="w-6 h-6" style={{ color: '#f87171' }} />
-          <p className="text-xs" style={{ color: '#f87171' }}>{error}</p>
+          <AlertTriangle className="w-6 h-6" style={{ color: '#F2686C' }} />
+          <p className="text-xs" style={{ color: '#F2686C' }}>{error}</p>
           <button 
             onClick={refreshTasks}
             className="px-3 py-1.5 rounded-lg transition-all text-xs"
-            style={{ background: '#3b82f6', color: 'white' }}
-            onMouseEnter={(e) => e.target.style.background = '#2563eb'}
-            onMouseLeave={(e) => e.target.style.background = '#3b82f6'}
+            style={{ background: '#E5484D', color: 'white' }}
+            onMouseEnter={(e) => e.target.style.background = '#DC3E42'}
+            onMouseLeave={(e) => e.target.style.background = '#E5484D'}
           >
             Retry
           </button>
@@ -494,30 +494,30 @@ export default function Tasks() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#1a1a1a', padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
       {/* Header Section */}
-      <div className='sticky top-0 z-40 w-full' style={{ background: '#161b22', borderBottom: '1px solid #30363d', marginBottom: '10px', padding: '10px 15px', borderRadius: '6px', border: '1px solid #30363d' }}>
+      <div className='sticky top-0 z-40 w-full' style={{ background: '#151922', borderBottom: '1px solid #2E3542', marginBottom: '10px', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542' }}>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full'>
           <div className='flex items-center gap-2 min-w-0'>
-            <AlertTriangle className='w-4 h-4 flex-shrink-0' style={{ color: '#fb923c' }} />
+            <AlertTriangle className='w-4 h-4 flex-shrink-0' style={{ color: '#FDB022' }} />
             <div className='min-w-0 flex-1'>
-              <h1 className='text-base font-bold' style={{ color: '#f3f4f6' }}>Tasks</h1>
+              <h1 className='text-base font-bold' style={{ color: '#F8FAFC' }}>Tasks</h1>
             </div>
-            <div className='hidden sm:flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium flex-shrink-0' style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa' }}>
+            <div className='hidden sm:flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium flex-shrink-0' style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
               {filterStatus === 'all' ? 'All tasks' : filterStatus === 'completed' ? 'Completed tasks' : 'Pending tasks'}
               {filterStatus === 'all' && (
                 <>
-                  <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(34, 197, 94, 0.2)', color: '#22c55e' }}>
+                  <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(18, 183, 106, 0.2)', color: '#12B76A' }}>
                     {filteredAndSortedData.filter(item => completedTasks.has(item.taskId)).length} completed
                   </span>
-                  <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(251, 191, 36, 0.2)', color: '#fbbf24' }}>
+                  <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(253, 176, 34, 0.2)', color: '#FDB022' }}>
                     {filteredAndSortedData.filter(item => !completedTasks.has(item.taskId)).length} pending
                   </span>
                 </>
               )}
               {filterStatus !== 'all' && (
-                <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(251, 191, 36, 0.2)', color: '#fbbf24' }}>
+                <span className='ml-1.5 px-1.5 py-0.5 rounded text-[10px]' style={{ background: 'rgba(253, 176, 34, 0.2)', color: '#FDB022' }}>
                   {filteredAndSortedData.length} {filterStatus === 'completed' ? 'completed' : 'pending'}
                 </span>
               )}
@@ -529,9 +529,9 @@ export default function Tasks() {
             <button 
               onClick={exportToCSV}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 text-xs font-medium"
-              style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-              onMouseEnter={(e) => e.target.style.borderColor = '#3b82f6'}
-              onMouseLeave={(e) => e.target.style.borderColor = '#30363d'}
+              style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+              onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'}
+              onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -542,9 +542,9 @@ export default function Tasks() {
               onClick={refreshTasks}
               disabled={loading}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-              onMouseEnter={(e) => !loading && (e.target.style.borderColor = '#3b82f6')}
-              onMouseLeave={(e) => e.target.style.borderColor = '#30363d'}
+              style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+              onMouseEnter={(e) => !loading && (e.target.style.borderColor = '#E5484D')}
+              onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -569,21 +569,21 @@ export default function Tasks() {
       </div>
 
       {/* Filters and Search Section */}
-      <div className='w-full' style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', marginBottom: '10px', padding: '8px 12px' }}>
+      <div className='w-full' style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', marginBottom: '10px', padding: '8px 12px' }}>
         <div className='flex flex-col sm:flex-row gap-2 w-full'>
           {/* Search */}
           <div className='flex-1 min-w-0'>
             <div className='relative'>
-              <Search className='absolute left-2 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5' style={{ color: '#6b7280' }} />
+              <Search className='absolute left-2 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5' style={{ color: '#6F7887' }} />
               <input
                 type='text'
                 placeholder='Search tasks...'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className='w-full pl-8 pr-3 py-1.5 rounded-lg text-xs'
-                style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-                onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                onBlur={(e) => e.target.style.borderColor = '#30363d'}
+                style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+                onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+                onBlur={(e) => e.target.style.borderColor = '#2E3542'}
               />
             </div>
           </div>
@@ -594,12 +594,12 @@ export default function Tasks() {
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
               className='w-full px-2 py-1.5 rounded-lg text-xs'
-              style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-              onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-              onBlur={(e) => e.target.style.borderColor = '#30363d'}
+              style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+              onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+              onBlur={(e) => e.target.style.borderColor = '#2E3542'}
             >
               {categories.map(category => (
-                <option key={category} value={category} style={{ background: '#21262d' }}>
+                <option key={category} value={category} style={{ background: '#1B202A' }}>
                   {category === 'all' ? 'All Categories' : category}
                 </option>
               ))}
@@ -612,13 +612,13 @@ export default function Tasks() {
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               className='w-full px-2 py-1.5 rounded-lg text-xs'
-              style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-              onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-              onBlur={(e) => e.target.style.borderColor = '#30363d'}
+              style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+              onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+              onBlur={(e) => e.target.style.borderColor = '#2E3542'}
             >
-              <option value="all" style={{ background: '#21262d' }}>All Tasks</option>
-              <option value="pending" style={{ background: '#21262d' }}>Pending Only</option>
-              <option value="completed" style={{ background: '#21262d' }}>Completed Only</option>
+              <option value="all" style={{ background: '#1B202A' }}>All Tasks</option>
+              <option value="pending" style={{ background: '#1B202A' }}>Pending Only</option>
+              <option value="completed" style={{ background: '#1B202A' }}>Completed Only</option>
             </select>
           </div>
         </div>
@@ -626,18 +626,18 @@ export default function Tasks() {
 
       {/* Table Section */}
       <div className='w-full' style={{ marginBottom: '10px' }}>
-        <div className='rounded-lg' style={{ background: '#161b22', border: '1px solid #30363d' }}>
+        <div className='rounded-lg' style={{ background: '#151922', border: '1px solid #2E3542' }}>
           {/* Google Sheets-like Table */}
           <div className='w-full'>
             <table className='w-full'>
-              <thead style={{ background: '#21262d', borderBottom: '1px solid #30363d' }}>
+              <thead style={{ background: '#1B202A', borderBottom: '1px solid #2E3542' }}>
                 <tr>
                   <th 
                     className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[60px]'
                     onClick={() => handleSort('slNo')}
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#d1d5db'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <div className='flex items-center gap-1.5'>
                       Sl No.
@@ -651,9 +651,9 @@ export default function Tasks() {
                   <th 
                     className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[200px] max-w-[350px]'
                     onClick={() => handleSort('product')}
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#d1d5db'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <div className='flex items-center gap-1.5'>
                       Product
@@ -667,9 +667,9 @@ export default function Tasks() {
                   <th 
                     className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[130px]'
                     onClick={() => handleSort('asin')}
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#d1d5db'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <div className='flex items-center gap-1.5'>
                       ASIN/SKU
@@ -683,9 +683,9 @@ export default function Tasks() {
                   <th 
                     className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[110px]'
                     onClick={() => handleSort('errorCategory')}
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#d1d5db'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <div className='flex items-center gap-1.5'>
                       Error Category
@@ -699,9 +699,9 @@ export default function Tasks() {
                   <th 
                     className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide cursor-pointer transition-colors'
                     onClick={() => handleSort('error')}
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#d1d5db'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <div className='flex items-center gap-1.5'>
                       Error
@@ -712,10 +712,10 @@ export default function Tasks() {
                       )}
                     </div>
                   </th>
-                  <th className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide' style={{ color: '#9ca3af' }}>
+                  <th className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide' style={{ color: '#9AA4B2' }}>
                     How To Solve
                   </th>
-                  <th className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide w-[100px]' style={{ color: '#9ca3af' }}>
+                  <th className='px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide w-[100px]' style={{ color: '#9AA4B2' }}>
                     Status
                   </th>
                 </tr>
@@ -729,28 +729,28 @@ export default function Tasks() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
                       className='transition-colors'
-                      style={{ borderBottom: '1px solid #30363d' }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = '#21262d'}
+                      style={{ borderBottom: '1px solid #2E3542' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'}
                       onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                     >
-                      <td className='px-2 py-2 whitespace-nowrap text-[11px] font-medium w-[60px]' style={{ color: '#f3f4f6' }}>
+                      <td className='px-2 py-2 whitespace-nowrap text-[11px] font-medium w-[60px]' style={{ color: '#F8FAFC' }}>
                         {item.slNo}
                       </td>
-                      <td className='px-2 py-2 text-[11px] min-w-[200px] max-w-[350px]' style={{ color: '#f3f4f6' }}>
+                      <td className='px-2 py-2 text-[11px] min-w-[200px] max-w-[350px]' style={{ color: '#F8FAFC' }}>
                         <div className='whitespace-normal break-words leading-relaxed' title={item.product}>
                           {item.product}
                         </div>
                       </td>
-                      <td className='px-2 py-2 text-[11px] min-w-[130px]' style={{ color: '#f3f4f6' }}>
+                      <td className='px-2 py-2 text-[11px] min-w-[130px]' style={{ color: '#F8FAFC' }}>
                         <div className='space-y-0.5'>
                           <div className='flex items-center gap-1'>
-                            <span className='text-[10px] font-medium' style={{ color: '#9ca3af' }}>ASIN:</span>
-                            <span className='font-mono' style={{ color: '#f3f4f6' }}>{item.asin}</span>
+                            <span className='text-[10px] font-medium' style={{ color: '#9AA4B2' }}>ASIN:</span>
+                            <span className='font-mono' style={{ color: '#F8FAFC' }}>{item.asin}</span>
                           </div>
                           {item.sku && (
                             <div className='flex items-center gap-1'>
-                              <span className='text-[10px] font-medium' style={{ color: '#9ca3af' }}>SKU:</span>
-                              <span className='font-mono text-[10px]' style={{ color: '#9ca3af' }}>{item.sku}</span>
+                              <span className='text-[10px] font-medium' style={{ color: '#9AA4B2' }}>SKU:</span>
+                              <span className='font-mono text-[10px]' style={{ color: '#9AA4B2' }}>{item.sku}</span>
                             </div>
                           )}
                         </div>
@@ -765,14 +765,14 @@ export default function Tasks() {
                           );
                         })()}
                       </td>
-                      <td className='px-2 py-2 text-[11px]' style={{ color: '#f3f4f6' }}>
+                      <td className='px-2 py-2 text-[11px]' style={{ color: '#F8FAFC' }}>
                         <div>
                           <p className='whitespace-normal'>
                             <FormattedMessage message={item.error} errorCategory={item.errorCategory} currency={currency} />
                           </p>
                         </div>
                       </td>
-                      <td className='px-2 py-2 text-[11px]' style={{ color: '#f3f4f6' }}>
+                      <td className='px-2 py-2 text-[11px]' style={{ color: '#F8FAFC' }}>
                         <div>
                           <FormattedHowToSolve text={item.howToSolve} />
                         </div>
@@ -784,7 +784,7 @@ export default function Tasks() {
                              checked={completedTasks.has(item.taskId)}
                              onChange={() => toggleTaskStatus(item.taskId)}
                              className="w-3.5 h-3.5 rounded focus:ring-2 cursor-pointer"
-                             style={{ accentColor: '#3b82f6', background: '#1a1a1a', border: '1px solid #30363d' }}
+                             style={{ accentColor: '#E5484D', background: '#151922', border: '1px solid #2E3542' }}
                            />
                            <span className={`text-[10px] font-medium ${
                              completedTasks.has(item.taskId)
@@ -801,10 +801,10 @@ export default function Tasks() {
                   <tr>
                     <td colSpan="7" className='px-4 py-8 text-center'>
                       <div className='flex flex-col items-center gap-2'>
-                        <AlertTriangle className='w-6 h-6' style={{ color: '#6b7280' }} />
+                        <AlertTriangle className='w-6 h-6' style={{ color: '#6F7887' }} />
                         <div>
-                          <h3 className='text-sm font-medium' style={{ color: '#f3f4f6' }}>No tasks found</h3>
-                          <p className='text-xs mt-1' style={{ color: '#9ca3af' }}>
+                          <h3 className='text-sm font-medium' style={{ color: '#F8FAFC' }}>No tasks found</h3>
+                          <p className='text-xs mt-1' style={{ color: '#9AA4B2' }}>
                             {searchQuery || filterCategory !== 'all' 
                               ? 'Try adjusting your search or filter criteria' 
                               : 'No issues detected in your account'
@@ -821,9 +821,9 @@ export default function Tasks() {
 
           {/* Pagination Controls */}
           {filteredAndSortedData.length > 0 && (
-            <div className="flex items-center justify-between px-3 py-2 border-t" style={{ background: '#21262d', borderTop: '1px solid #30363d' }}>
+            <div className="flex items-center justify-between px-3 py-2 border-t" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
               <div className="flex items-center gap-2">
-                <span className="text-xs" style={{ color: '#9ca3af' }}>
+                <span className="text-xs" style={{ color: '#9AA4B2' }}>
                   Showing {filteredAndSortedData.length > 0 ? indexOfFirstItem + 1 : 0} to {Math.min(indexOfLastItem, filteredAndSortedData.length)} of {filteredAndSortedData.length} tasks
                 </span>
               </div>
@@ -839,9 +839,9 @@ export default function Tasks() {
                       ? 'cursor-not-allowed' 
                       : ''
                   }`}
-                  style={currentPage === 1 ? { background: '#21262d', color: '#6b7280' } : { background: '#1a1a1a', color: '#f3f4f6', border: '1px solid #30363d' }}
-                  onMouseEnter={(e) => currentPage !== 1 && (e.target.style.borderColor = '#3b82f6')}
-                  onMouseLeave={(e) => currentPage !== 1 && (e.target.style.borderColor = '#30363d')}
+                  style={currentPage === 1 ? { background: '#1B202A', color: '#6F7887' } : { background: '#151922', color: '#F8FAFC', border: '1px solid #2E3542' }}
+                  onMouseEnter={(e) => currentPage !== 1 && (e.target.style.borderColor = '#E5484D')}
+                  onMouseLeave={(e) => currentPage !== 1 && (e.target.style.borderColor = '#2E3542')}
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -849,7 +849,7 @@ export default function Tasks() {
                 </motion.button>
                 
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-1 text-xs font-medium rounded-lg" style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
+                  <span className="px-2 py-1 text-xs font-medium rounded-lg" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C', border: '1px solid rgba(229, 72, 77, 0.3)' }}>
                     {currentPage} of {totalPages || 1}
                   </span>
                 </div>
@@ -864,9 +864,9 @@ export default function Tasks() {
                       ? 'cursor-not-allowed' 
                       : ''
                   }`}
-                  style={(currentPage === totalPages || totalPages === 0) ? { background: '#21262d', color: '#6b7280' } : { background: '#1a1a1a', color: '#f3f4f6', border: '1px solid #30363d' }}
-                  onMouseEnter={(e) => (currentPage !== totalPages && totalPages !== 0) && (e.target.style.borderColor = '#3b82f6')}
-                  onMouseLeave={(e) => (currentPage !== totalPages && totalPages !== 0) && (e.target.style.borderColor = '#30363d')}
+                  style={(currentPage === totalPages || totalPages === 0) ? { background: '#1B202A', color: '#6F7887' } : { background: '#151922', color: '#F8FAFC', border: '1px solid #2E3542' }}
+                  onMouseEnter={(e) => (currentPage !== totalPages && totalPages !== 0) && (e.target.style.borderColor = '#E5484D')}
+                  onMouseLeave={(e) => (currentPage !== totalPages && totalPages !== 0) && (e.target.style.borderColor = '#2E3542')}
                   aria-label="Next page"
                 >
                   <span className="text-xs font-medium">Next</span>

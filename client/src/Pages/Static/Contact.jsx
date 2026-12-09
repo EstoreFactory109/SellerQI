@@ -164,7 +164,7 @@ export default function ContactPage() {
               </div>
               
               <h1 className="text-5xl lg:text-6xl font-bold leading-tight text-gray-900 mb-6">
-                We're Here to <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B4A6B] to-emerald-600">Help You</span> Succeed
+                We're Here to <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3A4352] to-emerald-600">Help You</span> Succeed
               </h1>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12">
                 Have questions about SellerQI? Need help optimizing your Amazon business? Our expert team is ready to provide personalized support and guidance.
@@ -175,7 +175,7 @@ export default function ContactPage() {
                 {contactMethods.map((method, index) => {
                   const Icon = method.icon;
                   const colorClasses = {
-                    blue: "bg-blue-50 text-[#3B4A6B] border-blue-200 hover:bg-blue-100",
+                    blue: "bg-blue-50 text-[#3A4352] border-blue-200 hover:bg-blue-100",
                     green: "bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100",
                     purple: "bg-purple-50 text-purple-600 border-purple-200 hover:bg-purple-100"
                   };
@@ -242,7 +242,7 @@ export default function ContactPage() {
                             setError('');
                             setForm({ name: '', email: '', subject: '', message: '', helpType: '' });
                           }}
-                          className="text-[#3B4A6B] hover:text-[#2d3a52] font-medium"
+                          className="text-[#3A4352] hover:text-[#3A4352] font-medium"
                         >
                           Send Another Message
                         </button>
@@ -279,7 +279,7 @@ export default function ContactPage() {
                             name="helpType"
                             value={form.helpType}
                             onChange={handleChange}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300"
                             required
                           >
                             <option value="">Select a topic...</option>
@@ -300,7 +300,7 @@ export default function ContactPage() {
                               value={form.name}
                               onChange={handleChange}
                               required
-                              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300"
+                              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300"
                               placeholder="Your full name"
                             />
                           </div>
@@ -314,7 +314,7 @@ export default function ContactPage() {
                               value={form.email}
                               onChange={handleChange}
                               required
-                              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300"
+                              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300"
                               placeholder="your.email@example.com"
                             />
                           </div>
@@ -330,7 +330,7 @@ export default function ContactPage() {
                             value={form.subject}
                             onChange={handleChange}
                             required
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300"
                             placeholder="Brief description of your inquiry"
                           />
                         </div>
@@ -345,7 +345,7 @@ export default function ContactPage() {
                             onChange={handleChange}
                             required
                             rows={6}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300 resize-none"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300 resize-none"
                             placeholder="Please provide as much detail as possible..."
                           />
                         </div>
@@ -356,7 +356,7 @@ export default function ContactPage() {
                           className={`w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 ${
                             isSubmitting
                               ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                              : 'bg-gradient-to-r from-[#3B4A6B] to-[#333651] text-white hover:from-[#2d3a52] hover:to-[#2a2e42] shadow-lg hover:shadow-xl'
+                              : 'bg-gradient-to-r from-[#3A4352] to-[#2E3542] text-white hover:from-[#3A4352] hover:to-[#2E3542] shadow-lg hover:shadow-xl'
                           }`}
                         >
                           {isSubmitting ? (
@@ -394,12 +394,12 @@ export default function ContactPage() {
                 {/* Contact Details */}
                 <div className="space-y-6">
                   <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-                    <div className="w-10 h-10 bg-[#3B4A6B] rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 bg-[#3A4352] rounded-lg flex items-center justify-center flex-shrink-0">
                       <Mail className="w-5 h-5 text-white" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
-                      <a href="mailto:support@sellerqi.com" className="text-[#3B4A6B] hover:text-[#2d3a52] transition-colors">
+                      <a href="mailto:support@sellerqi.com" className="text-[#3A4352] hover:text-[#3A4352] transition-colors">
                         support@sellerqi.com
                       </a>
                     </div>
@@ -433,7 +433,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* Why Contact Us */}
-                <div className="bg-gradient-to-br from-[#3B4A6B] to-[#333651] rounded-2xl p-6 text-white">
+                <div className="bg-gradient-to-br from-[#3A4352] to-[#2E3542] rounded-2xl p-6 text-white">
                   <h3 className="text-xl font-bold mb-4">Why Choose SellerQI Support?</h3>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
@@ -474,7 +474,7 @@ export default function ContactPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
                   href="/pricing#faq"
-                  className="bg-[#3B4A6B] text-white px-8 py-4 rounded-lg hover:bg-[#2d3a52] transition-all duration-300 font-semibold inline-flex items-center gap-2"
+                  className="bg-[#3A4352] text-white px-8 py-4 rounded-lg hover:bg-[#3A4352] transition-all duration-300 font-semibold inline-flex items-center gap-2"
                 >
                   View FAQ
                   <ArrowRight className="w-5 h-5" />
@@ -520,7 +520,7 @@ export default function ContactPage() {
         </section>
 
         {/* Final CTA */}
-        <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3B4A6B] via-[#333651] to-[#3B4A6B] text-white relative overflow-hidden">
+        <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3A4352] via-[#2E3542] to-[#3A4352] text-white relative overflow-hidden">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative container mx-auto max-w-4xl text-center">
             <motion.div
@@ -538,14 +538,14 @@ export default function ContactPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
                   href="/"
-                  className="bg-white text-[#3B4A6B] px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-all duration-300 shadow-lg inline-flex items-center justify-center gap-2"
+                  className="bg-white text-[#3A4352] px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-all duration-300 shadow-lg inline-flex items-center justify-center gap-2"
                 >
                   Start Free Analysis
                   <ArrowRight className="w-5 h-5" />
                 </a>
                 <a
                   href="/pricing"
-                  className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-[#3B4A6B] transition-all duration-300"
+                  className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-[#3A4352] transition-all duration-300"
                 >
                   View Pricing
                 </a>

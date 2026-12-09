@@ -14,12 +14,12 @@ const HolidayItem = memo(({ holiday, idx, isAdditional = false, monthKey, getTyp
       delay: isAdditional ? idx * 0.08 : idx * 0.05,
       ease: "easeOut"
     }}
-    className="flex items-start gap-3 text-sm group hover:bg-gray-50/50 p-2 rounded-lg transition-colors duration-200 overflow-hidden"
+    className="flex items-start gap-3 text-sm group hover:bg-[#1B202A]/50 p-2 rounded-lg transition-colors duration-200 overflow-hidden"
   >
     <span className={`${getTypeColor(holiday.type)} w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5 shadow-sm`}>
       {holiday.day}
     </span>
-    <span className="flex-1 text-gray-700 group-hover:text-gray-900 transition-colors duration-200">
+    <span className="flex-1 text-[#D5DAE1] group-hover:text-[#F8FAFC] transition-colors duration-200">
       {holiday.name}
       {holiday.flag && <span className="ml-2">{holiday.flag}</span>}
     </span>
@@ -103,11 +103,11 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-white rounded-xl shadow-2xl w-[900px] h-[700px] overflow-hidden"
+            className="bg-[#151922] rounded-xl shadow-2xl w-[900px] h-[700px] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white p-6 flex items-center justify-between">
+            <div className="bg-[#1B202A] text-white p-6 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold">{month} 2025 ECOMMERCE HOLIDAYS</h2>
                 {data.theme && (
@@ -125,7 +125,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
             {/* Calendar Content */}
             <div className="p-6">
               {/* Calendar Grid */}
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-[#151922] rounded-lg border border-[#2E3542] overflow-hidden">
                 {/* Days of Week Header */}
                 <div className="grid grid-cols-7 bg-gray-800 text-white">
                   {daysOfWeek.map(day => (
@@ -140,14 +140,14 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                   {calendarDays.map((dayData, index) => (
                     <div
                       key={index}
-                      className={`border-r border-b border-gray-200 p-2 ${
-                        dayData.isEmpty ? 'bg-gray-50' : 'bg-white'
-                      } ${dayData.isWeekend ? 'bg-red-50' : ''}`}
+                      className={`border-r border-b border-[#2E3542] p-2 ${
+                        dayData.isEmpty ? 'bg-[#1B202A]' : 'bg-[#151922]'
+                      } ${dayData.isWeekend ? 'bg-[#E5484D]/10' : ''}`}
                     >
                       {!dayData.isEmpty && (
                         <>
                           <div className={`text-sm font-medium mb-1 ${
-                            dayData.isWeekend ? 'text-red-600' : 'text-gray-900'
+                            dayData.isWeekend ? 'text-[#F2686C]' : 'text-[#F8FAFC]'
                           }`}>
                             {dayData.day}
                           </div>
@@ -155,7 +155,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                             <div className="space-y-1">
                               <div className="flex items-start gap-1">
                                 <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${getTypeColorDot(dayData.holiday.type)}`}></div>
-                                <div className="text-xs text-gray-700 leading-tight">
+                                <div className="text-xs text-[#D5DAE1] leading-tight">
                                   {dayData.holiday.name}
                                   {dayData.holiday.flag && <span className="ml-1">{dayData.holiday.flag}</span>}
                                 </div>
@@ -170,24 +170,24 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
               </div>
 
               {/* Legend */}
-              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 text-center">Event Types</h3>
+              <div className="mt-6 p-4 bg-[#1B202A] rounded-lg">
+                <h3 className="text-lg font-semibold text-[#F8FAFC] mb-3 text-center">Event Types</h3>
                 <div className="flex flex-wrap justify-center items-center gap-6">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Holiday</span>
+                    <span className="text-sm font-medium text-[#D5DAE1]">Holiday</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Sports</span>
+                    <span className="text-sm font-medium text-[#D5DAE1]">Sports</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Awareness</span>
+                    <span className="text-sm font-medium text-[#D5DAE1]">Awareness</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Other</span>
+                    <span className="text-sm font-medium text-[#D5DAE1]">Other</span>
                   </div>
                 </div>
               </div>
@@ -228,7 +228,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="bg-gradient-to-br from-white to-gray-50/50 rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 transform border border-gray-200/80 flex flex-col h-full"
+        className="bg-[#151922] rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 transform border border-[#2E3542]/80 flex flex-col h-full"
         style={{
           boxShadow: `
             0 10px 15px -3px rgba(0, 0, 0, 0.1),
@@ -237,13 +237,13 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
           `
         }}
       >
-        <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white text-center py-4 px-4">
+        <div className="bg-[#1B202A] text-white text-center py-4 px-4">
           <h3 className="font-bold text-lg uppercase tracking-wide">{month}</h3>
         </div>
         <div className="p-6 flex-1 flex flex-col">
           {data.theme && (
-            <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200/50">
-              <p className="text-sm font-semibold text-blue-800 text-center italic">
+            <div className="mb-4 p-3 bg-[#E5484D]/10 rounded-lg border border-[#E5484D]/50">
+              <p className="text-sm font-semibold text-[#F2686C] text-center italic">
                 {data.theme}
               </p>
             </div>
@@ -273,7 +273,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                   }}
                   className="overflow-hidden"
                 >
-                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                  <div className="space-y-3 pt-2 border-t border-[#2E3542]">
                     {additionalHolidays.map((holiday, idx) => (
                       <HolidayItem 
                         key={`additional-${monthKey}-${idx}`} 
@@ -297,7 +297,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
               >
                 <motion.button
                   onClick={() => onToggleExpansion(monthKey)}
-                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200"
+                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-sm font-medium text-[#F2686C] hover:text-[#F2686C] hover:bg-[#E5484D]/10 rounded-lg transition-all duration-200"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -315,7 +315,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
           <div className="mt-auto pt-6">
             <button
               onClick={handleMonthClick}
-              className="w-full bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
             >
               <span>View Calendar</span>
               <ChevronRight className="w-4 h-4" />
@@ -513,17 +513,17 @@ const EcommerceHolidaysCalendar = () => {
   ];
 
     return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen bg-[#0E1116]">
       {/* Header Section */}
-      <div className='bg-white border-b border-gray-200/80 sticky top-0 z-40'>
+      <div className='bg-[#151922] border-b border-[#2E3542]/80 sticky top-0 z-40'>
         <div className='px-4 lg:px-6 py-4'>
           <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div className='flex items-center gap-4'>
               <div>
-                <h1 className='text-2xl font-bold text-gray-900'>Ecommerce Calendar</h1>
-                <p className='text-sm text-gray-600 mt-1'>Plan your marketing campaigns around key ecommerce holidays and events</p>
+                <h1 className='text-2xl font-bold text-[#F8FAFC]'>Ecommerce Calendar</h1>
+                <p className='text-sm text-[#9AA4B2] mt-1'>Plan your marketing campaigns around key ecommerce holidays and events</p>
         </div>
-              <div className='hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-medium'>
+              <div className='hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#12B76A]/10 text-[#32D583] rounded-full text-xs font-medium'>
                 <Calendar className='w-2 h-2' />
                 2025 Calendar
               </div>
@@ -555,7 +555,7 @@ const EcommerceHolidaysCalendar = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 1.2 }}
-            className="bg-gradient-to-br from-white to-gray-50/50 rounded-xl shadow-lg border border-gray-200/80 p-6"
+            className="bg-[#151922] rounded-xl shadow-lg border border-[#2E3542]/80 p-6"
             style={{
               boxShadow: `
                 0 10px 15px -3px rgba(0, 0, 0, 0.1),
@@ -564,23 +564,23 @@ const EcommerceHolidaysCalendar = () => {
               `
             }}
           >
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Event Types</h3>
+            <h3 className="text-lg font-semibold text-[#F8FAFC] mb-4 text-center">Event Types</h3>
             <div className="flex flex-wrap justify-center items-center gap-6">
           <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-red-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Holiday</span>
+                <span className="text-sm font-medium text-[#D5DAE1]">Holiday</span>
           </div>
           <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-blue-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Sports</span>
+                <span className="text-sm font-medium text-[#D5DAE1]">Sports</span>
           </div>
           <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-purple-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Awareness</span>
+                <span className="text-sm font-medium text-[#D5DAE1]">Awareness</span>
           </div>
           <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-green-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Other</span>
+                <span className="text-sm font-medium text-[#D5DAE1]">Other</span>
               </div>
           </div>
           </motion.div>

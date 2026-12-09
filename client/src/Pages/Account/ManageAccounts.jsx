@@ -1123,12 +1123,11 @@ const ManageAccounts = () => {
 
 
   return (
-    <div className="relative min-h-full w-full overflow-hidden bg-[#0b0f17] p-4 md:p-6">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.18),transparent_34%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_30%)]" />
+    <div className="relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
       <div className="relative max-w-[1600px] w-full">
           {/* Loading State */}
           {loading && (
-            <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#101722]/80 py-20 shadow-2xl shadow-black/20">
+            <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#151922]/80 py-20 shadow-2xl shadow-black/20">
               <div className="animate-spin rounded-full h-10 w-10 border-2 border-white/10 border-t-blue-500" />
               <p className="ml-3 text-sm text-gray-400">Loading accounts…</p>
             </div>
@@ -1154,7 +1153,7 @@ const ManageAccounts = () => {
             const displayName = loggingInUser ? `${loggingInUser.firstName} ${loggingInUser.lastName}` : 'user';
             return (
               <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                <div className="bg-[#101722] rounded-2xl border border-white/10 shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
+                <div className="bg-[#151922] rounded-2xl border border-white/10 shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
                   <div className="w-12 h-12 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-gray-200 font-medium">Logging in as {displayName}…</p>
                   <p className="text-gray-500 text-sm">Please wait</p>
@@ -1169,7 +1168,7 @@ const ManageAccounts = () => {
               <p className="text-sm font-medium text-red-300">Login Error: {loginError}</p>
               <button
                 onClick={() => setLoginError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#252525] text-gray-300 hover:bg-[#333] transition-colors"
+                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
               >
                 Dismiss
               </button>
@@ -1182,7 +1181,7 @@ const ManageAccounts = () => {
               <p className="text-sm font-medium text-red-300">Delete Error: {deleteError}</p>
               <button
                 onClick={() => setDeleteError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#252525] text-gray-300 hover:bg-[#333] transition-colors"
+                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
               >
                 Dismiss
               </button>
@@ -1202,7 +1201,7 @@ const ManageAccounts = () => {
               <p className="text-sm font-medium text-red-300">Cancel Error: {cancelError}</p>
               <button
                 onClick={() => setCancelError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#252525] text-gray-300 hover:bg-[#333] transition-colors"
+                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
               >
                 Dismiss
               </button>
@@ -1222,7 +1221,7 @@ const ManageAccounts = () => {
               <p className="text-sm font-medium text-red-300">Refund Error: {refundError}</p>
               <button
                 onClick={() => setRefundError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#252525] text-gray-300 hover:bg-[#333] transition-colors"
+                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
               >
                 Dismiss
               </button>
@@ -1242,7 +1241,7 @@ const ManageAccounts = () => {
               <p className="text-sm font-medium text-red-300">Trial Error: {trialError}</p>
               <button
                 onClick={() => setTrialError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#252525] text-gray-300 hover:bg-[#333] transition-colors"
+                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
               >
                 Dismiss
               </button>
@@ -1263,7 +1262,7 @@ const ManageAccounts = () => {
               onClick={closeRefundConfirm}
             >
               <div
-                className="bg-[#161b22] rounded-lg max-w-md w-full p-6 border border-[#30363d]"
+                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1277,7 +1276,7 @@ const ManageAccounts = () => {
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to refund the last payment for this user?</p>
-                  <div className="bg-[#0d1117] rounded-lg p-3 border border-[#30363d]">
+                  <div className="bg-[#0E1116] rounded-lg p-3 border border-[#2E3542]">
                     <p className="text-sm font-medium text-gray-200">{refundConfirmUser.firstName} {refundConfirmUser.lastName}</p>
                     <p className="text-xs text-gray-500">{refundConfirmUser.email}</p>
                   </div>
@@ -1286,7 +1285,7 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeRefundConfirm}
                     disabled={refundingUsers.has(refundConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-[#21262d] transition-colors disabled:opacity-50"
+                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1336,7 +1335,7 @@ const ManageAccounts = () => {
               onClick={closeTrialModal}
             >
               <div
-                className="bg-[#161b22] rounded-lg max-w-md w-full p-6 border border-[#30363d]"
+                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1349,7 +1348,7 @@ const ManageAccounts = () => {
                   </div>
                 </div>
                 <div className="mb-4">
-                  <div className="bg-[#0d1117] rounded-lg p-3 border border-[#30363d] mb-4">
+                  <div className="bg-[#0E1116] rounded-lg p-3 border border-[#2E3542] mb-4">
                     <p className="text-sm font-medium text-gray-200">{trialUser.firstName} {trialUser.lastName}</p>
                     <p className="text-xs text-gray-500">{trialUser.email}</p>
                   </div>
@@ -1361,12 +1360,12 @@ const ManageAccounts = () => {
                       max={trialUnit === 'months' ? 12 : 365}
                       value={trialDays}
                       onChange={(e) => setTrialDays(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="flex-1 px-3 py-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
+                      className="flex-1 px-3 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
                     />
                     <select
                       value={trialUnit}
                       onChange={(e) => setTrialUnit(e.target.value)}
-                      className="px-3 py-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
+                      className="px-3 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
                     >
                       <option value="days">Days</option>
                       <option value="months">Months</option>
@@ -1383,7 +1382,7 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeTrialModal}
                     disabled={trialLoading}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-[#21262d] transition-colors disabled:opacity-50"
+                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1417,7 +1416,7 @@ const ManageAccounts = () => {
               onClick={closeDeleteConfirm}
             >
               <div
-                className="bg-[#161b22] rounded-lg max-w-md w-full p-6 border border-[#30363d]"
+                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1431,7 +1430,7 @@ const ManageAccounts = () => {
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to delete this user?</p>
-                  <div className="rounded-lg p-3 bg-[#21262d] border border-[#30363d]">
+                  <div className="rounded-lg p-3 bg-[#1B202A] border border-[#2E3542]">
                     <p className="font-medium text-gray-100">
                       {deleteConfirmUser.firstName} {deleteConfirmUser.lastName}
                     </p>
@@ -1450,7 +1449,7 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeDeleteConfirm}
                     disabled={deletingUsers.has(deleteConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-[#21262d] transition-colors disabled:opacity-50"
+                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1484,7 +1483,7 @@ const ManageAccounts = () => {
               onClick={closeCancelConfirm}
             >
               <div
-                className="bg-[#161b22] rounded-lg max-w-md w-full p-6 border border-[#30363d]"
+                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1498,7 +1497,7 @@ const ManageAccounts = () => {
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to cancel subscription for this user?</p>
-                  <div className="rounded-lg p-3 bg-[#21262d] border border-[#30363d]">
+                  <div className="rounded-lg p-3 bg-[#1B202A] border border-[#2E3542]">
                     <p className="font-medium text-gray-100">
                       {cancelConfirmUser.firstName} {cancelConfirmUser.lastName}
                     </p>
@@ -1527,7 +1526,7 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeCancelConfirm}
                     disabled={cancellingUsers.has(cancelConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-[#21262d] transition-colors disabled:opacity-50"
+                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
                   >
                     Keep Subscription
                   </button>
@@ -1566,7 +1565,7 @@ const ManageAccounts = () => {
             return createPortal(
               <div
                 ref={dropdownRef}
-                className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#1a1a1a] border border-[#252525] shadow-lg"
+                className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#1B202A] shadow-lg"
                 style={{
                   left: dropdownPosition.left,
                   top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - DROPDOWN_MENU_HEIGHT - 8)),
@@ -1579,7 +1578,7 @@ const ManageAccounts = () => {
                     setDropdownPosition(null);
                     setActivityUser(user);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-300 hover:bg-[#252525] hover:text-blue-200"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
                 >
                   <Radio className="w-3.5 h-3.5" />
                   View activity
@@ -1593,7 +1592,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       setBillingUser(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#252525] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <Receipt className="w-3.5 h-3.5" />
                     {user.zohoBilling?.customerId ? 'Change Zoho Billing' : 'Link Zoho Billing'}
@@ -1608,7 +1607,7 @@ const ManageAccounts = () => {
                     handleLoginAsUser(user);
                   }}
                   disabled={loginLoadingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-green-500 hover:bg-[#252525] hover:text-green-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
                 >
                   {loginLoadingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
@@ -1627,7 +1626,7 @@ const ManageAccounts = () => {
                       openCancelConfirm(user);
                     }}
                     disabled={cancellingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-orange-500 hover:bg-[#252525] hover:text-orange-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-orange-500 hover:bg-[#1B202A] hover:text-orange-400 disabled:opacity-50"
                   >
                     {cancellingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-orange-400 border-t-transparent rounded-full animate-spin" />
@@ -1646,7 +1645,7 @@ const ManageAccounts = () => {
                       openRefundConfirm(user);
                     }}
                     disabled={refundingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-yellow-500 hover:bg-[#252525] hover:text-yellow-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-yellow-500 hover:bg-[#1B202A] hover:text-yellow-400 disabled:opacity-50"
                   >
                     {refundingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
@@ -1664,7 +1663,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       openTrialModal(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-500 hover:bg-[#252525] hover:text-blue-400"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-500 hover:bg-[#1B202A] hover:text-blue-400"
                   >
                     <Clock className="w-3.5 h-3.5" />
                     Change Trial
@@ -1678,7 +1677,7 @@ const ManageAccounts = () => {
                     openDeleteConfirm(user);
                   }}
                   disabled={deletingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#252525] hover:text-red-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
                 >
                   {deletingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
@@ -1695,10 +1694,10 @@ const ManageAccounts = () => {
           {/* Search, Filters, and Actions */}
           {!loading && !error && (
             <>
-              <div className="rounded-2xl border border-white/10 bg-[#101722]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
+              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
                 <div className="flex flex-col xl:flex-row gap-5 items-stretch">
                 {/* LEFT: unified search, export, filters, then chips */}
-                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0b0f17]/70 p-4">
+                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0E1116]/70 p-4">
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
                       <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
@@ -1845,7 +1844,7 @@ const ManageAccounts = () => {
                 </div>
 
                 {/* RIGHT: users-by-country pie chart, sourced from Stripe billing address */}
-                <div className="w-full xl:flex-1 min-w-0 rounded-xl border border-white/10 bg-[#0b0f17]/70 p-3 sm:p-4 flex flex-col">
+                <div className="w-full xl:flex-1 min-w-0 rounded-xl border border-white/10 bg-[#0E1116]/70 p-3 sm:p-4 flex flex-col">
                   <div className="flex items-center justify-between gap-3 mb-3">
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Users by Country</p>
                     {countryStats && countryStats.countries.length > 0 && (
@@ -1863,7 +1862,7 @@ const ManageAccounts = () => {
                       <p className="text-xs text-gray-500">No country data available yet</p>
                     </div>
                   ) : (() => {
-                    const COUNTRY_PIE_COLORS = ['#60a5fa', '#f59e0b', '#34d399', '#c084fc', '#f472b6', '#2dd4bf', '#fb923c', '#818cf8', '#a3e635', '#f87171'];
+                    const COUNTRY_PIE_COLORS = ['#E5484D', '#8992d4', '#98cabb', '#d8b349', '#ca8787', '#c483cc', '#84cc94', '#F2686C', '#2E90FA', '#FDB022'];
                     const slices = [...countryStats.countries];
                     if (countryStats.uncategorized > 0) {
                       slices.push({ country: 'Unknown', count: countryStats.uncategorized });
@@ -1878,7 +1877,7 @@ const ManageAccounts = () => {
                         sparkline: { enabled: false },
                       },
                       labels: slices.map((s) => s.country),
-                      colors: slices.map((s, i) => s.country === 'Unknown' ? '#4b5563' : COUNTRY_PIE_COLORS[i % COUNTRY_PIE_COLORS.length]),
+                      colors: slices.map((s, i) => s.country === 'Unknown' ? '#4A5363' : COUNTRY_PIE_COLORS[i % COUNTRY_PIE_COLORS.length]),
                       legend: { show: false },
                       plotOptions: {
                         pie: {
@@ -1887,12 +1886,12 @@ const ManageAccounts = () => {
                             size: '64%',
                             labels: {
                               show: true,
-                              name: { show: true, color: '#94a3b8', fontSize: '11px', offsetY: 8 },
+                              name: { show: true, color: '#9AA4B2', fontSize: '11px', offsetY: 8 },
                               value: { show: true, color: '#f8fafc', fontSize: '20px', fontWeight: 700, offsetY: -10 },
                               total: {
                                 show: true,
                                 label: 'Total',
-                                color: '#94a3b8',
+                                color: '#9AA4B2',
                                 fontSize: '11px',
                                 formatter: () => totalUsers,
                               },
@@ -1901,7 +1900,7 @@ const ManageAccounts = () => {
                         },
                       },
                       dataLabels: { enabled: false },
-                      stroke: { width: 3, colors: ['#0b0f17'] },
+                      stroke: { width: 3, colors: ['#0E1116'] },
                       tooltip: { theme: 'dark' },
                       states: {
                         hover: { filter: { type: 'lighten', value: 0.08 } },
@@ -1921,7 +1920,7 @@ const ManageAccounts = () => {
                         </div>
                         <div className="grid grid-cols-1 gap-1.5 max-h-[220px] sm:max-h-[220px] lg:max-h-[230px] 2xl:max-h-[240px] overflow-y-auto pr-1 min-w-0">
                           {slices.map((slice, index) => {
-                            const color = slice.country === 'Unknown' ? '#4b5563' : COUNTRY_PIE_COLORS[index % COUNTRY_PIE_COLORS.length];
+                            const color = slice.country === 'Unknown' ? '#4A5363' : COUNTRY_PIE_COLORS[index % COUNTRY_PIE_COLORS.length];
                             return (
                               <div key={slice.country} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.025] px-2.5 py-2">
                                 <span className="flex min-w-0 items-center gap-2 text-xs text-gray-300">
@@ -1943,11 +1942,11 @@ const ManageAccounts = () => {
               </div>
 
               {/* Table */}
-              <div className="rounded-2xl border border-white/10 bg-[#101722]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
+              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1060px]">
                     <thead>
-                      <tr className="border-b border-white/10 bg-[#080c12]/90">
+                      <tr className="border-b border-white/10 bg-[#0E1116]/90">
                         <th className="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[150px]">User</th>
                         <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">User Type</th>
                         <th className="px-2 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Brand</th>
@@ -1982,7 +1981,7 @@ const ManageAccounts = () => {
                 </div>
 
                 {pagination.totalPages > 1 && (
-                  <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#080c12]/90">
+                  <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#0E1116]/90">
                     <p className="text-xs text-gray-500">
                       {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination.totalCount)} of {pagination.totalCount}
                     </p>
@@ -2018,7 +2017,7 @@ const ManageAccounts = () => {
               </div>
 
               {users.length === 0 && (
-                <div className="rounded-2xl border border-white/10 bg-[#101722]/90 py-16 text-center shadow-2xl shadow-black/20">
+                <div className="rounded-2xl border border-white/10 bg-[#151922]/90 py-16 text-center shadow-2xl shadow-black/20">
                   <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
                     <Users className="w-6 h-6 text-gray-500" />
                   </div>

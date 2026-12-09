@@ -29,9 +29,9 @@ const FeaturedNavGroup = ({
     <div
       className="rounded-xl border transition-[box-shadow,border-color] duration-300"
       style={{
-        borderColor: emphasised ? 'rgba(249,115,22,.45)' : 'rgba(249,115,22,.26)',
-        background: 'linear-gradient(135deg, rgba(239,68,68,.12) 0%, rgba(59,130,246,.07) 100%)',
-        boxShadow: emphasised ? '0 8px 24px -12px rgba(239,68,68,.6)' : 'none',
+        borderColor: emphasised ? 'rgba(247, 144, 9,.45)' : 'rgba(247, 144, 9,.26)',
+        background: 'rgba(229, 72, 77,.10)',
+        boxShadow: emphasised ? '0 8px 24px -12px rgba(229, 72, 77,.6)' : 'none',
       }}
     >
       <button
@@ -43,7 +43,7 @@ const FeaturedNavGroup = ({
         <span
           aria-hidden="true"
           className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
-          style={{ background: 'linear-gradient(135deg, #EF4444, #F97316)', boxShadow: '0 4px 12px -4px rgba(239,68,68,.75)' }}
+          style={{ background: '#E5484D', boxShadow: '0 4px 12px -4px rgba(229, 72, 77,.75)' }}
         >
           <Icon className="h-4 w-4 text-white" />
         </span>
@@ -53,7 +53,7 @@ const FeaturedNavGroup = ({
             {badge && (
               <span
                 className="flex-shrink-0 rounded px-1.5 py-px text-[9px] font-bold uppercase"
-                style={{ letterSpacing: '.08em', background: 'rgba(249,115,22,.18)', color: '#FDBA74' }}
+                style={{ letterSpacing: '.08em', background: 'rgba(247, 144, 9,.18)', color: '#FEC84B' }}
               >
                 {badge}
               </span>
@@ -67,7 +67,7 @@ const FeaturedNavGroup = ({
           transition={{ duration: 0.25, ease: 'easeInOut' }}
           className="flex flex-shrink-0 items-center justify-center"
         >
-          <ChevronRight className="h-4 w-4" style={{ color: '#FDBA74', opacity: 0.85 }} />
+          <ChevronRight className="h-4 w-4" style={{ color: '#FEC84B', opacity: 0.85 }} />
         </motion.span>
       </button>
       <AnimatePresence initial={false}>
@@ -78,7 +78,7 @@ const FeaturedNavGroup = ({
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             className={`mb-2 ml-5 mr-2 space-y-0 overflow-hidden pl-2 ${childrenClassName}`}
-            style={{ borderLeft: '1px solid rgba(249,115,22,.32)' }}
+            style={{ borderLeft: '1px solid rgba(247, 144, 9,.32)' }}
           >
             {children}
           </motion.div>

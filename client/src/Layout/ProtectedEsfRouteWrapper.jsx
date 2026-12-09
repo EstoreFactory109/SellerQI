@@ -53,7 +53,7 @@ const ProtectedEsfRouteWrapper = ({ children }) => {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#0b0f17] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
           <p className="text-sm text-gray-400">Verifying access…</p>

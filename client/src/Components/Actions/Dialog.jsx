@@ -42,7 +42,7 @@ export const Field = ({ label, htmlFor, hint, children }) => (
   </div>
 );
 export const PrimaryButton = ({ children, disabled, onClick, type = 'button' }) => (
-  <button type={type} onClick={onClick} disabled={disabled} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#061021', opacity: disabled ? 0.6 : 1 }}>{children}</button>
+  <button type={type} onClick={onClick} disabled={disabled} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#fff', opacity: disabled ? 0.6 : 1 }}>{children}</button>
 );
 export const SecondaryButton = ({ children, onClick, disabled }) => (
   <button type="button" onClick={onClick} disabled={disabled} className="px-4 py-2 rounded-lg text-sm border" style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}>{children}</button>

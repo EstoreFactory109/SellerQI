@@ -158,12 +158,12 @@ const Teams = () => {
   };
 
   const inputClass = (hasError) =>
-    `w-full pl-10 pr-4 py-2.5 rounded-lg border bg-[#21262d] text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition ${
-      hasError ? 'border-red-500' : 'border-[#30363d] hover:border-gray-500'
+    `w-full pl-10 pr-4 py-2.5 rounded-lg border bg-[#1B202A] text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition ${
+      hasError ? 'border-red-500' : 'border-[#2E3542] hover:border-gray-500'
     }`;
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
       {/* Header */}
       <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="relative z-10">
@@ -188,7 +188,7 @@ const Teams = () => {
             { Icon: ShieldCheck, title: 'One click to join', text: 'Opening the link signs them straight in — no form, no password.' },
             { Icon: Users, title: 'You choose the pages', text: 'Give access to every page or only some. Change it or remove them any time.' },
           ].map(({ Icon, title, text }) => (
-            <div key={title} className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-3">
+            <div key={title} className="rounded-xl border border-[#2E3542] bg-[#151922] p-3">
               <div className="flex items-center gap-2 mb-1">
                 <Icon className="w-4 h-4 text-blue-400" />
                 <p className="text-sm font-semibold text-gray-100">{title}</p>
@@ -199,7 +199,7 @@ const Teams = () => {
         </div>
 
         {/* Invite form */}
-        <form onSubmit={handleInvite} className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-4">
+        <form onSubmit={handleInvite} className="rounded-xl border border-[#2E3542] bg-[#151922] p-4">
           <h3 className="text-sm font-semibold text-gray-100 mb-3">Invite a member</h3>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-start">
             <div>
@@ -248,7 +248,7 @@ const Teams = () => {
 
           {/* Page access for the invitee */}
           {pages.length > 0 && (
-            <div className="mt-3 rounded-lg border border-[#30363d] bg-[#161b22] px-3 py-2.5">
+            <div className="mt-3 rounded-lg border border-[#2E3542] bg-[#151922] px-3 py-2.5">
               {isMemberSession ? (
                 <p className="text-xs text-gray-400 flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0" />
@@ -309,7 +309,7 @@ const Teams = () => {
               <Loader2 className="w-4 h-4 animate-spin" /> Loading members…
             </div>
           ) : members.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#30363d] py-10 text-center">
+            <div className="rounded-xl border border-dashed border-[#2E3542] py-10 text-center">
               <Users className="w-6 h-6 text-gray-500 mx-auto mb-2" />
               <p className="text-sm text-gray-300">No members yet</p>
               <p className="text-xs text-gray-500 mt-1">Invite someone above to help manage this account.</p>
@@ -322,7 +322,7 @@ const Teams = () => {
                 return (
                   <div
                     key={member._id}
-                    className="flex flex-wrap items-center gap-3 rounded-xl border border-[#30363d] bg-[#1a1a1a] px-3 py-2.5"
+                    className="flex flex-wrap items-center gap-3 rounded-xl border border-[#2E3542] bg-[#151922] px-3 py-2.5"
                   >
                     <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
                       <span className="text-xs font-semibold text-gray-100">
@@ -360,7 +360,7 @@ const Teams = () => {
                     )}
 
                     {pages.length > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border border-[#30363d] bg-white/[0.03] text-gray-300">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border border-[#2E3542] bg-white/[0.03] text-gray-300">
                         <ShieldCheck className="w-3 h-3" />
                         {accessLabel(pages, member.deniedPages || [])}
                       </span>
@@ -450,7 +450,7 @@ const Teams = () => {
           onClick={() => !busyId && setConfirmRemove(null)}
         >
           <div
-            className="bg-[#161b22] rounded-2xl max-w-md w-full p-6 border border-[#30363d] shadow-2xl"
+            className="bg-[#151922] rounded-2xl max-w-md w-full p-6 border border-[#2E3542] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-base font-semibold text-gray-100 mb-2">
@@ -465,7 +465,7 @@ const Teams = () => {
               <button
                 onClick={() => setConfirmRemove(null)}
                 disabled={!!busyId}
-                className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-white/[0.05] transition-colors"
+                className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-white/[0.05] transition-colors"
               >
                 Cancel
               </button>

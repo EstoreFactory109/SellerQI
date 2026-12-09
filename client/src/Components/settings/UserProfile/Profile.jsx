@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import ProfilePic from "./ProfilePic";
 import Upload from "./Upload";
 import Preview from "./Preview";
@@ -6,7 +6,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { updateProfileDetails } from '../../../redux/slices/authSlice.js';
 import axios from 'axios';
 import BeatLoader from "react-spinners/BeatLoader";
-import { User, Phone, Mail, Edit3, Lock, Eye, EyeOff, Shield, CheckCircle, AlertCircle } from "lucide-react";
+import { User, Phone, Mail, Lock, Eye, EyeOff, Shield, CheckCircle, AlertCircle, UserCircle, KeyRound } from "lucide-react";
 
 export default function ProfileForm() {
   const dispatch = useDispatch();
@@ -38,23 +38,6 @@ export default function ProfileForm() {
   // them (the server refuses too - middlewares/Auth/ownerOnly.js).
   const isMemberSession = Details?.isMemberSession === true;
 
-  const [firstNameStatus, setFirstNameStatus] = useState(true);
-  const [firstNameColor, setFirstNameColor] = useState('#9ba3ad');
-
-  const [lastNameStatus, setLastNameStatus] = useState(true);
-  const [lastNameColor, setLastNameColor] = useState('#9ba3ad');
-
-  const [phoneStatus, setPhoneStatus] = useState(true);
-  const [phoneColor, setPhoneColor] = useState('#9ba3ad');
-
-  const [whatsappStatus, setWhatsappStatus] = useState(true);
-  const [whatsappColor, setWhatsappColor] = useState('#9ba3ad');
-
-  const [emailStatus, setEmailStatus] = useState(true);
-  const [emailColor, setEmailColor] = useState('#9ba3ad');
-
-  const submitBtn = useRef(null);
-
   useEffect(() => {
     if (Details) {
       setFirstname(Details.firstName || '');
@@ -71,11 +54,6 @@ export default function ProfileForm() {
       setImage({ file, preview });
       setClose(false);
     }
-  };
-
-  const toggleEdit = (statusSetter, colorSetter, currentStatus) => {
-    statusSetter(!currentStatus);
-    colorSetter(prev => prev === '#9ba3ad' ? '#333651' : '#9ba3ad');
   };
 
   const handleSubmit = async (e) => {
@@ -100,22 +78,6 @@ export default function ProfileForm() {
       console.error(error);
     }
     setLoading(false);
-    setFirstNameStatus(true);
-    setFirstNameColor('#9ba3ad')
-    setLastNameStatus(true);
-    setLastNameColor('#9ba3ad')
-    setPhoneStatus(true);
-    setPhoneColor('#9ba3ad')
-    setWhatsappStatus(true);
-    setWhatsappColor('#9ba3ad')
-    setEmailStatus(true);
-    setEmailColor('#9ba3ad')
-   
-  };
-
-  const clickSave = (e) => {
-    e.preventDefault();
-    submitBtn.current.click();
   };
 
   // Super Admin: Update user password
@@ -168,287 +130,123 @@ export default function ProfileForm() {
   };
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
-      {/* Header Section */}
-      <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-2 h-6 bg-blue-400 rounded-full"></div>
-            <div className="flex items-center gap-3">
-              <User className="w-5 h-5 text-white" />
-              <h2 className="text-xl font-bold text-white">
-                Profile Details
-              </h2>
-            </div>
-          </div>
-          <p className="text-gray-200 text-xs">Manage your personal information and account settings</p>
+    <div className="bb-profile">
+      {/* Page header */}
+      <div className="profile-page-header">
+        <div className="profile-page-header-icon"><UserCircle className="w-5 h-5" /></div>
+        <div>
+          <p className="profile-page-header-title">Profile Details</p>
+          <p className="profile-page-header-sub">Manage your personal information and account settings</p>
         </div>
       </div>
 
-      {/* Content Section */}
-      <div className="p-4">
-        {/* Profile Image Section */}
+      {/* Main body card */}
+      <div className="profile-body-card">
         {isMemberSession ? (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-2.5">
-            <Lock className="w-4 h-4 text-blue-300 shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-200">
-              You are signed in as a member. These are the account owner&apos;s details — only the owner can change them.
-            </p>
+          <div className="profile-note">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--color-primary-text, #F2686C)' }} />
+            <span>You are signed in as a member. These are the account owner&apos;s details — only the owner can change them.</span>
           </div>
         ) : (
-        <div className="mb-4">
-          {(!pic || pic.length === 0) && <Upload handleFile={handleFile} />}
-          {!close && <Preview image={image} setImage={setImage} setClose={setClose} />}
-          {(pic !== null && pic.length !== 0) && <ProfilePic handleFile={handleFile} setClose={setClose} />}
-        </div>
+          <>
+            {(!pic || pic.length === 0) && <Upload handleFile={handleFile} />}
+            {!close && <Preview image={image} setImage={setImage} setClose={setClose} />}
+            {(pic !== null && pic !== undefined && pic.length !== 0) && <ProfilePic handleFile={handleFile} setClose={setClose} />}
+          </>
         )}
 
-        {/* Form Section */}
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* First Name */}
-            <InputField
-              label="First Name"
-              value={firstname}
-              editable={firstNameStatus}
-              color={firstNameColor}
-              name="firstName"
-              func={(e) => setFirstname(e.target.value)}
-              onEdit={(e) => {
-                e.preventDefault();
-                toggleEdit(setFirstNameStatus, setFirstNameColor, firstNameStatus);
-              }}
-              icon={User}
-              readOnly={isMemberSession}
-            />
+        <form onSubmit={handleSubmit}>
+          <div className="profile-form-grid">
+            <Field label="First Name" icon={User} name="firstName" value={firstname} onChange={(e) => setFirstname(e.target.value)} placeholder="First name" readOnly={isMemberSession} />
+            <Field label="Last Name" icon={User} name="lastName" value={lastname} onChange={(e) => setLastname(e.target.value)} placeholder="Last name" readOnly={isMemberSession} />
+            <Field label="Phone" icon={Phone} name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" readOnly={isMemberSession} />
+            <Field label="Whatsapp" icon={Phone} name="whatsapp" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Whatsapp number" readOnly={isMemberSession} />
+            <div style={{ gridColumn: '1 / -1' }}>
+              <Field label="Email" icon={Mail} name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" readOnly={isMemberSession} />
+            </div>
+          </div>
 
-            {/* Last Name */}
-            <InputField
-              label="Last Name"
-              value={lastname}
-              editable={lastNameStatus}
-              color={lastNameColor}
-              name="lastName"
-              func={(e) => setLastname(e.target.value)}
-              onEdit={(e) => {
-                e.preventDefault();
-                toggleEdit(setLastNameStatus, setLastNameColor, lastNameStatus);
-              }}
-              icon={User}
-              readOnly={isMemberSession}
-            />
+          {!isMemberSession && (
+            <div className="form-action-row">
+              <button type="submit" className="btn-primary-action" disabled={loading}>
+                {loading ? <BeatLoader color="#fff" size={8} /> : (<><User className="w-4 h-4" />Save Information</>)}
+              </button>
+            </div>
+          )}
+        </form>
+      </div>
 
-            {/* Phone */}
-            <InputField
-              label="Phone"
-              value={phone}
-              editable={phoneStatus}
-              color={phoneColor}
-              name="phone"
-              func={(e) => setPhone(e.target.value)}
-              onEdit={(e) => {
-                e.preventDefault();
-                toggleEdit(setPhoneStatus, setPhoneColor, phoneStatus);
-              }}
-              icon={Phone}
-              readOnly={isMemberSession}
-            />
+      {/* Super Admin: update the user's password */}
+      {isSuperAdminSession && (
+        <div className="profile-section-card">
+          <div className="pw-header">
+            <div className="pw-avatar"><Shield className="w-5 h-5" /></div>
+            <div>
+              <p className="pw-title">Super Admin: Update User Password</p>
+              <p className="pw-sub">Set a new password for this user account</p>
+            </div>
+          </div>
 
-            {/* Whatsapp */}
-            <InputField
-              label="Whatsapp"
-              value={whatsapp}
-              editable={whatsappStatus}
-              color={whatsappColor}
-              name="whatsapp"
-              func={(e) => setWhatsapp(e.target.value)}
-              onEdit={(e) => {
-                e.preventDefault();
-                toggleEdit(setWhatsappStatus, setWhatsappColor, whatsappStatus);
-              }}
-              icon={Phone}
-              readOnly={isMemberSession}
-            />
+          <form onSubmit={handlePasswordUpdate}>
+            {passwordSuccess && (
+              <div className="profile-alert ok"><CheckCircle className="w-4 h-4" /><span>{passwordSuccess}</span></div>
+            )}
+            {passwordError && (
+              <div className="profile-alert err"><AlertCircle className="w-4 h-4" /><span>{passwordError}</span></div>
+            )}
 
-            {/* Email */}
-            <div className="lg:col-span-2">
-              <InputField
-                label="Email"
-                value={email}
-                editable={emailStatus}
-                color={emailColor}
-                name="email"
-                func={(e) => setEmail(e.target.value)}
-                onEdit={(e) => {
-                  e.preventDefault();
-                  toggleEdit(setEmailStatus, setEmailColor, emailStatus);
-                }}
-                icon={Mail}
-                readOnly={isMemberSession}
+            <div className="profile-form-grid">
+              <Field
+                label="New Password" icon={Lock} name="newPassword"
+                type={showNewPassword ? 'text' : 'password'}
+                value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter new password"
+                trailing={(
+                  <button type="button" className="field-eye-btn" aria-label={showNewPassword ? 'Hide password' : 'Show password'} onClick={() => setShowNewPassword(!showNewPassword)}>
+                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                )}
+              />
+              <Field
+                label="Confirm Password" icon={Lock} name="confirmPassword"
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm new password"
+                trailing={(
+                  <button type="button" className="field-eye-btn" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                )}
               />
             </div>
-          </div>
-          
-          <button type="submit" className="hidden" ref={submitBtn}></button>
-        </form>
 
-        {/* Save Button */}
-        {!isMemberSession && (
-        <div className="flex justify-end pt-4 border-t border-[#30363d] mt-4">
-          <button
-            type="submit"
-            className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl min-w-[160px] justify-center"
-            onClick={clickSave}
-          >
-            {loading ? <BeatLoader color="#fff" size={8} /> : (
-              <>
-                <User className="w-4 h-4" />
-                Save Information
-              </>
-            )}
-          </button>
-        </div>
-        )}
-
-        {/* Super Admin: Password Update Section */}
-        {isSuperAdminSession && (
-          <div className="mt-4 pt-4 border-t border-[#30363d]">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-amber-500/20 rounded-lg">
-                <Shield className="w-5 h-5 text-amber-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-100">Super Admin: Update User Password</h3>
-                <p className="text-sm text-gray-400">Set a new password for this user account</p>
-              </div>
+            <div className="form-action-row">
+              <button type="submit" className="btn-primary-action" disabled={passwordLoading}>
+                {passwordLoading ? <BeatLoader color="#fff" size={8} /> : (<><KeyRound className="w-4 h-4" />Update Password</>)}
+              </button>
             </div>
-
-            <form onSubmit={handlePasswordUpdate} className="space-y-4">
-              {/* Success Message */}
-              {passwordSuccess && (
-                <div className="flex items-center gap-2 p-3 bg-green-500/10 border border-green-500/40 rounded-lg text-green-400">
-                  <CheckCircle className="w-5 h-5" />
-                  <span className="text-sm font-medium">{passwordSuccess}</span>
-                </div>
-              )}
-
-              {/* Error Message */}
-              {passwordError && (
-                <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/40 rounded-lg text-red-400">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="text-sm font-medium">{passwordError}</span>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* New Password */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-100">New Password</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="w-5 h-5 text-gray-400" />
-                    </div>
-                    <input
-                      type={showNewPassword ? "text" : "password"}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Enter new password"
-                      className="w-full pl-10 pr-12 py-2.5 border-2 border-[#30363d] rounded-xl transition-all duration-200 font-medium bg-[#1a1a1a] text-gray-100 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-300"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                    >
-                      {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Confirm Password */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-100">Confirm Password</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="w-5 h-5 text-gray-400" />
-                    </div>
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Confirm new password"
-                      className="w-full pl-10 pr-12 py-2.5 border-2 border-[#30363d] rounded-xl transition-all duration-200 font-medium bg-[#1a1a1a] text-gray-100 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-300"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-4">
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-amber-600 text-white font-medium rounded-xl hover:bg-amber-700 transition-all duration-200 shadow-lg hover:shadow-xl min-w-[180px] justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {passwordLoading ? <BeatLoader color="#fff" size={8} /> : (
-                    <>
-                      <Lock className="w-4 h-4" />
-                      Update Password
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-      </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
 
-// Updated InputField component with modern styling
-const InputField = ({ label, value, editable, color, name, func, onEdit, icon: Icon, readOnly = false }) => (
-  <div className="space-y-2">
-    <label className="block text-sm font-semibold text-gray-100">{label}</label>
-    <div className="relative">
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <Icon className="w-5 h-5 text-gray-400" />
-      </div>
+// One field in Bid Bison's look: small uppercase label, raised box with an icon, red focus ring.
+const Field = ({ label, icon: Icon, name, value, onChange, placeholder, type = 'text', readOnly = false, trailing = null }) => (
+  <div>
+    <label className="field-label block" htmlFor={`profile-${name}`}>{label}</label>
+    <div className={`field-wrap${readOnly ? ' readonly' : ''}`}>
+      <span className="field-icon"><Icon className="w-4 h-4" /></span>
       <input
-        type="text"
-        disabled={editable}
-        value={value}
-        onChange={func}
+        id={`profile-${name}`}
+        className="field-input"
+        type={type}
         name={name}
-        className={`w-full pl-10 pr-12 py-2.5 border-2 rounded-xl transition-all duration-200 font-medium ${
-          editable 
-            ? 'bg-[#1a1a1a] border-[#30363d] text-gray-500 cursor-not-allowed' 
-            : 'bg-[#1a1a1a] border-[#30363d] text-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none'
-        }`}
-        style={{ 
-          borderColor: editable ? '#30363d' : (color === '#333651' ? '#3b82f6' : '#30363d')
-        }}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        readOnly={readOnly}
       />
-      {/* No edit (pencil) button when read-only - a member viewing the owner's details. */}
-      {!readOnly && (
-      <button
-        type="button"
-        className={`absolute inset-y-0 right-0 px-3 flex items-center transition-all duration-200 rounded-r-xl ${
-          editable 
-            ? 'bg-[#21262d] hover:bg-[#30363d] text-gray-400' 
-            : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-400'
-        }`}
-        onClick={onEdit}
-      >
-        <Edit3 className="w-4 h-4" />
-      </button>
-      )}
+      {trailing}
     </div>
   </div>
 );

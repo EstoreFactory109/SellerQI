@@ -802,8 +802,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                   onChange={handleRangeChange}
                   moveRangeOnFirstSelection={false}
                   editableDateInputs
-                  rangeColors={['#3b82f6']}
-                  color="#3b82f6"
+                  rangeColors={['#E5484D']}
+                  color="#E5484D"
                   months={2}
                   direction="horizontal"
                   minDate={minimumDate}

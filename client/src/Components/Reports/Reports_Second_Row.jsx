@@ -55,7 +55,7 @@ const TopSalesChart = () => {
           }
         }
       },
-      colors: ['#FFB400'],
+      colors: ['#FDB022'],
       markers: {
         size: 5
       },
@@ -63,14 +63,14 @@ const TopSalesChart = () => {
         enabled: false
       },
       grid: {
-        borderColor: '#E5E7EB'
+        borderColor: '#D5DAE1'
       }
     }
   };
 
   return (
-    <div className="w-full h-full p-4 bg-white rounded-2xl shadow flex flex-col">
-      <h2 className="text-lg font-semibold mb-4 text-gray-800">Top Sales</h2>
+    <div className="w-full h-full p-4 bg-[#151922] rounded-2xl shadow flex flex-col">
+      <h2 className="text-lg font-semibold mb-4 text-[#F8FAFC]">Top Sales</h2>
       <div className="flex-1">
         <Chart
           options={chartData.options}

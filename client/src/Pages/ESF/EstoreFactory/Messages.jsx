@@ -46,8 +46,8 @@ import useConversationScroll from '../../../Components/ESF/useConversationScroll
  */
 
 const STATUS_PILL = {
-    'Awaiting your reply': { bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
-    Open: { bg: 'rgba(34,197,94,.11)', color: PALETTE.good },
+    'Awaiting your reply': { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
+    Open: { bg: 'rgba(18, 183, 106,.11)', color: PALETTE.good },
     Resolved: { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
 };
 
@@ -124,12 +124,12 @@ const initialsOf = (subject = '') => {
 };
 
 const AVATAR_TINTS = [
-    { bg: 'rgba(59,130,246,.20)', color: '#93B4FB' },
-    { bg: 'rgba(34,197,94,.20)', color: '#86E0AC' },
-    { bg: 'rgba(139,92,246,.20)', color: '#C0ABFA' },
-    { bg: 'rgba(245,166,35,.20)', color: '#F5C87A' },
-    { bg: 'rgba(244,63,94,.20)', color: '#F9A3B2' },
-    { bg: 'rgba(6,182,212,.20)', color: '#8BDDEB' },
+    { bg: 'rgba(229, 72, 77,.20)', color: '#F2686C' },
+    { bg: 'rgba(18, 183, 106,.20)', color: '#6CE9A6' },
+    { bg: 'rgba(139,92,246,.20)', color: '#8992d4' },
+    { bg: 'rgba(247, 144, 9,.20)', color: '#FEC84B' },
+    { bg: 'rgba(229, 72, 77,.20)', color: '#ca8787' },
+    { bg: 'rgba(46, 144, 250,.20)', color: '#53B1FD' },
 ];
 const tintFor = (key = '') => {
     let hash = 0;
@@ -583,7 +583,7 @@ const Messages = () => {
                                                             mine ? 'rounded-tr-sm' : 'rounded-tl-sm'
                                                         }`}
                                                         style={{
-                                                            background: mine ? 'rgba(59,130,246,.14)' : 'rgba(255,255,255,.06)',
+                                                            background: mine ? 'rgba(229, 72, 77,.14)' : 'rgba(255,255,255,.06)',
                                                             color: PALETTE.textPrimary,
                                                         }}
                                                     >

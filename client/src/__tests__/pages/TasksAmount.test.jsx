@@ -630,6 +630,9 @@ describe('Tasks page - renewal note', () => {
     expect(screen.getByText('Task updates')).toBeInTheDocument();
     expect(screen.queryByText(/Tasks renew on/)).not.toBeInTheDocument();
     expect(screen.queryByText(/October/)).not.toBeInTheDocument();
-    expect(screen.getByText(/checked against your latest data every day/)).toHaveTextContent('Last checked December 6, 2026');
+    // The page formats the date in the browser's own locale, so the expected text is built the same way
+    // (a fixed 'December 6, 2026' failed on any machine whose locale is not en-US).
+    const checkedOn = new Date('2026-12-06T08:00:00.000Z').toLocaleDateString(undefined, { dateStyle: 'long' });
+    expect(screen.getByText(/checked against your latest data every day/)).toHaveTextContent(`Last checked ${checkedOn}`);
   });
 });

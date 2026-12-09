@@ -309,7 +309,7 @@ const EsfTaskRequests = () => {
                                             onClick={() => (request.stagedDecision.intent === 'accept'
                                                 ? accept(request.id)
                                                 : (setRejectingId(request.id), setReason(request.stagedDecision.reason || '')))}
-                                            className="rounded-lg bg-violet-500/80 px-3 py-1.5 text-xs font-semibold text-[#0b0f17] transition-opacity hover:bg-violet-500 disabled:opacity-40"
+                                            className="rounded-lg bg-violet-500/80 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:bg-violet-500 disabled:opacity-40"
                                         >
                                             {request.stagedDecision.intent === 'accept'
                                                 ? 'Confirm - create the task'
@@ -375,7 +375,7 @@ const EsfTaskRequests = () => {
                                                 type="button"
                                                 disabled={busyId === request.id}
                                                 onClick={() => accept(request.id)}
-                                                className="flex items-center gap-1.5 rounded-lg bg-emerald-500/80 px-3 py-1.5 text-xs font-semibold text-[#0b0f17] transition-opacity hover:bg-emerald-500 disabled:opacity-40"
+                                                className="flex items-center gap-1.5 rounded-lg bg-emerald-500/80 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:bg-emerald-500 disabled:opacity-40"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 {busyId === request.id ? 'Creating…' : 'Accept'}

@@ -28,7 +28,7 @@ const InfoTooltip = ({ text, position = 'right' }) => {
         <div
           role="tooltip"
           className={`absolute top-5 z-40 w-60 rounded-[10px] p-2.5 text-xs leading-[18px] shadow-xl pointer-events-none ${alignClass}`}
-          style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#E2E7F0' }}
+          style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#D5DAE1' }}
         >
           {text}
         </div>

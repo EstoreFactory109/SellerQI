@@ -83,7 +83,7 @@ export default function EsfPassword() {
   );
 
   return (
-    <div className="bg-[#101722]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 hover:shadow-black/30 transition-all duration-300 overflow-hidden">
+    <div className="bg-[#151922]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 hover:shadow-black/30 transition-all duration-300 overflow-hidden">
       <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
           <div className="w-2 h-6 bg-blue-400 rounded-full" />

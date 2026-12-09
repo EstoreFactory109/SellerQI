@@ -55,7 +55,7 @@ const AdminEmailLogs = () => {
           {data.stats?.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-4">
               {data.stats.map((s) => (
-                <div key={s._id} className="rounded-lg border border-[#252525] bg-[#0d0d0d] px-3 py-2">
+                <div key={s._id} className="rounded-lg border border-[#1B202A] bg-[#0E1116] px-3 py-2">
                   <span className="text-sm font-medium text-gray-200">{s._id}</span>
                   <span className="text-xs text-gray-500 ml-2">({s.totalCount})</span>
                 </div>
@@ -67,7 +67,7 @@ const AdminEmailLogs = () => {
             <select
               value={typeFilter}
               onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg"
             >
               <option value="">All types</option>
               <option value="OTP">OTP</option>
@@ -82,7 +82,7 @@ const AdminEmailLogs = () => {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg"
             >
               <option value="">All statuses</option>
               <option value="SENT">Sent</option>
@@ -92,11 +92,11 @@ const AdminEmailLogs = () => {
             </select>
           </div>
 
-          <div className="rounded-lg border border-[#252525] bg-[#161b22] overflow-hidden">
+          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-[#252525] bg-[#0d0d0d]">
+                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
                     <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">To</th>
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
@@ -104,9 +104,9 @@ const AdminEmailLogs = () => {
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252525]">
+                <tbody className="divide-y divide-[#1B202A]">
                   {data.emailLogs?.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#1a1a1a]">
+                    <tr key={log.id} className="hover:bg-[#151922]">
                       <td className="px-3 py-2.5 text-sm text-gray-300">{log.emailType}</td>
                       <td className="px-2 py-2.5">
                         <p className="text-sm text-gray-200">{log.receiverEmail}</p>
@@ -125,7 +125,7 @@ const AdminEmailLogs = () => {
               </table>
             </div>
             {data.pagination && data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-[#252525] bg-[#0d0d0d]">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
                 <p className="text-xs text-gray-500">
                   {((data.pagination.currentPage - 1) * data.pagination.limit) + 1}–{Math.min(data.pagination.currentPage * data.pagination.limit, data.pagination.totalCount)} of {data.pagination.totalCount}
                 </p>
@@ -133,7 +133,7 @@ const AdminEmailLogs = () => {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -141,7 +141,7 @@ const AdminEmailLogs = () => {
                   <button
                     onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
                     disabled={page >= data.pagination.totalPages}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

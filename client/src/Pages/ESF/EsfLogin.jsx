@@ -123,14 +123,14 @@ export default function EsfLogin() {
     }`;
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] flex items-center justify-center">
+    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#101722]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 backdrop-blur p-6"
+            className="bg-[#151922]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 backdrop-blur p-6"
           >
             <div className="text-center mb-6">
               <motion.div

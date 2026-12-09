@@ -26,7 +26,7 @@ const IssuesLineChart = () => {
         className="text-center py-8"
       >
         <div className="flex flex-col items-center gap-4">
-          <Activity className="w-8 h-8" style={{ color: '#60a5fa' }} />
+          <Activity className="w-8 h-8" style={{ color: '#F2686C' }} />
           <div className="space-y-2">
             <h4 className="text-lg font-semibold text-gray-900">No Historical Data</h4>
             <p className="text-sm text-gray-600 max-w-md">
@@ -75,7 +75,7 @@ const IssuesLineChart = () => {
       type: 'line',
       toolbar: { show: false },
       background: 'transparent',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: 'Inter, Helvetica, sans-serif',
       animations: {
         enabled: true,
         easing: 'easeinout',
@@ -90,7 +90,7 @@ const IssuesLineChart = () => {
         }
       }
     },
-    colors: ['#3b82f6'], // Blue color
+    colors: ['#E5484D'],
     stroke: {
       curve: 'smooth',
       width: 3,
@@ -102,7 +102,7 @@ const IssuesLineChart = () => {
         shade: 'light',
         type: 'vertical',
         shadeIntensity: 0.5,
-        gradientToColors: ['#60a5fa'],
+        gradientToColors: ['#F2686C'],
         inverseColors: false,
         opacityFrom: 0.1,
         opacityTo: 0.05,
@@ -112,7 +112,7 @@ const IssuesLineChart = () => {
     markers: {
       size: 6,
       colors: ['#ffffff'],
-      strokeColors: '#3b82f6',
+      strokeColors: '#E5484D',
       strokeWidth: 3,
       hover: {
         size: 8,
@@ -121,7 +121,7 @@ const IssuesLineChart = () => {
       discrete: [{
         seriesIndex: 0,
         dataPointIndex: seriesData.length - 1,
-        fillColor: '#3b82f6',
+        fillColor: '#E5484D',
         strokeColor: '#ffffff',
         size: 8,
         shape: 'circle'
@@ -129,7 +129,7 @@ const IssuesLineChart = () => {
     },
     grid: {
       show: true,
-      borderColor: '#30363d',
+      borderColor: '#2E3542',
       strokeDashArray: 3,
       position: 'back',
       xaxis: {
@@ -157,20 +157,20 @@ const IssuesLineChart = () => {
         const previous = dataPointIndex > 0 ? series[seriesIndex][dataPointIndex - 1] : issues;
         const diff = issues - previous;
         const sign = diff > 0 ? '+' : diff < 0 ? '' : '±';
-        const trendColor = diff > 0 ? '#ef4444' : diff < 0 ? '#10b981' : '#6b7280';
+        const trendColor = diff > 0 ? '#F04438' : diff < 0 ? '#12B76A' : '#6F7887';
         
         return `
           <div style="
             padding: 8px; 
-            background: #21262d; 
-            border: 1px solid #30363d;
+            background: #1B202A; 
+            border: 1px solid #2E3542;
             border-radius: 6px; 
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             font-family: Inter, sans-serif;
-            color: #F3F4F6;
+            color: #F8FAFC;
           ">
-            <div style="font-size: 12px; color: #9ca3af; margin-bottom: 4px;">${date}</div>
-            <div style="font-size: 14px; font-weight: 600; color: #f3f4f6; margin-bottom: 4px;">
+            <div style="font-size: 12px; color: #9AA4B2; margin-bottom: 4px;">${date}</div>
+            <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-bottom: 4px;">
               ${issues} Issues
             </div>
             ${dataPointIndex > 0 ? `
@@ -187,7 +187,7 @@ const IssuesLineChart = () => {
       labels: {
         rotate: -45,
         style: {
-          colors: '#9ca3af',
+          colors: '#9AA4B2',
           fontSize: '12px',
           fontWeight: '500'
         }
@@ -203,7 +203,7 @@ const IssuesLineChart = () => {
       title: {
         text: 'Number of Issues',
         style: {
-          color: '#9ca3af',
+          color: '#9AA4B2',
           fontSize: '12px',
           fontWeight: '600'
         }
@@ -211,7 +211,7 @@ const IssuesLineChart = () => {
       min: 0,
       labels: {
         style: {
-          colors: '#9ca3af',
+          colors: '#9AA4B2',
           fontSize: '12px',
           fontWeight: '500'
         },

@@ -52,27 +52,27 @@ const UnsubscribeAlerts = () => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
-        background: '#0b1220',
+        background: '#0E1116',
       }}
     >
       <div
         style={{
           width: '100%',
           maxWidth: 520,
-          background: '#111a2e',
+          background: '#151922',
           border: '1px solid rgba(255,255,255,0.08)',
           borderRadius: 14,
           padding: 24,
-          color: '#e6eaf2',
+          color: '#F8FAFC',
         }}
       >
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Unsubscribe from alerts</h2>
-        <p style={{ marginTop: 8, marginBottom: 18, color: 'rgba(230,234,242,0.75)', lineHeight: 1.5 }}>
+        <p style={{ marginTop: 8, marginBottom: 18, color: 'rgba(248, 250, 252,0.75)', lineHeight: 1.5 }}>
           Enter your account email and we’ll stop sending alerts to you.
         </p>
 
         <form onSubmit={onSubmit}>
-          <label style={{ display: 'block', marginBottom: 8, fontSize: 14, color: 'rgba(230,234,242,0.85)' }}>
+          <label style={{ display: 'block', marginBottom: 8, fontSize: 14, color: 'rgba(248, 250, 252,0.85)' }}>
             Email
           </label>
           <input
@@ -87,8 +87,8 @@ const UnsubscribeAlerts = () => {
               padding: '12px 12px',
               borderRadius: 10,
               border: '1px solid rgba(255,255,255,0.14)',
-              background: '#0b1220',
-              color: '#e6eaf2',
+              background: '#0E1116',
+              color: '#F8FAFC',
               outline: 'none',
             }}
           />
@@ -103,7 +103,7 @@ const UnsubscribeAlerts = () => {
               borderRadius: 10,
               border: 'none',
               cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              background: isSubmitting ? 'rgba(99,102,241,0.55)' : '#6366f1',
+              background: isSubmitting ? 'rgba(137, 146, 212,0.55)' : '#8992d4',
               color: '#fff',
               fontWeight: 700,
               fontSize: 15,
@@ -135,17 +135,17 @@ const UnsubscribeAlerts = () => {
               style={{
                 width: '100%',
                 maxWidth: 520,
-                background: '#111a2e',
+                background: '#151922',
                 border: '1px solid rgba(255,255,255,0.10)',
                 borderRadius: 14,
                 padding: 20,
-                color: '#e6eaf2',
+                color: '#F8FAFC',
                 boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ fontSize: 18, fontWeight: 750 }}>Confirm unsubscribe</div>
-              <div style={{ marginTop: 8, color: 'rgba(230,234,242,0.75)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 8, color: 'rgba(248, 250, 252,0.75)', lineHeight: 1.5 }}>
                 Are you sure you want to unsubscribe <b>{normalizedEmail}</b> from alerts?
               </div>
 
@@ -159,7 +159,7 @@ const UnsubscribeAlerts = () => {
                     borderRadius: 10,
                     border: '1px solid rgba(255,255,255,0.14)',
                     background: 'transparent',
-                    color: '#e6eaf2',
+                    color: '#F8FAFC',
                     cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     fontWeight: 700,
                   }}
@@ -174,7 +174,7 @@ const UnsubscribeAlerts = () => {
                     padding: '10px 12px',
                     borderRadius: 10,
                     border: 'none',
-                    background: isSubmitting ? 'rgba(99,102,241,0.55)' : '#6366f1',
+                    background: isSubmitting ? 'rgba(137, 146, 212,0.55)' : '#8992d4',
                     color: '#fff',
                     cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     fontWeight: 800,
@@ -193,8 +193,8 @@ const UnsubscribeAlerts = () => {
               marginTop: 16,
               padding: 12,
               borderRadius: 10,
-              border: `1px solid ${status.type === 'success' ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}`,
-              background: status.type === 'success' ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)',
+              border: `1px solid ${status.type === 'success' ? 'rgba(18, 183, 106,0.35)' : 'rgba(229, 72, 77,0.35)'}`,
+              background: status.type === 'success' ? 'rgba(18, 183, 106,0.10)' : 'rgba(229, 72, 77,0.10)',
               color: status.type === 'success' ? 'rgba(187,247,208,0.95)' : 'rgba(254,202,202,0.95)',
             }}
           >

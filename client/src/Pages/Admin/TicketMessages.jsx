@@ -57,15 +57,15 @@ const AdminTicketMessages = () => {
               placeholder="Filter by topic…"
               value={topicFilter}
               onChange={(e) => { setTopicFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#30363d] bg-[#21262d] text-gray-100 rounded-lg w-48"
+              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg w-48"
             />
           </div>
 
-          <div className="rounded-lg border border-[#252525] bg-[#161b22] overflow-hidden">
+          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px]">
                 <thead>
-                  <tr className="border-b border-[#252525] bg-[#0d0d0d]">
+                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
                     <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Topic</th>
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">From</th>
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
@@ -73,7 +73,7 @@ const AdminTicketMessages = () => {
                     <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#252525]">
+                <tbody className="divide-y divide-[#1B202A]">
                   {data.tickets?.map((t) => (
                     <tr
                       key={t._id}
@@ -81,7 +81,7 @@ const AdminTicketMessages = () => {
                       tabIndex={0}
                       onClick={() => setSelectedTicket(t)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedTicket(t); } }}
-                      className="hover:bg-[#1a1a1a] cursor-pointer transition-colors"
+                      className="hover:bg-[#151922] cursor-pointer transition-colors"
                     >
                       <td className="px-3 py-2.5 text-sm text-gray-300">{t.topic}</td>
                       <td className="px-2 py-2.5">
@@ -97,7 +97,7 @@ const AdminTicketMessages = () => {
               </table>
             </div>
             {data.pagination && data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-[#252525] bg-[#0d0d0d]">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
                 <p className="text-xs text-gray-500">
                   {((data.pagination.currentPage - 1) * data.pagination.limit) + 1}–{Math.min(data.pagination.currentPage * data.pagination.limit, data.pagination.totalCount)} of {data.pagination.totalCount}
                 </p>
@@ -105,7 +105,7 @@ const AdminTicketMessages = () => {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -113,7 +113,7 @@ const AdminTicketMessages = () => {
                   <button
                     onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
                     disabled={page >= data.pagination.totalPages}
-                    className="p-2 rounded-lg border border-[#30363d] text-gray-400 hover:bg-[#1a1a1a] disabled:opacity-40"
+                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -134,16 +134,16 @@ const AdminTicketMessages = () => {
                 onClick={() => setSelectedTicket(null)}
               />
               <aside
-                className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#161b22] border-l border-[#252525] shadow-xl z-50 flex flex-col"
+                className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#151922] border-l border-[#1B202A] shadow-xl z-50 flex flex-col"
                 aria-label="Message details"
                 style={{ animation: 'slideInRight 0.2s ease-out' }}
               >
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[#252525] bg-[#0d0d0d]">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[#1B202A] bg-[#0E1116]">
                   <h3 className="text-sm font-semibold text-gray-100">Message details</h3>
                   <button
                     type="button"
                     onClick={() => setSelectedTicket(null)}
-                    className="p-2 rounded-lg text-gray-400 hover:bg-[#252525] hover:text-gray-200 transition-colors"
+                    className="p-2 rounded-lg text-gray-400 hover:bg-[#1B202A] hover:text-gray-200 transition-colors"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
@@ -165,7 +165,7 @@ const AdminTicketMessages = () => {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Message</p>
-                    <div className="rounded-lg border border-[#252525] bg-[#0d0d0d] p-3">
+                    <div className="rounded-lg border border-[#1B202A] bg-[#0E1116] p-3">
                       <p className="text-sm text-gray-300 whitespace-pre-wrap break-words">{selectedTicket.message || '—'}</p>
                     </div>
                   </div>

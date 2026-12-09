@@ -353,7 +353,7 @@ export default function IndiaBilling() {
       case 'failed':
         return 'text-red-400 bg-red-500/10 border border-red-500/40';
       default:
-        return 'text-gray-400 bg-[#21262d] border border-[#30363d]';
+        return 'text-gray-400 bg-[#1B202A] border border-[#2E3542]';
     }
   };
 
@@ -368,7 +368,7 @@ export default function IndiaBilling() {
   const billingPlanKey = isTrialingSubscription ? 'PRO' : currentPlan;
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-[#0E1116]">
       {/* Cancel Success/Error Message */}
       <AnimatePresence>
         {cancelMessage && (
@@ -503,7 +503,7 @@ export default function IndiaBilling() {
       </section>
 
       {/* Plans Section */}
-      <section className="bg-[#1a1a1a] py-12 px-4">
+      <section className="bg-[#151922] py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -543,7 +543,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="mb-8 max-w-5xl mx-auto"
             >
-              <div className="relative overflow-hidden bg-[#161b22] rounded-xl shadow-lg border-2 border-amber-500/40 transition-all duration-300 hover:shadow-xl hover:border-amber-500/60">
+              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-amber-500/40 transition-all duration-300 hover:shadow-xl hover:border-amber-500/60">
                 <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3 flex-1">
                     <div className="w-12 h-12 bg-amber-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
@@ -581,7 +581,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="relative group lg:scale-105 z-10"
             >
-              <div className="relative overflow-hidden bg-[#161b22] rounded-xl shadow-lg border-2 border-blue-500/40 transition-all duration-300 group-hover:shadow-xl group-hover:border-blue-500/60">
+              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-blue-500/40 transition-all duration-300 group-hover:shadow-xl group-hover:border-blue-500/60">
                 <div className="p-4">
                   <div className="text-center mb-4">
                     <div className={`w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md`}>
@@ -629,7 +629,7 @@ export default function IndiaBilling() {
                         ? 'bg-green-500/10 text-green-400 cursor-not-allowed border border-green-500/40'
                         : canUpgrade('PRO')
                         ? `bg-blue-600 text-white hover:bg-blue-700 hover:shadow-xl transform hover:scale-105 hover:-translate-y-1`
-                        : 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
+                        : 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
                     }`}
                   >
                     {loading.PRO ? (
@@ -664,7 +664,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="relative group"
             >
-              <div className="relative overflow-hidden bg-[#161b22] rounded-xl shadow-lg border-2 border-[#30363d] transition-all duration-300 group-hover:shadow-xl group-hover:border-[#21262d]">
+              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-[#2E3542] transition-all duration-300 group-hover:shadow-xl group-hover:border-[#1B202A]">
                 <div className="p-4">
                   <div className="text-center mb-4">
                     <div className={`w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md`}>
@@ -717,7 +717,7 @@ export default function IndiaBilling() {
 
       {/* Billing Information Section - Show for paid PRO and cancellable PRO trials */}
       {hasCancellableSubscription && (
-        <section className="bg-[#1a1a1a] py-12 px-4">
+        <section className="bg-[#151922] py-12 px-4">
           <div className="max-w-6xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
@@ -734,13 +734,13 @@ export default function IndiaBilling() {
                 Billing Information
               </motion.h2>
               
-              <div className="bg-[#161b22] rounded-xl p-4 shadow-lg border border-[#30363d]">
+              <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
               <div className="flex items-center justify-end mb-4">
                 {/* Cancel Subscription Button */}
                 <div
                   ref={cancelButtonRef}
                   className={`relative group rounded-xl transition-shadow duration-300 ${
-                    highlightCancelButton ? 'ring-4 ring-red-400/70 ring-offset-4 ring-offset-[#161b22] animate-pulse' : ''
+                    highlightCancelButton ? 'ring-4 ring-red-400/70 ring-offset-4 ring-offset-[#151922] animate-pulse' : ''
                   }`}
                 >
                   <button
@@ -756,15 +756,15 @@ export default function IndiaBilling() {
                     <span className="text-sm">{cancelling ? 'Cancelling...' : 'Cancel Subscription'}</span>
                   </button>
                   
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-[#21262d] text-gray-100 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap border border-[#30363d]">
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-[#1B202A] text-gray-100 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap border border-[#2E3542]">
                     This will immediately downgrade you to LITE plan
-                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[#21262d]"></div>
+                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[#1B202A]"></div>
                   </div>
                 </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/40">
                       <Calendar className="w-5 h-5 text-blue-400" />
@@ -795,7 +795,7 @@ export default function IndiaBilling() {
                   </div>
                 </div>
                 
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center border border-green-500/40">
                       <Shield className="w-5 h-5 text-green-400" />
@@ -816,7 +816,7 @@ export default function IndiaBilling() {
                   </div>
                 </div>
 
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/40">
                       <CreditCard className="w-5 h-5 text-blue-400" />
@@ -840,7 +840,7 @@ export default function IndiaBilling() {
       )}
 
       {/* Payment History Section */}
-      <section className="bg-[#1a1a1a] py-12 px-4">
+      <section className="bg-[#151922] py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -857,7 +857,7 @@ export default function IndiaBilling() {
               Payment History
             </motion.h2>
             
-            <div className="bg-[#161b22] rounded-xl p-4 shadow-lg border border-[#30363d]">
+            <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
 
             {loadingHistory ? (
               <div className="flex items-center justify-center py-8">
@@ -868,7 +868,7 @@ export default function IndiaBilling() {
               </div>
             ) : paymentHistory.length === 0 ? (
               <div className="text-center py-8">
-                <div className="w-14 h-14 bg-[#1a1a1a] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#30363d]">
+                <div className="w-14 h-14 bg-[#151922] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#2E3542]">
                   <History className="w-7 h-7 text-gray-500" />
                 </div>
                 <h4 className="text-lg font-semibold text-gray-100 mb-2">No Payment History</h4>
@@ -882,7 +882,7 @@ export default function IndiaBilling() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.1 }}
-                    className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d] hover:shadow-lg transition-all duration-300"
+                    className="bg-[#151922] rounded-xl p-4 border border-[#2E3542] hover:shadow-lg transition-all duration-300"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
@@ -904,7 +904,7 @@ export default function IndiaBilling() {
                           <div className="text-lg font-bold text-gray-100 mb-1">
                             {formatAmount(payment.amount, payment.currency || 'INR')}
                           </div>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.status).replace('text-gray-600 bg-gray-100', 'text-gray-300 bg-[#21262d] border border-[#30363d]')}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.status).replace('text-gray-600 bg-gray-100', 'text-gray-300 bg-[#1B202A] border border-[#2E3542]')}`}>
                             {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
                           </span>
                         </div>
@@ -982,7 +982,7 @@ export default function IndiaBilling() {
       </section>
 
       {/* Support Section */}
-      <section className="bg-[#161b22] text-white py-12 px-4 border-t border-[#30363d]">
+      <section className="bg-[#151922] text-white py-12 px-4 border-t border-[#2E3542]">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}

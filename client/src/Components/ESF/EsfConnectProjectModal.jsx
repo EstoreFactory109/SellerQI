@@ -20,8 +20,8 @@ const StatusChip = ({ status }) => {
             className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
             style={
                 active
-                    ? { background: 'rgba(34,197,94,.14)', color: '#22C55E' }
-                    : { background: 'rgba(255,255,255,.06)', color: '#A5AEC0' }
+                    ? { background: 'rgba(18, 183, 106,.14)', color: '#12B76A' }
+                    : { background: 'rgba(255,255,255,.06)', color: '#9AA4B2' }
             }
         >
             {status}
@@ -140,7 +140,7 @@ export default function EsfConnectProjectModal({ client, onClose, onChanged }) {
             onClick={onClose}
         >
             <div
-                className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-white/10 bg-[#101722] shadow-2xl"
+                className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-white/10 bg-[#151922] shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-start gap-3 border-b border-white/10 p-5">
@@ -199,7 +199,7 @@ export default function EsfConnectProjectModal({ client, onClose, onChanged }) {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search projects by name…"
-                                    className="w-full rounded-xl border border-white/10 bg-[#0b0f17] py-2.5 pl-9 pr-3 text-sm text-gray-100 placeholder-gray-600 outline-none focus:border-blue-500/50"
+                                    className="w-full rounded-xl border border-white/10 bg-[#0E1116] py-2.5 pl-9 pr-3 text-sm text-gray-100 placeholder-gray-600 outline-none focus:border-blue-500/50"
                                 />
                             </div>
                         </div>

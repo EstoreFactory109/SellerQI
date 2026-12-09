@@ -49,12 +49,12 @@ function typeLabel(notification) {
 }
 
 function typeBadgeClass(notification) {
-  if (notification.type !== 'alert') return 'bg-gray-100 text-gray-700 border-gray-200';
-  if (notification.alertType === 'ProductContentChange') return 'bg-amber-100 text-amber-800 border-amber-200';
-  if (notification.alertType === 'BuyBoxMissing') return 'bg-blue-100 text-blue-700 border-blue-200';
-  if (notification.alertType === 'NegativeReviews') return 'bg-red-100 text-red-700 border-red-200';
-  if (notification.alertType === 'APlusMissing') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-  return 'bg-gray-100 text-gray-700 border-gray-200';
+  if (notification.type !== 'alert') return 'bg-[#242A35] text-[#D5DAE1] border-[#2E3542]';
+  if (notification.alertType === 'ProductContentChange') return 'bg-[#F79009]/15 text-[#FDB022] border-[#F79009]/30';
+  if (notification.alertType === 'BuyBoxMissing') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
+  if (notification.alertType === 'NegativeReviews') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
+  if (notification.alertType === 'APlusMissing') return 'bg-[#12B76A]/15 text-[#32D583] border-[#12B76A]/30';
+  return 'bg-[#242A35] text-[#D5DAE1] border-[#2E3542]';
 }
 
 function typeIconClass(notification) {
@@ -165,31 +165,31 @@ const NotificationsPage = () => {
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+        <div className="w-10 h-10 bg-[#E5484D] rounded-xl flex items-center justify-center">
           <Bell className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-          <p className="text-sm text-gray-500">All your alerts in one place</p>
+          <h1 className="text-2xl font-bold text-[#F8FAFC]">Notifications</h1>
+          <p className="text-sm text-[#9AA4B2]">All your alerts in one place</p>
         </div>
       </div>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-2 border-blue-500 border-t-transparent mb-4" />
-          <p className="text-gray-500">Loading notifications...</p>
+          <p className="text-[#9AA4B2]">Loading notifications...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-          <p className="text-red-700 font-medium">{error}</p>
+        <div className="rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 p-6 text-center">
+          <p className="text-[#F2686C] font-medium">{error}</p>
         </div>
       ) : notifications.length === 0 ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-12 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <div className="rounded-2xl border border-[#2E3542] bg-[#151922] p-12 text-center">
+          <div className="w-16 h-16 bg-[#242A35] rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Bell className="w-8 h-8 text-gray-400" />
           </div>
-          <h4 className="font-semibold text-gray-700 mb-2">No notifications yet</h4>
-          <p className="text-sm text-gray-500">You're all caught up. New notifications will appear here.</p>
+          <h4 className="font-semibold text-[#D5DAE1] mb-2">No notifications yet</h4>
+          <p className="text-sm text-[#9AA4B2]">You're all caught up. New notifications will appear here.</p>
         </div>
       ) : (
         <>
@@ -203,8 +203,8 @@ const NotificationsPage = () => {
                 onClick={() => handleItemClick(notification)}
                 className={`w-full rounded-xl border p-4 sm:p-5 cursor-pointer transition-all hover:shadow-md ${
                   !notification.isRead
-                    ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100 hover:border-blue-200'
-                    : 'bg-gray-50/70 border-gray-200 hover:bg-gray-100/80 hover:border-gray-300'
+                    ? 'bg-[#E5484D]/10 border-[#E5484D]/30 hover:border-[#E5484D]/30'
+                    : 'bg-[#1B202A]/70 border-[#2E3542] hover:bg-[#242A35]/80 hover:border-[#2E3542]'
                 }`}
               >
                 <div className="flex gap-3 sm:gap-4 w-full">
@@ -213,7 +213,7 @@ const NotificationsPage = () => {
                   </div>
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 mb-1">
-                      <h4 className={`text-sm sm:text-base font-semibold ${!notification.isRead ? 'text-gray-900' : 'text-gray-700'}`}>
+                      <h4 className={`text-sm sm:text-base font-semibold ${!notification.isRead ? 'text-[#F8FAFC]' : 'text-[#D5DAE1]'}`}>
                         {getDisplayTitle(notification)}
                       </h4>
                       <div className="flex items-center gap-2">
@@ -229,10 +229,10 @@ const NotificationsPage = () => {
                       </div>
                     </div>
                     {getSummaryLine(notification) && (
-                      <p className="text-sm text-gray-600">{getSummaryLine(notification)}</p>
+                      <p className="text-sm text-[#9AA4B2]">{getSummaryLine(notification)}</p>
                     )}
                     {notification.message && notification.message !== getDisplayTitle(notification) && !getSummaryLine(notification) && (
-                      <p className="text-sm text-gray-600 whitespace-pre-wrap">{notification.message}</p>
+                      <p className="text-sm text-[#9AA4B2] whitespace-pre-wrap">{notification.message}</p>
                     )}
                   </div>
                 </div>
@@ -246,7 +246,7 @@ const NotificationsPage = () => {
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm"
+                className="px-6 py-3 rounded-xl font-medium text-white bg-[#E5484D] hover:from-blue-600 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm"
               >
                 {loadingMore ? 'Loading...' : 'Load more'}
               </button>

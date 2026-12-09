@@ -101,7 +101,7 @@ export default function Navbar() {
                         <Link
                           key={index}
                           to={item.path}
-                          className="block px-4 py-2 text-gray-700 hover:bg-[#333651] hover:text-white cursor-pointer transition-colors"
+                          className="block px-4 py-2 text-gray-700 hover:bg-[#2E3542] hover:text-white cursor-pointer transition-colors"
                           onClick={() => setShowSolutionsDropdown(false)}
                         >
                           {item.name}

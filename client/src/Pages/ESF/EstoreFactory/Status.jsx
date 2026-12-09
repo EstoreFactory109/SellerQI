@@ -25,15 +25,15 @@ import AttachmentPicker from '../../../Components/ESF/AttachmentPicker.jsx';
 const REQUEST_BADGE = {
     pending: {
         rail: 'Pending', label: 'Requested by you', note: 'Awaiting confirm',
-        bg: 'rgba(59,130,246,.12)', color: '#7EA8F8',
+        bg: 'rgba(229, 72, 77,.12)', color: '#F2686C',
     },
     accepted: {
         rail: 'Accepted', label: 'Accepted', note: 'Being added to your plan',
-        bg: 'rgba(34,197,94,.12)', color: '#5FD48A',
+        bg: 'rgba(18, 183, 106,.12)', color: '#32D583',
     },
     rejected: {
         rail: 'Declined', label: 'Not taken on', note: 'See the note',
-        bg: 'rgba(255,255,255,.06)', color: '#9AA3AF',
+        bg: 'rgba(255,255,255,.06)', color: '#9AA4B2',
     },
 };
 
@@ -186,15 +186,15 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
     return (
         <div
             className="flex flex-col gap-3 py-4"
-            style={isFirst ? undefined : { borderTop: '1px solid rgba(245,166,35,.16)' }}
+            style={isFirst ? undefined : { borderTop: '1px solid rgba(247, 144, 9,.16)' }}
         >
             <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
                 <div className="flex-1 min-w-[260px] flex flex-col gap-1.5">
-                    <span className="text-[11.5px] font-semibold tracking-[.04em]" style={{ color: '#9C8354' }}>
+                    <span className="text-[11.5px] font-semibold tracking-[.04em]" style={{ color: '#d8b349' }}>
                         {(ASK_LABEL[item.kind] || ASK_LABEL.other).toUpperCase()}
                     </span>
                     <span className="text-sm font-semibold" style={{ color: PALETTE.textPrimary }}>{item.ask}</span>
-                    <span className="text-[12.5px]" style={{ color: '#B99A63' }}>
+                    <span className="text-[12.5px]" style={{ color: '#d8b349' }}>
                         Blocking: {String(item.taskName || '').replace(/\s+/g, ' ').trim()}
                         {item.team ? ` · ${item.team}` : ''}
                     </span>
@@ -312,7 +312,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                         </span>
                     </div>
 
-                    {error && <span className="text-[12px]" style={{ color: '#F87171' }}>{error}</span>}
+                    {error && <span className="text-[12px]" style={{ color: '#F2686C' }}>{error}</span>}
                     {note && <span className="text-[12px]" style={{ color: PALETTE.amberSub }}>{note}</span>}
                 </div>
             )}
@@ -328,7 +328,7 @@ const PRIORITY_STYLE = {
     none: NEUTRAL_BADGE,
     low: { bg: 'rgba(255,255,255,.035)', color: PALETTE.textMuted },
     medium: NEUTRAL_BADGE,
-    high: { bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
+    high: { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
 };
 const badgeFor = (map, value) => map[String(value || '').toLowerCase()] || NEUTRAL_BADGE;
 
@@ -413,7 +413,7 @@ const parseDayWiseSummary = (text) => {
 const FixItProgressPill = ({ fixIt }) => (fixIt && fixIt.total > 0 ? (
     <span
         className="flex-none text-[10.5px] font-semibold rounded px-[7px] py-[2px] whitespace-nowrap"
-        style={{ background: 'rgba(59,130,246,.14)', color: PALETTE.accentLight }}
+        style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}
         title="Your tasks from SellerQI that the team is fixing under this package"
     >
         {fixIt.done} of {fixIt.total} done
@@ -463,7 +463,7 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                                         className="w-[9px] h-[9px] rounded-full flex-none mt-[5px]"
                                         style={{
                                             background: isLatest ? PALETTE.accent : PALETTE.borderHover,
-                                            boxShadow: isLatest ? '0 0 0 3px rgba(59,130,246,.18)' : 'none',
+                                            boxShadow: isLatest ? '0 0 0 3px rgba(229, 72, 77,.18)' : 'none',
                                         }}
                                     />
                                     {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 10 }} />}
@@ -474,12 +474,12 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                                             {day.label}
                                         </span>
                                         {isLatest && (
-                                            <span className="text-[9.5px] font-semibold uppercase tracking-wider rounded px-[6px] py-[1px]" style={{ background: 'rgba(59,130,246,.14)', color: PALETTE.accentLight }}>
+                                            <span className="text-[9.5px] font-semibold uppercase tracking-wider rounded px-[6px] py-[1px]" style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}>
                                                 Latest
                                             </span>
                                         )}
                                     </div>
-                                    <p className="m-0 mt-[3px] text-[13px] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9099A3' }}>
+                                    <p className="m-0 mt-[3px] text-[13px] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9AA4B2' }}>
                                         {day.text}
                                     </p>
                                     <DeliverableList items={forDay(day.label)} canManage={canManage} actions={actions} compact />
@@ -492,7 +492,7 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                     )}
                 </div>
             ) : task.summary ? (
-                <p className="m-0 text-[13px] leading-[1.65] max-w-[80ch] whitespace-pre-line" style={{ color: '#B7BDC6' }}>
+                <p className="m-0 text-[13px] leading-[1.65] max-w-[80ch] whitespace-pre-line" style={{ color: '#D5DAE1' }}>
                     {task.summary}
                 </p>
             ) : deliverables.length === 0 ? (
@@ -600,7 +600,7 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                 {/* The team handling it, never the individual — see the note on
                     ZohoProjectTaskModel.team. */}
                 <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-[22px] h-[22px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1E2228 0 4px, #252A31 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
+                    <span className="w-[22px] h-[22px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
                     <span className="text-[12.5px] truncate" style={{ color: PALETTE.textTertiary }}>
                         {task.team || '-'}
                     </span>
@@ -767,7 +767,7 @@ const Status = () => {
            parent resolves to nothing, which is why the background used to stop partway
            down an empty page. The layout marks this route as filling the viewport, so
            the parent is a flex column and this grows into it. */
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
+        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             {/* w-full because mx-auto on a flex item cancels the default stretch, which
                 left this sized to its content once the parent became a flex column. */}
             <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[26px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
@@ -798,14 +798,14 @@ const Status = () => {
                     <section className="rounded-lg" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '20px 24px 8px' }}>
                         <div className="flex items-center gap-2.5 pb-1.5 flex-wrap">
                             <span className="w-[7px] h-[7px] rounded-full" style={{ background: PALETTE.amberValue }} />
-                            <h2 className="m-0 text-[15px] font-bold tracking-[-0.01em]" style={{ color: '#F7C173' }}>Waiting on you</h2>
+                            <h2 className="m-0 text-[15px] font-bold tracking-[-0.01em]" style={{ color: '#FEC84B' }}>Waiting on you</h2>
                             <span className="text-xs" style={{ color: PALETTE.amberSub }}>
                                 {waitingOnYou.length === 1
                                     ? 'Work is paused until this comes back'
                                     : `Work is paused on ${waitingOnYou.length} items until these come back`}
                             </span>
                         </div>
-                        <div style={{ borderTop: '1px solid rgba(245,166,35,.16)' }}>
+                        <div style={{ borderTop: '1px solid rgba(247, 144, 9,.16)' }}>
                             {waitingOnYou.map((item, i) => (
                                 <WaitingItem
                                     key={`${item.taskId}-${i}`}
@@ -844,7 +844,7 @@ const Status = () => {
                     </div>
 
                     {formOpen && (
-                        <div className="rounded-lg flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(59,130,246,.24)', padding: '20px 24px' }}>
+                        <div className="rounded-lg flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '20px 24px' }}>
                             <div className="flex flex-col gap-1">
                                 <span className="text-sm font-semibold">Request a task</span>
                                 <span className="text-[12.5px]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
@@ -1023,7 +1023,7 @@ const Status = () => {
                                                 )}
                                             </span>
                                             {suggested ? (
-                                                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: 'rgba(59,130,246,.13)', color: PALETTE.accentLight }}>
+                                                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: 'rgba(229, 72, 77,.13)', color: PALETTE.accentLight }}>
                                                     From your audit
                                                 </span>
                                             ) : (

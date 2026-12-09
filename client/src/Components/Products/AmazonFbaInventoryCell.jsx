@@ -53,7 +53,7 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="group inline-flex flex-col items-center gap-0.5 text-left rounded px-1 py-0.5 hover:bg-[#30363d]/60 transition-colors"
+        className="group inline-flex flex-col items-center gap-0.5 text-left rounded px-1 py-0.5 hover:bg-[#2E3542]/60 transition-colors"
         title="FBA inventory (Seller Central layout)"
       >
         <span className="text-xs font-semibold text-green-400 tabular-nums whitespace-nowrap">
@@ -65,16 +65,16 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
 
       {open && (
         <div
-          className="absolute z-50 right-0 mt-1 w-56 bg-[#161b22] border border-[#30363d] rounded-lg shadow-xl p-3 text-left"
+          className="absolute z-50 right-0 mt-1 w-56 bg-[#151922] border border-[#2E3542] rounded-lg shadow-xl p-3 text-left"
           onClick={(e) => e.stopPropagation()}
         >
           <p className="text-[10px] uppercase tracking-wide text-gray-500 mb-2 font-semibold">
             Inventory (FBA)
           </p>
 
-          <div className="border-b border-[#30363d] pb-2 mb-2">
+          <div className="border-b border-[#2E3542] pb-2 mb-2">
             <Row label="On-hand" value={inv.onHand?.total ?? 0} />
-            <div className="pl-2 mt-1 space-y-0.5 border-l border-[#30363d]">
+            <div className="pl-2 mt-1 space-y-0.5 border-l border-[#2E3542]">
               <Row label="Available" value={inv.onHand?.available ?? inv.available} />
               <Row label="FC transfer" value={inv.onHand?.fcTransfer ?? inv.fcTransfer} />
             </div>
@@ -87,22 +87,22 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
             </div>
           )}
 
-          <div className="border-t border-[#30363d] mt-2 pt-2">
+          <div className="border-t border-[#2E3542] mt-2 pt-2">
             <Row label="Reserved" value={inv.reserved?.total ?? 0} />
-            <div className="pl-2 mt-1 space-y-0.5 border-l border-[#30363d]">
+            <div className="pl-2 mt-1 space-y-0.5 border-l border-[#2E3542]">
               <Row label="Customer orders" value={inv.reserved?.customerOrders ?? 0} />
               <Row label="FC processing" value={inv.reserved?.fcProcessing ?? 0} />
             </div>
           </div>
 
-          <div className="border-t border-[#30363d] mt-2 pt-2 space-y-0.5">
+          <div className="border-t border-[#2E3542] mt-2 pt-2 space-y-0.5">
             <Row label="Unfulfillable" value={inv.unfulfillable} />
             <Row label="Researching" value={inv.researching} />
             <Row label="Total" value={inv.total} />
           </div>
 
           {inv.fetchedAt && (
-            <p className="text-[10px] text-gray-500 mt-2 pt-2 border-t border-[#30363d]">
+            <p className="text-[10px] text-gray-500 mt-2 pt-2 border-t border-[#2E3542]">
               Synced {new Date(inv.fetchedAt).toLocaleString()}
             </p>
           )}

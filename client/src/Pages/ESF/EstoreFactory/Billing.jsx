@@ -25,7 +25,7 @@ import axiosInstance from '../../../config/axios.config.js';
  */
 const STATUS_STYLE = {
     Paid: { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
-    Due: { bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
+    Due: { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
 };
 
 /**
@@ -36,9 +36,9 @@ const STATUS_STYLE = {
  * plan is shown in amber rather than red — it is a fact to notice, not an error.
  */
 const PLAN_STATUS = {
-    live: { label: 'Active', bg: 'rgba(34,197,94,.11)', color: PALETTE.good },
-    cancelled: { label: 'Cancelled', bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
-    expired: { label: 'Ended', bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
+    live: { label: 'Active', bg: 'rgba(18, 183, 106,.11)', color: PALETTE.good },
+    cancelled: { label: 'Cancelled', bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
+    expired: { label: 'Ended', bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
     paused: { label: 'Paused', bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
 };
 const planStatusOf = (status) => PLAN_STATUS[status]
@@ -127,7 +127,7 @@ const Billing = () => {
     const plan = data?.plan || null;
 
     return (
-    <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
+    <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
         <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
 
             <header className="flex flex-col gap-[7px]">
@@ -149,7 +149,7 @@ const Billing = () => {
                                     claim the client cannot check. */}
                                 <span
                                     className="flex-none w-[46px] h-[30px] rounded-[5px] flex items-center justify-center text-[8.5px] font-bold tracking-[.06em]"
-                                    style={{ background: 'linear-gradient(160deg, #252A31, #171A1E)', border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textTertiary, fontFamily: 'ui-monospace, Menlo, monospace' }}
+                                    style={{ background: 'linear-gradient(160deg, #2E3542, #151922)', border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textTertiary, fontFamily: 'ui-monospace, Menlo, monospace' }}
                                 >
                                     CARD
                                 </span>
@@ -259,7 +259,7 @@ const Billing = () => {
                     <div className="py-4 text-[13px]" style={{ color: PALETTE.amberValue }}>{loadError}</div>
                 )}
                 {downloadError && (
-                    <div className="py-2 text-[12.5px]" style={{ color: '#F87171' }}>{downloadError}</div>
+                    <div className="py-2 text-[12.5px]" style={{ color: '#F2686C' }}>{downloadError}</div>
                 )}
 
                 {!loading && !loadError && !linked && (

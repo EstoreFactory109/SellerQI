@@ -656,30 +656,30 @@ const YourProducts = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Active':
-        return { bg: '#d1fae5', color: '#065f46', icon: <CheckCircle size={12} /> };
+        return { bg: '#D1FADF', color: '#05603A', icon: <CheckCircle size={12} /> };
       case 'Inactive':
-        return { bg: '#fee2e2', color: '#991b1b', icon: <XCircle size={12} /> };
+        return { bg: '#FEE4E2', color: '#912126', icon: <XCircle size={12} /> };
       case 'Incomplete':
-        return { bg: '#fef3c7', color: '#92400e', icon: <AlertCircle size={12} /> };
+        return { bg: '#FEF0C7', color: '#93370D', icon: <AlertCircle size={12} /> };
       default:
-        return { bg: '#f1f5f9', color: '#475569', icon: null };
+        return { bg: '#F8FAFC', color: '#4A5363', icon: null };
     }
   };
 
   const getIssuesBadge = (totalIssues) => {
     if (totalIssues === null || totalIssues === undefined) {
-      return { bg: '#f1f5f9', color: '#94a3b8', text: '—' };
+      return { bg: '#F8FAFC', color: '#9AA4B2', text: '—' };
     }
     if (totalIssues === 0) {
-      return { bg: '#d1fae5', color: '#065f46', text: '0' };
+      return { bg: '#D1FADF', color: '#05603A', text: '0' };
     }
     if (totalIssues >= 5) {
-      return { bg: '#fee2e2', color: '#991b1b', text: totalIssues.toString() };
+      return { bg: '#FEE4E2', color: '#912126', text: totalIssues.toString() };
     }
     if (totalIssues >= 2) {
-      return { bg: '#fef3c7', color: '#92400e', text: totalIssues.toString() };
+      return { bg: '#FEF0C7', color: '#93370D', text: totalIssues.toString() };
     }
-    return { bg: '#dbeafe', color: '#1e40af', text: totalIssues.toString() };
+    return { bg: '#FEE4E2', color: '#912126', text: totalIssues.toString() };
   };
 
   // Every page of a V3 tab (the table only holds what "Load More" has fetched so far).
@@ -905,7 +905,7 @@ const YourProducts = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
         <div className="text-center">
           <AlertCircle size={48} className="text-red-400 mx-auto mb-4" />
           <p className="text-red-400">{error}</p>
@@ -915,7 +915,7 @@ const YourProducts = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] p-2 md:p-3 font-sans overflow-x-hidden" style={{ overflowY: 'visible' }}>
+    <div className="min-h-screen bg-[#0E1116] p-2 md:p-3 font-sans overflow-x-hidden" style={{ overflowY: 'visible' }}>
       <style>{`
         .issues-cell { max-width: 0; overflow: hidden; }
         .issues-content { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
@@ -951,7 +951,7 @@ const YourProducts = () => {
             filename="Your_Products_Report"
             buttonText="Export"
             showIcon={true}
-            buttonClass="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border border-[#252C3A] hover:border-[#3B4658] bg-[#151A23] text-[#F5F7FA] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            buttonClass="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border border-[#2E3542] hover:border-[#3A4352] bg-[#151922] text-[#F8FAFC] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           />
           </div>
         </div>
@@ -1182,10 +1182,10 @@ const YourProducts = () => {
                   type="button"
                   onClick={() => askQMate?.()}
                   className="flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold border transition-colors"
-                  style={{ background: 'rgba(59,130,246,.12)', borderColor: 'rgba(59,130,246,.35)', color: '#7EA8F8' }}
+                  style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
                   title="Ask QMate about these products"
                 >
-                  <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: COLORS.accent, color: '#061021' }}>Q</span>
+                  <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
                   QMate
                 </button>
               </div>
@@ -1274,7 +1274,7 @@ const YourProducts = () => {
                   ) : null}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#252C3A]">
+              <tbody className="divide-y divide-[#2E3542]">
                 {displayedProducts.length > 0 ? (
                   displayedProducts.map((product, index) => {
                     const statusBadge = getStatusBadge(product.status);
@@ -1286,7 +1286,7 @@ const YourProducts = () => {
                       const isOpen = expandedRows.has(product.asin);
                       return (
                         <React.Fragment key={`opt-${product.asin}-${index}`}>
-                        <tr onClick={() => navigate(`/seller-central-checker/${product.asin}`)} className="border-[#252C3A] hover:bg-[#1A202B] cursor-pointer transition-colors">
+                        <tr onClick={() => navigate(`/seller-central-checker/${product.asin}`)} className="border-[#2E3542] hover:bg-[#1B202A] cursor-pointer transition-colors">
                           <td className="py-3 text-center align-top">
                             <button
                               type="button"
@@ -1331,7 +1331,7 @@ const YourProducts = () => {
                               <span className="inline-flex items-center gap-1.5 max-w-full">
                                 <span
                                   className="px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap overflow-hidden text-ellipsis"
-                                  style={{ background: 'rgba(245,166,35,.14)', color: '#F5A623' }}
+                                  style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}
                                   title={rec.message}
                                 >
                                   {rec.shortLabel}
@@ -1368,7 +1368,7 @@ const YourProducts = () => {
                                       <div className="space-y-2">
                                         {product.recommendations.slice(1).map((r, i) => (
                                           <div key={i} className="flex items-start gap-2.5 py-2" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                                            <span className="flex-shrink-0 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap" style={{ background: 'rgba(245,166,35,.14)', color: '#F5A623' }}>{r.shortLabel}</span>
+                                            <span className="flex-shrink-0 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{r.shortLabel}</span>
                                             <span className="flex-1 min-w-0 text-[13px]" style={{ color: COLORS.textSecondary }}>{r.message}</span>
                                           </div>
                                         ))}
@@ -1376,7 +1376,7 @@ const YourProducts = () => {
                                     )}
                                   </>
                                 ) : (
-                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#22C55E' }}>
+                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#12B76A' }}>
                                     <CheckCircle size={14} /> No recommendations — this product looks healthy.
                                   </div>
                                 )}
@@ -1399,13 +1399,13 @@ const YourProducts = () => {
                     // Non-Sellable tab (Inactive + Incomplete combined)
                     if (activeTab === 'nonSellable') {
                       const issueCount = product.issues?.length || 0;
-                      const statusColor = product.status === 'Inactive' ? '#F87171' : '#F5A623';
+                      const statusColor = product.status === 'Inactive' ? '#F2686C' : '#F79009';
                       const isOpen = expandedRows.has(product.asin);
-                      const issuesColor = issueCount === 0 ? COLORS.textMuted : (issueCount >= 5 ? '#F87171' : '#F5A623');
-                      const issuesBg = issueCount === 0 ? 'rgba(107,116,134,.14)' : (issueCount >= 5 ? 'rgba(239,68,68,.14)' : 'rgba(245,166,35,.14)');
+                      const issuesColor = issueCount === 0 ? COLORS.textMuted : (issueCount >= 5 ? '#F2686C' : '#F79009');
+                      const issuesBg = issueCount === 0 ? 'rgba(111, 120, 135,.14)' : (issueCount >= 5 ? 'rgba(229, 72, 77,.14)' : 'rgba(247, 144, 9,.14)');
                       return (
                         <React.Fragment key={`${product.asin}-${index}`}>
-                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                           <td className="py-3 text-center align-top">
                             <button
                               type="button"
@@ -1469,7 +1469,7 @@ const YourProducts = () => {
                                       const { hasHTML, processedHTML } = processIssueHTML(issue);
                                       return (
                                         <div key={issueIndex} className="flex items-start gap-2.5 py-2" style={{ borderTop: issueIndex > 0 ? `1px solid ${COLORS.border}` : 'none' }}>
-                                          <AlertTriangle size={14} style={{ color: '#F5A623' }} className="flex-shrink-0 mt-0.5" />
+                                          <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0 mt-0.5" />
                                           <div className="flex-1 min-w-0">
                                             <FormattedIssueText text={issue} hasHTML={hasHTML} processedHTML={processedHTML} />
                                           </div>
@@ -1478,7 +1478,7 @@ const YourProducts = () => {
                                     })}
                                   </div>
                                 ) : (
-                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#22C55E' }}>
+                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#12B76A' }}>
                                     <CheckCircle size={14} /> No open issues recorded for this product.
                                   </div>
                                 )}
@@ -1512,8 +1512,8 @@ const YourProducts = () => {
                             />
                           );
                         }
-                        if (colId === 'video') return product.hasVideo ? <Check size={16} style={{ color: '#22C55E' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#EF4444' }} className="font-bold mx-auto" strokeWidth={3} />;
-                        if (colId === 'b2b') return product.has_b2b_pricing ? <Check size={16} style={{ color: '#22C55E' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#EF4444' }} className="font-bold mx-auto" strokeWidth={3} />;
+                        if (colId === 'video') return product.hasVideo ? <Check size={16} style={{ color: '#12B76A' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#F04438' }} className="font-bold mx-auto" strokeWidth={3} />;
+                        if (colId === 'b2b') return product.has_b2b_pricing ? <Check size={16} style={{ color: '#12B76A' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#F04438' }} className="font-bold mx-auto" strokeWidth={3} />;
                         if (colId === 'reviews') return <span className="text-xs whitespace-nowrap" style={{ color: COLORS.textMuted }}>{product.numRatings ? parseInt(product.numRatings).toLocaleString() : '0'}</span>;
                         if (colId === 'starRating') return <span className="text-xs whitespace-nowrap" style={{ color: COLORS.textPrimary }}>{product.starRatings != null && product.starRatings !== '' ? `${typeof product.starRatings === 'number' ? product.starRatings.toFixed(1) : String(product.starRatings)} ⭐` : '—'}</span>;
                         return '—';
@@ -1522,7 +1522,7 @@ const YourProducts = () => {
                       const realIssues = Array.isArray(product.issues) ? product.issues : [];
                       return (
                         <React.Fragment key={`${product.asin}-${index}`}>
-                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                           <td className="py-3 text-center align-top">
                             <button
                               type="button"
@@ -1552,8 +1552,8 @@ const YourProducts = () => {
                             <span
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums"
                               style={issueCount > 0
-                                ? { background: 'rgba(239,68,68,.14)', color: '#F87171' }
-                                : { background: 'rgba(34,197,94,.14)', color: '#22C55E' }}
+                                ? { background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }
+                                : { background: 'rgba(18, 183, 106,.14)', color: '#12B76A' }}
                             >
                               {badge.text}
                             </span>
@@ -1584,9 +1584,9 @@ const YourProducts = () => {
                                       return (
                                         <div key={issueIndex} className="flex items-center gap-2.5 py-2" style={{ borderTop: issueIndex > 0 ? `1px solid ${COLORS.border}` : 'none' }}>
                                           {category ? (
-                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(245,166,35,.14)', color: '#F5A623' }}>{category}</span>
+                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
                                           ) : (
-                                            <AlertTriangle size={14} style={{ color: '#F5A623' }} className="flex-shrink-0" />
+                                            <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0" />
                                           )}
                                           <span className="flex-1 min-w-0 text-sm font-medium" style={{ color: COLORS.textPrimary }}>{detail}</span>
                                           <button
@@ -1615,11 +1615,11 @@ const YourProducts = () => {
                                   </div>
                                 ) : issueCount > 0 ? (
                                   <div className="flex items-start gap-2.5 text-sm" style={{ color: COLORS.textSecondary }}>
-                                    <AlertTriangle size={14} style={{ color: '#F5A623' }} className="flex-shrink-0 mt-0.5" />
+                                    <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0 mt-0.5" />
                                     <span>This product has {issueCount} issue{issueCount === 1 ? '' : 's'} recorded, but the detailed breakdown isn&rsquo;t available in this quick view. Click &ldquo;Open full analysis&rdquo; below to see the full list.</span>
                                   </div>
                                 ) : (
-                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#22C55E' }}>
+                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#12B76A' }}>
                                     <CheckCircle size={14} /> No open issues recorded for this product.
                                   </div>
                                 )}
@@ -1647,7 +1647,7 @@ const YourProducts = () => {
                       const badge = getIssuesBadge(issueCount);
                       return (
                         <React.Fragment key={`${product.asin}-${index}`}>
-                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1A202B]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                        <tr onClick={() => toggleExpand(product.asin)} className="cursor-pointer transition-colors hover:bg-[#1B202A]" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
                           <td className="py-3 text-center align-top">
                             <button
                               type="button"
@@ -1680,8 +1680,8 @@ const YourProducts = () => {
                             <span
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums"
                               style={issueCount > 0
-                                ? { background: 'rgba(239,68,68,.14)', color: '#F87171' }
-                                : { background: 'rgba(34,197,94,.14)', color: '#22C55E' }}
+                                ? { background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }
+                                : { background: 'rgba(18, 183, 106,.14)', color: '#12B76A' }}
                             >
                               {badge.text}
                             </span>
@@ -1697,9 +1697,9 @@ const YourProducts = () => {
                           </td>
                           <td className="px-2 py-3 text-center align-top">
                             {activeTab === 'withoutAPlus' ? (
-                              product.hasAPlus ? <Check size={16} style={{ color: '#22C55E' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#EF4444' }} className="font-bold mx-auto" strokeWidth={3} />
+                              product.hasAPlus ? <Check size={16} style={{ color: '#12B76A' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#F04438' }} className="font-bold mx-auto" strokeWidth={3} />
                             ) : (
-                              product.isTargetedInAds ? <Check size={16} style={{ color: '#22C55E' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#EF4444' }} className="font-bold mx-auto" strokeWidth={3} />
+                              product.isTargetedInAds ? <Check size={16} style={{ color: '#12B76A' }} className="font-bold mx-auto" strokeWidth={3} /> : <X size={16} style={{ color: '#F04438' }} className="font-bold mx-auto" strokeWidth={3} />
                             )}
                           </td>
                           <td className="px-2 py-3 text-center align-top">
@@ -1726,9 +1726,9 @@ const YourProducts = () => {
                                       return (
                                         <div key={issueIndex} className="flex items-center gap-2.5 py-2" style={{ borderTop: issueIndex > 0 ? `1px solid ${COLORS.border}` : 'none' }}>
                                           {category ? (
-                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(245,166,35,.14)', color: '#F5A623' }}>{category}</span>
+                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
                                           ) : (
-                                            <AlertTriangle size={14} style={{ color: '#F5A623' }} className="flex-shrink-0" />
+                                            <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0" />
                                           )}
                                           <span className="flex-1 min-w-0 text-sm font-medium" style={{ color: COLORS.textPrimary }}>{detail}</span>
                                           <button
@@ -1757,11 +1757,11 @@ const YourProducts = () => {
                                   </div>
                                 ) : issueCount > 0 ? (
                                   <div className="flex items-start gap-2.5 text-sm" style={{ color: COLORS.textSecondary }}>
-                                    <AlertTriangle size={14} style={{ color: '#F5A623' }} className="flex-shrink-0 mt-0.5" />
+                                    <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0 mt-0.5" />
                                     <span>This product has {issueCount} issue{issueCount === 1 ? '' : 's'} recorded, but the detailed breakdown isn&rsquo;t available in this quick view. Click &ldquo;Open full analysis&rdquo; below to see the full list.</span>
                                   </div>
                                 ) : (
-                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#22C55E' }}>
+                                  <div className="flex items-center gap-2 text-sm" style={{ color: '#12B76A' }}>
                                     <CheckCircle size={14} /> No open issues recorded for this product.
                                   </div>
                                 )}
@@ -1810,7 +1810,7 @@ const YourProducts = () => {
 
           {activeTab !== 'optimization' && hasMoreFromBackend && !loadingMore && (
             <div className="px-4 py-3 flex items-center justify-center gap-3" style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated }}>
-              <button onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#061021' }}>
+              <button onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#fff' }}>
                 Load More
                 <ChevronDown size={16} />
               </button>
@@ -1819,12 +1819,12 @@ const YourProducts = () => {
           {activeTab === 'optimization' && displayedProducts.length > 0 && (hasMoreOptimizationClientSide || hasMoreOptimizationFromBackend) && (
             <div className="px-4 py-3 flex items-center justify-center gap-3" style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated }}>
               {hasMoreOptimizationClientSide ? (
-                <button type="button" onClick={loadMoreOptimization} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors" style={{ background: COLORS.accent, color: '#061021' }}>
+                <button type="button" onClick={loadMoreOptimization} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors" style={{ background: COLORS.accent, color: '#fff' }}>
                   Load More
                   <ChevronDown size={16} />
                 </button>
               ) : hasMoreOptimizationFromBackend && !loadingMore ? (
-                <button type="button" onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#061021' }}>
+                <button type="button" onClick={handleLoadMoreFromBackend} disabled={loadingMore} className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: COLORS.accent, color: '#fff' }}>
                   Load More
                   <ChevronDown size={16} />
                 </button>

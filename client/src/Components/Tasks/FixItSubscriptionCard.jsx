@@ -82,7 +82,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
       className="mb-3 rounded-xl border px-4 py-3 flex flex-wrap items-center gap-3"
       style={{ borderColor: COLORS.border, background: COLORS.surface }}
     >
-      <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(59,130,246,.12)' }}>
+      <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(229, 72, 77,.12)' }}>
         <Wrench size={16} style={{ color: COLORS.accent }} />
       </div>
       <div className="min-w-0 flex-1">
@@ -110,7 +110,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
             onClick={() => act('resume', () => stripeService.resumeFixItSubscription(id))}
             disabled={!!busy}
             className="px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50"
-            style={{ background: COLORS.accent, color: '#061021' }}
+            style={{ background: COLORS.accent, color: '#fff' }}
           >
             {busy === 'resume' ? <Loader2 size={14} className="animate-spin" /> : 'Keep my subscription'}
           </button>

@@ -48,7 +48,7 @@ export default function EsfCloseMatches() {
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {items.map((item) => (
-            <li key={item.id} className="rounded-xl border border-white/10 bg-[#101722] p-4">
+            <li key={item.id} className="rounded-xl border border-white/10 bg-[#151922] p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="m-0 text-sm font-semibold text-gray-100">{item.zohoTaskName}</p>
                 <span className="text-xs text-gray-500">

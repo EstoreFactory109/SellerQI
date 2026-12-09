@@ -117,7 +117,7 @@ const BreakdownPopup = ({ slice, currency, rect, align = 'left' }) => {
         {lines.map((item, idx) => (
           <div key={idx} className="flex items-start justify-between gap-2 px-2 py-1.5 rounded">
             <span className="text-[11px] break-words" style={{ color: COLORS.textMuted }}>{item.label}</span>
-            <span className="text-[11px] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F87171' : COLORS.textSecondary }}>
+            <span className="text-[11px] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F2686C' : COLORS.textSecondary }}>
               {item.amount < 0 ? '-' : ''}{currency}{Math.abs(item.amount).toFixed(2)}
             </span>
           </div>
@@ -275,13 +275,13 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   const loading = financeLoading || ppcKpi.waiting;
 
   const PIE_COLORS = {
-    grossProfit: (grossProfitRaw) => (grossProfitRaw < 0 ? '#64748b' : '#059669'),
-    ppc: '#d97706',
-    amazonFees: '#ea580c',
-    refundsPromos: '#9333ea',
-    additionalAmazon: '#64748b',
-    cogs: '#0ea5e9',
-    overhead: '#dc2626',
+    grossProfit: (grossProfitRaw) => (grossProfitRaw < 0 ? '#6F7887' : '#039855'),
+    ppc: '#DC6803',
+    amazonFees: '#DC6803',
+    refundsPromos: '#8992d4',
+    additionalAmazon: '#6F7887',
+    cogs: '#2E90FA',
+    overhead: '#DC3E42',
   };
 
   const pieMetrics = useMemo(() => {
@@ -449,7 +449,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
   };
 
   const sliceColors = useMemo(() => visibleSlices.map((slice) => (
-    slice.id === 'grossProfit' ? PIE_COLORS.grossProfit(grossProfitRaw) : (PIE_COLORS[slice.id] || '#64748b')
+    slice.id === 'grossProfit' ? PIE_COLORS.grossProfit(grossProfitRaw) : (PIE_COLORS[slice.id] || '#6F7887')
   )), [visibleSlices, grossProfitRaw]);
 
   const displayDates = useMemo(() => {
@@ -512,7 +512,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
           {loading ? (
             <div className="h-8 w-28 rounded animate-pulse mt-1 ml-auto" style={{ background: COLORS.border }} />
           ) : (
-            <div className="text-2xl font-bold tabular-nums" style={{ color: grossProfitRaw >= 0 ? '#22C55E' : '#EF4444' }}>
+            <div className="text-2xl font-bold tabular-nums" style={{ color: grossProfitRaw >= 0 ? '#12B76A' : '#F04438' }}>
               {formatCurrencyWithLocale(grossProfitRaw, currency, 2)}
             </div>
           )}

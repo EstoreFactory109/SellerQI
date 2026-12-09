@@ -127,7 +127,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
   return (
     <div className="space-y-4">
       {/* Header Section */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+      <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
         <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-1">
@@ -145,7 +145,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
       </div>
 
       {/* Contact Form Section */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+      <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
           <div className="p-4">
             <h3 className="text-xl font-bold text-gray-100 mb-1">Send us a Message</h3>
             <p className="text-gray-400 mb-4 text-sm">
@@ -210,7 +210,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                     <button
                       type="button"
                       onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                      className={`w-full border border-[#30363d] rounded-xl px-3 py-2.5 bg-[#1a1a1a] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 flex items-center justify-between ${
+                      className={`w-full border border-[#2E3542] rounded-xl px-3 py-2.5 bg-[#151922] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 flex items-center justify-between ${
                         !form.helpType ? 'text-gray-400' : 'text-gray-100'
                       }`}
                     >
@@ -229,7 +229,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
                           transition={{ duration: 0.2 }}
-                          className="absolute z-50 w-full mt-2 bg-[#161b22] border border-[#30363d] rounded-xl shadow-lg overflow-hidden"
+                          className="absolute z-50 w-full mt-2 bg-[#151922] border border-[#2E3542] rounded-xl shadow-lg overflow-hidden"
                         >
                           <div className="max-h-60 overflow-y-auto">
                             {helpTopics.map((topic, index) => (
@@ -237,11 +237,11 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                                 key={index}
                                 type="button"
                                 onClick={() => handleTopicSelect(topic)}
-                                className={`w-full px-3 py-2.5 text-left hover:bg-[#21262d] transition-colors duration-150 ${
+                                className={`w-full px-3 py-2.5 text-left hover:bg-[#1B202A] transition-colors duration-150 ${
                                   form.helpType === topic 
                                     ? 'bg-blue-600 text-white hover:bg-blue-700' 
                                     : 'text-gray-100'
-                                } ${index !== helpTopics.length - 1 ? 'border-b border-[#30363d]' : ''}`}
+                                } ${index !== helpTopics.length - 1 ? 'border-b border-[#2E3542]' : ''}`}
                               >
                                 {topic}
                               </button>
@@ -271,7 +271,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                         value={form.name}
                         onChange={handleChange}
                         required
-                        className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                        className="w-full border border-[#2E3542] rounded-xl px-3 py-2 bg-[#151922] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
                         placeholder="Your full name"
                       />
                     </div>
@@ -285,7 +285,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                         value={form.email}
                         onChange={handleChange}
                         required
-                        className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                        className="w-full border border-[#2E3542] rounded-xl px-3 py-2 bg-[#151922] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
                         placeholder="your.email@example.com"
                       />
                     </div>
@@ -301,7 +301,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                       value={form.subject}
                       onChange={handleChange}
                       required
-                      className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                      className="w-full border border-[#2E3542] rounded-xl px-3 py-2 bg-[#151922] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
                       placeholder="Brief description of your inquiry"
                     />
                   </div>
@@ -316,7 +316,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                       onChange={handleChange}
                       required
                       rows={5}
-                      className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 resize-none"
+                      className="w-full border border-[#2E3542] rounded-xl px-3 py-2 bg-[#151922] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 resize-none"
                       placeholder="Please provide as much detail as possible..."
                     />
                   </div>
@@ -349,7 +349,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
         </div>
 
       {/* Use Cases */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+      <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
         <div className="p-4">
           <div className="text-center mb-4">
             <h3 className="text-xl font-bold text-gray-100 mb-2">
@@ -371,7 +371,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
               </a>
               <Link
                 to={consultationPath}
-                className="border-2 border-[#30363d] text-gray-200 px-6 py-2 rounded-lg hover:border-[#21262d] hover:bg-[#21262d] transition-all duration-300 font-semibold text-center text-sm"
+                className="border-2 border-[#2E3542] text-gray-200 px-6 py-2 rounded-lg hover:border-[#1B202A] hover:bg-[#1B202A] transition-all duration-300 font-semibold text-center text-sm"
               >
                 Need Help?
               </Link>
@@ -396,7 +396,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
             ].map((useCase, index) => (
               <div
                 key={index}
-                className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d] hover:border-blue-500/40 hover:shadow-md transition-all duration-300"
+                className="bg-[#151922] rounded-xl p-4 border border-[#2E3542] hover:border-blue-500/40 hover:shadow-md transition-all duration-300"
               >
                 <h4 className="font-semibold text-gray-100 mb-2 text-base">{useCase.title}</h4>
                 <p className="text-gray-400 text-sm leading-relaxed">{useCase.description}</p>

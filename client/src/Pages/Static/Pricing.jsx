@@ -169,7 +169,7 @@ export default function PricingPage() {
   // Render India pricing with full-page layout
   if (country === 'IN' && !isDetectingCountry) {
     return (
-      <div className="min-h-screen w-full bg-[#1a1a1a]">
+      <div className="min-h-screen w-full bg-[#151922]">
         {/* Cancelled Payment Notification */}
         <AnimatePresence>
           {showCancelledMessage && (
@@ -200,7 +200,7 @@ export default function PricingPage() {
 
   // Default pricing page for other countries
   return (
-    <div className="min-h-screen w-full bg-[#1a1a1a] flex flex-col overflow-y-auto">
+    <div className="min-h-screen w-full bg-[#151922] flex flex-col overflow-y-auto">
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl" />
@@ -264,7 +264,7 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="relative bg-[#161b22] border border-[#30363d] rounded-2xl p-6 shadow-2xl flex flex-col"
+              className="relative bg-[#151922] border border-[#2E3542] rounded-2xl p-6 shadow-2xl flex flex-col"
             >
               {/* Popular Badge */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -313,7 +313,7 @@ export default function PricingPage() {
                 disabled={loading.freeTrial}
                 className={`w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${
                   loading.freeTrial
-                    ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
+                    ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
                     : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg'
                 }`}
               >
@@ -330,7 +330,7 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="relative bg-[#161b22] border border-[#30363d] rounded-2xl p-6 shadow-2xl flex flex-col"
+              className="relative bg-[#151922] border border-[#2E3542] rounded-2xl p-6 shadow-2xl flex flex-col"
             >
               {/* Popular Badge */}
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -373,7 +373,7 @@ export default function PricingPage() {
                 disabled={loading.PRO}
                 className={`w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${
                   loading.PRO
-                    ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
+                    ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
                     : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg'
                 }`}
               >
@@ -390,7 +390,7 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="relative bg-[#161b22] rounded-2xl border border-[#30363d] p-6 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col"
+              className="relative bg-[#151922] rounded-2xl border border-[#2E3542] p-6 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col"
             >
               {/* Icon */}
               <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4">

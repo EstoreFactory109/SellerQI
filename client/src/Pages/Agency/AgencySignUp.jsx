@@ -182,14 +182,14 @@ const AgencySignUp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#161b22] rounded-2xl border border-[#30363d] p-6"
+            className="bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
           >
             <div className="text-center mb-6">
               <motion.div
@@ -225,7 +225,7 @@ const AgencySignUp = () => {
                       onChange={handleChange}
                       onFocus={handleFocus}
                       className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 ${
-                        errors.firstname ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                        errors.firstname ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                       }`}
                       placeholder="Enter first name"
                     />
@@ -247,7 +247,7 @@ const AgencySignUp = () => {
                       onChange={handleChange}
                       onFocus={handleFocus}
                       className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 ${
-                        errors.lastname ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                        errors.lastname ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                       }`}
                       placeholder="Enter last name"
                     />
@@ -271,7 +271,7 @@ const AgencySignUp = () => {
                     onChange={handleChange}
                     onFocus={handleFocus}
                     className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 ${
-                      errors.agencyName ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                      errors.agencyName ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                     }`}
                     placeholder="Enter your agency name"
                   />
@@ -286,8 +286,8 @@ const AgencySignUp = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
                 <div className="flex">
-                  <div className={`flex items-center gap-2 px-3 py-2.5 h-11 border rounded-l-lg bg-[#21262d] ${
-                    errors.countryCode ? 'border-red-500 bg-red-500/10' : 'border-[#30363d]'
+                  <div className={`flex items-center gap-2 px-3 py-2.5 h-11 border rounded-l-lg bg-[#1B202A] ${
+                    errors.countryCode ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542]'
                   }`}>
                     <div className="w-5 h-4 flex items-center justify-center">
                       {countryFlag.startsWith('http') ? (
@@ -322,7 +322,7 @@ const AgencySignUp = () => {
                       onChange={handlePhoneChange}
                       onFocus={handleFocus}
                       className={`w-full pl-10 pr-4 py-2.5 h-11 border-t border-r border-b rounded-r-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 ${
-                        errors.phone ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                        errors.phone ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                       }`}
                       placeholder={selectedCountry.placeholder}
                       maxLength={selectedCountry.maxLength + Math.floor(selectedCountry.maxLength / 3)}
@@ -351,7 +351,7 @@ const AgencySignUp = () => {
                     onChange={handleChange}
                     onFocus={handleFocus}
                     className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-100 ${
-                      errors.email ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                      errors.email ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                     }`}
                     placeholder="Enter your email"
                   />
@@ -375,8 +375,8 @@ const AgencySignUp = () => {
                       errors.password || passwordIncomplete
                         ? 'border-red-500 bg-red-500/10'
                         : formData.password
-                          ? 'border-green-500/60 bg-[#21262d]'
-                          : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                          ? 'border-green-500/60 bg-[#1B202A]'
+                          : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                     }`}
                     placeholder="Create a password"
                   />
@@ -401,7 +401,7 @@ const AgencySignUp = () => {
                       setTermsAccepted(e.target.checked);
                       if (e.target.checked) setErrors({ ...errors, terms: '' });
                     }}
-                    className="mt-1 w-4 h-4 text-blue-500 bg-[#21262d] border-[#30363d] rounded focus:ring-blue-500 focus:ring-2"
+                    className="mt-1 w-4 h-4 text-blue-500 bg-[#1B202A] border-[#2E3542] rounded focus:ring-blue-500 focus:ring-2"
                   />
                   <label htmlFor="termsCheckbox" className="text-sm text-gray-300 leading-relaxed">
                     I agree to the{' '}

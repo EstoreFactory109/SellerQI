@@ -13,19 +13,19 @@ const AmazonReadyProducts = () => {
   return (
     <div className='p-6 h-full'>
       <div className='flex items-center gap-2 mb-4'>
-        <Package className='w-5 h-5 text-blue-600' />
-        <h3 className='text-lg font-semibold text-gray-900'>Amazon Ready</h3>
+        <Package className='w-5 h-5 text-[#F2686C]' />
+        <h3 className='text-lg font-semibold text-[#F8FAFC]'>Amazon Ready</h3>
       </div>
       
       <div className='space-y-4'>
         <div className='text-center'>
-          <div className='text-3xl font-bold text-blue-600 mb-1'>
+          <div className='text-3xl font-bold text-[#F2686C] mb-1'>
             {amazonReadyCount} / {totalActiveProducts}
           </div>
-          <p className='text-sm text-gray-500'>Ready / Active products</p>
+          <p className='text-sm text-[#9AA4B2]'>Ready / Active products</p>
         </div>
         
-        <div className='flex items-center justify-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm font-medium w-fit mx-auto'>
+        <div className='flex items-center justify-center gap-1 px-3 py-1.5 bg-[#E5484D]/10 text-[#F2686C] rounded-full text-sm font-medium w-fit mx-auto'>
           <CheckCircle className='w-4 h-4' />
           <span>Ready to list</span>
         </div>

@@ -69,9 +69,9 @@ export default function FbaInventorySection({ asin }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.15 }}
-      className="bg-[#161b22] border border-[#30363d] rounded overflow-hidden"
+      className="bg-[#151922] border border-[#2E3542] rounded overflow-hidden"
     >
-      <div className="bg-[#21262d] border-b border-[#30363d] px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="bg-[#1B202A] border-b border-[#2E3542] px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
           <Warehouse className="w-4 h-4 text-amber-400 shrink-0" />
           <div>
@@ -123,7 +123,7 @@ export default function FbaInventorySection({ asin }) {
               ].map((cell) => (
                 <div
                   key={cell.label}
-                  className="bg-[#21262d] border border-[#30363d] rounded px-2 py-2 text-center"
+                  className="bg-[#1B202A] border border-[#2E3542] rounded px-2 py-2 text-center"
                 >
                   <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">{cell.label}</p>
                   <p

@@ -177,21 +177,21 @@ const DownloadReport = ({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute top-full right-0 mt-2 z-50 bg-white shadow-xl rounded-xl border border-gray-200 overflow-hidden min-w-[180px]"
+                            className="absolute top-full right-0 mt-2 z-50 bg-[#151922] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden min-w-[180px]"
                         >
                             <div className="py-1">
                                 <button
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-[#D5DAE1] hover:bg-[#1B202A] transition-colors duration-200"
                                     onClick={downloadCSV}
                                 >
-                                    <FileText className="w-4 h-4 text-green-600" />
+                                    <FileText className="w-4 h-4 text-[#32D583]" />
                                     <span className="text-sm font-medium">Download as CSV</span>
                                 </button>
                                 <button
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-[#D5DAE1] hover:bg-[#1B202A] transition-colors duration-200"
                                     onClick={downloadExcel}
                                 >
-                                    <FileSpreadsheet className="w-4 h-4 text-blue-600" />
+                                    <FileSpreadsheet className="w-4 h-4 text-[#F2686C]" />
                                     <span className="text-sm font-medium">Download as Excel</span>
                                 </button>
                             </div>

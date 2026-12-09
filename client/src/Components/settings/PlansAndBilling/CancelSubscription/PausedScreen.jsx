@@ -20,7 +20,7 @@ export default function PausedScreen({ onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className="w-full py-2.5 px-4 bg-[#21262d] hover:bg-[#30363d] text-gray-200 rounded-xl font-semibold border border-[#30363d] transition-colors mt-2"
+        className="w-full py-2.5 px-4 bg-[#1B202A] hover:bg-[#2E3542] text-gray-200 rounded-xl font-semibold border border-[#2E3542] transition-colors mt-2"
       >
         Close
       </button>

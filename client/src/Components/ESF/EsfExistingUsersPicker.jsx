@@ -160,7 +160,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
         ))}
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 overflow-hidden">
+      <div className="rounded-xl border border-white/10 bg-[#0E1116]/70 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
@@ -221,7 +221,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             )}
             {blocked.length > 0 && (
               <>
-                <p className="px-3 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 bg-[#080c12]/60">
+                <p className="px-3 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 bg-[#0E1116]/60">
                   Found but can&apos;t be added
                 </p>
                 {blocked.map((u) => (
@@ -245,7 +245,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
         )}
 
         {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-3 py-2 border-t border-white/10 bg-[#080c12]/60">
+          <div className="flex items-center justify-between px-3 py-2 border-t border-white/10 bg-[#0E1116]/60">
             <span className="text-xs text-gray-500">
               Page {pagination.page} of {pagination.totalPages} · {pagination.totalCount} users
             </span>

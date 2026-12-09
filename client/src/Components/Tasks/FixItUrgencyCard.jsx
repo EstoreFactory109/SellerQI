@@ -118,21 +118,21 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
       aria-label="Potential profit impact from open tasks"
       className="relative rounded-2xl overflow-hidden mb-3 border"
       style={{
-        borderColor: severe ? 'rgba(239,68,68,.45)' : 'rgba(245,166,35,.4)',
+        borderColor: severe ? 'rgba(229, 72, 77,.45)' : 'rgba(247, 144, 9,.4)',
         background: severe
-          ? 'linear-gradient(135deg, rgba(239,68,68,.16) 0%, rgba(21,26,35,1) 45%, rgba(21,26,35,1) 100%)'
-          : 'linear-gradient(135deg, rgba(245,166,35,.14) 0%, rgba(21,26,35,1) 50%)',
-        boxShadow: severe ? '0 0 0 1px rgba(239,68,68,.08), 0 12px 40px -12px rgba(239,68,68,.35)' : 'none',
+          ? 'linear-gradient(135deg, rgba(229, 72, 77,.16) 0%, rgba(21, 25, 34,1) 45%, rgba(21, 25, 34,1) 100%)'
+          : 'linear-gradient(135deg, rgba(247, 144, 9,.14) 0%, rgba(21, 25, 34,1) 50%)',
+        boxShadow: severe ? '0 0 0 1px rgba(229, 72, 77,.08), 0 12px 40px -12px rgba(229, 72, 77,.35)' : 'none',
       }}
     >
-      <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, ${tone}, ${severe ? '#F97316' : '#FBBF24'})` }} />
+      <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, ${tone}, ${severe ? '#F79009' : '#FDB022'})` }} />
 
       <div className="px-5 sm:px-6 pt-6 pb-5 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
         {/* Left: the account-level impact */}
         <div className="min-w-0">
           <span
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider"
-            style={{ background: severe ? 'rgba(239,68,68,.18)' : 'rgba(245,166,35,.18)', color: severe ? '#FCA5A5' : '#FCD34D' }}
+            style={{ background: severe ? 'rgba(229, 72, 77,.18)' : 'rgba(247, 144, 9,.18)', color: severe ? '#FDA29B' : '#FEC84B' }}
           >
             <AlertTriangle size={12} />
             {accountAtRisk ? 'Action needed — account at risk' : 'Action needed'}
@@ -144,7 +144,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
                 Potential Profit Impact
               </div>
               <div className="flex items-baseline gap-2 flex-wrap" data-testid="urgency-headline">
-                <span className="text-[44px] sm:text-[52px] font-extrabold leading-none tracking-tight tabular-nums" style={{ color: '#F87171' }}>
+                <span className="text-[44px] sm:text-[52px] font-extrabold leading-none tracking-tight tabular-nums" style={{ color: '#F2686C' }}>
                   {fmt(urgency.monthlyRecoverable, currency)}
                 </span>
                 <span className="text-lg font-semibold" style={{ color: COLORS.textPrimary }}>
@@ -220,12 +220,12 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
                           <span className="ml-1.5 text-[11px]" style={{ color: COLORS.textMuted }}>({moneyKindLabel({ errorType: leak.errorType })}, not in total)</span>
                         )}
                       </span>
-                      <span className="font-semibold tabular-nums flex-shrink-0" style={{ color: '#F87171' }}>
+                      <span className="font-semibold tabular-nums flex-shrink-0" style={{ color: '#F2686C' }}>
                         {fmt(leak.amount, currency)}
                       </span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,.06)' }}>
-                      <div className="h-full rounded-full" style={{ width: `${Math.max(4, Math.round(leak.share * 100))}%`, background: `linear-gradient(90deg, ${RED}, #F97316)` }} />
+                      <div className="h-full rounded-full" style={{ width: `${Math.max(4, Math.round(leak.share * 100))}%`, background: `linear-gradient(90deg, ${RED}, #F79009)` }} />
                     </div>
                   </li>
                 ))}
@@ -237,25 +237,25 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
             <div
               role="alert"
               className="rounded-xl px-3.5 py-3 border"
-              style={{ background: 'rgba(239,68,68,.10)', borderColor: 'rgba(239,68,68,.4)' }}
+              style={{ background: 'rgba(229, 72, 77,.10)', borderColor: 'rgba(229, 72, 77,.4)' }}
             >
-              <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: '#FEE2E2' }}>
-                <ShieldAlert size={16} style={{ color: '#F87171' }} />
+              <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: '#FEE4E2' }}>
+                <ShieldAlert size={16} style={{ color: '#F2686C' }} />
                 {accountAtRisk
                   ? <>{risks.length} {risks.length === 1 ? 'issue puts' : 'issues put'} your selling account at risk</>
                   : <>{risks.length} account {risks.length === 1 ? 'issue needs' : 'issues need'} attention</>}
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {riskLabels.slice(0, MAX_RISK_LABELS).map((label) => (
-                  <span key={label} className="px-2 py-0.5 rounded-md text-[11px] font-medium" style={{ background: 'rgba(239,68,68,.18)', color: '#FCA5A5' }}>
+                  <span key={label} className="px-2 py-0.5 rounded-md text-[11px] font-medium" style={{ background: 'rgba(229, 72, 77,.18)', color: '#FDA29B' }}>
                     {label}
                   </span>
                 ))}
                 {riskLabels.length > MAX_RISK_LABELS && (
-                  <span className="px-2 py-0.5 text-[11px]" style={{ color: '#FCA5A5' }}>+{riskLabels.length - MAX_RISK_LABELS} more</span>
+                  <span className="px-2 py-0.5 text-[11px]" style={{ color: '#FDA29B' }}>+{riskLabels.length - MAX_RISK_LABELS} more</span>
                 )}
               </div>
-              <div className="mt-1.5 text-[11px]" style={{ color: '#FCA5A5' }}>
+              <div className="mt-1.5 text-[11px]" style={{ color: '#FDA29B' }}>
                 {accountAtRisk
                   ? 'Left unresolved, issues like these can get a seller account suspended.'
                   : `Amazon rates your account Healthy${typeof accountHealth?.ahrScore === 'number' ? ` (rating ${accountHealth.ahrScore})` : ''}. Fix these before they affect it.`}
@@ -292,9 +292,9 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
             onClick={() => onFix(hasRisk ? 'card_risk' : 'hero')}
             className="group flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-[15px] font-bold transition-transform hover:scale-[1.02] active:scale-[.99]"
             style={{
-              background: 'linear-gradient(135deg, #EF4444, #F97316)',
+              background: '#E5484D',
               color: '#fff',
-              boxShadow: '0 8px 24px -8px rgba(239,68,68,.7)',
+              boxShadow: '0 8px 24px -8px rgba(229, 72, 77,.7)',
             }}
           >
             <Wrench size={17} />
@@ -317,7 +317,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 function Stat({ label, value, strong }) {
   return (
     <div className="rounded-lg px-3 py-2" style={{ background: 'rgba(0,0,0,.22)', border: '1px solid rgba(255,255,255,.05)' }}>
-      <div className={`tabular-nums font-bold ${strong ? 'text-[17px]' : 'text-[15px]'}`} style={{ color: strong ? '#F87171' : COLORS.textPrimary }}>
+      <div className={`tabular-nums font-bold ${strong ? 'text-[17px]' : 'text-[15px]'}`} style={{ color: strong ? '#F2686C' : COLORS.textPrimary }}>
         {value}
       </div>
       <div className="text-[10px] uppercase tracking-wide mt-0.5" style={{ color: COLORS.textMuted }}>{label}</div>

@@ -69,14 +69,14 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
 
   return (
     <div
-      className='w-full min-h-full bg-[#0B0E14] text-[#F5F7FA] text-sm leading-5'
-      style={{ fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}
+      className='w-full min-h-full bg-[#0E1116] text-[#F8FAFC] text-sm leading-5'
+      style={{ fontFamily: "Inter, Helvetica, sans-serif" }}
     >
       <div className='px-7 pt-[26px] pb-6 max-w-[1400px] w-full'>
         <div className='flex items-end justify-between gap-6 flex-wrap mb-[22px]'>
           <div>
-            <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F5F7FA]'>Dashboard</h1>
-            <p className='m-0 text-sm text-[#A5AEC0]'>One section per marketplace, each in its own currency. Open one for its full Dashboard.</p>
+            <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]'>Dashboard</h1>
+            <p className='m-0 text-sm text-[#9AA4B2]'>One section per marketplace, each in its own currency. Open one for its full Dashboard.</p>
           </div>
           <div className='flex items-center gap-2 flex-wrap'>
             <ProductCostsControl isAll />
@@ -85,7 +85,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
               buttonText="Export report"
               filename="SellerQI_All_Marketplaces"
               showIcon={false}
-              buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#252C3A] hover:border-[#3B4658] rounded-lg bg-[#151A23] text-[#F5F7FA] text-[13px] font-medium transition-colors"
+              buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[13px] font-medium transition-colors"
               prepareDataFunc={() => {
                 // DownloadReport treats null as "the page already explained", so say why here.
                 if (!data) {
@@ -119,19 +119,6 @@ const DashboardContent = () => {
   const { askQMate } = useQMate()
   const dispatch = useDispatch()
   const location = useLocation()
-
-  // Redesign uses the Geist font (per the new design mock) — loaded at runtime so
-  // no other file (index.html/index.css) needs to change for this one page.
-  useEffect(() => {
-    const id = 'geist-font-link'
-    if (!document.getElementById(id)) {
-      const link = document.createElement('link')
-      link.id = id
-      link.rel = 'stylesheet'
-      link.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap'
-      document.head.appendChild(link)
-    }
-  }, [])
 
   // Reset scroll position when navigating to Dashboard
   useEffect(() => {
@@ -786,7 +773,7 @@ const DashboardContent = () => {
   const marginBar = marginPct != null ? (
     <MiniBar
       pct={Math.max(0, marginPct)}
-      color={marginPct >= 15 ? COLORS.good : marginPct >= 0 ? COLORS.watch : '#F87171'}
+      color={marginPct >= 15 ? COLORS.good : marginPct >= 0 ? COLORS.watch : '#F2686C'}
       leftLabel={marginPct >= 0 ? `${marginPct.toFixed(1)}% of sales kept` : `${Math.abs(marginPct).toFixed(1)}% loss on sales`}
       rightLabel={marginPct >= 0 ? `${(100 - marginPct).toFixed(1)}% went to costs` : undefined}
     />
@@ -944,8 +931,8 @@ const DashboardContent = () => {
 
   return (
     <div
-      className='w-full min-h-full bg-[#0B0E14] text-[#F5F7FA] text-sm leading-5'
-      style={{ fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}
+      className='w-full min-h-full bg-[#0E1116] text-[#F8FAFC] text-sm leading-5'
+      style={{ fontFamily: "Inter, Helvetica, sans-serif" }}
     >
       {/* Date range + refresh live in the global TopNav (beside the marketplace pill) on this route.
           Marketplace switcher and notifications are also already in TopNav — not duplicated here. */}
@@ -960,8 +947,8 @@ const DashboardContent = () => {
           {/* Page title row — exact match to the redesign mock (§3.1) */}
           <div className='flex items-end justify-between gap-6 flex-wrap mb-[22px]'>
             <div>
-              <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F5F7FA]'>Dashboard</h1>
-              <p className='m-0 text-sm text-[#A5AEC0]'>Your account health, sales, and top issues — ranked by what needs attention first.</p>
+              <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]'>Dashboard</h1>
+              <p className='m-0 text-sm text-[#9AA4B2]'>Your account health, sales, and top issues — ranked by what needs attention first.</p>
             </div>
             <div className='flex items-center gap-2 flex-wrap'>
               <MarketplaceSwitcher allowAll={ALL_MARKETPLACES_DASHBOARD} />
@@ -969,7 +956,7 @@ const DashboardContent = () => {
                 buttonText="Export report"
                 filename="SellerQI_Dashboard_Summary"
                 showIcon={false}
-                buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#252C3A] hover:border-[#3B4658] rounded-lg bg-[#151A23] text-[#F5F7FA] text-[13px] font-medium transition-colors"
+                buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[13px] font-medium transition-colors"
                 prepareDataFunc={prepareDashboardExportData}
               />
             </div>
@@ -1204,10 +1191,10 @@ const DashboardContent = () => {
                     type='button'
                     onClick={() => askQMate?.()}
                     className='flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold border transition-colors'
-                    style={{ background: 'rgba(59,130,246,.12)', borderColor: 'rgba(59,130,246,.35)', color: '#7EA8F8' }}
+                    style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
                     title='Ask QMate about these fixes'
                   >
-                    <span className='w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold' style={{ background: COLORS.accent, color: '#061021' }}>Q</span>
+                    <span className='w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold' style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
                     QMate
                   </button>
                 </div>
@@ -1299,7 +1286,7 @@ const DashboardContent = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6"
-            style={{ background: 'rgba(2,6,23,.72)' }}
+            style={{ background: 'rgba(14, 17, 22,.72)' }}
             onClick={() => setFeesAtRiskModalOpen(false)}
           >
             <motion.div

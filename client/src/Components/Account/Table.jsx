@@ -83,7 +83,7 @@ const AccountSnapshotTable = () => {
         className="text-center py-12"
       >
         <div className="flex flex-col items-center gap-4">
-          <History className="w-8 h-8" style={{ color: '#60a5fa' }} />
+          <History className="w-8 h-8" style={{ color: '#F2686C' }} />
           <div className="space-y-2">
             <h4 className="text-lg font-semibold text-gray-100">No Historical Records</h4>
             <p className="text-sm text-gray-400 max-w-md">
@@ -107,10 +107,10 @@ const AccountSnapshotTable = () => {
         <div className="overflow-x-auto">
           <table className="min-w-full">
             <thead>
-              <tr className="bg-[#21262d] border-b border-[#30363d]">
+              <tr className="bg-[#1B202A] border-b border-[#2E3542]">
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" style={{ color: '#60a5fa' }} />
+                    <Calendar className="w-4 h-4" style={{ color: '#F2686C' }} />
                     Date
                   </div>
                 </th>
@@ -125,7 +125,7 @@ const AccountSnapshotTable = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-[#161b22] divide-y divide-[#30363d]">
+            <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
               <AnimatePresence>
                 {paginatedData.map((item, index) => {
                   console.log(`🔍 ACCOUNT HISTORY TABLE ROW ${index + 1} DATA:`, {
@@ -148,11 +148,11 @@ const AccountSnapshotTable = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="hover:bg-[#21262d] transition-colors duration-200"
+                      className="hover:bg-[#1B202A] transition-colors duration-200"
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <Calendar className="w-4 h-4 flex-shrink-0" style={{ color: '#60a5fa' }} />
+                          <Calendar className="w-4 h-4 flex-shrink-0" style={{ color: '#F2686C' }} />
                           <div>
                             <p className="text-sm font-medium text-gray-100">
                               {item.Date ? formatDate(item.Date) : 'N/A'}
@@ -218,8 +218,8 @@ const AccountSnapshotTable = () => {
               disabled={currentPage === 1}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentPage === 1
-                  ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]' 
-                  : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
+                  ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]' 
+                  : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -234,7 +234,7 @@ const AccountSnapshotTable = () => {
                   className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
                     currentPage === page
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
+                      : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
                   }`}
                 >
                   {page}
@@ -249,7 +249,7 @@ const AccountSnapshotTable = () => {
                   className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
                     currentPage === totalPages
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
+                      : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
                   }`}
                 >
                   {totalPages}
@@ -262,8 +262,8 @@ const AccountSnapshotTable = () => {
               disabled={currentPage === totalPages}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentPage === totalPages
-                  ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]' 
-                  : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
+                  ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]' 
+                  : 'bg-[#1B202A] text-gray-300 hover:bg-[#151922] border border-[#2E3542] hover:border-blue-500/40'
               }`}
             >
               Next

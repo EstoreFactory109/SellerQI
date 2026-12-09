@@ -3,8 +3,8 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { COLORS, InfoTooltip } from '../../Shared/index.js';
 
-const BAR_COLOR = '#3B82F6';
-const FLAG_COLOR = '#EF4444';
+const BAR_COLOR = '#E5484D';
+const FLAG_COLOR = '#F04438';
 
 // "Issue mix" — where the open issues sit, by category. Same 6 category counts
 // this component always used (donut chart before); now a plain bar list per

@@ -42,10 +42,10 @@ import useProductNames from '../../hooks/useProductNames.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
 const PRIORITY_BADGE = {
-  P1: { label: 'Urgent', fg: COLORS.fix, bg: 'rgba(239,68,68,.14)', title: 'Fix now: account, money with a deadline, or sales stopped' },
-  P2: { label: 'High', fg: COLORS.watch, bg: 'rgba(245,166,35,.14)', title: 'Fix this week: losing sales or at risk' },
-  P3: { label: 'Medium', fg: COLORS.accent, bg: 'rgba(59,130,246,.14)', title: 'Worth fixing: costs money or performance' },
-  P4: { label: 'Low', fg: COLORS.textMuted, bg: 'rgba(107,116,134,.14)', title: 'Polish when you have time' },
+  P1: { label: 'Urgent', fg: COLORS.fix, bg: 'rgba(229, 72, 77,.14)', title: 'Fix now: account, money with a deadline, or sales stopped' },
+  P2: { label: 'High', fg: COLORS.watch, bg: 'rgba(247, 144, 9,.14)', title: 'Fix this week: losing sales or at risk' },
+  P3: { label: 'Medium', fg: COLORS.accent, bg: 'rgba(229, 72, 77,.14)', title: 'Worth fixing: costs money or performance' },
+  P4: { label: 'Low', fg: COLORS.textMuted, bg: 'rgba(111, 120, 135,.14)', title: 'Polish when you have time' },
 };
 
 // Helper function to escape special regex characters in currency symbol
@@ -796,11 +796,11 @@ export default function Tasks() {
   const getBucketColor = (bucketId) => {
     switch (bucketId) {
       case BUCKET.HIGH_IMPACT:
-        return { color: '#f87171', background: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(229, 72, 77, 0.2)', border: 'rgba(229, 72, 77, 0.3)' };
       case BUCKET.QUICK_WINS:
-        return { color: '#22c55e', background: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 0.3)' };
+        return { color: '#12B76A', background: 'rgba(18, 183, 106, 0.2)', border: 'rgba(18, 183, 106, 0.3)' };
       default:
-        return { color: '#9ca3af', background: 'rgba(156, 163, 175, 0.2)', border: 'rgba(156, 163, 175, 0.3)' };
+        return { color: '#9AA4B2', background: 'rgba(154, 164, 178, 0.2)', border: 'rgba(154, 164, 178, 0.3)' };
     }
   };
 
@@ -808,19 +808,19 @@ export default function Tasks() {
   const getCategoryColor = (category) => {
     switch (category?.toLowerCase()) {
       case 'ranking':
-        return { color: '#fbbf24', background: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 0.3)' };
+        return { color: '#FDB022', background: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.3)' };
       case 'conversion':
-        return { color: '#f87171', background: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(229, 72, 77, 0.2)', border: 'rgba(229, 72, 77, 0.3)' };
       case 'inventory':
-        return { color: '#fb923c', background: 'rgba(251, 146, 60, 0.2)', border: 'rgba(251, 146, 60, 0.3)' };
+        return { color: '#FDB022', background: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.3)' };
       case 'account health':
-        return { color: '#60a5fa', background: 'rgba(96, 165, 250, 0.2)', border: 'rgba(96, 165, 250, 0.3)' };
+        return { color: '#F2686C', background: 'rgba(242, 104, 108, 0.2)', border: 'rgba(242, 104, 108, 0.3)' };
       case 'profitability':
-        return { color: '#22c55e', background: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 0.3)' };
+        return { color: '#12B76A', background: 'rgba(18, 183, 106, 0.2)', border: 'rgba(18, 183, 106, 0.3)' };
       case 'sponsored ads':
-        return { color: '#c084fc', background: 'rgba(192, 132, 252, 0.2)', border: 'rgba(192, 132, 252, 0.3)' };
+        return { color: '#c483cc', background: 'rgba(196, 131, 204, 0.2)', border: 'rgba(196, 131, 204, 0.3)' };
       default:
-        return { color: '#9ca3af', background: 'rgba(156, 163, 175, 0.2)', border: 'rgba(156, 163, 175, 0.3)' };
+        return { color: '#9AA4B2', background: 'rgba(154, 164, 178, 0.2)', border: 'rgba(154, 164, 178, 0.3)' };
     }
   };
 
@@ -837,16 +837,16 @@ export default function Tasks() {
 
   if (error && !overview) {
     return (
-      <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#1a1a1a' }}>
+      <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="flex flex-col items-center gap-2">
-          <AlertTriangle className="w-6 h-6" style={{ color: '#f87171' }} />
-          <p className="text-xs" style={{ color: '#f87171' }}>{error}</p>
+          <AlertTriangle className="w-6 h-6" style={{ color: '#F2686C' }} />
+          <p className="text-xs" style={{ color: '#F2686C' }}>{error}</p>
           <button 
             onClick={refreshTasks}
             className="px-3 py-1.5 rounded-lg transition-all text-xs"
-            style={{ background: '#3b82f6', color: 'white' }}
-            onMouseEnter={(e) => e.target.style.background = '#2563eb'}
-            onMouseLeave={(e) => e.target.style.background = '#3b82f6'}
+            style={{ background: '#E5484D', color: 'white' }}
+            onMouseEnter={(e) => e.target.style.background = '#DC3E42'}
+            onMouseLeave={(e) => e.target.style.background = '#E5484D'}
           >
             Retry
           </button>
@@ -943,7 +943,7 @@ export default function Tasks() {
       {(linkedTypeMatched || linkedAsinMatched || feeHighlightActive) && (
         <div
           className="flex items-center gap-2 flex-wrap mb-3 px-3.5 py-2.5 rounded-xl border text-[13px]"
-          style={{ borderColor: COLORS.border, background: 'rgba(59,130,246,.07)', color: COLORS.textSecondary }}
+          style={{ borderColor: COLORS.border, background: 'rgba(229, 72, 77,.07)', color: COLORS.textSecondary }}
         >
           <span>
             {feeHighlightActive ? (
@@ -991,7 +991,7 @@ export default function Tasks() {
               className="px-[13px] py-[7px] rounded-full text-xs font-medium border transition-colors"
               style={{
                 borderColor: isOn ? COLORS.accent : COLORS.border,
-                background: isOn ? 'rgba(59,130,246,.12)' : 'transparent',
+                background: isOn ? 'rgba(229, 72, 77,.12)' : 'transparent',
                 color: isOn ? COLORS.textPrimary : COLORS.textSecondary,
               }}
             >
@@ -1041,7 +1041,7 @@ export default function Tasks() {
                 onClick={() => setFilterStatus(s.id)}
                 className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
                 style={{
-                  background: isOn ? 'rgba(59,130,246,.16)' : 'transparent',
+                  background: isOn ? 'rgba(229, 72, 77,.16)' : 'transparent',
                   color: isOn ? COLORS.textPrimary : COLORS.textMuted,
                 }}
               >
@@ -1106,7 +1106,7 @@ export default function Tasks() {
                     type="button"
                     onClick={() => openFixIt('bucket')}
                     className="flex-none px-[11px] py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
-                    style={{ background: 'rgba(59,130,246,.14)', color: COLORS.accent }}
+                    style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.accent }}
                   >
                     Have us fix these
                   </button>
@@ -1137,8 +1137,8 @@ export default function Tasks() {
                       style={{
                         borderTop: `1px solid ${COLORS.border}`,
                         opacity: completedTasks.has(item.taskId) ? 0.55 : 1,
-                        background: selectedTaskIds.has(item.taskId) ? 'rgba(59,130,246,.07)' : (feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? 'rgba(245,158,11,.07)' : 'transparent'),
-                        ...(feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { boxShadow: 'inset 3px 0 0 #f59e0b' } : {}),
+                        background: selectedTaskIds.has(item.taskId) ? 'rgba(229, 72, 77,.07)' : (feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? 'rgba(247, 144, 9,.07)' : 'transparent'),
+                        ...(feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { boxShadow: 'inset 3px 0 0 #F79009' } : {}),
                       }}
                     >
                       <div className="flex-none flex flex-col items-center gap-[11px] pr-3" style={{ borderRight: `1px solid ${COLORS.border}` }}>
@@ -1149,8 +1149,8 @@ export default function Tasks() {
                           className="w-4 h-4 mt-1 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] leading-none cursor-pointer transition-colors"
                           style={{
                             border: `1px solid ${selectedTaskIds.has(item.taskId) ? COLORS.accent : COLORS.borderStrong}`,
-                            background: selectedTaskIds.has(item.taskId) ? 'rgba(59,130,246,.28)' : 'transparent',
-                            color: '#7EA8F8',
+                            background: selectedTaskIds.has(item.taskId) ? 'rgba(229, 72, 77,.28)' : 'transparent',
+                            color: '#F2686C',
                           }}
                         >
                           {selectedTaskIds.has(item.taskId) ? '✓' : ''}
@@ -1163,7 +1163,7 @@ export default function Tasks() {
                           className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-xs leading-none transition-colors ${resolvedTaskIds.has(item.taskId) ? 'cursor-default' : 'cursor-pointer'}`}
                           style={{
                             border: `1px solid ${completedTasks.has(item.taskId) ? COLORS.good : COLORS.borderStrong}`,
-                            background: completedTasks.has(item.taskId) ? 'rgba(34,197,94,.18)' : 'transparent',
+                            background: completedTasks.has(item.taskId) ? 'rgba(18, 183, 106,.18)' : 'transparent',
                             color: COLORS.good,
                           }}
                         >
@@ -1183,7 +1183,7 @@ export default function Tasks() {
                           <span className="text-[13px] truncate" style={{ color: COLORS.textSecondary }} title={item.product}>{item.product}</span>
                           <span className="text-xs tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
                           {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0" style={{ background: 'rgba(245,158,11,.16)', color: '#f59e0b' }}>
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0" style={{ background: 'rgba(247, 144, 9,.16)', color: '#F79009' }}>
                               {feeBreakdown.matches.get(item.taskId).amount > 0
                                 ? `Fees at Risk · ${formatCurrencyWithLocale(feeBreakdown.matches.get(item.taskId).amount, currency, 2)}`
                                 : 'Fees at Risk'}
@@ -1235,7 +1235,7 @@ export default function Tasks() {
                                   className="w-20 rounded border px-2 py-0.5"
                                   style={{ borderColor: COLORS.border, background: COLORS.surfaceElevated, color: COLORS.textPrimary }}
                                 />
-                                <button type="button" onClick={saveLeadTime} className="px-2 py-0.5 rounded text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>Save</button>
+                                <button type="button" onClick={saveLeadTime} className="px-2 py-0.5 rounded text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>Save</button>
                                 <button type="button" onClick={() => setLeadTimeEditing(false)} className="px-2 py-0.5 rounded text-xs border" style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}>Cancel</button>
                               </>
                             ) : (
@@ -1268,7 +1268,7 @@ export default function Tasks() {
                             type="button"
                             onClick={() => { setApproveTask(item); trackEvent('task_action_open', { type: item.proposedAction.type }); }}
                             className="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold"
-                            style={{ background: COLORS.accent, color: '#061021' }}
+                            style={{ background: COLORS.accent, color: '#fff' }}
                           >
                             {item.proposedAction.label}…
                           </button>
@@ -1281,7 +1281,7 @@ export default function Tasks() {
                             type="button"
                             onClick={() => { setReceiptTaskId(item.taskId); trackEvent('removal_receipts_open'); }}
                             className="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold"
-                            style={{ background: COLORS.accent, color: '#061021' }}
+                            style={{ background: COLORS.accent, color: '#fff' }}
                           >
                             Confirm what arrived
                           </button>
@@ -1321,7 +1321,7 @@ export default function Tasks() {
                           <span
                             className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
                             title="Part of your Fix it package: the eStore Factory team is working on this."
-                            style={{ background: 'rgba(59,130,246,.14)', color: COLORS.accent }}
+                            style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.accent }}
                           >
                             ESF team is on it
                           </span>
@@ -1330,7 +1330,7 @@ export default function Tasks() {
                           <span
                             className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
                             title="Fixed by the eStore Factory team as part of your Fix it package."
-                            style={{ background: 'rgba(34,197,94,.14)', color: COLORS.good }}
+                            style={{ background: 'rgba(18, 183, 106,.14)', color: COLORS.good }}
                           >
                             Done by ESF team
                           </span>
@@ -1339,8 +1339,8 @@ export default function Tasks() {
                           className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
                           title={statusTitle(item)}
                           style={completedTasks.has(item.taskId)
-                            ? { background: 'rgba(34,197,94,.14)', color: COLORS.good }
-                            : { background: 'rgba(245,166,35,.14)', color: COLORS.watch }}
+                            ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
+                            : { background: 'rgba(247, 144, 9,.14)', color: COLORS.watch }}
                         >
                           {statusLabel(item)}
                         </span>
@@ -1434,7 +1434,7 @@ export default function Tasks() {
             type="button"
             onClick={markSelectedComplete}
             className="px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors"
-            style={{ background: COLORS.accent, color: '#061021' }}
+            style={{ background: COLORS.accent, color: '#fff' }}
           >
             Mark complete
           </button>

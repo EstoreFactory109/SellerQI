@@ -130,7 +130,7 @@ const ReportHistory = () => {
     return (
         <div
             className="flex w-full flex-1 flex-col"
-            style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}
+            style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}
         >
             <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[26px] px-8 md:px-10 py-8 md:py-10">
 
@@ -148,13 +148,13 @@ const ReportHistory = () => {
                         {history?.cadence && (
                             <>
                                 <span>{history.cadence.charAt(0) + history.cadence.slice(1).toLowerCase()}</span>
-                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#4A5058' }} />
+                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
                             </>
                         )}
                         {history?.marketplace?.country && (
                             <>
                                 <span style={{ color: PALETTE.textInputBody }}>Amazon {history.marketplace.country}</span>
-                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#4A5058' }} />
+                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
                             </>
                         )}
                         <span>{loading ? '…' : shownLabel}</span>

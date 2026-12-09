@@ -26,7 +26,7 @@ import { fetchChecklist } from "../../utils/multiMarketplaceOnboarding.js";
 import { countryFlag, countryName } from "../../utils/amazonMarketplaces.js";
 
 // Matches the onboarding shell's inset panel shade.
-const PANEL_BG = '#10141C';
+const PANEL_BG = '#151922';
 
 // The real product surfaces the audit fills in, shown while the scan runs so the
 // wait has some context. Icons only — no decorative fake charts.
@@ -47,7 +47,7 @@ const POLLING_INTERVAL = 15 * 60 * 1000;
 const MARKETPLACE_POLLING_INTERVAL = 60 * 1000;
 const MARKETPLACE_STATUS = {
   ready: { label: 'Ready', color: COLORS.good },
-  preparing: { label: 'Preparing…', color: '#7EA8F8' },
+  preparing: { label: 'Preparing…', color: '#F2686C' },
   queued: { label: 'Queued', color: COLORS.textSecondary },
   failed: { label: 'Needs a retry', color: COLORS.watch },
   not_started: { label: 'Not started', color: COLORS.textMuted },
@@ -228,8 +228,8 @@ const AnalysingAccount = () => {
           style={{
             padding: '5px 11px',
             borderRadius: 999,
-            background: analysisComplete ? 'rgba(34,197,94,.12)' : 'rgba(59,130,246,.12)',
-            color: analysisComplete ? COLORS.good : '#7EA8F8',
+            background: analysisComplete ? 'rgba(18, 183, 106,.12)' : 'rgba(229, 72, 77,.12)',
+            color: analysisComplete ? COLORS.good : '#F2686C',
             fontSize: 12,
             fontWeight: 600,
             marginBottom: 16,
@@ -248,12 +248,12 @@ const AnalysingAccount = () => {
         </p>
 
         {/* Scan status card */}
-        <div style={{ border: `1px solid ${analysisComplete ? 'rgba(34,197,94,.25)' : COLORS.border}`, borderRadius: 14, background: COLORS.surface, padding: '22px 24px', marginBottom: 18 }}>
+        <div style={{ border: `1px solid ${analysisComplete ? 'rgba(18, 183, 106,.25)' : COLORS.border}`, borderRadius: 14, background: COLORS.surface, padding: '22px 24px', marginBottom: 18 }}>
           {analysisComplete ? (
             <div className="flex items-center gap-3.5">
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(34,197,94,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(18, 183, 106,.14)' }}
               >
                 <CheckCircle2 className="w-5 h-5" style={{ color: COLORS.good }} />
               </div>
@@ -304,7 +304,7 @@ const AnalysingAccount = () => {
                   <div key={`${m.country}-${m.region}`} className="flex items-center gap-2.5" style={{ padding: '8px 11px', borderRadius: 9, background: PANEL_BG, fontSize: 13 }}>
                     <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
                     <span style={{ color: COLORS.textPrimary }}>{countryName(m.country)}</span>
-                    {m.primary && <span style={{ fontSize: 11, color: '#7EA8F8' }}>Main</span>}
+                    {m.primary && <span style={{ fontSize: 11, color: '#F2686C' }}>Main</span>}
                     <span className="flex-1" />
                     <span style={{ fontSize: 12, fontWeight: 600, color: status.color }}>{status.label}</span>
                   </div>
@@ -323,7 +323,7 @@ const AnalysingAccount = () => {
             <button
               onClick={handleGoToDashboard}
               className="inline-flex items-center gap-2 transition-colors"
-              style={{ padding: '14px 24px', border: 0, borderRadius: 10, background: COLORS.accent, color: '#061021', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+              style={{ padding: '14px 24px', border: 0, borderRadius: 10, background: COLORS.accent, color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
               title="Go to your dashboard"
             >
               <Unlock className="w-4 h-4" />
@@ -387,7 +387,7 @@ const AnalysingAccount = () => {
         >
           <p style={{ margin: 0, fontSize: 13, color: COLORS.textMuted }}>
             Need a hand? Visit our{' '}
-            <a href="https://www.sellerqi.com" target="_blank" rel="noopener noreferrer" style={{ color: '#7EA8F8' }}>
+            <a href="https://www.sellerqi.com" target="_blank" rel="noopener noreferrer" style={{ color: '#F2686C' }}>
               help center
             </a>
             {' '}or reach support from Settings.

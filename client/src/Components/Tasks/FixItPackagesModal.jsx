@@ -177,7 +177,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                 className="relative text-left rounded-xl border px-4 py-4 transition-colors"
                 style={{
                   borderColor: isOn ? COLORS.accent : COLORS.border,
-                  background: isOn ? 'rgba(59,130,246,.10)' : COLORS.bgBase,
+                  background: isOn ? 'rgba(229, 72, 77,.10)' : COLORS.bgBase,
                   boxShadow: isOn ? `0 0 0 1px ${COLORS.accent}` : 'none',
                   opacity: unavailable(pkg) ? 0.55 : 1,
                   cursor: unavailable(pkg) ? 'not-allowed' : 'pointer',
@@ -186,14 +186,14 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                 {takenBadge(pkg) ? (
                   <span
                     className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
-                    style={{ background: COLORS.good, color: '#061021' }}
+                    style={{ background: COLORS.good, color: '#fff' }}
                   >
                     {takenBadge(pkg)}{marketplaceLabel ? ` · ${marketplaceLabel}` : ''}
                   </span>
                 ) : isRecommended && !unavailable(pkg) && (
                   <span
                     className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
-                    style={{ background: COLORS.accent, color: '#061021' }}
+                    style={{ background: COLORS.accent, color: '#fff' }}
                   >
                     Recommended for your {openCount} {openCount === 1 ? 'task' : 'tasks'}
                   </span>
@@ -208,7 +208,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                     }}
                     aria-hidden="true"
                   >
-                    {isOn && <Check size={12} color="#061021" strokeWidth={3} />}
+                    {isOn && <Check size={12} color="#fff" strokeWidth={3} />}
                   </span>
                 </div>
                 <div className="mt-2 text-3xl font-bold tabular-nums leading-9" style={{ color: COLORS.textPrimary }}>
@@ -276,7 +276,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
               onClick={handlePurchase}
               disabled={!selected || purchasing}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: COLORS.accent, color: '#061021' }}
+              style={{ background: COLORS.accent, color: '#fff' }}
             >
               {purchasing
                 ? 'Redirecting to secure checkout…'

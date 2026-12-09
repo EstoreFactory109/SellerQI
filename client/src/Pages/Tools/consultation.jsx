@@ -65,7 +65,7 @@ export default function CalendlyWidget() {
   return (
     <div
       className="w-full min-h-full"
-      style={{ background: `radial-gradient(900px 380px at 12% -8%, rgba(59,130,246,.16), transparent 60%), ${COLORS.bgBase}`, color: COLORS.textPrimary }}
+      style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}
     >
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-7 py-7 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-7 items-start">
         {/* Left: heading, what to expect, how it works. Stays in view while the (tall) calendar scrolls. */}
@@ -74,7 +74,7 @@ export default function CalendlyWidget() {
           <header className="flex flex-col gap-3">
             <span
               className="self-start inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
-              style={{ background: "rgba(59,130,246,.14)", color: "#7EA8F8", border: "1px solid rgba(59,130,246,.3)" }}
+              style={{ background: "rgba(229, 72, 77,.14)", color: "#F2686C", border: "1px solid rgba(229, 72, 77,.3)" }}
             >
               <CalendarCheck className="w-3.5 h-3.5" /> Book a call
             </span>
@@ -105,9 +105,9 @@ export default function CalendlyWidget() {
                   <li key={title} className="flex gap-3">
                     <span
                       className="flex-none w-9 h-9 rounded-lg flex items-center justify-center"
-                      style={{ background: "rgba(59,130,246,.14)", border: "1px solid rgba(59,130,246,.25)" }}
+                      style={{ background: "rgba(229, 72, 77,.14)", border: "1px solid rgba(229, 72, 77,.25)" }}
                     >
-                      <Icon className="w-4 h-4" style={{ color: "#7EA8F8" }} />
+                      <Icon className="w-4 h-4" style={{ color: "#F2686C" }} />
                     </span>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>{title}</div>
@@ -127,7 +127,7 @@ export default function CalendlyWidget() {
                   <li key={step} className="flex items-center gap-3">
                     <span
                       className="flex-none w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
-                      style={{ background: COLORS.accent, color: "#061021" }}
+                      style={{ background: COLORS.accent, color: "#fff" }}
                     >
                       {i + 1}
                     </span>

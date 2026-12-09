@@ -36,7 +36,7 @@ export default function VatReclaimSetting({ account }) {
         disabled={saving}
         aria-pressed={active}
         onClick={() => save(isYes)}
-        className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${active ? 'bg-blue-600 border-blue-600 text-white' : 'border-[#30363d] text-gray-300 hover:border-gray-500'}`}
+        className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${active ? 'bg-blue-600 border-blue-600 text-white' : 'border-[#2E3542] text-gray-300 hover:border-gray-500'}`}
       >
         {label}
       </button>
@@ -44,7 +44,7 @@ export default function VatReclaimSetting({ account }) {
   };
 
   return (
-    <div className="mt-3 p-3 bg-[#161b22] rounded-xl border border-[#30363d]" data-testid={`vat-setting-${account?.country}`}>
+    <div className="mt-3 p-3 bg-[#151922] rounded-xl border border-[#2E3542]" data-testid={`vat-setting-${account?.country}`}>
       <div className="flex items-center gap-2 mb-1">
         <Receipt className="w-4 h-4 text-gray-400" />
         <p className="text-xs font-medium text-gray-300">Do you get back the VAT / GST Amazon charges on its fees and ads?</p>

@@ -54,7 +54,7 @@ const StatCard = ({ label, value, valueColor, sub, subColor, tone, href, title }
             background: tone === 'alert' ? PALETTE.amberBg : PALETTE.surface,
             border: `1px solid ${tone === 'alert' ? PALETTE.amberBorder : PALETTE.border}`,
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.borderColor = tone === 'alert' ? 'rgba(245,166,35,.5)' : PALETTE.borderHover; }}
+        onMouseEnter={(e) => { e.currentTarget.style.borderColor = tone === 'alert' ? 'rgba(247, 144, 9,.5)' : PALETTE.borderHover; }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = tone === 'alert' ? PALETTE.amberBorder : PALETTE.border; }}
     >
         <span className="text-[12.5px]" style={{ color: tone === 'alert' ? PALETTE.amberLabel : PALETTE.textSecondary }}>{label}</span>
@@ -64,8 +64,8 @@ const StatCard = ({ label, value, valueColor, sub, subColor, tone, href, title }
 );
 
 const STATUS_BADGE = {
-    'In progress': { bg: 'rgba(34,197,94,.11)', color: PALETTE.good },
-    'Waiting on you': { bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
+    'In progress': { bg: 'rgba(18, 183, 106,.11)', color: PALETTE.good },
+    'Waiting on you': { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
     'Starting soon': { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
 };
 
@@ -151,7 +151,7 @@ const WorkItemRow = ({ task, status }) => (
 /** Every activity row is a completion, so there is one glyph rather than the mock's
  *  assortment of shapes for event types that do not exist here. */
 const ActivityGlyph = () => (
-    <span className="flex-none w-[26px] h-[26px] rounded-md flex items-center justify-center" style={{ background: 'rgba(34,197,94,.1)' }}>
+    <span className="flex-none w-[26px] h-[26px] rounded-md flex items-center justify-center" style={{ background: 'rgba(18, 183, 106,.1)' }}>
         <span className="w-[9px] h-[9px] rounded-full" style={{ background: PALETTE.good }} />
     </span>
 );
@@ -259,15 +259,15 @@ const ClientDashboard = () => {
         || comingUp.find((t) => t.source === 'suggested');
 
     return (
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
+        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
 
                 {/* Header */}
                 <header className="flex flex-col gap-[7px]">
                     <h1 className="m-0 text-[29px] font-semibold tracking-[-0.02em]">Overview</h1>
                     <div className="flex items-center gap-[9px] text-[13.5px]" style={{ color: PALETTE.textSecondary }}>
-                        <span style={{ color: '#B7BDC6' }}>{user?.brand || 'Your Brand'}</span>
-                        <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#4A5058' }} />
+                        <span style={{ color: '#D5DAE1' }}>{user?.brand || 'Your Brand'}</span>
+                        <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
                         <span>Managed by eStore Factory</span>
                     </div>
                     {marketplaces.length > 0 && (
@@ -471,9 +471,9 @@ const ClientDashboard = () => {
                                     <Link
                                         to={STATUS_PAGE}
                                         className="text-[13px] font-medium px-[18px] py-2.5 rounded-lg transition-colors"
-                                        style={{ border: '1px solid rgba(255,255,255,.16)', color: '#E8EAED' }}
+                                        style={{ border: '1px solid rgba(255,255,255,.16)', color: '#F8FAFC' }}
                                         onMouseEnter={(e) => { e.currentTarget.style.borderColor = PALETTE.accent; e.currentTarget.style.color = PALETTE.accentHover; }}
-                                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.16)'; e.currentTarget.style.color = '#E8EAED'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.16)'; e.currentTarget.style.color = '#F8FAFC'; }}
                                     >
                                         Discuss this
                                     </Link>

@@ -34,17 +34,17 @@ const DemoTryFreeTrialPopup = ({ open, onClose }) => {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 10 }}
         transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="w-full max-w-md bg-[#161b22] border border-[#30363d] shadow-2xl rounded-2xl overflow-hidden"
+        className="w-full max-w-md bg-[#151922] border border-[#2E3542] shadow-2xl rounded-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative p-6">
           {/* Top accent bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#E5484D]" />
 
           <div className="flex items-start justify-between gap-4">
             <div className="pt-1">
-              <h2 className="text-xl font-bold text-[#e6edf3]">Try free trial</h2>
-              <p className="text-sm text-[#9ca3af] mt-2 leading-relaxed">
+              <h2 className="text-xl font-bold text-[#F8FAFC]">Try free trial</h2>
+              <p className="text-sm text-[#9AA4B2] mt-2 leading-relaxed">
                 Start your 7-day free trial to unlock QMate and “Fix it” actions on SellerQI.
               </p>
             </div>
@@ -52,7 +52,7 @@ const DemoTryFreeTrialPopup = ({ open, onClose }) => {
             <button
               type="button"
               onClick={handleClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#21262d] border border-[#30363d]"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1B202A] border border-[#2E3542]"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -72,7 +72,7 @@ const DemoTryFreeTrialPopup = ({ open, onClose }) => {
             <button
               type="button"
               onClick={handleClose}
-              className="w-full mt-2 bg-transparent hover:bg-[#21262d] text-gray-200 py-2.5 px-4 rounded-xl font-semibold text-sm border border-[#30363d] transition-colors"
+              className="w-full mt-2 bg-transparent hover:bg-[#1B202A] text-gray-200 py-2.5 px-4 rounded-xl font-semibold text-sm border border-[#2E3542] transition-colors"
             >
               Continue in demo
             </button>

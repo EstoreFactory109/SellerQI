@@ -28,7 +28,7 @@ const Health = () => {
           value: {
             fontSize: "30px",
             fontWeight: "bold",
-            color: "#1E1E3F",
+            color: "#1B202A",
             offsetY: 0.5,
             formatter: function (val) {
               return `${val}%`;
@@ -38,7 +38,7 @@ const Health = () => {
       },
     },
     fill: {
-      colors: ["#1E1E3F"], // Dark color for progress bar
+      colors: ["#1B202A"], // Dark color for progress bar
     },
     stroke: {
       lineCap: "round", // Rounded edges
@@ -49,10 +49,10 @@ const Health = () => {
   const series = [info.accountHealthPercentage.Percentage];
   return (
     <>
-      <div className="w-full h-full bg-white p-3 rounded-md">
+      <div className="w-full h-full bg-[#151922] p-3 rounded-md">
         <div className="relative w-64 lg:w-full min-h-[170px]">
           <Chart options={options} series={series} type="radialBar" height={200} />
-          <p className="absolute text-sm font-medium bottom-9 left-1/2 transform -translate-x-1/2 text-[#1e1e3f]">
+          <p className="absolute text-sm font-medium bottom-9 left-1/2 transform -translate-x-1/2 text-[#1B202A]">
             {info.accountHealthPercentage.status}
           </p>
         </div>

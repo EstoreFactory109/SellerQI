@@ -36,12 +36,12 @@ const SeverityBadge = ({ severity }) => {
 const TableSkeleton = ({ rows = 5 }) => (
     <div className="animate-pulse">
         {Array.from({ length: rows }).map((_, idx) => (
-            <div key={idx} className="flex gap-4 py-3 px-4 border-b border-[#30363d]">
-                <div className="h-3 bg-[#30363d] rounded w-1/4"></div>
-                <div className="h-3 bg-[#30363d] rounded w-1/6"></div>
-                <div className="h-3 bg-[#30363d] rounded w-1/4"></div>
-                <div className="h-3 bg-[#30363d] rounded w-1/6"></div>
-                <div className="h-3 bg-[#30363d] rounded w-1/6"></div>
+            <div key={idx} className="flex gap-4 py-3 px-4 border-b border-[#2E3542]">
+                <div className="h-3 bg-[#2E3542] rounded w-1/4"></div>
+                <div className="h-3 bg-[#2E3542] rounded w-1/6"></div>
+                <div className="h-3 bg-[#2E3542] rounded w-1/4"></div>
+                <div className="h-3 bg-[#2E3542] rounded w-1/6"></div>
+                <div className="h-3 bg-[#2E3542] rounded w-1/6"></div>
             </div>
         ))}
     </div>
@@ -363,13 +363,13 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 </table>
             ) : (
                 <>
-                    <div className="px-3 py-2 bg-red-500/5 border border-[#30363d] text-xs text-red-300 rounded-md mb-2">
+                    <div className="px-3 py-2 bg-red-500/5 border border-[#2E3542] text-xs text-red-300 rounded-md mb-2">
                         Total wasted: {formatCurrency(wastedSpend.totalWastedSpend)} across {wastedSpend.pagination?.totalItems || wastedSpend.data.length} keywords with no sales
                     </div>
                     <div className="w-full overflow-hidden">
                         <table className="w-full table-fixed">
                             <thead>
-                                <tr className="border-b border-[#30363d]">
+                                <tr className="border-b border-[#2E3542]">
                                     <th className="w-[18%] text-left py-2 px-2 text-xs font-medium text-gray-400">Keyword</th>
                                     <th className="w-[22%] text-left py-2 px-2 text-xs font-medium text-gray-400">Campaign</th>
                                     <th className="w-[22%] text-left py-2 px-2 text-xs font-medium text-gray-400">Ad Group</th>
@@ -380,7 +380,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                             </thead>
                             <tbody>
                                 {wastedSpend.data.map((kw, idx) => (
-                                    <tr key={`${kw.keywordId || kw.keyword}-${idx}`} className="border-b border-[#30363d]">
+                                    <tr key={`${kw.keywordId || kw.keyword}-${idx}`} className="border-b border-[#2E3542]">
                                         <td className="w-[18%] py-2 px-2 text-xs text-gray-100 break-words">{kw.keyword}</td>
                                         <td className="w-[22%] py-2 px-2 text-xs text-gray-300 break-words">{kw.campaignName}</td>
                                         <td className="w-[22%] py-2 px-2 text-xs text-gray-300 break-words">{kw.adGroupName || 'N/A'}</td>
@@ -393,13 +393,13 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                         <button
                                                             type="button"
                                                             onClick={() => setOpenActionIdx(openActionIdx === idx ? null : idx)}
-                                                            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent hover:border-[#30363d]"
+                                                            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent hover:border-[#2E3542]"
                                                             title="Actions"
                                                         >
                                                             <MoreVertical className="w-4 h-4" />
                                                         </button>
                                                         {openActionIdx === idx && (
-                                                            <div className={`absolute right-0 z-20 min-w-[180px] py-1 rounded-md border border-[#30363d] bg-[#161b22] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}>
+                                                            <div className={`absolute right-0 z-20 min-w-[180px] py-1 rounded-md border border-[#2E3542] bg-[#151922] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}>
                                                                 {kw.keywordId != null && kw.keywordId !== '' && (
                                                                     <button
                                                                         type="button"
@@ -431,7 +431,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                                         type="button"
                                                                         onClick={() => handlePauseAndAddToNegative(kw)}
                                                                         disabled={pauseAndNegId === kw.keywordId}
-                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-200 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed border-t border-[#30363d]"
+                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-200 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed border-t border-[#2E3542]"
                                                                     >
                                                                         {pauseAndNegId === kw.keywordId
                                                                             ? <Loader2 className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-spin" />
@@ -486,7 +486,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                     <div className="mb-2 mt-1 text-xs text-gray-400">Best performing keywords for this product</div>
                     <table className="w-full table-fixed">
                         <thead>
-                            <tr className="border-b border-[#30363d]">
+                            <tr className="border-b border-[#2E3542]">
                                 <th className="w-[26%] text-left py-2 px-2 text-xs font-medium text-gray-400">Keyword</th>
                                 <th className="w-[14%] text-left py-2 px-2 text-xs font-medium text-gray-400">Ad Group</th>
                                 <th className="w-[22%] text-left py-2 px-2 text-xs font-medium text-gray-400">Campaign</th>
@@ -497,7 +497,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                         </thead>
                         <tbody>
                             {topPerforming.data.map((kw, idx) => (
-                                <tr key={`${kw.keywordId || kw.keyword}-${idx}`} className="border-b border-[#30363d]">
+                                <tr key={`${kw.keywordId || kw.keyword}-${idx}`} className="border-b border-[#2E3542]">
                                     <td className="w-[26%] py-2 px-2 text-xs text-gray-100 break-words" title={kw.keyword}>{kw.keyword}</td>
                                     <td className="w-[14%] py-2 px-2 text-xs text-gray-300 break-words">{kw.adGroupName || 'N/A'}</td>
                                     <td className="w-[22%] py-2 px-2 text-xs text-gray-300 break-words" title={kw.campaignName}>{kw.campaignName}</td>
@@ -539,12 +539,12 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 </table>
             ) : (
                 <>
-                    <div className="px-3 py-2 bg-yellow-500/5 border border-[#30363d] text-xs text-yellow-300 rounded-md mb-2">
+                    <div className="px-3 py-2 bg-yellow-500/5 border border-[#2E3542] text-xs text-yellow-300 rounded-md mb-2">
                         Total wasted: {formatCurrency(searchTermsZeroSales.totalWastedSpend)} across {searchTermsZeroSales.pagination?.totalItems || searchTermsZeroSales.data.length} search terms with no sales
                     </div>
                     <table className="w-full table-fixed">
                         <thead>
-                            <tr className="border-b border-[#30363d]">
+                            <tr className="border-b border-[#2E3542]">
                                 <th className="w-[30%] text-left py-2 px-2 text-xs font-medium text-gray-400">Search Term</th>
                                 <th className="w-[22%] text-left py-2 px-2 text-xs font-medium text-gray-400">Keyword</th>
                                 <th className="w-[22%] text-left py-2 px-2 text-xs font-medium text-gray-400">Campaign</th>
@@ -554,7 +554,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                         </thead>
                         <tbody>
                             {searchTermsZeroSales.data.map((st, idx) => (
-                                <tr key={`${st.searchTerm}-${st.campaignId}-${idx}`} className="border-b border-[#30363d]">
+                                <tr key={`${st.searchTerm}-${st.campaignId}-${idx}`} className="border-b border-[#2E3542]">
                                     <td className="w-[30%] py-2 px-2 text-xs text-gray-100 break-words" title={st.searchTerm}>{st.searchTerm}</td>
                                     <td className="w-[22%] py-2 px-2 text-xs text-gray-300 break-words" title={st.keyword}>{st.keyword}</td>
                                     <td className="w-[22%] py-2 px-2 text-xs text-gray-300 break-words" title={st.campaignName}>{st.campaignName}</td>
@@ -592,8 +592,8 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
 
             {/* Keyword tables (Campaign Audit style with pagination) */}
             {data?.hasAds && (
-                <div className="bg-[#0d1117] border border-[#30363d] rounded-lg overflow-hidden">
-                    <div className="px-4 pt-3 border-b border-[#30363d]">
+                <div className="bg-[#0E1116] border border-[#2E3542] rounded-lg overflow-hidden">
+                    <div className="px-4 pt-3 border-b border-[#2E3542]">
                         <div className="relative">
                             <div
                                 className="flex gap-6 overflow-x-auto pb-2 no-scrollbar"

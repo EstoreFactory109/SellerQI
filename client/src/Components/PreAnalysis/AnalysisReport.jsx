@@ -41,21 +41,21 @@ export default function AnalysisReport({ analysisResults }) {
       id="analysis-results"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      style={{ marginTop: '10px', background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', padding: '12px' }}
+      style={{ marginTop: '10px', background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '12px' }}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 pb-3 border-b" style={{ borderColor: '#30363d' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 pb-3 border-b" style={{ borderColor: '#2E3542' }}>
         <div>
           <div className="flex items-center gap-2 mb-1">
             {analysisResults.totalErrors === 0 ? (
-              <CheckCircle className="w-4 h-4" style={{ color: '#60a5fa' }} />
+              <CheckCircle className="w-4 h-4" style={{ color: '#F2686C' }} />
             ) : (
-              <AlertCircle className="w-4 h-4" style={{ color: '#60a5fa' }} />
+              <AlertCircle className="w-4 h-4" style={{ color: '#F2686C' }} />
             )}
-            <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>
+            <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>
               Analysis Report
             </h2>
           </div>
-          <p className="text-[11px] ml-6" style={{ color: '#9ca3af' }}>
+          <p className="text-[11px] ml-6" style={{ color: '#9AA4B2' }}>
             {analysisResults.totalErrors === 0 
               ? '🎉 Excellent! Your product listing is fully optimized with no errors.' 
               : `⚠️ Found ${analysisResults.totalErrors} error(s) that need your attention.`}
@@ -63,10 +63,10 @@ export default function AnalysisReport({ analysisResults }) {
         </div>
         <div className="px-3 py-1 rounded-lg font-bold text-xs" style={{
           background: analysisResults.totalErrors === 0 
-            ? 'rgba(96, 165, 250, 0.2)' 
-            : 'rgba(96, 165, 250, 0.2)',
-          color: analysisResults.totalErrors === 0 ? '#60a5fa' : '#60a5fa',
-          border: `1px solid ${analysisResults.totalErrors === 0 ? 'rgba(96, 165, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)'}`
+            ? 'rgba(242, 104, 108, 0.2)' 
+            : 'rgba(242, 104, 108, 0.2)',
+          color: analysisResults.totalErrors === 0 ? '#F2686C' : '#F2686C',
+          border: `1px solid ${analysisResults.totalErrors === 0 ? 'rgba(242, 104, 108, 0.3)' : 'rgba(242, 104, 108, 0.3)'}`
         }}>
           {analysisResults.totalErrors === 0 ? '✓ All Good' : `✗ ${analysisResults.totalErrors} Error(s)`}
         </div>
@@ -75,25 +75,25 @@ export default function AnalysisReport({ analysisResults }) {
       {/* Title Results */}
       {analysisResults.ranking?.TitleResult && (
         <div className="mb-2 rounded-lg p-1" style={{ 
-          border: `1px solid ${titleHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`, 
-          background: titleHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#21262d'
+          border: `1px solid ${titleHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`, 
+          background: titleHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#1B202A'
         }}>
           <button
             onClick={() => toggleSection('title')}
             className="w-full flex items-center justify-between p-2 rounded-lg transition-all duration-300"
             style={{ 
-              background: titleHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22',
-              border: `1px solid ${titleHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`
+              background: titleHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922',
+              border: `1px solid ${titleHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = titleHasErrors ? 'rgba(96, 165, 250, 0.15)' : '#21262d'}
-            onMouseLeave={(e) => e.currentTarget.style.background = titleHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22'}
+            onMouseEnter={(e) => e.currentTarget.style.background = titleHasErrors ? 'rgba(242, 104, 108, 0.15)' : '#1B202A'}
+            onMouseLeave={(e) => e.currentTarget.style.background = titleHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922'}
           >
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4" style={{ color: titleHasErrors ? '#60a5fa' : '#60a5fa' }} />
+              <FileText className="w-4 h-4" style={{ color: titleHasErrors ? '#F2686C' : '#F2686C' }} />
               <div>
-                <h3 className="text-xs font-bold" style={{ color: '#f3f4f6' }}>Product Title</h3>
+                <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Product Title</h3>
                 {titleHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#60a5fa' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -101,9 +101,9 @@ export default function AnalysisReport({ analysisResults }) {
               </div>
             </div>
             {expandedSections.title ? (
-              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: titleHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: titleHasErrors ? '#F2686C' : '#9AA4B2' }} />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: titleHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: titleHasErrors ? '#F2686C' : '#9AA4B2' }} />
             )}
           </button>
           {expandedSections.title && (
@@ -125,18 +125,18 @@ export default function AnalysisReport({ analysisResults }) {
                     animate={{ opacity: 1, x: 0 }}
                     className="p-2 rounded-lg"
                     style={{ 
-                      background: isError ? 'rgba(96, 165, 250, 0.1)' : 'rgba(96, 165, 250, 0.1)',
-                      border: `1px solid ${isError ? 'rgba(96, 165, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)'}`
+                      background: isError ? 'rgba(242, 104, 108, 0.1)' : 'rgba(242, 104, 108, 0.1)',
+                      border: `1px solid ${isError ? 'rgba(242, 104, 108, 0.3)' : 'rgba(242, 104, 108, 0.3)'}`
                     }}
                   >
                     <div className="flex items-start gap-2">
                       {isError ? (
-                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       ) : (
-                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       )}
                       <div className="flex-1">
-                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#f3f4f6' }}>
+                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#F8FAFC' }}>
                           {check === 'charLim' && 'Character Limit'}
                           {check === 'RestictedWords' && 'Restricted Words'}
                           {check === 'checkSpecialCharacters' && 'Special Characters'}
@@ -144,11 +144,11 @@ export default function AnalysisReport({ analysisResults }) {
                           {check === 'capitalization' && 'Capitalization'}
                           {check === 'spelledOutNumbers' && 'Number Formatting'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.Message}</p>
+                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
-                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#21262d', borderTop: '1px solid #30363d' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#f3f4f6' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.HowTOSolve}</p>
+                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
+                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -164,25 +164,25 @@ export default function AnalysisReport({ analysisResults }) {
       {/* Bullet Points Results */}
       {analysisResults.ranking?.BulletPoints && (
         <div className="mb-2 rounded-lg p-1" style={{ 
-          border: `1px solid ${bulletsHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`, 
-          background: bulletsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#21262d'
+          border: `1px solid ${bulletsHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`, 
+          background: bulletsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#1B202A'
         }}>
           <button
             onClick={() => toggleSection('bullets')}
             className="w-full flex items-center justify-between p-2 rounded-lg transition-all duration-300"
             style={{ 
-              background: bulletsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22',
-              border: `1px solid ${bulletsHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`
+              background: bulletsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922',
+              border: `1px solid ${bulletsHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = bulletsHasErrors ? 'rgba(96, 165, 250, 0.15)' : '#21262d'}
-            onMouseLeave={(e) => e.currentTarget.style.background = bulletsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22'}
+            onMouseEnter={(e) => e.currentTarget.style.background = bulletsHasErrors ? 'rgba(242, 104, 108, 0.15)' : '#1B202A'}
+            onMouseLeave={(e) => e.currentTarget.style.background = bulletsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922'}
           >
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4" style={{ color: bulletsHasErrors ? '#60a5fa' : '#60a5fa' }} />
+              <FileText className="w-4 h-4" style={{ color: bulletsHasErrors ? '#F2686C' : '#F2686C' }} />
               <div>
-                <h3 className="text-xs font-bold" style={{ color: '#f3f4f6' }}>Bullet Points</h3>
+                <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Bullet Points</h3>
                 {bulletsHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#60a5fa' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -190,9 +190,9 @@ export default function AnalysisReport({ analysisResults }) {
               </div>
             </div>
             {expandedSections.bullets ? (
-              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: bulletsHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: bulletsHasErrors ? '#F2686C' : '#9AA4B2' }} />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: bulletsHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: bulletsHasErrors ? '#F2686C' : '#9AA4B2' }} />
             )}
           </button>
           {expandedSections.bullets && (
@@ -213,27 +213,27 @@ export default function AnalysisReport({ analysisResults }) {
                     animate={{ opacity: 1, x: 0 }}
                     className="p-2 rounded-lg"
                     style={{ 
-                      background: isError ? 'rgba(96, 165, 250, 0.1)' : 'rgba(96, 165, 250, 0.1)',
-                      border: `1px solid ${isError ? 'rgba(96, 165, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)'}`
+                      background: isError ? 'rgba(242, 104, 108, 0.1)' : 'rgba(242, 104, 108, 0.1)',
+                      border: `1px solid ${isError ? 'rgba(242, 104, 108, 0.3)' : 'rgba(242, 104, 108, 0.3)'}`
                     }}
                   >
                     <div className="flex items-start gap-2">
                       {isError ? (
-                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       ) : (
-                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       )}
                       <div className="flex-1">
-                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#f3f4f6' }}>
+                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#F8FAFC' }}>
                           {check === 'charLim' && 'Character Limit'}
                           {check === 'RestictedWords' && 'Restricted Words'}
                           {check === 'checkSpecialCharacters' && 'Special Characters'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.Message}</p>
+                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
-                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#21262d', borderTop: '1px solid #30363d' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#f3f4f6' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.HowTOSolve}</p>
+                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
+                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -249,25 +249,25 @@ export default function AnalysisReport({ analysisResults }) {
       {/* Description Results */}
       {analysisResults.ranking?.Description && (
         <div className="mb-2 rounded-lg p-1" style={{ 
-          border: `1px solid ${descriptionHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`, 
-          background: descriptionHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#21262d'
+          border: `1px solid ${descriptionHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`, 
+          background: descriptionHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#1B202A'
         }}>
           <button
             onClick={() => toggleSection('description')}
             className="w-full flex items-center justify-between p-2 rounded-lg transition-all duration-300"
             style={{ 
-              background: descriptionHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22',
-              border: `1px solid ${descriptionHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`
+              background: descriptionHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922',
+              border: `1px solid ${descriptionHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = descriptionHasErrors ? 'rgba(96, 165, 250, 0.15)' : '#21262d'}
-            onMouseLeave={(e) => e.currentTarget.style.background = descriptionHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22'}
+            onMouseEnter={(e) => e.currentTarget.style.background = descriptionHasErrors ? 'rgba(242, 104, 108, 0.15)' : '#1B202A'}
+            onMouseLeave={(e) => e.currentTarget.style.background = descriptionHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922'}
           >
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4" style={{ color: descriptionHasErrors ? '#60a5fa' : '#60a5fa' }} />
+              <FileText className="w-4 h-4" style={{ color: descriptionHasErrors ? '#F2686C' : '#F2686C' }} />
               <div>
-                <h3 className="text-xs font-bold" style={{ color: '#f3f4f6' }}>Product Description</h3>
+                <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Product Description</h3>
                 {descriptionHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#60a5fa' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -275,9 +275,9 @@ export default function AnalysisReport({ analysisResults }) {
               </div>
             </div>
             {expandedSections.description ? (
-              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: descriptionHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: descriptionHasErrors ? '#F2686C' : '#9AA4B2' }} />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: descriptionHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: descriptionHasErrors ? '#F2686C' : '#9AA4B2' }} />
             )}
           </button>
           {expandedSections.description && (
@@ -298,30 +298,30 @@ export default function AnalysisReport({ analysisResults }) {
                     animate={{ opacity: 1, x: 0 }}
                     className="p-2 rounded-lg"
                     style={{ 
-                      background: isError ? 'rgba(96, 165, 250, 0.1)' : 'rgba(96, 165, 250, 0.1)',
-                      border: `1px solid ${isError ? 'rgba(96, 165, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)'}`
+                      background: isError ? 'rgba(242, 104, 108, 0.1)' : 'rgba(242, 104, 108, 0.1)',
+                      border: `1px solid ${isError ? 'rgba(242, 104, 108, 0.3)' : 'rgba(242, 104, 108, 0.3)'}`
                     }}
                   >
                     <div className="flex items-start gap-2">
                       {isError ? (
-                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       ) : (
-                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       )}
                       <div className="flex-1">
-                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#f3f4f6' }}>
+                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#F8FAFC' }}>
                           {check === 'charLim' && 'Character Limit'}
                           {check === 'RestictedWords' && 'Restricted Words'}
                           {check === 'checkSpecialCharacters' && 'Special Characters'}
                           {checkResult.PointNumber && (
-                            <span className="font-normal" style={{ color: '#9ca3af' }}> (Paragraph {checkResult.PointNumber})</span>
+                            <span className="font-normal" style={{ color: '#9AA4B2' }}> (Paragraph {checkResult.PointNumber})</span>
                           )}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.Message}</p>
+                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
-                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#21262d', borderTop: '1px solid #30363d' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#f3f4f6' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.HowTOSolve}</p>
+                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
+                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -337,25 +337,25 @@ export default function AnalysisReport({ analysisResults }) {
       {/* Backend Keywords Results */}
       {analysisResults.backendKeywords && (
         <div className="mb-2 rounded-lg p-1" style={{ 
-          border: `1px solid ${backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`, 
-          background: backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#21262d'
+          border: `1px solid ${backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`, 
+          background: backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#1B202A'
         }}>
           <button
             onClick={() => toggleSection('backendKeywords')}
             className="w-full flex items-center justify-between p-2 rounded-lg transition-all duration-300"
             style={{ 
-              background: backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22',
-              border: `1px solid ${backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.3)' : '#30363d'}`
+              background: backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922',
+              border: `1px solid ${backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.3)' : '#2E3542'}`
             }}
-            onMouseEnter={(e) => e.currentTarget.style.background = backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.15)' : '#21262d'}
-            onMouseLeave={(e) => e.currentTarget.style.background = backendKeywordsHasErrors ? 'rgba(96, 165, 250, 0.1)' : '#161b22'}
+            onMouseEnter={(e) => e.currentTarget.style.background = backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.15)' : '#1B202A'}
+            onMouseLeave={(e) => e.currentTarget.style.background = backendKeywordsHasErrors ? 'rgba(242, 104, 108, 0.1)' : '#151922'}
           >
             <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4" style={{ color: backendKeywordsHasErrors ? '#60a5fa' : '#60a5fa' }} />
+              <Tag className="w-4 h-4" style={{ color: backendKeywordsHasErrors ? '#F2686C' : '#F2686C' }} />
               <div>
-                <h3 className="text-xs font-bold" style={{ color: '#f3f4f6' }}>Backend Keywords</h3>
+                <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Backend Keywords</h3>
                 {backendKeywordsHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#60a5fa' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -363,9 +363,9 @@ export default function AnalysisReport({ analysisResults }) {
               </div>
             </div>
             {expandedSections.backendKeywords ? (
-              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: backendKeywordsHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronUp className="w-3.5 h-3.5 transition-transform" style={{ color: backendKeywordsHasErrors ? '#F2686C' : '#9AA4B2' }} />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: backendKeywordsHasErrors ? '#60a5fa' : '#9ca3af' }} />
+              <ChevronDown className="w-3.5 h-3.5 transition-transform" style={{ color: backendKeywordsHasErrors ? '#F2686C' : '#9AA4B2' }} />
             )}
           </button>
           {expandedSections.backendKeywords && (
@@ -386,26 +386,26 @@ export default function AnalysisReport({ analysisResults }) {
                     animate={{ opacity: 1, x: 0 }}
                     className="p-2 rounded-lg"
                     style={{ 
-                      background: isError ? 'rgba(96, 165, 250, 0.1)' : 'rgba(96, 165, 250, 0.1)',
-                      border: `1px solid ${isError ? 'rgba(96, 165, 250, 0.3)' : 'rgba(96, 165, 250, 0.3)'}`
+                      background: isError ? 'rgba(242, 104, 108, 0.1)' : 'rgba(242, 104, 108, 0.1)',
+                      border: `1px solid ${isError ? 'rgba(242, 104, 108, 0.3)' : 'rgba(242, 104, 108, 0.3)'}`
                     }}
                   >
                     <div className="flex items-start gap-2">
                       {isError ? (
-                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <XCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       ) : (
-                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#60a5fa' }} />
+                        <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                       )}
                       <div className="flex-1">
-                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#f3f4f6' }}>
+                        <h4 className="font-bold mb-1 text-xs" style={{ color: '#F8FAFC' }}>
                           {check === 'charLim' && 'Character Limit'}
                           {check === 'dublicateWords' && 'Duplicate Words'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.Message}</p>
+                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
-                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#21262d', borderTop: '1px solid #30363d' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#f3f4f6' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9ca3af' }}>{checkResult.HowTOSolve}</p>
+                          <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
+                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>

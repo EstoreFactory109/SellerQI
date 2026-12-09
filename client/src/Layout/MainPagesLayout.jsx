@@ -125,7 +125,7 @@ const MainPagesLayout = () => {
   }, [location.pathname, location.search])
 
   return (
-    <div className='flex min-h-screen w-full overflow-x-hidden bg-[#1a1a1a]'>
+    <div className='flex min-h-screen w-full overflow-x-hidden bg-[#0E1116]'>
         <LeftNavSection  />
         <LeftNavSectionForTablet/>
         <section className='relative flex-1 min-w-0 h-[100vh] flex flex-col overflow-x-hidden'>
@@ -180,14 +180,14 @@ const MainPagesLayout = () => {
                     className="flex items-center gap-2 rounded-full shadow-2xl transition-colors"
                     style={{
                         padding: '10px 16px 10px 11px',
-                        border: '1px solid rgba(59,130,246,.45)',
+                        border: '1px solid rgba(229, 72, 77,.45)',
                         background: COLORS.surface,
                         color: COLORS.textPrimary,
                     }}
                 >
                     <span
                         className="w-[22px] h-[22px] rounded-md flex items-center justify-center text-xs font-bold"
-                        style={{ background: COLORS.accent, color: '#061021' }}
+                        style={{ background: COLORS.accent, color: '#fff' }}
                     >
                         Q
                     </span>

@@ -29,7 +29,7 @@ export default function EsfAccessReminder() {
       role="region"
       aria-label="Share your Seller Central access"
       className="mb-3 rounded-xl border px-4 py-3 flex flex-wrap items-center gap-3"
-      style={{ borderColor: 'rgba(245,166,35,0.40)', background: 'rgba(245,166,35,0.10)' }}
+      style={{ borderColor: 'rgba(247, 144, 9,0.40)', background: 'rgba(247, 144, 9,0.10)' }}
     >
       <KeyRound size={18} className="flex-shrink-0" style={{ color: COLORS.watch }} />
       <p className="m-0 flex-1 min-w-0 text-sm" style={{ color: COLORS.textPrimary }}>
@@ -38,7 +38,7 @@ export default function EsfAccessReminder() {
       <Link
         to="/fix-it/share-access"
         className="px-3 py-1.5 rounded-lg text-xs font-semibold"
-        style={{ background: COLORS.watch, color: '#061021' }}
+        style={{ background: COLORS.watch, color: '#fff' }}
       >
         Show me how
       </Link>

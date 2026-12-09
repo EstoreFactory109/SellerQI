@@ -31,7 +31,7 @@ async function prepare(planId, body) {
 const Step = ({ n, title, done, children }) => (
   <section className="rounded-xl border p-4" style={card}>
     <h3 className="m-0 mb-3 text-sm font-semibold flex items-center gap-2" style={{ color: COLORS.textPrimary }}>
-      <span className="inline-flex w-6 h-6 rounded-full items-center justify-center text-xs" style={{ background: done ? 'rgba(34,197,94,.15)' : COLORS.surfaceElevated, color: done ? COLORS.good : COLORS.textSecondary }}>{done ? '✓' : n}</span>
+      <span className="inline-flex w-6 h-6 rounded-full items-center justify-center text-xs" style={{ background: done ? 'rgba(18, 183, 106,.15)' : COLORS.surfaceElevated, color: done ? COLORS.good : COLORS.textSecondary }}>{done ? '✓' : n}</span>
       {title}
     </h3>
     {children}

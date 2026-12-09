@@ -197,7 +197,7 @@ const FbmOrders = () => {
                       <td className="px-4 py-3" style={{ color: COLORS.textPrimary }}>{o.itemsUnshipped}</td>
                       <td className="px-4 py-3" style={{ color: COLORS.textSecondary }}>{o.shipServiceLevel}</td>
                       <td className="px-4 py-3 text-right">
-                        <button type="button" onClick={() => setOpen(o.orderId)} className="px-3 py-1.5 rounded-lg text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>Open</button>
+                        <button type="button" onClick={() => setOpen(o.orderId)} className="px-3 py-1.5 rounded-lg text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>Open</button>
                       </td>
                     </tr>
                   );

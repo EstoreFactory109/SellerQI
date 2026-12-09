@@ -11,7 +11,7 @@ export default function FooterActions({ leftLabel, onLeft, rightLabel, onRight, 
         <button
           type="button"
           onClick={onLeft}
-          className="flex-1 py-2.5 px-4 bg-[#21262d] hover:bg-[#30363d] text-gray-200 rounded-xl font-semibold border border-[#30363d] transition-colors"
+          className="flex-1 py-2.5 px-4 bg-[#1B202A] hover:bg-[#2E3542] text-gray-200 rounded-xl font-semibold border border-[#2E3542] transition-colors"
         >
           {leftLabel}
         </button>

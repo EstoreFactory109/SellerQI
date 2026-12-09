@@ -172,7 +172,7 @@ const PhoneRequiredModal = ({ forceShow = false, onDone }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-[#111827]/60 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[200] bg-[#151922]/60 backdrop-blur-[2px]"
             aria-hidden
           />
           <div className="fixed inset-0 z-[201] flex items-center justify-center p-4">
@@ -184,9 +184,9 @@ const PhoneRequiredModal = ({ forceShow = false, onDone }) => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="phone-modal-title"
-              className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-2xl p-6 sm:p-8 max-w-md w-full relative overflow-hidden"
+              className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-2xl p-6 sm:p-8 max-w-md w-full relative overflow-hidden"
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#60a5fa] via-[#a78bfa] to-[#22d3ee]" />
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#F2686C] via-[#8992d4] to-[#2E90FA]" />
 
               {!isMandatory && (
                 <button
@@ -199,14 +199,14 @@ const PhoneRequiredModal = ({ forceShow = false, onDone }) => {
                 </button>
               )}
 
-              <div className="w-14 h-14 bg-[#21262d] border border-[#30363d] rounded-full flex items-center justify-center mb-5">
-                <Phone className="w-7 h-7 text-[#60a5fa]" />
+              <div className="w-14 h-14 bg-[#1B202A] border border-[#2E3542] rounded-full flex items-center justify-center mb-5">
+                <Phone className="w-7 h-7 text-[#F2686C]" />
               </div>
 
-              <h2 id="phone-modal-title" className="text-xl font-bold text-[#e6edf3] mb-2">
+              <h2 id="phone-modal-title" className="text-xl font-bold text-[#F8FAFC] mb-2">
                 {isMissing ? 'Add your phone number' : 'Confirm your country code'}
               </h2>
-              <p className="text-sm text-[#9ca3af] leading-relaxed mb-6">
+              <p className="text-sm text-[#9AA4B2] leading-relaxed mb-6">
                 {isMissing
                   ? 'You signed up with Google, so we never got your phone number. Add it so we can reach you about your account and your Amazon data.'
                   : 'Your number is saved without a country code. Pick your country so we can reach you on the right number.'}
@@ -252,7 +252,7 @@ const PhoneRequiredModal = ({ forceShow = false, onDone }) => {
                     type="button"
                     onClick={handleLater}
                     disabled={saving}
-                    className="flex-1 px-4 py-2.5 rounded-lg border border-[#30363d] text-sm font-medium text-[#9ca3af] hover:text-[#e6edf3] hover:border-gray-500 transition-colors disabled:opacity-50"
+                    className="flex-1 px-4 py-2.5 rounded-lg border border-[#2E3542] text-sm font-medium text-[#9AA4B2] hover:text-[#F8FAFC] hover:border-gray-500 transition-colors disabled:opacity-50"
                   >
                     Later
                   </button>
@@ -261,7 +261,7 @@ const PhoneRequiredModal = ({ forceShow = false, onDone }) => {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex-1 px-4 py-2.5 rounded-lg bg-[#60a5fa] text-sm font-semibold text-[#0d1117] hover:bg-[#7cb6fb] transition-colors disabled:opacity-60"
+                  className="flex-1 px-4 py-2.5 rounded-lg bg-[#F2686C] text-sm font-semibold text-white hover:bg-[#F2686C] transition-colors disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Save number'}
                 </button>

@@ -48,7 +48,7 @@ export default function AgencyPassword() {
   };
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
       <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
           <div className="w-2 h-6 bg-blue-400 rounded-full" />
@@ -81,7 +81,7 @@ export default function AgencyPassword() {
                 type={showCurrent ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0d0d0d] border border-[#30363d] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
                 placeholder="Enter current password"
                 autoComplete="current-password"
               />
@@ -102,7 +102,7 @@ export default function AgencyPassword() {
                 type={showNew ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0d0d0d] border border-[#30363d] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
               />
@@ -123,7 +123,7 @@ export default function AgencyPassword() {
                 type={showConfirm ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0d0d0d] border border-[#30363d] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
+                className="w-full pl-10 pr-10 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-100 focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500"
                 placeholder="Confirm new password"
                 autoComplete="new-password"
               />

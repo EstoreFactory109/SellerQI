@@ -11,9 +11,9 @@ export default function AuthError() {
   const errorMessage = error || 'Something went wrong while connecting to Amazon. Please try again.';
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#1a1a1a] px-4 py-12">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#0E1116] px-4 py-12">
       <div className="relative w-full max-w-lg">
-        <div className="bg-[#161b22] backdrop-blur-sm shadow-xl rounded-2xl border border-[#30363d] p-8 md:p-10 text-center">
+        <div className="bg-[#151922] backdrop-blur-sm shadow-xl rounded-2xl border border-[#2E3542] p-8 md:p-10 text-center">
           {/* Icon */}
           <div className="mb-6">
             <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-red-500/20 ring-4 ring-red-500/10">
@@ -39,7 +39,7 @@ export default function AuthError() {
             )}
           </div>
 
-          <div className="bg-[#21262d] border border-[#30363d] rounded-xl p-4 mb-8 text-left">
+          <div className="bg-[#1B202A] border border-[#2E3542] rounded-xl p-4 mb-8 text-left">
             <h3 className="text-sm font-semibold text-gray-200 mb-2 flex items-center gap-2">
               <Link2 className="h-4 w-4 text-blue-400" />
               What you can do
@@ -55,7 +55,7 @@ export default function AuthError() {
           <div className="space-y-3">
             <button
               onClick={() => navigate('/connect-to-amazon')}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/30"
+              className="w-full bg-[#E5484D] hover:from-blue-500 hover:to-blue-600 text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/30"
             >
               <ArrowLeft className="w-5 h-5" />
               Back to Connect to Amazon
@@ -64,7 +64,7 @@ export default function AuthError() {
             {canRetry !== false && (
               <button
                 onClick={() => navigate('/connect-accounts')}
-                className="w-full bg-[#21262d] hover:bg-[#1c2128] text-gray-300 font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 border border-[#30363d]"
+                className="w-full bg-[#1B202A] hover:bg-[#1B202A] text-gray-300 font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 border border-[#2E3542]"
               >
                 <RefreshCcw className="w-4 h-4" />
                 Try connecting again
@@ -72,7 +72,7 @@ export default function AuthError() {
             )}
           </div>
 
-          <p className="mt-8 pt-6 border-t border-[#30363d] text-xs text-gray-500">
+          <p className="mt-8 pt-6 border-t border-[#2E3542] text-xs text-gray-500">
             Need help?{' '}
             <a href="mailto:support@sellerqi.com" className="text-blue-400 hover:text-blue-300 hover:underline font-medium">
               support@sellerqi.com

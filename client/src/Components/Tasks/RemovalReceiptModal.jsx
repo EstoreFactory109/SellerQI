@@ -254,7 +254,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
               onClick={submit}
               disabled={saving || loading || invalidKeys.size > 0}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: COLORS.accent, color: '#061021' }}
+              style={{ background: COLORS.accent, color: '#fff' }}
             >
               {saving ? 'Saving…' : 'Confirm'}
             </button>

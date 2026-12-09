@@ -40,12 +40,12 @@ const mkPlaceholderImage = (label) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#111827"/>
+      <stop offset="0" stop-color="#E5484D"/>
+      <stop offset="1" stop-color="#151922"/>
     </linearGradient>
   </defs>
   <rect width="200" height="200" rx="22" fill="url(#g)"/>
-  <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="14" fill="#e5e7eb" font-weight="700">${safeLabel}</text>
+  <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="14" fill="#D5DAE1" font-weight="700">${safeLabel}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };

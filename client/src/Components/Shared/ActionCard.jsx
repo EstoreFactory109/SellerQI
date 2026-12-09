@@ -60,7 +60,7 @@ const ActionCard = ({ rank, status, title, badge, why, value, valueLabel, ctaLab
             type="button"
             onClick={onCta}
             className={`${CTA_BTN_WIDTH} flex-none px-2 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap text-center truncate transition-colors`}
-            style={{ background: COLORS.accent, color: '#061021' }}
+            style={{ background: COLORS.accent, color: '#fff' }}
           >
             {ctaLabel}
           </button>

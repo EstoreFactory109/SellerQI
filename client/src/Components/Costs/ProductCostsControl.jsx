@@ -86,7 +86,7 @@ export default function ProductCostsControl({ isAll = false, autoOpen = true }) 
         {loaded && summary.required > 0 && (
           <span
             className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-            style={{ background: summary.missing > 0 ? 'rgba(245,166,35,.15)' : 'rgba(34,197,94,.15)', color: summary.missing > 0 ? COLORS.watch : COLORS.good }}
+            style={{ background: summary.missing > 0 ? 'rgba(247, 144, 9,.15)' : 'rgba(18, 183, 106,.15)', color: summary.missing > 0 ? COLORS.watch : COLORS.good }}
             data-testid="costs-badge"
           >
             {summary.missing > 0 ? `${summary.missing} missing` : 'Complete'}

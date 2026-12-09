@@ -93,7 +93,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
       aria-labelledby="esf-clients-title"
     >
       <div
-        className="bg-[#101722] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
+        className="bg-[#151922] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10 shrink-0">
@@ -159,7 +159,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                 <span className="tabular-nums">{clients.length}</span> clients allocated
               </p>
 
-              <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 p-2 max-h-[320px] overflow-y-auto">
+              <div className="rounded-xl border border-white/10 bg-[#0E1116]/70 p-2 max-h-[320px] overflow-y-auto">
                 {visible.length === 0 ? (
                   <p className="py-8 text-center text-sm text-gray-500">
                     {search ? 'No clients match.' : 'There are no clients in the portal yet.'}

@@ -138,7 +138,7 @@ const LeftNavSection = () => {
             )}
             
             {/* Mobile Menu */}
-            <aside className="h-screen w-2/5 lg:w-1/5 shadow-xl border-r border-gray-200/80 font-roboto bg-gradient-to-b from-white to-gray-50/30 block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out backdrop-blur-sm " style={{ left: position }}>
+            <aside className="h-screen w-2/5 lg:w-1/5 shadow-xl border-r bb-aside block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out " style={{ left: position }}>
             {/* Logo Section */}
             <div className="w-full px-4 py-8 flex-shrink-0">
                 <div className="flex items-center justify-between">
@@ -152,10 +152,10 @@ const LeftNavSection = () => {
                     />
                     <button
                         onClick={() => dispatch(setPosition("-100%"))}
-                        className="p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors duration-200 touch-manipulation"
+                        className="p-2 rounded-lg hover:bg-[#242A35] active:bg-[#2E3542] transition-colors duration-200 touch-manipulation"
                         aria-label="Close mobile menu"
                     >
-                        <X className="w-5 h-5 text-gray-600" />
+                        <X className="w-5 h-5 text-[#9AA4B2]" />
                     </button>
                 </div>
             </div>
@@ -164,7 +164,7 @@ const LeftNavSection = () => {
             <div className="w-full overflow-y-auto flex-1 scrollbar-hide">
                 <div className="px-3 py-4">
                     <div className="mb-6">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-2">Navigation</p>
+                        <p className="text-xs font-semibold text-[#9AA4B2] uppercase tracking-wider mb-4 px-2">Navigation</p>
                         <div className="space-y-1">
                             {/* Dashboard - For PRO/AGENCY users and expired trial users */}
                             {(!isLiteUser || isPremiumLocked) && (
@@ -173,18 +173,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-blue-50 group-hover:bg-blue-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <LayoutDashboard className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-blue-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Dashboard</span>
@@ -203,18 +203,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-purple-50 group-hover:bg-purple-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <Bot className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-purple-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Amazon Copilot</span>
@@ -233,18 +233,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-cyan-50 group-hover:bg-cyan-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <Package className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-cyan-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Your Products</span>
@@ -263,8 +263,8 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 ${
                                             isIssuesPage && currentTab === 'account'
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
@@ -273,12 +273,12 @@ const LeftNavSection = () => {
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
                                                 isActive
                                                     ? 'bg-white/20' 
-                                                    : 'bg-orange-50 group-hover:bg-orange-100'
+                                                    : 'bg-[#F79009]/10 group-hover:bg-[#F79009]/15'
                                             }`}>
                                                 <BadgeAlert className={`w-3.5 h-3.5 transition-colors duration-300 ${
                                                     isActive
                                                         ? 'text-white' 
-                                                        : 'text-orange-600'
+                                                        : 'text-[#FDB022]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Account Issues</span>
@@ -296,20 +296,20 @@ const LeftNavSection = () => {
                                 <div
                                     className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 ${
                                         isSponsoredAdsPage
-                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                            : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                            ? 'bb-nav-item is-active text-white'
+                                            : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                     }`}
                                     onClick={handleSponsoredAdsClick}
                                 >
                                     <div className={`p-1 rounded-lg transition-colors duration-300 ${
                                         isSponsoredAdsPage 
                                             ? 'bg-white/20' 
-                                            : 'bg-green-50 group-hover:bg-green-100'
+                                            : 'bg-[#12B76A]/10 group-hover:bg-[#12B76A]/15'
                                     }`}>
                                         <LaptopMinimalCheck className={`w-3.5 h-3.5 transition-colors duration-300 ${
                                             isSponsoredAdsPage 
                                                 ? 'text-white' 
-                                                : 'text-green-600'
+                                                : 'text-[#32D583]'
                                         }`}/>
                                     </div>
                                     <span className="font-medium flex-1">Sponsored Ads</span>
@@ -348,8 +348,8 @@ const LeftNavSection = () => {
                                                     className={({ isActive }) =>
                                                         `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                             isActive
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                         }`
                                                     }
                                                 >
@@ -368,8 +368,8 @@ const LeftNavSection = () => {
                                                     className={({ isActive }) =>
                                                         `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                             isActive
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                         }`
                                                     }
                                                 >
@@ -390,18 +390,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-purple-50 group-hover:bg-purple-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <ChartLine className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-purple-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Profitability</span>
@@ -420,18 +420,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-emerald-50 group-hover:bg-emerald-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#12B76A]/10 group-hover:bg-[#12B76A]/15'
                                             }`}>
                                                 <DollarSign className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-emerald-600'
+                                                    isActive ? 'text-white' : 'text-[#32D583]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Reimbursement</span>
@@ -450,18 +450,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-indigo-50 group-hover:bg-indigo-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <ClipboardPlus className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-indigo-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Tasks</span>
@@ -480,18 +480,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-pink-50 group-hover:bg-pink-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15'
                                             }`}>
                                                 <Calendar className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-pink-600'
+                                                    isActive ? 'text-white' : 'text-[#F2686C]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium">Ecommerce Calendar</span>
@@ -507,18 +507,18 @@ const LeftNavSection = () => {
                                     className={({ isActive }) =>
                                         `group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 ${
                                             isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                                : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                                ? 'bb-nav-item is-active text-white'
+                                                : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                         }`
                                     }
                                 >
                                     {({ isActive }) => (
                                         <>
                                             <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                                isActive ? 'bg-white/20' : 'bg-amber-50 group-hover:bg-amber-100'
+                                                isActive ? 'bg-white/20' : 'bg-[#F79009]/10 group-hover:bg-[#F79009]/15'
                                             }`}>
                                                 <Clock8 className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                                    isActive ? 'text-white' : 'text-amber-600'
+                                                    isActive ? 'text-white' : 'text-[#FDB022]'
                                                 }`}/>
                                             </div>
                                             <span className="font-medium flex-1">Accounts History</span>
@@ -534,7 +534,7 @@ const LeftNavSection = () => {
 
                     {/* Divider - Hidden for agency admin viewing client */}
                     {!isAgencyAdminViewingClient && (
-                    <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent my-6"></div>
+                    <div className="h-px bg-gradient-to-r from-transparent via-[#2E3542] to-transparent my-6"></div>
                     )}
 
                     {/* Book Consultation Button - Hidden for agency admin viewing client */}
@@ -542,7 +542,7 @@ const LeftNavSection = () => {
                     <div className="mb-4">
                         <NavLink
                             to="/seller-central-checker-demo/consultation"
-                            className="group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 bg-gradient-to-r from-orange-400 to-amber-500 text-white shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/40 hover:scale-[1.02] hover:from-orange-500 hover:to-amber-600 transform"
+                            className="group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 bg-[#F79009] text-white shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/40 hover:scale-[1.02] hover:from-orange-500 hover:to-amber-600 transform"
                         >
                             <div className="p-1 rounded-lg transition-colors duration-300 bg-white/20 group-hover:bg-white/30">
                                 <Calendar className="w-3.5 h-3.5 transition-colors duration-300 text-white"/>
@@ -556,23 +556,23 @@ const LeftNavSection = () => {
                     {/* Settings Section - Hidden for agency admin viewing client */}
                     {!isAgencyAdminViewingClient && (
                     <div className="mb-6">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-2">Settings</p>
+                        <p className="text-xs font-semibold text-[#9AA4B2] uppercase tracking-wider mb-4 px-2">Settings</p>
                         
                         {/* Settings with Dropdown */}
                         <div className="space-y-1">
                             <div
                                 className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 ${
                                     isSettingsPage
-                                        ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]'
-                                        : 'text-gray-700 hover:bg-white hover:shadow-md hover:shadow-gray-200/50 hover:text-blue-600 hover:scale-[1.01]'
+                                        ? 'bb-nav-item is-active text-white'
+                                        : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:shadow-gray-200/50 hover:text-[#F2686C] hover:scale-[1.01]'
                                 }`}
                                 onClick={handleSettingsClick}
                             >
                                 <div className={`p-1 rounded-lg transition-colors duration-300 ${
-                                    isSettingsPage ? 'bg-white/20' : 'bg-gray-50 group-hover:bg-gray-100'
+                                    isSettingsPage ? 'bg-white/20' : 'bg-[#1B202A] group-hover:bg-[#242A35]'
                                 }`}>
                                     <Settings className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                                        isSettingsPage ? 'text-white' : 'text-gray-600'
+                                        isSettingsPage ? 'text-white' : 'text-[#9AA4B2]'
                                     }`}/>
                                 </div>
                                 <span className="font-medium flex-1">Settings</span>
@@ -608,8 +608,8 @@ const LeftNavSection = () => {
                                                 className={() =>
                                                     `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                         isSettingsPage && currentSettingsTab === 'profile'
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                     }`
                                                 }
                                             >
@@ -631,8 +631,8 @@ const LeftNavSection = () => {
                                                     className={() =>
                                                         `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                             isSettingsPage && currentSettingsTab === 'account-integration'
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                         }`
                                                     }
                                                 >
@@ -655,8 +655,8 @@ const LeftNavSection = () => {
                                                     className={() =>
                                                         `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                             isSettingsPage && currentSettingsTab === 'plans-billing'
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                         }`
                                                     }
                                                 >
@@ -678,8 +678,8 @@ const LeftNavSection = () => {
                                                     className={() =>
                                                         `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                             isSettingsPage && currentSettingsTab === 'support'
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                         }`
                                                     }
                                                 >
@@ -701,8 +701,8 @@ const LeftNavSection = () => {
                                                 className={() =>
                                                     `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                         isSettingsPage && currentSettingsTab === 'plans-billing'
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-blue-600'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                     }`
                                                 }
                                             >
@@ -723,9 +723,9 @@ const LeftNavSection = () => {
                                                     className="my-2"
                                                 >
                                                     <div className="flex items-center gap-2 px-3 py-1">
-                                                        <div className="h-px bg-gradient-to-r from-purple-200 to-purple-300 flex-1"></div>
-                                                        <span className="text-[10px] font-semibold text-purple-600 uppercase tracking-wider">Admin</span>
-                                                        <div className="h-px bg-gradient-to-r from-purple-300 to-purple-200 flex-1"></div>
+                                                        <div className="h-px bg-gradient-to-r from-[#E5484D]/25 to-purple-300 flex-1"></div>
+                                                        <span className="text-[10px] font-semibold text-[#F2686C] uppercase tracking-wider">Admin</span>
+                                                        <div className="h-px bg-gradient-to-r from-purple-300 to-[#E5484D]/25 flex-1"></div>
                                                     </div>
                                                 </motion.div>
 
@@ -741,8 +741,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-user-profile'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-purple-600'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                             }`
                                                         }
                                                     >
@@ -765,8 +765,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-account-integration'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-purple-600'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                             }`
                                                         }
                                                     >
@@ -787,8 +787,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-plans-billing'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-purple-600'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                             }`
                                                         }
                                                     >
@@ -809,8 +809,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-support'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-purple-600'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                                                             }`
                                                         }
                                                     >
@@ -831,16 +831,16 @@ const LeftNavSection = () => {
 
             {/* Logout Section - Hidden for agency admin viewing client */}
             {!isAgencyAdminViewingClient && (
-            <div className="px-4 py-3 border-t border-gray-200/50 bg-gradient-to-r from-gray-50/50 to-white/50 flex-shrink-0">
+            <div className="px-4 py-3 border-t border-[#2E3542]/50 bg-gradient-to-r from-[#1B202A]/50 to-white/50 flex-shrink-0">
                 <button 
-                    className='group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 text-red-600 hover:bg-red-50 hover:shadow-md hover:shadow-red-200/50 hover:scale-[1.01] w-full'
+                    className='group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-all duration-300 text-[#F2686C] hover:bg-[#E5484D]/10 hover:shadow-md hover:shadow-red-200/50 hover:scale-[1.01] w-full'
                     onClick={(e)=>logoutUser(e)}
                 >
-                    <div className="p-1 rounded-lg bg-red-50 group-hover:bg-red-100 transition-colors duration-300">
-                        <LogOut className="w-3.5 h-3.5 text-red-600 opacity-80" />
+                    <div className="p-1 rounded-lg bg-[#E5484D]/10 group-hover:bg-[#E5484D]/15 transition-colors duration-300">
+                        <LogOut className="w-3.5 h-3.5 text-[#F2686C] opacity-80" />
                     </div>
                     <span className="font-medium">Log Out</span>
-                    {loader && <BeatLoader color="#dc2626" size={6} />}
+                    {loader && <BeatLoader color="#DC3E42" size={6} />}
                 </button>
             </div>
             )}

@@ -4,7 +4,7 @@ export default function ReasonCard({ label, selected, onSelect }) {
   return (
     <label
       className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-        selected ? 'bg-blue-500/10 border-blue-500/50' : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58]'
+        selected ? 'bg-blue-500/10 border-blue-500/50' : 'bg-[#0E1116] border-[#2E3542] hover:border-[#3A4352]'
       }`}
     >
       <input

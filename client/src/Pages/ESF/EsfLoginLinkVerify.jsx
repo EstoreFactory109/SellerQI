@@ -31,8 +31,8 @@ const EsfLoginLinkVerify = () => {
   }, [token, navigate]);
 
   return (
-    <div className="min-h-screen bg-[#0b0f17] flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-lg bg-[#101722]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 p-6">
+    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center px-4 py-8">
+      <div className="w-full max-w-lg bg-[#151922]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 p-6">
         <div className="flex justify-center mb-5">
           <img src={sellerQILogo} alt="SellerQI" className="h-9 w-auto object-contain" />
         </div>

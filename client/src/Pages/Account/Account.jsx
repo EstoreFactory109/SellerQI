@@ -17,7 +17,7 @@ const AccountHistoryPanel = () => {
   const historyInfo = accountHistoryPageData?.accountHistory || legacyHistoryInfo;
 
   return (
-    <div className="min-h-screen" style={{ background: '#1a1a1a', padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         {/* Header Section */}
         <motion.div 
@@ -26,9 +26,9 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#161b22', padding: '10px 15px', borderRadius: '6px', border: '1px solid #30363d', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <History className="w-4 h-4" style={{ color: '#60a5fa' }} />
-            <h1 className="text-base font-bold" style={{ color: '#f3f4f6' }}>
+          <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <History className="w-4 h-4" style={{ color: '#F2686C' }} />
+            <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>
               Account History
             </h1>
             <MarketplaceSwitcher className="ml-auto" />
@@ -42,16 +42,16 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6, delay: 0.1 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', overflow: 'hidden' }}>
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid #30363d' }}>
+          <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+            <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4" style={{ color: '#60a5fa' }} />
-                  <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Issues Trend Analysis</h3>
+                  <BarChart3 className="w-4 h-4" style={{ color: '#F2686C' }} />
+                  <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Issues Trend Analysis</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#3b82f6' }}></div>
-                  <span className="text-xs" style={{ color: '#9ca3af' }}>Issues Count</span>
+                  <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#E5484D' }}></div>
+                  <span className="text-xs" style={{ color: '#9AA4B2' }}>Issues Count</span>
                 </div>
               </div>
             </div>
@@ -68,11 +68,11 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', overflow: 'hidden' }}>
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid #30363d' }}>
+          <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+            <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4" style={{ color: '#60a5fa' }} />
-                <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Account Snapshot History</h3>
+                <History className="w-4 h-4" style={{ color: '#F2686C' }} />
+                <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Account Snapshot History</h3>
               </div>
             </div>
             <div style={{ padding: '8px 12px' }}>

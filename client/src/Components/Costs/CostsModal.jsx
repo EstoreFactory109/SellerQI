@@ -226,13 +226,13 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
             <button type="button" disabled={busy !== ''} onClick={() => onDownload('csv')} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold" style={{ borderColor: COLORS.border, color: COLORS.textPrimary }}>
               <Download size={14} /> Template (CSV)
             </button>
-            <button type="button" disabled={busy !== ''} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+            <button type="button" disabled={busy !== ''} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
               {busy === 'upload' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Upload costs
             </button>
             <input ref={fileRef} type="file" accept=".xlsx,.csv" className="hidden" data-testid="costs-file-input" onChange={onFile} />
           </div>
           {notice && (
-            <div role="status" className="mt-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: notice.kind === 'ok' ? 'rgba(34,197,94,.4)' : 'rgba(239,68,68,.4)', background: notice.kind === 'ok' ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)', color: COLORS.textPrimary }}>
+            <div role="status" className="mt-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: notice.kind === 'ok' ? 'rgba(18, 183, 106,.4)' : 'rgba(229, 72, 77,.4)', background: notice.kind === 'ok' ? 'rgba(18, 183, 106,.08)' : 'rgba(229, 72, 77,.08)', color: COLORS.textPrimary }}>
               <div className="flex items-center gap-2">
                 {notice.kind === 'ok' ? <CheckCircle2 size={14} style={{ color: COLORS.good }} /> : <AlertCircle size={14} style={{ color: COLORS.fix }} />}
                 <span>{notice.text}</span>
@@ -269,13 +269,13 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
                   style={{
                     color: active ? COLORS.textPrimary : COLORS.textSecondary,
                     borderColor: active ? COLORS.accent : COLORS.border,
-                    background: active ? 'rgba(59,130,246,.14)' : COLORS.surface,
+                    background: active ? 'rgba(229, 72, 77,.14)' : COLORS.surface,
                   }}
                 >
                   <span aria-hidden="true">{meta?.flag}</span>
                   <span className="sm:hidden">{m.country}</span>
                   <span className="hidden sm:inline">{meta?.domain || m.country}</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(34,197,94,.15)' : 'rgba(245,166,35,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
+                  <span className="text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(18, 183, 106,.15)' : 'rgba(247, 144, 9,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
                     {s.missing === 0 ? '✓' : `${s.costed}/${s.required}`}
                   </span>
                 </button>
@@ -304,7 +304,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
           </label>
           <div className="flex-1" />
           {pending.length > 0 && (
-            <button type="button" onClick={saveAll} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+            <button type="button" onClick={saveAll} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
               Save {pending.length} change{pending.length === 1 ? '' : 's'}
             </button>
           )}

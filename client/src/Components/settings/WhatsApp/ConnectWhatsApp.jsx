@@ -52,7 +52,7 @@ export default function ConnectWhatsApp() {
   };
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mt-6">
+    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mt-6">
       {/* Header */}
       <div className="bg-emerald-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="flex items-center gap-3 mb-1">

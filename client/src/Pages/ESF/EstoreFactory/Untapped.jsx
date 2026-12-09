@@ -28,7 +28,7 @@ import { PALETTE, dividerStyle } from '../../../Components/ESF/estoreFactoryThem
  */
 
 /** Longest first, so the bar reads big-to-small like the cards do. */
-const BAR_COLORS = [PALETTE.accent, '#2F5FCB', '#6B7684', '#4A525C', '#3B424B', '#31373F'];
+const BAR_COLORS = [PALETTE.accent, '#8992d4', '#6F7887', '#3A4352', '#3A4352', '#3A4352'];
 
 /**
  * Where "Discuss this" goes.
@@ -263,7 +263,7 @@ const Untapped = () => {
     }, [navigate]);
 
     return (
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
+        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[34px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
 
                 <header className="flex flex-col gap-2">
@@ -280,7 +280,7 @@ const Untapped = () => {
                 {!loading && !loadError && total > 0 && (
                     <section
                         className="rounded-lg flex flex-col md:flex-row md:items-end gap-[52px]"
-                        style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(59,130,246,.08) 0%, rgba(20,22,26,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '26px 28px 24px' }}
+                        style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(229, 72, 77,.08) 0%, rgba(14, 17, 22,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '26px 28px 24px' }}
                     >
                         <div className="flex-none flex flex-col gap-[7px]">
                             <span className="text-[11.5px] tracking-[.06em]" style={{ color: PALETTE.textMuted }}>IDENTIFIED UPSIDE</span>

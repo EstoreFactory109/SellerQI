@@ -1314,7 +1314,7 @@ const ProfitabilityDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: '#1a1a1a', padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       {/* COGS Information Popup */}
       <AnimatePresence>
         {showCogsPopup && (
@@ -1330,37 +1330,37 @@ const ProfitabilityDashboard = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3 }}
-              style={{ background: '#161b22', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '500px', width: '100%', margin: '0 16px', border: '1px solid #30363d' }}
+              style={{ background: '#151922', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '500px', width: '100%', margin: '0 16px', border: '1px solid #2E3542' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <div className="w-12 h-12 bg-[#E5484D] rounded-xl flex items-center justify-center shadow-lg">
                       <TrendingUp className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold" style={{ color: '#f3f4f6' }}>Improve Profit Accuracy</h3>
-                      <p className="text-sm" style={{ color: '#9ca3af' }}>Get precise profitability insights</p>
+                      <h3 className="text-lg font-bold" style={{ color: '#F8FAFC' }}>Improve Profit Accuracy</h3>
+                      <p className="text-sm" style={{ color: '#9AA4B2' }}>Get precise profitability insights</p>
                     </div>
                   </div>
                   <button
                     onClick={handleCloseCogsPopup}
                     className="transition-colors p-1"
-                    style={{ color: '#9ca3af' }}
-                    onMouseEnter={(e) => e.target.style.color = '#f3f4f6'}
-                    onMouseLeave={(e) => e.target.style.color = '#9ca3af'}
+                    style={{ color: '#9AA4B2' }}
+                    onMouseEnter={(e) => e.target.style.color = '#F8FAFC'}
+                    onMouseLeave={(e) => e.target.style.color = '#9AA4B2'}
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
                 
                 <div className="mb-6">
-                  <div className="flex items-start gap-3 p-4 rounded-lg mb-4" style={{ background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
-                    <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#fbbf24' }} />
+                  <div className="flex items-start gap-3 p-4 rounded-lg mb-4" style={{ background: 'rgba(253, 176, 34, 0.1)', border: '1px solid rgba(253, 176, 34, 0.3)' }}>
+                    <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#FDB022' }} />
                     <div>
-                      <h4 className="font-semibold mb-1" style={{ color: '#fbbf24' }}>Important Notice</h4>
-                      <p className="text-sm leading-relaxed" style={{ color: '#fde68a' }}>
+                      <h4 className="font-semibold mb-1" style={{ color: '#FDB022' }}>Important Notice</h4>
+                      <p className="text-sm leading-relaxed" style={{ color: '#FEDF89' }}>
                         To get accurate gross profit calculations, please add <strong>COGS (Cost of Goods Sold) values per unit</strong> for your products.
                       </p>
                     </div>
@@ -1368,26 +1368,26 @@ const ProfitabilityDashboard = () => {
                   
                   <div className="space-y-3">
                     <div className="flex items-start gap-3">
-                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(59, 130, 246, 0.2)' }}>
-                        <span className="text-sm font-bold" style={{ color: '#60a5fa' }}>1</span>
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(229, 72, 77, 0.2)' }}>
+                        <span className="text-sm font-bold" style={{ color: '#F2686C' }}>1</span>
                       </div>
-                      <p className="text-sm" style={{ color: '#f3f4f6' }}>
+                      <p className="text-sm" style={{ color: '#F8FAFC' }}>
                         Navigate to the product table below
                       </p>
                     </div>
                     <div className="flex items-start gap-3">
-                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(59, 130, 246, 0.2)' }}>
-                        <span className="text-sm font-bold" style={{ color: '#60a5fa' }}>2</span>
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(229, 72, 77, 0.2)' }}>
+                        <span className="text-sm font-bold" style={{ color: '#F2686C' }}>2</span>
                       </div>
-                      <p className="text-sm" style={{ color: '#f3f4f6' }}>
+                      <p className="text-sm" style={{ color: '#F8FAFC' }}>
                         Click the "Add COGS" button for each product
                       </p>
                     </div>
                     <div className="flex items-start gap-3">
-                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(59, 130, 246, 0.2)' }}>
-                        <span className="text-sm font-bold" style={{ color: '#60a5fa' }}>3</span>
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: 'rgba(229, 72, 77, 0.2)' }}>
+                        <span className="text-sm font-bold" style={{ color: '#F2686C' }}>3</span>
                       </div>
-                      <p className="text-sm" style={{ color: '#f3f4f6' }}>
+                      <p className="text-sm" style={{ color: '#F8FAFC' }}>
                         Enter your actual cost per unit for accurate profit margins
                       </p>
                     </div>
@@ -1398,9 +1398,9 @@ const ProfitabilityDashboard = () => {
                   <button
                     onClick={handleCloseCogsPopup}
                     className="flex-1 px-4 py-2.5 font-medium rounded-lg transition-all duration-200"
-                    style={{ background: 'linear-gradient(to right, #3b82f6, #2563eb)', color: 'white' }}
-                    onMouseEnter={(e) => e.target.style.background = 'linear-gradient(to right, #2563eb, #1d4ed8)'}
-                    onMouseLeave={(e) => e.target.style.background = 'linear-gradient(to right, #3b82f6, #2563eb)'}
+                    style={{ background: 'linear-gradient(to right, #E5484D, #DC3E42)', color: 'white' }}
+                    onMouseEnter={(e) => e.target.style.background = 'linear-gradient(to right, #DC3E42, #B92B31)'}
+                    onMouseLeave={(e) => e.target.style.background = 'linear-gradient(to right, #E5484D, #DC3E42)'}
                   >
                     Got it, thanks!
                   </button>
@@ -1416,19 +1416,19 @@ const ProfitabilityDashboard = () => {
         <div className="w-full">
           {/* Header always visible */}
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '10px' }}>
-            <div style={{ background: '#161b22', padding: '10px 15px', borderRadius: '6px', border: '1px solid #30363d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4" style={{ color: '#34d399' }} />
+                <TrendingUp className="w-4 h-4" style={{ color: '#32D583' }} />
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-base font-bold" style={{ color: '#f3f4f6' }}>Profitability Dashboard</h1>
+                    <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>Profitability Dashboard</h1>
                     <div className="relative group">
-                      <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: '#9ca3af' }} onMouseEnter={(e) => e.target.style.color = '#d1d5db'} onMouseLeave={(e) => e.target.style.color = '#9ca3af'} />
+                      <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
                       <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#21262d', color: '#f3f4f6', width: '256px', border: '1px solid #30363d' }}>
+                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
                           Advanced profitability analysis dashboard that tracks gross and net profit margins by product. Add COGS (Cost of Goods Sold) values to get accurate net profit calculations and identify underperforming products that need optimization.
                         </div>
-                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#21262d' }}></div>
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
                       </div>
                     </div>
                   </div>
@@ -1436,7 +1436,7 @@ const ProfitabilityDashboard = () => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className='relative' ref={CalenderRef}>
-                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6', fontSize: '12px' }} onMouseEnter={(e) => e.target.style.borderColor = '#3b82f6'} onMouseLeave={(e) => e.target.style.borderColor = '#30363d'}>
+                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC', fontSize: '12px' }} onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'} onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}>
                     <Calendar className="w-3.5 h-3.5" />
                     <span className='font-medium'>
                       {info?.startDate && info?.endDate ? `${parseLocalDate(info.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${parseLocalDate(info.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'Select Date'}
@@ -1465,17 +1465,17 @@ const ProfitabilityDashboard = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '8px' }}>
                     {[...Array(5)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', padding: '16px' }}>
-                        <div style={{ background: '#30363d', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#30363d', height: '24px', width: '80%', borderRadius: '4px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '16px' }}>
+                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
+                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '4px' }}></div>
                       </div>
                     ))}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '8px' }}>
                     {[...Array(4)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', padding: '16px' }}>
-                        <div style={{ background: '#30363d', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#30363d', height: '24px', width: '80%', borderRadius: '4px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '16px' }}>
+                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
+                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '4px' }}></div>
                       </div>
                     ))}
                   </div>
@@ -1505,24 +1505,24 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', overflow: 'hidden' }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #30363d' }}>
+              <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+                <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4" style={{ color: '#60a5fa' }} />
+                      <BarChart3 className="w-4 h-4" style={{ color: '#F2686C' }} />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#f3f4f6' }}>Gross Profit vs Total Sales</h3>
+                          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Gross Profit vs Total Sales</h3>
                           {chartLoading && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: '#60a5fa' }} />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" style={{ color: '#F2686C' }} />
                           )}
                           <div className="relative group">
-                            <HelpCircle className="w-3.5 h-3.5 cursor-help transition-colors" style={{ color: '#9ca3af' }} onMouseEnter={(e) => e.target.style.color = '#d1d5db'} onMouseLeave={(e) => e.target.style.color = '#9ca3af'} />
+                            <HelpCircle className="w-3.5 h-3.5 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
                             <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                              <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#21262d', color: '#f3f4f6', width: '256px', border: '1px solid #30363d' }}>
+                              <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
                                 Visual comparison of your gross profit (sales minus Amazon fees and ad spend) versus total sales over time. The green area shows your gross profit, while the blue area represents total sales revenue. Use this to identify profitability trends and seasonal patterns.
                               </div>
-                              <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#21262d' }}></div>
+                              <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
                             </div>
                           </div>
                         </div>
@@ -1530,22 +1530,22 @@ const ProfitabilityDashboard = () => {
                     </div>
                     <div className="flex items-center gap-3 text-xs">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#22c55e' }}></div>
-                        <span style={{ color: '#9ca3af' }}>Gross Profit</span>
+                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#12B76A' }}></div>
+                        <span style={{ color: '#9AA4B2' }}>Gross Profit</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#3b82f6' }}></div>
-                        <span style={{ color: '#9ca3af' }}>Total Sales</span>
+                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#E5484D' }}></div>
+                        <span style={{ color: '#9AA4B2' }}>Total Sales</span>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div style={{ padding: '8px' }}>
                   {chartLoading ? (
-                    <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#1a1a1a', borderRadius: '8px' }}>
+                    <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '8px' }}>
                       <div className="text-center">
-                        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" style={{ color: '#60a5fa' }} />
-                        <span style={{ color: '#9ca3af', fontSize: '12px' }}>Loading chart data...</span>
+                        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" style={{ color: '#F2686C' }} />
+                        <span style={{ color: '#9AA4B2', fontSize: '12px' }}>Loading chart data...</span>
                       </div>
                     </div>
                   ) : (
@@ -1556,47 +1556,47 @@ const ProfitabilityDashboard = () => {
                     >
                       <defs>
                         <linearGradient id="grossProfitGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10B981" stopOpacity={0.6}/>
-                          <stop offset="95%" stopColor="#10B981" stopOpacity={0.1}/>
+                          <stop offset="5%" stopColor="#12B76A" stopOpacity={0.6}/>
+                          <stop offset="95%" stopColor="#12B76A" stopOpacity={0.1}/>
                         </linearGradient>
                         <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.02}/>
+                          <stop offset="5%" stopColor="#E5484D" stopOpacity={0.2}/>
+                          <stop offset="95%" stopColor="#E5484D" stopOpacity={0.02}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#30363d" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 12, fill: '#9ca3af' }}
-                        stroke="#30363d"
+                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                        stroke="#2E3542"
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
-                        tick={{ fontSize: 12, fill: '#9ca3af' }}
-                        stroke="#30363d"
+                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                        stroke="#2E3542"
                         tickLine={false}
                         axisLine={false}
                         tickFormatter={(value) => `${currency}${value}`}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#21262d',
-                          border: '1px solid #30363d',
+                          backgroundColor: '#1B202A',
+                          border: '1px solid #2E3542',
                           borderRadius: '12px',
                           padding: '12px',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
                           fontSize: '14px',
-                          color: '#f3f4f6'
+                          color: '#F8FAFC'
                         }}
                         formatter={(value, name) => [`${currency}${value}`, name === 'grossProfit' ? 'Gross Profit' : 'Total Sales']}
                         labelFormatter={(label) => `Date: ${label}`}
-                        labelStyle={{ color: '#f3f4f6' }}
+                        labelStyle={{ color: '#F8FAFC' }}
                       />
                       <Area
                         type="monotone"
                         dataKey="totalSales"
-                        stroke="#3B82F6"
+                        stroke="#E5484D"
                         fill="url(#salesGradient)"
                         name="totalSales"
                         strokeWidth={3}
@@ -1605,7 +1605,7 @@ const ProfitabilityDashboard = () => {
                       <Area
                         type="monotone"
                         dataKey="grossProfit"
-                        stroke="#10B981"
+                        stroke="#12B76A"
                         fill="url(#grossProfitGradient)"
                         name="grossProfit"
                         strokeWidth={3}
@@ -1625,16 +1625,16 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: '#161b22', borderRadius: '6px', border: '1px solid #30363d', overflow: 'hidden' }}>
-                <div className="flex border-b border-[#30363d]" style={{ background: '#21262d' }}>
+              <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+                <div className="flex border-b border-[#2E3542]" style={{ background: '#1B202A' }}>
                   <button
                     type="button"
                     onClick={() => setProfitabilityTab('table')}
                     className="flex-1 py-3 px-4 text-sm font-medium transition-colors flex items-center justify-center gap-2"
                     style={{
-                      color: profitabilityTab === 'table' ? '#f3f4f6' : '#9ca3af',
-                      borderBottom: profitabilityTab === 'table' ? '2px solid #60a5fa' : '2px solid transparent',
-                      background: profitabilityTab === 'table' ? 'rgba(96, 165, 250, 0.08)' : 'transparent'
+                      color: profitabilityTab === 'table' ? '#F8FAFC' : '#9AA4B2',
+                      borderBottom: profitabilityTab === 'table' ? '2px solid #F2686C' : '2px solid transparent',
+                      background: profitabilityTab === 'table' ? 'rgba(242, 104, 108, 0.08)' : 'transparent'
                     }}
                   >
                     <BarChart3 className="w-4 h-4" />
@@ -1645,9 +1645,9 @@ const ProfitabilityDashboard = () => {
                     onClick={() => setProfitabilityTab('issues')}
                     className="flex-1 py-3 px-4 text-sm font-medium transition-colors flex items-center justify-center gap-2"
                     style={{
-                      color: profitabilityTab === 'issues' ? '#f3f4f6' : '#9ca3af',
-                      borderBottom: profitabilityTab === 'issues' ? '2px solid #60a5fa' : '2px solid transparent',
-                      background: profitabilityTab === 'issues' ? 'rgba(96, 165, 250, 0.08)' : 'transparent'
+                      color: profitabilityTab === 'issues' ? '#F8FAFC' : '#9AA4B2',
+                      borderBottom: profitabilityTab === 'issues' ? '2px solid #F2686C' : '2px solid transparent',
+                      background: profitabilityTab === 'issues' ? 'rgba(242, 104, 108, 0.08)' : 'transparent'
                     }}
                   >
                     <Target className="w-4 h-4" />

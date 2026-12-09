@@ -98,10 +98,7 @@ const ProtectedDemoRouteWrapper = ({ children }) => {
         {showLoader && (
           <motion.div
             key="demo-loader"
-            initial={{ y: 0 }}
-            animate={{ y: 0 }}
-            exit={{ y: '-100%', transition: { duration: 1, ease: 'easeInOut' } }}
-            className="fixed top-0 left-0 w-full h-screen z-[9999] bg-[#1a1a1a] flex justify-center items-center"
+            className="fixed top-0 left-0 w-full h-screen z-[9999] bg-[#0E1116] flex justify-center items-center"
           >
             <Loader />
           </motion.div>

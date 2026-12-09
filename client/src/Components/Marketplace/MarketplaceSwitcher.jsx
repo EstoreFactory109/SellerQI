@@ -11,7 +11,7 @@ const Item = ({ active, onClick, children }) => (
     role='option'
     aria-selected={active}
     onClick={onClick}
-    className='w-full flex items-center gap-2 px-3 py-2 rounded-md text-left text-[13px] transition-colors hover:bg-[#252C3A]'
+    className='w-full flex items-center gap-2 px-3 py-2 rounded-md text-left text-[13px] transition-colors hover:bg-[#2E3542]'
     style={{ color: COLORS.textPrimary }}
   >
     <span className='flex-1 min-w-0'>{children}</span>
@@ -60,7 +60,7 @@ const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
         aria-expanded={open}
         aria-label='Choose marketplace'
         className='flex items-center gap-2 px-[12px] py-[8px] rounded-lg border text-[13px] font-medium transition-colors'
-        style={{ background: COLORS.surface, borderColor: open ? '#3B4658' : COLORS.border, color: COLORS.textPrimary }}
+        style={{ background: COLORS.surface, borderColor: open ? '#3A4352' : COLORS.border, color: COLORS.textPrimary }}
       >
         {isAll ? (
           <span className='inline-flex items-center gap-1.5'><Globe className='w-3.5 h-3.5' style={{ color: COLORS.accent }} />All marketplaces</span>
@@ -74,7 +74,7 @@ const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
         <div
           role='listbox'
           className='absolute right-0 top-[calc(100%+6px)] z-[60] min-w-[15rem] rounded-[10px] border p-1.5 shadow-xl'
-          style={{ background: '#1C2230', borderColor: COLORS.border }}
+          style={{ background: '#1B202A', borderColor: COLORS.border }}
         >
           {allowAll && (
             <>

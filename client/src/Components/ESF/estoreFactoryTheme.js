@@ -32,13 +32,13 @@ export const PALETTE = {
     textFaint: COLORS.textMuted,
     textDim: COLORS.textMuted,
     textInputBody: COLORS.textSecondary,
-    accent: COLORS.accent,       // #3B82F6 — same brand blue as every other primary CTA
-    accentHover: '#5A97F8',
-    accentLight: '#7EA8F8',
-    onAccentText: '#061021',    // text/icon color on a solid-accent button, matching Dashboard.jsx
-    good: COLORS.good,          // #22C55E — "in progress" / positive markers (was teal in the mock)
-    amberBg: 'rgba(245,166,35,.07)',
-    amberBorder: 'rgba(245,166,35,.34)',
+    accent: COLORS.accent,       // #E5484D — same brand blue as every other primary CTA
+    accentHover: '#F2686C',
+    accentLight: '#F2686C',
+    onAccentText: '#0E1116',    // text/icon color on a solid-accent button, matching Dashboard.jsx
+    good: COLORS.good,          // #12B76A — "in progress" / positive markers (was teal in the mock)
+    amberBg: 'rgba(247, 144, 9,.07)',
+    amberBorder: 'rgba(247, 144, 9,.34)',
     amberLabel: COLORS.watch,
     amberValue: COLORS.watch,
     amberSub: COLORS.watch,

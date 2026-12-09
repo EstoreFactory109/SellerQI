@@ -21,7 +21,7 @@ const BenchmarkBar = ({ healthyText, valueText, rangeStart = 0, rangeEnd, marker
             style={{
               left: `${rangeStart}%`,
               width: `${Math.max(0, rangeEnd - rangeStart)}%`,
-              background: 'rgba(34,197,94,0.35)',
+              background: 'rgba(18, 183, 106,0.35)',
             }}
           />
         )}

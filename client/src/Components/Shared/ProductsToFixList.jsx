@@ -76,7 +76,7 @@ const ProductsToFixList = ({
                         <div className='flex items-start gap-3'>
                             <span
                                 className='flex-none w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold mt-0.5'
-                                style={{ background: 'rgba(59,130,246,.14)', color: '#7EA8F8' }}
+                                style={{ background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }}
                             >
                                 {p.rank || index + 1}
                             </span>
@@ -96,7 +96,7 @@ const ProductsToFixList = ({
                                     {p.notInCatalogue && (
                                         <span
                                             className='text-[10px] font-semibold px-1.5 py-0.5 rounded flex-none'
-                                            style={{ background: 'rgba(239,68,68,.16)', color: '#f87171' }}
+                                            style={{ background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                                         >
                                             not listed
                                         </span>

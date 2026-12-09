@@ -116,13 +116,13 @@ export const buildCampaignAuditKpis = ({
       value: formatCurrencyWithLocale(spend, currency),
       icon: DollarSign,
       caption: wastedSpendCaption,
-      captionColor: wastedSpendCaption ? '#F87171' : undefined,
+      captionColor: wastedSpendCaption ? '#F2686C' : undefined,
     },
     {
       label: 'ACoS',
       value: `${acos.toFixed(2)}%`,
       icon: Gauge,
-      valueColor: acos > 25 ? '#F87171' : undefined,
+      valueColor: acos > 25 ? '#F2686C' : undefined,
       caption: 'Healthy: under 25%',
       tooltip: 'Ad cost as % of ad sales. Lower is better.',
     },
@@ -347,7 +347,7 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
           visual={kpiData.spend > 0 ? (
             <MiniBar
               pct={(kpiData.roas / 4) * 100}
-              color={kpiData.roas >= 4 ? COLORS.good : kpiData.roas >= 1 ? COLORS.watch : '#F87171'}
+              color={kpiData.roas >= 4 ? COLORS.good : kpiData.roas >= 1 ? COLORS.watch : '#F2686C'}
               leftLabel="0x"
               rightLabel="4x healthy mark"
             />
@@ -359,11 +359,11 @@ const DashboardLayout = ({ kpiData, loading, groupLabels }) => {
           meaning="Spend in campaigns with no purchases"
           tooltip="Ad spend in campaigns (Sponsored Products, Brands and Display) that got no purchases in these dates, the same view as the Amazon Ads console. Campaign Audit lists the keywords and search terms behind it, to pause or negate."
           value={kpiData.wastedSpendValue}
-          valueColor={hasWaste ? '#F87171' : undefined}
+          valueColor={hasWaste ? '#F2686C' : undefined}
           visual={kpiData.wastedPctOfSpend != null && kpiData.spend > 0 ? (
             <MiniBar
               pct={kpiData.wastedPctOfSpend}
-              color="#F87171"
+              color="#F2686C"
               leftLabel={`${Math.min(100, kpiData.wastedPctOfSpend).toFixed(0)}% wasted`}
               rightLabel={`${Math.max(0, 100 - kpiData.wastedPctOfSpend).toFixed(0)}% working`}
             />
@@ -405,10 +405,10 @@ const CampaignAuditKpis = ({ kpiData, loading, groupLabels = false, variant = 'c
             aria-hidden
           >
             <div className="mb-2 flex-shrink-0">
-              <SkeletonBar height="0.75rem" width="70%" className="bg-[#21262d]" />
+              <SkeletonBar height="0.75rem" width="70%" className="bg-[#1B202A]" />
             </div>
             <div className="mt-auto">
-              <SkeletonBar height="1.25rem" width="55%" className="bg-[#21262d]" />
+              <SkeletonBar height="1.25rem" width="55%" className="bg-[#1B202A]" />
             </div>
           </motion.div>
         ))

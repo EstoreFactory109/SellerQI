@@ -94,7 +94,7 @@ const AgencyClientLayout = () => {
   // Show loading while verifying access
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0d0d0d] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
           <p className="text-white/70 text-sm">Verifying access...</p>
@@ -109,8 +109,8 @@ const AgencyClientLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0d0d0d] flex flex-col">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-4 py-3 bg-[#111] border-b border-[#252525]">
+    <div className="min-h-screen bg-[#0E1116] flex flex-col">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-4 py-3 bg-[#111] border-b border-[#1B202A]">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -124,9 +124,9 @@ const AgencyClientLayout = () => {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {agencyLogoUrl ? (
-            <img src={agencyLogoUrl} alt="" className="h-8 w-8 rounded-lg object-cover border border-[#252525]" aria-hidden />
+            <img src={agencyLogoUrl} alt="" className="h-8 w-8 rounded-lg object-cover border border-[#1B202A]" aria-hidden />
           ) : (
-            <div className="h-8 w-8 rounded-lg bg-[#1a1a1a] border border-[#252525] flex items-center justify-center relative">
+            <div className="h-8 w-8 rounded-lg bg-[#151922] border border-[#1B202A] flex items-center justify-center relative">
               <Building2 className="w-4 h-4 text-blue-400" aria-hidden />
               <Plus className="w-2.5 h-2.5 text-blue-400 absolute -bottom-0.5 -right-0.5" aria-hidden />
             </div>

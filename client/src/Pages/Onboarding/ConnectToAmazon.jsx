@@ -17,7 +17,7 @@ import {
 } from '../../utils/multiMarketplaceOnboarding.js';
 
 // Matches the onboarding shell's inset panel shade.
-const PANEL_BG = '#10141C';
+const PANEL_BG = '#151922';
 
 /** Regions of the picked marketplaces, the main marketplace's region first (it is approved first). */
 const regionsOf = (codes, main) => {
@@ -73,7 +73,7 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                   {REGION_NAMES[regionCode]}
                 </span>
                 {count > 0 && (
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#7EA8F8' }}>{count} selected</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#F2686C' }}>{count} selected</span>
                 )}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3" style={{ gap: 8 }}>
@@ -87,9 +87,9 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                       style={{
                         minHeight: 44,
                         borderRadius: 10,
-                        border: `1px solid ${isMain ? COLORS.accent : on ? 'rgba(59,130,246,.45)' : COLORS.border}`,
-                        background: isMain ? 'rgba(59,130,246,.16)' : on ? 'rgba(59,130,246,.08)' : COLORS.surface,
-                        boxShadow: isMain ? '0 0 0 3px rgba(59,130,246,.15)' : 'none',
+                        border: `1px solid ${isMain ? COLORS.accent : on ? 'rgba(229, 72, 77,.45)' : COLORS.border}`,
+                        background: isMain ? 'rgba(229, 72, 77,.16)' : on ? 'rgba(229, 72, 77,.08)' : COLORS.surface,
+                        boxShadow: isMain ? '0 0 0 3px rgba(229, 72, 77,.15)' : 'none',
                       }}
                     >
                       <button
@@ -116,8 +116,8 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                         >
                           <Star
                             className="w-4 h-4"
-                            style={{ color: isMain ? '#7EA8F8' : COLORS.textMuted }}
-                            fill={isMain ? '#7EA8F8' : 'none'}
+                            style={{ color: isMain ? '#F2686C' : COLORS.textMuted }}
+                            fill={isMain ? '#F2686C' : 'none'}
                           />
                         </button>
                       )}
@@ -156,13 +156,13 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                       borderRadius: 999,
                       fontSize: 12,
                       fontWeight: 600,
-                      background: isMain ? 'rgba(59,130,246,.18)' : COLORS.surfaceElevated,
-                      color: isMain ? '#AFC8FB' : COLORS.textSecondary,
+                      background: isMain ? 'rgba(229, 72, 77,.18)' : COLORS.surfaceElevated,
+                      color: isMain ? '#FDA29B' : COLORS.textSecondary,
                     }}
                   >
                     <span style={{ fontSize: 14 }}>{country?.flag}</span>
                     {tileName(country)}
-                    {isMain && <Star className="w-3 h-3" style={{ color: '#7EA8F8' }} fill="#7EA8F8" />}
+                    {isMain && <Star className="w-3 h-3" style={{ color: '#F2686C' }} fill="#F2686C" />}
                   </span>
                 );
               })}
@@ -373,7 +373,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <div
           className="inline-flex items-center gap-2"
-          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(59,130,246,.12)', color: '#7EA8F8', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
+          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
         >
           Step 2 of 4 · About 60 seconds
         </div>
@@ -402,7 +402,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                 >
                   {i + 1}
                 </span>
-                <span style={{ fontSize: 13, lineHeight: '20px', color: '#C7CFDD' }}>{line}</span>
+                <span style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>{line}</span>
               </div>
             ))}
           </div>
@@ -411,11 +411,11 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
         {/* Access disclosure. Worded to match what the app actually does: it reads broadly, and it
             can write to ads/listings but only on an explicit click, never on its own. */}
         <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 12, marginBottom: 22 }}>
-          <div style={{ border: '1px solid rgba(34,197,94,.22)', borderRadius: 12, background: PANEL_BG, padding: '16px 18px' }}>
+          <div style={{ border: '1px solid rgba(18, 183, 106,.22)', borderRadius: 12, background: PANEL_BG, padding: '16px 18px' }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: COLORS.good, marginBottom: 10 }}>
               What we read
             </div>
-            <div className="flex flex-col" style={{ gap: 7, fontSize: 13, lineHeight: '19px', color: '#C7CFDD' }}>
+            <div className="flex flex-col" style={{ gap: 7, fontSize: 13, lineHeight: '19px', color: '#D5DAE1' }}>
               <div>Listings, inventory and pricing</div>
               <div>Orders, returns and FBA fees</div>
               <div>Account health metrics</div>
@@ -440,10 +440,10 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
           {multiMarketplace ? (
             <div
               className="flex items-start gap-2.5"
-              style={{ padding: '13px 15px', border: '1px solid rgba(59,130,246,.3)', borderRadius: 11, background: 'rgba(59,130,246,.07)', marginBottom: 16 }}
+              style={{ padding: '13px 15px', border: '1px solid rgba(229, 72, 77,.3)', borderRadius: 11, background: 'rgba(229, 72, 77,.07)', marginBottom: 16 }}
             >
-              <Globe className="w-4 h-4 flex-shrink-0" style={{ color: '#7EA8F8', marginTop: 1 }} />
-              <div style={{ fontSize: 13, lineHeight: '20px', color: '#C7CFDD' }}>
+              <Globe className="w-4 h-4 flex-shrink-0" style={{ color: '#F2686C', marginTop: 1 }} />
+              <div style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>
                 <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Tick every marketplace you sell in.</span>{' '}
                 Amazon approves one region at a time, so you&rsquo;ll approve once per region — every marketplace in that
                 region comes with it. Choose a main marketplace: it&rsquo;s prepared first and opens your dashboard.
@@ -452,10 +452,10 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
           ) : (
           <div
             className="flex items-start gap-2.5"
-            style={{ padding: '13px 15px', border: '1px solid rgba(245,166,35,.3)', borderRadius: 11, background: 'rgba(245,166,35,.07)', marginBottom: 16 }}
+            style={{ padding: '13px 15px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 11, background: 'rgba(247, 144, 9,.07)', marginBottom: 16 }}
           >
             <AlertTriangle className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.watch, marginTop: 1 }} />
-            <div style={{ fontSize: 13, lineHeight: '20px', color: '#C7CFDD' }}>
+            <div style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>
               <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Pick one marketplace.</span>{' '}
               This same marketplace is used for both your Seller Central and Amazon Ads connections, and only
               one can be connected during setup. Choosing a different one later means reconnecting both accounts.
@@ -554,7 +554,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                                         style={{
                                           fontSize: 13,
                                           color: marketPlace === country.code ? COLORS.textPrimary : COLORS.textSecondary,
-                                          background: marketPlace === country.code ? 'rgba(59,130,246,.12)' : 'transparent',
+                                          background: marketPlace === country.code ? 'rgba(229, 72, 77,.12)' : 'transparent',
                                         }}
                                         onMouseEnter={(e) => { if (marketPlace !== country.code) e.currentTarget.style.background = COLORS.surfaceElevated; }}
                                         onMouseLeave={(e) => { if (marketPlace !== country.code) e.currentTarget.style.background = 'transparent'; }}
@@ -585,7 +585,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
               border: 0,
               borderRadius: 10,
               background: loading || !region || !marketPlace ? COLORS.surfaceElevated : COLORS.accent,
-              color: loading || !region || !marketPlace ? COLORS.textMuted : '#061021',
+              color: loading || !region || !marketPlace ? COLORS.textMuted : '#fff',
               fontSize: 14,
               fontWeight: 600,
               cursor: loading || !region || !marketPlace ? 'not-allowed' : 'pointer',

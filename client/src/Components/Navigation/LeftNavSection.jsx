@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings } from 'lucide-react';
+import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import useEsfPageAccess from '../../hooks/useEsfPageAccess.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice.js'
@@ -26,6 +26,12 @@ const getInitials = (name) => {
 
 const PLAN_LABELS = { LITE: 'Lite', PRO: 'Pro', AGENCY: 'Agency' };
 
+// The sidebar can fold down to a strip of icons. NavItem and the group rows read this, so every
+// row folds without each call site passing a prop. `expand` opens it again (a group row's icon,
+// the search icon).
+const NavCollapsedContext = createContext({ collapsed: false, expand: () => {} });
+const SIDEBAR_COLLAPSED_KEY = 'sellerqi_sidebar_collapsed';
+
 // Set to true to show Recent Orders in the left nav
 const SHOW_RECENT_ORDERS_NAV = true;
 
@@ -44,23 +50,41 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     // Hidden when the ESF staff member driving this session is blocked from the
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
+    const { collapsed } = useContext(NavCollapsedContext);
     if (to && !isPageAllowed(pageKeyFromPath(to))) return null;
 
     const countStyle = countTone === 'watch'
-        ? { background: 'rgba(245,166,35,.14)', color: COLORS.watch }
-        : { background: 'rgba(239,68,68,.14)', color: COLORS.fix };
+        ? { background: 'rgba(247, 144, 9,.14)', color: COLORS.watch }
+        : { background: 'rgba(229, 72, 77,.14)', color: COLORS.fix };
     const content = ({ isActive: linkActive }) => {
         const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
+        if (collapsed) {
+            // Icon only: the count becomes a small dot-sized badge on the corner, the label is the tooltip.
+            return (
+                <>
+                    <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? '#fff' : COLORS.textMuted }} />
+                    {count != null && count > 0 && (
+                        <span
+                            className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-semibold leading-4 text-center"
+                            style={isActive ? { background: '#fff', color: '#B92B31' } : { background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
+                        >
+                            {count > 99 ? '99+' : count}
+                        </span>
+                    )}
+                    {locked && <Lock className="absolute bottom-1 right-2 w-2.5 h-2.5" style={{ color: COLORS.watch }} />}
+                </>
+            );
+        }
         return (
             <>
-                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.accent : COLORS.textMuted }} />
+                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? '#fff' : COLORS.textMuted }} />
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
                 {tag && (
                     <span
                         className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                        style={{ letterSpacing: '.04em', background: 'rgba(59,130,246,.16)', color: '#7EA8F8' }}
+                        style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
                     </span>
@@ -69,7 +93,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {count != null && count > 0 && (
                     <span
                         className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                        style={countStyle}
+                        style={isActive ? { background: 'rgba(255,255,255,.22)', color: '#fff' } : countStyle}
                     >
                         {count}
                     </span>
@@ -87,21 +111,18 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
         );
     };
 
-    const baseStyle = ({ isActive: linkActive }) => {
-        const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
-        return {
-            background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
-            color: isActive ? COLORS.textPrimary : COLORS.textSecondary,
-        };
-    };
+    // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
+    const itemClass = (active) => collapsed
+        ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-sm${active ? ' is-active' : ''}`
+        : `bb-nav-item flex items-center gap-2.5 px-3 py-2 font-medium text-sm${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
         return (
             <div
-                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm cursor-pointer transition-colors"
-                style={baseStyle({ isActive })}
+                className={`${itemClass(isActive)} cursor-pointer`}
                 onClick={onClick}
+                title={collapsed ? label : undefined}
             >
                 {content({ isActive })}
             </div>
@@ -109,7 +130,14 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     }
 
     return (
-        <NavLink to={to} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors" style={baseStyle}>
+        <NavLink
+            to={to}
+            title={collapsed ? label : undefined}
+            aria-label={collapsed ? label : undefined}
+            // An explicit isActive (tabs sharing one path) must win over the router's aria-current.
+            aria-current={isActiveOverride !== undefined ? 'false' : undefined}
+            className={({ isActive: linkActive }) => itemClass(isActiveOverride !== undefined ? isActiveOverride : linkActive)}
+        >
             {content}
         </NavLink>
     );
@@ -124,7 +152,14 @@ const NavGroupLabel = ({ children }) => (
 
 // A group of pages behind one row. Used for Your Growth Team and Account & Settings.
 // The count pill shows on the row only while it is collapsed (open, it sits on the child itself).
-const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, children }) => (
+const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, children }) => {
+  const { collapsed, expand } = useContext(NavCollapsedContext);
+  // Folded: just the icon. Clicking it opens the sidebar with the group open, since its pages
+  // cannot be shown as a list in a strip of icons.
+  if (collapsed) {
+    return <NavItem icon={icon} label={label} isActive={isActive} count={count} locked={locked} onClick={() => { expand(); if (!open) onToggle(); }} />;
+  }
+  return (
     <div className="space-y-0.5">
         <NavItem icon={icon} label={label} isActive={isActive} locked={locked} count={open ? undefined : count} onClick={onToggle} expanded={open} />
         <AnimatePresence initial={false}>
@@ -142,7 +177,8 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
             )}
         </AnimatePresence>
     </div>
-);
+  );
+};
 
 const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors";
 
@@ -154,6 +190,13 @@ const LeftNavSection = () => {
     const navigate=useNavigate();
     const location = useLocation();
     const [loader,setLoader]=useState(false)
+    const [collapsed, setCollapsed] = useState(() => {
+        try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch { return false; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch { /* storage blocked: it just will not be remembered */ }
+    }, [collapsed]);
+    const navCollapsedValue = React.useMemo(() => ({ collapsed, expand: () => setCollapsed(false) }), [collapsed]);
 
     // Get user subscription plan from Redux store
     const user = useSelector((state) => state.Auth?.user);
@@ -262,12 +305,14 @@ const LeftNavSection = () => {
     const currentSettingsTab = searchParams.get('tab') || 'profile';
     const isIssuesPage = location.pathname === '/seller-central-checker/issues';
     const isSettingsPage = location.pathname === '/seller-central-checker/settings';
+    // Add Member sits in the main list, not in the Account & Settings group.
+    const isMembersPage = isSettingsPage && (currentSettingsTab === 'members' || currentSettingsTab === 'teams');
     // Two dropdown groups (Your Growth Team, Account & Settings), one open at a time (an accordion) so the
     // menu always fits the screen.
     // The group holding the current page opens by itself, so the page is never hidden in a
     // collapsed group.
     const isGrowthTeamPage = location.pathname.includes('/client-dashboard') || location.pathname.includes('/estore-factory/');
-    const groupForPath = isGrowthTeamPage ? 'growth' : isSettingsPage ? 'account' : null;
+    const groupForPath = isGrowthTeamPage ? 'growth' : (isSettingsPage && !isMembersPage) ? 'account' : null;
     const [openGroup, setOpenGroup] = useState(groupForPath);
     React.useEffect(() => {
         if (groupForPath) setOpenGroup(groupForPath);
@@ -293,32 +338,70 @@ const LeftNavSection = () => {
     }
 
     const dropdownItemStyle = (isActive) => ({
-        background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
+        background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
         color: isActive ? COLORS.accent : COLORS.textMuted,
     });
 
     return (
         // data-preserve-scroll: the page's route-change scroll reset leaves this alone,
         // so the menu stays where it was after an item is clicked (see MainPagesLayout).
-        <aside data-preserve-scroll className="h-screen w-[252px] flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden" style={{ borderRight: `1px solid ${COLORS.border}`, background: COLORS.bgBase }}>
+        <NavCollapsedContext.Provider value={navCollapsedValue}>
+        <aside data-preserve-scroll className={`bb-aside h-screen ${collapsed ? 'w-[72px]' : 'w-[280px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
             {/* Main Container - Top and Bottom Sections */}
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Logo Section - unchanged */}
-                    <div className="w-full px-3 py-3 flex-shrink-0">
-                        <div className="flex items-center justify-center">
-                            <img
-                                src={sellerQILogo}
-                                alt="Seller QI Logo"
-                                loading="lazy"
-                                className="h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                            />
+                    <div className={`w-full ${collapsed ? 'px-2' : 'px-4'} pb-3 flex-shrink-0`}>
+                        <div className="bb-logo-card flex items-center justify-center px-2 py-3.5">
+                            {collapsed ? (
+                                // Only the gauge "Q" of the logo: the wide logo image cropped to a square.
+                                <div
+                                    role="img"
+                                    aria-label="Seller QI"
+                                    style={{ width: 32, height: 32, backgroundImage: `url(${sellerQILogo})`, backgroundRepeat: 'no-repeat', backgroundSize: '148px 32px', backgroundPosition: '-107px 0' }}
+                                />
+                            ) : (
+                                <img
+                                    src={sellerQILogo}
+                                    alt="Seller QI Logo"
+                                    loading="lazy"
+                                    className="h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                                />
+                            )}
                         </div>
                     </div>
 
-                    {/* Search Section - unchanged */}
-                    <NavSearch variant="dark" isPremiumLocked={isPremiumLocked} />
+                    {/* Fold / unfold the sidebar */}
+                    <div className={`flex-shrink-0 pb-2 flex ${collapsed ? 'justify-center px-2' : 'justify-end px-4'}`}>
+                        <button
+                            type="button"
+                            onClick={() => setCollapsed((c) => !c)}
+                            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            aria-expanded={!collapsed}
+                            className="bb-nav-item flex items-center justify-center w-8 h-8"
+                        >
+                            {collapsed ? <PanelLeftOpen className="w-[18px] h-[18px]" /> : <PanelLeftClose className="w-[18px] h-[18px]" />}
+                        </button>
+                    </div>
+
+                    {/* Search: the full box, or just its icon while folded (opens the sidebar) */}
+                    {collapsed ? (
+                        <div className="px-2 pb-2 flex-shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setCollapsed(false)}
+                                title="Search"
+                                aria-label="Search pages"
+                                className="bb-nav-item flex items-center justify-center w-full h-10"
+                            >
+                                <Search className="w-[18px] h-[18px]" />
+                            </button>
+                        </div>
+                    ) : (
+                        <NavSearch variant="dark" isPremiumLocked={isPremiumLocked} />
+                    )}
 
                     {/* Navigation Section - grouped into categories */}
                     <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 flex flex-col">
@@ -362,29 +445,35 @@ const LeftNavSection = () => {
                                 {isSuperAdmin && (
                                     <NavLink
                                         to="/seller-central-checker/user-logging"
-                                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors"
+                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-sm transition-colors`}
+                                        title={collapsed ? 'User Logging' : undefined}
                                         style={({ isActive }) => ({
-                                            background: isActive ? 'rgba(239,68,68,.14)' : 'transparent',
+                                            background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
                                             color: isActive ? COLORS.fix : COLORS.textSecondary,
                                         })}
                                     >
                                         {({ isActive }) => (
                                             <>
                                                 <Activity className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.fix : COLORS.textMuted }} />
-                                                <span className="flex-1">User Logging</span>
-                                                <span
-                                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
-                                                    style={{ background: 'rgba(239,68,68,.14)', color: COLORS.fix, border: `1px solid ${COLORS.fix}40` }}
-                                                >
-                                                    ADMIN
-                                                </span>
+                                                {!collapsed && <span className="flex-1">User Logging</span>}
+                                                {!collapsed && (
+                                                    <span
+                                                        className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
+                                                        style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.fix, border: `1px solid ${COLORS.fix}40` }}
+                                                    >
+                                                        ADMIN
+                                                    </span>
+                                                )}
                                             </>
                                         )}
                                     </NavLink>
                                 )}
 
                             {/* Your Growth Team — Estore Factory-managed clients only */}
-                            {isEsfClient && (
+                            {isEsfClient && collapsed && (
+                                <NavItem icon={Users} label="Your Growth Team" isActive={isGrowthTeamPage} onClick={() => { setCollapsed(false); setOpenGroup('growth'); }} />
+                            )}
+                            {isEsfClient && !collapsed && (
                                 <FeaturedNavGroup icon={Users} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} childrenClassName="[&_a]:!py-1">
                                     <NavItem to="/seller-central-checker/client-dashboard" icon={Building2} label="Overview" />
                                     <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Status" />
@@ -400,11 +489,15 @@ const LeftNavSection = () => {
                                 <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Fix it history" />
                             )}
 
+                            {/* Add Member — its own row in the main list */}
+                            {!isAgencyAdminViewingClient && (
+                                <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isMembersPage} />
+                            )}
+
                             {/* Account & Settings — hidden for an agency admin viewing a client */}
                             {!isAgencyAdminViewingClient && (
-                                <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage}>
+                                <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                     <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} />
-                                    <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isSettingsPage && currentSettingsTab === 'members'} />
 
                                     {/* Account Integration - Only for PRO users (not AGENCY) */}
                                     {!isLiteUser && !isAgencyUser && (
@@ -464,42 +557,51 @@ const LeftNavSection = () => {
                 {/* Book Consultation - its own orange CTA accent, not part of the neutral nav palette */}
                 <NavLink
                     to="/seller-central-checker/consultation"
-                    className="group flex items-center gap-2 px-2.5 py-1 rounded-lg font-medium text-sm cursor-pointer transition-all duration-300 border-2 border-orange-400 text-orange-400 hover:bg-gradient-to-r hover:from-orange-400 hover:to-amber-500 hover:text-black hover:shadow-lg hover:shadow-orange-500/25"
+                    title={collapsed ? 'Need Help?' : undefined}
+                    aria-label={collapsed ? 'Need Help?' : undefined}
+                    className={`group flex items-center ${collapsed ? 'justify-center h-9' : 'gap-2 px-2.5 py-1'} rounded-lg font-medium text-sm cursor-pointer transition-all duration-300 border border-[#E5484D] text-[#F2686C] hover:bg-[#E5484D] hover:text-white`}
                 >
-                    <Calendar className="w-4 h-4 flex-shrink-0 text-orange-400 group-hover:text-black transition-colors duration-300" />
-                    <span className="font-semibold flex-1">Need Help?</span>
-                    <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse group-hover:bg-yellow-300 transition-colors duration-300"></div>
+                    <Calendar className="w-4 h-4 flex-shrink-0 text-[#F2686C] group-hover:text-white transition-colors duration-300" />
+                    {!collapsed && <span className="font-semibold flex-1">Need Help?</span>}
+                    {!collapsed && <div className="w-1.5 h-1.5 bg-[#E5484D] rounded-full animate-pulse group-hover:bg-white transition-colors duration-300"></div>}
                 </NavLink>
 
                 <button
-                    className='group flex items-center gap-2 px-2.5 py-1 rounded-lg font-medium text-sm transition-colors w-full'
+                    className={`group flex items-center ${collapsed ? 'justify-center h-9' : 'gap-2 px-2.5 py-1'} rounded-lg font-medium text-sm transition-colors w-full`}
                     style={{ color: COLORS.fix }}
+                    title={collapsed ? 'Log Out' : undefined}
+                    aria-label={collapsed ? 'Log Out' : undefined}
                     onClick={(e)=>logoutUser(e)}
                 >
                     <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.fix }} />
-                    <span className="font-medium">Log Out</span>
+                    {!collapsed && <span className="font-medium">Log Out</span>}
                     {loader && <BeatLoader color={COLORS.fix} size={6} />}
                 </button>
             </div>
             )}
 
             {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
-            <div className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
+            <div
+                className={`flex-shrink-0 flex items-center ${collapsed ? 'justify-center px-2' : 'gap-2.5 px-4'} py-3.5`}
+                style={{ borderTop: `1px solid ${COLORS.border}` }}
+                title={collapsed ? `${user?.brand || 'Your Brand'} · ${PLAN_LABELS[userPlan] || userPlan}` : undefined}
+            >
                 <div
                     className="w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
                     style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
                 >
                     {getInitials(user?.brand) || 'SQ'}
                 </div>
-                <div className="flex-1 min-w-0">
+                {!collapsed && <div className="flex-1 min-w-0">
                     <div className="text-[13px] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
                     <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
                         {PLAN_LABELS[userPlan] || userPlan}
                         {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
                     </div>
-                </div>
+                </div>}
             </div>
         </aside>
+        </NavCollapsedContext.Provider>
     );
 };
 

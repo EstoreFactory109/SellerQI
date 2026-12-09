@@ -85,7 +85,7 @@ export default function AboutUs() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/pricing"
-              className="bg-[#3B4A6B] text-white px-8 py-3 rounded-lg hover:bg-[#2d3a52] transition-colors font-semibold"
+              className="bg-[#3A4352] text-white px-8 py-3 rounded-lg hover:bg-[#3A4352] transition-colors font-semibold"
             >
               Start Your Journey
             </Link>
@@ -105,7 +105,7 @@ export default function AboutUs() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-4xl font-bold text-[#3B4A6B] mb-2">{stat.number}</div>
+                <div className="text-4xl font-bold text-[#3A4352] mb-2">{stat.number}</div>
                 <div className="text-gray-600 font-medium">{stat.label}</div>
               </div>
             ))}
@@ -274,7 +274,7 @@ export default function AboutUs() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-[#3B4A6B]">
+      <section className="py-20 bg-[#3A4352]">
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-4xl font-bold text-white mb-6">

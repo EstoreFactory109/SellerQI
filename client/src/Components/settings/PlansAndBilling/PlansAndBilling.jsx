@@ -370,7 +370,7 @@ export default function PlansAndBilling() {
       case 'failed':
         return 'text-red-400 bg-red-500/10 border border-red-500/40';
       default:
-        return 'text-gray-400 bg-[#21262d] border border-[#30363d]';
+        return 'text-gray-400 bg-[#1B202A] border border-[#2E3542]';
     }
   };
 
@@ -410,7 +410,7 @@ export default function PlansAndBilling() {
   // Show loading spinner while detecting country
   if (isDetectingCountry) {
     return (
-      <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
           <p className="text-gray-400">Loading billing information...</p>
@@ -426,7 +426,7 @@ export default function PlansAndBilling() {
 
   // Default billing page for other countries (Stripe)
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-[#0E1116]">
       {liveFixItSubscriptions.length > 0 && (
         <div className="max-w-5xl mx-auto px-4 pt-4">
           {liveFixItSubscriptions.map((sub) => (
@@ -511,9 +511,6 @@ export default function PlansAndBilling() {
       {/* Header Section */}
       <div className="relative overflow-hidden">
         {/* Background Elements */}
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-pink-600/10"></div>
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-gradient-to-r from-pink-400 to-red-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse delay-1000"></div>
         
         <div className="relative px-4 py-8">
           <motion.div 
@@ -522,7 +519,7 @@ export default function PlansAndBilling() {
             transition={{ duration: 0.6 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <div className="inline-flex items-center space-x-2 bg-[#161b22]/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-lg border border-[#30363d]">
+            <div className="inline-flex items-center space-x-2 bg-[#151922]/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-lg border border-[#2E3542]">
               <Sparkles className="w-4 h-4 text-blue-400" />
               <span className="text-xs font-semibold text-gray-300">Plans & Billing Management</span>
             </div>
@@ -558,7 +555,7 @@ export default function PlansAndBilling() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="mb-8 max-w-5xl mx-auto"
             >
-              <div className="relative overflow-hidden bg-[#161b22] rounded-xl shadow-lg border-2 border-amber-500/40 transition-all duration-300 hover:shadow-xl hover:border-amber-500/60">
+              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-amber-500/40 transition-all duration-300 hover:shadow-xl hover:border-amber-500/60">
                 <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3 flex-1">
                     <div className="w-12 h-12 bg-amber-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
@@ -600,10 +597,10 @@ export default function PlansAndBilling() {
                 className={`relative group ${plan.popular ? 'lg:scale-105 z-10' : ''}`}
               >
                 {/* Plan Card */}
-                <div className={`relative overflow-hidden bg-[#161b22] rounded-xl shadow-lg border-2 transition-all duration-300 group-hover:shadow-xl group-hover:border-[#21262d] ${
+                <div className={`relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 transition-all duration-300 group-hover:shadow-xl group-hover:border-[#1B202A] ${
                   plan.popular 
                     ? 'border-blue-500/40' 
-                    : 'border-[#30363d]'
+                    : 'border-[#2E3542]'
                 }`}>
                   
                   {/* Card Content */}
@@ -676,7 +673,7 @@ export default function PlansAndBilling() {
                             ? 'bg-green-500/10 text-green-400 cursor-not-allowed border border-green-500/40'
                             : canUpgrade(planKey)
                             ? `bg-blue-600 text-white hover:bg-blue-700 hover:shadow-xl transform hover:scale-105 hover:-translate-y-1`
-                            : 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
+                            : 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
                         }`}
                       >
                         {loading[planKey] ? (
@@ -711,7 +708,7 @@ export default function PlansAndBilling() {
             transition={{ duration: 0.7, delay: 0.4 }}
             className="mb-8"
           >
-            <div className="bg-[#161b22] rounded-xl p-4 shadow-lg border border-[#30363d]">
+            <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold text-gray-100 flex items-center space-x-2">
                   <CreditCard className="w-5 h-5 text-blue-400" />
@@ -722,7 +719,7 @@ export default function PlansAndBilling() {
                 <div
                   ref={cancelButtonRef}
                   className={`relative group rounded-2xl transition-shadow duration-300 ${
-                    highlightCancelButton ? 'ring-4 ring-red-400/70 ring-offset-4 ring-offset-[#161b22] animate-pulse' : ''
+                    highlightCancelButton ? 'ring-4 ring-red-400/70 ring-offset-4 ring-offset-[#151922] animate-pulse' : ''
                   }`}
                 >
                   <button
@@ -730,7 +727,7 @@ export default function PlansAndBilling() {
                     disabled={cancelling}
                     className={`
                       relative overflow-hidden flex items-center space-x-3 px-8 py-4
-                      bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700
+                      bg-[#E5484D] hover:from-red-600 hover:to-red-700
                       text-white rounded-2xl font-semibold text-sm
                       transition-all duration-300 ease-out transform
                       hover:scale-105 hover:shadow-2xl hover:shadow-red-500/25
@@ -771,7 +768,7 @@ export default function PlansAndBilling() {
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/40">
                       <Calendar className="w-5 h-5 text-blue-400" />
@@ -803,7 +800,7 @@ export default function PlansAndBilling() {
                   </div>
                 </div>
                 
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center border border-green-500/40">
                       <Shield className="w-5 h-5 text-green-400" />
@@ -824,7 +821,7 @@ export default function PlansAndBilling() {
                   </div>
                 </div>
 
-                <div className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d]">
+                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-purple-600/20 rounded-xl flex items-center justify-center border border-purple-500/40">
                       <CreditCard className="w-5 h-5 text-purple-400" />
@@ -852,7 +849,7 @@ export default function PlansAndBilling() {
           transition={{ duration: 0.7, delay: 0.5 }}
           className="mb-8"
         >
-          <div className="bg-[#161b22] rounded-xl p-4 shadow-lg border border-[#30363d]">
+          <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-gray-100 flex items-center space-x-2">
                 <Receipt className="w-5 h-5 text-blue-400" />
@@ -909,7 +906,7 @@ export default function PlansAndBilling() {
               </div>
             ) : paymentHistory.length === 0 ? (
               <div className="text-center py-8">
-                <div className="w-14 h-14 bg-[#1a1a1a] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#30363d]">
+                <div className="w-14 h-14 bg-[#151922] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#2E3542]">
                   <History className="w-7 h-7 text-gray-500" />
                 </div>
                 <h4 className="text-lg font-semibold text-gray-100 mb-2">No Payment History</h4>
@@ -923,7 +920,7 @@ export default function PlansAndBilling() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.1 }}
-                    className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d] hover:shadow-lg transition-all duration-300"
+                    className="bg-[#151922] rounded-xl p-4 border border-[#2E3542] hover:shadow-lg transition-all duration-300"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
@@ -950,7 +947,7 @@ export default function PlansAndBilling() {
                           <div className="text-lg font-bold text-gray-100 mb-1">
                             {formatAmount(payment.amount, payment.currency)}
                           </div>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.status).replace('text-gray-600 bg-gray-100', 'text-gray-300 bg-[#21262d] border border-[#30363d]')}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.status).replace('text-gray-600 bg-gray-100', 'text-gray-300 bg-[#1B202A] border border-[#2E3542]')}`}>
                             {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
                           </span>
                         </div>
@@ -1035,7 +1032,7 @@ export default function PlansAndBilling() {
           transition={{ duration: 0.7, delay: 0.7 }}
           className="text-center"
         >
-          <div className="bg-[#161b22] rounded-xl p-6 text-white border border-[#30363d]">
+          <div className="bg-[#151922] rounded-xl p-6 text-white border border-[#2E3542]">
             <div className="max-w-2xl mx-auto">
               <div className="w-12 h-12 bg-blue-600/20 backdrop-blur-sm rounded-xl flex items-center justify-center mx-auto mb-4 border border-blue-500/40">
                 <MessageCircle className="w-6 h-6 text-blue-400" />

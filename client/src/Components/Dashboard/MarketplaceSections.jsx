@@ -271,7 +271,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
       {/* Header */}
       <div
         className='flex items-center gap-4 flex-wrap px-6 py-4 border-b'
-        style={{ borderColor: COLORS.border, background: 'linear-gradient(90deg, rgba(59,130,246,.10), transparent 60%)' }}
+        style={{ borderColor: COLORS.border, background: 'linear-gradient(90deg, rgba(229, 72, 77,.10), transparent 60%)' }}
       >
         <div className='flex items-center gap-3 min-w-0 flex-1'>
           <span className='text-[28px] leading-none' aria-hidden='true'>{meta?.flag || '🌐'}</span>
@@ -295,8 +295,8 @@ const MarketplaceSection = ({ m, onOpen }) => {
         <button
           type='button'
           onClick={() => onOpen?.(m)}
-          className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-colors hover:border-[#3B82F6]'
-          style={{ background: 'rgba(59,130,246,.12)', borderColor: 'rgba(59,130,246,.35)', color: '#7EA8F8' }}
+          className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-colors hover:border-[#E5484D]'
+          style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
         >
           Open full dashboard <ArrowUpRight className='w-3.5 h-3.5' />
         </button>
@@ -357,7 +357,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
         {/* What to fix */}
         <div
           className='rounded-xl border px-4 py-3.5 flex items-center gap-3 flex-wrap'
-          style={{ background: 'rgba(245,166,35,.06)', borderColor: 'rgba(245,166,35,.25)' }}
+          style={{ background: 'rgba(247, 144, 9,.06)', borderColor: 'rgba(247, 144, 9,.25)' }}
         >
           <Lightbulb className='w-4 h-4 flex-none' style={{ color: COLORS.watch }} />
           {x.topFix ? (

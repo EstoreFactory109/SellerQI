@@ -403,8 +403,8 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
+      <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
+        <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-red-400" />
             <div>
@@ -417,14 +417,14 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
         <div className="w-full">
           <table className="w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
+              <tr className="bg-[#1B202A]">
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody className="divide-y divide-[#2E3542]">
               {flattenedData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -432,11 +432,11 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="text-sm text-gray-200 cursor-pointer border-b border-[#2E3542] hover:bg-[#1B202A]/50"
                 >
                   <td className="py-2 px-2 align-top w-40">
                     <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                      <span className="font-mono text-xs bg-[#1B202A] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
                       {row.sku && (
                         <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
                       )}
@@ -487,7 +487,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="bg-[#1B202A] px-2 py-2 border-t border-[#2E3542]">
             <button
               className="w-full bg-red-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-red-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
@@ -509,7 +509,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="bg-[#0d1117] border border-[#30363d] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl"
+              className="bg-[#0E1116] border border-[#2E3542] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -543,7 +543,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <input
                       type="text"
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Enter optimized product title"
                       value={fixForm.title}
                       onChange={(e) => setFixForm(prev => ({ ...prev, title: e.target.value }))}
@@ -556,7 +556,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                             <button
                               key={idx}
                               type="button"
-                              className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#30363d] bg-[#161b22] hover:border-blue-500 hover:bg-[#1f2937] text-gray-100"
+                              className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#2E3542] bg-[#151922] hover:border-blue-500 hover:bg-[#1B202A] text-gray-100"
                               onClick={() => {
                                 setFixForm(prev => ({ ...prev, title: t }));
                                 setTitleSuggestions([]);
@@ -583,7 +583,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <textarea
                       rows={4}
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
                       placeholder="Enter optimized product description"
                       value={fixForm.description}
                       onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -607,7 +607,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                           <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                           <textarea
                             rows={2}
-                            className="flex-1 px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
+                            className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
                             placeholder={`Bullet point ${idx + 1}`}
                             value={bullet}
                             onChange={(e) => setFixForm(prev => ({
@@ -643,7 +643,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <textarea
                       rows={4}
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
                       placeholder="Enter backend search keywords (comma or newline separated)"
                       value={fixForm.backendKeywords ?? ''}
                       onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}
@@ -664,7 +664,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    className="px-3 py-1.5 text-xs rounded border border-[#30363d] text-gray-300 hover:bg-[#21262d] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 py-1.5 text-xs rounded border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={closeFixModal}
                     disabled={applyLoading}
                   >
@@ -709,7 +709,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#161b22]"
+            className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#151922]"
           >
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 shrink-0 text-green-400" />
@@ -810,8 +810,8 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
       transition={{ duration: 0.6, delay: 0.1 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
+      <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
+        <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
           <div className="flex items-center gap-2">
             <LineChart className="w-4 h-4 text-blue-400" />
             <div>
@@ -824,14 +824,14 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
         <div className="w-full">
           <table className="w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
+              <tr className="bg-[#1B202A]">
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody className="divide-y divide-[#2E3542]">
               {flattenData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -839,11 +839,11 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="text-sm text-gray-200 cursor-pointer border-b border-[#2E3542] hover:bg-[#1B202A]/50"
                 >
                   <td className="py-2 px-2 align-top w-40">
                     <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                      <span className="font-mono text-xs bg-[#1B202A] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
                       {row.sku && (
                         <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
                       )}
@@ -876,7 +876,7 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="bg-[#1B202A] px-2 py-2 border-t border-[#2E3542]">
             <button
               className="w-full bg-blue-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-blue-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
@@ -988,8 +988,8 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6, delay: 0.2 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
+      <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
+        <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
           <div className="flex items-center gap-2">
             <Box className="w-4 h-4 text-green-400" />
             <div>
@@ -1002,14 +1002,14 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
         <div className="w-full">
           <table className="w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
+              <tr className="bg-[#1B202A]">
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
                 <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody className="divide-y divide-[#2E3542]">
               {flattenedData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -1017,11 +1017,11 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="text-sm text-gray-200 cursor-pointer border-b border-[#2E3542] hover:bg-[#1B202A]/50"
                 >
                   <td className="py-2 px-2 align-top w-40">
                     <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                      <span className="font-mono text-xs bg-[#1B202A] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
                       {row.sku && (
                         <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
                       )}
@@ -1060,7 +1060,7 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="bg-[#1B202A] px-2 py-2 border-t border-[#2E3542]">
             <button
               className="w-full bg-green-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-green-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
@@ -1183,9 +1183,9 @@ const OptimizationDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-[#0E1116]">
       {/* Header Section */}
-      <div className="bg-[#161b22] border border-[#30363d] rounded mb-2">
+      <div className="bg-[#151922] border border-[#2E3542] rounded mb-2">
         <div className="px-2 py-2">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div className="relative z-10">
@@ -1224,7 +1224,7 @@ const OptimizationDashboard = () => {
       <div className="px-2 py-2">
         {/* Filter Section */}
         <div className="mb-2">
-          <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+          <div className="bg-[#151922] rounded border border-[#2E3542] p-2">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-gray-100 mb-0.5">Filter Issues</h3>
@@ -1250,16 +1250,16 @@ const OptimizationDashboard = () => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute top-full right-0 mt-1 w-56 bg-[#21262d] border border-[#30363d] rounded shadow-xl z-50 overflow-hidden"
+                      className="absolute top-full right-0 mt-1 w-56 bg-[#1B202A] border border-[#2E3542] rounded shadow-xl z-50 overflow-hidden"
                     >
                       <div className="py-1">
-                        <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider bg-[#161b22] border-b border-[#30363d]">
+                        <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider bg-[#151922] border-b border-[#2E3542]">
                           Issue Categories
                         </div>
                         {["All", "Ranking", "Conversion", "Inventory"].map((option) => (
                           <button
                             key={option}
-                            className={`w-full text-left px-3 py-2 text-xs hover:bg-[#161b22] transition-all ${
+                            className={`w-full text-left px-3 py-2 text-xs hover:bg-[#151922] transition-all ${
                               issuesSelectedOption === option 
                                 ? 'bg-blue-500/20 text-blue-400 font-semibold border-r-2 border-blue-500' 
                                 : 'text-gray-300 hover:text-gray-200'
@@ -1314,7 +1314,7 @@ const OptimizationDashboard = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                  className="bg-[#151922] rounded border border-[#2E3542] p-8 text-center"
                 >
                   <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-green-500/30">
                     <Activity className="w-8 h-8 text-green-400" />
@@ -1336,7 +1336,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded border border-[#2E3542] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-red-500/30">
                   <TrendingUp className="w-8 h-8 text-red-400" />
@@ -1358,7 +1358,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded border border-[#2E3542] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-blue-500/30">
                   <LineChart className="w-8 h-8 text-blue-400" />
@@ -1379,7 +1379,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded border border-[#2E3542] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-green-500/30">
                   <Box className="w-8 h-8 text-green-400" />
