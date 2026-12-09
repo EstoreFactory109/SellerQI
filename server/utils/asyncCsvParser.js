@@ -29,6 +29,18 @@ async function yieldToEventLoop() {
 }
 
 /**
+ * A field wrapped whole in double quotes, unwrapped (`""` inside becomes `"`). Some tab reports
+ * quote every header and value ("Date and Time"\t"FNSKU"...), the inventory ledger detail among
+ * them. Quoting is off for tab files, so without this the column names kept their quotes, matched
+ * no field, and every ledger row was saved empty (damaged and disposed reimbursements read $0).
+ * A quote inside a value (a size like 10") is not a wrapping pair and is left alone.
+ */
+function unwrapQuotes(value) {
+    if (typeof value !== 'string' || value.length < 2 || value[0] !== '"' || value[value.length - 1] !== '"') return value;
+    return value.slice(1, -1).replace(/""/g, '"');
+}
+
+/**
  * Parse TSV/CSV data asynchronously using streaming parser.
  * This prevents blocking the event loop during large file parsing.
  * 
@@ -74,10 +86,11 @@ async function parseAsync(data, options = {}) {
         // the start of a quoted field, could not read the line and - with skip_records_with_error - dropped
         // it silently (a real listings report: 85 lines in, 57 rows out). Quoting is off for tab files.
         // `bom` strips the byte-order mark some reports start with, so the first header reads cleanly.
+        const tabFile = delimiter === '\t';
         const parser = parse({
-            columns: columns,
+            columns: tabFile && columns === true ? (header) => header.map(unwrapQuotes) : columns,
             delimiter: delimiter,
-            quote: delimiter === '\t' ? false : '"',
+            quote: tabFile ? false : '"',
             bom: true,
             skip_empty_lines: true,
             relax_column_count: true,
@@ -90,6 +103,10 @@ async function parseAsync(data, options = {}) {
         parser.on('readable', async () => {
             let record;
             while ((record = parser.read()) !== null) {
+                if (tabFile) {
+                    if (Array.isArray(record)) record = record.map(unwrapQuotes);
+                    else for (const key of Object.keys(record)) record[key] = unwrapQuotes(record[key]);
+                }
                 records.push(record);
                 recordCount++;
 

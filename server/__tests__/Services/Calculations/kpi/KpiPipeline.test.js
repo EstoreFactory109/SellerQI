@@ -8,6 +8,8 @@ jest.mock('../../../../models/inventory/RemovalOrdersModel.js', () => ({ findOne
 jest.mock('../../../../models/inventory/RemovalReceiptModel.js', () => ({ find: jest.fn() }));
 jest.mock('../../../../Services/Finance/AsinFinanceWindowService.js', () => ({ getAsinFinanceForWindow: jest.fn() }));
 jest.mock('../../../../Services/Finance/FBAReimbursementsService.js', () => ({ getFBAReimbursementsData: jest.fn() }));
+jest.mock('../../../../Services/Finance/LedgerSummaryViewService.js', () => ({ getLedgerSummaryViewData: jest.fn(async () => ({ data: [] })) }));
+jest.mock('../../../../Services/inventory/ProductWiseFBADataService.js', () => ({ getProductWiseFBAData: jest.fn(async () => { throw new Error('fees down'); }) }));
 // No ledger fetch and no shipment doc: both inputs read as "not arrived".
 jest.mock('../../../../models/finance/LedgerDetailViewItemModel.js', () => ({
     findOne: () => ({ sort: () => ({ select: () => ({ lean: () => Promise.resolve(null) }) }) })

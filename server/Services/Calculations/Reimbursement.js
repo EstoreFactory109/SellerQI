@@ -3,7 +3,20 @@ const Seller = require('../../models/user-auth/sellerCentralModel.js');
 // Use service layer for LedgerSummaryView (handles both old and new formats)
 const { getLedgerSummaryViewData } = require('../Finance/LedgerSummaryViewService.js');
 // Use service layer to get ProductWiseFBAData (handles both old and new formats)
-const { getProductWiseFBAData } = require('../inventory/ProductWiseFBADataService.js');
+const { getProductWiseFBAData: getAllStoresFBAData } = require('../inventory/ProductWiseFBADataService.js');
+const { ownStoreRows } = require('../inventory/FeeReportStore.js');
+const { buildInboundShortage } = require('./kpi/KpiInputs.js');
+const { openInboundShortages } = require('./kpi/Wave1Detectors.js');
+const { feeByFnsku, priceBySku, unitClaimValue } = require('./ShipmentValue.js');
+
+// The fee report holds a row per SKU for every store of the region (a US account also gets its CA
+// and MX rows, in their own currencies). Every calculation here reads only the account's own store,
+// or a peso fee would be subtracted from a dollar price.
+async function getProductWiseFBAData(userId, country, region) {
+    const doc = await getAllStoresFBAData(userId, country, region);
+    if (!doc || !Array.isArray(doc.fbaData)) return doc;
+    return { ...doc, fbaData: ownStoreRows(doc.fbaData, country) };
+}
 // Lost inventory subtracts units Amazon already reimbursed; damaged/disposed read the
 // ledger detail report. Both moved to item collections behind these services (ddfe038).
 const { getFBAReimbursementsData } = require('../Finance/FBAReimbursementsService.js');
@@ -26,7 +39,9 @@ function loadSellerPricing(userId) {
     const now = Date.now();
     const hit = sellerPricingMemo.get(key);
     if (hit && hit.expires > now) return hit.promise;
-    const promise = Seller.findOne({ User: userId }).select(SELLER_PRICING_FIELDS).lean();
+    // .exec(): a Mongoose Query is not a Promise. Calling .catch() on it runs it, and each later
+    // await would run it again and throw "Query was already executed".
+    const promise = Seller.findOne({ User: userId }).select(SELLER_PRICING_FIELDS).lean().exec();
     sellerPricingMemo.set(key, { promise, expires: now + SELLER_PRICING_MEMO_TTL_MS });
     promise.catch(() => sellerPricingMemo.delete(key));
     if (sellerPricingMemo.size > 500) {
@@ -133,7 +148,7 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
             User: userId,
             country: country,
             region: region
-        }).sort({ createdAt: -1 });
+        }).sort({ createdAt: -1 }).lean();
 
         if (!shipmentData || !shipmentData.shipmentData || shipmentData.shipmentData.length === 0) {
             logger.info(`No shipment data found for userId: ${userId}, country: ${country}, region: ${region}`);
@@ -176,103 +191,41 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
             };
         }
 
-        // 3. Get ledger summary data to get estimated fees by fnsku
-        // Uses service layer that handles both old (embedded array) and new (separate collection) formats
-        const ledgerData = await getLedgerSummaryViewData(userId, country, region);
-
-        // Create a map of fnsku to estimated fees from ledger data
-        const fnskuToEstimatedFeesMap = new Map();
-        if (ledgerData && ledgerData.data && Array.isArray(ledgerData.data)) {
-            ledgerData.data.forEach(ledgerItem => {
-                if (ledgerItem.fnsku) {
-                    const fnsku = ledgerItem.fnsku.trim();
-                    // Look for estimated fees - could be in various fields
-                    // Check for common fee field names
-                    let estimatedFees = 0;
-                    
-                    // Try different possible field names for estimated fees
-                    if (ledgerItem['estimated-fee-total']) {
-                        estimatedFees = parseFloat(ledgerItem['estimated-fee-total'].toString().replace(/[^0-9.-]/g, '')) || 0;
-                    } else if (ledgerItem.estimated_fee_total) {
-                        estimatedFees = parseFloat(ledgerItem.estimated_fee_total.toString().replace(/[^0-9.-]/g, '')) || 0;
-                    } else if (ledgerItem['estimated-fee']) {
-                        estimatedFees = parseFloat(ledgerItem['estimated-fee'].toString().replace(/[^0-9.-]/g, '')) || 0;
-                    }
-                    
-                    // If we found fees for this fnsku, store it (use the latest/most recent if multiple entries)
-                    if (estimatedFees > 0 || fnskuToEstimatedFeesMap.has(fnsku)) {
-                        // If multiple entries exist, use the one with higher fees (most recent or most accurate)
-                        const existingFees = fnskuToEstimatedFeesMap.get(fnsku) || 0;
-                        if (estimatedFees > existingFees) {
-                            fnskuToEstimatedFeesMap.set(fnsku, estimatedFees);
-                        }
-                    } else if (estimatedFees === 0) {
-                        // Store 0 if no fees found (to avoid repeated lookups)
-                        fnskuToEstimatedFeesMap.set(fnsku, 0);
-                    }
-                }
-            });
-        }
-
-        // Fallback: If no fees found in ledger, try ProductWiseFBAData model
-        // Uses service layer that handles both old (embedded array) and new (separate collection) formats
-        const productWiseFBAData = await getProductWiseFBAData(userId, country, region);
-
-        if (productWiseFBAData && productWiseFBAData.fbaData && Array.isArray(productWiseFBAData.fbaData)) {
-            productWiseFBAData.fbaData.forEach(fbaItem => {
-                if (fbaItem.fnsku) {
-                    const fnsku = fbaItem.fnsku.trim();
-                    // Only add if not already found in ledger data
-                    if (!fnskuToEstimatedFeesMap.has(fnsku) || fnskuToEstimatedFeesMap.get(fnsku) === 0) {
-                        // Get estimated fee total from ProductWiseFBAData
-                        if (fbaItem['estimated-fee-total']) {
-                            const estimatedFees = parseFloat(fbaItem['estimated-fee-total'].toString().replace(/[^0-9.-]/g, '')) || 0;
-                            if (estimatedFees > 0) {
-                                fnskuToEstimatedFeesMap.set(fnsku, estimatedFees);
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Create a map of SKU to price for quick lookup
-        const skuToPriceMap = new Map();
-        sellerAccount.products.forEach(product => {
-            if (product.sku && product.price) {
-                // Parse price - remove any non-numeric characters except decimal point
-                const price = parseFloat(product.price.toString().replace(/[^0-9.]/g, '')) || 0;
-                skuToPriceMap.set(product.sku.trim(), price);
-            }
-        });
+        // 3. Fee per unit by FNSKU (ledger summary first, then the own-store fee report) and price by
+        // SKU: the same rule the "Shipments Amazon checked in short" tasks value units with.
+        const [ledgerData, productWiseFBAData] = await Promise.all([
+            getLedgerSummaryViewData(userId, country, region),
+            getProductWiseFBAData(userId, country, region)
+        ]);
+        const fnskuToEstimatedFeesMap = feeByFnsku(ledgerData?.data, productWiseFBAData?.fbaData);
+        const skuToPriceMap = priceBySku(sellerAccount.products);
 
         // 4. Calculate discrepancy and reimbursement for each product
         const calculations = [];
         let totalDiscrepancy = 0;
         let totalReimbursement = 0;
 
-        shipmentData.shipmentData.forEach(shipment => {
-            if (!shipment.itemDetails || shipment.itemDetails.length === 0) {
-                return;
-            }
+        // Only the units Amazon has not paid for yet: Lost_Inbound / Damaged_Inbound
+        // reimbursements are matched by FNSKU, oldest shipment first (the same rule as the
+        // "Shipments Amazon checked in short" tasks, so the two never disagree on what is open).
+        const reimbursementsDoc = await getFBAReimbursementsData(userId, country, region).catch((error) => {
+            logger.warn(`Shipment discrepancy: FBA reimbursements unavailable, counting every short unit: ${error.message}`);
+            return null;
+        });
+        const openShipments = openInboundShortages(buildInboundShortage(shipmentData, reimbursementsDoc));
 
-            shipment.itemDetails.forEach(item => {
-                const sellerSKU = item.SellerSKU ? item.SellerSKU.trim() : '';
-                const fnsku = item.FulfillmentNetworkSKU ? item.FulfillmentNetworkSKU.trim() : '';
-                const quantityShipped = parseInt(item.QuantityShipped) || 0;
-                const quantityReceived = parseInt(item.QuantityReceived) || 0;
+        openShipments.forEach(shipment => {
+            shipment.lines.forEach(line => {
+                const sellerSKU = line.sku;
+                const fnsku = line.fnsku;
+                const quantityReceived = line.received;
+                const quantityShipped = line.received + line.short;
 
-                // Calculate shipment discrepancy
-                const discrepancy = quantityShipped - quantityReceived;
+                // Units still unpaid
+                const discrepancy = line.open;
 
-                // Get product price from seller model
-                const productPrice = skuToPriceMap.get(sellerSKU) || 0;
-
-                // Get estimated fees from ledger summary view using fnsku
-                const estimatedFees = fnskuToEstimatedFeesMap.get(fnsku) || 0;
-
-                // Calculate actual amount = product price - estimated fees
-                const actualAmount = productPrice - estimatedFees;
+                // Price minus Amazon's estimated fees, per unit (ShipmentValue.js)
+                const { price: productPrice, fee: estimatedFees, perUnit: actualAmount } = unitClaimValue(sellerSKU, fnsku, skuToPriceMap, fnskuToEstimatedFeesMap);
 
                 // Calculate reimbursement amount = actual amount × discrepancy
                 const reimbursementAmount = actualAmount * discrepancy;

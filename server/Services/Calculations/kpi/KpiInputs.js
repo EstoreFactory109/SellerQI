@@ -18,7 +18,8 @@ const { getAsinFinanceForWindow } = require('../../Finance/AsinFinanceWindowServ
 const { getFBAReimbursementsData } = require('../../Finance/FBAReimbursementsService.js');
 const logger = require('../../../utils/Logger.js');
 const { SUPPRESSED_SALES_LOOKBACK_DAYS, FBA_FEE_MIN_SNAPSHOT_GAP_DAYS } = require('./KpiRules.js');
-const { getCurrencyCode } = require('../../../utils/marketplaceCurrency.js');
+// The fee report has one row per SKU per store: only the account's own store counts.
+const { isOwnStoreRow } = require('../../inventory/FeeReportStore.js');
 const { freshInventoryReportOrNull } = require('../InventoryReportFreshness.js');
 
 const iso = (value) => {
@@ -404,6 +405,22 @@ function buildInboundShortage(shipmentDoc, reimbursementsDoc) {
 }
 
 /**
+ * Amazon's estimated fee per unit by FNSKU, read the way the Reimbursement page reads it (ledger
+ * summary first, then the account's own store in the fee-estimate report). Plain object.
+ */
+async function loadShipmentFees(userId, country, region) {
+    const { getLedgerSummaryViewData } = require('../../Finance/LedgerSummaryViewService.js');
+    const { getProductWiseFBAData } = require('../../inventory/ProductWiseFBADataService.js');
+    const { ownStoreRows } = require('../../inventory/FeeReportStore.js');
+    const { feeByFnsku } = require('../ShipmentValue.js');
+    const [ledger, feeReport] = await Promise.all([
+        getLedgerSummaryViewData(userId, country, region),
+        getProductWiseFBAData(userId, country, region)
+    ]);
+    return Object.fromEntries(feeByFnsku(ledger?.data, ownStoreRows(feeReport?.fbaData, country)));
+}
+
+/**
  * Daily ad spend and daily total sales for the last 60 days ending on the newest
  * day both have, for the TACoS trend. Spend from the per-day ads documents, sales
  * from DailySkuFinance.
@@ -501,26 +518,6 @@ function buildPlanning(doc) {
                 exempt: r.low_inventory_level_fee_exempt ?? null
             }))
     };
-}
-
-/**
- * Amazon's fee-estimate report has one row per SKU PER STORE: a North America account receives
- * its US, CA and MX rows (a UK account also gets DE, FR, AE...), each in that store's currency.
- * Only the account's own store belongs in its snapshot; keyed by SKU alone the last row won, so
- * one batch could hold the Mexican-peso fee and the next the Canadian-dollar one, and the
- * comparison reported a fee "increase" from 4.90 to 152.06.
- *
- * The store column is matched first (Amazon writes GB for the UK); the currency column is the
- * fallback. Rows with neither column (older data) are all kept.
- */
-const STORE_ALIASES = { UK: 'GB' };
-function isOwnStoreRow(row, country) {
-    const own = String(country || '').toUpperCase();
-    const store = String(row?.['amazon-store'] || '').trim().toUpperCase();
-    if (store) return store === own || store === (STORE_ALIASES[own] || own);
-    const currency = String(row?.currency || '').trim().toUpperCase();
-    if (currency) return currency === getCurrencyCode(own);
-    return null; // no store information on this row
 }
 
 /** One batch of report rows -> { asin, sizeTier, fee, productGroup } per SKU, own store only. */
@@ -688,11 +685,12 @@ async function loadKpiInputs({ userId, country, region, waves, allData, now = ne
             .select('createdAt windowStart unreadable lines.orderId lines.sku').lean()
             .catch(unavailable('Customer returns'))
     ]);
-    const [lostDamaged, shipmentDoc] = await Promise.all([
+    const [lostDamaged, shipmentDoc, shipmentFees] = await Promise.all([
         Promise.resolve().then(() => loadLostDamagedEvents(userId, country, region, now)).catch(unavailable('Ledger detail')),
         Promise.resolve()
             .then(() => require('../../../models/inventory/ShipmentModel.js').findOne({ User: userId, country, region }).sort({ createdAt: -1 }).lean())
-            .catch(unavailable('Inbound shipments'))
+            .catch(unavailable('Inbound shipments')),
+        Promise.resolve().then(() => loadShipmentFees(userId, country, region)).catch(unavailable('Shipment fees'))
     ]);
 
     const inputs = buildKpiInputs({
@@ -709,6 +707,8 @@ async function loadKpiInputs({ userId, country, region, waves, allData, now = ne
     inputs.lostDamaged = lostDamaged;
     inputs.refundCheck = buildRefundCheck(refunds, returnsForRefunds, reimbursementsDoc);
     inputs.inboundShortage = buildInboundShortage(shipmentDoc, reimbursementsDoc);
+    // Fee per unit by FNSKU, so a short unit is valued like the Reimbursement page values it.
+    if (inputs.inboundShortage) inputs.inboundShortage.feeByFnsku = shipmentFees || {};
 
     // Wave 2: trends and coverage. Each load fails to null on its own.
     if (waves.includes(2)) {

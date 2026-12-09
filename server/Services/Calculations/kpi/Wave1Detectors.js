@@ -20,6 +20,7 @@
 
 const { rowDay, shiftDay, newestRowDay, isAdsDataStale } = require('../AdsSignals.js');
 const R = require('./KpiRules.js');
+const { priceBySku, unitClaimValue } = require('../ShipmentValue.js');
 const { receiptKey, isReturnShippedLine, receiptsByKey, linesAwaitingConfirmation } = require('./RemovalReceipts.js');
 
 const PENDING = 'pending';
@@ -502,6 +503,29 @@ function detectLostDamagedUnreimbursed({ lostDamaged, productsByAsin = new Map()
 }
 
 /**
+ * The short lines Amazon has not paid for yet: inbound reimbursements (by FNSKU) are matched to
+ * the oldest shipment first. One rule for the shortage tasks and the Reimbursement page.
+ * @returns {{ shipmentId, shipmentName, shipmentDate, lines: { sku, fnsku, short, received, open }[] }[]}
+ */
+function openInboundShortages(inboundShortage) {
+    const credit = { ...(inboundShortage?.reimbursedByFnsku || {}) };
+    const shipments = [...(inboundShortage?.shipments || [])]
+        .sort((x, y) => String(x.shipmentDate || '').localeCompare(String(y.shipmentDate || '')));
+    const out = [];
+    for (const s of shipments) {
+        const lines = [];
+        for (const line of s.lines) {
+            const covered = Math.min(line.short, credit[line.fnsku] || 0);
+            if (covered > 0) credit[line.fnsku] -= covered;
+            const open = line.short - covered;
+            if (open > 0) lines.push({ ...line, open });
+        }
+        if (lines.length > 0) out.push({ ...s, lines });
+    }
+    return out;
+}
+
+/**
  * Inbound shipment shortage. Spreadsheet: shipment closed with received under
  * shipped and no reimbursement. The reimbursement report names no shipment, so
  * Lost_Inbound / Damaged_Inbound units are matched by FNSKU, oldest shipment first.
@@ -511,14 +535,13 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
     if (!inboundShortage || !inboundShortage.reimbursementsRead || ageDays(inboundShortage.fetchedAt, now) > REIMBURSEMENT_INPUT_MAX_AGE_DAYS) {
         return { tasks: [], covered: false };
     }
-    const bySku = new Map();
-    for (const p of products) if (p?.sku && !bySku.has(String(p.sku).trim())) bySku.set(String(p.sku).trim(), p);
-    const credit = { ...(inboundShortage.reimbursedByFnsku || {}) };
-    const shipments = [...(inboundShortage.shipments || [])]
-        .sort((x, y) => String(x.shipmentDate || '').localeCompare(String(y.shipmentDate || '')));
+    // Each unit is valued at price minus Amazon's estimated fees, like the Reimbursement page
+    // (ShipmentValue.js); a line worth nothing is not claimed on either.
+    const prices = priceBySku(products);
+    const fees = inboundShortage.feeByFnsku || {};
 
     const tasks = [];
-    for (const s of shipments) {
+    for (const s of openInboundShortages(inboundShortage)) {
         let units = 0;
         let value = 0;
         // What Amazon received on the lines still unpaid, so the task can say "you sent X,
@@ -526,13 +549,12 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
         let received = 0;
         let receivedKnown = true;
         for (const line of s.lines) {
-            const covered = Math.min(line.short, credit[line.fnsku] || 0);
-            if (covered > 0) credit[line.fnsku] -= covered;
-            const open = line.short - covered;
-            if (open <= 0) continue;
+            const { perUnit } = unitClaimValue(line.sku, line.fnsku, prices, fees);
+            if (perUnit <= 0) continue;
+            const open = line.open;
             units += open;
             if (Number.isFinite(line.received)) received += line.received; else receivedKnown = false;
-            value += open * (Number(bySku.get(line.sku)?.price) || 0);
+            value += open * perUnit;
         }
         if (units <= 0) continue;
         const id = s.shipmentId || s.shipmentName;
@@ -615,6 +637,7 @@ module.exports = {
     detectRefundNotReturned,
     detectLostDamagedUnreimbursed,
     detectInboundShortage,
+    openInboundShortages,
     buyableUnits,
     topRevenueAsins,
     detectListingSuppressed,

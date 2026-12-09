@@ -248,29 +248,11 @@ const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
             return false;
         }
 
-        // Check for existing shipments in database to avoid duplicates across multiple API calls
-        const existingShipment = await ShipmentModel.findOne({
-            User: UserId,
-            region: region,
-            country: country
-        }).sort({ createdAt: -1 });
-
-        // If existing shipment document exists, check for duplicates
-        let shipmentsToStore = filteredResult;
-        if (existingShipment && existingShipment.shipmentData && existingShipment.shipmentData.length > 0) {
-            const existingShipmentIds = new Set(existingShipment.shipmentData.map(s => s.shipmentId));
-            shipmentsToStore = filteredResult.filter(shipment => !existingShipmentIds.has(shipment.shipmentId));
-            
-            if (shipmentsToStore.length < filteredResult.length) {
-                const duplicateCount = filteredResult.length - shipmentsToStore.length;
-                logger.info(`Filtered out ${duplicateCount} duplicate shipment(s) that already exist in database`);
-            }
-        }
-
-        if (shipmentsToStore.length === 0) {
-            logger.info(`All shipments already exist in database for user ${UserId}`);
-            return existingShipment || false;
-        }
+        // Save the whole window every time. Every reader takes only the newest document, so it
+        // must hold every closed shipment of the last 30 days. Saving only the shipments missing
+        // from the previous document made the list alternate between two halves of the account
+        // (5 shipments one day, the other 31 the next), and shortage tasks opened and closed with it.
+        const shipmentsToStore = filteredResult;
 
         const createShipping = await ShipmentModel.create({
             User: UserId,

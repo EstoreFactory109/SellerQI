@@ -11,6 +11,9 @@ jest.mock('../../../Services/Calculations/Reimbursement.js', () => ({
     calculateDamagedInventoryReimbursement: (async () => ({ data: [{ date: '2026-11-28', expectedAmount: 5 }] })),
     calculateDisposedInventoryReimbursement: (async () => ({ data: [] })),
 }));
+jest.mock('../../../Services/Calculations/RefundsNotReturned.js', () => ({
+    loadOpenRefundCases: (async () => ({ data: [], count: 2, totalExpectedAmount: 20 })),
+}));
 const { getExpectedReimbursements, isWithinRange } = require('../../../Services/Calculations/MarketplaceComparisonService.js');
 
 const NOW = new Date('2026-12-02T12:00:00Z');
@@ -18,11 +21,12 @@ const NOW = new Date('2026-12-02T12:00:00Z');
 describe('getExpectedReimbursements', () => {
     it('default window = last 30 days (older items left out, undated kept, shipments all-time)', async () => {
         const r = await getExpectedReimbursements('u', 'US', 'NA', NOW);
-        expect(r).toMatchObject({ shipment: 50, lost: 11, damaged: 5, total: 66 });
+        // Refund cases never returned are open cases: counted in every window, like shipments.
+        expect(r).toMatchObject({ shipment: 50, lost: 11, damaged: 5, refunds: 20, total: 86 });
     });
     it('a picked range filters the claims by date', async () => {
         const r = await getExpectedReimbursements('u', 'US', 'NA', NOW, { startDate: '2026-09-25', endDate: '2026-10-05' });
-        expect(r).toMatchObject({ shipment: 50, lost: 101, damaged: 0, total: 151 });
+        expect(r).toMatchObject({ shipment: 50, lost: 101, damaged: 0, refunds: 20, total: 171 });
     });
 });
 

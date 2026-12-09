@@ -4,6 +4,7 @@
  * Default window  → the last 30 days from now (as it always was).
  * A picked range  → the items dated inside that range (7 / 14 days, custom).
  * Shipment discrepancies carry no usable date (one all-time total), so they are always all-time.
+ * Refunds never returned are open cases, also counted whatever the window.
  * An item with no usable date counts, as before.
  */
 
@@ -83,14 +84,18 @@ export function computeReimbursementBreakdown(rawData, { calendarMode = 'default
   const lostTotal = sumInWindow(rawData?.backendLostInventory?.data);
   const damagedTotal = sumInWindow(rawData?.backendDamagedInventory?.data);
   const disposedTotal = sumInWindow(rawData?.backendDisposedInventory?.data);
+  // Refunds where the item never came back: open cases (the same ones the Dashboard's tasks show),
+  // counted in every window like shipments.
+  const refundsTotal = rawData?.refundsNotReturned?.totalExpectedAmount || 0;
 
   return {
-    total: shipmentTotal + lostTotal + damagedTotal + disposedTotal,
+    total: shipmentTotal + lostTotal + damagedTotal + disposedTotal + refundsTotal,
     parts: [
       { label: picked ? 'shipment discrepancies (all time)' : 'shipment discrepancies', amount: shipmentTotal },
       { label: 'lost inventory', amount: lostTotal },
       { label: 'damaged inventory', amount: damagedTotal },
       { label: 'disposed inventory', amount: disposedTotal },
+      { label: 'refunds never returned', amount: refundsTotal },
     ],
   };
 }
