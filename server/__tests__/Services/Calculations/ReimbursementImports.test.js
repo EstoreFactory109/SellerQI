@@ -56,9 +56,24 @@ const fbaData = {
     fbaData: [{ asin: 'B0TESTASIN', fnsku: 'X00TESTFN', sku: 'SKU-1', 'estimated-fee-total': '5.00' }],
 };
 
-// Seller.findOne(...).select(fields).lean(): only ASIN, SKU and price are read.
+// Seller.findOne(...).select(fields).lean().exec(): only ASIN, SKU and price are read.
+// Behaves like a Mongoose Query, not a Promise: it runs when exec()/then()/catch() is called,
+// and running it a second time throws. Loading it without exec() once passed review because
+// the fake returned a plain Promise, while the real query failed on every call.
 const sellerQuery = (doc) => {
-    const q = { select: jest.fn(() => q), lean: jest.fn(async () => doc) };
+    let executed = false;
+    const run = () => {
+        if (executed) return Promise.reject(new Error('Query was already executed: Seller.findOne()'));
+        executed = true;
+        return Promise.resolve(doc);
+    };
+    const q = {
+        select: jest.fn(() => q),
+        lean: jest.fn(() => q),
+        exec: jest.fn(run),
+        then: (resolve, reject) => run().then(resolve, reject),
+        catch: (reject) => run().catch(reject),
+    };
     return q;
 };
 
@@ -224,5 +239,80 @@ describe('the seller document is read lightly, once per visit', () => {
         ]);
         expect(results.map((r) => r.success)).toEqual([true, true, true]);
         expect(Seller.findOne).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('shipment discrepancy: own-store fees, only units Amazon has not paid for', () => {
+    const ShipmentModel = require('../../../models/inventory/ShipmentModel.js');
+    const { calculateShipmentDiscrepancy } = require('../../../Services/Calculations/Reimbursement.js');
+    const shipmentsDoc = (shipmentData) => ({ sort: () => ({ lean: async () => ({ shipmentData }) }) });
+    const line = (sku, fnsku, shipped, received) => ({ SellerSKU: sku, FulfillmentNetworkSKU: fnsku, QuantityShipped: String(shipped), QuantityReceived: String(received) });
+
+    beforeEach(() => {
+        getLedgerSummaryViewData.mockResolvedValue({ data: [] });
+        getFBAReimbursementsData.mockResolvedValue({ data: [] });
+    });
+
+    test('a US account uses the US fee row, not the higher CA or MX one', async () => {
+        // Live case: a $9.99 SKU with US 4.27, CA 12.61, MX 199.32 rows. Keeping the highest
+        // fee made price - fees negative and dropped every short shipment.
+        getProductWiseFBAData.mockResolvedValue({ fbaData: [
+            { sku: 'SKU-1', fnsku: 'X00TESTFN', 'amazon-store': 'MX', currency: 'MXN', 'estimated-fee-total': '199.32' },
+            { sku: 'SKU-1', fnsku: 'X00TESTFN', 'amazon-store': 'US', currency: 'USD', 'estimated-fee-total': '5.00' },
+            { sku: 'SKU-1', fnsku: 'X00TESTFN', 'amazon-store': 'CA', currency: 'CAD', 'estimated-fee-total': '12.61' },
+        ] });
+        ShipmentModel.findOne.mockReturnValue(shipmentsDoc([
+            { shipmentId: 'FBA1', shipmentName: 'FBA (10/15/2026 18:42)-A', itemDetails: [line('SKU-1', 'X00TESTFN', 10, 7)] },
+        ]));
+
+        const result = await calculateShipmentDiscrepancy(USER, COUNTRY, REGION);
+
+        expect(result.success).toBe(true);
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0]).toEqual(expect.objectContaining({ shipmentId: 'FBA1', discrepancy: 3, estimatedFees: 5, reimbursementAmount: 60 }));
+        expect(result.totalReimbursement).toBe(60);
+    });
+
+    test('inbound reimbursements are matched to the oldest shipment first and drop paid units', async () => {
+        getFBAReimbursementsData.mockResolvedValue({ data: [
+            { fnsku: 'X00TESTFN', reason: 'Lost_Inbound', quantity_reimbursed_total: '2' },
+            { fnsku: 'X00TESTFN', reason: 'Damaged_Inbound', quantity_reimbursed_total: '1' },
+            // Not an inbound reason: does not pay for a shortage.
+            { fnsku: 'X00TESTFN', reason: 'Lost_Warehouse', quantity_reimbursed_total: '5' },
+        ] });
+        ShipmentModel.findOne.mockReturnValue(shipmentsDoc([
+            { shipmentId: 'NEW', shipmentName: 'n', shipmentDate: '2026-10-20T00:00:00Z', itemDetails: [line('SKU-1', 'X00TESTFN', 10, 8)] },
+            { shipmentId: 'OLD', shipmentName: 'o', shipmentDate: '2026-10-01T00:00:00Z', itemDetails: [line('SKU-1', 'X00TESTFN', 5, 3)] },
+        ]));
+
+        const result = await calculateShipmentDiscrepancy(USER, COUNTRY, REGION);
+
+        // 3 units paid: OLD's 2 short units are covered, NEW keeps 2 - 1 = 1 open unit at $20.
+        expect(result.data.map((r) => [r.shipmentId, r.discrepancy, r.quantityShipped, r.quantityReceived])).toEqual([['NEW', 1, 10, 8]]);
+        expect(result.totalReimbursement).toBe(20);
+    });
+
+    test('a shipment Amazon fully paid for is not listed', async () => {
+        getFBAReimbursementsData.mockResolvedValue({ data: [{ fnsku: 'X00TESTFN', reason: 'Lost_Inbound', quantity_reimbursed_total: '1' }] });
+        ShipmentModel.findOne.mockReturnValue(shipmentsDoc([
+            { shipmentId: 'FBA19T7XM039', shipmentName: 'x', itemDetails: [line('SKU-1', 'X00TESTFN', 2, 1)] },
+        ]));
+
+        const result = await calculateShipmentDiscrepancy(USER, COUNTRY, REGION);
+
+        expect(result.data).toEqual([]);
+        expect(result.totalReimbursement).toBe(0);
+    });
+
+    test('the reimbursements report failing still lists every short unit', async () => {
+        getFBAReimbursementsData.mockRejectedValue(new Error('down'));
+        ShipmentModel.findOne.mockReturnValue(shipmentsDoc([
+            { shipmentId: 'FBA1', shipmentName: 'x', itemDetails: [line('SKU-1', 'X00TESTFN', 4, 2)] },
+        ]));
+
+        const result = await calculateShipmentDiscrepancy(USER, COUNTRY, REGION);
+
+        expect(result.success).toBe(true);
+        expect(result.totalReimbursement).toBe(40);
     });
 });

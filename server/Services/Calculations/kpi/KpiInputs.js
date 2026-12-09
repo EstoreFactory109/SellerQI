@@ -18,7 +18,8 @@ const { getAsinFinanceForWindow } = require('../../Finance/AsinFinanceWindowServ
 const { getFBAReimbursementsData } = require('../../Finance/FBAReimbursementsService.js');
 const logger = require('../../../utils/Logger.js');
 const { SUPPRESSED_SALES_LOOKBACK_DAYS, FBA_FEE_MIN_SNAPSHOT_GAP_DAYS } = require('./KpiRules.js');
-const { getCurrencyCode } = require('../../../utils/marketplaceCurrency.js');
+// The fee report has one row per SKU per store: only the account's own store counts.
+const { isOwnStoreRow } = require('../../inventory/FeeReportStore.js');
 const { freshInventoryReportOrNull } = require('../InventoryReportFreshness.js');
 
 const iso = (value) => {
@@ -501,26 +502,6 @@ function buildPlanning(doc) {
                 exempt: r.low_inventory_level_fee_exempt ?? null
             }))
     };
-}
-
-/**
- * Amazon's fee-estimate report has one row per SKU PER STORE: a North America account receives
- * its US, CA and MX rows (a UK account also gets DE, FR, AE...), each in that store's currency.
- * Only the account's own store belongs in its snapshot; keyed by SKU alone the last row won, so
- * one batch could hold the Mexican-peso fee and the next the Canadian-dollar one, and the
- * comparison reported a fee "increase" from 4.90 to 152.06.
- *
- * The store column is matched first (Amazon writes GB for the UK); the currency column is the
- * fallback. Rows with neither column (older data) are all kept.
- */
-const STORE_ALIASES = { UK: 'GB' };
-function isOwnStoreRow(row, country) {
-    const own = String(country || '').toUpperCase();
-    const store = String(row?.['amazon-store'] || '').trim().toUpperCase();
-    if (store) return store === own || store === (STORE_ALIASES[own] || own);
-    const currency = String(row?.currency || '').trim().toUpperCase();
-    if (currency) return currency === getCurrencyCode(own);
-    return null; // no store information on this row
 }
 
 /** One batch of report rows -> { asin, sizeTier, fee, productGroup } per SKU, own store only. */

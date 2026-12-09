@@ -3,7 +3,19 @@ const Seller = require('../../models/user-auth/sellerCentralModel.js');
 // Use service layer for LedgerSummaryView (handles both old and new formats)
 const { getLedgerSummaryViewData } = require('../Finance/LedgerSummaryViewService.js');
 // Use service layer to get ProductWiseFBAData (handles both old and new formats)
-const { getProductWiseFBAData } = require('../inventory/ProductWiseFBADataService.js');
+const { getProductWiseFBAData: getAllStoresFBAData } = require('../inventory/ProductWiseFBADataService.js');
+const { ownStoreRows } = require('../inventory/FeeReportStore.js');
+const { buildInboundShortage } = require('./kpi/KpiInputs.js');
+const { openInboundShortages } = require('./kpi/Wave1Detectors.js');
+
+// The fee report holds a row per SKU for every store of the region (a US account also gets its CA
+// and MX rows, in their own currencies). Every calculation here reads only the account's own store,
+// or a peso fee would be subtracted from a dollar price.
+async function getProductWiseFBAData(userId, country, region) {
+    const doc = await getAllStoresFBAData(userId, country, region);
+    if (!doc || !Array.isArray(doc.fbaData)) return doc;
+    return { ...doc, fbaData: ownStoreRows(doc.fbaData, country) };
+}
 // Lost inventory subtracts units Amazon already reimbursed; damaged/disposed read the
 // ledger detail report. Both moved to item collections behind these services (ddfe038).
 const { getFBAReimbursementsData } = require('../Finance/FBAReimbursementsService.js');
@@ -26,7 +38,9 @@ function loadSellerPricing(userId) {
     const now = Date.now();
     const hit = sellerPricingMemo.get(key);
     if (hit && hit.expires > now) return hit.promise;
-    const promise = Seller.findOne({ User: userId }).select(SELLER_PRICING_FIELDS).lean();
+    // .exec(): a Mongoose Query is not a Promise. Calling .catch() on it runs it, and each later
+    // await would run it again and throw "Query was already executed".
+    const promise = Seller.findOne({ User: userId }).select(SELLER_PRICING_FIELDS).lean().exec();
     sellerPricingMemo.set(key, { promise, expires: now + SELLER_PRICING_MEMO_TTL_MS });
     promise.catch(() => sellerPricingMemo.delete(key));
     if (sellerPricingMemo.size > 500) {
@@ -133,7 +147,7 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
             User: userId,
             country: country,
             region: region
-        }).sort({ createdAt: -1 });
+        }).sort({ createdAt: -1 }).lean();
 
         if (!shipmentData || !shipmentData.shipmentData || shipmentData.shipmentData.length === 0) {
             logger.info(`No shipment data found for userId: ${userId}, country: ${country}, region: ${region}`);
@@ -251,19 +265,24 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
         let totalDiscrepancy = 0;
         let totalReimbursement = 0;
 
-        shipmentData.shipmentData.forEach(shipment => {
-            if (!shipment.itemDetails || shipment.itemDetails.length === 0) {
-                return;
-            }
+        // Only the units Amazon has not paid for yet: Lost_Inbound / Damaged_Inbound
+        // reimbursements are matched by FNSKU, oldest shipment first (the same rule as the
+        // "Shipments Amazon checked in short" tasks, so the two never disagree on what is open).
+        const reimbursementsDoc = await getFBAReimbursementsData(userId, country, region).catch((error) => {
+            logger.warn(`Shipment discrepancy: FBA reimbursements unavailable, counting every short unit: ${error.message}`);
+            return null;
+        });
+        const openShipments = openInboundShortages(buildInboundShortage(shipmentData, reimbursementsDoc));
 
-            shipment.itemDetails.forEach(item => {
-                const sellerSKU = item.SellerSKU ? item.SellerSKU.trim() : '';
-                const fnsku = item.FulfillmentNetworkSKU ? item.FulfillmentNetworkSKU.trim() : '';
-                const quantityShipped = parseInt(item.QuantityShipped) || 0;
-                const quantityReceived = parseInt(item.QuantityReceived) || 0;
+        openShipments.forEach(shipment => {
+            shipment.lines.forEach(line => {
+                const sellerSKU = line.sku;
+                const fnsku = line.fnsku;
+                const quantityReceived = line.received;
+                const quantityShipped = line.received + line.short;
 
-                // Calculate shipment discrepancy
-                const discrepancy = quantityShipped - quantityReceived;
+                // Units still unpaid
+                const discrepancy = line.open;
 
                 // Get product price from seller model
                 const productPrice = skuToPriceMap.get(sellerSKU) || 0;

@@ -51,4 +51,23 @@ describe('parseAsync on Amazon tab files', () => {
         const rows = await parseAsync('a,b\n"x, y",2', { delimiter: ',', reportType: 't' });
         expect(rows[0]).toEqual({ a: 'x, y', b: '2' });
     });
+    it('reads a tab report that quotes every header and value (inventory ledger detail)', async () => {
+        // Amazon's ledger detail report: "Date and Time"\t"Reason"... With the quotes kept, no column
+        // name matched and every ledger row was saved empty from 12/04.
+        const q = (cells) => cells.map((c) => `"${c}"`);
+        const text = tsv([
+            q(['Date and Time', 'FNSKU', 'Reason', 'Quantity', 'Title']),
+            q(['2026-11-20T10:00:00-08:00', 'X002S7R33L', 'E', '-2', 'Board game 10" box']),
+            q(['2026-11-21T10:00:00-08:00', 'X002S7R33L', '', '-1', 'Said ""hello""']),
+        ]);
+        const rows = await parseAsync(text, { delimiter: '\t', reportType: 'GET_LEDGER_DETAIL_VIEW_DATA' });
+        expect(Object.keys(rows[0])).toEqual(['Date and Time', 'FNSKU', 'Reason', 'Quantity', 'Title']);
+        expect(rows[0]).toEqual(expect.objectContaining({ FNSKU: 'X002S7R33L', Reason: 'E', Quantity: '-2', Title: 'Board game 10" box' }));
+        expect(rows[1]).toEqual(expect.objectContaining({ Reason: '', Title: 'Said "hello"' }));
+    });
+
+    it('a quote inside an unquoted value is left as it is', async () => {
+        const rows = await parseAsync(tsv([HEADER, ['"Big" 12" box', 'S1', 'B0AAAAAAAA', 'Active']]), { delimiter: '\t', reportType: 't' });
+        expect(rows[0]['item-name']).toBe('"Big" 12" box');
+    });
 });
