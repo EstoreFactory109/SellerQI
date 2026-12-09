@@ -104,14 +104,12 @@
       <button id="boot-reload" type="button" onclick="location.reload()" style="display:none;padding:8px 18px;border:0;border-radius:6px;background:#E5484D;color:#fff;cursor:pointer;font-weight:600;">Reload</button>
     </div>
     <style>
-      #boot-loader .boot-stroke { animation: boot-stroke 3s ease-in-out infinite; paint-order: stroke fill; stroke-width: 4; stroke: #E5484D; }
+      #boot-loader .boot-stroke { animation: boot-stroke 2.5s infinite alternate; paint-order: stroke fill; stroke-width: 4; stroke: #E5484D; }
       @keyframes boot-stroke {
-        0%   { clip-path: inset(-10% 100% -10% -4%); fill: #0E1116; stroke-opacity: 1; stroke-width: 4; opacity: 1; }
-        38%  { clip-path: inset(-10% -4% -10% -4%); fill: #0E1116; stroke-opacity: 1; stroke-width: 4; }
-        55%  { clip-path: inset(-10% -4% -10% -4%); fill: #0E1116; stroke-opacity: 1; stroke-width: 4; }
-        75%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; stroke-width: 4; opacity: 1; }
-        92%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 1; }
-        100% { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 0; }
+        0% { fill: #0E1116; stroke: #E5484D; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 4; }
+        70% { fill: #0E1116; stroke: #E5484D; }
+        80% { fill: #0E1116; stroke: #E5484D; stroke-width: 6; }
+        100% { fill: #E5484D; stroke: rgba(229, 72, 77, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
       }
     </style>
   </div>

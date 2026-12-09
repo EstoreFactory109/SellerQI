@@ -396,25 +396,21 @@ table {
   /* paint-order: the fill (page colour while only the outline shows) is painted over the stroke,
      so the font's overlapping contours (the bar of the e, the tail of the Q) never show as lines
      inside the letters; only the outer half of the stroke remains. */
-  animation: bb-stroke 3s ease-in-out infinite;
+  animation: bb-stroke 2.5s infinite alternate;
   paint-order: stroke fill;
   stroke-width: 4;
   stroke: #E5484D;
 }
 .bb-splash--done svg text {
   animation: none;
-  clip-path: none;
-  opacity: 1;
   fill: #E5484D;
   stroke-width: 0;
 }
 @keyframes bb-stroke {
-  0%   { clip-path: inset(-10% 100% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; opacity: 1; }
-  38%  { clip-path: inset(-10% -4% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; }
-  55%  { clip-path: inset(-10% -4% -10% -4%); fill: var(--color-app-bg); stroke-opacity: 1; stroke-width: 4; }
-  75%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; stroke-width: 4; opacity: 1; }
-  92%  { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 1; }
-  100% { clip-path: inset(-10% -4% -10% -4%); fill: #E5484D; stroke-opacity: 0; opacity: 0; }
+  0% { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 4; }
+  70% { fill: var(--color-app-bg); stroke: #E5484D; }
+  80% { fill: var(--color-app-bg); stroke: #E5484D; stroke-width: 6; }
+  100% { fill: #E5484D; stroke: rgba(229, 72, 77, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
 }
 
 /* ---- Layout pieces ---------------------------------------------------------------- */
