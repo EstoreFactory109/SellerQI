@@ -60,8 +60,8 @@ const MemberLinkLanding = ({ kind }) => {
   }, [kind, token, navigate, copy.fallback]);
 
   return (
-    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center px-4">
-      <div className="w-full max-w-lg bg-[#151922] rounded-2xl border border-[#2E3542] p-6">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center px-4">
+      <div className="auth-card w-full max-w-lg bg-[#151922] rounded-2xl border border-[#2E3542] p-6">
         <div className="flex justify-center mb-5">
           <img
             src="https://res.cloudinary.com/ddoa960le/image/upload/v1749657303/Seller_QI_Logo_Final_1_1_tfybls.png"

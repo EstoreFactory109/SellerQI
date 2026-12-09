@@ -325,6 +325,48 @@ const TopNav = () => {
         }
     }
 
+    // -------- Page title (left of the header, like Bid Bison's route title) --------
+    const PAGE_TITLES = {
+        dashboard: 'Dashboard',
+        qmate: 'QMate',
+        'your-products': 'Your Products',
+        tasks: 'Tasks',
+        'profitibility-dashboard': 'Profitability',
+        'ppc-dashboard': 'PPC Dashboard',
+        'reimbursement-dashboard': 'Reimbursement',
+        issues: 'Account Issues',
+        'issues-by-product': 'Issues by Product',
+        'review-request': 'Review Requests',
+        'fbm-orders': 'Orders to Ship',
+        shipments: 'Shipments to Amazon',
+        'account-history': 'Accounts History',
+        'keyword-analysis': 'Keyword Analysis',
+        'ecommerce-calendar': 'Ecommerce Calendar',
+        notifications: 'Notifications',
+        'user-logging': 'User Logging',
+        consultation: 'Book a Consultation',
+        'client-dashboard': 'Growth Team',
+    }
+    const SETTINGS_TITLES = {
+        profile: 'User Profile',
+        members: 'Add Member',
+        teams: 'Add Member',
+        'account-integration': 'Account Integration',
+        support: 'Support',
+        security: 'Security',
+        'plans-billing': 'Plans & Billing',
+    }
+    const pageTitle = (() => {
+        if (!pathname.startsWith('/seller-central-checker')) return ''
+        const segs = pathname.replace(/\/+$/, '').split('/').filter(Boolean)
+        const leaf = segs[segs.length - 1] || ''
+        if (!leaf || leaf.startsWith('seller-central-checker')) return ''
+        if (leaf === 'settings') return SETTINGS_TITLES[new URLSearchParams(location.search).get('tab') || 'profile'] || 'Settings'
+        if (PAGE_TITLES[leaf]) return PAGE_TITLES[leaf]
+        if (segs.length === 2 && !staticSellerCheckerSegments.has(leaf)) return 'Product Details'
+        return leaf.replace(/[-_]+/g, ' ')
+    })()
+
     return (
         <nav className="bb-header w-full lg:h-14 h-[8vh] flex items-center justify-between px-4 lg:px-5 fixed top-0 z-50 lg:static">
             {/* Enhanced Mobile Hamburger Button */}
@@ -370,6 +412,11 @@ const TopNav = () => {
 
             <div className='flex-1 flex items-center justify-between gap-2 h-full'>
               <div className='flex items-center gap-2'>
+                {pageTitle && (
+                    <h1 className="hidden lg:block mr-2 mb-0 text-[1.35rem] leading-none font-bold capitalize whitespace-nowrap" style={{ color: 'var(--color-text-primary)' }}>
+                        {pageTitle}
+                    </h1>
+                )}
                 {/* Demo CTA: show only on /seller-central-checker-demo/* */}
                 {isDemoSellerCentralChecker && (
                     <div className="relative">
@@ -575,10 +622,10 @@ const TopNav = () => {
               <div className='flex items-center gap-2'>
                 <div className="relative" ref={notificationRef}>
                     <div
-                        className={`group w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors duration-200 border ${
+                        className={`group relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
                             openNotifications
-                                ? 'bg-[#1B202A] border-[#3A4352]'
-                                : 'bg-[#151922] hover:border-[#3A4352] border-[#2E3542]'
+                                ? 'bg-[rgba(255,255,255,0.08)]'
+                                : 'hover:bg-[rgba(255,255,255,0.06)]'
                         }`}
                         onClick={handleNotificationClick}
                     >
@@ -722,10 +769,10 @@ const TopNav = () => {
                 </div>
                 {/* Profile Photo - Always visible; non-clickable for agency admin viewing client */}
                 <div
-                    className={`group w-8 h-8 rounded-lg overflow-hidden transition-colors duration-200 border border-[#2E3542] ${
+                    className={`group w-9 h-9 rounded-full overflow-hidden flex items-center justify-center transition-colors duration-200 ${
                         isAgencyAdminViewingClient
                             ? 'cursor-default opacity-90'
-                            : 'cursor-pointer hover:border-[#3A4352]'
+                            : 'cursor-pointer hover:bg-[rgba(255,255,255,0.06)]'
                     }`}
                     onClick={isAgencyAdminViewingClient ? undefined : () => navigate('/seller-central-checker/settings')}
                     role={isAgencyAdminViewingClient ? 'img' : 'button'}
@@ -738,8 +785,8 @@ const TopNav = () => {
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <div className="w-full h-full bg-[#151922] flex items-center justify-center">
-                            <User className="w-4 h-4 text-[#9AA4B2]" />
+                        <div className="w-full h-full flex items-center justify-center">
+                            <User className="w-4 h-4 text-[#9AA4B2] group-hover:text-[#F8FAFC]" />
                         </div>
                     )}
                 </div>

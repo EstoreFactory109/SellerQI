@@ -155,12 +155,23 @@ export default {
           muted: '#DC3E42',
         },
       },
+      // Cards 12px, inputs and menus about 10px, buttons 8px (rounded-md).
       borderRadius: {
         sm: '4px',
         DEFAULT: '6px',
         md: '8px',
-        lg: '12px',
-        xl: '16px',
+        lg: '10px',
+        xl: '12px',
+        '2xl': '12px',
+        '3xl': '16px',
+      },
+      // Cards carry no shadow (a border instead); only floating panels (menus, popovers, modals) do.
+      boxShadow: {
+        sm: 'none',
+        DEFAULT: 'none',
+        md: 'none',
+        lg: '0 0 30px rgba(0, 0, 0, 0.18)',
+        xl: '0 0 30px rgba(0, 0, 0, 0.28)',
       },
       spacing: {
         'page': '0.75rem',

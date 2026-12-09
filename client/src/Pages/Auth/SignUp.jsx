@@ -277,7 +277,7 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       {/* Google signup collects no phone number - ask before routing on to
           onboarding or Stripe checkout. Renders nothing until then. */}
       {pendingSignup && <PhoneRequiredModal forceShow onDone={() => finishSignup()} />}
@@ -288,7 +288,7 @@ const SignUp = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
+            className="auth-card bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
           >
             {/* Logo and Header */}
             <div className="text-center mb-6">

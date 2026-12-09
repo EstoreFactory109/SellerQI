@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import TopNav from '../Components/Navigation/TopNav'
@@ -140,13 +140,15 @@ const MainPagesLayout = () => {
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-28 z-20 bg-gradient-to-b from-blue-500/25 via-blue-500/10 to-transparent animate-pulse" />
                 )}
                 <div
-                  className={
+                  // Each page slides in from the right (Bid Bison's fadeInLeftAllPage); the key restarts it per page.
+                  key={location.pathname}
+                  className={`fadeInLeftAllPage ${
                     ownsItsScrolling
                       ? 'flex-1 min-h-0 flex flex-col lg:pt-0 pt-[8vh] pb-0'
                       : fillsViewport
                         ? 'min-h-full flex flex-col lg:pt-0 pt-[8vh] pb-0'
                         : 'lg:pt-0 pt-[8vh] pb-0'
-                  }
+                  }`}
                 >
                     <ErrorBoundary resetKey={location.pathname} title="Page Error" message="Something went wrong loading this page. Try navigating again or refreshing.">
                         <QMateContext.Provider value={qmateValue}>
@@ -155,6 +157,17 @@ const MainPagesLayout = () => {
                             </Fragment>
                         </QMateContext.Provider>
                     </ErrorBoundary>
+                    {/* Page footer. Pages that run their own scroll panes (QMate, Messages) have none. */}
+                    {!ownsItsScrolling && (
+                        <footer className="bb-footer mt-auto">
+                            <div>
+                                Copyright &copy; <span className="font-extrabold" style={{ color: 'var(--color-primary)' }}>SellerQI</span> {new Date().getFullYear()}. All rights reserved.
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <Link to="/seller-central-checker/settings?tab=support">Support</Link>
+                            </div>
+                        </footer>
+                    )}
                 </div>
             </div>
         </section>

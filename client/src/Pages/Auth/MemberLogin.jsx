@@ -41,14 +41,14 @@ export default function MemberLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
+            className="auth-card bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
           >
             <div className="text-center mb-6">
               <div className="flex justify-center mb-4">

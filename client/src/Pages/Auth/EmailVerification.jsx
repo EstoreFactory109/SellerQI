@@ -262,14 +262,14 @@ const OtpVerification = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center p-4">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <div className="bg-[#151922] rounded-2xl shadow-xl border border-[#2E3542] p-8">
+        <div className="auth-card bg-[#151922] rounded-2xl shadow-xl border border-[#2E3542] p-8">
           {/* Header */}
           <div className="text-center mb-8">
             <motion.div

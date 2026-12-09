@@ -118,7 +118,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       {/* Form Section */}
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
@@ -126,7 +126,7 @@ export default function AdminLogin() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#151922] rounded-lg border border-[#2E3542] shadow-lg p-8 relative"
+            className="auth-card bg-[#151922] rounded-lg border border-[#2E3542] shadow-lg p-8 relative"
           >
             {/* Admin Badge Overlay */}
             <div className="absolute top-0 right-0 bg-[#1B202A] border-b border-l border-[#2E3542] text-gray-300 px-4 py-2 rounded-bl-lg rounded-tr-lg">

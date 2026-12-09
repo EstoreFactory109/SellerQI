@@ -41,6 +41,10 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  /* Bid Bison runs at body zoom 90%. CSS zoom would move popovers placed from
+     getBoundingClientRect and shorten every 100vh layout by a tenth, so the same density comes
+     from the root font size: everything sized in rem (Tailwind spacing and text) shrinks a tenth. */
+  font-size: 90%;
 }
 
 html, body {
@@ -421,7 +425,7 @@ table {
   border-right: 1px solid var(--color-border);
 }
 @media (min-width: 992px) {
-  .bb-aside { border-top: 2px solid var(--color-primary); }
+  .bb-aside { border-top: 2px solid #E6332A; }
 }
 
 /* The logo card hanging from the top of the sidebar: only the bottom corners are round. */
@@ -444,22 +448,42 @@ table {
 
 /* Sidebar entries: .65rem corners; active = solid brand red with white text. */
 .bb-nav-item {
-  border-radius: 0.65rem;
+  border-radius: 0 6px 6px 0;
+  border-left: 3px solid transparent;
   color: var(--color-text-muted);
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 .bb-nav-item:hover {
   background: var(--color-hover-bg);
   color: var(--color-text-primary);
 }
+/* Selected: red 12% tint, 3px red bar on the left, near-white text and icon. A group whose page is
+   open (its row is passed isActive too) reads the same. */
 .bb-nav-item.is-active,
 .bb-nav-item[aria-current="page"] {
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-primary-soft);
+  border-left-color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 .bb-nav-item.is-active svg,
 .bb-nav-item[aria-current="page"] svg {
-  color: #fff !important;
+  color: var(--color-text-primary) !important;
+}
+/* Pages inside a group: a small round bullet instead of an icon (Bid Bison's menu-bullet). */
+.bb-bullet {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 0 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+.bb-nav-item.is-active .bb-bullet,
+.bb-nav-item[aria-current="page"] .bb-bullet {
+  background: var(--color-primary);
+  opacity: 1;
 }
 
 /* Cards: surface, hairline, 12px corners (Bid Bison .card). */
@@ -666,3 +690,100 @@ table {
 .bb-profile .profile-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-bottom: 16px; }
 .bb-profile .profile-alert.ok { background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.4); color: #12B76A; }
 .bb-profile .profile-alert.err { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); color: #F2686C; }
+
+/* ---- Motion (Bid Bison) ----------------------------------------------------------------- */
+/* Each page slides in from the right and fades in. */
+@keyframes fadeInLeftAllPage {
+  from { opacity: 0; transform: translateX(100px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.fadeInLeftAllPage { animation: fadeInLeftAllPage 0.5s ease-out; }
+/* The logo wobbles once when the app opens. */
+@keyframes jello-horizontal {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+.bb-jello { animation: jello-horizontal 0.9s both; }
+/* Skeleton shimmer: a light band sweeps across. */
+@keyframes shinnerLoader {
+  from { -webkit-mask-position: 150%; mask-position: 150%; }
+  to { -webkit-mask-position: -50%; mask-position: -50%; }
+}
+.shinnerLoader {
+  -webkit-mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.35), #000 70%) right / 300% 100%;
+  mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.35), #000 70%) right / 300% 100%;
+  animation: shinnerLoader 1.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fadeInLeftAllPage, .bb-jello, .shinnerLoader { animation: none; }
+}
+
+/* ---- Tables: dashed row dividers (Bid Bison) -------------------------------------------- */
+table tbody > tr,
+table tbody > tr > td {
+  border-style: dashed;
+}
+
+/* ---- Footer ----------------------------------------------------------------------------- */
+.bb-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 18px 24px 22px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.bb-footer a { color: var(--color-text-muted); transition: color 0.15s; }
+.bb-footer a:hover { color: var(--color-primary); }
+@media (min-width: 992px) { .bb-footer { padding-right: 190px; } } /* clear of the floating Ask QMate button */
+@media (max-width: 991.98px) { .bb-footer { justify-content: center; text-align: center; } }
+
+/* ---- Sign-in pages: photo background and a frosted glass card --------------------------- */
+.auth-shell {
+  min-height: 100vh;
+  background: #0E1116 url('/auth-bg.jpg') center / cover no-repeat fixed !important;
+  position: relative;
+}
+@media (min-width: 992px) {
+  .auth-shell { justify-content: flex-end !important; padding-right: 6vw; }
+  .auth-shell > div { justify-content: flex-end !important; }
+}
+.auth-card {
+  background: rgba(11, 14, 20, 0.78) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+.auth-card input:not([type="checkbox"]):not([type="radio"]) {
+  background: rgba(24, 28, 38, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+}
+.auth-card input:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18) !important;
+  outline: none;
+}
+.auth-card button[type="submit"]:not(:disabled) {
+  background: var(--color-primary);
+  border-radius: 10px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.auth-card button[type="submit"]:not(:disabled):hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(229, 72, 77, 0.34);
+}
+.auth-card a { transition: opacity 0.15s; }
+.auth-card a:hover { opacity: 0.88; text-decoration: underline; }

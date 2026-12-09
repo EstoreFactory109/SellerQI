@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import useEsfPageAccess from '../../hooks/useEsfPageAccess.js';
@@ -15,6 +16,7 @@ import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slic
 import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, selectTaskCountsReady } from '../../redux/slices/TasksSlice.js';
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
+import { SURFACE } from '../../styles/tokens.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
 import useActionCapabilities from '../../hooks/useActionCapabilities.js';
 
@@ -31,6 +33,8 @@ const PLAN_LABELS = { LITE: 'Lite', PRO: 'Pro', AGENCY: 'Agency' };
 // the search icon).
 const NavCollapsedContext = createContext({ collapsed: false, expand: () => {} });
 const SIDEBAR_COLLAPSED_KEY = 'sellerqi_sidebar_collapsed';
+// True inside a group (Account & Settings, Your Growth Team): its pages get a round bullet, not an icon.
+const SubMenuContext = createContext(false);
 
 // Set to true to show Recent Orders in the left nav
 const SHOW_RECENT_ORDERS_NAV = true;
@@ -51,6 +55,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
     const { collapsed } = useContext(NavCollapsedContext);
+    const inSub = useContext(SubMenuContext);
     if (to && !isPageAllowed(pageKeyFromPath(to))) return null;
 
     const countStyle = countTone === 'watch'
@@ -62,11 +67,11 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
             // Icon only: the count becomes a small dot-sized badge on the corner, the label is the tooltip.
             return (
                 <>
-                    <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? '#fff' : COLORS.textMuted }} />
+                    <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />
                     {count != null && count > 0 && (
                         <span
                             className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-semibold leading-4 text-center"
-                            style={isActive ? { background: '#fff', color: '#B92B31' } : { background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
+                            style={{ background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
                         >
                             {count > 99 ? '99+' : count}
                         </span>
@@ -77,7 +82,9 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
         }
         return (
             <>
-                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? '#fff' : COLORS.textMuted }} />
+                {inSub
+                    ? <span className="bb-bullet" aria-hidden="true" />
+                    : <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />}
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
@@ -93,7 +100,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {count != null && count > 0 && (
                     <span
                         className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                        style={isActive ? { background: 'rgba(255,255,255,.22)', color: '#fff' } : countStyle}
+                        style={isActive ? { background: 'rgba(229, 72, 77,.22)', color: COLORS.textPrimary } : countStyle}
                     >
                         {count}
                     </span>
@@ -114,7 +121,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
     const itemClass = (active) => collapsed
         ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-sm${active ? ' is-active' : ''}`
-        : `bb-nav-item flex items-center gap-2.5 px-3 py-2 font-medium text-sm${active ? ' is-active' : ''}`;
+        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 font-medium text-sm${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -169,10 +176,9 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className="ml-3 pl-2 space-y-0 overflow-hidden [&_a]:!py-1"
-                    style={{ borderLeft: `1px solid ${COLORS.border}` }}
+                    className="space-y-0 overflow-hidden [&_a]:!py-1.5"
                 >
-                    {children}
+                    <SubMenuContext.Provider value={true}>{children}</SubMenuContext.Provider>
                 </motion.div>
             )}
         </AnimatePresence>
@@ -181,6 +187,120 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
 };
 
 const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors";
+
+// The profile row at the foot of the sidebar: photo, name, email and a gear. It opens a small card
+// (My Profile, Account Settings, Sign Out). The card is drawn in a portal because the sidebar clips
+// whatever sticks out of it.
+const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, signingOut }) => {
+    const navigate = useNavigate();
+    const buttonRef = useRef(null);
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ left: 0, bottom: 0 });
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.brand || 'Your account';
+    const email = user?.email || '';
+    const initials = getInitials(name) || 'SQ';
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [open]);
+
+    const toggle = () => {
+        if (!open && buttonRef.current) {
+            const r = buttonRef.current.getBoundingClientRect();
+            setPos({ left: r.left + 8, bottom: window.innerHeight - r.top + 8 });
+        }
+        setOpen((o) => !o);
+    };
+    const go = (to) => { setOpen(false); navigate(to); };
+
+    const Avatar = ({ size }) => (pic
+        ? <img src={pic} alt="" className="rounded-full object-cover flex-shrink-0" style={{ width: size, height: size }} />
+        : (
+            <div
+                className="rounded-full flex-shrink-0 flex items-center justify-center font-semibold"
+                style={{ width: size, height: size, background: COLORS.accent, color: '#fff', fontSize: size * 0.36 }}
+            >
+                {initials}
+            </div>
+        ));
+    const menuRow = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-left transition-colors hover:bg-[rgba(255,255,255,0.06)]';
+
+    return (
+        <>
+            <button
+                ref={buttonRef}
+                type="button"
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                title={collapsed ? name : undefined}
+                className={`flex-shrink-0 w-full flex items-center ${collapsed ? 'justify-center px-2' : 'gap-3 px-4'} py-3.5 text-left`}
+                style={{ borderTop: `1px solid ${COLORS.border}` }}
+            >
+                <Avatar size={collapsed ? 36 : 50} />
+                {!collapsed && (
+                    <>
+                        <div className="flex-1 min-w-0">
+                            <div className="text-[15px] font-bold truncate" style={{ color: COLORS.textSecondary }}>{name}</div>
+                            <div className="text-[12.5px] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                        </div>
+                        <Settings className="w-[18px] h-[18px] flex-shrink-0" style={{ color: COLORS.textMuted }} />
+                    </>
+                )}
+            </button>
+            {open && createPortal(
+                <>
+                    <div className="fixed inset-0 z-[998]" onClick={() => setOpen(false)} />
+                    <div
+                        role="menu"
+                        className="fixed z-[999] w-[275px] rounded-[10px] py-3"
+                        style={{ left: pos.left, bottom: pos.bottom, background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, boxShadow: '0 0 30px rgba(0,0,0,.3)' }}
+                    >
+                        <div className="flex items-center gap-3 px-4 pb-3">
+                            <Avatar size={50} />
+                            <div className="min-w-0">
+                                <div className="text-[15px] font-bold truncate" style={{ color: COLORS.textPrimary }}>{name}</div>
+                                <div className="text-[12.5px] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                                {planText && <div className="text-[11.5px] mt-0.5 truncate" style={{ color: COLORS.textMuted }}>{planText}</div>}
+                            </div>
+                        </div>
+                        {(canManage || onSignOut) && <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />}
+                        {canManage && (
+                            <div className="px-2">
+                                <button type="button" role="menuitem" className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => go('/seller-central-checker/settings?tab=profile')}>
+                                    <User className="w-4 h-4" style={{ color: COLORS.textMuted }} /> My Profile
+                                </button>
+                                <button type="button" role="menuitem" className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => go('/seller-central-checker/settings?tab=account-integration')}>
+                                    <Settings className="w-4 h-4" style={{ color: COLORS.textMuted }} /> Account Settings
+                                </button>
+                            </div>
+                        )}
+                        {onSignOut && (
+                            <>
+                                <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />
+                                <div className="px-4 pt-2">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={(e) => { setOpen(false); onSignOut(e); }}
+                                        className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-colors border border-[#3A4352] hover:!border-[#E5484D]"
+                                        style={{ background: SURFACE.surfaceMuted, color: COLORS.textPrimary }}
+                                    >
+                                        {signingOut ? <BeatLoader color={COLORS.fix} size={6} /> : (<><LogOut className="w-4 h-4" style={{ color: COLORS.fix }} /> Sign Out</>)}
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </>,
+                document.body
+            )}
+        </>
+    );
+};
 
 const LeftNavSection = () => {
     // Pages for changes on Amazon appear only once switched on for the account.
@@ -200,6 +320,7 @@ const LeftNavSection = () => {
 
     // Get user subscription plan from Redux store
     const user = useSelector((state) => state.Auth?.user);
+    const profilePic = useSelector((state) => state.profileImage?.imageLink);
     const { isPageAllowed } = useEsfPageAccess();
     // ESF-managed clients get extra internal pages that no other account sees.
     const isEsfClient = user?.isEsfClient === true;
@@ -346,7 +467,7 @@ const LeftNavSection = () => {
         // data-preserve-scroll: the page's route-change scroll reset leaves this alone,
         // so the menu stays where it was after an item is clicked (see MainPagesLayout).
         <NavCollapsedContext.Provider value={navCollapsedValue}>
-        <aside data-preserve-scroll className={`bb-aside h-screen ${collapsed ? 'w-[72px]' : 'w-[280px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
+        <aside data-preserve-scroll className={`bb-aside h-screen ${collapsed ? 'w-[72px]' : 'w-[288px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
             {/* Main Container - Top and Bottom Sections */}
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
@@ -359,6 +480,7 @@ const LeftNavSection = () => {
                                 <div
                                     role="img"
                                     aria-label="Seller QI"
+                                    className="bb-jello"
                                     style={{ width: 32, height: 32, backgroundImage: `url(${sellerQILogo})`, backgroundRepeat: 'no-repeat', backgroundSize: '148px 32px', backgroundPosition: '-107px 0' }}
                                 />
                             ) : (
@@ -366,7 +488,7 @@ const LeftNavSection = () => {
                                     src={sellerQILogo}
                                     alt="Seller QI Logo"
                                     loading="lazy"
-                                    className="h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                                    className="bb-jello h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
                                 />
                             )}
                         </div>
@@ -475,12 +597,14 @@ const LeftNavSection = () => {
                             )}
                             {isEsfClient && !collapsed && (
                                 <FeaturedNavGroup icon={Users} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} childrenClassName="[&_a]:!py-1">
+                                    <SubMenuContext.Provider value={true}>
                                     <NavItem to="/seller-central-checker/client-dashboard" icon={Building2} label="Overview" />
                                     <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Status" />
                                     <NavItem to="/seller-central-checker/estore-factory/untapped" icon={TrendingUp} label="Untapped" />
                                     <NavItem to="/seller-central-checker/estore-factory/reports" icon={FileText} label="Reports" />
                                     <NavItem to="/seller-central-checker/estore-factory/messages" icon={MessageSquare} label="Messages" />
                                     <NavItem to="/seller-central-checker/estore-factory/billing" icon={Receipt} label="Billing" />
+                                    </SubMenuContext.Provider>
                                 </FeaturedNavGroup>
                             )}
 
@@ -550,7 +674,7 @@ const LeftNavSection = () => {
                 </div>
             </div>
 
-            {/* Pinned at the end of the menu, below the page list: Need Help? and Log Out.
+            {/* Pinned at the end of the menu, below the page list: Need Help?.
                 Hidden for an agency admin viewing a client. */}
             {!isAgencyAdminViewingClient && (
             <div className="flex-shrink-0 px-2 pt-2 pb-1 flex flex-col gap-1.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
@@ -566,40 +690,19 @@ const LeftNavSection = () => {
                     {!collapsed && <div className="w-1.5 h-1.5 bg-[#E5484D] rounded-full animate-pulse group-hover:bg-white transition-colors duration-300"></div>}
                 </NavLink>
 
-                <button
-                    className={`group flex items-center ${collapsed ? 'justify-center h-9' : 'gap-2 px-2.5 py-1'} rounded-lg font-medium text-sm transition-colors w-full`}
-                    style={{ color: COLORS.fix }}
-                    title={collapsed ? 'Log Out' : undefined}
-                    aria-label={collapsed ? 'Log Out' : undefined}
-                    onClick={(e)=>logoutUser(e)}
-                >
-                    <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.fix }} />
-                    {!collapsed && <span className="font-medium">Log Out</span>}
-                    {loader && <BeatLoader color={COLORS.fix} size={6} />}
-                </button>
             </div>
             )}
 
-            {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
-            <div
-                className={`flex-shrink-0 flex items-center ${collapsed ? 'justify-center px-2' : 'gap-2.5 px-4'} py-3.5`}
-                style={{ borderTop: `1px solid ${COLORS.border}` }}
-                title={collapsed ? `${user?.brand || 'Your Brand'} · ${PLAN_LABELS[userPlan] || userPlan}` : undefined}
-            >
-                <div
-                    className="w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
-                    style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
-                >
-                    {getInitials(user?.brand) || 'SQ'}
-                </div>
-                {!collapsed && <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
-                    <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
-                        {PLAN_LABELS[userPlan] || userPlan}
-                        {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
-                    </div>
-                </div>}
-            </div>
+            {/* Profile row, pinned at the very bottom: opens My Profile / Account Settings / Sign Out */}
+            <SidebarProfile
+                collapsed={collapsed}
+                user={user}
+                pic={profilePic}
+                planText={`${PLAN_LABELS[userPlan] || userPlan}${nextBillingDate ? ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`}
+                canManage={!isAgencyAdminViewingClient}
+                onSignOut={isAgencyAdminViewingClient ? null : logoutUser}
+                signingOut={loader}
+            />
         </aside>
         </NavCollapsedContext.Provider>
     );
