@@ -45,3 +45,10 @@ it('records nothing without a card payment, and never throws', async () => {
   expect(await recordCardFromPurchase({ _id: 'p1', userId: 'u1', stripePaymentIntentId: 'pi_1' })).toBe(false);
   expect(mockUsers.get('u1').cardAddedAt).toBeNull();
 });
+
+it('a package eStore Factory charged brings its card: Stripe is not asked', async () => {
+  expect(await recordCardFromPurchase({ _id: 'p1', userId: 'u1', source: 'esf', stripePaymentIntentId: 'pi_1', cardBrand: 'amex', cardLast4: '0005' })).toBe(true);
+  expect(retrieve).not.toHaveBeenCalled();
+  expect(mockUsers.get('u1')).toMatchObject({ cardBrand: 'amex', cardLast4: '0005', cardAddedAt: expect.any(Date) });
+  expect(await recordCardFromPurchase({ _id: 'p2', userId: 'u1', source: 'esf', cardLast4: null })).toBe(false);
+});

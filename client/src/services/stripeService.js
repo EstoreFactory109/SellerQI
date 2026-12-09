@@ -1,4 +1,5 @@
 import axiosInstance from '../config/axios.config.js';
+import { rememberAction, refOfUrl } from '../utils/esfPayment.js';
 
 class StripeService {
     constructor() {
@@ -62,8 +63,12 @@ class StripeService {
         const response = await axiosInstance.post('/app/stripe/fix-it/checkout', {
             packageId, openTasks, monthlyRecoverable, atStakeCurrency,
         });
-        window.location.href = response.data.data.url;
-        return response.data.data;
+        const data = response.data.data;
+        // Billed by eStore Factory: no Checkout page. If the bank wants the buyer's approval, the
+        // success page asks for it (utils/esfPayment.js).
+        if (data.action) rememberAction(refOfUrl(data.url), data.action);
+        window.location.href = data.url;
+        return data;
     }
 
     /**
@@ -111,6 +116,15 @@ class StripeService {
     /** After Stripe sends the seller back: { status: 'paid'|'processing', purchase? }. */
     async confirmFixItPurchase(sessionId) {
         const response = await axiosInstance.get('/app/stripe/fix-it/confirm', { params: { session_id: sessionId } });
+        return response.data.data;
+    }
+
+    /**
+     * The same for a package eStore Factory billed (?esf=<ref>):
+     * { status: 'paid'|'processing'|'requires_action'|'failed', purchase?, action?, message? }.
+     */
+    async confirmEsfFixItPurchase(ref) {
+        const response = await axiosInstance.get('/app/stripe/fix-it/confirm', { params: { esf: ref } });
         return response.data.data;
     }
 

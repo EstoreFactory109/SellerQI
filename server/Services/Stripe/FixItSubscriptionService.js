@@ -286,6 +286,7 @@ module.exports = {
     handleSubscriptionEvent,
     recordRenewal,
     paymentIntentOfInvoice,
+    notifyCancellationOnce,
     listForUser,
     cancel,
     resume,

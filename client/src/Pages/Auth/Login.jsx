@@ -11,6 +11,7 @@ import { isSpApiConnected, isAdsAccountConnected, getAdsAccountWithoutProfileId 
 import GoogleSignupStep from '../../Components/Auth/GoogleSignupStep.jsx';
 import PhoneRequiredModal from '../../Components/PhoneUpdate/PhoneRequiredModal.jsx';
 import { useGoogleSignup } from '../../hooks/useGoogleSignup.js';
+import { exchangeEsfSession, isEsfLoginEnabled, esfSignInUrl } from '../../utils/esfSession.js';
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -30,6 +31,36 @@ export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { pendingSignup, registerWithGoogle, finishSignup } = useGoogleSignup({ onError: setErrorMessage });
+  // Common login (eStore Factory): 'checking' while its session is tried, 'provisioning' while the
+  // SellerQI account is still being set up, 'idle' otherwise (the form as usual).
+  const [esfState, setEsfState] = useState(isEsfLoginEnabled() ? 'checking' : 'idle');
+  const [esfLoading, setEsfLoading] = useState(false);
+
+  // Signed in at eStore Factory: straight in, with SellerQI's own session.
+  const signInWithEsf = async ({ explicit = false } = {}) => {
+    const result = await exchangeEsfSession({ explicit });
+    if (result.ok) {
+      clearAuthCache();
+      localStorage.setItem('isAuth', 'true');
+      localStorage.removeItem('userAccessType');
+      dispatch(loginSuccess({ user: result.user, token: 'stored_in_cookies' }));
+      navigate('/analyse-account');
+      return true;
+    }
+    if (result.code === 'ESF_NOT_PROVISIONED') setEsfState('provisioning');
+    else setEsfState('idle');
+    if (explicit && result.code === 'ESF_NO_SESSION') window.location.assign(esfSignInUrl());
+    return false;
+  };
+
+  const handleEsfLogin = async () => {
+    setEsfLoading(true);
+    try {
+      await signInWithEsf({ explicit: true });
+    } finally {
+      setEsfLoading(false);
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -54,7 +85,12 @@ export default function Login() {
         // Regular user → redirect to analyse-account page - it will handle dashboard access based on analysis status
         navigate('/analyse-account');
       }
+      return;
     }
+
+    // Not signed in here: a live eStore Factory session signs them in (not after they signed out of SellerQI).
+    if (isEsfLoginEnabled()) signInWithEsf();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   // Explain the redirect when the interceptor signed the user out mid-session.
@@ -366,6 +402,18 @@ export default function Login() {
               </p>
             </div>
 
+            {esfState === 'checking' && (
+              <div className="flex items-center justify-center gap-2 mb-4 text-sm text-gray-400" role="status">
+                <Loader2 className="w-4 h-4 animate-spin" /> Checking your eStore Factory sign-in…
+              </div>
+            )}
+            {esfState === 'provisioning' && (
+              <div className="mb-4 p-3 rounded-lg border border-[#30363d] bg-[#21262d] text-sm text-gray-300" role="status">
+                Your SellerQI account is being set up from eStore Factory. This takes a minute or two —{' '}
+                <button type="button" onClick={handleEsfLogin} className="underline text-blue-400">try again</button>.
+              </div>
+            )}
+
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email Field */}
@@ -498,6 +546,19 @@ export default function Login() {
                     </>
                   )}
                 </button>
+
+                {isEsfLoginEnabled() && (
+                  <button
+                    type="button"
+                    onClick={handleEsfLogin}
+                    disabled={esfLoading}
+                    className={`w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-[#30363d] rounded-lg transition-all duration-300 font-medium text-sm bg-[#21262d] ${
+                      esfLoading ? 'text-gray-500 cursor-not-allowed' : 'hover:bg-[#1c2128] hover:border-gray-500 text-gray-300'
+                    }`}
+                  >
+                    {esfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Continue with eStore Factory'}
+                  </button>
+                )}
 
                 {/*<button
                   type="button"
