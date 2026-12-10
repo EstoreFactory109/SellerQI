@@ -30,6 +30,55 @@ function reviewEligibilityState(order) {
 }
 
 /**
+ * Pure: the item count to show for an order, or null when it is not known yet.
+ * `itemCount` starts at 0 and is filled in later by the item backfill (a capped, best-effort
+ * pass), so 0 with no `itemsFetchedAt` means "not loaded", not "no items". Showing it as 0
+ * was wrong: an order always has at least one item. A positive count is always real (the
+ * older ingestion path stored it without `itemsFetchedAt`).
+ * @param {Object} order - ReviewOrder fields (itemCount, itemsFetchedAt)
+ * @returns {number|null}
+ */
+function reviewItemCount(order) {
+  const n = Number(order?.itemCount);
+  if (Number.isFinite(n) && n > 0) return n;
+  return order?.itemsFetchedAt ? 0 : null;
+}
+
+/**
+ * Pure: has the request window closed for this order for good? True when the order is older
+ * than the sender's age ceiling and nothing was sent or can be. Used to say "Window closed"
+ * instead of "Not eligible yet", which wrongly suggests it will become eligible later.
+ * @param {Object} order - ReviewOrder fields
+ * @param {{now?: Date}} [ctx]
+ * @returns {boolean}
+ */
+function reviewWindowClosed(order, { now = new Date() } = {}) {
+  if (!order?.purchaseDate) return false;
+  if (order.canRequestReview === true || order.reviewRequestStatus === "sent") return false;
+  const ageDays = (now.getTime() - new Date(order.purchaseDate).getTime()) / DAY_MS;
+  return ageDays > ORDER_CONFIG.maxOrderAgeDays;
+}
+
+/** Statuses of an order no request has gone out for. */
+const NEVER_SENT = ["not_requested", "queued", "failed"];
+
+/**
+ * Mongo criteria for "Eligible right now": Amazon allows a request (a recent check) and none
+ * was sent. The one definition behind both the "Eligible right now" box and the "Can be sent"
+ * list, so the number on the box is the number of rows the list shows.
+ * @param {Date} now
+ * @returns {Object}
+ */
+function eligibleNowCriteria(now) {
+  return {
+    purchaseDate: { $gte: new Date(now.getTime() - 45 * DAY_MS) },
+    canRequestReview: true,
+    reviewRequestStatus: { $in: NEVER_SENT },
+    eligibilityLastCheckedAt: { $gte: new Date(now.getTime() - ELIGIBILITY_FRESH_DAYS * DAY_MS) },
+  };
+}
+
+/**
  * Pure: why a review request can't be sent for this order, in the seller's words, or
  * null when it can. Amazon gives a reason only for some orders (as an error on the
  * eligibility check); otherwise the reason comes from what SellerQI knows: the order's
@@ -119,19 +168,24 @@ const getRecentOrders = async (req, res) => {
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
     const skip = (page - 1) * limit;
 
-    const filter = {
+    const baseFilter = {
       User: userId,
       country,
       region,
       isArchived: false,
     };
+    // `filter=eligible`: only orders a request can be sent for now, oldest first so the ones
+    // whose window closes soonest come first. Otherwise every order, newest first.
+    const onlyEligible = req.query.filter === "eligible";
+    const now = new Date();
+    const filter = onlyEligible ? { ...baseFilter, ...eligibleNowCriteria(now) } : baseFilter;
 
     const [rawOrders, total, owner] = await Promise.all([
       // Order date only: the { User, country, region, purchaseDate } index serves it.
       // A createdAt tie-breaker forced an in-memory sort of every order (14 s on a
       // 615k-order account; 52 ms without it).
       ReviewOrder.find(filter)
-        .sort({ purchaseDate: -1 })
+        .sort({ purchaseDate: onlyEligible ? 1 : -1 })
         .skip(skip)
         .limit(limit)
         .select({
@@ -141,6 +195,7 @@ const getRecentOrders = async (req, res) => {
           orderTotalAmount: 1,
           orderTotalCurrencyCode: 1,
           itemCount: 1,
+          itemsFetchedAt: 1,
           canRequestReview: 1,
           reviewRequestStatus: 1,
           reviewRequestLastSentAt: 1,
@@ -155,10 +210,12 @@ const getRecentOrders = async (req, res) => {
 
     // Each order carries why it can't be sent (null when it can); the raw Amazon
     // answer stays on the server.
-    const now = new Date();
     const autoSend = !!owner?.reviewRequestAuthStatus;
-    const orders = rawOrders.map(({ eligibilityResponse, eligibilityLastCheckedAt, reviewRequestError, ...o }) => ({
+    const orders = rawOrders.map(({ eligibilityResponse, eligibilityLastCheckedAt, reviewRequestError, itemsFetchedAt, ...o }) => ({
       ...o,
+      // null = not loaded yet (shown as "—"), never a made-up 0
+      itemCount: reviewItemCount({ itemCount: o.itemCount, itemsFetchedAt }),
+      windowClosed: reviewWindowClosed(o, { now }),
       eligibilityState: reviewEligibilityState({ ...o, eligibilityLastCheckedAt }),
       notEligibleReason: reviewIneligibleReason(
         { ...o, eligibilityResponse, eligibilityLastCheckedAt, reviewRequestError },
@@ -379,16 +436,10 @@ const getReviewSummary = async (req, res) => {
     const now = new Date();
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const base = { User: userId, country, region, isArchived: false };
-    const neverSent = { $in: ["not_requested", "queued", "failed"] };
+    const neverSent = { $in: NEVER_SENT };
 
     const [eligibleNow, inWindowUnchecked, requestedThisMonth, windowClosedThisMonth, latestSnap, baseSnap] = await Promise.all([
-      ReviewOrder.countDocuments({
-        ...base,
-        purchaseDate: { $gte: new Date(now.getTime() - 45 * DAY_MS) },
-        canRequestReview: true,
-        reviewRequestStatus: neverSent,
-        eligibilityLastCheckedAt: { $gte: new Date(now.getTime() - ELIGIBILITY_FRESH_DAYS * DAY_MS) },
-      }),
+      ReviewOrder.countDocuments({ ...base, ...eligibleNowCriteria(now) }),
       ReviewOrder.countDocuments({
         ...base,
         purchaseDate: {
@@ -440,6 +491,9 @@ module.exports = {
   getReviewSummary,
   reviewIneligibleReason,
   reviewEligibilityState,
+  reviewItemCount,
+  reviewWindowClosed,
+  eligibleNowCriteria,
   newRatingsBetween,
   getRecentOrders,
   getOrderItems,
