@@ -3,8 +3,8 @@ import { COLORS } from '../Shared/index.js';
 
 // Onboarding-specific surface shades (between bgBase and surface) used by the
 // wizard chrome. Not part of the shared token set since only this flow uses them.
-const SIDEBAR_BG = '#0E121A';
-const PANEL_BG = '#10141C';
+const SIDEBAR_BG = '#0E1116';
+const PANEL_BG = '#151922';
 
 /**
  * The 4 steps of the real onboarding flow.
@@ -33,7 +33,7 @@ const buildSteps = (trialDays) => [
  * where the sidebar is hidden.
  */
 const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
-  <div className="flex items-start" style={{ marginBottom: 34 }}>
+  <div className="flex items-start" style={{ marginBottom: 30.6 }}>
     {steps.map((s, i) => {
       const stepNo = i + 1;
       const done = doneSteps.includes(stepNo);
@@ -41,24 +41,26 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
       const current = stepNo === currentStep;
 
       const circleStyle = done
-        ? { background: COLORS.good, borderColor: COLORS.good, color: '#061021' }
+        ? { background: COLORS.good, borderColor: COLORS.good, color: '#fff' }
         : current
-          ? { background: COLORS.accent, borderColor: COLORS.accent, color: '#061021' }
+          ? { background: COLORS.accent, borderColor: COLORS.accent, color: '#fff' }
           : { background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted };
 
       return (
         <React.Fragment key={s.label}>
           <div className="flex flex-col items-center flex-shrink-0">
             <div
-              className="flex items-center justify-center"
+              className={`flex items-center justify-center ${current && !done ? 'sq-onb-pulse' : ''} ${done ? 'sq-onb-pop' : ''}`}
               style={{
-                width: 32,
-                height: 32,
+                width: 36,
+                height: 36,
                 borderRadius: '50%',
                 border: '2px solid',
-                fontSize: 12,
+                fontSize: '0.8125rem',
                 fontWeight: 600,
-                transition: 'background .3s, border-color .3s, color .3s',
+                position: 'relative',
+                zIndex: 1,
+                transition: 'background .3s, border-color .3s, color .3s, box-shadow .3s',
                 ...circleStyle,
               }}
             >
@@ -67,10 +69,11 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
             <div
               className="whitespace-nowrap"
               style={{
-                fontSize: 10,
-                marginTop: 7,
+                fontSize: '0.6875rem',
+                marginTop: 6.3,
                 fontWeight: current || done ? 600 : 500,
-                color: done ? COLORS.good : current ? COLORS.textPrimary : COLORS.textMuted,
+                transition: 'color .3s',
+                color: done ? COLORS.good : current ? '#F2686C' : COLORS.textMuted,
               }}
             >
               {s.short}
@@ -79,12 +82,12 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
           {i < steps.length - 1 && (
             <div
               className="flex-1"
-              style={{ height: 2, borderRadius: 2, background: COLORS.border, margin: '15px 6px 0', overflow: 'hidden' }}
+              style={{ height: 2, borderRadius: 1.8, background: COLORS.border, margin: '15.3px 5.4px 0', overflow: 'hidden' }}
             >
               <div
                 style={{
                   height: '100%',
-                  borderRadius: 2,
+                  borderRadius: 1.8,
                   background: COLORS.good,
                   transform: done ? 'scaleX(1)' : 'scaleX(0)',
                   transformOrigin: 'left',
@@ -162,31 +165,50 @@ const OnboardingShell = ({
         .sq-onb-scroll { scrollbar-width: thin; scrollbar-color: ${COLORS.border} transparent; }
         .sq-onb-scroll::-webkit-scrollbar { width: 10px; height: 10px; display: block; }
         .sq-onb-scroll::-webkit-scrollbar-track { background: transparent; }
-        .sq-onb-scroll::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 8px; }
+        .sq-onb-scroll::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 7.2px; }
         .sq-onb-scroll::-webkit-scrollbar-thumb:hover { background: ${COLORS.borderStrong}; }
+
+        /* Bid Bison's onboarding card (modules/pages/onboarding/onboarding.css): a surface card with a
+           hairline border and a 16px radius; the step content fades in from the right. */
+        .sq-onb-card { width: 100%; margin: 0 auto; background: ${COLORS.surface}; border: 1px solid ${COLORS.border}; border-radius: 16px; padding: 36px 44px 40px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
+        .sq-onb-content { animation: sqOnbFadeIn .28s ease-out both; }
+        .sq-onb-card h1 { font-weight: 700 !important; }
+        .sq-onb-pulse { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.18); animation: sqOnbPulse 2s infinite; }
+        .sq-onb-pop { animation: sqOnbCheckPop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+        /* Tiles and cards lift and turn red on hover, like Bid Bison's marketplace / profile cards */
+        .sq-onb-card button[aria-pressed], .sq-onb-card [role="radio"], .sq-onb-card [role="option"] { transition: border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+        .sq-onb-card button[aria-pressed]:hover:not(:disabled), .sq-onb-card [role="radio"]:hover, .sq-onb-card [role="option"]:hover { border-color: ${COLORS.accent} !important; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(229, 72, 77, 0.10); }
+        .sq-onb-card button:not(:disabled) { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+        .sq-onb-card button[style*="rgb(229, 72, 77)"]:hover:not(:disabled) { background-color: #DC3E42 !important; }
+        .sq-onb-card .bb-table tbody tr[data-selected] > td, .sq-onb-card .bb-table tbody tr[data-selected]:hover > td { background: rgba(229, 72, 77, 0.10); }
+        @keyframes sqOnbFadeIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes sqOnbCheckPop { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.2) rotate(5deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        @keyframes sqOnbPulse { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.35); } 70% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); } }
+        @media (max-width: 768px) { .sq-onb-card { padding: 24px 18px 28px; } }
+        @media (prefers-reduced-motion: reduce) { .sq-onb-content, .sq-onb-pulse, .sq-onb-pop { animation: none; } }
       `}</style>
       <aside
         className="hidden lg:flex flex-col min-h-0 overflow-y-auto scrollbar-hide"
-        style={{ borderRight: `1px solid ${COLORS.border}`, background: SIDEBAR_BG, padding: '30px 32px', gap: '30px' }}
+        style={{ borderRight: `1px solid ${COLORS.border}`, background: SIDEBAR_BG, padding: '27px 28.8px', gap: '27px' }}
       >
         <div className="flex items-center gap-2.5">
           <div
             className="flex items-center justify-center flex-shrink-0"
-            style={{ width: 30, height: 30, borderRadius: 8, background: COLORS.accent, fontSize: 15, fontWeight: 700, color: '#061021' }}
+            style={{ width: 30, height: 30, borderRadius: 7.2, background: COLORS.accent, fontSize: '0.9375rem', fontWeight: 700, color: '#fff' }}
           >
             Q
           </div>
-          <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em' }}>SellerQI</div>
+          <div style={{ fontSize: '1.0625rem', fontWeight: 600, letterSpacing: '-0.01em' }}>SellerQI</div>
         </div>
 
-        <div className="flex flex-col" style={{ gap: '22px', flex: 1, minHeight: 0 }}>
+        <div className="flex flex-col" style={{ gap: '19.8px', flex: 1, minHeight: 0 }}>
           <div>
-            <div className="flex items-baseline justify-between" style={{ marginBottom: 9 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Step {idx + 1} of {steps.length}</span>
-              <span style={{ fontSize: 12, color: COLORS.textMuted }}>{TIME_LEFT_LABELS[idx]}</span>
+            <div className="flex items-baseline justify-between" style={{ marginBottom: 8.1 }}>
+              <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Step {idx + 1} of {steps.length}</span>
+              <span style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>{TIME_LEFT_LABELS[idx]}</span>
             </div>
-            <div style={{ height: 6, borderRadius: 4, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
-              <div style={{ height: '100%', borderRadius: 4, background: COLORS.accent, transition: 'width .45s ease', width: progressWidth }} />
+            <div style={{ height: 6, borderRadius: 3.6, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
+              <div style={{ height: '100%', borderRadius: 3.6, background: COLORS.accent, transition: 'width .45s ease', width: progressWidth }} />
             </div>
           </div>
 
@@ -198,9 +220,9 @@ const OnboardingShell = ({
               const current = stepNo === idx + 1;
 
               const dotStyle = done
-                ? { background: 'rgba(34,197,94,.16)', color: COLORS.good, border: '1px solid rgba(34,197,94,.4)' }
+                ? { background: 'rgba(18, 183, 106,.16)', color: COLORS.good, border: '1px solid rgba(18, 183, 106,.4)' }
                 : current
-                  ? { background: COLORS.accent, color: '#061021', border: `1px solid ${COLORS.accent}` }
+                  ? { background: COLORS.accent, color: '#fff', border: `1px solid ${COLORS.accent}` }
                   : { background: 'transparent', color: COLORS.textMuted, border: `1px solid ${COLORS.border}` };
 
               return (
@@ -208,74 +230,74 @@ const OnboardingShell = ({
                   key={s.label}
                   className="flex"
                   style={{
-                    gap: 13,
-                    padding: '11px 12px',
+                    gap: 11.7,
+                    padding: '9.9px 10.8px',
                     borderRadius: 10,
-                    background: current ? 'rgba(59,130,246,.10)' : 'transparent',
-                    border: `1px solid ${current ? 'rgba(59,130,246,.3)' : 'transparent'}`,
+                    background: current ? 'rgba(229, 72, 77,.10)' : 'transparent',
+                    border: `1px solid ${current ? 'rgba(229, 72, 77,.3)' : 'transparent'}`,
                   }}
                 >
                   <div
                     className="flex-none flex items-center justify-center"
-                    style={{ width: 24, height: 24, borderRadius: 999, fontSize: 12, fontWeight: 700, ...dotStyle }}
+                    style={{ width: 24, height: 24, borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, ...dotStyle }}
                   >
                     {done ? '✓' : skipped ? '–' : stepNo}
                   </div>
                   <div className="flex-1 min-w-0" style={{ paddingTop: 1 }}>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span style={{ fontSize: 13, fontWeight: 500, color: current || done ? COLORS.textPrimary : COLORS.textSecondary }}>
+                      <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: current || done ? COLORS.textPrimary : COLORS.textSecondary }}>
                         {s.label}
                       </span>
                       {s.tag && !done && (
                         <span
                           style={{
-                            padding: '1px 6px',
-                            borderRadius: 5,
-                            fontSize: 10,
+                            padding: '1px 5.4px',
+                            borderRadius: 4.5,
+                            fontSize: '0.625rem',
                             fontWeight: 700,
                             letterSpacing: '.04em',
                             textTransform: 'uppercase',
-                            background: s.tagTone === 'req' ? 'rgba(239,68,68,.14)' : 'rgba(59,130,246,.14)',
-                            color: s.tagTone === 'req' ? '#F87171' : '#7EA8F8',
+                            background: s.tagTone === 'req' ? 'rgba(229, 72, 77,.14)' : 'rgba(229, 72, 77,.14)',
+                            color: s.tagTone === 'req' ? '#F2686C' : '#F2686C',
                           }}
                         >
                           {s.tag}
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 12, lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
+                    <div style={{ fontSize: '0.75rem', lineHeight: '15.3px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
                   </div>
-                  <div className="flex-none" style={{ fontSize: 11, color: '#4C5566', paddingTop: 2 }}>{s.time}</div>
+                  <div className="flex-none" style={{ fontSize: '0.6875rem', color: '#4A5363', paddingTop: 2 }}>{s.time}</div>
                 </div>
               );
             })}
           </div>
 
-          <div style={{ marginTop: 'auto', padding: '14px 15px', border: `1px solid ${COLORS.border}`, borderRadius: 11, background: PANEL_BG }}>
-            <div className="flex items-center gap-2" style={{ fontSize: 12, fontWeight: 600, marginBottom: 5 }}>
+          <div style={{ marginTop: 'auto', padding: '12.6px 13.5px', border: `1px solid ${COLORS.border}`, borderRadius: 10, background: PANEL_BG }}>
+            <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: 4.5 }}>
               <span style={{ color: COLORS.good }}>◷</span>Your progress is saved
             </div>
-            <div style={{ fontSize: 12, lineHeight: '18px', color: COLORS.textMuted }}>
+            <div style={{ fontSize: '0.75rem', lineHeight: '16.2px', color: COLORS.textMuted }}>
               Close this tab and pick up right where you left off. Nothing is lost.
             </div>
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: '#4C5566' }}>Amazon-approved SP-API developer</div>
+        <div style={{ fontSize: '0.6875rem', color: '#4A5363' }}>Amazon-approved SP-API developer</div>
       </aside>
 
       <main
         className="min-w-0 min-h-0 overflow-y-auto flex flex-col items-center sq-onb-scroll"
-        style={{ padding: '46px 40px 70px' }}
+        style={{ padding: '41.4px 36px 63px' }}
       >
-        <div style={{ width: '100%', maxWidth }}>
+        <div className="sq-onb-card" style={{ maxWidth: `calc(${maxWidth} + 90px)` }}>
           <ProgressStepper
             steps={steps}
             currentStep={idx + 1}
             doneSteps={doneSteps}
             skippedSteps={skippedSteps}
           />
-          {children}
+          <div className="sq-onb-content">{children}</div>
         </div>
       </main>
     </div>

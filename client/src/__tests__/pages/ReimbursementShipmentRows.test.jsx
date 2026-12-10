@@ -44,7 +44,7 @@ describe('Shipment Discrepancy rows', () => {
 
   it('labels the column "Units received", shows the real shipment date, and the notes', async () => {
     render_();
-    fireEvent.click(await screen.findByRole('button', { name: /Shipment Discrepancy/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: /Shipment Discrepancy/ }));
     await screen.findByText('FBA19SRFTYF4');
     expect(screen.getAllByText('Units received').length).toBeGreaterThan(0);
     expect(screen.getByText(/incl\. 30 received on another SKU of this product/)).toBeTruthy();

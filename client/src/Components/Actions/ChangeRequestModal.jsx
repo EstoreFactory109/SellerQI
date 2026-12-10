@@ -200,7 +200,7 @@ export const ChangeRequestModal = ({ request, onFinish }) => {
 
           <div className="flex justify-end gap-2 mt-5">
             {phase === 'result' || phase === 'error' ? (
-              <button type="button" onClick={close} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+              <button type="button" onClick={close} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
                 Close
               </button>
             ) : (
@@ -213,7 +213,7 @@ export const ChangeRequestModal = ({ request, onFinish }) => {
                   onClick={send}
                   disabled={phase !== 'ready' || blocked}
                   className="px-4 py-2 rounded-lg text-sm font-semibold"
-                  style={{ background: COLORS.accent, color: '#061021', opacity: phase !== 'ready' || blocked ? 0.6 : 1 }}
+                  style={{ background: COLORS.accent, color: '#fff', opacity: phase !== 'ready' || blocked ? 0.6 : 1 }}
                 >
                   {phase === 'sending' ? 'Sending to Amazon…' : 'Send to Amazon'}
                 </button>

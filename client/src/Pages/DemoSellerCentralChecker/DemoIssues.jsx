@@ -21,9 +21,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-[#0E1116]">
       {/* Modern Header Section */}
-      <div className='bg-[#161b22] border-b border-[#30363d] sticky top-0 z-40'>
+      <div className='bg-[#151922] border-b border-[#2E3542] sticky top-0 z-40'>
         <div className='px-2 lg:px-3 py-1.5'>
           <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
             <div className='flex items-center gap-2'>

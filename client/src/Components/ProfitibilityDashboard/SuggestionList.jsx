@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Lightbulb, ChevronDown, ChevronUp, Loader2, Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { COLORS } from '../Shared/index.js';
+import { fixLook, isHugeLoss } from '../Shared/severity.js';
 
 /**
  * SuggestionList - Displays profitability issues as one card per issue (loss figure + product + fix sentence)
@@ -86,12 +87,15 @@ const SuggestionList = ({
       <div className="p-3 border-b" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Lightbulb className="w-4 h-4" style={{ color: COLORS.textPrimary }} />
-            <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: COLORS.textPrimary }}>Issues & suggestions</h3>
+            <Lightbulb className="w-5 h-5" style={{ color: COLORS.watch }} />
+            <div>
+              <h3 className="m-0 text-[1.25rem] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Issues &amp; suggestions</h3>
+              <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textMuted }}>Products losing money or earning thin margins, and what to do about each.</p>
+            </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>Total Issues</div>
-            <div className="text-base font-bold" style={{ color: totalIssuesCount > 0 ? '#F87171' : COLORS.good }}>
+            <div className="text-[0.75rem] font-semibold" style={{ color: COLORS.textSecondary }}>Total Issues</div>
+            <div className="text-[1.25rem] font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
               {issuesLoading ? <Loader2 className="w-4 h-4 animate-spin inline" /> : totalIssuesCount}
             </div>
           </div>
@@ -114,41 +118,45 @@ const SuggestionList = ({
         ) : rowsToDisplay.length > 0 ? (
           <>
             <div className="flex flex-col gap-3">
-              {rowsToDisplay.map((row, idx) => (
+              {rowsToDisplay.map((row, idx) => {
+                // Red only for a big loss; a thin margin or a small loss is amber, not an alarm
+                const look = fixLook(isHugeLoss(row.lossAmount));
+                return (
                 <div
                   key={idx}
                   className="relative overflow-hidden rounded-lg"
-                  style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '16px 20px 16px 22px' }}
+                  style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '14.4px 18px 14.4px 19.8px' }}
                 >
-                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: '#EF4444' }} />
+                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '2.7px', background: look.bar }} />
                   <div className="flex items-center gap-5 flex-wrap">
                     <div className="min-w-0 flex-1">
                       {row.lossAmount != null && (
-                        <div className="text-base font-bold" style={{ color: '#F87171', marginBottom: '3px' }}>
+                        <div className="text-base font-bold" style={{ color: look.text, marginBottom: '2.7px' }}>
                           Losing ${Math.abs(row.lossAmount).toFixed(2)}
                         </div>
                       )}
-                      <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '9px' }}>
+                      <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '8.1px' }}>
                         <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>{row.productName}</span>
                         {row.asin !== '—' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ color: '#60a5fa', background: 'rgba(59,130,246,0.15)' }}>{row.asin}</span>
+                          <span className="text-[0.625rem] font-mono px-1.5 py-0.5 rounded" style={{ color: '#F2686C', background: 'rgba(229, 72, 77,0.15)' }}>{row.asin}</span>
                         )}
                       </div>
-                      <p className="text-[13px] leading-5" style={{ color: '#C7CFDD', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
+                      <p className="text-[0.8125rem] leading-5" style={{ color: '#D5DAE1', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
                     </div>
                     {onFixNow && (
                       <button
                         type="button"
                         onClick={() => onFixNow(row.asin)}
-                        className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
-                        style={{ padding: '9px 15px', background: COLORS.accent, color: '#061021' }}
+                        className="flex-shrink-0 rounded-lg text-[0.8125rem] font-semibold transition-colors"
+                        style={{ padding: '8.1px 13.5px', background: look.bg, color: look.fg }}
                       >
                         Fix now
                       </button>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {!useBackendIssues && rows.length > 10 && (
@@ -158,7 +166,7 @@ const SuggestionList = ({
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setShowAllSuggestions(!showAllSuggestions)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border"
-                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: '#60a5fa' }}
+                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: '#F2686C' }}
                 >
                   {showAllSuggestions ? (
                     <><ChevronUp className="w-3 h-3" /> Show Less</>
@@ -177,7 +185,7 @@ const SuggestionList = ({
                   onClick={onLoadMore}
                   disabled={issuesLoading}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: issuesLoading ? COLORS.textMuted : '#60a5fa' }}
+                  style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border, color: issuesLoading ? COLORS.textMuted : '#F2686C' }}
                 >
                   {issuesLoading ? (
                     <><Loader2 className="w-3 h-3 animate-spin" /> Loading...</>

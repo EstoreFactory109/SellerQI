@@ -177,7 +177,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                 className="relative text-left rounded-xl border px-4 py-4 transition-colors"
                 style={{
                   borderColor: isOn ? COLORS.accent : COLORS.border,
-                  background: isOn ? 'rgba(59,130,246,.10)' : COLORS.bgBase,
+                  background: isOn ? 'rgba(229, 72, 77,.10)' : COLORS.bgBase,
                   boxShadow: isOn ? `0 0 0 1px ${COLORS.accent}` : 'none',
                   opacity: unavailable(pkg) ? 0.55 : 1,
                   cursor: unavailable(pkg) ? 'not-allowed' : 'pointer',
@@ -185,30 +185,30 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
               >
                 {takenBadge(pkg) ? (
                   <span
-                    className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
-                    style={{ background: COLORS.good, color: '#061021' }}
+                    className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[0.625rem] font-semibold uppercase tracking-wide"
+                    style={{ background: COLORS.good, color: '#fff' }}
                   >
                     {takenBadge(pkg)}{marketplaceLabel ? ` · ${marketplaceLabel}` : ''}
                   </span>
                 ) : isRecommended && !unavailable(pkg) && (
                   <span
-                    className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
-                    style={{ background: COLORS.accent, color: '#061021' }}
+                    className="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[0.625rem] font-semibold uppercase tracking-wide"
+                    style={{ background: COLORS.accent, color: '#fff' }}
                   >
                     Recommended for your {openCount} {openCount === 1 ? 'task' : 'tasks'}
                   </span>
                 )}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium" style={{ color: COLORS.textSecondary }}>{pkg.name}</span>
+                  <span className="text-[0.8125rem] font-medium" style={{ color: COLORS.textSecondary }}>{pkg.name}</span>
                   <span
-                    className="w-[18px] h-[18px] rounded-full border flex items-center justify-center flex-shrink-0"
+                    className="w-[16.2px] h-[16.2px] rounded-full border flex items-center justify-center flex-shrink-0"
                     style={{
                       borderColor: isOn ? COLORS.accent : COLORS.borderStrong,
                       background: isOn ? COLORS.accent : 'transparent',
                     }}
                     aria-hidden="true"
                   >
-                    {isOn && <Check size={12} color="#061021" strokeWidth={3} />}
+                    {isOn && <Check size={12} color="#fff" strokeWidth={3} />}
                   </span>
                 </div>
                 <div className="mt-2 text-3xl font-bold tabular-nums leading-9" style={{ color: COLORS.textPrimary }}>
@@ -218,7 +218,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                 <div className="mt-1 text-sm font-medium" style={{ color: COLORS.textPrimary }}>
                   {pkg.tasks} tasks{isMonthly(pkg) ? ' a month' : ''}
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium" style={{ color: isMonthly(pkg) ? COLORS.accent : COLORS.textMuted }}>
+                <div className="mt-0.5 text-[0.6875rem] font-medium" style={{ color: isMonthly(pkg) ? COLORS.accent : COLORS.textMuted }}>
                   {isMonthly(pkg) ? 'Billed monthly · cancel anytime' : 'One-time payment'}
                 </div>
                 <div className="mt-0.5 text-xs" style={{ color: COLORS.textMuted }}>{pkg.pace}</div>
@@ -251,12 +251,12 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
 
         <div className="px-6 pt-4 pb-6">
           {hasTasks && (
-            <p className="m-0 mb-3 text-[11px]" style={{ color: COLORS.textMuted }}>
+            <p className="m-0 mb-3 text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
               Package values are individual task-impact estimates. Some tasks can overlap, so these may not add up to the headline Potential Profit Impact.
             </p>
           )}
           {(purchaseError || notice) && (
-            <p role="status" className="m-0 mb-3 text-[13px]" style={{ color: COLORS.watch }}>{purchaseError || notice}</p>
+            <p role="status" className="m-0 mb-3 text-[0.8125rem]" style={{ color: COLORS.watch }}>{purchaseError || notice}</p>
           )}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <p className="m-0 text-xs" style={{ color: COLORS.textMuted }}>
@@ -276,7 +276,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
               onClick={handlePurchase}
               disabled={!selected || purchasing}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: COLORS.accent, color: '#061021' }}
+              style={{ background: COLORS.accent, color: '#fff' }}
             >
               {purchasing
                 ? 'Redirecting to secure checkout…'

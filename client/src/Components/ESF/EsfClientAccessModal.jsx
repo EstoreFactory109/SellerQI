@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X as XIcon, Loader2, Users, AlertCircle, Search } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import '../../Pages/Admin/bbConsole.css';
 
 /**
  * Owner/admin control over which CLIENTS a team member can see.
@@ -86,19 +87,19 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="bb-con fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="esf-clients-title"
     >
       <div
-        className="bg-[#101722] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
+        className="bb-con-card shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+            <div className="rounded-lg bg-[#E5484D]/15 w-9 h-9 flex items-center justify-center shrink-0">
               <Users className="w-4 h-4 text-blue-400" />
             </div>
             <div className="min-w-0">
@@ -142,13 +143,13 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search clients"
-                    className="w-full bg-transparent text-[13px] text-gray-200 placeholder:text-gray-600 focus:outline-none"
+                    className="w-full bg-transparent text-[0.8125rem] text-gray-200 placeholder:text-gray-600 focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelected(new Set())}
-                  className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-white/10 text-gray-300 hover:bg-white/[0.05] shrink-0"
+                  className="bb-btn-gray shrink-0 px-2.5 py-1.5 text-[0.8125rem]"
                 >
                   Clear
                 </button>
@@ -159,7 +160,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                 <span className="tabular-nums">{clients.length}</span> clients allocated
               </p>
 
-              <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 p-2 max-h-[320px] overflow-y-auto">
+              <div className="bb-con-box p-2 max-h-[288px] overflow-y-auto">
                 {visible.length === 0 ? (
                   <p className="py-8 text-center text-sm text-gray-500">
                     {search ? 'No clients match.' : 'There are no clients in the portal yet.'}
@@ -183,7 +184,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                             {labelFor(client)}
                           </span>
                           {client.brandName && client.brandName !== labelFor(client) && (
-                            <span className="block truncate text-[11px] text-gray-600">{client.brandName}</span>
+                            <span className="block truncate text-[0.6875rem] text-gray-600">{client.brandName}</span>
                           )}
                         </span>
                       </label>
@@ -202,7 +203,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                 </p>
               )}
 
-              <p className="mt-4 text-xs text-gray-500 border-t border-white/10 pt-4">
+              <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
                 Owners and admins always see every client, so this applies to members only.
                 Unallocated clients are hidden from the Clients page and their conversations
                 are refused by the server.
@@ -211,11 +212,11 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 p-4 border-t border-white/10 shrink-0">
+        <div className="flex items-center justify-end gap-2 p-4 border-t border-[#2E3542] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-white/10 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+            className="bb-btn-gray px-4 py-2.5 text-sm"
           >
             Cancel
           </button>
@@ -223,7 +224,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
             type="button"
             onClick={handleSave}
             disabled={saving || loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-950/30 disabled:opacity-50"
+            className="bb-btn-primary inline-flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save access

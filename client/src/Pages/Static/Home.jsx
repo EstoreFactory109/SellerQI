@@ -140,7 +140,7 @@ export default function SellerQIHomepage() {
             
             {/* Main Headline */}
             <h1 className="text-5xl lg:text-7xl font-bold leading-tight text-gray-900 mb-6">
-            The Only <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B4A6B] to-emerald-600">Amazon Tool</span> That Gives You Actual Solutions
+            The Only <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3A4352] to-emerald-600">Amazon Tool</span> That Gives You Actual Solutions
             </h1>
             <p className="text-xl lg:text-2xl text-gray-600 max-w-4xl mx-auto mb-8 leading-relaxed">
             Others alert you to issues. SellerQI goes further — <span className="font-semibold text-emerald-600">prioritizing problems and recommending actions</span> that directly improve your bottom line.
@@ -148,7 +148,7 @@ export default function SellerQIHomepage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <button className="bg-[#3B4A6B] text-white px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-[#2d3a52] transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl">
+              <button className="bg-[#3A4352] text-white px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-[#3A4352] transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl">
                 Start Free Analysis <ChevronRight className="w-5 h-5" />
               </button>
               <button className="border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:border-gray-400 transition-all duration-300 font-semibold text-lg">
@@ -161,7 +161,7 @@ export default function SellerQIHomepage() {
               <span className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500" /> 7 Days Free Trial</span>
               <span className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500" /> Free forever plan</span>
               <span className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500" /> 5-minute setup</span>
-              <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#3B4A6B]" /> SOC 2 Compliant</span>
+              <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#3A4352]" /> SOC 2 Compliant</span>
             </div>
 
             {/* Input Section */}
@@ -174,7 +174,7 @@ export default function SellerQIHomepage() {
                     value={asin}
                     onChange={(e) => setAsin(e.target.value)}
                     placeholder="Enter Amazon ASIN (e.g., B08N5WRWNW)"
-                    className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent text-lg ${
+                    className={`w-full pl-12 pr-4 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent text-lg ${
                       searchesLeft <= 0 
                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
                         : 'bg-white text-gray-900'
@@ -185,7 +185,7 @@ export default function SellerQIHomepage() {
                 <div className="relative" ref={marketDropdownRef}>
                   <button
                     type="button"
-                    className={`flex items-center justify-between gap-2 px-6 py-4 border border-gray-300 rounded-xl focus:outline-none font-medium min-w-[200px] text-lg transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-6 py-4 border border-gray-300 rounded-xl focus:outline-none font-medium min-w-[180px] text-lg transition-colors ${
                       searchesLeft <= 0 
                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
                         : 'bg-white hover:bg-gray-50 text-gray-900'
@@ -209,7 +209,7 @@ export default function SellerQIHomepage() {
                           {marketOptions.map((option) => (
                             <li
                               key={option.value}
-                              className="px-4 py-3 hover:bg-gray-50 hover:text-[#3B4A6B] cursor-pointer transition-colors"
+                              className="px-4 py-3 hover:bg-gray-50 hover:text-[#3A4352] cursor-pointer transition-colors"
                               onClick={() => {
                                 setMarket(option.value);
                                 setShowMarketDropdown(false);
@@ -227,7 +227,7 @@ export default function SellerQIHomepage() {
                   className={`px-8 py-4 rounded-xl flex items-center gap-2 font-semibold transition-all duration-300 whitespace-nowrap text-lg ${
                     searchesLeft <= 0 
                       ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
-                      : 'bg-gradient-to-r from-[#3B4A6B] to-[#333651] text-white hover:from-[#2d3a52] hover:to-[#2a2e42] shadow-lg hover:shadow-xl'
+                      : 'bg-gradient-to-r from-[#3A4352] to-[#2E3542] text-white hover:from-[#3A4352] hover:to-[#2E3542] shadow-lg hover:shadow-xl'
                   }`}
                   onClick={handleAnalyze}
                   disabled={searchesLeft <= 0}
@@ -250,7 +250,7 @@ export default function SellerQIHomepage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative"
           >
-            <div className="bg-[#3c4a6b] rounded-3xl shadow-2xl border p-2 border-gray-200">
+            <div className="bg-[#2E3542] rounded-3xl shadow-2xl border p-2 border-gray-200">
               <img
                 src="https://res.cloudinary.com/ddoa960le/image/upload/q_auto:good,f_auto,w_1600/v1752527599/accountSummery_l7rk09.png"
 
@@ -262,7 +262,7 @@ export default function SellerQIHomepage() {
             <div className="absolute -top-4 -right-4 bg-emerald-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
               Live Data
             </div>
-            <div className="absolute -bottom-4 -left-4 bg-[#3B4A6B] text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
+            <div className="absolute -bottom-4 -left-4 bg-[#3A4352] text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
               Real-time Insights
             </div>
           </motion.div>
@@ -275,19 +275,19 @@ export default function SellerQIHomepage() {
           <p className="text-gray-500 mb-8 text-lg">Trusted by 10,000+ Amazon sellers worldwide</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-60">
             <div className="text-center">
-              <div className="text-3xl font-bold text-[#3B4A6B]">10K+</div>
+              <div className="text-3xl font-bold text-[#3A4352]">10K+</div>
               <div className="text-sm text-gray-500">Active Users</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-[#3B4A6B]">$50M+</div>
+              <div className="text-3xl font-bold text-[#3A4352]">$50M+</div>
               <div className="text-sm text-gray-500">Sales Optimized</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-[#3B4A6B]">2.5M+</div>
+              <div className="text-3xl font-bold text-[#3A4352]">2.5M+</div>
               <div className="text-sm text-gray-500">Products Analyzed</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-[#3B4A6B]">150+</div>
+              <div className="text-3xl font-bold text-[#3A4352]">150+</div>
               <div className="text-sm text-gray-500">Countries</div>
             </div>
           </div>
@@ -304,7 +304,7 @@ export default function SellerQIHomepage() {
             className="text-center mb-16"
           >
             <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Stop Guessing. Start <span className="text-[#3B4A6B]">Growing</span>.
+              Stop Guessing. Start <span className="text-[#3A4352]">Growing</span>.
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               73% of Amazon sellers struggle with declining sales and don't know why. SellerQI gives you the answers and the roadmap to fix every issue.
@@ -410,7 +410,7 @@ export default function SellerQIHomepage() {
             ].map((feature, index) => {
               const Icon = feature.icon;
               const colorClasses = {
-                blue: "bg-blue-50 text-[#3B4A6B] border-blue-200",
+                blue: "bg-blue-50 text-[#3A4352] border-blue-200",
                 green: "bg-emerald-50 text-emerald-600 border-emerald-200",
                 purple: "bg-purple-50 text-purple-600 border-purple-200"
               };
@@ -485,7 +485,7 @@ export default function SellerQIHomepage() {
             ].map((step, index) => {
               const Icon = step.icon;
               const colorClasses = {
-                blue: "from-[#3B4A6B] to-blue-600",
+                blue: "from-[#3A4352] to-blue-600",
                 green: "from-emerald-500 to-emerald-600",
                 purple: "from-purple-500 to-purple-600"
               };
@@ -511,7 +511,7 @@ export default function SellerQIHomepage() {
       </section>
 
       {/* ROI/Benefits Section */}
-      <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3B4A6B] to-[#333651] text-white">
+      <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3A4352] to-[#2E3542] text-white">
         <div className="container mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -608,7 +608,7 @@ export default function SellerQIHomepage() {
                 </div>
                 <p className="text-gray-700 mb-6 text-lg leading-relaxed">"{testimonial.text}"</p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-[#3B4A6B] to-[#333651] rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="w-12 h-12 bg-gradient-to-r from-[#3A4352] to-[#2E3542] rounded-full flex items-center justify-center text-white font-bold">
                     {testimonial.name.split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
@@ -676,7 +676,7 @@ export default function SellerQIHomepage() {
                   transition={{ duration: 0.6, delay: 0.1 * index }}
                   className="bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300"
                 >
-                  <div className="w-16 h-16 bg-gradient-to-r from-[#3B4A6B] to-[#333651] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <div className="w-16 h-16 bg-gradient-to-r from-[#3A4352] to-[#2E3542] rounded-2xl flex items-center justify-center mx-auto mb-6">
                     <Icon className="w-8 h-8 text-white" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-3">{useCase.title}</h3>
@@ -724,7 +724,7 @@ export default function SellerQIHomepage() {
                 </button>
               </div>
               
-              <div className="bg-gradient-to-br from-[#3B4A6B] to-[#333651] text-white rounded-2xl p-8 relative">
+              <div className="bg-gradient-to-br from-[#3A4352] to-[#2E3542] text-white rounded-2xl p-8 relative">
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-emerald-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
                   Most Popular
                 </div>
@@ -739,7 +739,7 @@ export default function SellerQIHomepage() {
                 </ul>
                 <button 
                   onClick={handleStartFreeTrial}
-                  className="w-full bg-white text-[#3B4A6B] py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                  className="w-full bg-white text-[#3A4352] py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                 >
                   Start 7-Days Free Trial
                 </button>
@@ -809,9 +809,9 @@ export default function SellerQIHomepage() {
                   <h3 className="text-lg font-semibold text-gray-900 pr-4">{faq.q}</h3>
                   <div className="flex-shrink-0">
                     {openFaqIndex === index ? (
-                      <Minus className="w-5 h-5 text-[#3B4A6B]" />
+                      <Minus className="w-5 h-5 text-[#3A4352]" />
                     ) : (
-                      <Plus className="w-5 h-5 text-[#3B4A6B]" />
+                      <Plus className="w-5 h-5 text-[#3A4352]" />
                     )}
                   </div>
                 </button>
@@ -838,7 +838,7 @@ export default function SellerQIHomepage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3B4A6B] via-[#333651] to-[#3B4A6B] text-white relative overflow-hidden">
+      <section className="py-24 px-4 lg:px-6 bg-gradient-to-r from-[#3A4352] via-[#2E3542] to-[#3A4352] text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-black opacity-10"></div>
         <div className="relative container mx-auto max-w-4xl text-center">
           <motion.div
@@ -857,11 +857,11 @@ export default function SellerQIHomepage() {
               <button 
                 onClick={handleAnalyze}
                 disabled={searchesLeft <= 0}
-                className="bg-white text-[#3B4A6B] px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-gray-100 transition-all duration-300 font-semibold text-lg shadow-lg"
+                className="bg-white text-[#3A4352] px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-gray-100 transition-all duration-300 font-semibold text-lg shadow-lg"
               >
                 Start Free Analysis <Zap className="w-5 h-5" />
               </button>
-              <button className="border-2 border-white text-white px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-white hover:text-[#3B4A6B] transition-all duration-300 font-semibold text-lg">
+              <button className="border-2 border-white text-white px-8 py-4 rounded-lg flex items-center gap-2 mx-auto sm:mx-0 hover:bg-white hover:text-[#3A4352] transition-all duration-300 font-semibold text-lg">
                 Book Demo Call <PlayCircle className="w-5 h-5" />
               </button>
             </div>

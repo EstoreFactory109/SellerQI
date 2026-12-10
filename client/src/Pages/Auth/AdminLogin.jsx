@@ -118,7 +118,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       {/* Form Section */}
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
@@ -126,10 +126,10 @@ export default function AdminLogin() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#161b22] rounded-lg border border-[#30363d] shadow-lg p-8 relative"
+            className="auth-card bg-[#151922] rounded-lg border border-[#2E3542] shadow-lg p-8 relative"
           >
             {/* Admin Badge Overlay */}
-            <div className="absolute top-0 right-0 bg-[#21262d] border-b border-l border-[#30363d] text-gray-300 px-4 py-2 rounded-bl-lg rounded-tr-lg">
+            <div className="absolute top-0 right-0 bg-[#1B202A] border-b border-l border-[#2E3542] text-gray-300 px-4 py-2 rounded-bl-lg rounded-tr-lg">
               <div className="flex items-center gap-1.5">
                 <Crown className="w-4 h-4 text-purple-400" />
                 <span className="text-xs font-semibold">ADMIN</span>
@@ -175,7 +175,7 @@ export default function AdminLogin() {
                     onChange={handleChange}
                     onFocus={handleFocus}
                     className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-100 ${
-                      errors.email ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-[#40464e]'
+                      errors.email ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-[#3A4352]'
                     }`}
                     placeholder="Enter your admin email"
                   />
@@ -205,7 +205,7 @@ export default function AdminLogin() {
                     onChange={handleChange}
                     onFocus={handleFocus}
                     className={`w-full pl-10 pr-12 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-100 ${
-                      errors.password ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-[#40464e]'
+                      errors.password ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-[#3A4352]'
                     }`}
                     placeholder="Enter your password"
                   />
@@ -234,7 +234,7 @@ export default function AdminLogin() {
                 disabled={isLoading}
                 className={`w-full py-3 px-6 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 ${
                   isLoading
-                    ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]'
+                    ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
                     : 'bg-blue-600 text-white hover:bg-blue-500 border border-blue-600 hover:border-blue-500'
                 }`}
               >
@@ -264,7 +264,7 @@ export default function AdminLogin() {
               </div>
 
               {/* Security Notice */}
-              <div className="bg-[#21262d] border border-[#30363d] rounded-lg p-4 text-center">
+              <div className="bg-[#1B202A] border border-[#2E3542] rounded-lg p-4 text-center">
                 <div className="flex items-center justify-center gap-2 mb-2">
                   <Shield className="w-4 h-4 text-gray-400" />
                   <span className="text-gray-300 font-medium text-sm">Secure Access</span>

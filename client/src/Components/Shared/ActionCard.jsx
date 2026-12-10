@@ -9,16 +9,16 @@ import { COLORS, getStatusConfig } from './tokens.js';
 // its title, dollar value, or CTA label happens to be — a "$43.81" row and a
 // "1 issues open" row must still put their buttons at the exact same x position.
 const RANK_COL_WIDTH = 'w-8';
-const VALUE_COL_WIDTH = 'w-[132px]';
-const LATER_BTN_WIDTH = 'w-[64px]';
-const CTA_BTN_WIDTH = 'w-[164px]';
+const VALUE_COL_WIDTH = 'w-[118.8px]';
+const LATER_BTN_WIDTH = 'w-[57.6px]';
+const CTA_BTN_WIDTH = 'w-[147.6px]';
 
 const ActionCard = ({ rank, status, title, badge, why, value, valueLabel, ctaLabel, onCta, onLater }) => {
   const color = getStatusConfig(status).color;
 
   return (
     <div className="flex border-b" style={{ borderColor: COLORS.border }}>
-      <div className="w-[3px] flex-none" style={{ background: color }} />
+      <div className="w-[2.7px] flex-none" style={{ background: color }} />
       <div className="flex-1 min-w-0 flex flex-nowrap items-center gap-5 px-6 py-5">
         <div className={`flex-none ${RANK_COL_WIDTH} text-sm font-bold tabular-nums self-start pt-1`} style={{ color: COLORS.textMuted }}>
           {String(rank).padStart(2, '0')}
@@ -60,7 +60,7 @@ const ActionCard = ({ rank, status, title, badge, why, value, valueLabel, ctaLab
             type="button"
             onClick={onCta}
             className={`${CTA_BTN_WIDTH} flex-none px-2 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap text-center truncate transition-colors`}
-            style={{ background: COLORS.accent, color: '#061021' }}
+            style={{ background: COLORS.accent, color: '#fff' }}
           >
             {ctaLabel}
           </button>

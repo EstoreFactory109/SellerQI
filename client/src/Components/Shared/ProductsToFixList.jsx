@@ -75,8 +75,8 @@ const ProductsToFixList = ({
                     >
                         <div className='flex items-start gap-3'>
                             <span
-                                className='flex-none w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold mt-0.5'
-                                style={{ background: 'rgba(59,130,246,.14)', color: '#7EA8F8' }}
+                                className='flex-none w-5 h-5 rounded-md flex items-center justify-center text-[0.6875rem] font-bold mt-0.5'
+                                style={{ background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }}
                             >
                                 {p.rank || index + 1}
                             </span>
@@ -84,19 +84,19 @@ const ProductsToFixList = ({
                             <div className='flex-1 min-w-0'>
                                 <div className='flex items-center gap-2 flex-wrap'>
                                     <span
-                                        className='text-[13px] font-semibold truncate'
+                                        className='text-[0.8125rem] font-semibold truncate'
                                         style={{ color: COLORS.textPrimary, maxWidth: compact ? '13rem' : '22rem' }}
                                         title={p.productName}
                                     >
                                         {p.productName || p.asin}
                                     </span>
-                                    <span className='text-[11px] tabular-nums flex-none' style={{ color: COLORS.textMuted }}>
+                                    <span className='text-[0.6875rem] tabular-nums flex-none' style={{ color: COLORS.textMuted }}>
                                         {p.asin}
                                     </span>
                                     {p.notInCatalogue && (
                                         <span
-                                            className='text-[10px] font-semibold px-1.5 py-0.5 rounded flex-none'
-                                            style={{ background: 'rgba(239,68,68,.16)', color: '#f87171' }}
+                                            className='text-[0.625rem] font-semibold px-1.5 py-0.5 rounded flex-none'
+                                            style={{ background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                                         >
                                             not listed
                                         </span>
@@ -104,19 +104,19 @@ const ProductsToFixList = ({
                                 </div>
 
                                 {p.why && (
-                                    <p className='m-0 mt-1 text-[12px] leading-5' style={{ color: COLORS.textSecondary }}>
+                                    <p className='m-0 mt-1 text-[0.75rem] leading-5' style={{ color: COLORS.textSecondary }}>
                                         {p.why}
                                     </p>
                                 )}
 
                                 {!compact && p.action && (
-                                    <p className='m-0 mt-1 text-[12px] leading-5' style={{ color: COLORS.textMuted }}>
+                                    <p className='m-0 mt-1 text-[0.75rem] leading-5' style={{ color: COLORS.textMuted }}>
                                         <span style={{ color: COLORS.textMuted }}>Do this — </span>
                                         {p.action}
                                     </p>
                                 )}
 
-                                <div className='mt-1.5 text-[11px]' style={{ color: COLORS.textMuted }}>
+                                <div className='mt-1.5 text-[0.6875rem]' style={{ color: COLORS.textMuted }}>
                                     {issues} issue{issues === 1 ? '' : 's'}
                                     {(p.categories || []).length > 0 && ` · ${p.categories.join(', ')}`}
                                     {/* Ad waste is already INSIDE the profit figure — a
@@ -138,25 +138,25 @@ const ProductsToFixList = ({
                                         {p.amountIsEstimated ? '*' : ''}
                                     </div>
                                 )}
-                                <div className='text-[10px] mt-0.5' style={{ color: COLORS.textMuted }}>
+                                <div className='text-[0.625rem] mt-0.5' style={{ color: COLORS.textMuted }}>
                                     {hasMoney ? 'profit impact' : 'to review'}
                                 </div>
                                 {/* Not profit, so never in the figure above: a claim Amazon may owe
                                     once, or sales the product is not making. */}
                                 {(p.oneTimeRecoverable || 0) > 0 && (
-                                    <div className='text-[10px] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
+                                    <div className='text-[0.625rem] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
                                         {formatCurrencyWithLocale(p.oneTimeRecoverable, currency)} one-time claim
                                     </div>
                                 )}
                                 {(p.lostSales || 0) > 0 && (
-                                    <div className='text-[10px] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
+                                    <div className='text-[0.625rem] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
                                         {formatCurrencyWithLocale(p.lostSales, currency)} lost sales
                                     </div>
                                 )}
                                 {/* Capital is a different quantity from profit, so it gets
                                     its own line and is never folded into the figure above. */}
                                 {(p.capitalTiedUp || 0) > 0 && (
-                                    <div className='text-[10px] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
+                                    <div className='text-[0.625rem] mt-1 whitespace-nowrap' style={{ color: COLORS.textMuted }}>
                                         {formatCurrencyWithLocale(p.capitalTiedUp, currency)} capital
                                     </div>
                                 )}

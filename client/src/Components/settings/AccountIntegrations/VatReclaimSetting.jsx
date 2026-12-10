@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Receipt, Loader2 } from 'lucide-react';
 import axiosInstance from '../../../config/axios.config';
+import '../settings.css';
 
 /**
  * "Do you get back the VAT/GST Amazon charges on its fees and ads?" — per marketplace.
@@ -36,7 +37,7 @@ export default function VatReclaimSetting({ account }) {
         disabled={saving}
         aria-pressed={active}
         onClick={() => save(isYes)}
-        className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${active ? 'bg-blue-600 border-blue-600 text-white' : 'border-[#30363d] text-gray-300 hover:border-gray-500'}`}
+        className={`flex-1 px-3 py-1.5 rounded-lg text-[0.75rem] font-semibold border transition-colors ${active ? 'bg-[#E5484D] border-[#E5484D] text-white' : 'bg-[#242A35] border-[#3A4352] text-[#D5DAE1] hover:border-[#4A5568]'}`}
       >
         {label}
       </button>
@@ -44,29 +45,29 @@ export default function VatReclaimSetting({ account }) {
   };
 
   return (
-    <div className="mt-3 p-3 bg-[#161b22] rounded-xl border border-[#30363d]" data-testid={`vat-setting-${account?.country}`}>
+    <div className="bbs-box" data-testid={`vat-setting-${account?.country}`}>
       <div className="flex items-center gap-2 mb-1">
-        <Receipt className="w-4 h-4 text-gray-400" />
-        <p className="text-xs font-medium text-gray-300">Do you get back the VAT / GST Amazon charges on its fees and ads?</p>
-        {saving && <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-400" />}
+        <Receipt className="w-4 h-4 text-[#9AA4B2]" />
+        <p className="text-[0.8125rem] font-semibold text-[#F8FAFC]">Do you get back the VAT / GST Amazon charges on its fees and ads?</p>
+        {saving && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9AA4B2]" />}
       </div>
-      <p className="text-[11px] text-gray-500 mb-2">
+      <p className="text-[0.75rem] text-[#9AA4B2] mb-2">
         If you do, that tax is left out of your costs. If not, it counts as a cost in your profit.
       </p>
       <div className="flex gap-2">
         {option('Yes, I get it back', true)}
         {option("No, it's a cost", false)}
       </div>
-      <p className="text-[11px] text-gray-500 mt-2">
+      <p className="text-[0.75rem] text-[#9AA4B2] mt-2">
         {value === null
           ? `Using the default for ${account?.country}: ${fallback ? 'reclaimed' : 'a cost'}.`
           : (
             <>
-              Your choice. <button type="button" className="underline" disabled={saving} onClick={() => save(null)}>Use the default for {account?.country}</button>
+              Your choice. <button type="button" className="underline text-[#F2686C] hover:text-white transition-colors" disabled={saving} onClick={() => save(null)}>Use the default for {account?.country}</button>
             </>
           )}
       </p>
-      {error && <p role="alert" className="text-[11px] text-red-400 mt-1">{error}</p>}
+      {error && <p role="alert" className="text-[0.75rem] text-[#F2686C] mt-1">{error}</p>}
     </div>
   );
 }

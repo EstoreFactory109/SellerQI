@@ -4,8 +4,8 @@ import { Pencil, Loader2, X as XIcon } from 'lucide-react';
 
 // Panel colours per surface, so the dialog matches the page that opens it.
 const TONES = {
-  seller: { panel: 'bg-[#161b22] border-[#30363d]', input: 'bg-[#21262d] border-[#30363d]', button: 'border-[#30363d]' },
-  esf: { panel: 'bg-[#101722] border-white/10', input: 'bg-white/[0.04] border-white/10', button: 'border-white/10' },
+  seller: { panel: 'bg-[#151922] border-[#2E3542]', input: 'bg-[#1B202A] border-[#2E3542]', button: 'border-[#2E3542]' },
+  esf: { panel: 'bg-[#151922] border-white/10', input: 'bg-white/[0.04] border-white/10', button: 'border-white/10' },
 };
 
 /**

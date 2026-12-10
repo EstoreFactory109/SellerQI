@@ -30,13 +30,13 @@ const Row = ({ item, onDismiss }) => {
     }
   };
 
-  let icon = <Loader2 className="w-4 h-4 animate-spin text-[#7EA8F8]" />;
+  let icon = <Loader2 className="w-4 h-4 animate-spin text-[#F2686C]" />;
   let body = null;
   if (isActiveExport(item)) {
     const rows = item.progress?.rowsDone || 0;
     body = (
       <>
-        <p className="text-sm font-medium text-[#F5F7FA]">Preparing your {label.toLowerCase()}</p>
+        <p className="text-sm font-medium text-[#F8FAFC]">Preparing your {label.toLowerCase()}</p>
         <p className="text-xs text-[#9AA4B2]">
           {item.status === 'queued' ? 'Waiting to start' : (item.progress?.stage || 'Working')}
           {rows > 0 ? ` · ${rows.toLocaleString()} rows` : ''}
@@ -45,43 +45,43 @@ const Row = ({ item, onDismiss }) => {
       </>
     );
   } else if (item.status === 'ready') {
-    icon = <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />;
+    icon = <CheckCircle2 className="w-4 h-4 text-[#12B76A]" />;
     body = (
       <>
-        <p className="text-sm font-medium text-[#F5F7FA]">Your {label.toLowerCase()} is ready</p>
+        <p className="text-sm font-medium text-[#F8FAFC]">Your {label.toLowerCase()} is ready</p>
         <p className="text-xs text-[#9AA4B2]">Available until {formatTime(item.expiresAt)}</p>
         <button
           type="button"
           onClick={download}
           disabled={downloading}
-          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#3B82F6] hover:bg-[#2F6FD6] text-white text-xs font-medium disabled:opacity-60"
+          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E5484D] hover:bg-[#DC3E42] text-white text-xs font-medium disabled:opacity-60"
         >
           {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
           {downloading ? 'Downloading…' : 'Download'}
         </button>
-        {downloadError && <p className="text-xs text-[#F87171] mt-1">{downloadError}</p>}
+        {downloadError && <p className="text-xs text-[#F2686C] mt-1">{downloadError}</p>}
       </>
     );
   } else if (item.status === 'failed') {
-    icon = <AlertCircle className="w-4 h-4 text-[#F87171]" />;
+    icon = <AlertCircle className="w-4 h-4 text-[#F2686C]" />;
     body = (
       <>
-        <p className="text-sm font-medium text-[#F5F7FA]">Your {label.toLowerCase()} could not be prepared</p>
+        <p className="text-sm font-medium text-[#F8FAFC]">Your {label.toLowerCase()} could not be prepared</p>
         <p className="text-xs text-[#9AA4B2]">{item.error || 'Please try again in a few minutes.'}</p>
       </>
     );
   } else {
-    icon = <AlertCircle className="w-4 h-4 text-[#F5A623]" />;
+    icon = <AlertCircle className="w-4 h-4 text-[#F5A524]" />;
     body = (
       <>
-        <p className="text-sm font-medium text-[#F5F7FA]">Your {label.toLowerCase()} has expired</p>
+        <p className="text-sm font-medium text-[#F8FAFC]">Your {label.toLowerCase()} has expired</p>
         <p className="text-xs text-[#9AA4B2]">Reports are kept for 1 hour. Use Export to prepare it again.</p>
       </>
     );
   }
 
   return (
-    <div className="flex gap-3 p-3 rounded-lg bg-[#151A23] border border-[#252C3A] shadow-lg" data-testid={`export-${item.status}`}>
+    <div className="flex gap-3 p-3 rounded-lg bg-[#151922] border border-[#2E3542] shadow-lg" data-testid={`export-${item.status}`}>
       <div className="pt-0.5">{icon}</div>
       <div className="flex-1 min-w-0">{body}</div>
       {!isActiveExport(item) && (

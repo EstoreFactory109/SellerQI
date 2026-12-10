@@ -125,7 +125,7 @@ const AdminLayout = () => {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       {/* Admin Logo & Branding */}
-      <div className="p-6 border-b border-gray-200/50 bg-gradient-to-r from-purple-50 to-indigo-50">
+      <div className="p-6 border-b border-[#2E3542]/50 ">
         <div className="flex items-center gap-3">
           <div className="relative">
             <img 
@@ -138,8 +138,8 @@ const AdminLayout = () => {
             </div>
           </div>
           <div>
-            <h1 className="text-lg font-bold text-gray-900">Admin Panel</h1>
-            <p className="text-xs text-purple-600 font-medium">Management Portal</p>
+            <h1 className="text-lg font-bold text-[#F8FAFC]">Admin Panel</h1>
+            <p className="text-xs text-[#F2686C] font-medium">Management Portal</p>
           </div>
         </div>
       </div>
@@ -154,8 +154,8 @@ const AdminLayout = () => {
                   onClick={() => setSettingsDropdownOpen(!settingsDropdownOpen)}
                   className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 group ${
                     isSettingsPage
-                      ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
-                      : 'text-gray-700 hover:bg-white hover:shadow-md hover:text-purple-600 border border-transparent hover:border-gray-100'
+                      ? 'bg-[#E5484D] text-white shadow-lg shadow-purple-500/25'
+                      : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:text-[#F2686C] border border-transparent hover:border-[#2E3542]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -192,8 +192,8 @@ const AdminLayout = () => {
                             className={() =>
                               `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${
                                 isSettingsPage && currentTab === subItem.tabKey
-                                  ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                  : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-purple-600'
+                                  ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                  : 'text-[#9AA4B2] hover:bg-[#151922] hover:shadow-sm hover:text-[#F2686C]'
                               }`
                             }
                           >
@@ -212,8 +212,8 @@ const AdminLayout = () => {
                 className={() =>
                   `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 group ${
                     isActiveRoute(item.path)
-                      ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
-                      : 'text-gray-700 hover:bg-white hover:shadow-md hover:text-purple-600 border border-transparent hover:border-gray-100'
+                      ? 'bg-[#E5484D] text-white shadow-lg shadow-purple-500/25'
+                      : 'text-[#D5DAE1] hover:bg-[#151922] hover:shadow-md hover:text-[#F2686C] border border-transparent hover:border-[#2E3542]'
                   }`
                 }
               >
@@ -231,23 +231,23 @@ const AdminLayout = () => {
       </nav>
 
       {/* Admin Profile Section */}
-      <div className="p-4 border-t border-gray-200/50 bg-gradient-to-r from-gray-50/50 to-white/50">
+      <div className="p-4 border-t border-[#2E3542]/50 bg-gradient-to-r from-[#1B202A]/50 to-white/50">
         <div className="relative">
           <button
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white hover:shadow-sm transition-all duration-300 group"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#151922] hover:shadow-sm transition-all duration-300 group"
           >
             <div className="relative">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-[#E5484D] rounded-full flex items-center justify-center">
                 <Crown className="w-5 h-5 text-white" />
               </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
             </div>
             <div className="flex-1 text-left">
-              <div className="text-sm font-semibold text-gray-900">
+              <div className="text-sm font-semibold text-[#F8FAFC]">
                 {user?.firstName} {user?.lastName}
               </div>
-              <div className="text-xs text-purple-600 font-medium">
+              <div className="text-xs text-[#F2686C] font-medium">
                 Admin • {user?.accessType}
               </div>
             </div>
@@ -261,19 +261,19 @@ const AdminLayout = () => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute bottom-full left-0 right-0 mb-2 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden"
+                className="absolute bottom-full left-0 right-0 mb-2 bg-[#151922] rounded-xl border border-[#2E3542] shadow-xl overflow-hidden"
               >
                 <div className="p-2 space-y-1">
                   <button
                     onClick={() => navigate('/admin/profile')}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-600 rounded-lg transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[#D5DAE1] hover:bg-[#E5484D]/10 hover:text-[#F2686C] rounded-lg transition-colors"
                   >
                     <User className="w-4 h-4" />
                     Admin Profile
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[#F2686C] hover:bg-[#E5484D]/10 rounded-lg transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     Sign Out
@@ -288,10 +288,10 @@ const AdminLayout = () => {
   );
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#0E1116]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex lg:w-80 lg:flex-col lg:fixed lg:inset-y-0 z-40">
-        <div className="flex flex-col flex-1 bg-white border-r border-gray-200 shadow-sm">
+        <div className="flex flex-col flex-1 bg-[#151922] border-r border-[#2E3542] shadow-sm">
           <SidebarContent />
         </div>
       </div>
@@ -312,13 +312,13 @@ const AdminLayout = () => {
               animate={{ x: 0 }}
               exit={{ x: -320 }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed inset-y-0 left-0 w-80 bg-white border-r border-gray-200 shadow-xl z-50 lg:hidden"
+              className="fixed inset-y-0 left-0 w-80 bg-[#151922] border-r border-[#2E3542] shadow-xl z-50 lg:hidden"
             >
-              <div className="flex items-center justify-between p-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Admin Menu</h2>
+              <div className="flex items-center justify-between p-4 border-b border-[#2E3542]">
+                <h2 className="text-lg font-semibold text-[#F8FAFC]">Admin Menu</h2>
                 <button
                   onClick={() => setSidebarOpen(false)}
-                  className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="p-2 rounded-lg hover:bg-[#242A35] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -332,22 +332,22 @@ const AdminLayout = () => {
       {/* Main Content Area */}
       <div className="flex flex-col flex-1 lg:ml-80">
         {/* Top Header */}
-        <header className="bg-white border-b border-gray-200 shadow-sm">
+        <header className="bg-[#151922] border-b border-[#2E3542] shadow-sm">
           <div className="flex items-center justify-between px-4 py-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg hover:bg-gray-100 transition-colors lg:hidden"
+                className="p-2 rounded-lg hover:bg-[#242A35] transition-colors lg:hidden"
               >
                 <Menu className="w-5 h-5" />
               </button>
               
               <div>
-                <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-purple-600" />
+                <h1 className="text-xl font-semibold text-[#F8FAFC] flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-[#F2686C]" />
                   Admin Dashboard
                 </h1>
-                <p className="text-sm text-gray-600">Management and system administration</p>
+                <p className="text-sm text-[#9AA4B2]">Management and system administration</p>
               </div>
             </div>
 
@@ -358,20 +358,20 @@ const AdminLayout = () => {
                 <input
                   type="text"
                   placeholder="Search admin panel..."
-                  className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-sm w-64"
+                  className="pl-10 pr-4 py-2 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent text-sm w-64"
                 />
               </div>
 
               {/* Notifications */}
-              <button className="p-2 rounded-lg hover:bg-gray-100 transition-colors relative">
-                <Bell className="w-5 h-5 text-gray-600" />
+              <button className="p-2 rounded-lg hover:bg-[#242A35] transition-colors relative">
+                <Bell className="w-5 h-5 text-[#9AA4B2]" />
                 <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
               </button>
 
               {/* Admin Badge */}
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-100 to-indigo-100 rounded-full border border-purple-200">
-                <Crown className="w-4 h-4 text-purple-600" />
-                <span className="text-xs font-semibold text-purple-700">ADMIN</span>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#E5484D]/15 rounded-full border border-[#E5484D]/30">
+                <Crown className="w-4 h-4 text-[#F2686C]" />
+                <span className="text-xs font-semibold text-[#F2686C]">ADMIN</span>
               </div>
             </div>
           </div>

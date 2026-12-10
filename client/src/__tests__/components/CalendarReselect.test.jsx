@@ -34,18 +34,27 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 beforeEach(() => { rangeProps.length = 0; dispatched.length = 0; mockAxiosGet.mockReset(); });
 
 describe('Calendar after a range is applied', () => {
+  it('shows the presets and the calendar together, and picking dates selects Custom range', async () => {
+    setState({ calendarMode: 'last7', startDate: '2026-11-24', endDate: '2026-11-30' });
+    render(<Calender setOpenCalender={() => {}} setSelectedPeriod={() => {}} />);
+    expect(screen.getByText('Last 30 days')).toBeTruthy();
+    await waitFor(() => expect(rangeProps.length).toBeGreaterThan(0));
+    expect(screen.getByText('Last 7 days').closest('button').getAttribute('aria-selected')).toBe('true');
+    act(() => rangeProps.at(-1).onChange({ selection: { startDate: new Date(2026, 10, 15), endDate: new Date(2026, 10, 25), key: 'selection' } }));
+    await waitFor(() => expect(screen.getByText('Custom range').closest('button').getAttribute('aria-selected')).toBe('true'));
+  });
+
+
   it('still lets you pick days after the applied range\'s end', async () => {
     setState({ calendarMode: 'custom', startDate: '2026-11-01', endDate: '2026-11-10' });
     render(<Calender setOpenCalender={() => {}} setSelectedPeriod={() => {}} />);
-    fireEvent.click(screen.getByText('Custom'));
     await waitFor(() => expect(rangeProps.length).toBeGreaterThan(0));
     expect(ymd(rangeProps.at(-1).maxDate)).toBe('2026-11-30');
   });
 
-  it('accepts a new selection once Custom is open', async () => {
+  it('accepts a new selection straight away (the calendar sits beside the presets)', async () => {
     setState({ calendarMode: 'custom', startDate: '2026-11-01', endDate: '2026-11-10' });
     render(<Calender setOpenCalender={() => {}} setSelectedPeriod={() => {}} />);
-    fireEvent.click(screen.getByText('Custom'));
     await waitFor(() => expect(rangeProps.length).toBeGreaterThan(0));
     const sel = { startDate: new Date(2026, 10, 15), endDate: new Date(2026, 10, 25), key: 'selection' };
     act(() => rangeProps.at(-1).onChange({ selection: sel }));

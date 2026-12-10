@@ -69,7 +69,7 @@ const TrialBanner = () => {
   };
 
   return (
-    <div className="bg-gradient-to-r from-green-700 to-emerald-800 text-white px-4 py-3 border-b border-green-900/50 relative">
+    <div className="bg-[#12B76A] text-white px-4 py-3 border-b border-green-900/50 relative">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">

@@ -47,7 +47,7 @@ const renderPage = () => render(
   </Provider>
 );
 
-const cardFor = (name) => screen.getByText(name, { selector: 'span.text-base' }).closest('.rounded-2xl');
+const cardFor = (name) => screen.getByText(name, { selector: 'span[data-metric-name]' }).closest('[data-metric-card]');
 
 describe('Account Health page - unstable statuses', () => {
   it('labels a flip-flopping status Unstable, not Issue', () => {

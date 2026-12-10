@@ -56,7 +56,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
   return (
     <tr>
       <td colSpan={7} className="p-0">
-        <div className="bg-[#0d1117] border-t border-[#1f2937]">
+        <div className="bg-[#0E1116] border-t border-[#1B202A]">
           <table className="min-w-full text-xs">
             <thead>
               <tr className="text-gray-500">
@@ -72,11 +72,11 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
               {items.map((item, i) => (
                 <tr
                   key={item._id || i}
-                  className="border-t border-[#1f2937]/60 hover:bg-[#161b22] transition-colors"
+                  className="border-t border-[#1B202A]/60 hover:bg-[#151922] transition-colors"
                 >
                   <td className="px-4 py-3 font-mono text-blue-400">{item.asin || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{item.sellerSKU || '—'}</td>
-                  <td className="px-4 py-3 text-gray-300 max-w-[260px] truncate">
+                  <td className="px-4 py-3 text-gray-300 max-w-[234px] truncate">
                     {item.title || '—'}
                   </td>
                   <td className="px-4 py-3 text-center text-gray-300">
@@ -110,7 +110,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
           </table>
 
           {hasMore && !loading && (
-            <div className="flex justify-center py-2 border-t border-[#1f2937]/60">
+            <div className="flex justify-center py-2 border-t border-[#1B202A]/60">
               <button
                 onClick={fetchItems}
                 className="text-xs font-medium text-blue-400 hover:text-blue-300 px-4 py-1.5 rounded-md hover:bg-blue-500/10 transition-colors"
@@ -267,10 +267,10 @@ const RecentOrders = () => {
   const COL_COUNT = 7;
 
   return (
-    <div className="min-h-screen w-full bg-[#0b0b0f] text-gray-100">
+    <div className="min-h-screen w-full bg-[#0E1116] text-gray-100">
       <div className="max-w-6xl mx-auto px-4 py-6">
-        <div className="bg-[#111827] border border-[#1f2937] rounded-xl overflow-hidden shadow-lg shadow-black/40">
-          <div className="px-4 py-3 border-b border-[#1f2937] bg-[#020617] flex items-center justify-between">
+        <div className="bg-[#151922] border border-[#1B202A] rounded-xl overflow-hidden shadow-lg shadow-black/40">
+          <div className="px-4 py-3 border-b border-[#1B202A] bg-[#0E1116] flex items-center justify-between">
             <h1 className="text-lg font-semibold text-gray-100">Recent Orders</h1>
 
             <div className="flex items-center gap-3">
@@ -293,15 +293,15 @@ const RecentOrders = () => {
 
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="bg-[#020617]/80">
+              <thead className="bg-[#0E1116]/80">
                 <tr>
-                  <th className="w-8 border-b border-[#1f2937]" />
-                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1f2937]">Order ID</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1f2937]">Purchase Date</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1f2937]">Items</th>
-                  <th className="px-4 py-3 text-right font-medium text-gray-400 border-b border-[#1f2937]">Total</th>
-                  <th className="px-4 py-3 text-center font-medium text-gray-400 border-b border-[#1f2937]">Can Request Review</th>
-                  <th className="px-4 py-3 text-center font-medium text-gray-400 border-b border-[#1f2937]">Review Status</th>
+                  <th className="w-8 border-b border-[#1B202A]" />
+                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1B202A]">Order ID</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1B202A]">Purchase Date</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-400 border-b border-[#1B202A]">Items</th>
+                  <th className="px-4 py-3 text-right font-medium text-gray-400 border-b border-[#1B202A]">Total</th>
+                  <th className="px-4 py-3 text-center font-medium text-gray-400 border-b border-[#1B202A]">Can Request Review</th>
+                  <th className="px-4 py-3 text-center font-medium text-gray-400 border-b border-[#1B202A]">Review Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -319,7 +319,7 @@ const RecentOrders = () => {
                   return (
                     <Fragment key={id}>
                       <tr
-                        className={`border-b border-[#111827] hover:bg-[#020617]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#020617]/40' : ''}`}
+                        className={`border-b border-[#151922] hover:bg-[#0E1116]/60 transition-colors cursor-pointer ${isExpanded ? 'bg-[#0E1116]/40' : ''}`}
                         onClick={() => toggleExpand(order.amazonOrderId)}
                       >
                         <td className="pl-3 pr-1 py-3 text-gray-400">
@@ -332,7 +332,7 @@ const RecentOrders = () => {
                         <td className="px-4 py-3 text-xs sm:text-sm text-gray-300">{order.itemCount ?? 0}</td>
                         <td className="px-4 py-3 text-right text-xs sm:text-sm text-gray-100">{total}</td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-medium ${
                             order.canRequestReview
                               ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/40'
                               : 'bg-zinc-700/40 text-zinc-300 border border-zinc-600/60'
@@ -341,7 +341,7 @@ const RecentOrders = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-medium ${
                             order.reviewRequestStatus === 'sent'
                               ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/40'
                               : 'bg-slate-700/40 text-slate-200 border border-slate-600/60'

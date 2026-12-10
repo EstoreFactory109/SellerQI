@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import TopNav from '../Components/Navigation/TopNav'
@@ -126,7 +126,7 @@ const MainPagesLayout = () => {
   }, [location.pathname, location.search])
 
   return (
-    <div className='flex min-h-screen w-full overflow-x-hidden bg-[#1a1a1a]'>
+    <div className='flex min-h-screen w-full overflow-x-hidden bg-[#0E1116]'>
         <LeftNavSection  />
         <LeftNavSectionForTablet/>
         <section className='relative flex-1 min-w-0 h-[100vh] flex flex-col overflow-x-hidden'>
@@ -143,13 +143,15 @@ const MainPagesLayout = () => {
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-28 z-20 bg-gradient-to-b from-blue-500/25 via-blue-500/10 to-transparent animate-pulse" />
                 )}
                 <div
-                  className={
+                  // Each page slides in from the right (Bid Bison's fadeInLeftAllPage); the key restarts it per page.
+                  key={location.pathname}
+                  className={`fadeInLeftAllPage bb-page ${
                     ownsItsScrolling
                       ? 'flex-1 min-h-0 flex flex-col lg:pt-0 pt-[8vh] pb-0'
                       : fillsViewport
                         ? 'min-h-full flex flex-col lg:pt-0 pt-[8vh] pb-0'
                         : 'lg:pt-0 pt-[8vh] pb-0'
-                  }
+                  }`}
                 >
                     <ErrorBoundary resetKey={location.pathname} title="Page Error" message="Something went wrong loading this page. Try navigating again or refreshing.">
                         <QMateContext.Provider value={qmateValue}>
@@ -158,6 +160,17 @@ const MainPagesLayout = () => {
                             </Fragment>
                         </QMateContext.Provider>
                     </ErrorBoundary>
+                    {/* Page footer. Pages that run their own scroll panes (QMate, Messages) have none. */}
+                    {!ownsItsScrolling && (
+                        <footer className="bb-footer mt-auto">
+                            <div>
+                                Copyright &copy; <span className="font-extrabold" style={{ color: 'var(--color-primary)' }}>SellerQI</span> {new Date().getFullYear()}. All rights reserved.
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <Link to="/seller-central-checker/settings?tab=support">Support</Link>
+                            </div>
+                        </footer>
+                    )}
                 </div>
             </div>
         </section>
@@ -170,7 +183,7 @@ const MainPagesLayout = () => {
                 {/* Hover/focus description so sellers know what this button is */}
                 <div
                     role="tooltip"
-                    className="pointer-events-none absolute bottom-full right-0 mb-3 w-[280px] rounded-xl p-3 text-xs leading-[18px] shadow-2xl opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
+                    className="pointer-events-none absolute bottom-full right-0 mb-3 w-[252px] rounded-xl p-3 text-xs leading-[16.2px] shadow-2xl opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
                     style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
                 >
                     <div className="font-semibold mb-1" style={{ color: COLORS.textPrimary }}>QMate — your AI Copilot</div>
@@ -182,19 +195,19 @@ const MainPagesLayout = () => {
                     aria-label="Ask QMate, your AI Copilot. Ask anything about your Amazon account."
                     className="flex items-center gap-2 rounded-full shadow-2xl transition-colors"
                     style={{
-                        padding: '10px 16px 10px 11px',
-                        border: '1px solid rgba(59,130,246,.45)',
+                        padding: '9px 14.4px 9px 9.9px',
+                        border: '1px solid rgba(229, 72, 77,.45)',
                         background: COLORS.surface,
                         color: COLORS.textPrimary,
                     }}
                 >
                     <span
-                        className="w-[22px] h-[22px] rounded-md flex items-center justify-center text-xs font-bold"
-                        style={{ background: COLORS.accent, color: '#061021' }}
+                        className="w-[19.8px] h-[19.8px] rounded-md flex items-center justify-center text-xs font-bold"
+                        style={{ background: COLORS.accent, color: '#fff' }}
                     >
                         Q
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>Ask QMate</span>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Ask QMate</span>
                 </button>
             </div>
         )}

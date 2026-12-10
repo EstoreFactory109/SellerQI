@@ -69,7 +69,7 @@ const FormattedMessage = ({ message }) => {
       {highlightedText && (
         <>
           <br />
-          <strong className="text-gray-100 mt-1 block">{highlightedText}</strong>
+          <strong className="text-[#F8FAFC] mt-1 block">{highlightedText}</strong>
         </>
       )}
     </>
@@ -403,28 +403,28 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-red-400" />
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
+        <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
+          <div className="flex items-center gap-3">
+            <TrendingUp className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="text-sm font-bold text-gray-100">Ranking Optimization</h2>
-              <p className="text-xs text-gray-400">Optimization opportunities for better search rankings</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Ranking Optimization</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Optimization opportunities for better search rankings</p>
             </div>
           </div>
         </div>
         
-        <div className="w-full">
-          <table className="w-full table-fixed">
+        <div className="w-full px-4 pt-3 pb-2">
+          <table className="bb-table w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
+              <tr>
+                <th className="text-left w-48">ASIN/SKU</th>
+                <th className="text-left w-1/5">Product Title</th>
+                <th className="text-left w-2/5">Issue Details</th>
+                <th className="text-left w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody>
               {flattenedData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -432,44 +432,41 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="cursor-pointer transition-colors"
                 >
-                  <td className="py-2 px-2 align-top w-40">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                  <td className="align-top w-48">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
+                      <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
-                        <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
+                        <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
                       )}
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <div className="flex items-start gap-1.5">
-                      <Box className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
-                      <span className="font-medium text-gray-100 text-xs leading-relaxed break-words">{row.title}</span>
-                    </div>
+                  <td className="align-top">
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
-                  <td className="py-2 px-2 align-top">
+                  <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="text-xs text-gray-300 leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                       </p>
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">
+                  <td className="align-top">
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
                       {row.solution}
                     </p>
                     {row.isFixed ? (
-                      <span className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                      <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.75rem] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                         <CheckCircle className="w-3 h-3" />
                         Applied
                       </span>
                     ) : (
                       <button
-                        className="mt-2 inline-flex items-center px-2 py-1 rounded text-[11px] font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                        className="mt-2 inline-flex items-center px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           openFixModal(row);
@@ -487,9 +484,10 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="w-full bg-red-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-red-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -509,14 +507,14 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="bg-[#0d1117] border border-[#30363d] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl"
+              className="bg-[#151922] border border-[#2E3542] rounded-[10px] w-full max-w-lg mx-2 p-5 shadow-xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
             >
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="text-sm font-bold text-gray-100">Fix Ranking Issues</h2>
+                  <h2 className="m-0 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
                   <p className="text-xs text-gray-400 mt-0.5">
                     ASIN: <span className="font-mono">{fixContext.asin}</span>
                     {fixContext.sku && (
@@ -543,20 +541,20 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <input
                       type="text"
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D]"
                       placeholder="Enter optimized product title"
                       value={fixForm.title}
                       onChange={(e) => setFixForm(prev => ({ ...prev, title: e.target.value }))}
                     />
                     {titleSuggestions.length > 0 && (
                       <div className="mt-2 space-y-1">
-                        <p className="text-[11px] text-gray-400">AI suggestions:</p>
+                        <p className="text-[0.6875rem] text-gray-400">AI suggestions:</p>
                         <div className="flex flex-col gap-1">
                           {titleSuggestions.map((t, idx) => (
                             <button
                               key={idx}
                               type="button"
-                              className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#30363d] bg-[#161b22] hover:border-blue-500 hover:bg-[#1f2937] text-gray-100"
+                              className="w-full text-left text-[0.6875rem] px-2 py-1 rounded border border-[#2E3542] bg-[#151922] hover:border-[#E5484D] hover:bg-[#1B202A] text-gray-100"
                               onClick={() => {
                                 setFixForm(prev => ({ ...prev, title: t }));
                                 setTitleSuggestions([]);
@@ -583,7 +581,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <textarea
                       rows={4}
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y"
                       placeholder="Enter optimized product description"
                       value={fixForm.description}
                       onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -607,7 +605,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                           <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                           <textarea
                             rows={2}
-                            className="flex-1 px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
+                            className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[54px]"
                             placeholder={`Bullet point ${idx + 1}`}
                             value={bullet}
                             onChange={(e) => setFixForm(prev => ({
@@ -619,7 +617,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                       ))}
                       <button
                         type="button"
-                        className="text-xs text-blue-400 hover:text-blue-300 font-medium"
+                        className="text-xs text-[#F2686C] hover:text-[#E5484D] font-medium"
                         onClick={() => setFixForm(prev => ({
                           ...prev,
                           bulletpoints: [...(Array.isArray(prev.bulletpoints) ? prev.bulletpoints : [prev.bulletpoints || '']), '']
@@ -643,7 +641,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </label>
                     <textarea
                       rows={4}
-                      className="w-full px-2 py-1.5 rounded border border-[#30363d] bg-[#161b22] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                      className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y"
                       placeholder="Enter backend search keywords (comma or newline separated)"
                       value={fixForm.backendKeywords ?? ''}
                       onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}
@@ -664,7 +662,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    className="px-3 py-1.5 text-xs rounded border border-[#30363d] text-gray-300 hover:bg-[#21262d] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                     onClick={closeFixModal}
                     disabled={applyLoading}
                   >
@@ -673,7 +671,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   {(fixContext.attributeKey === 'title' || fixContext.attributeKey === 'description' || fixContext.attributeKey === 'bulletpoints' || fixContext.attributeKey === 'backend') && (
                     <button
                       type="button"
-                      className="px-3 py-1.5 text-xs rounded bg-purple-500 text-white hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                       onClick={
                         fixContext.attributeKey === 'title'
                           ? handleGenerateTitle
@@ -690,7 +688,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   )}
                   <button
                     type="submit"
-                    className="px-3 py-1.5 text-xs rounded bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3.5 py-1.5 text-[0.8125rem] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={applyLoading}
                   >
                     {applyLoading ? 'Applying…' : 'Apply changes'}
@@ -709,7 +707,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#161b22]"
+            className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-[rgba(18,183,106,0.35)] bg-[#151922]"
           >
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 shrink-0 text-green-400" />
@@ -810,28 +808,28 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
       transition={{ duration: 0.6, delay: 0.1 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
-          <div className="flex items-center gap-2">
-            <LineChart className="w-4 h-4 text-blue-400" />
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
+        <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
+          <div className="flex items-center gap-3">
+            <LineChart className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="text-sm font-bold text-gray-100">Conversion Optimization</h2>
-              <p className="text-xs text-gray-400">Enhance product appeal and customer conversion rates</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Conversion Optimization</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Enhance product appeal and customer conversion rates</p>
             </div>
           </div>
         </div>
         
-        <div className="w-full">
-          <table className="w-full table-fixed">
+        <div className="w-full px-4 pt-3 pb-2">
+          <table className="bb-table w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
+              <tr>
+                <th className="text-left w-48">ASIN/SKU</th>
+                <th className="text-left w-1/5">Product Title</th>
+                <th className="text-left w-2/5">Issue Details</th>
+                <th className="text-left w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody>
               {flattenData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -839,34 +837,31 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="cursor-pointer transition-colors"
                 >
-                  <td className="py-2 px-2 align-top w-40">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                  <td className="align-top w-48">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
+                      <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
-                        <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
+                        <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
                       )}
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <div className="flex items-start gap-1.5">
-                      <Box className="w-3.5 h-3.5 text-green-400 flex-shrink-0 mt-0.5" />
-                      <span className="font-medium text-gray-100 text-xs leading-relaxed break-words">{row.title}</span>
-                    </div>
+                  <td className="align-top">
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
-                  <td className="py-2 px-2 align-top">
+                  <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="text-xs text-gray-300 leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                       </p>
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">{row.solution}</p>
+                  <td className="align-top">
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
                   </td>
                 </tr>
               ))}
@@ -876,9 +871,10 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="w-full bg-blue-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-blue-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -988,28 +984,28 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6, delay: 0.2 }}
       className="mb-2"
     >
-      <div className="bg-[#161b22] rounded border border-[#30363d] overflow-hidden">
-        <div className="bg-[#21262d] px-2 py-2 border-b border-[#30363d]">
-          <div className="flex items-center gap-2">
-            <Box className="w-4 h-4 text-green-400" />
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
+        <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
+          <div className="flex items-center gap-3">
+            <Box className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="text-sm font-bold text-gray-100">Inventory Management</h2>
-              <p className="text-xs text-gray-400">Manage inventory levels and warehouse operations</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Inventory Management</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Manage inventory levels and warehouse operations</p>
             </div>
           </div>
         </div>
         
-        <div className="w-full">
-          <table className="w-full table-fixed">
+        <div className="w-full px-4 pt-3 pb-2">
+          <table className="bb-table w-full table-fixed">
             <thead>
-              <tr className="bg-[#21262d]">
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">ASIN/SKU</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/5">Product Title</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Issue Details</th>
-                <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">Solution</th>
+              <tr>
+                <th className="text-left w-48">ASIN/SKU</th>
+                <th className="text-left w-1/5">Product Title</th>
+                <th className="text-left w-2/5">Issue Details</th>
+                <th className="text-left w-1/3">Solution</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363d]">
+            <tbody>
               {flattenedData.map((row, idx) => (
                 <tr 
                   key={idx} 
@@ -1017,40 +1013,37 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   tabIndex={0}
                   onClick={() => row.asin && navigate(`/seller-central-checker/${row.asin}`)}
                   onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && row.asin) { e.preventDefault(); navigate(`/seller-central-checker/${row.asin}`); } }}
-                  className="text-sm text-gray-200 cursor-pointer border-b border-[#30363d] hover:bg-[#21262d]/50"
+                  className="cursor-pointer transition-colors"
                 >
-                  <td className="py-2 px-2 align-top w-40">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono text-xs bg-[#21262d] px-1.5 py-0.5 rounded block break-words text-gray-100" title={row.asin}>{row.asin}</span>
+                  <td className="align-top w-48">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
+                      <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
-                        <span className="font-mono text-xs bg-blue-500/10 px-1.5 py-0.5 rounded block break-words text-blue-400" title={row.sku}>{row.sku}</span>
+                        <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
                       )}
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <div className="flex items-start gap-1.5">
-                      <Box className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-                      <span className="font-medium text-gray-100 text-xs leading-relaxed break-words">{row.title}</span>
-                    </div>
+                  <td className="align-top">
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
-                  <td className="py-2 px-2 align-top">
+                  <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-500/20 text-green-400 border border-green-500/30">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(245,165,36,0.14)] text-[#F5A524] border-[rgba(245,165,36,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="text-xs text-gray-300 leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                         {row.recommendedReplenishmentQty !== null && row.recommendedReplenishmentQty !== undefined && row.recommendedReplenishmentQty > 0 && (
                           <>
                             <br />
-                            <strong className="text-gray-100 mt-1 block">Recommended Restock Quantity: {row.recommendedReplenishmentQty} units</strong>
+                            <strong className="text-[#F8FAFC] mt-1 block">Recommended Restock Quantity: {row.recommendedReplenishmentQty} units</strong>
                           </>
                         )}
                       </p>
                     </div>
                   </td>
-                  <td className="py-2 px-2 align-top">
-                    <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">{row.solution}</p>
+                  <td className="align-top">
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
                   </td>
                 </tr>
               ))}
@@ -1060,9 +1053,10 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
         </div>
         
         {hasMore && (
-          <div className="bg-[#21262d] px-2 py-2 border-t border-[#30363d]">
+          <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="w-full bg-green-500 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-green-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -1183,21 +1177,21 @@ const OptimizationDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-[#0E1116]">
       {/* Header Section */}
-      <div className="bg-[#161b22] border border-[#30363d] rounded mb-2">
-        <div className="px-2 py-2">
+      <div className="bg-[#151922] border border-[#2E3542] rounded-[10px] mb-3">
+        <div className="px-5 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
-                <Layers className="w-4 h-4 text-blue-400" />
-                <h1 className="text-lg font-bold text-gray-100">
+                <Layers className="w-5 h-5 text-[#F2686C]" />
+                <h1 data-keep-title className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC]">
                   Category Issues
                 </h1>
               </div>
-              <p className="text-xs text-gray-400">Detailed breakdown of issues by category</p>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Detailed breakdown of issues by category</p>
               {totalIssues > 0 && (
-                <div className="flex items-center gap-1 mt-1 text-xs text-orange-400">
+                <div className="flex items-center gap-1 mt-1.5 text-[0.8125rem] text-[#F5A524]">
                   <AlertTriangle className="w-3 h-3" />
                   <span>Action required</span>
                 </div>
@@ -1206,14 +1200,14 @@ const OptimizationDashboard = () => {
             
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <div className="text-xl font-bold text-orange-400 mb-0.5">
+                <div className="text-[1.3rem] leading-none font-bold text-[#F5A524] mb-1">
                   {totalIssues}
                 </div>
-                <div className="text-xs text-gray-400 font-medium uppercase">Total Issues</div>
-                <div className="text-xs text-gray-500 mt-0.5">(Ranking + Conversion + Inventory)</div>
+                <div className="text-[0.875rem] text-[#D5DAE1] font-semibold">Total Issues</div>
+                <div className="text-[0.8125rem] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
               </div>
-              <div className="w-10 h-10 bg-blue-500/20 rounded flex items-center justify-center border border-blue-500/30">
-                <Layers className="w-5 h-5 text-blue-400" />
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center border border-[rgba(229,72,77,0.35)] bg-[rgba(229,72,77,0.12)]">
+                <Layers className="w-6 h-6 text-[#F2686C]" />
               </div>
             </div>
           </div>
@@ -1224,23 +1218,23 @@ const OptimizationDashboard = () => {
       <div className="px-2 py-2">
         {/* Filter Section */}
         <div className="mb-2">
-          <div className="bg-[#161b22] rounded border border-[#30363d] p-2">
+          <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-gray-100 mb-0.5">Filter Issues</h3>
-                <p className="text-xs text-gray-400">Choose a category to view specific issues</p>
+                <h3 className="m-0 mb-0.5 text-[0.8938rem] font-bold text-[#F8FAFC]">Filter Issues</h3>
+                <p className="m-0 text-[0.875rem] text-[#6F7887]">Choose a category to view specific issues</p>
               </div>
               
               <div className="relative" ref={categoryDropdownRef}>
                 <button
-                  className="flex items-center justify-between gap-2 px-3 py-1.5 bg-blue-500 text-white rounded text-xs font-medium hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all min-w-[140px]"
+                  className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-2 text-[0.8125rem] min-w-[144px]"
                   onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
                 >
                   <div className="flex items-center gap-1.5">
-                    <Filter className="w-3 h-3" />
+                    <Filter className="w-3.5 h-3.5" />
                     <span>{issuesSelectedOption}</span>
                   </div>
-                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showCategoryDropdown ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showCategoryDropdown ? 'rotate-180' : ''}`} />
                 </button>
                 
                 <AnimatePresence>
@@ -1250,19 +1244,19 @@ const OptimizationDashboard = () => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute top-full right-0 mt-1 w-56 bg-[#21262d] border border-[#30363d] rounded shadow-xl z-50 overflow-hidden"
+                      className="absolute top-full right-0 mt-1.5 w-56 bg-[#1B202A] border border-[#2E3542] rounded-xl shadow-xl z-50 overflow-hidden"
                     >
                       <div className="py-1">
-                        <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider bg-[#161b22] border-b border-[#30363d]">
+                        <div className="px-3 py-2 text-[0.8125rem] font-semibold text-[#9AA4B2] bg-[#151922] border-b border-[#2E3542]">
                           Issue Categories
                         </div>
                         {["All", "Ranking", "Conversion", "Inventory"].map((option) => (
                           <button
                             key={option}
-                            className={`w-full text-left px-3 py-2 text-xs hover:bg-[#161b22] transition-all ${
+                            className={`w-full text-left px-3 py-2 text-[0.8125rem] hover:bg-[#242A35] transition-colors ${
                               issuesSelectedOption === option 
-                                ? 'bg-blue-500/20 text-blue-400 font-semibold border-r-2 border-blue-500' 
-                                : 'text-gray-300 hover:text-gray-200'
+                                ? 'bg-[rgba(229,72,77,0.12)] text-[#F2686C] font-semibold' 
+                                : 'text-[#D5DAE1] hover:text-[#F8FAFC]'
                             }`}
                             onClick={() => {
                               setIssuesSelectedOption(option);
@@ -1314,13 +1308,13 @@ const OptimizationDashboard = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                  className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
                 >
-                  <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-green-500/30">
-                    <Activity className="w-8 h-8 text-green-400" />
+                  <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
+                    <Activity className="w-8 h-8 text-[#12B76A]" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-100 mb-1">No Issues Found</h3>
-                  <p className="text-gray-400">Your products are performing excellently across all categories!</p>
+                  <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Issues Found</h3>
+                  <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products are performing excellently across all categories!</p>
                 </motion.div>
               )}
             </>
@@ -1336,13 +1330,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
-                <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-red-500/30">
-                  <TrendingUp className="w-8 h-8 text-red-400" />
+                <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
+                  <TrendingUp className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-100 mb-1">No Ranking Issues</h3>
-                <p className="text-gray-400">Your products have optimal ranking performance!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Ranking Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products have optimal ranking performance!</p>
               </motion.div>
             )
           ) : issuesSelectedOption === "Conversion" ? (
@@ -1358,13 +1352,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
-                <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-blue-500/30">
-                  <LineChart className="w-8 h-8 text-blue-400" />
+                <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
+                  <LineChart className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-100 mb-1">No Conversion Issues</h3>
-                <p className="text-gray-400">Your products have excellent conversion optimization!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Conversion Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products have excellent conversion optimization!</p>
               </motion.div>
             )
           ) : issuesSelectedOption === "Inventory" ? (
@@ -1379,13 +1373,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#161b22] rounded border border-[#30363d] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
-                <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4 mx-auto border border-green-500/30">
-                  <Box className="w-8 h-8 text-green-400" />
+                <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
+                  <Box className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-100 mb-1">No Inventory Issues</h3>
-                <p className="text-gray-400">Your inventory management is performing perfectly!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Inventory Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your inventory management is performing perfectly!</p>
               </motion.div>
             )
           ) : null}

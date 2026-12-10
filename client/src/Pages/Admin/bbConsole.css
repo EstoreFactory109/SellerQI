@@ -1,0 +1,143 @@
+/*
+ * Bid Bison look for the Admin console and the ESF portal.
+ * Scope: add `bb-con` to a page's root element. Nothing here leaks outside that element.
+ * Reference: Bid Bison modules/pages/admin/* (email-logs, user-activity, manage-user) in antd dark + Metronic.
+ */
+
+/* ───────── Tables: raised header, 14px semibold, surface cells, dashed row rule, hover raised ───────── */
+.bb-con table { border-collapse: separate; border-spacing: 0; font-size: 0.875rem; color: #F8FAFC; }
+.bb-con table thead th {
+  background: #1B202A !important;
+  color: #F8FAFC !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 12.6px 10.8px !important;
+  line-height: 1.25;
+  border-bottom: 1px solid #2E3542 !important;
+  white-space: nowrap;
+}
+.bb-con table thead tr { background: transparent !important; }
+.bb-con table thead th:first-child { border-top-left-radius: 8px; }
+.bb-con table thead th:last-child { border-top-right-radius: 8px; }
+.bb-con table tbody td {
+  padding: 14.4px 10.8px;
+  font-size: 0.875rem;
+  background: #151922;
+  border-bottom: 1px dashed #2E3542;
+  vertical-align: middle;
+  transition: background-color .15s ease;
+}
+.bb-con table tbody tr:last-child > td { border-bottom: 0; }
+.bb-con table tbody tr:hover > td { background: #1B202A; }
+.bb-grow { transition: background-color .15s ease; }
+.bb-grow:hover { background: #1B202A; }
+.bb-con table tbody tr.bb-nested > td { background: #1B202A; }
+.bb-con table tbody tr.bb-nested:hover > td { background: #242A35; }
+.bb-con table tbody td.pl-8 { padding-left: 32px; }
+.bb-con table tbody td.pl-14 { padding-left: 56px; }
+.bb-con table tbody td .text-sm,
+.bb-con table tbody td .text-\[13px\] { font-size: 0.875rem; }
+.bb-con table tbody td .text-xs:not(.rounded-full):not(.rounded-md):not(button):not(.bb-badge),
+.bb-con table tbody td .text-\[11px\]:not(.rounded-full):not(.rounded-md):not(.bb-badge) { font-size: 0.7813rem; }
+
+/* ───────── Cards: surface, hairline, 0.6906rem corners ───────── */
+.bb-con-card {
+  background: #151922;
+  border: 1px solid #2E3542;
+  border-radius: 10px;
+}
+.bb-con-card--flat { overflow: hidden; }
+.bb-con-head { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed #3A4352; }
+.bb-con-title { margin: 0 0 2px; color: #F8FAFC; font-size: 1.0563rem; font-weight: 700; line-height: 1.25; }
+.bb-con-sub { margin: 0; color: #6F7887; font-size: .7719rem; }
+.bb-con-box { background: #1B202A; border: 1px dashed #3A4352; border-radius: 7.2px; }
+
+/* ───────── Form controls (inside .bb-con): raised bg, hairline, 8px, red focus ring ───────── */
+.bb-con select,
+.bb-con textarea,
+.bb-con input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]) {
+  background-color: #1B202A;
+  border: 1px solid #2E3542;
+  border-radius: 7.2px;
+  color: #F8FAFC;
+  font-size: 0.875rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.bb-con select:hover,
+.bb-con textarea:hover,
+.bb-con input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):hover { border-color: #3A4352; }
+.bb-con select:focus,
+.bb-con textarea:focus,
+.bb-con input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus {
+  outline: none;
+  border-color: #E5484D;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12);
+}
+.bb-con input::placeholder,
+.bb-con textarea::placeholder { color: #6F7887; }
+.bb-con select:disabled,
+.bb-con input:disabled,
+.bb-con textarea:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ───────── Badges (Metronic badge-light-*): tinted fill, coloured text, 6px corners ───────── */
+.bb-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2.7px 8.1px; border-radius: 5.4px;
+  font-size: 0.75rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
+}
+.bb-badge--success { background: rgba(18, 183, 106, 0.14); color: #12B76A; }
+.bb-badge--danger  { background: rgba(229, 72, 77, 0.14);  color: #F2686C; }
+.bb-badge--warning { background: rgba(245, 165, 36, 0.14); color: #F5A524; }
+.bb-badge--info    { background: rgba(46, 144, 250, 0.14); color: #53B1FD; }
+.bb-badge--primary { background: rgba(229, 72, 77, 0.14);  color: #F2686C; }
+.bb-badge--muted   { background: rgba(154, 164, 178, 0.14); color: #9AA4B2; }
+
+/* ───────── Buttons ───────── */
+/* btn-light-primary: red tint at rest, solid red on hover */
+.bb-btn-light {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 5.4px 10.8px; border-radius: 7.2px; border: 0;
+  background: rgba(229, 72, 77, 0.14); color: #F2686C;
+  font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.bb-btn-light:hover:not(:disabled) { background: #E5484D; color: #fff; }
+.bb-btn-light:disabled { opacity: .55; cursor: not-allowed; }
+/* primary: solid red, darker red on hover */
+.bb-btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7.2px 14.4px; border-radius: 7.2px; border: 0;
+  background: #E5484D; color: #fff;
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+.bb-btn-primary:hover:not(:disabled) { background: #DC3E42; box-shadow: 0 4px 14px rgba(229, 72, 77, 0.3); }
+.bb-btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+/* Grey icon button (row actions): square 32px, raised, stays grey */
+.bb-icon-btn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 7.2px; border: 0; background: #242A35; color: #D5DAE1; cursor: pointer;
+  transition: color .18s ease, background-color .18s ease;
+}
+.bb-icon-btn:hover:not(:disabled) { color: #E5484D; background: #2E3542; }
+.bb-icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ───────── Alerts, spinner ───────── */
+.bb-alert {
+  border-radius: 7.2px; padding: 12px 16px; font-size: 0.875rem; font-weight: 500;
+  border: 1px solid rgba(229, 72, 77, 0.4); background: rgba(229, 72, 77, 0.1); color: #F2686C;
+}
+.bb-alert--ok { border-color: rgba(18, 183, 106, 0.4); background: rgba(18, 183, 106, 0.1); color: #12B76A; }
+.bb-spinner {
+  width: 36px; height: 40px; border-radius: 9999px;
+  border: 3px solid #2E3542; border-top-color: #E5484D;
+  animation: bb-con-spin .8s linear infinite;
+}
+@keyframes bb-con-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bb-spinner { animation-duration: 2s; } }
+
+/* A row of filters: search box + selects, the way Bid Bison lines them up above a table */
+.bb-con-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.bb-con-filters select, .bb-con-filters input { height: 40px; padding: 0 12px; }

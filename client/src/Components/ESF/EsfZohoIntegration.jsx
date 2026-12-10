@@ -4,6 +4,7 @@ import {
   Loader2, CheckCircle, AlertCircle, AlertTriangle, Link2, Unlink, RefreshCw,
 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { Badge } from '../../Pages/Admin/bbConsole.jsx';
 import { useEsfUser } from '../../contexts/EsfUserContext.js';
 
 /**
@@ -96,36 +97,30 @@ export default function EsfZohoIntegration() {
   const connected = Boolean(status?.connected);
 
   return (
-    <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-5">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+    <div className="bb-con bb-con-card mt-4 p-5">
+      <div className="flex items-start justify-between gap-4 flex-wrap pb-4 border-b border-dashed border-[#3A4352]">
         <div>
-          <h2 className="text-lg font-semibold text-gray-100">Zoho Projects</h2>
-          <p className="mt-1 text-sm text-gray-400 max-w-xl">
+          <h2 className="bb-con-title">Zoho Projects</h2>
+          <p className="bb-con-sub max-w-xl">
             One shared connection for the whole portal. Once connected, the portal can list and
             create projects and read task updates from your Zoho Projects account.
           </p>
         </div>
 
         {!loading && (
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-              connected
-                ? 'bg-emerald-500/15 text-emerald-300'
-                : 'bg-gray-500/15 text-gray-400'
-            }`}
-          >
+          <Badge tone={connected ? 'success' : 'muted'}>
             {connected ? <CheckCircle className="w-3.5 h-3.5" /> : <Unlink className="w-3.5 h-3.5" />}
             {connected ? 'Connected' : 'Not connected'}
-          </span>
+          </Badge>
         )}
       </div>
 
       {notice && (
         <div
           className={`mt-4 flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
-            notice.kind === 'success' ? 'bg-emerald-500/10 text-emerald-300'
-              : notice.kind === 'warn' ? 'bg-amber-500/10 text-amber-300'
-              : 'bg-red-500/10 text-red-300'
+            notice.kind === 'success' ? 'bg-[#12B76A]/10 text-[#12B76A] border border-[#12B76A]/40'
+              : notice.kind === 'warn' ? 'bg-[#F5A524]/10 text-[#F5A524] border border-[#F5A524]/40'
+              : 'bg-[#E5484D]/10 text-[#F2686C] border border-[#E5484D]/40'
           }`}
         >
           {notice.kind === 'success' ? <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -151,24 +146,24 @@ export default function EsfZohoIntegration() {
           {connected && (
             <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <div>
-                <dt className="text-gray-500">Portal</dt>
-                <dd className="text-gray-200">{status.portalName || status.portalId || '-'}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Portal</dt>
+                <dd className="text-[0.875rem] text-gray-50">{status.portalName || status.portalId || '-'}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Data center</dt>
-                <dd className="text-gray-200 break-all">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Data center</dt>
+                <dd className="text-[0.875rem] text-gray-50 break-all">
                   {status.apiDomain ? status.apiDomain.replace(/^https?:\/\//, '') : '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Connected</dt>
-                <dd className="text-gray-200">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Connected</dt>
+                <dd className="text-[0.875rem] text-gray-50">
                   {status.connectedAt ? new Date(status.connectedAt).toLocaleString() : '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Token last refreshed</dt>
-                <dd className="text-gray-200">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Token last refreshed</dt>
+                <dd className="text-[0.875rem] text-gray-50">
                   {status.lastRefreshAt ? new Date(status.lastRefreshAt).toLocaleString() : '-'}
                 </dd>
               </div>
@@ -202,7 +197,7 @@ export default function EsfZohoIntegration() {
                   type="button"
                   onClick={handleConnect}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="bb-btn-primary"
                 >
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" />
                     : connected ? <RefreshCw className="w-4 h-4" />
@@ -218,14 +213,14 @@ export default function EsfZohoIntegration() {
                         type="button"
                         onClick={handleDisconnect}
                         disabled={busy}
-                        className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-60"
+                        className="bb-btn-primary !px-3 !py-1.5 !text-[0.8125rem]"
                       >
                         Yes, disconnect
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmingDisconnect(false)}
-                        className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/5"
+                        className="bb-btn-gray px-3 py-1.5 text-[0.8125rem]"
                       >
                         Cancel
                       </button>
@@ -235,7 +230,7 @@ export default function EsfZohoIntegration() {
                       type="button"
                       onClick={() => setConfirmingDisconnect(true)}
                       disabled={busy}
-                      className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 disabled:opacity-60"
+                      className="bb-btn-gray inline-flex items-center gap-2 px-4 py-2 text-sm"
                     >
                       <Unlink className="w-4 h-4" /> Disconnect
                     </button>
@@ -243,14 +238,14 @@ export default function EsfZohoIntegration() {
                 )}
               </>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-[0.875rem] text-gray-500">
                 Only the portal owner and admins can change this connection.
               </p>
             )}
           </div>
 
           {canManage && connected && (
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-[0.8125rem] text-gray-500">
               Reconnect only when necessary — Zoho allows 20 refresh tokens per account and
               silently invalidates the oldest. Disconnecting here does not revoke access on
               Zoho’s side; do that in Zoho Accounts → Connected Apps.

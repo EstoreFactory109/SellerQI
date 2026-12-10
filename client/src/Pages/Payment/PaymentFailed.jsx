@@ -39,25 +39,25 @@ export default function PaymentFailed() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-            <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-8 text-center">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0E1116]">
+            <div className="max-w-[468px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
                 <div className="mb-6">
-                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100">
-                        <AlertCircle className="h-8 w-8 text-red-600" />
+                    <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-[#E5484D]/15">
+                        <AlertCircle className="h-9 w-9 text-[#F2686C]" />
                     </div>
                 </div>
                 
-                <h1 className="text-2xl font-bold text-gray-900 mb-4">
+                <h1 className="text-[1.625rem] font-bold text-[#F8FAFC] mb-3">
                     Payment Failed
                 </h1>
                 
-                <p className="text-gray-600 mb-6">
+                <p className="text-[1rem] text-[#D5DAE1] mb-6">
                     {getErrorMessage()}
                 </p>
 
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-                    <h3 className="text-sm font-medium text-red-800 mb-2">Common solutions:</h3>
-                    <ul className="text-xs text-red-700 space-y-1 text-left">
+                <div className="bg-[#E5484D]/10 border border-[#E5484D]/30 rounded-[10px] p-4 mb-6">
+                    <h3 className="text-[0.875rem] font-semibold text-[#F2686C] mb-2">Common solutions:</h3>
+                    <ul className="text-[0.8125rem] text-[#F2686C] space-y-1 text-left">
                         <li>• Check your card details and billing address</li>
                         <li>• Ensure you have sufficient funds</li>
                         <li>• Try a different payment method</li>
@@ -68,7 +68,7 @@ export default function PaymentFailed() {
                 <div className="space-y-3">
                     <button
                         onClick={() => navigate('/pricing')}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md transition duration-200 flex items-center justify-center gap-2"
+                        className="w-full bg-[#E5484D] hover:bg-[#DC3E42] hover:-translate-y-px text-white text-[0.875rem] font-bold py-3 px-4 rounded-full transition duration-200 flex items-center justify-center gap-2"
                     >
                         <RefreshCcw className="w-4 h-4" />
                         Try Again
@@ -76,17 +76,18 @@ export default function PaymentFailed() {
                     
                     <button
                         onClick={() => navigate('/seller-central-checker/dashboard')}
-                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-md transition duration-200 flex items-center justify-center gap-2"
+                        className="bb-btn-gray w-full text-[0.875rem] font-bold py-3 px-4 flex items-center justify-center gap-2"
+                        style={{ borderRadius: 50 }}
                     >
                         <ArrowLeft className="w-4 h-4" />
                         Continue with Free Plan
                     </button>
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                    <p className="text-xs text-gray-400">
+                <div className="mt-6 pt-6 border-t border-[#2E3542]">
+                    <p className="text-[0.8125rem] text-[#9AA4B2]">
                         Still having trouble? Contact our support team at{' '}
-                        <a href="mailto:support@sellerqi.com" className="text-blue-600 hover:text-blue-700">
+                        <a href="mailto:support@sellerqi.com" className="font-semibold text-[#F2686C] hover:underline">
                             support@sellerqi.com
                         </a>
                     </p>

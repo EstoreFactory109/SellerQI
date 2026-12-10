@@ -139,7 +139,7 @@ describe('hover: every subpart is visible, and adds up to the slice', () => {
     // a read-out only: it must not become the element under the pointer
     expect(popup.className).toContain('pointer-events-none');
     // the segmented bar no longer clips its children (the popup is a child of a segment)
-    const bar = document.querySelector('div.flex.h-\\[34px\\]');
+    const bar = document.querySelector('div.flex.h-\\[16\\.2px\\]');
     expect(bar).not.toBeNull();
     expect(bar.className).not.toContain('overflow-hidden');
   });

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import '../settings.css';
 import { motion } from 'framer-motion';
-import { CreditCard, Crown, Users, BarChart3, Receipt, Download, Calendar, DollarSign } from 'lucide-react';
+import { CreditCard, Crown, Users, BarChart3, Download, Calendar, DollarSign } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 
@@ -49,13 +50,13 @@ const AdminPlansAndBilling = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
+        <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-8">
           <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-            <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+            <div className="h-8 bg-[#2E3542] rounded w-1/3"></div>
+            <div className="h-4 bg-[#2E3542] rounded w-2/3"></div>
             <div className="space-y-3">
-              <div className="h-4 bg-gray-200 rounded"></div>
-              <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+              <div className="h-4 bg-[#2E3542] rounded"></div>
+              <div className="h-4 bg-[#2E3542] rounded w-5/6"></div>
             </div>
           </div>
         </div>
@@ -66,11 +67,11 @@ const AdminPlansAndBilling = () => {
   if (error) {
     return (
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-white rounded-2xl shadow-lg border border-red-200 p-8">
-          <p className="text-red-600">{error}</p>
+        <div className="bg-[#151922] rounded-[10px] border border-[#E5484D]/30 p-8">
+          <p className="text-[#F2686C]">{error}</p>
           <button 
             onClick={fetchBillingInfo}
-            className="mt-4 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg"
+            className="mt-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white px-4 py-2 rounded-lg"
           >
             Retry
           </button>
@@ -89,10 +90,10 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 rounded-3xl p-8 text-white"
+        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[10px] p-8 text-white"
       >
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[10px] flex items-center justify-center">
             <CreditCard className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -109,58 +110,58 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
+        className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-8"
       >
         <div className="flex items-center gap-3 mb-6">
-          <Crown className="w-6 h-6 text-purple-600" />
-          <h2 className="text-2xl font-bold text-gray-900">Current Plan</h2>
+          <Crown className="w-6 h-6 text-[#F2686C]" />
+          <h2 className="text-2xl font-bold text-[#F8FAFC]">Current Plan</h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-6">
+            <div className="bg-[#E5484D]/10 rounded-xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                    <Users className="w-6 h-6 text-purple-600" />
+                  <div className="w-12 h-12 bg-[#E5484D]/15 rounded-xl flex items-center justify-center">
+                    <Users className="w-6 h-6 text-[#F2686C]" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-purple-900">Agency Plan</h3>
-                    <p className="text-purple-600">Perfect for agencies</p>
+                    <h3 className="text-xl font-bold text-[#F2686C]">Agency Plan</h3>
+                    <p className="text-[#F2686C]">Perfect for agencies</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-3xl font-bold text-purple-900">${billingInfo?.monthlyPrice || 0}</p>
-                  <p className="text-purple-600 text-sm">per month</p>
+                  <p className="text-3xl font-bold text-[#F2686C]">${billingInfo?.monthlyPrice || 0}</p>
+                  <p className="text-[#F2686C] text-sm">per month</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-purple-700">Status</span>
-                  <span className="font-medium text-purple-900 capitalize">{billingInfo?.status || 'Unknown'}</span>
+                  <span className="text-[#F2686C]">Status</span>
+                  <span className="font-medium text-[#F2686C] capitalize">{billingInfo?.status || 'Unknown'}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-purple-700">Next Billing</span>
-                  <span className="font-medium text-purple-900">
+                  <span className="text-[#F2686C]">Next Billing</span>
+                  <span className="font-medium text-[#F2686C]">
                     {billingInfo?.nextBillingDate ? new Date(billingInfo.nextBillingDate).toLocaleDateString() : 'N/A'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-purple-700">Payment Method</span>
-                  <span className="font-medium text-purple-900">{billingInfo?.paymentMethod || 'Not set'}</span>
+                  <span className="text-[#F2686C]">Payment Method</span>
+                  <span className="font-medium text-[#F2686C]">{billingInfo?.paymentMethod || 'Not set'}</span>
                 </div>
               </div>
             </div>
 
             {/* Plan Features */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h4 className="font-bold text-gray-900 mb-4">Plan Features</h4>
+            <div className="bg-[#1B202A] rounded-xl p-6">
+              <h4 className="font-bold text-[#F8FAFC] mb-4">Plan Features</h4>
               <div className="space-y-3">
                 {clientLimits.AGENCY.features.map((feature, index) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span className="text-gray-700">{feature}</span>
+                    <div className="w-2 h-2 bg-[#E5484D] rounded-full"></div>
+                    <span className="text-[#D5DAE1]">{feature}</span>
                   </div>
                 ))}
               </div>
@@ -169,34 +170,34 @@ const AdminPlansAndBilling = () => {
 
           <div className="space-y-6">
             {/* Usage Statistics */}
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6">
-              <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-blue-600" />
+            <div className="bg-[#E5484D]/10 rounded-xl p-6">
+              <h4 className="font-bold text-[#F8FAFC] mb-4 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-[#F2686C]" />
                 Usage Overview
               </h4>
               
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-blue-700 font-medium">Active Clients</span>
-                    <span className="text-blue-900 font-bold">10 / Unlimited</span>
+                    <span className="text-[#F2686C] font-medium">Active Clients</span>
+                    <span className="text-[#F2686C] font-bold">10 / Unlimited</span>
                   </div>
-                  <div className="w-full bg-blue-200 rounded-full h-2">
-                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: '25%' }}></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-blue-700 font-medium">Reports Generated</span>
-                    <span className="text-blue-900 font-bold">156 this month</span>
+                  <div className="w-full bg-[#E5484D]/25 rounded-full h-2">
+                    <div className="bg-[#E5484D] h-2 rounded-full" style={{ width: '25%' }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-blue-700 font-medium">API Requests</span>
-                    <span className="text-blue-900 font-bold">2,340 / Unlimited</span>
+                    <span className="text-[#F2686C] font-medium">Reports Generated</span>
+                    <span className="text-[#F2686C] font-bold">156 this month</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-[#F2686C] font-medium">API Requests</span>
+                    <span className="text-[#F2686C] font-bold">2,340 / Unlimited</span>
                   </div>
                 </div>
               </div>
@@ -204,13 +205,13 @@ const AdminPlansAndBilling = () => {
 
             {/* Quick Actions */}
             <div className="space-y-3">
-              <button className="w-full bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-xl font-medium transition-colors">
+              <button className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white p-4 rounded-xl font-medium transition-colors">
                 Update Payment Method
               </button>
-              <button className="w-full border border-gray-200 hover:bg-gray-50 text-gray-700 p-4 rounded-xl font-medium transition-colors">
+              <button className="w-full border border-[#2E3542] hover:bg-[#1B202A] text-[#D5DAE1] p-4 rounded-xl font-medium transition-colors">
                 Download Invoice
               </button>
-              <button className="w-full border border-gray-200 hover:bg-gray-50 text-gray-700 p-4 rounded-xl font-medium transition-colors">
+              <button className="w-full border border-[#2E3542] hover:bg-[#1B202A] text-[#D5DAE1] p-4 rounded-xl font-medium transition-colors">
                 Contact Billing Support
               </button>
             </div>
@@ -223,52 +224,47 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+        className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden"
       >
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-purple-600" />
-                Payment History
-              </h2>
-              <p className="text-gray-600 mt-1">View and download your payment history</p>
-            </div>
-            <button className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
-              <Download className="w-4 h-4" />
-              Export All
-            </button>
+        <div className="bbs-head">
+          <div>
+            <h2 className="bbs-title">Payment History</h2>
+            <p className="bbs-sub">View and download your payment history</p>
           </div>
+          <button className="bbs-btn bbs-btn-gray">
+            <Download className="w-4 h-4" />
+            Export All
+          </button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <table className="bb-table bb-table-roomy w-full">
+            <thead className="bg-[#1B202A]">
               <tr>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
                   Date
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
                   Amount
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
                   Invoice
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
               {paymentHistory.map((payment) => (
-                <tr key={payment.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={payment.id} className="hover:bg-[#1B202A] transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">
+                      <span className="text-sm text-[#F8FAFC]">
                         {new Date(payment.date).toLocaleDateString()}
                       </span>
                     </div>
@@ -276,7 +272,7 @@ const AdminPlansAndBilling = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <DollarSign className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="text-sm font-medium text-[#F8FAFC]">
                         ${payment.amount}
                       </span>
                     </div>
@@ -284,17 +280,17 @@ const AdminPlansAndBilling = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       payment.status === 'paid' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-[#12B76A]/15 text-[#32D583]' 
+                        : 'bg-[#E5484D]/15 text-[#F2686C]'
                     }`}>
                       {payment.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{payment.invoiceNumber}</span>
+                    <span className="text-sm text-[#F8FAFC]">{payment.invoiceNumber}</span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <button className="text-purple-600 hover:text-purple-700 text-sm font-medium">
+                    <button className="text-[#F2686C] hover:text-[#F2686C] text-sm font-medium">
                       Download
                     </button>
                   </td>

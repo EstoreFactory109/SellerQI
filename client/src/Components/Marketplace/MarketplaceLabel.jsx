@@ -32,7 +32,7 @@ const MarketplaceLabel = ({ countryCode, textClassName = '' }) => {
     if (!meta) return <span className={textClassName}>{countryCode || 'Marketplace'}</span>
     return (
         <span className="inline-flex items-center gap-1.5">
-            <span style={{ fontSize: '13px' }}>{meta.flag}</span>
+            <span style={{ fontSize: '0.8125rem' }}>{meta.flag}</span>
             <span className={textClassName}>{meta.domain}</span>
         </span>
     )

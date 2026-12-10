@@ -261,12 +261,12 @@ function ResultsPage() {
     const conversionErrors = analysisResult.conversionErrors || 0;
     
     return [
-      { name: 'Rankings', value: rankingErrors, color: '#fad12a', showValue: true },
+      { name: 'Rankings', value: rankingErrors, color: '#FDB022', showValue: true },
       { name: 'Conversion', value: conversionErrors, color: '#b92533', showValue: true },
-      { name: 'Inventory', value: 0, color: '#ff6b35', showValue: false },
-      { name: 'Account Health', value: 0, color: '#90acc7', showValue: false },
-      { name: 'Profitability', value: 0, color: '#05724e', showValue: false },
-      { name: 'Sponsored Ads', value: 0, color: '#333651', showValue: false },
+      { name: 'Inventory', value: 0, color: '#F79009', showValue: false },
+      { name: 'Account Health', value: 0, color: '#9AA4B2', showValue: false },
+      { name: 'Profitability', value: 0, color: '#027A48', showValue: false },
+      { name: 'Sponsored Ads', value: 0, color: '#2E3542', showValue: false },
     ];
   };
 
@@ -433,15 +433,15 @@ function ResultsPage() {
         ) : (
           <div className="w-full">
             {/* Header with New Search Button */}
-            <div className="bg-white border border-[#e5e7eb] rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="bg-white border border-[#D5DAE1] rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold text-[#222b45] mb-2">Product Analysis Results</h1>
-                <p className="text-sm text-[#6b7280]">ASIN: {asin} | Market: {market}</p>
+                <h1 className="text-2xl font-bold text-[#1B202A] mb-2">Product Analysis Results</h1>
+                <p className="text-sm text-[#6F7887]">ASIN: {asin} | Market: {market}</p>
               </div>
               <button
                 type="button"
                 onClick={handleNewSearch}
-                className="flex items-center gap-2 bg-[#3B4A6B] hover:bg-[#2d3a52] text-white px-6 py-2 rounded-lg font-semibold shadow transition-all"
+                className="flex items-center gap-2 bg-[#3A4352] hover:bg-[#3A4352] text-white px-6 py-2 rounded-lg font-semibold shadow transition-all"
               >
                 <Search size={18} />
                 New Search
@@ -449,14 +449,14 @@ function ResultsPage() {
             </div>
 
             {/* Product Summary Card */}
-            <div className="bg-white border border-[#e5e7eb] rounded-xl shadow-sm p-4 md:p-6 flex flex-col gap-4 mb-6">
+            <div className="bg-white border border-[#D5DAE1] rounded-xl shadow-sm p-4 md:p-6 flex flex-col gap-4 mb-6">
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 {/* Product Image */}
                 <div className="flex-shrink-0">
                   <img
                     src={analysisResult?.image || '/placeholder-image.png'}
                     alt="Product"
-                    className="w-32 h-32 object-cover rounded-lg border border-[#e5e7eb] bg-white"
+                    className="w-32 h-32 object-cover rounded-lg border border-[#D5DAE1] bg-white"
                     loading="lazy"
                   />
                 </div>
@@ -464,16 +464,16 @@ function ResultsPage() {
                 <div className="flex-1 flex flex-col gap-2 md:ml-6">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-lg text-[#222b45]">{analysisResult?.Title || 'Product Analysis Results'}</div>
-                      <div className="text-xs text-[#6b7280] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="font-semibold text-lg text-[#1B202A]">{analysisResult?.Title || 'Product Analysis Results'}</div>
+                      <div className="text-xs text-[#6F7887] mt-1 flex flex-wrap gap-x-4 gap-y-1">
                         <span>ASIN : {asin}</span>
                         <span>Category : {analysisResult?.category || 'N/A'}</span>
                       </div>
-                      <div className="text-xs text-[#6b7280] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="text-xs text-[#6F7887] mt-1 flex flex-wrap gap-x-4 gap-y-1">
                         <span>Brand : {analysisResult?.Brand || 'N/A'}</span>
                         <span>List Price : ${analysisResult?.price ? analysisResult.price.toFixed(2) : 'N/A'}</span>
                       </div>
-                      <div className="text-xs text-[#6b7280] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="text-xs text-[#6F7887] mt-1 flex flex-wrap gap-x-4 gap-y-1">
                                             <span>Star Ratings : {analysisResult?.starRatting ?? 0}/5</span>
                     <span>Reviews Count : {analysisResult?.ReviewsCount ?? 0}</span>
                       </div>
@@ -481,7 +481,7 @@ function ResultsPage() {
                     {/* Upgrade Button instead of Download */}
                     <button 
                       type="button" 
-                      className="flex items-center gap-2 bg-[#2a2d42] hover:bg-[#23253a] text-white px-6 py-2 rounded-md font-semibold shadow transition-all mt-2 md:mt-0 whitespace-nowrap"
+                      className="flex items-center gap-2 bg-[#2E3542] hover:bg-[#2E3542] text-white px-6 py-2 rounded-md font-semibold shadow transition-all mt-2 md:mt-0 whitespace-nowrap"
                       onClick={() => window.open('/pricing', '_blank')}
                     >
                       Upgrade to Pro <ChevronRight size={18} />
@@ -489,13 +489,13 @@ function ResultsPage() {
                   </div>
                   {/* Health Score */}
                   <div className="mt-3 md:mt-4">
-                    <div className="inline-block bg-[#f8fafc] border border-[#e5e7eb] rounded-lg px-4 py-2">
+                    <div className="inline-block bg-[#f8fafc] border border-[#D5DAE1] rounded-lg px-4 py-2">
                       <div className="flex items-center gap-4">
-                        <span className="text-xs text-[#6b7280]">Health Score</span>
-                        <span className="text-[#222b45] font-bold text-sm bg-[#f8fafc] px-3 py-1 rounded">{healthScore}/100</span>
+                        <span className="text-xs text-[#6F7887]">Health Score</span>
+                        <span className="text-[#1B202A] font-bold text-sm bg-[#f8fafc] px-3 py-1 rounded">{healthScore}/100</span>
                       </div>
-                      <div className="w-40 h-2 bg-[#e5e7eb] rounded mt-2">
-                        <div className="h-2 bg-[#3ec28f] rounded" style={{ width: `${healthScore}%` }}></div>
+                      <div className="w-40 h-2 bg-[#D5DAE1] rounded mt-2">
+                        <div className="h-2 bg-[#32D583] rounded" style={{ width: `${healthScore}%` }}></div>
                       </div>
                     </div>
                   </div>
@@ -503,18 +503,18 @@ function ResultsPage() {
               </div>
               {/* Key Metrics */}
               <div className="mt-4">
-                <div className="font-semibold text-[#222b45] mb-2 text-base">KEY METRICS</div>
+                <div className="font-semibold text-[#1B202A] mb-2 text-base">KEY METRICS</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                   {keyMetrics.map((metric, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#f8fafc] border border-[#e5e7eb] rounded-lg p-4 flex flex-col items-center gap-1 min-w-[120px]"
+                      className="bg-[#f8fafc] border border-[#D5DAE1] rounded-lg p-4 flex flex-col items-center gap-1 min-w-[108px]"
                     >
-                      <div className="flex items-center gap-1 text-xs text-[#6b7280] mb-1">
+                      <div className="flex items-center gap-1 text-xs text-[#6F7887] mb-1">
                         {metric.label}
                         <Info size={14} className="ml-1 text-[#bdbdbd]" />
                       </div>
-                      <div className="text-xl font-bold text-[#222b45]">
+                      <div className="text-xl font-bold text-[#1B202A]">
                         {metric.value}
                       </div>
                     </div>
@@ -525,16 +525,16 @@ function ResultsPage() {
             
             {/* Product Analysis */}
             <div className="mb-6">
-              <div className="font-semibold text-[#2a2d42] mb-2">Product Analysis</div>
+              <div className="font-semibold text-[#2E3542] mb-2">Product Analysis</div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {productAnalysis.map((item, idx) => (
                   <div key={idx} className="bg-white border rounded-lg p-4 shadow-sm flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-[#2a2d42]">{item.label}</span>
-                      <span className="text-xs font-bold text-[#2a2d42]">{item.score}/{item.max}</span>
+                      <span className="font-medium text-[#2E3542]">{item.label}</span>
+                      <span className="text-xs font-bold text-[#2E3542]">{item.score}/{item.max}</span>
                     </div>
                     <div className="w-full h-2 bg-gray-200 rounded">
-                      <div className="h-2 bg-[#05724e] rounded" style={{ width: `${item.score}%` }}></div>
+                      <div className="h-2 bg-[#027A48] rounded" style={{ width: `${item.score}%` }}></div>
                     </div>
                     <div className="text-xs text-gray-500">Current: {item.current}</div>
                     <div className="text-xs text-gray-400">Recommended: {item.recommended}</div>
@@ -545,11 +545,11 @@ function ResultsPage() {
             
             {/* ISSUES SECTION */}
             <div className="mt-8">
-              <div className="font-semibold text-[#222b45] mb-3 text-base">ISSUES</div>
+              <div className="font-semibold text-[#1B202A] mb-3 text-base">ISSUES</div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Donut Chart Card */}
-                <div className="bg-white border border-[#e5e7eb] rounded-xl p-6 flex flex-col gap-4 min-h-[260px]">
-                  <div className="text-sm text-[#222b45] mb-2">{totalErrorsFromChart} Issues found with the product</div>
+                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-4 min-h-[234px]">
+                  <div className="text-sm text-[#1B202A] mb-2">{totalErrorsFromChart} Issues found with the product</div>
                   <div className="flex items-center gap-6">
                     {/* Donut Chart */}
                     <div className="relative w-32 h-32">
@@ -571,8 +571,8 @@ function ResultsPage() {
                         </PieChart>
                       </ResponsiveContainer>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-2xl font-bold text-[#222b45]">{totalErrorsFromChart.toString().padStart(2, '0')}</span>
-                        <span className="text-xs text-[#D7263D] font-semibold mt-1">ERRORS</span>
+                        <span className="text-2xl font-bold text-[#1B202A]">{totalErrorsFromChart.toString().padStart(2, '0')}</span>
+                        <span className="text-xs text-[#E5484D] font-semibold mt-1">ERRORS</span>
                       </div>
                     </div>
                     {/* Legend */}
@@ -580,8 +580,8 @@ function ResultsPage() {
                       {issueData.map((item, idx) => (
                         <div key={item.name} className="flex items-center gap-2">
                           <span className="inline-block w-3 h-3 rounded-full" style={{ background: item.color }}></span>
-                          <span className="text-[#222b45] w-20">{item.name}</span>
-                          <span className={`text-[#222b45] font-semibold ${!item.showValue ? 'filter blur-sm' : ''}`}>
+                          <span className="text-[#1B202A] w-20">{item.name}</span>
+                          <span className={`text-[#1B202A] font-semibold ${!item.showValue ? 'filter blur-sm' : ''}`}>
                             {item.showValue ? item.value.toString().padStart(2, '0') : '--'}
                           </span>
                         </div>
@@ -590,31 +590,31 @@ function ResultsPage() {
                   </div>
                 </div>
                 {/* Ranking and Conversion Scores */}
-                <div className="bg-white border border-[#e5e7eb] rounded-xl p-6 flex flex-col gap-6 min-h-[260px]">
-                  <div className="text-sm text-[#222b45] mb-2 font-semibold">Performance Scores</div>
+                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-6 min-h-[234px]">
+                  <div className="text-sm text-[#1B202A] mb-2 font-semibold">Performance Scores</div>
                   
                   {/* Ranking Score */}
                   <div className="flex flex-col gap-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-[#6b7280]">Ranking Score</span>
-                      <span className="text-lg font-bold text-[#222b45]">{rankingScore.score}/{rankingScore.maxScore}</span>
+                      <span className="text-sm text-[#6F7887]">Ranking Score</span>
+                      <span className="text-lg font-bold text-[#1B202A]">{rankingScore.score}/{rankingScore.maxScore}</span>
                     </div>
-                    <div className="w-full h-3 bg-[#f3f4f6] rounded">
-                      <div className="h-3 bg-[#fad12a] rounded" style={{ width: `${rankingScore.percentage}%` }}></div>
+                    <div className="w-full h-3 bg-[#F8FAFC] rounded">
+                      <div className="h-3 bg-[#FDB022] rounded" style={{ width: `${rankingScore.percentage}%` }}></div>
                     </div>
-                    <div className="text-xs text-[#6b7280]">{rankingScore.percentage}% optimized</div>
+                    <div className="text-xs text-[#6F7887]">{rankingScore.percentage}% optimized</div>
                   </div>
                   
                   {/* Conversion Score */}
                   <div className="flex flex-col gap-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-[#6b7280]">Conversion Score</span>
-                      <span className="text-lg font-bold text-[#222b45]">{conversionScore.score}/{conversionScore.maxScore}</span>
+                      <span className="text-sm text-[#6F7887]">Conversion Score</span>
+                      <span className="text-lg font-bold text-[#1B202A]">{conversionScore.score}/{conversionScore.maxScore}</span>
                     </div>
-                    <div className="w-full h-3 bg-[#f3f4f6] rounded">
+                    <div className="w-full h-3 bg-[#F8FAFC] rounded">
                       <div className="h-3 bg-[#b92533] rounded" style={{ width: `${conversionScore.percentage}%` }}></div>
                     </div>
-                    <div className="text-xs text-[#6b7280]">{conversionScore.percentage}% optimized</div>
+                    <div className="text-xs text-[#6F7887]">{conversionScore.percentage}% optimized</div>
                   </div>
                 </div>
               </div>
@@ -623,10 +623,10 @@ function ResultsPage() {
             {/* ISSUES LIST SECTION */}
             {issueCategories.length > 0 && (
               <div className="mt-8">
-                <div className="bg-white border border-[#e5e7eb] rounded-xl p-4">
+                <div className="bg-white border border-[#D5DAE1] rounded-xl p-4">
                   {/* Header Row */}
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
-                    <div className="flex items-center gap-2 text-sm text-[#222b45] font-medium">
+                    <div className="flex items-center gap-2 text-sm text-[#1B202A] font-medium">
                       TOTAL : {totalErrorsFromChart} Issues found
                       <Info size={16} className="text-[#bdbdbd]" />
                     </div>
@@ -636,15 +636,15 @@ function ResultsPage() {
                     {issueCategories.map((cat, idx) => (
                       <div key={cat.title}>
                         {/* Category Header */}
-                        <div className="bg-[#2a2d42] text-white rounded-t-md px-4 py-2 font-semibold text-sm flex items-center">
+                        <div className="bg-[#2E3542] text-white rounded-t-md px-4 py-2 font-semibold text-sm flex items-center">
                           {cat.title}
                         </div>
                         {/* Issue Rows */}
                         <div className="flex flex-col">
                           {cat.issues.map((issue, i) => (
-                            <div key={i} className="border-b last:border-b-0 border-[#e5e7eb] bg-white px-4 py-3 text-sm text-[#222b45] flex justify-between items-center">
+                            <div key={i} className="border-b last:border-b-0 border-[#D5DAE1] bg-white px-4 py-3 text-sm text-[#1B202A] flex justify-between items-center">
                               <div>
-                                <div className="font-medium text-[#222b45] mb-1">{issue.label}</div>
+                                <div className="font-medium text-[#1B202A] mb-1">{issue.label}</div>
                                 <div className="text-gray-600">{issue.message}</div>
                               </div>
                               <button className="text-xs bg-gray-100 px-3 py-1 rounded whitespace-nowrap min-w-max" disabled>Pro Access Required 🔒</button>
@@ -665,7 +665,7 @@ function ResultsPage() {
               </div>
               <h2 className="text-2xl font-bold mb-2 text-center">Want Actionable Fixes for Your Product Issues?</h2>
               <p className="text-gray-600 mb-4 text-center">You're viewing basic audit insights. Pro users get full breakdowns and personalized fixes.</p>
-              <button className="bg-[#23253A] text-white px-6 py-2 rounded hover:bg-[#2d3a52] whitespace-nowrap" onClick={() => window.open('/pricing', '_blank')}>Upgrade to Seller QI PRO →</button>
+              <button className="bg-[#2E3542] text-white px-6 py-2 rounded hover:bg-[#3A4352] whitespace-nowrap" onClick={() => window.open('/pricing', '_blank')}>Upgrade to Seller QI PRO →</button>
             </div>
 
             <div className='w-full h-[5rem]'></div>

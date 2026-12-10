@@ -452,30 +452,30 @@ const ReimbursementDashboard = () => {
   // Error state
   if (error) {
     return (
-        <div className="min-h-screen flex items-center justify-center" style={{ background: '#1a1a1a' }}>
+        <div className="min-h-screen flex items-center justify-center" style={{ background: '#0E1116' }}>
           <div className="text-center">
-          <AlertCircle className="w-6 h-6 mx-auto mb-2" style={{ color: '#f87171' }} />
-          <p className="font-semibold mb-2 text-sm" style={{ color: '#f3f4f6' }}>Error loading reimbursement data</p>
-          <p className="text-xs" style={{ color: '#9ca3af' }}>{error}</p>
+          <AlertCircle className="w-6 h-6 mx-auto mb-2" style={{ color: '#F2686C' }} />
+          <p className="font-semibold mb-2 text-sm" style={{ color: '#F8FAFC' }}>Error loading reimbursement data</p>
+          <p className="text-xs" style={{ color: '#9AA4B2' }}>{error}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen" style={{ background: '#1a1a1a', padding: '10px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
-      <div className="w-full" style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div className="w-full" style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div>
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ marginBottom: '10px' }}
+            style={{ marginBottom: '9px' }}
           >
-            <div style={{ background: '#161b22', padding: '10px 15px', borderRadius: '6px', border: '1px solid #30363d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '7.2px' }}>
               <div className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4" style={{ color: '#60a5fa' }} />
-                <h1 className="text-base font-bold" style={{ color: '#f3f4f6' }}>
+                <DollarSign className="w-4 h-4" style={{ color: '#F2686C' }} />
+                <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>
                   Reimbursement Dashboard
                 </h1>
               </div>
@@ -484,9 +484,9 @@ const ReimbursementDashboard = () => {
                 <button
                   onClick={() => setShowFilters(!showFilters)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium"
-                  style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-                  onMouseEnter={(e) => e.target.style.borderColor = '#3b82f6'}
-                  onMouseLeave={(e) => e.target.style.borderColor = '#30363d'}
+                  style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+                  onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'}
+                  onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}
                 >
                   <Filter className="w-3.5 h-3.5" />
                   <span>Filters</span>
@@ -496,9 +496,9 @@ const ReimbursementDashboard = () => {
                 <button
                   onClick={exportToCSV}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all text-xs font-medium"
-                  style={{ background: '#10b981', color: 'white' }}
-                  onMouseEnter={(e) => e.target.style.background = '#059669'}
-                  onMouseLeave={(e) => e.target.style.background = '#10b981'}
+                  style={{ background: '#12B76A', color: 'white' }}
+                  onMouseEnter={(e) => e.target.style.background = '#039855'}
+                  onMouseLeave={(e) => e.target.style.background = '#12B76A'}
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -514,59 +514,59 @@ const ReimbursementDashboard = () => {
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-2 p-3 rounded-lg"
-                  style={{ background: '#161b22', border: '1px solid #30363d' }}
+                  style={{ background: '#151922', border: '1px solid #2E3542' }}
                 >
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9ca3af' }}>Status</label>
+                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9AA4B2' }}>Status</label>
                       <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
                         className="w-full px-2 py-1.5 rounded-lg text-xs"
-                        style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-                        onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                        onBlur={(e) => e.target.style.borderColor = '#30363d'}
+                        style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+                        onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+                        onBlur={(e) => e.target.style.borderColor = '#2E3542'}
                       >
-                        <option value="all" style={{ background: '#21262d' }}>All Statuses</option>
-                        <option value="approved" style={{ background: '#21262d' }}>Approved</option>
-                        <option value="pending" style={{ background: '#21262d' }}>Pending</option>
-                        <option value="potential" style={{ background: '#21262d' }}>Potential</option>
-                        <option value="denied" style={{ background: '#21262d' }}>Denied</option>
+                        <option value="all" style={{ background: '#1B202A' }}>All Statuses</option>
+                        <option value="approved" style={{ background: '#1B202A' }}>Approved</option>
+                        <option value="pending" style={{ background: '#1B202A' }}>Pending</option>
+                        <option value="potential" style={{ background: '#1B202A' }}>Potential</option>
+                        <option value="denied" style={{ background: '#1B202A' }}>Denied</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9ca3af' }}>Type</label>
+                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9AA4B2' }}>Type</label>
                       <select
                         value={filterType}
                         onChange={(e) => setFilterType(e.target.value)}
                         className="w-full px-2 py-1.5 rounded-lg text-xs"
-                        style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-                        onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                        onBlur={(e) => e.target.style.borderColor = '#30363d'}
+                        style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+                        onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+                        onBlur={(e) => e.target.style.borderColor = '#2E3542'}
                       >
-                        <option value="all" style={{ background: '#21262d' }}>All Types</option>
-                        <option value="lost" style={{ background: '#21262d' }}>Lost</option>
-                        <option value="damaged" style={{ background: '#21262d' }}>Damaged</option>
-                        <option value="customer_return" style={{ background: '#21262d' }}>Customer Return</option>
-                        <option value="inbound_shipment" style={{ background: '#21262d' }}>Inbound Shipment</option>
-                        <option value="fee_correction" style={{ background: '#21262d' }}>Fee Correction</option>
+                        <option value="all" style={{ background: '#1B202A' }}>All Types</option>
+                        <option value="lost" style={{ background: '#1B202A' }}>Lost</option>
+                        <option value="damaged" style={{ background: '#1B202A' }}>Damaged</option>
+                        <option value="customer_return" style={{ background: '#1B202A' }}>Customer Return</option>
+                        <option value="inbound_shipment" style={{ background: '#1B202A' }}>Inbound Shipment</option>
+                        <option value="fee_correction" style={{ background: '#1B202A' }}>Fee Correction</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9ca3af' }}>Sort By</label>
+                      <label className="block text-xs font-medium mb-1.5" style={{ color: '#9AA4B2' }}>Sort By</label>
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
                         className="w-full px-2 py-1.5 rounded-lg text-xs"
-                        style={{ background: '#1a1a1a', border: '1px solid #30363d', color: '#f3f4f6' }}
-                        onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                        onBlur={(e) => e.target.style.borderColor = '#30363d'}
+                        style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
+                        onFocus={(e) => e.target.style.borderColor = '#E5484D'}
+                        onBlur={(e) => e.target.style.borderColor = '#2E3542'}
                       >
-                        <option value="date" style={{ background: '#21262d' }}>Date (Newest)</option>
-                        <option value="amount" style={{ background: '#21262d' }}>Amount (Highest)</option>
-                        <option value="status" style={{ background: '#21262d' }}>Status</option>
+                        <option value="date" style={{ background: '#1B202A' }}>Date (Newest)</option>
+                        <option value="amount" style={{ background: '#1B202A' }}>Amount (Highest)</option>
+                        <option value="status" style={{ background: '#1B202A' }}>Status</option>
                       </select>
                     </div>
                   </div>
@@ -581,7 +581,7 @@ const ReimbursementDashboard = () => {
           ) : (
           <>
           {/* Summary Boxes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" style={{ gap: '8px', marginBottom: '10px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" style={{ gap: '7.2px', marginBottom: '9px' }}>
             {summaryBoxes.map((box, index) => {
               const Icon = box.icon;
               const colorClasses = {
@@ -600,21 +600,21 @@ const ReimbursementDashboard = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   className="rounded-lg transition-all w-full flex flex-col"
-                  style={{ background: '#161b22', border: '1px solid #30363d', padding: '10px' }}
-                  onMouseEnter={(e) => e.currentTarget.style.borderColor = '#3b82f6'}
-                  onMouseLeave={(e) => e.currentTarget.style.borderColor = '#30363d'}
+                  style={{ background: '#151922', border: '1px solid #2E3542', padding: '9px' }}
+                  onMouseEnter={(e) => e.currentTarget.style.borderColor = '#E5484D'}
+                  onMouseLeave={(e) => e.currentTarget.style.borderColor = '#2E3542'}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <Icon className="w-4 h-4 flex-shrink-0" style={{ color: '#60a5fa' }} />
-                    <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: '#ffffff' }}>
+                    <Icon className="w-4 h-4 flex-shrink-0" style={{ color: '#F2686C' }} />
+                    <div className="text-[0.6875rem] font-medium uppercase tracking-wide" style={{ color: '#ffffff' }}>
                       {box.label}
                     </div>
                   </div>
-                  <div className="text-[18px] font-bold transition-colors duration-200 truncate" style={{ color: '#ffffff' }}>
+                  <div className="text-[1.125rem] font-bold transition-colors duration-200 truncate" style={{ color: '#ffffff' }}>
                     {box.value}
                   </div>
                   {box.subtitle && (
-                    <div className="text-[10px] mt-0.5" style={{ color: '#6b7280' }}>{box.subtitle}</div>
+                    <div className="text-[0.625rem] mt-0.5" style={{ color: '#6F7887' }}>{box.subtitle}</div>
                   )}
                 </motion.div>
               );
@@ -626,35 +626,35 @@ const ReimbursementDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="rounded-lg overflow-hidden"
-              style={{ background: '#161b22', border: '1px solid #30363d', marginBottom: '10px' }}
+              style={{ background: '#151922', border: '1px solid #2E3542', marginBottom: '9px' }}
             >
             {/* Tabs Navigation */}
-            <div style={{ borderBottom: '1px solid #30363d', background: '#21262d' }}>
+            <div style={{ borderBottom: '1px solid #2E3542', background: '#1B202A' }}>
               <div className="flex overflow-x-auto">
                 <button
                   onClick={() => setActiveTab('shipment')}
                   className={`px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
                     activeTab === 'shipment'
-                      ? 'border-blue-500 bg-[#161b22]'
+                      ? 'border-blue-500 bg-[#151922]'
                       : 'border-transparent'
                   }`}
-                  style={activeTab === 'shipment' ? { color: '#60a5fa' } : { color: '#9ca3af' }}
+                  style={activeTab === 'shipment' ? { color: '#F2686C' } : { color: '#9AA4B2' }}
                   onMouseEnter={(e) => {
                     if (activeTab !== 'shipment') {
-                      e.target.style.color = '#d1d5db';
-                      e.target.style.borderBottomColor = '#30363d';
+                      e.target.style.color = '#D5DAE1';
+                      e.target.style.borderBottomColor = '#2E3542';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (activeTab !== 'shipment') {
-                      e.target.style.color = '#9ca3af';
+                      e.target.style.color = '#9AA4B2';
                       e.target.style.borderBottomColor = 'transparent';
                     }
                   }}
                 >
                   Shipment Discrepancy
                   {summary?.feeProtector?.backendShipmentItems?.data?.length > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full" style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa' }}>
+                    <span className="ml-1.5 px-1.5 py-0.5 text-[0.625rem] rounded-full" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
                       {summary.feeProtector.backendShipmentItems.data.length}
                     </span>
                   )}
@@ -663,26 +663,26 @@ const ReimbursementDashboard = () => {
                   onClick={() => setActiveTab('lost')}
                   className={`px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
                     activeTab === 'lost'
-                      ? 'border-orange-500 bg-[#161b22]'
+                      ? 'border-orange-500 bg-[#151922]'
                       : 'border-transparent'
                   }`}
-                  style={activeTab === 'lost' ? { color: '#fb923c' } : { color: '#9ca3af' }}
+                  style={activeTab === 'lost' ? { color: '#FDB022' } : { color: '#9AA4B2' }}
                   onMouseEnter={(e) => {
                     if (activeTab !== 'lost') {
-                      e.target.style.color = '#d1d5db';
-                      e.target.style.borderBottomColor = '#30363d';
+                      e.target.style.color = '#D5DAE1';
+                      e.target.style.borderBottomColor = '#2E3542';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (activeTab !== 'lost') {
-                      e.target.style.color = '#9ca3af';
+                      e.target.style.color = '#9AA4B2';
                       e.target.style.borderBottomColor = 'transparent';
                     }
                   }}
                 >
                   Lost Inventory
                   {filteredLostInventoryData.length > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full" style={{ background: 'rgba(251, 146, 60, 0.2)', color: '#fb923c' }}>
+                    <span className="ml-1.5 px-1.5 py-0.5 text-[0.625rem] rounded-full" style={{ background: 'rgba(253, 176, 34, 0.2)', color: '#FDB022' }}>
                       {filteredLostInventoryData.length}
                     </span>
                   )}
@@ -691,26 +691,26 @@ const ReimbursementDashboard = () => {
                   onClick={() => setActiveTab('damaged')}
                   className={`px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
                     activeTab === 'damaged'
-                      ? 'border-red-500 bg-[#161b22]'
+                      ? 'border-red-500 bg-[#151922]'
                       : 'border-transparent'
                   }`}
-                  style={activeTab === 'damaged' ? { color: '#f87171' } : { color: '#9ca3af' }}
+                  style={activeTab === 'damaged' ? { color: '#F2686C' } : { color: '#9AA4B2' }}
                   onMouseEnter={(e) => {
                     if (activeTab !== 'damaged') {
-                      e.target.style.color = '#d1d5db';
-                      e.target.style.borderBottomColor = '#30363d';
+                      e.target.style.color = '#D5DAE1';
+                      e.target.style.borderBottomColor = '#2E3542';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (activeTab !== 'damaged') {
-                      e.target.style.color = '#9ca3af';
+                      e.target.style.color = '#9AA4B2';
                       e.target.style.borderBottomColor = 'transparent';
                     }
                   }}
                 >
                   Damaged Inventory
                   {filteredDamagedInventoryData.length > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full" style={{ background: 'rgba(248, 113, 113, 0.2)', color: '#f87171' }}>
+                    <span className="ml-1.5 px-1.5 py-0.5 text-[0.625rem] rounded-full" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                       {filteredDamagedInventoryData.length}
                     </span>
                   )}
@@ -719,26 +719,26 @@ const ReimbursementDashboard = () => {
                   onClick={() => setActiveTab('disposed')}
                   className={`px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
                     activeTab === 'disposed'
-                      ? 'border-purple-500 bg-[#161b22]'
+                      ? 'border-purple-500 bg-[#151922]'
                       : 'border-transparent'
                   }`}
-                  style={activeTab === 'disposed' ? { color: '#c084fc' } : { color: '#9ca3af' }}
+                  style={activeTab === 'disposed' ? { color: '#c483cc' } : { color: '#9AA4B2' }}
                   onMouseEnter={(e) => {
                     if (activeTab !== 'disposed') {
-                      e.target.style.color = '#d1d5db';
-                      e.target.style.borderBottomColor = '#30363d';
+                      e.target.style.color = '#D5DAE1';
+                      e.target.style.borderBottomColor = '#2E3542';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (activeTab !== 'disposed') {
-                      e.target.style.color = '#9ca3af';
+                      e.target.style.color = '#9AA4B2';
                       e.target.style.borderBottomColor = 'transparent';
                     }
                   }}
                 >
                   Disposed Inventory
                   {filteredDisposedInventoryData.length > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full" style={{ background: 'rgba(192, 132, 252, 0.2)', color: '#c084fc' }}>
+                    <span className="ml-1.5 px-1.5 py-0.5 text-[0.625rem] rounded-full" style={{ background: 'rgba(196, 131, 204, 0.2)', color: '#c483cc' }}>
                       {filteredDisposedInventoryData.length}
                     </span>
                   )}
@@ -754,7 +754,7 @@ const ReimbursementDashboard = () => {
                   {summary?.feeProtector?.backendShipmentItems?.data?.length > 0 ? (
                     <>
                       <div className="mb-2">
-                        <p className="text-xs" style={{ color: '#9ca3af' }}>
+                        <p className="text-xs" style={{ color: '#9AA4B2' }}>
                           {summary.feeProtector.backendShipmentItems.count || summary.feeProtector.backendShipmentItems.data.length} items • {formatCurrency(summary.feeProtector.backendShipmentItems.totalExpectedAmount)} total
                         </p>
                     </div>
@@ -771,31 +771,31 @@ const ReimbursementDashboard = () => {
                           <col style={{ width: '10%' }} />
                           <col style={{ width: '12%' }} />
                         </colgroup>
-                        <thead style={{ background: '#21262d' }}>
+                        <thead style={{ background: '#1B202A' }}>
                           <tr>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Date</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Shipment ID</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Shipment Name</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>ASIN</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>SKU</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Shipped</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Received</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Discrepancy</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Expected Amount</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Date</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Shipment ID</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Shipment Name</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>ASIN</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>SKU</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Shipped</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Received</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Discrepancy</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Expected Amount</th>
                           </tr>
                         </thead>
                         <tbody>
                           {summary.feeProtector.backendShipmentItems.data.map((item, index) => (
-                            <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #30363d' }} onMouseEnter={(e) => e.currentTarget.style.background = '#21262d'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                              <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatDate(item.date)}</td>
-                              <td className="px-2 py-2 text-[11px] font-mono break-words align-top" style={{ color: '#f3f4f6' }}>{item.shipmentId || 'N/A'}</td>
-                              <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.shipmentName || 'N/A'}</td>
-                              <td className="px-2 py-2 text-[11px] font-mono break-words align-top" style={{ color: '#f3f4f6' }}>{item.asin || 'N/A'}</td>
-                              <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.sku || 'N/A'}</td>
-                              <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{item.quantityShipped || 0}</td>
-                              <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{item.quantityReceived || 0}</td>
-                              <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f87171' }}>{item.discrepancyUnits || 0}</td>
-                              <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                            <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #2E3542' }} onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                              <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatDate(item.date)}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] font-mono break-words align-top" style={{ color: '#F8FAFC' }}>{item.shipmentId || 'N/A'}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.shipmentName || 'N/A'}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] font-mono break-words align-top" style={{ color: '#F8FAFC' }}>{item.asin || 'N/A'}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.sku || 'N/A'}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{item.quantityShipped || 0}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{item.quantityReceived || 0}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.discrepancyUnits || 0}</td>
+                              <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.expectedAmount || 0)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -803,7 +803,7 @@ const ReimbursementDashboard = () => {
                     </div>
                     </>
                   ) : (
-                    <div className="text-center py-8" style={{ color: '#9ca3af', fontSize: '12px' }}>
+                    <div className="text-center py-8" style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>
                       No shipment discrepancy data found
                     </div>
                   )}
@@ -816,20 +816,20 @@ const ReimbursementDashboard = () => {
                   {filteredLostInventoryData.length > 0 ? (
                     <>
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs" style={{ color: '#9ca3af' }}>
+                        <p className="text-xs" style={{ color: '#9AA4B2' }}>
                           {filteredLostInventoryData.length} items (last 30 days) • {formatCurrency(lostInventoryTotal)} total
                           {filteredLostInventoryData.filter(item => item.isUnderpaid).length > 0 && (
-                            <span className="ml-2 font-medium" style={{ color: '#fb923c' }}>
+                            <span className="ml-2 font-medium" style={{ color: '#FDB022' }}>
                               • {filteredLostInventoryData.filter(item => item.isUnderpaid).length} underpaid
                             </span>
                           )}
                         </p>
                         <button
                           onClick={() => setShowUnderpaidOnly(!showUnderpaidOnly)}
-                          className="px-2 py-1 text-[10px] font-medium rounded border transition-all"
-                          style={showUnderpaidOnly ? { background: 'rgba(251, 146, 60, 0.2)', borderColor: 'rgba(251, 146, 60, 0.3)', color: '#fb923c' } : { background: '#1a1a1a', borderColor: '#30363d', color: '#f3f4f6' }}
-                          onMouseEnter={(e) => !showUnderpaidOnly && (e.target.style.borderColor = '#3b82f6')}
-                          onMouseLeave={(e) => !showUnderpaidOnly && (e.target.style.borderColor = '#30363d')}
+                          className="px-2 py-1 text-[0.625rem] font-medium rounded border transition-all"
+                          style={showUnderpaidOnly ? { background: 'rgba(253, 176, 34, 0.2)', borderColor: 'rgba(253, 176, 34, 0.3)', color: '#FDB022' } : { background: '#151922', borderColor: '#2E3542', color: '#F8FAFC' }}
+                          onMouseEnter={(e) => !showUnderpaidOnly && (e.target.style.borderColor = '#E5484D')}
+                          onMouseLeave={(e) => !showUnderpaidOnly && (e.target.style.borderColor = '#2E3542')}
                         >
                           {showUnderpaidOnly ? 'Show All' : 'Show Underpaid Only'}
                         </button>
@@ -847,36 +847,36 @@ const ReimbursementDashboard = () => {
                           <col style={{ width: '13%' }} />
                           <col style={{ width: '15%' }} />
                         </colgroup>
-                        <thead style={{ background: '#21262d' }}>
+                        <thead style={{ background: '#1B202A' }}>
                           <tr>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Month</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>ASIN</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>SKU</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Lost</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Found</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Reimbursed</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Discrepancy</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Expected Amount</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Status</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Month</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>ASIN</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>SKU</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Lost</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Found</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Reimbursed</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Discrepancy</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Expected Amount</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Status</th>
                           </tr>
                         </thead>
                         <tbody>
                             {filteredLostInventoryData
                               .filter(item => !showUnderpaidOnly || item.isUnderpaid)
                               .map((item, index) => (
-                              <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #30363d', background: item.isUnderpaid ? 'rgba(251, 146, 60, 0.1)' : 'transparent' }} onMouseEnter={(e) => e.currentTarget.style.background = item.isUnderpaid ? 'rgba(251, 146, 60, 0.15)' : '#21262d'} onMouseLeave={(e) => e.currentTarget.style.background = item.isUnderpaid ? 'rgba(251, 146, 60, 0.1)' : 'transparent'}>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatMonthName(item.date)}</td>
-                                <td className="px-2 py-2 text-[11px] font-mono break-words align-top" style={{ color: '#f3f4f6' }}>{item.asin || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.sku || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{item.lostUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{item.foundUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{item.reimbursedUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f87171' }}>{item.discrepancyUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f3f4f6' }}>
+                              <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #2E3542', background: item.isUnderpaid ? 'rgba(253, 176, 34, 0.1)' : 'transparent' }} onMouseEnter={(e) => e.currentTarget.style.background = item.isUnderpaid ? 'rgba(253, 176, 34, 0.15)' : '#1B202A'} onMouseLeave={(e) => e.currentTarget.style.background = item.isUnderpaid ? 'rgba(253, 176, 34, 0.1)' : 'transparent'}>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatMonthName(item.date)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-mono break-words align-top" style={{ color: '#F8FAFC' }}>{item.asin || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.sku || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{item.lostUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{item.foundUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{item.reimbursedUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.discrepancyUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F8FAFC' }}>
                                   {item.isUnderpaid && item.underpaidExpectedAmount ? (
                                     <div>
                                       <div>{formatCurrency(item.expectedAmount || 0)}</div>
-                                      <div className="text-[10px] font-medium" style={{ color: '#fb923c' }}>Underpaid: {formatCurrency(item.underpaidExpectedAmount)}</div>
+                                      <div className="text-[0.625rem] font-medium" style={{ color: '#FDB022' }}>Underpaid: {formatCurrency(item.underpaidExpectedAmount)}</div>
                                     </div>
                                   ) : (
                                     formatCurrency(item.expectedAmount || 0)
@@ -884,11 +884,11 @@ const ReimbursementDashboard = () => {
                                 </td>
                                 <td className="px-2 py-2 align-top">
                                   {item.isUnderpaid ? (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(251, 146, 60, 0.2)', color: '#fb923c' }}>
+                                    <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-medium" style={{ background: 'rgba(253, 176, 34, 0.2)', color: '#FDB022' }}>
                                       Underpaid
                                     </span>
                                   ) : (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(156, 163, 175, 0.2)', color: '#9ca3af' }}>
+                                    <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-medium" style={{ background: 'rgba(154, 164, 178, 0.2)', color: '#9AA4B2' }}>
                                       Normal
                                     </span>
                                   )}
@@ -900,7 +900,7 @@ const ReimbursementDashboard = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="text-center py-8" style={{ color: '#9ca3af', fontSize: '12px' }}>
+                    <div className="text-center py-8" style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>
                       No lost inventory data found
                     </div>
                   )}
@@ -913,7 +913,7 @@ const ReimbursementDashboard = () => {
                   {filteredDamagedInventoryData.length > 0 ? (
                     <>
                       <div className="mb-2">
-                        <p className="text-xs" style={{ color: '#9ca3af' }}>
+                        <p className="text-xs" style={{ color: '#9AA4B2' }}>
                           {filteredDamagedInventoryData.length} items (last 30 days) • {formatCurrency(damagedInventoryTotal)} total
                         </p>
                     </div>
@@ -930,31 +930,31 @@ const ReimbursementDashboard = () => {
                           <col style={{ width: '11%' }} />
                           <col style={{ width: '11%' }} />
                         </colgroup>
-                        <thead style={{ background: '#21262d' }}>
+                        <thead style={{ background: '#1B202A' }}>
                           <tr>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Date</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>ASIN</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>SKU</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>FNSKU</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Damaged Units</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Sales Price</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Fees</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Reimbursement/Unit</th>
-                            <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Expected Amount</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Date</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>ASIN</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>SKU</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>FNSKU</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Damaged Units</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Sales Price</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Fees</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Reimbursement/Unit</th>
+                            <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Expected Amount</th>
                           </tr>
                         </thead>
                         <tbody>
                             {filteredDamagedInventoryData.map((item, index) => (
-                              <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #30363d' }} onMouseEnter={(e) => e.currentTarget.style.background = '#21262d'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatDate(item.date)}</td>
-                                <td className="px-2 py-2 text-[11px] font-mono break-words align-top" style={{ color: '#f3f4f6' }}>{item.asin || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.sku || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.fnsku || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f87171' }}>{item.damagedUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.salesPrice || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.fees || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                              <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #2E3542' }} onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatDate(item.date)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-mono break-words align-top" style={{ color: '#F8FAFC' }}>{item.asin || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.sku || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.fnsku || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.damagedUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.salesPrice || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.fees || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.expectedAmount || 0)}</td>
                               </tr>
                             ))}
                         </tbody>
@@ -962,7 +962,7 @@ const ReimbursementDashboard = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="text-center py-8" style={{ color: '#9ca3af', fontSize: '12px' }}>
+                    <div className="text-center py-8" style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>
                       No damaged inventory data found
                     </div>
                   )}
@@ -975,7 +975,7 @@ const ReimbursementDashboard = () => {
                   {filteredDisposedInventoryData.length > 0 ? (
                     <>
                       <div className="mb-2">
-                        <p className="text-xs" style={{ color: '#9ca3af' }}>
+                        <p className="text-xs" style={{ color: '#9AA4B2' }}>
                           {filteredDisposedInventoryData.length} items (last 30 days) • {formatCurrency(disposedInventoryTotal)} total
                         </p>
             </div>
@@ -992,31 +992,31 @@ const ReimbursementDashboard = () => {
                   <col style={{ width: '11%' }} />
                   <col style={{ width: '11%' }} />
                 </colgroup>
-                <thead style={{ background: '#21262d' }}>
+                <thead style={{ background: '#1B202A' }}>
                   <tr>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Date</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>ASIN</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>SKU</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>FNSKU</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Disposed Units</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Sales Price</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Fees</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Reimbursement/Unit</th>
-                              <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>Expected Amount</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Date</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>ASIN</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>SKU</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>FNSKU</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Disposed Units</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Sales Price</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Fees</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Reimbursement/Unit</th>
+                              <th className="px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Expected Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                             {filteredDisposedInventoryData.map((item, index) => (
-                      <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #30363d' }} onMouseEnter={(e) => e.currentTarget.style.background = '#21262d'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatDate(item.date)}</td>
-                                <td className="px-2 py-2 text-[11px] font-mono break-words align-top" style={{ color: '#f3f4f6' }}>{item.asin || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.sku || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] break-words align-top" style={{ color: '#f3f4f6' }}>{item.fnsku || 'N/A'}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f87171' }}>{item.disposedUnits || 0}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.salesPrice || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.fees || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
-                                <td className="px-2 py-2 text-[11px] font-semibold align-top" style={{ color: '#f3f4f6' }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                      <tr key={index} className="transition-colors" style={{ borderBottom: '1px solid #2E3542' }} onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatDate(item.date)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-mono break-words align-top" style={{ color: '#F8FAFC' }}>{item.asin || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.sku || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] break-words align-top" style={{ color: '#F8FAFC' }}>{item.fnsku || 'N/A'}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.disposedUnits || 0}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.salesPrice || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.fees || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
+                                <td className="px-2 py-2 text-[0.6875rem] font-semibold align-top" style={{ color: '#F8FAFC' }}>{formatCurrency(item.expectedAmount || 0)}</td>
                       </tr>
                             ))}
                           </tbody>
@@ -1024,7 +1024,7 @@ const ReimbursementDashboard = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="text-center py-8" style={{ color: '#9ca3af', fontSize: '12px' }}>
+                    <div className="text-center py-8" style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>
                       No disposed inventory data found
                     </div>
                   )}

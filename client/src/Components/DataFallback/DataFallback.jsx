@@ -42,18 +42,18 @@ const DataFallback = ({
   const getSizeClasses = () => {
     switch (size) {
       case 'small':
-        return 'min-h-[200px] p-4';
+        return 'min-h-[180px] p-4';
       case 'large':
-        return 'min-h-[500px] p-8';
+        return 'min-h-[450px] p-8';
       default:
-        return 'min-h-[300px] p-6';
+        return 'min-h-[270px] p-6';
     }
   };
 
   return (
     <div className={`flex items-center justify-center ${getSizeClasses()} ${className}`}>
       <div className="text-center max-w-md">
-        <div className="w-16 h-16 bg-[#21262d] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#30363d]">
+        <div className="w-16 h-16 bg-[#1B202A] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#2E3542]">
           {getIcon()}
         </div>
         

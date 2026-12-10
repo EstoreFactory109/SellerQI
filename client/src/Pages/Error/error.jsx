@@ -10,10 +10,10 @@ const ErrorPage = () => {
   const errorMessage = "Something Went Wrong";
 
   return (
-    <div className="min-h-screen w-full bg-[#1a1a1a] flex flex-col justify-center items-center p-4 overflow-hidden">
+    <div className="min-h-screen w-full bg-[#0E1116] flex flex-col justify-center items-center p-4 overflow-hidden">
       {/* Main Content */}
       <motion.div
-        className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-2xl p-8 lg:p-12 max-w-2xl w-full mx-4 text-center relative overflow-hidden"
+        className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-2xl p-8 lg:p-12 max-w-2xl w-full mx-4 text-center relative overflow-hidden"
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
@@ -37,7 +37,7 @@ const ErrorPage = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="text-6xl lg:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-blue-500 mb-6"
+            className="text-6xl lg:text-8xl font-bold text-[#E5484D] mb-6"
           >
             {status}
           </motion.h1>
@@ -64,7 +64,7 @@ const ErrorPage = () => {
           >
             <a
               href="https://www.sellerqi.com"
-              className="group flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold text-lg shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-blue-600 hover:shadow-xl hover:shadow-blue-500/30 transition-all duration-300 hover:scale-105"
+              className="group flex items-center gap-3 px-8 py-4 bg-[#E5484D] text-white rounded-xl font-semibold text-lg shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-blue-600 hover:shadow-xl hover:shadow-blue-500/30 transition-all duration-300 hover:scale-105"
             >
               <Home className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
               Go Home
@@ -76,7 +76,7 @@ const ErrorPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.6 }}
-            className="mt-8 pt-6 border-t border-[#30363d]"
+            className="mt-8 pt-6 border-t border-[#2E3542]"
           >
             <p className="text-sm text-gray-500">
               If this problem persists, please contact our support team for assistance.

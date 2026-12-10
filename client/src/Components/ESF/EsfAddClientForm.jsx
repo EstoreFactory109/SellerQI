@@ -7,6 +7,7 @@ import PhoneNumberInput, { validatePhoneParts, buildPhoneValue } from '../Shared
 import axiosInstance from '../../config/axios.config.js';
 import PasswordCriteriaList from '../Shared/PasswordCriteriaList.jsx';
 import { isPasswordValid, passwordErrorMessage, extractServerError } from '../../utils/passwordCriteria.js';
+import '../../Pages/Admin/bbConsole.css';
 
 /**
  * Add-client form for the ESF portal.
@@ -230,7 +231,7 @@ const EsfAddClientForm = ({ onCancel, onCreated, showCancelButton = false }) => 
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-white/10 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+              className="bb-btn-gray px-4 py-2.5 text-sm"
             >
               Cancel
             </button>
@@ -238,7 +239,7 @@ const EsfAddClientForm = ({ onCancel, onCreated, showCancelButton = false }) => 
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-lg shadow-blue-950/30 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bb-btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -252,7 +253,7 @@ const EsfAddClientForm = ({ onCancel, onCreated, showCancelButton = false }) => 
         </div>
       </form>
 
-      <p className="mt-4 text-xs text-gray-500 border-t border-white/10 pt-4">
+      <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
         The client can sign in at the main login page with this email and password. You can also open
         their account directly from the &quot;Login as client&quot; action, and connect their Amazon
         account from &quot;Setup / Connect&quot;.

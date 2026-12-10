@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import {LayoutDashboard,BadgeAlert, ClipboardPlus,Clock8,ChartLine,LaptopMinimalCheck, ChevronRight, X, Calendar, DollarSign, Lock, Package, LogOut, Bot, BarChart3, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings} from 'lucide-react'
+import { ChevronDown, X, Calendar, Lock, LogOut, User, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Settings } from 'lucide-react';
 import useEsfPageAccess from '../../hooks/useEsfPageAccess.js';
 import { logout } from '../../redux/slices/authSlice.js'
 import { clearCogsData } from '../../redux/slices/cogsSlice.js'
@@ -16,6 +16,11 @@ import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, 
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
+import { KiDashboard, KiProducts, KiTasks, KiProfit, KiReimbursement, KiIssues, KiHistory, KiTeam, KiMember, KiSettings, KiCalendar, KiShipments } from './kiIcons.jsx';
+
+// True inside a group (Account & Settings): its pages get a round bullet, not an icon.
+const SubMenuContext = React.createContext(false);
 
 // "NW" from "Northwind Goods" - first letter of up to the first two words.
 const getInitials = (name) => {
@@ -37,27 +42,28 @@ const pageKeyFromPath = (to) => {
     return segments.length ? segments[segments.length - 1] : null;
 };
 
-const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, expanded, onNavigate, tag, count, countTone = 'fix' }) => {
+const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, expanded, onNavigate, tag, count, countTone = 'fix', cta }) => {
     // Hidden when the ESF staff member driving this session is blocked from the
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
+    const inSub = React.useContext(SubMenuContext);
     if (to && !isPageAllowed(pageKeyFromPath(to))) return null;
 
     const countStyle = countTone === 'watch'
-        ? { background: 'rgba(245,166,35,.14)', color: COLORS.watch }
-        : { background: 'rgba(239,68,68,.14)', color: COLORS.fix };
+        ? { background: 'rgba(247, 144, 9,.14)', color: COLORS.watch }
+        : { background: 'rgba(229, 72, 77,.14)', color: COLORS.fix };
     const content = ({ isActive: linkActive }) => {
         const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
         return (
             <>
-                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.accent : COLORS.textMuted }} />
+                {inSub ? <span className="bb-bullet" aria-hidden="true" /> : <Icon className="flex-shrink-0" />}
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
                 {tag && (
                     <span
-                        className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                        style={{ letterSpacing: '.04em', background: 'rgba(59,130,246,.16)', color: '#7EA8F8' }}
+                        className="flex-shrink-0 text-[0.625rem] font-semibold px-1.5 py-0.5 rounded"
+                        style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
                     </span>
@@ -65,47 +71,47 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Real count pill, e.g. Account Issues count */}
                 {count != null && count > 0 && (
                     <span
-                        className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
+                        className="flex-shrink-0 text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-full"
                         style={countStyle}
                     >
                         {count}
                     </span>
                 )}
                 {expanded !== undefined && (
-                    <motion.div animate={{ rotate: expanded ? 90 : 0 }} transition={{ duration: 0.2, ease: "easeInOut" }} className="flex items-center justify-center flex-shrink-0">
-                        <ChevronRight className="w-4 h-4" style={{ color: COLORS.textMuted, opacity: 0.7 }} />
+                    <motion.div animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.2, ease: "easeInOut" }} className="flex items-center justify-center flex-shrink-0">
+                        <ChevronDown className="w-[0.625rem] h-[0.625rem]" strokeWidth={2} style={{ color: 'currentColor' }} />
                     </motion.div>
                 )}
             </>
         );
     };
 
-    const baseStyle = ({ isActive: linkActive }) => {
-        const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
-        return {
-            background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
-            color: isActive ? COLORS.textPrimary : COLORS.textSecondary,
-        };
-    };
+    const itemClass = (active) => `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${cta ? ' bb-call' : ''}${active ? ' is-active' : ''} touch-manipulation`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
         return (
-            <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-colors" style={baseStyle({ isActive })} onClick={onClick}>
+            <div className={`${itemClass(isActive)} cursor-pointer`} onClick={onClick}>
                 {content({ isActive })}
             </div>
         );
     }
 
     return (
-        <NavLink to={to} onClick={onNavigate} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-xs transition-colors" style={baseStyle}>
+        <NavLink
+            to={to}
+            onClick={onNavigate}
+            // An explicit isActive (tabs sharing one path) must win over the router's aria-current.
+            aria-current={isActiveOverride !== undefined ? 'false' : undefined}
+            className={({ isActive: linkActive }) => itemClass(isActiveOverride !== undefined ? isActiveOverride : linkActive)}
+        >
             {content}
         </NavLink>
     );
 };
 
 const NavGroupLabel = ({ children }) => (
-    <div className="text-[11px] font-semibold uppercase tracking-wider px-2 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
+    <div className="text-[0.6875rem] font-semibold uppercase tracking-wider px-2 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
         {children}
     </div>
 );
@@ -113,7 +119,7 @@ const NavGroupLabel = ({ children }) => (
 // A group of pages behind one row (Your Growth Team, Account & Settings).
 // The count pill shows on the row only while it is collapsed (open, it sits on the child itself).
 const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, children }) => (
-    <div className="space-y-1">
+    <div>
         <NavItem icon={icon} label={label} isActive={isActive} locked={locked} count={open ? undefined : count} onClick={onToggle} expanded={open} />
         <AnimatePresence initial={false}>
             {open && (
@@ -122,10 +128,9 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className="ml-3 pl-2 space-y-1 overflow-hidden"
-                    style={{ borderLeft: `1px solid ${COLORS.border}` }}
+                    className="overflow-hidden"
                 >
-                    {children}
+                    <SubMenuContext.Provider value={true}>{children}</SubMenuContext.Provider>
                 </motion.div>
             )}
         </AnimatePresence>
@@ -243,10 +248,12 @@ const LeftNavSection = () => {
     const currentSettingsTab = searchParams.get('tab') || 'profile';
     const isIssuesPage = location.pathname === '/seller-central-checker/issues';
     const isSettingsPage = location.pathname === '/seller-central-checker/settings';
+    // Add Member sits in the main list, not in the Account & Settings group.
+    const isMembersPage = isSettingsPage && (currentSettingsTab === 'members' || currentSettingsTab === 'teams');
     // Two dropdown groups (Your Growth Team, Account & Settings), one open at a time (an accordion); the group holding the current page
     // opens by itself.
     const isGrowthTeamPage = location.pathname.includes('/client-dashboard') || location.pathname.includes('/estore-factory/');
-    const groupForPath = isGrowthTeamPage ? 'growth' : isSettingsPage ? 'account' : null;
+    const groupForPath = isGrowthTeamPage ? 'growth' : (isSettingsPage && !isMembersPage) ? 'account' : null;
     const [openGroup, setOpenGroup] = useState(groupForPath);
     React.useEffect(() => {
         if (groupForPath) setOpenGroup(groupForPath);
@@ -273,7 +280,7 @@ const LeftNavSection = () => {
 
     const closeMenu = () => dispatch(setPosition("-100%"));
     const dropdownItemStyle = (isActive) => ({
-        background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
+        background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
         color: isActive ? COLORS.accent : COLORS.textMuted,
     });
 
@@ -291,19 +298,17 @@ const LeftNavSection = () => {
                 (MainPagesLayout) from snapping the menu back to the top */}
             <aside
                 data-preserve-scroll
-                className="h-screen w-2/5 lg:w-1/5 shadow-xl block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out flex flex-col"
-                style={{ left: position, background: COLORS.bgBase, borderRight: `1px solid ${COLORS.border}` }}
+                className="bb-aside bb-menu h-screen w-2/5 lg:w-1/5 shadow-xl block lg:hidden fixed z-[99] transition-all duration-300 ease-in-out flex flex-col"
+                style={{ left: position }}
             >
             {/* Logo Section - unchanged */}
-            <div className="w-full px-4 py-8 flex-shrink-0">
-                <div className="flex items-center justify-between">
+            <div className="w-full px-4 pb-4 flex-shrink-0">
+                <div className="bb-logo-card flex items-center justify-between px-4 py-3">
                     <img
-                        src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png"
-                        alt="Seller QI Logo"
+                        src={esfLogo}
+                        alt="eStore Factory"
                         loading="lazy"
-                        className="h-7 w-auto object-contain transition-transform duration-300 hover:scale-105"
-                        width="120"
-                        height="28"
+                        className="h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
                     />
                     <button
                         onClick={closeMenu}
@@ -325,56 +330,62 @@ const LeftNavSection = () => {
 
             {/* Navigation Section - grouped into categories */}
             <div className="w-full overflow-y-auto flex-1 scrollbar-hide min-h-0">
-                <div className="px-3 py-4 flex flex-col gap-4">
+                <div className="px-[0.6125rem] py-4 flex flex-col gap-4">
 
                     {/* Main pages — no group headings */}
-                    <div className="space-y-1">
+                    <div>
                         {(!isLiteUser || isPremiumLocked) && (
-                            <NavItem to="/seller-central-checker/dashboard" icon={LayoutDashboard} label="Dashboard" locked={isPremiumLocked} onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/dashboard" icon={KiDashboard} label="Dashboard" locked={isPremiumLocked} onNavigate={closeMenu} />
                         )}
                         {(!isLiteUser || isPremiumLocked) && (
-                            <NavItem to="/seller-central-checker/your-products" icon={Package} label="Your Products" locked={isPremiumLocked} onNavigate={closeMenu} count={yourProductsCount} />
+                            <NavItem to="/seller-central-checker/your-products" icon={KiProducts} label="Your Products" locked={isPremiumLocked} onNavigate={closeMenu} count={yourProductsCount} />
                         )}
                         {(!isLiteUser || isPremiumLocked) && (
-                            <NavItem to="/seller-central-checker/tasks" icon={ClipboardPlus} label="Tasks" locked={isPremiumLocked} onNavigate={closeMenu} count={pendingTasksCount} countTone="watch" />
+                            <NavItem to="/seller-central-checker/tasks" icon={KiTasks} label="Tasks" locked={isPremiumLocked} onNavigate={closeMenu} count={pendingTasksCount} countTone="watch" />
                         )}
 
                         {/* Money & Health pages — listed directly (no heading, no dropdown) */}
-                            <NavItem to="/seller-central-checker/profitibility-dashboard" icon={ChartLine} label="Profitability" locked={isPremiumLocked} onNavigate={closeMenu} />
-                            <NavItem to="/seller-central-checker/reimbursement-dashboard" icon={DollarSign} label="Reimbursement" locked={isPremiumLocked} onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/profitibility-dashboard" icon={KiProfit} label="Profitability" locked={isPremiumLocked} onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/reimbursement-dashboard" icon={KiReimbursement} label="Reimbursement" locked={isPremiumLocked} onNavigate={closeMenu} />
                             <NavItem
                                 to="/seller-central-checker/issues?tab=account"
-                                icon={BadgeAlert}
+                                icon={KiIssues}
                                 label="Account Issues"
                                 isActive={isIssuesPage && currentTab === 'account'}
                                 locked={isPremiumLocked}
                                 onNavigate={closeMenu}
                                 count={accountIssuesCount}
                             />
-                            <NavItem to="/seller-central-checker/account-history" icon={Clock8} label="Accounts History" locked={isPremiumLocked} onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/account-history" icon={KiHistory} label="Accounts History" locked={isPremiumLocked} onNavigate={closeMenu} />
 
                         {/* Your Growth Team — Estore Factory-managed clients only */}
                         {isEsfClient && (
-                            <FeaturedNavGroup icon={Users} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} compact>
+                            <FeaturedNavGroup icon={KiTeam} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} compact>
+                            <SubMenuContext.Provider value={true}>
                                 <NavItem to="/seller-central-checker/client-dashboard" icon={Building2} label="Overview" onNavigate={closeMenu} />
                                 <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Status" onNavigate={closeMenu} />
                                 <NavItem to="/seller-central-checker/estore-factory/untapped" icon={TrendingUp} label="Untapped" onNavigate={closeMenu} />
                                 <NavItem to="/seller-central-checker/estore-factory/reports" icon={FileText} label="Reports" onNavigate={closeMenu} />
                                 <NavItem to="/seller-central-checker/estore-factory/messages" icon={MessageSquare} label="Messages" onNavigate={closeMenu} />
                                 <NavItem to="/seller-central-checker/estore-factory/billing" icon={Receipt} label="Billing" onNavigate={closeMenu} />
+                            </SubMenuContext.Provider>
                             </FeaturedNavGroup>
                         )}
 
                         {/* A past Fix it buyer (back to a normal seller) keeps the record of the team's work. */}
                         {!isEsfClient && user?.fixItHistory === true && (
-                            <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Fix it history" onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/estore-factory/status" icon={KiHistory} label="Fix it history" onNavigate={closeMenu} />
+                        )}
+
+                        {/* Add Member — its own row in the main list */}
+                        {!isAgencyAdminViewingClient && (
+                            <NavItem to="/seller-central-checker/settings?tab=members" icon={KiMember} label="Add Member" isActive={isMembersPage} onNavigate={closeMenu} />
                         )}
 
                         {/* Account & Settings — hidden for an agency admin viewing a client */}
                         {!isAgencyAdminViewingClient && (
-                            <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage}>
+                            <NavDropdown icon={KiSettings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                 <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} onNavigate={closeMenu} />
-                                <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isSettingsPage && currentSettingsTab === 'members'} onNavigate={closeMenu} />
                                 {!isLiteUser && !isAgencyUser && (
                                     <NavItem to="/seller-central-checker/settings?tab=account-integration" icon={Link2} label="Account Integration" isActive={isSettingsPage && currentSettingsTab === 'account-integration'} onNavigate={closeMenu} />
                                 )}
@@ -386,7 +397,7 @@ const LeftNavSection = () => {
                                     <>
                                         <div className="flex items-center gap-2 px-3 py-1 mt-1">
                                             <div className="h-px flex-1" style={{ background: COLORS.border }}></div>
-                                            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: COLORS.accent }}>Admin</span>
+                                            <span className="text-[0.625rem] font-semibold uppercase tracking-wider" style={{ color: COLORS.accent }}>Admin</span>
                                             <div className="h-px flex-1" style={{ background: COLORS.border }}></div>
                                         </div>
                                         <NavItem to="/seller-central-checker/settings?tab=admin-user-profile" icon={User} label="Admin User Profile" isActive={isSettingsPage && currentSettingsTab === 'admin-user-profile'} onNavigate={closeMenu} />
@@ -397,29 +408,25 @@ const LeftNavSection = () => {
                                 )}
                             </NavDropdown>
                         )}
+
+                        {/* Need Help? - a normal menu row under Account & Settings (opens Book a Call) */}
+                        {!isAgencyAdminViewingClient && (
+                            <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" onNavigate={closeMenu} cta />
+                        )}
                     </div>
 
                     {/* Ecommerce Calendar - Available for ALL users including LITE - HIDDEN */}
                     {false && (
-                        <NavItem to="/seller-central-checker/ecommerce-calendar" icon={Calendar} label="Ecommerce Calendar" onNavigate={closeMenu} />
+                        <NavItem to="/seller-central-checker/ecommerce-calendar" icon={KiCalendar} label="Ecommerce Calendar" onNavigate={closeMenu} />
                     )}
 
                 </div>
 
             </div>
 
-            {/* Pinned at the end of the menu: Need Help? and Log Out. Hidden for an agency admin viewing a client. */}
+            {/* Pinned at the end of the menu: Log Out. Hidden for an agency admin viewing a client. */}
             {!isAgencyAdminViewingClient && (
             <div className="flex-shrink-0 px-3 pt-3 pb-2 flex flex-col gap-2" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                <NavLink
-                    to="/seller-central-checker/settings?tab=support"
-                    onClick={closeMenu}
-                    className="group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 border-2 border-orange-400 text-orange-400 hover:bg-gradient-to-r hover:from-orange-400 hover:to-amber-500 hover:text-black"
-                >
-                    <Calendar className="w-3.5 h-3.5 flex-shrink-0 text-orange-400 group-hover:text-black transition-colors duration-300" />
-                    <span className="font-semibold flex-1">Need Help?</span>
-                    <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse group-hover:bg-yellow-300 transition-colors duration-300"></div>
-                </NavLink>
                 <button
                     className='group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-colors w-full'
                     style={{ color: COLORS.fix }}
@@ -435,14 +442,14 @@ const LeftNavSection = () => {
             {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
             <div className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                 <div
-                    className="w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
+                    className="w-[27px] h-[27px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
                     style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
                 >
                     {getInitials(user?.brand) || 'SQ'}
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
-                    <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
+                    <div className="text-[0.8125rem] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
+                    <div className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                         {PLAN_LABELS[userPlan] || userPlan}
                         {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
                     </div>

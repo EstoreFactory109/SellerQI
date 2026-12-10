@@ -127,7 +127,7 @@ const HowItWorksPage = () => {
                 ))}
               </ul>
             </div>
-            <div className="bg-white rounded-xl shadow-lg min-h-[350px] overflow-hidden">
+            <div className="bg-white rounded-xl shadow-lg min-h-[315px] overflow-hidden">
               <img src="https://res.cloudinary.com/ddoa960le/image/upload/v1751097407/flowchart_wpkdxv.png" className="w-full h-full object-cover"/>
               
             </div>

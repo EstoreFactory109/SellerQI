@@ -60,7 +60,7 @@ const Thumb = ({ item, onOpen, canManage, onVisibility, busy }) => {
   }, [item.key]);
 
   return (
-    <div className="relative h-[72px] w-[72px] flex-none">
+    <div className="relative h-[64.8px] w-[64.8px] flex-none">
       <button
         type="button"
         onClick={() => onOpen(item)}
@@ -127,17 +127,17 @@ const Chip = ({ item, canManage, onDownload, onVisibility, busy }) => {
     <>
       <Icon className="h-4 w-4 flex-none" />
       <span className="min-w-0 truncate">{item.name}</span>
-      {meta && <span className="flex-none text-[11px] text-gray-500">{meta}</span>}
+      {meta && <span className="flex-none text-[0.6875rem] text-gray-500">{meta}</span>}
     </>
   );
   return (
-    <div className={`flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12.5px] ${hidden ? 'border-dashed border-white/10 text-gray-500' : 'border-white/10 bg-white/[0.03] text-gray-200'}`}>
+    <div className={`flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[0.7813rem] ${hidden ? 'border-dashed border-white/10 text-gray-500' : 'border-white/10 bg-white/[0.03] text-gray-200'}`}>
       {item.kind === 'link'
         ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-2 hover:text-blue-300">{body}</a>
         : <button type="button" onClick={() => onDownload(item)} className="flex min-w-0 items-center gap-2 text-left hover:text-blue-300">{body}<Download className="h-3.5 w-3.5 flex-none opacity-60" /></button>}
       {canManage && (
         <span className="ml-1 flex flex-none items-center gap-1 border-l border-white/10 pl-2">
-          {hidden && item.aiReason && <span className="max-w-[180px] truncate text-[11px] italic text-gray-500" title={item.aiReason}>{item.aiReason}</span>}
+          {hidden && item.aiReason && <span className="max-w-[162px] truncate text-[0.6875rem] italic text-gray-500" title={item.aiReason}>{item.aiReason}</span>}
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (
             <>
               <button type="button" title={hidden ? 'Show to client' : 'Hide from client'} aria-label={hidden ? `Show ${item.name} to client` : `Hide ${item.name} from client`}
@@ -221,7 +221,7 @@ export const DeliverablesBar = ({ task, items, actions }) => {
   };
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-gray-400">
+      <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-wider text-gray-400">
         <Package className="h-3.5 w-3.5" /> Delivered
       </span>
       {files.length > 1 && (
@@ -240,7 +240,7 @@ export const DeliverableCount = ({ items }) => {
   const shown = items.filter((i) => i.shown !== false).length;
   if (!shown) return null;
   return (
-    <span className="inline-flex flex-none items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-blue-300" title={`${shown} delivered file${shown === 1 ? '' : 's'}`}>
+    <span className="inline-flex flex-none items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-blue-300" title={`${shown} delivered file${shown === 1 ? '' : 's'}`}>
       <Package className="h-3 w-3" /> {shown}
     </span>
   );

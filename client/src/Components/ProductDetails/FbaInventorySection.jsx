@@ -69,45 +69,45 @@ export default function FbaInventorySection({ asin }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.15 }}
-      className="bg-[#161b22] border border-[#30363d] rounded overflow-hidden"
+      className="bg-[#151922] border border-[#2E3542] rounded-[10px] overflow-hidden"
     >
-      <div className="bg-[#21262d] border-b border-[#30363d] px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Warehouse className="w-4 h-4 text-amber-400 shrink-0" />
+      <div className="border-b border-dashed border-[#3A4352] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <Warehouse className="w-5 h-5 text-[#F2686C] shrink-0" />
           <div>
-            <h2 className="text-sm font-bold text-gray-100">FBA inventory</h2>
-            <p className="text-[10px] text-gray-500">From last Amazon Inventory API sync for this marketplace</p>
+            <h2 className="m-0 mb-0.5 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">FBA inventory</h2>
+            <p className="m-0 text-[0.7719rem] text-[#6F7887]">From last Amazon Inventory API sync for this marketplace</p>
           </div>
         </div>
         {payload?.marketplaceId ? (
-          <span className="text-[10px] text-gray-500 font-mono">Marketplace {payload.marketplaceId}</span>
+          <span className="text-[0.75rem] text-[#6F7887]">Marketplace {payload.marketplaceId}</span>
         ) : null}
       </div>
 
-      <div className="p-3">
+      <div className="p-4">
         {loading && (
-          <div className="flex items-center justify-center gap-2 py-8 text-gray-400 text-sm">
+          <div className="flex items-center justify-center gap-2 py-8 text-[#9AA4B2] text-[0.875rem]">
             <Loader2 className="w-4 h-4 animate-spin" />
             Loading inventory…
           </div>
         )}
 
         {!loading && errorKind === 'not_found' && (
-          <p className="text-xs text-gray-500 py-4 text-center">
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">
             No FBA inventory snapshot for this ASIN yet. Run an inventory sync (or migration) for this marketplace, then refresh.
           </p>
         )}
 
         {!loading && errorKind === 'error' && (
-          <p className="text-xs text-red-400 py-4 text-center">Could not load FBA inventory. Try again later.</p>
+          <p className="text-[0.8125rem] text-[#F2686C] py-4 text-center">Could not load FBA inventory. Try again later.</p>
         )}
 
         {!loading && errorKind === 'invalid' && (
-          <p className="text-xs text-gray-500 py-4 text-center">Invalid ASIN.</p>
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">Invalid ASIN.</p>
         )}
 
         {!loading && errorKind === 'empty' && (
-          <p className="text-xs text-gray-500 py-4 text-center">Unexpected empty response.</p>
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">Unexpected empty response.</p>
         )}
 
         {!loading && hasSummary && (
@@ -115,7 +115,7 @@ export default function FbaInventorySection({ asin }) {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {[
                 { label: 'MSKUs', value: fmtNum(payload.summary.skuCount) },
-                { label: 'Fulfillable', value: fmtNum(payload.summary.totalFulfillable), highlight: 'text-green-400' },
+                { label: 'Fulfillable', value: fmtNum(payload.summary.totalFulfillable), highlight: 'text-[#12B76A]' },
                 { label: 'Total qty', value: fmtNum(payload.summary.totalQuantity) },
                 { label: 'Reserved', value: fmtNum(payload.summary.totalReserved) },
                 { label: 'Inbound', value: fmtNum(payload.summary.totalInbound) },
@@ -123,12 +123,12 @@ export default function FbaInventorySection({ asin }) {
               ].map((cell) => (
                 <div
                   key={cell.label}
-                  className="bg-[#21262d] border border-[#30363d] rounded px-2 py-2 text-center"
+                  className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-3 py-2.5 text-center"
                 >
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">{cell.label}</p>
+                  <p className="m-0 text-[0.8125rem] text-[#9AA4B2] mb-0.5">{cell.label}</p>
                   <p
-                    className={`text-sm font-bold tabular-nums ${cell.highlight || ''} ${
-                      cell.warn ? 'text-orange-400' : 'text-gray-100'
+                    className={`m-0 text-[1.25rem] leading-tight font-bold tabular-nums ${cell.highlight || ''} ${
+                      cell.warn ? 'text-[#F5A524]' : 'text-[#F8FAFC]'
                     }`}
                   >
                     {cell.value}
@@ -138,7 +138,7 @@ export default function FbaInventorySection({ asin }) {
             </div>
 
             {payload.summary?.latestFetchedAt && (
-              <p className="text-[10px] text-gray-500 mt-3">
+              <p className="text-[0.75rem] text-[#6F7887] mt-3">
                 Last synced: {fmtDateTime(payload.summary.latestFetchedAt)}
               </p>
             )}

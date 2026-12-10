@@ -24,19 +24,19 @@ export default function AdminUserProfile() {
   const [close, setClose] = useState(true);
 
   const [firstNameStatus, setFirstNameStatus] = useState(true);
-  const [firstNameColor, setFirstNameColor] = useState('#9ba3ad');
+  const [firstNameColor, setFirstNameColor] = useState('#9AA4B2');
 
   const [lastNameStatus, setLastNameStatus] = useState(true);
-  const [lastNameColor, setLastNameColor] = useState('#9ba3ad');
+  const [lastNameColor, setLastNameColor] = useState('#9AA4B2');
 
   const [phoneStatus, setPhoneStatus] = useState(true);
-  const [phoneColor, setPhoneColor] = useState('#9ba3ad');
+  const [phoneColor, setPhoneColor] = useState('#9AA4B2');
 
   const [whatsappStatus, setWhatsappStatus] = useState(true);
-  const [whatsappColor, setWhatsappColor] = useState('#9ba3ad');
+  const [whatsappColor, setWhatsappColor] = useState('#9AA4B2');
 
   const [emailStatus, setEmailStatus] = useState(true);
-  const [emailColor, setEmailColor] = useState('#9ba3ad');
+  const [emailColor, setEmailColor] = useState('#9AA4B2');
 
   const submitBtn = useRef(null);
 
@@ -54,11 +54,11 @@ export default function AdminUserProfile() {
     const namePattern = /^[A-Za-z\s]{2,}$/;
     if (!namePattern.test(value)) {
       setFirstNameStatus(false);
-      setFirstNameColor('#e74c3c');
+      setFirstNameColor('#E5484D');
       return false;
     } else {
       setFirstNameStatus(true);
-      setFirstNameColor('#27ae60');
+      setFirstNameColor('#12B76A');
       return true;
     }
   };
@@ -67,11 +67,11 @@ export default function AdminUserProfile() {
     const namePattern = /^[A-Za-z\s]{2,}$/;
     if (!namePattern.test(value)) {
       setLastNameStatus(false);
-      setLastNameColor('#e74c3c');
+      setLastNameColor('#E5484D');
       return false;
     } else {
       setLastNameStatus(true);
-      setLastNameColor('#27ae60');
+      setLastNameColor('#12B76A');
       return true;
     }
   };
@@ -80,11 +80,11 @@ export default function AdminUserProfile() {
     const phonePattern = /^\d{10}$/;
     if (!phonePattern.test(value)) {
       setPhoneStatus(false);
-      setPhoneColor('#e74c3c');
+      setPhoneColor('#E5484D');
       return false;
     } else {
       setPhoneStatus(true);
-      setPhoneColor('#27ae60');
+      setPhoneColor('#12B76A');
       return true;
     }
   };
@@ -93,11 +93,11 @@ export default function AdminUserProfile() {
     const whatsappPattern = /^\d{10}$/;
     if (!whatsappPattern.test(value)) {
       setWhatsappStatus(false);
-      setWhatsappColor('#e74c3c');
+      setWhatsappColor('#E5484D');
       return false;
     } else {
       setWhatsappStatus(true);
-      setWhatsappColor('#27ae60');
+      setWhatsappColor('#12B76A');
       return true;
     }
   };
@@ -106,11 +106,11 @@ export default function AdminUserProfile() {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(value)) {
       setEmailStatus(false);
-      setEmailColor('#e74c3c');
+      setEmailColor('#E5484D');
       return false;
     } else {
       setEmailStatus(true);
-      setEmailColor('#27ae60');
+      setEmailColor('#12B76A');
       return true;
     }
   };
@@ -187,9 +187,9 @@ export default function AdminUserProfile() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Admin Header */}
-      <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 rounded-3xl p-8 text-white">
+      <div className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[10px] p-8 text-white">
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[10px] flex items-center justify-center">
             <Crown className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -212,24 +212,24 @@ export default function AdminUserProfile() {
       </div>
 
       {/* Profile Form */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-8">
         <div className="flex items-center gap-3 mb-8">
-          <User className="w-6 h-6 text-purple-600" />
-          <h2 className="text-2xl font-bold text-gray-900">Personal Information</h2>
+          <User className="w-6 h-6 text-[#F2686C]" />
+          <h2 className="text-2xl font-bold text-[#F8FAFC]">Personal Information</h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Picture Section */}
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Profile Picture</h3>
+              <h3 className="text-lg font-semibold text-[#F8FAFC] mb-4">Profile Picture</h3>
               <ProfilePic />
               {!close && <Upload setClose={setClose} />}
               {image && <Preview image={image} setImage={setImage} setClose={setClose} />}
               
               <button
                 onClick={() => setClose(false)}
-                className="mt-4 flex items-center gap-2 mx-auto bg-purple-100 hover:bg-purple-200 text-purple-700 px-4 py-2 rounded-lg font-medium transition-colors"
+                className="mt-4 flex items-center gap-2 mx-auto bg-[#E5484D]/15 hover:bg-[#E5484D]/25 text-[#F2686C] px-4 py-2 rounded-lg font-medium transition-colors"
               >
                 <Edit3 className="w-4 h-4" />
                 Change Picture
@@ -237,23 +237,23 @@ export default function AdminUserProfile() {
             </div>
 
             {/* Agency Info */}
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-6">
-              <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <Building className="w-5 h-5 text-purple-600" />
+            <div className="bg-[#E5484D]/10 rounded-xl p-6">
+              <h4 className="font-bold text-[#F8FAFC] mb-4 flex items-center gap-2">
+                <Building className="w-5 h-5 text-[#F2686C]" />
                 Agency Status
               </h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Account Type</span>
-                  <span className="font-medium text-purple-900">Enterprise Admin</span>
+                  <span className="text-[#9AA4B2]">Account Type</span>
+                  <span className="font-medium text-[#F2686C]">Enterprise Admin</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Plan</span>
-                  <span className="font-medium text-purple-900">AGENCY</span>
+                  <span className="text-[#9AA4B2]">Plan</span>
+                  <span className="font-medium text-[#F2686C]">AGENCY</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Status</span>
-                  <span className="font-medium text-green-700">Active</span>
+                  <span className="text-[#9AA4B2]">Status</span>
+                  <span className="font-medium text-[#32D583]">Active</span>
                 </div>
               </div>
             </div>
@@ -265,7 +265,7 @@ export default function AdminUserProfile() {
               {/* Name Fields */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[#D5DAE1] mb-2">
                     First Name *
                   </label>
                   <div className="relative">
@@ -274,7 +274,7 @@ export default function AdminUserProfile() {
                       type="text"
                       value={firstname}
                       onChange={handleFirstNameChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: firstNameColor }}
                       placeholder="Enter your first name"
                       required
@@ -286,7 +286,7 @@ export default function AdminUserProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[#D5DAE1] mb-2">
                     Last Name *
                   </label>
                   <div className="relative">
@@ -295,7 +295,7 @@ export default function AdminUserProfile() {
                       type="text"
                       value={lastname}
                       onChange={handleLastNameChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: lastNameColor }}
                       placeholder="Enter your last name"
                       required
@@ -310,7 +310,7 @@ export default function AdminUserProfile() {
               {/* Contact Fields */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[#D5DAE1] mb-2">
                     Phone Number *
                   </label>
                   <div className="relative">
@@ -319,7 +319,7 @@ export default function AdminUserProfile() {
                       type="tel"
                       value={phone}
                       onChange={handlePhoneChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: phoneColor }}
                       placeholder="Enter 10-digit phone number"
                       required
@@ -331,7 +331,7 @@ export default function AdminUserProfile() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-[#D5DAE1] mb-2">
                     WhatsApp Number *
                   </label>
                   <div className="relative">
@@ -340,7 +340,7 @@ export default function AdminUserProfile() {
                       type="tel"
                       value={whatsapp}
                       onChange={handleWhatsappChange}
-                      className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: whatsappColor }}
                       placeholder="Enter WhatsApp number"
                       required
@@ -354,7 +354,7 @@ export default function AdminUserProfile() {
 
               {/* Email Field */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[#D5DAE1] mb-2">
                   Email Address *
                 </label>
                 <div className="relative">
@@ -363,7 +363,7 @@ export default function AdminUserProfile() {
                     type="email"
                     value={email}
                     onChange={handleEmailChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                    className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                     style={{ borderColor: emailColor }}
                     placeholder="Enter your email address"
                     required
@@ -380,7 +380,7 @@ export default function AdminUserProfile() {
                   ref={submitBtn}
                   type="submit"
                   disabled={loading}
-                  className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+                  className="flex items-center gap-2 bg-[#E5484D] hover:bg-[#DC3E42] disabled:opacity-60 text-white px-8 py-3 rounded-lg font-medium transition-colors"
                 >
                   {loading ? (
                     <>

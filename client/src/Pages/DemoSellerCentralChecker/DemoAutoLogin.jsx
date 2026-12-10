@@ -40,8 +40,8 @@ const DemoAutoLogin = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
-        <div className="text-center p-8 bg-[#161b22] border border-[#30363d] rounded-lg max-w-md">
+      <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
+        <div className="text-center p-8 bg-[#151922] border border-[#2E3542] rounded-lg max-w-md">
           <h2 className="text-lg font-bold text-red-400 mb-2">Demo Login Failed</h2>
           <p className="text-sm text-gray-400 mb-4">{error}</p>
           <button
@@ -56,7 +56,7 @@ const DemoAutoLogin = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+    <div className="min-h-screen bg-[#0E1116] flex items-center justify-center">
       <Loader />
     </div>
   );

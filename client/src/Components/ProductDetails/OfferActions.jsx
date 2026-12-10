@@ -102,13 +102,13 @@ const OfferActions = ({ sku }) => {
   };
 
   return (
-    <section className="rounded-xl border px-4 py-3 mb-4 flex flex-wrap items-center gap-3" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-label="Offer changes">
+    <section className="rounded-[10px] border border-dashed px-4 py-3 mb-4 flex flex-wrap items-center gap-3" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }} aria-label="Offer changes">
       {changeModal}
-      <span className="text-sm font-semibold mr-auto" style={{ color: COLORS.textPrimary }}>Offer</span>
+      <span className="text-[0.875rem] font-bold mr-auto" style={{ color: COLORS.textPrimary }}>Offer</span>
       {message && <span role="status" className="text-xs" style={{ color: COLORS.good }}>{message}</span>}
-      {canStock && <button type="button" onClick={() => setDialog('stock')} className="px-3 py-1.5 rounded-lg text-xs border" style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}>Update FBM stock</button>}
-      {canB2B && <button type="button" onClick={() => setDialog('b2b')} className="px-3 py-1.5 rounded-lg text-xs border" style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}>Business pricing</button>}
-      {canReplace && <button type="button" onClick={() => setDialog('replace')} className="px-3 py-1.5 rounded-lg text-xs border" style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}>Replace listing</button>}
+      {canStock && <button type="button" onClick={() => setDialog('stock')} className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]">Update FBM stock</button>}
+      {canB2B && <button type="button" onClick={() => setDialog('b2b')} className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]">Business pricing</button>}
+      {canReplace && <button type="button" onClick={() => setDialog('replace')} className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]">Replace listing</button>}
       {dialog === 'replace' && <ReplaceListingDialog sku={sku} onClose={() => setDialog(null)} onReview={(input) => run('listings.replace_listing', input)} />}
       {dialog === 'stock' && <StockDialog sku={sku} onCancel={() => setDialog(null)} onReview={(input) => run('listings.update_fbm_stock', input)} />}
       {dialog === 'b2b' && <B2BDialog sku={sku} onCancel={() => setDialog(null)} onReview={(input) => run('listings.set_b2b_pricing', input)} />}

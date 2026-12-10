@@ -13,8 +13,8 @@ import { addBrand } from '../../redux/slices/authSlice.js'
 // No need to fetch filtered metrics from API
 import PulseLoader from "react-spinners/PulseLoader";
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 
 import {
   subDays,
@@ -24,6 +24,11 @@ import {
   setMonth,
   setYear,
   startOfMonth,
+  startOfWeek,
+  startOfYear,
+  endOfMonth,
+  endOfWeek,
+  isSameDay,
   format,
 } from 'date-fns';
 import { parseLocalDate } from '../../utils/dateUtils.js';
@@ -54,17 +59,15 @@ function readPortalStyle(anchorRef, dropdownEl) {
   const r = anchorRef.current.getBoundingClientRect();
   const gap = 8;
   const edge = 8; // minimum distance from the viewport edges
-  const rightShift = 24; // nudges the dropdown further right relative to its anchor
   const viewportWidth = document.documentElement.clientWidth;
   const base = { position: 'fixed', top: r.bottom + gap, zIndex: 10050 };
   const width = dropdownEl?.offsetWidth;
   if (!width) {
-    // First paint, before the dropdown has been measured.
-    return { ...base, right: Math.max(edge, viewportWidth - r.right - rightShift), left: 'auto' };
+    // First paint, before the dropdown has been measured: already centred.
+    return { ...base, left: 0, right: 0, marginInline: 'auto', width: 'max-content' };
   }
-  // Right-align to the anchor, then clamp so the dropdown never leaves the viewport
-  // on either side (the Custom pane makes it much wider than the preset menu).
-  const preferredLeft = r.right + rightShift - width;
+  // Centred in the window, like Bid Bison's picker, and never past either edge.
+  const preferredLeft = (viewportWidth - width) / 2;
   const maxLeft = Math.max(edge, viewportWidth - width - edge);
   const left = Math.min(Math.max(edge, preferredLeft), maxLeft);
   return { ...base, left, right: 'auto' };
@@ -183,7 +186,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
    * even if Custom is the currently-applied mode (its row still shows a checkmark). */
   const [customPanelOpen, setCustomPanelOpen] = useState(false);
   /** Keeps split popover layout until custom panel exit animation finishes (avoids layout jump) */
-  const [splitLayout, setSplitLayout] = useState(false);
+  const [splitLayout, setSplitLayout] = useState(true);
 
   const dropdownRef = useRef(null);
   const [portalPosition, setPortalPosition] = useState(() => readPortalStyle(anchorRef));
@@ -360,9 +363,22 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         break;
       case 'custom':
         handleActive('custom');
-        setSplitLayout(true);
-        setCustomPanelOpen(true);
         break;
+      case 'yesterday':
+      case 'thisWeek':
+      case 'lastWeek':
+      case 'thisMonth':
+      case 'lastMonth':
+      case 'yearToDate':
+      case 'lifeTime': {
+        const [from, to] = presetRangeOf(type);
+        const range = { startDate: clampStart(from), endDate: to, key: 'selection' };
+        handleActive('custom');
+        setSelectedRange(range);
+        if (setSelectedPeriod) setSelectedPeriod(presetDefs.find((p) => p.id === type)?.label || 'Custom');
+        await applyDateRange(range, 'custom');
+        break;
+      }
       default:
         break;
     }
@@ -524,18 +540,52 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   };
 
   const handleRangeChange = (item) => {
-    // Only allow changes if in custom mode
-    if (customActive) {
-      setSelectedRange(item.selection);
-    }
+    // Picking dates in the calendar (always shown beside the presets, like Bid Bison) makes it a custom range.
+    setSelectedRange(item.selection);
+    if (!customActive) handleActive('custom');
   };
 
-  const presets = [
-    { id: 'last30', label: 'Last 30 days', active: thirtyDaysActive },
-    { id: 'last7', label: 'Last 7 days', active: sevenDaysActive },
-    { id: 'last14', label: 'Last 14 days', active: fourteenDaysActive },
-    { id: 'custom', label: 'Custom', active: customActive },
+  // The same nine presets as Bid Bison, every one counted back from the latest day that has data.
+  const latestDay = parseLocalDate(latestSelectableYmd);
+  const clampStart = (d) => (d < minimumDate ? minimumDate : d);
+  const presetRangeOf = (id) => {
+    const l = latestDay;
+    switch (id) {
+      case 'yesterday': return [l, l];
+      case 'last7': return [subDays(l, 6), l];
+      case 'thisWeek': return [startOfWeek(l), l];
+      case 'lastWeek': { const p = subDays(startOfWeek(l), 1); return [startOfWeek(p), endOfWeek(p)]; }
+      case 'last30': return [subDays(l, 29), l];
+      case 'thisMonth': return [startOfMonth(l), l];
+      case 'lastMonth': { const p = subMonths(l, 1); return [startOfMonth(p), endOfMonth(p)]; }
+      case 'yearToDate': return [startOfYear(l), l];
+      case 'lifeTime': return [minimumDate, l];
+      default: return null;
+    }
+  };
+  const matchesPreset = (id) => {
+    const r = presetRangeOf(id);
+    if (!r || !selectedRange?.startDate || !selectedRange?.endDate) return false;
+    return isSameDay(clampStart(r[0]), selectedRange.startDate) && isSameDay(r[1], selectedRange.endDate);
+  };
+  const presetDefs = [
+    { id: 'yesterday', label: 'Yesterday' },
+    { id: 'last7', label: 'Last 7 days' },
+    { id: 'thisWeek', label: 'This week' },
+    { id: 'lastWeek', label: 'Last week' },
+    { id: 'last30', label: 'Last 30 days' },
+    { id: 'thisMonth', label: 'This month' },
+    { id: 'lastMonth', label: 'Last month' },
+    { id: 'yearToDate', label: 'Year to date' },
+    { id: 'lifeTime', label: 'Life Time' },
   ];
+  const presets = presetDefs.map((p) => ({
+    ...p,
+    active: p.id === 'last30' ? thirtyDaysActive
+      : p.id === 'last7' ? sevenDaysActive
+        : customActive && matchesPreset(p.id),
+  }));
+  presets.push({ id: 'custom', label: 'Custom range', active: customActive && !presets.some((p) => p.active) });
 
   /** Apply in the same row as month/year dropdowns + arrows (navigatorRenderer API) */
   const customNavigatorRenderer = useCallback(
@@ -740,9 +790,9 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         aria-label="Date range"
         className={`ga-cal-popover ${splitLayout ? 'ga-cal-popover--split' : ''}`}
         transition={{ layout: gaCalLayoutSpring }}
-        style={{ borderRadius: 8 }}
+        style={{ borderRadius: 7.2 }}
       >
-        {!customPanelOpen && (
+        {(
           <div className="ga-cal-menu">
             {presets.map((p) => (
               <button
@@ -758,8 +808,6 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                 <span className="ga-cal-menuItemAffix">
                   {p.active ? (
                     <Check className="w-4 h-4" aria-hidden />
-                  ) : p.id === 'custom' ? (
-                    <ChevronRight className="w-4 h-4 opacity-50" aria-hidden />
                   ) : null}
                 </span>
               </button>
@@ -767,24 +815,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
           </div>
         )}
 
-        <AnimatePresence
-          onExitComplete={() => {
-            if (!customPanelOpen) setSplitLayout(false);
-          }}
-        >
-          {customPanelOpen && (
-            <motion.div
-              key="ga-cal-custom-pane"
-              className="ga-cal-customPane"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{
-                opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-                x: { ...gaCalLayoutSpring },
-              }}
-              style={{ transformOrigin: 'left center' }}
-            >
+        {(
+            <div className="ga-cal-customPane">
               <div className="ga-cal__rangePills ga-cal__rangePills--compact">
                 <div className="ga-cal__pill is-active">
                   <div className="ga-cal__pillLabel">From</div>
@@ -802,8 +834,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                   onChange={handleRangeChange}
                   moveRangeOnFirstSelection={false}
                   editableDateInputs
-                  rangeColors={['#3b82f6']}
-                  color="#3b82f6"
+                  rangeColors={['#E5484D']}
+                  color="#E5484D"
                   months={2}
                   direction="horizontal"
                   minDate={minimumDate}
@@ -814,19 +846,8 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                 />
               </div>
 
-              <div className="ga-cal__footer ga-cal__footer--custom ga-cal__footer--backOnly">
-                <button
-                  type="button"
-                  onClick={() => setCustomPanelOpen(false)}
-                  className="ga-cal__btn ga-cal__btn--ghost"
-                  disabled={Loader}
-                >
-                  Back
-                </button>
-              </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </motion.div>
     </motion.div>
   );

@@ -1,9 +1,40 @@
 import React, { useState, useCallback, memo } from 'react';
-import { Calendar, ChevronRight, AlertTriangle, ChevronDown, X } from 'lucide-react';
+import { Calendar, ChevronRight, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { COLORS } from '../../Components/Shared/index.js';
+
+// One colour per kind of event: Bid Bison red for holidays, info blue for sports, success green for "other".
+const TYPE_COLORS = {
+  holiday: '#E5484D',
+  sports: '#2E90FA',
+  awareness: '#C483CC',
+  other: '#12B76A',
+};
+const typeColor = (type) => TYPE_COLORS[type] || '#6F7887';
+
+const LEGEND = [
+  { type: 'holiday', label: 'Holiday' },
+  { type: 'sports', label: 'Sports' },
+  { type: 'awareness', label: 'Awareness' },
+  { type: 'other', label: 'Other' },
+];
+
+// Bid Bison's raised dashed box.
+const DASHED_BOX = { border: '1px dashed #3A4352', borderRadius: 7.2, background: COLORS.surfaceElevated };
+
+const Legend = ({ dot = 'w-3 h-3' }) => (
+  <div className="flex flex-wrap justify-center items-center gap-6">
+    {LEGEND.map(({ type, label }) => (
+      <div key={type} className="flex items-center gap-2">
+        <div className={`${dot} rounded-full`} style={{ background: TYPE_COLORS[type] }}></div>
+        <span className="text-[0.875rem] font-medium text-[#D5DAE1]">{label}</span>
+      </div>
+    ))}
+  </div>
+);
 
 // Move HolidayItem outside to prevent recreation on every render
-const HolidayItem = memo(({ holiday, idx, isAdditional = false, monthKey, getTypeColor }) => (
+const HolidayItem = memo(({ holiday, idx, isAdditional = false, monthKey }) => (
   <motion.div 
     key={`${monthKey}-${holiday.day}-${holiday.name}`} 
     initial={{ opacity: 0, x: isAdditional ? -20 : -10, height: isAdditional ? 0 : 'auto' }}
@@ -14,12 +45,15 @@ const HolidayItem = memo(({ holiday, idx, isAdditional = false, monthKey, getTyp
       delay: isAdditional ? idx * 0.08 : idx * 0.05,
       ease: "easeOut"
     }}
-    className="flex items-start gap-3 text-sm group hover:bg-gray-50/50 p-2 rounded-lg transition-colors duration-200 overflow-hidden"
+    className="flex items-start gap-3 text-[0.875rem] group hover:bg-[#1B202A] p-2 rounded-lg transition-colors duration-200 overflow-hidden"
   >
-    <span className={`${getTypeColor(holiday.type)} w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5 shadow-sm`}>
+    <span
+      className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[0.75rem] font-bold flex-shrink-0 mt-0.5 shadow-sm"
+      style={{ background: typeColor(holiday.type) }}
+    >
       {holiday.day}
     </span>
-    <span className="flex-1 text-gray-700 group-hover:text-gray-900 transition-colors duration-200">
+    <span className="flex-1 pt-1 text-[#D5DAE1] group-hover:text-[#F8FAFC] transition-colors duration-200">
       {holiday.name}
       {holiday.flag && <span className="ml-2">{holiday.flag}</span>}
     </span>
@@ -30,26 +64,6 @@ HolidayItem.displayName = 'HolidayItem';
 
 // Monthly Calendar Modal Component
 const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) => {
-  const getTypeColor = useCallback((type) => {
-    switch (type) {
-      case 'holiday': return 'bg-red-500';
-      case 'sports': return 'bg-blue-500';
-      case 'awareness': return 'bg-purple-500';
-      case 'other': return 'bg-green-500';
-      default: return 'bg-gray-500';
-    }
-  }, []);
-
-  const getTypeColorDot = useCallback((type) => {
-    switch (type) {
-      case 'holiday': return 'bg-red-500';
-      case 'sports': return 'bg-blue-500';
-      case 'awareness': return 'bg-purple-500';
-      case 'other': return 'bg-green-500';
-      default: return 'bg-gray-500';
-    }
-  }, []);
-
   // Create calendar grid for the month
   const createCalendarGrid = () => {
     const daysInMonth = new Date(2025, getMonthNumber(month), 0).getDate();
@@ -95,67 +109,68 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white rounded-xl shadow-2xl w-[900px] h-[700px] overflow-hidden"
+            exit={{ scale: 0.95, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="bg-[#151922] rounded-[10px] border border-[#2E3542] shadow-2xl w-[810px] max-w-full max-h-full overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white p-6 flex items-center justify-between">
+            <div className="px-6 py-5 flex items-start justify-between gap-4" style={{ borderBottom: '1px dashed #3A4352' }}>
               <div>
-                <h2 className="text-2xl font-bold">{month} 2025 ECOMMERCE HOLIDAYS</h2>
+                <h2 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC]">{month} 2025 Ecommerce Holidays</h2>
                 {data.theme && (
-                  <p className="text-slate-200 mt-1 italic">{data.theme}</p>
+                  <p className="m-0 mt-1 text-[0.875rem] text-[#9AA4B2]">{data.theme}</p>
                 )}
               </div>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-slate-600 rounded-lg transition-colors"
+                aria-label="Close"
+                className="p-2 text-[#9AA4B2] hover:text-[#F8FAFC] hover:bg-[#242A35] rounded-lg transition-colors"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Calendar Content */}
             <div className="p-6">
               {/* Calendar Grid */}
-              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-[#151922] rounded-lg border border-[#2E3542] overflow-hidden">
                 {/* Days of Week Header */}
-                <div className="grid grid-cols-7 bg-gray-800 text-white">
+                <div className="grid grid-cols-7 bg-[#1B202A] text-[#F8FAFC]">
                   {daysOfWeek.map(day => (
-                    <div key={day} className="px-4 py-3 text-center text-sm font-semibold">
-                      {day.slice(0, 3).toUpperCase()}
+                    <div key={day} className="px-4 py-3 text-center text-[0.875rem] font-semibold">
+                      {day.slice(0, 3)}
                     </div>
                   ))}
                 </div>
 
                 {/* Calendar Days */}
-                <div className="grid grid-cols-7 h-[400px]">
+                <div className="grid grid-cols-7">
                   {calendarDays.map((dayData, index) => (
                     <div
                       key={index}
-                      className={`border-r border-b border-gray-200 p-2 ${
-                        dayData.isEmpty ? 'bg-gray-50' : 'bg-white'
-                      } ${dayData.isWeekend ? 'bg-red-50' : ''}`}
+                      className={`border-t border-r border-[#2E3542] p-2 min-h-[64.8px] transition-colors ${
+                        dayData.isEmpty ? 'bg-[#1B202A]' : dayData.isWeekend ? 'bg-[#E5484D]/10' : 'bg-[#151922] hover:bg-[#1B202A]'
+                      }`}
                     >
                       {!dayData.isEmpty && (
                         <>
-                          <div className={`text-sm font-medium mb-1 ${
-                            dayData.isWeekend ? 'text-red-600' : 'text-gray-900'
+                          <div className={`text-[0.875rem] font-medium mb-1 ${
+                            dayData.isWeekend ? 'text-[#F2686C]' : 'text-[#F8FAFC]'
                           }`}>
                             {dayData.day}
                           </div>
                           {dayData.holiday && (
                             <div className="space-y-1">
                               <div className="flex items-start gap-1">
-                                <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${getTypeColorDot(dayData.holiday.type)}`}></div>
-                                <div className="text-xs text-gray-700 leading-tight">
+                                <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ background: typeColor(dayData.holiday.type) }}></div>
+                                <div className="text-[0.7813rem] text-[#D5DAE1] leading-tight">
                                   {dayData.holiday.name}
                                   {dayData.holiday.flag && <span className="ml-1">{dayData.holiday.flag}</span>}
                                 </div>
@@ -170,26 +185,9 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
               </div>
 
               {/* Legend */}
-              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 text-center">Event Types</h3>
-                <div className="flex flex-wrap justify-center items-center gap-6">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Holiday</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Sports</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Awareness</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-gray-700">Other</span>
-                  </div>
-                </div>
+              <div className="mt-6 p-4" style={DASHED_BOX}>
+                <h3 className="m-0 text-[1rem] font-bold text-[#F8FAFC] mb-3 text-center">Event Types</h3>
+                <Legend />
               </div>
             </div>
           </motion.div>
@@ -208,16 +206,6 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
   const additionalHolidays = data.holidays.slice(5);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const getTypeColor = useCallback((type) => {
-    switch (type) {
-      case 'holiday': return 'bg-red-500';
-      case 'sports': return 'bg-blue-500';
-      case 'awareness': return 'bg-purple-500';
-      case 'other': return 'bg-green-500';
-      default: return 'bg-gray-500';
-    }
-  }, []);
-
   const handleMonthClick = useCallback(() => {
     setIsModalOpen(true);
   }, []);
@@ -227,28 +215,21 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: index * 0.1 }}
-        className="bg-gradient-to-br from-white to-gray-50/50 rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 transform border border-gray-200/80 flex flex-col h-full"
-        style={{
-          boxShadow: `
-            0 10px 15px -3px rgba(0, 0, 0, 0.1),
-            0 4px 6px -2px rgba(0, 0, 0, 0.05),
-            inset 0 1px 0 rgba(255, 255, 255, 0.3)
-          `
-        }}
+        transition={{ duration: 0.4, delay: index * 0.06 }}
+        className="bg-[#151922] rounded-[10px] overflow-hidden transition-colors duration-200 hover:border-[#3A4352] border border-[#2E3542] flex flex-col h-full"
       >
-        <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white text-center py-4 px-4">
-          <h3 className="font-bold text-lg uppercase tracking-wide">{month}</h3>
+        <div className="px-5 py-4" style={{ borderBottom: '1px dashed #3A4352' }}>
+          <h3 className="m-0 font-bold text-[1.0563rem] leading-tight text-[#F8FAFC]">{month}</h3>
         </div>
-        <div className="p-6 flex-1 flex flex-col">
+        <div className="p-5 flex-1 flex flex-col">
           {data.theme && (
-            <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200/50">
-              <p className="text-sm font-semibold text-blue-800 text-center italic">
+            <div className="mb-4 px-3 py-2.5" style={{ ...DASHED_BOX, background: 'rgba(229, 72, 77, 0.08)' }}>
+              <p className="m-0 text-[0.875rem] font-semibold text-[#F2686C] text-center">
                 {data.theme}
               </p>
             </div>
           )}
-          <div className="space-y-3 mb-6 flex-1">
+          <div className="space-y-1 mb-5 flex-1">
             {/* Initial 5 holidays - always visible */}
             {initialHolidays.map((holiday, idx) => (
               <HolidayItem 
@@ -256,7 +237,6 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                 holiday={holiday} 
                 idx={idx} 
                 monthKey={monthKey}
-                getTypeColor={getTypeColor}
               />
             ))}
             
@@ -273,7 +253,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                   }}
                   className="overflow-hidden"
                 >
-                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                  <div className="space-y-1 pt-2" style={{ borderTop: '1px dashed #3A4352' }}>
                     {additionalHolidays.map((holiday, idx) => (
                       <HolidayItem 
                         key={`additional-${monthKey}-${idx}`} 
@@ -281,7 +261,6 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                         idx={idx} 
                         isAdditional={true}
                         monthKey={monthKey}
-                        getTypeColor={getTypeColor}
                       />
                     ))}
                   </div>
@@ -295,11 +274,9 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                 animate={{ opacity: 1 }}
                 className="text-center pt-2"
               >
-                <motion.button
+                <button
                   onClick={() => onToggleExpansion(monthKey)}
-                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-[0.875rem] font-semibold text-[#F2686C] hover:bg-[#E5484D]/10 rounded-lg transition-colors duration-200"
                 >
                   <span>{isExpanded ? 'Show Less' : `+${data.holidays.length - 5} more holidays`}</span>
                   <motion.div
@@ -308,14 +285,14 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
                   >
                     <ChevronDown className="w-4 h-4" />
                   </motion.div>
-                </motion.button>
+                </button>
               </motion.div>
             )}
           </div>
-          <div className="mt-auto pt-6">
+          <div className="mt-auto pt-4">
             <button
               onClick={handleMonthClick}
-              className="w-full bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white text-[0.875rem] font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
             >
               <span>View Calendar</span>
               <ChevronRight className="w-4 h-4" />
@@ -512,79 +489,46 @@ const EcommerceHolidaysCalendar = () => {
     { month: "December", monthKey: "december", data: holidayData.december, index: 11 }
   ];
 
-    return (
-    <div className="min-h-screen bg-gray-50/50">
-      {/* Header Section */}
-      <div className='bg-white border-b border-gray-200/80 sticky top-0 z-40'>
-        <div className='px-4 lg:px-6 py-4'>
-          <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
-            <div className='flex items-center gap-4'>
-              <div>
-                <h1 className='text-2xl font-bold text-gray-900'>Ecommerce Calendar</h1>
-                <p className='text-sm text-gray-600 mt-1'>Plan your marketing campaigns around key ecommerce holidays and events</p>
-        </div>
-              <div className='hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-medium'>
-                <Calendar className='w-2 h-2' />
-                2025 Calendar
-              </div>
-            </div>
+  return (
+    <div className="min-h-screen bg-[#0E1116] p-2 md:p-3 font-sans overflow-x-hidden">
+      <div>
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
+          <div>
+            <h1 className="m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]">Ecommerce Calendar</h1>
+            <p className="m-0 text-[0.875rem] text-[#9AA4B2]">Plan your marketing campaigns around key ecommerce holidays and events</p>
+          </div>
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[0.8125rem] font-semibold flex-shrink-0" style={{ background: 'rgba(18, 183, 106, 0.14)', color: '#12B76A' }}>
+            <Calendar className="w-3.5 h-3.5" />
+            2025 Calendar
           </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <div className='overflow-y-auto' style={{ height: 'calc(100vh - 120px)' }}>
-        <div className='px-4 lg:px-6 py-6 pb-20'>
-          {/* Calendar Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-            {months.map(({ month, monthKey, data, index }) => (
-              <MonthCard
-                key={monthKey}
-                month={month}
-                monthKey={monthKey}
-                data={data}
-                index={index}
-                isExpanded={expandedMonths[monthKey] || false}
-                onToggleExpansion={toggleMonthExpansion}
-              />
-            ))}
+        {/* Calendar Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-6">
+          {months.map(({ month, monthKey, data, index }) => (
+            <MonthCard
+              key={monthKey}
+              month={month}
+              monthKey={monthKey}
+              data={data}
+              index={index}
+              isExpanded={expandedMonths[monthKey] || false}
+              onToggleExpansion={toggleMonthExpansion}
+            />
+          ))}
         </div>
-        
-          {/* Legend */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 1.2 }}
-            className="bg-gradient-to-br from-white to-gray-50/50 rounded-xl shadow-lg border border-gray-200/80 p-6"
-            style={{
-              boxShadow: `
-                0 10px 15px -3px rgba(0, 0, 0, 0.1),
-                0 4px 6px -2px rgba(0, 0, 0, 0.05),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3)
-              `
-            }}
-          >
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Event Types</h3>
-            <div className="flex flex-wrap justify-center items-center gap-6">
-          <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-red-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Holiday</span>
-          </div>
-          <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-blue-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Sports</span>
-          </div>
-          <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-purple-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Awareness</span>
-          </div>
-          <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-green-500 rounded-full shadow-sm"></div>
-                <span className="text-sm font-medium text-gray-700">Other</span>
-              </div>
-          </div>
-          </motion.div>
-        </div>
+
+        {/* Legend */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.6 }}
+          className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-5 mb-6"
+        >
+          <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-4 text-center">Event Types</h3>
+          <Legend dot="w-3.5 h-3.5" />
+        </motion.div>
       </div>
     </div>
   );

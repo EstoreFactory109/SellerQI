@@ -3,8 +3,8 @@ import React from 'react';
 export default function ReasonCard({ label, selected, onSelect }) {
   return (
     <label
-      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-        selected ? 'bg-blue-500/10 border-blue-500/50' : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58]'
+      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all duration-200 ${
+        selected ? 'bg-[#E5484D]/10 border-[#E5484D]/60' : 'bg-[#1B202A] border-dashed border-[#3A4352] hover:border-[#E5484D]/60'
       }`}
     >
       <input
@@ -12,9 +12,9 @@ export default function ReasonCard({ label, selected, onSelect }) {
         name="cancel-reason"
         checked={selected}
         onChange={onSelect}
-        className="accent-blue-500 w-4 h-4"
+        className="accent-[#E5484D] w-4 h-4"
       />
-      <span className="text-sm text-gray-200">{label}</span>
+      <span className="text-[0.875rem] text-[#F8FAFC]">{label}</span>
     </label>
   );
 }

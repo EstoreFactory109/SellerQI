@@ -9,7 +9,7 @@ import { COLORS } from '../../Components/Shared/index.js';
 import stripeService from '../../services/stripeService.js';
 import { esfAccessShared } from '../../redux/slices/authSlice.js';
 import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
-import esfLogo from '../../assets/Logo/esf-logo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 import videoThumbnail from '../../assets/esf-access/video-thumbnail.jpg';
 import step1 from '../../assets/esf-access/step-1-settings.png';
 import step2 from '../../assets/esf-access/step-2-inventory.png';
@@ -37,13 +37,13 @@ const DASHBOARD = '/seller-central-checker/dashboard';
 const SUPPORT_EMAIL = 'support@sellerqi.com';
 
 // The same red-to-orange as the Fix it buttons on the Tasks page.
-const BRAND_GRADIENT = 'linear-gradient(135deg, #EF4444, #F97316)';
-const BRAND_SHADOW = '0 10px 28px -10px rgba(239,68,68,.75)';
+const BRAND_GRADIENT = '#E5484D';
+const BRAND_SHADOW = '0 10px 28px -10px rgba(229, 72, 77,.75)';
 
 const Edit = () => (
   <strong
-    className="rounded px-1.5 py-0.5 text-[13px] font-semibold"
-    style={{ background: 'rgba(59,130,246,.16)', color: '#93C5FD' }}
+    className="rounded px-1.5 py-0.5 text-[0.8125rem] font-semibold"
+    style={{ background: 'rgba(229, 72, 77,.16)', color: '#FDA29B' }}
   >
     Edit
   </strong>
@@ -89,24 +89,24 @@ function Progress({ shared }) {
           {i > 0 && (
             <span
               aria-hidden="true"
-              className="absolute right-1/2 top-[15px] h-0.5 w-full -translate-y-1/2"
+              className="absolute right-1/2 top-[13.5px] h-0.5 w-full -translate-y-1/2"
               style={{ background: node.state === 'todo' ? COLORS.border : nodes[i - 1].state === 'done' ? COLORS.good : COLORS.border }}
             />
           )}
           <span
-            className={`relative z-10 flex h-[30px] w-[30px] items-center justify-center rounded-full text-xs font-bold ${node.state === 'current' ? 'motion-safe:animate-pulse' : ''}`}
+            className={`relative z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full text-xs font-bold ${node.state === 'current' ? 'motion-safe:animate-pulse' : ''}`}
             style={
               node.state === 'done'
-                ? { background: COLORS.good, color: '#04120A' }
+                ? { background: COLORS.good, color: '#fff' }
                 : node.state === 'current'
-                  ? { background: BRAND_GRADIENT, color: '#fff', boxShadow: '0 0 0 4px rgba(239,68,68,.18)' }
+                  ? { background: BRAND_GRADIENT, color: '#fff', boxShadow: '0 0 0 4px rgba(229, 72, 77,.18)' }
                   : { background: COLORS.surfaceElevated, color: COLORS.textMuted, border: `1px solid ${COLORS.borderStrong}` }
             }
           >
             {node.state === 'done' ? <Check size={16} strokeWidth={3} /> : i + 1}
           </span>
           <span
-            className="mt-2 text-[12px] font-semibold"
+            className="mt-2 text-[0.75rem] font-semibold"
             style={{ color: node.state === 'todo' ? COLORS.textMuted : COLORS.textPrimary }}
           >
             {node.label}
@@ -121,11 +121,11 @@ function Progress({ shared }) {
 function Screenshot({ step, onZoom }) {
   return (
     <div className="overflow-hidden rounded-xl border" style={{ borderColor: COLORS.border, background: '#fff' }}>
-      <div className="flex items-center gap-1.5 border-b px-3 py-2" style={{ background: '#F1F3F7', borderColor: '#E2E6EE' }}>
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#FF5F57' }} />
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#FEBC2E' }} />
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#28C840' }} />
-        <span className="ml-2 truncate text-[11px] font-medium" style={{ color: '#6B7486' }}>Amazon Seller Central</span>
+      <div className="flex items-center gap-1.5 border-b px-3 py-2" style={{ background: '#F1F3F7', borderColor: '#D5DAE1' }}>
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#E5484D' }} />
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#FDB022' }} />
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#12B76A' }} />
+        <span className="ml-2 truncate text-[0.6875rem] font-medium" style={{ color: '#6F7887' }}>Amazon Seller Central</span>
       </div>
       <button
         type="button"
@@ -135,8 +135,8 @@ function Screenshot({ step, onZoom }) {
       >
         <img src={step.image} alt={step.alt} loading="lazy" className="block h-auto w-full rounded-md" />
         <span
-          className="absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-          style={{ background: 'rgba(11,14,20,.85)', color: '#fff' }}
+          className="absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          style={{ background: 'rgba(14, 17, 22,.85)', color: '#fff' }}
         >
           <Maximize2 size={12} /> Enlarge
         </span>
@@ -187,35 +187,27 @@ export default function FixItShareAccess() {
   };
 
   const tabStyle = (on) => (on
-    ? { background: COLORS.surfaceElevated, color: COLORS.textPrimary, boxShadow: '0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06)' }
+    ? { background: COLORS.accent, color: '#fff', boxShadow: '0 1px 4px rgba(0,0,0,.35)' }
     : { background: 'transparent', color: COLORS.textSecondary });
 
   const doneCount = doneSteps.size;
 
   return (
     <div className="relative min-h-screen overflow-x-hidden" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
-      {/* Soft ambient glow behind the header, like the Fix it cards */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-        style={{ background: 'radial-gradient(55% 70% at 12% 0%, rgba(239,68,68,.17), transparent 70%), radial-gradient(45% 65% at 92% 0%, rgba(59,130,246,.15), transparent 70%)' }}
-      />
 
-      <div className="relative mx-auto max-w-[920px] px-4 pb-48 pt-7 sm:px-6">
+      <div className="relative mx-auto max-w-[828px] px-4 pb-48 pt-7 sm:px-6">
         {/* Brand header: SellerQI × eStore Factory */}
         <header className="mb-7 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={sellerQILogo} alt="SellerQI" className="h-6 w-auto sm:h-7" />
             <span aria-hidden="true" className="text-lg font-light" style={{ color: COLORS.textMuted }}>×</span>
-            <span className="flex items-center rounded-lg bg-white px-2.5 py-1.5">
-              <img src={esfLogo} alt="eStore Factory" className="h-[18px] w-auto sm:h-5" />
-            </span>
+            <img src={esfLogo} alt="eStore Factory" className="h-[14.4px] w-auto sm:h-[18px]" />
           </div>
           <span
-            className="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider sm:inline-flex"
             style={{ borderColor: COLORS.border, background: COLORS.surface, color: COLORS.textSecondary }}
           >
-            <Sparkles size={12} style={{ color: '#F97316' }} /> Client onboarding
+            <Sparkles size={12} style={{ color: '#F79009' }} /> Client onboarding
           </span>
         </header>
 
@@ -223,7 +215,7 @@ export default function FixItShareAccess() {
           <div
             role="status"
             className="mb-4 flex items-start gap-3 rounded-xl border px-4 py-3"
-            style={{ borderColor: 'rgba(34,197,94,.35)', background: 'rgba(34,197,94,.10)' }}
+            style={{ borderColor: 'rgba(18, 183, 106,.35)', background: 'rgba(18, 183, 106,.10)' }}
           >
             <CheckCircle2 size={20} className="mt-0.5 flex-shrink-0" style={{ color: COLORS.good }} />
             <p className="m-0 text-sm leading-relaxed" style={{ color: COLORS.textPrimary }}>
@@ -237,18 +229,18 @@ export default function FixItShareAccess() {
         <section
           className="relative mb-4 overflow-hidden rounded-2xl border"
           style={{
-            borderColor: 'rgba(239,68,68,.35)',
-            background: 'linear-gradient(135deg, rgba(239,68,68,.14) 0%, rgba(21,26,35,1) 48%, rgba(21,26,35,1) 100%)',
-            boxShadow: '0 12px 40px -14px rgba(239,68,68,.35)',
+            borderColor: 'rgba(229, 72, 77,.35)',
+            background: 'linear-gradient(135deg, rgba(229, 72, 77,.14) 0%, rgba(21, 25, 34,1) 48%, rgba(21, 25, 34,1) 100%)',
+            boxShadow: '0 12px 40px -14px rgba(229, 72, 77,.35)',
           }}
         >
-          <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #EF4444, #F97316)' }} />
+          <div className="absolute inset-x-0 top-0 h-1" style={{ background: '#E5484D' }} />
           <div className="grid gap-7 px-5 pb-6 pt-7 sm:px-7 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div className="min-w-0">
-              <h1 className="m-0 text-[28px] font-extrabold leading-[1.15] tracking-tight sm:text-[36px]">
-                Share your Seller Central access with <span style={{ color: '#F97316' }}>eStore Factory</span>
+              <h1 className="m-0 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.25rem]">
+                Share your Seller Central access with <span style={{ color: '#F79009' }}>eStore Factory</span>
               </h1>
-              <p className="m-0 mt-3 max-w-[520px] text-[15px] leading-relaxed sm:text-base" style={{ color: COLORS.textSecondary }}>
+              <p className="m-0 mt-3 max-w-[468px] text-[0.9375rem] leading-relaxed sm:text-base" style={{ color: COLORS.textSecondary }}>
                 It only takes a couple of minutes. Open the page below to get started, then either follow the steps or watch the quick video.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -263,7 +255,7 @@ export default function FixItShareAccess() {
                 ))}
               </div>
             </div>
-            <div className="rounded-xl border px-4 py-5" style={{ borderColor: COLORS.border, background: 'rgba(11,14,20,.55)' }}>
+            <div className="rounded-xl border px-4 py-5" style={{ borderColor: COLORS.border, background: 'rgba(14, 17, 22,.55)' }}>
               <Progress shared={Boolean(sharedAt)} />
             </div>
           </div>
@@ -273,7 +265,7 @@ export default function FixItShareAccess() {
           <p
             role="status"
             className="m-0 mb-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm"
-            style={{ borderColor: 'rgba(34,197,94,.35)', background: 'rgba(34,197,94,.10)', color: COLORS.textPrimary }}
+            style={{ borderColor: 'rgba(18, 183, 106,.35)', background: 'rgba(18, 183, 106,.10)', color: COLORS.textPrimary }}
           >
             <CheckCircle2 size={18} className="flex-shrink-0" style={{ color: COLORS.good }} />
             You marked this as completed on {formatDay(sharedAt)}. Our team has been told.
@@ -286,9 +278,9 @@ export default function FixItShareAccess() {
           style={{ borderColor: COLORS.border, background: COLORS.surface }}
         >
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#F97316' }}>Start here</div>
-            <p className="m-0 mt-1 text-[15px] font-semibold">Open Amazon's authorization page</p>
-            <p className="m-0 mt-1 text-[13px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+            <div className="text-[0.6875rem] font-bold uppercase tracking-wider" style={{ color: '#F79009' }}>Start here</div>
+            <p className="m-0 mt-1 text-[0.9375rem] font-semibold">Open Amazon's authorization page</p>
+            <p className="m-0 mt-1 text-[0.8125rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>
               It opens in a new tab. Come back here once you have clicked Authorize.
             </p>
           </div>
@@ -296,7 +288,7 @@ export default function FixItShareAccess() {
             href={AUTHORIZATION_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-bold text-white transition-transform hover:scale-[1.02] active:scale-[.99]"
+            className="group inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-[0.9375rem] font-bold text-white transition-transform hover:scale-[1.02] active:scale-[.99]"
             style={{ background: BRAND_GRADIENT, boxShadow: BRAND_SHADOW }}
           >
             Open the authorization page
@@ -305,13 +297,13 @@ export default function FixItShareAccess() {
         </section>
 
         {/* Steps or video */}
-        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-xl border p-1" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-[10px] border p-1" style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border }}>
           <button type="button" role="tab" aria-selected={tab === 'steps'} onClick={() => setTab('steps')}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors" style={tabStyle(tab === 'steps')}>
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[0.875rem] font-semibold transition-colors" style={tabStyle(tab === 'steps')}>
             <ListChecks size={16} aria-hidden="true" /> Follow the steps
           </button>
           <button type="button" role="tab" aria-selected={tab === 'video'} onClick={() => setTab('video')}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors" style={tabStyle(tab === 'video')}>
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[0.875rem] font-semibold transition-colors" style={tabStyle(tab === 'video')}>
             <PlayCircle size={16} aria-hidden="true" /> Watch the video
           </button>
         </div>
@@ -326,11 +318,11 @@ export default function FixItShareAccess() {
               className="group relative block aspect-video w-full bg-cover bg-center"
               style={{ backgroundImage: `url(${videoThumbnail})` }}
             >
-              <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,14,20,.05) 40%, rgba(11,14,20,.55) 100%)' }} />
+              <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14, 17, 22,.05) 40%, rgba(14, 17, 22,.55) 100%)' }} />
               <span
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform group-hover:scale-110"
-                style={{ background: BRAND_GRADIENT, boxShadow: '0 0 0 10px rgba(239,68,68,.22), 0 16px 36px -8px rgba(239,68,68,.8)' }}
+                className="absolute left-1/2 top-1/2 flex h-[68.4px] w-[68.4px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform group-hover:scale-110"
+                style={{ background: BRAND_GRADIENT, boxShadow: '0 0 0 10px rgba(229, 72, 77,.22), 0 16px 36px -8px rgba(229, 72, 77,.8)' }}
               >
                 <span className="ml-1 h-0 w-0" style={{ borderTop: '14px solid transparent', borderBottom: '14px solid transparent', borderLeft: '22px solid #fff' }} />
               </span>
@@ -345,7 +337,7 @@ export default function FixItShareAccess() {
             {/* Your own checklist */}
             <div className="mb-5 flex items-center gap-3 rounded-xl border px-4 py-3" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-3 text-[12px] font-semibold">
+                <div className="flex items-baseline justify-between gap-3 text-[0.75rem] font-semibold">
                   <span style={{ color: COLORS.textSecondary }}>Tick each step off as you go</span>
                   <span className="tabular-nums" style={{ color: doneCount === STEPS.length ? COLORS.good : COLORS.textPrimary }}>
                     {doneCount} of {STEPS.length} done
@@ -367,19 +359,19 @@ export default function FixItShareAccess() {
                   <li key={step.title} className="flex gap-3 sm:gap-5">
                     <div className="flex w-9 flex-shrink-0 flex-col items-center sm:w-10">
                       <span
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-[15px] font-bold text-white sm:h-10 sm:w-10"
-                        style={done ? { background: COLORS.good, color: '#04120A' } : { background: BRAND_GRADIENT, boxShadow: BRAND_SHADOW }}
+                        className="flex h-9 w-9 items-center justify-center rounded-full text-[0.9375rem] font-bold text-white sm:h-10 sm:w-10"
+                        style={done ? { background: COLORS.good, color: '#fff' } : { background: BRAND_GRADIENT, boxShadow: BRAND_SHADOW }}
                       >
                         {done ? <Check size={18} strokeWidth={3} /> : i + 1}
                       </span>
-                      {i < STEPS.length - 1 && <span className="mt-2 w-0.5 flex-1 rounded-full" style={{ background: done ? 'rgba(34,197,94,.45)' : COLORS.border }} />}
+                      {i < STEPS.length - 1 && <span className="mt-2 w-0.5 flex-1 rounded-full" style={{ background: done ? 'rgba(18, 183, 106,.45)' : COLORS.border }} />}
                     </div>
                     <article
                       className="min-w-0 flex-1 rounded-2xl border p-4 transition-colors sm:p-5"
-                      style={{ borderColor: done ? 'rgba(34,197,94,.35)' : COLORS.border, background: COLORS.surface }}
+                      style={{ borderColor: done ? 'rgba(18, 183, 106,.35)' : COLORS.border, background: COLORS.surface }}
                     >
                       <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
-                        <h3 className="m-0 text-[18px] font-bold leading-snug">{step.title}</h3>
+                        <h3 className="m-0 text-[1.125rem] font-bold leading-snug">{step.title}</h3>
                         <button
                           type="button"
                           aria-pressed={done}
@@ -387,13 +379,13 @@ export default function FixItShareAccess() {
                           onClick={() => toggleStep(i)}
                           className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
                           style={done
-                            ? { borderColor: 'rgba(34,197,94,.45)', background: 'rgba(34,197,94,.14)', color: '#86EFAC' }
+                            ? { borderColor: 'rgba(18, 183, 106,.45)', background: 'rgba(18, 183, 106,.14)', color: '#6CE9A6' }
                             : { borderColor: COLORS.borderStrong, background: 'transparent', color: COLORS.textSecondary }}
                         >
                           <Check size={13} strokeWidth={3} /> {done ? 'Done' : 'Mark done'}
                         </button>
                       </div>
-                      <p className="m-0 mb-4 text-[15px] leading-relaxed" style={{ color: COLORS.textSecondary }}>{step.body}</p>
+                      <p className="m-0 mb-4 text-[0.9375rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>{step.body}</p>
                       <Screenshot step={step} onZoom={setZoom} />
                     </article>
                   </li>
@@ -405,7 +397,7 @@ export default function FixItShareAccess() {
 
         <div className="mt-10 flex items-center gap-3 rounded-xl border px-4 py-3.5" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
           <LifeBuoy size={18} className="flex-shrink-0" style={{ color: COLORS.accent }} />
-          <p className="m-0 text-[13px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+          <p className="m-0 text-[0.8125rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>
             Stuck on a step? Write to{' '}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold underline-offset-2 hover:underline" style={{ color: COLORS.textPrimary }}>{SUPPORT_EMAIL}</a>
             {' '}and we'll help you through it.
@@ -414,9 +406,9 @@ export default function FixItShareAccess() {
       </div>
 
       {/* Always in reach: tell us when you're done */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-xl" style={{ background: 'rgba(11,14,20,.88)', borderColor: COLORS.border }}>
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(249,115,22,.7), transparent)' }} />
-        <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-xl" style={{ background: 'rgba(14, 17, 22,.88)', borderColor: COLORS.border }}>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(247, 144, 9,.7), transparent)' }} />
+        <div className="mx-auto flex max-w-[828px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="m-0 text-sm font-semibold">
               {sharedAt ? 'Access already shared' : 'Done all the steps and clicked Authorize?'}
@@ -431,7 +423,7 @@ export default function FixItShareAccess() {
           </div>
           <div className="flex items-center gap-4">
             {sharedAt ? (
-              <button type="button" onClick={goToDashboard} className="rounded-xl px-5 py-2.5 text-sm font-bold" style={{ background: COLORS.accent, color: '#061021' }}>
+              <button type="button" onClick={goToDashboard} className="rounded-xl px-5 py-2.5 text-sm font-bold" style={{ background: COLORS.accent, color: '#fff' }}>
                 Go to Dashboard
               </button>
             ) : (
@@ -443,8 +435,8 @@ export default function FixItShareAccess() {
                   type="button"
                   onClick={complete}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-[15px] font-bold transition-transform hover:scale-[1.02] active:scale-[.99] disabled:opacity-60 disabled:hover:scale-100"
-                  style={{ background: 'linear-gradient(135deg, #22C55E, #16A34A)', color: '#04120A', boxShadow: '0 10px 26px -10px rgba(34,197,94,.7)' }}
+                  className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-[0.9375rem] font-bold transition-transform hover:scale-[1.02] active:scale-[.99] disabled:opacity-60 disabled:hover:scale-100"
+                  style={{ background: 'linear-gradient(135deg, #12B76A, #039855)', color: '#fff', boxShadow: '0 10px 26px -10px rgba(18, 183, 106,.7)' }}
                 >
                   {saving ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} />}
                   Completed
@@ -461,7 +453,7 @@ export default function FixItShareAccess() {
           aria-modal="true"
           aria-label={zoom.alt}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
-          style={{ background: 'rgba(5,8,14,.88)' }}
+          style={{ background: 'rgba(14, 17, 22,.88)' }}
           onClick={() => setZoom(null)}
         >
           <button

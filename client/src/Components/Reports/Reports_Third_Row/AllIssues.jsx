@@ -29,7 +29,7 @@ const AllIssues = () => {
         type: "donut",
       },
       labels: LableData, 
-      colors:["#fad12a", "#b92533", "#ff6b35", "#90acc7", "#05724e", "#333651"],
+      colors:["#FDB022", "#b92533", "#F79009", "#9AA4B2", "#027A48", "#2E3542"],
       
       legend: {
         show: false// Hides legend globally
@@ -79,7 +79,7 @@ const AllIssues = () => {
   
   return (
    <>
-     <div className='w-full h-full bg-white p-3  rounded-md'>
+     <div className='w-full h-full bg-[#151922] p-3  rounded-md'>
           <div className='w-full h-[58%] '>
             <div className='w-full flex items-center justify-between'>
               
@@ -88,14 +88,14 @@ const AllIssues = () => {
               <div className='relative flex justify-center items-center'>
                 <Chart options={chartData.options} series={chartData.series} type="donut" width={200} height={200} />
                 <div className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center pointer-events-none'>
-                  <div className='text-3xl font-bold text-gray-900'>{totalErrors}</div>
-                  <div className='text-xs font-normal text-red-600'>ERRORS</div>
+                  <div className='text-3xl font-bold text-[#F8FAFC]'>{totalErrors}</div>
+                  <div className='text-xs font-normal text-[#F2686C]'>ERRORS</div>
                 </div>
               </div>
               <ul className='w-[50%]  py-4 pr-3'>
                 <li className='flex w-full items-center justify-between text-sm mb-3'>
                   <div className='flex items-center gap-2'>
-                    <div className='w-3 h-3 rounded-full bg-[#fad12a]' ></div>
+                    <div className='w-3 h-3 rounded-full bg-[#FDB022]' ></div>
                     <p className='mr-5'>{LableData[0]}</p>
                   </div>
                   <p>{seriesData[0] || 0}</p>
@@ -109,28 +109,28 @@ const AllIssues = () => {
                 </li>
                 <li className='flex w-full items-center justify-between text-sm mb-3'>
                   <div className='flex items-center gap-2'>
-                    <div className='w-3 h-3 rounded-full bg-[#ff6b35]' ></div>
+                    <div className='w-3 h-3 rounded-full bg-[#F79009]' ></div>
                     <p className='mr-5'>{LableData[2]}</p>
                   </div>
                   <p>{seriesData[2] || 0}</p>
                 </li>
                 <li className='flex w-full items-center justify-between text-sm mb-3'>
                   <div className='flex items-center gap-2'>
-                    <div className='w-3 h-3 rounded-full bg-[#90acc7]' ></div>
+                    <div className='w-3 h-3 rounded-full bg-[#9AA4B2]' ></div>
                     <p className='mr-5'>{LableData[3]}</p>
                   </div>
                   <p>{seriesData[3] || 0}</p>
                 </li>
                 <li className='flex w-full items-center justify-between text-sm mb-3'>
                   <div className='flex items-center gap-2'>
-                    <div className='w-3 h-3 rounded-full bg-[#05724e]' ></div>
+                    <div className='w-3 h-3 rounded-full bg-[#027A48]' ></div>
                     <p className='mr-5'>{LableData[4]}</p>
                   </div>
                   <p>{seriesData[4] || 0}</p>
                 </li>
                 <li className='flex w-full items-center justify-between text-sm'>
                   <div className='flex items-center gap-2'>
-                    <div className='w-3 h-3 rounded-full bg-[#333651]' ></div>
+                    <div className='w-3 h-3 rounded-full bg-[#2E3542]' ></div>
                     <p className='mr-5'>{LableData[5]}</p>
                   </div>
                   <p>{seriesData[5] || 0}</p>

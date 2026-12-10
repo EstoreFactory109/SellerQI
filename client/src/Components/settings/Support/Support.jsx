@@ -6,11 +6,11 @@ import {
   Send, 
   CheckCircle,
   ArrowRight,
-  HelpCircle,
   AlertCircle,
   ChevronDown
 } from 'lucide-react';
 import axiosInstance from '../../../config/axios.config';
+import { SetHead } from '../SettingsUi.jsx';
 import { supportPrefill, openChat } from '../../../utils/supportPrefill.js';
 
 const Support = ({ consultationPath = '/seller-central-checker/consultation' }) => {
@@ -144,60 +144,51 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
   return (
     <div className="space-y-4">
       {/* Which way to get help: one place that says when to use each */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] p-4" data-testid="help-options">
-        <h3 className="text-base font-semibold text-gray-100 mb-1">How would you like help?</h3>
-        <p className="text-sm text-gray-400 mb-3">Pick the one that fits. They all reach the SellerQI team.</p>
-        <div className="grid md:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-3">
-            <div className="text-sm font-semibold text-gray-100">Chat with us</div>
-            <p className="text-xs text-gray-400 mt-1 mb-2">For a quick question while you are in the app.</p>
-            <button
-              type="button"
-              onClick={() => setChatBlocked(!openChat())}
-              className="text-sm font-medium text-blue-400 hover:text-blue-300"
-            >
-              Open chat
-            </button>
-            {chatBlocked && (
-              <p className="text-xs text-amber-400 mt-1">The chat could not open. Use the form below instead.</p>
-            )}
-          </div>
-          <div className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-3">
-            <div className="text-sm font-semibold text-gray-100">Send a message</div>
-            <p className="text-xs text-gray-400 mt-1 mb-2">For something we need to look into, like a bug, a figure that looks wrong, or billing. Use the form below.</p>
-            <a href="#support-form" className="text-sm font-medium text-blue-400 hover:text-blue-300">Go to the form</a>
-          </div>
-          <div className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-3">
-            <div className="text-sm font-semibold text-gray-100">Book a call</div>
-            <p className="text-xs text-gray-400 mt-1 mb-2">To talk it through with a person.</p>
-            <Link to={consultationPath} className="text-sm font-medium text-blue-400 hover:text-blue-300">Pick a time</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Header Section */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
-        <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-2 h-6 bg-blue-400 rounded-full"></div>
-              <div className="flex items-center gap-3">
-                <HelpCircle className="w-5 h-5 text-white" />
-                <h2 className="text-xl font-bold text-white">
-                  Support
-                </h2>
-              </div>
+      <div className="bbs-card" data-testid="help-options">
+        <SetHead
+          title="How would you like help?"
+          subtitle="Pick the one that fits. They all reach the SellerQI team."
+        />
+        <div className="bbs-body">
+          <div className="grid md:grid-cols-3 gap-3">
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Chat with us</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">For a quick question while you are in the app.</p>
+              <button
+                type="button"
+                onClick={() => setChatBlocked(!openChat())}
+                className="text-[0.875rem] font-semibold"
+                style={{ color: '#F2686C' }}
+              >
+                Open chat
+              </button>
+              {chatBlocked && (
+                <p className="text-[0.75rem] mt-1" style={{ color: '#F5A524' }}>The chat could not open. Use the form below instead.</p>
+              )}
             </div>
-            <p className="text-gray-200 text-xs">Get help and support for your SellerQI account</p>
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Send a message</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">For something we need to look into, like a bug, a figure that looks wrong, or billing. Use the form below.</p>
+              <a href="#support-form" className="text-[0.875rem] font-semibold" style={{ color: '#F2686C' }}>Go to the form</a>
+            </div>
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Book a call</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">To talk it through with a person.</p>
+              <Link to={consultationPath} className="text-[0.875rem] font-semibold" style={{ color: '#F2686C' }}>Pick a time</Link>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Contact Form Section */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
-          <div className="p-4">
-            <h3 className="text-xl font-bold text-gray-100 mb-1">Send us a Message</h3>
-            <p className="text-gray-400 mb-4 text-sm">
+      <div className="bbs-card">
+        <SetHead
+          title="Support"
+          subtitle="Get help and support for your SellerQI account"
+        />
+        <div className="bbs-body">
+            <h3 className="bbs-h3" style={{ fontSize: '1.125rem' }}>Send us a Message</h3>
+            <p className="bbs-muted mb-4 text-[0.875rem]">
               Fill out the form below and we'll get back to you within 24 hours.
             </p>
             
@@ -208,13 +199,13 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
-                  className="text-center py-8"
+                  className="bbs-empty"
                 >
-                  <div className="w-14 h-14 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-500/40">
-                    <CheckCircle className="w-7 h-7 text-emerald-400" />
+                  <div className="w-14 h-14 bg-[#12B76A] rounded-full flex items-center justify-center mx-auto mb-3">
+                    <CheckCircle className="w-7 h-7 text-white" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-100 mb-1">Message Sent!</h3>
-                  <p className="text-gray-400 mb-4 text-sm">
+                  <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-1">Message Sent!</h3>
+                  <p className="bbs-muted mb-4 text-[0.875rem]">
                     Thank you for reaching out. We've received your message and will get back to you soon.
                   </p>
                   <button
@@ -223,7 +214,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                       setError('');
                       setForm({ name: '', email: '', subject: '', message: '', helpType: '' });
                     }}
-                    className="text-blue-400 hover:text-blue-300 font-medium text-sm"
+                    className="bbs-btn bbs-btn-gray"
                   >
                     Send Another Message
                   </button>
@@ -243,30 +234,30 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                     <motion.div
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="bg-red-500/10 border border-red-500/40 rounded-xl p-3 flex items-start gap-3"
+                      className="bbs-alert is-err"
                     >
-                      <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                      <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                       <div>
-                        <h4 className="text-red-400 font-medium mb-1">Error</h4>
-                        <p className="text-red-300 text-sm">{error}</p>
+                        <h4 className="font-semibold mb-1 mt-0 text-[0.875rem]">Error</h4>
+                        <p className="m-0 text-[0.8125rem]">{error}</p>
                       </div>
                     </motion.div>
                   )}
                   
                   <div className="relative" ref={dropdownRef}>
-                    <label className="block text-gray-200 font-medium mb-1 text-sm">
+                    <label className="bbs-label">
                       How can we help you? *
                     </label>
                     <button
                       type="button"
                       onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                      className={`w-full border border-[#30363d] rounded-xl px-3 py-2.5 bg-[#1a1a1a] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 flex items-center justify-between ${
-                        !form.helpType ? 'text-gray-400' : 'text-gray-100'
+                      className={`bbs-input flex items-center justify-between text-left ${
+                        !form.helpType ? 'text-[#6F7887]' : 'text-[#F8FAFC]'
                       }`}
                     >
                       <span>{form.helpType || 'Select a topic...'}</span>
                       <ChevronDown 
-                        className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${
+                        className={`w-4 h-4 text-[#9AA4B2] transition-transform duration-200 ${
                           isDropdownOpen ? 'transform rotate-180' : ''
                         }`} 
                       />
@@ -279,7 +270,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
                           transition={{ duration: 0.2 }}
-                          className="absolute z-50 w-full mt-2 bg-[#161b22] border border-[#30363d] rounded-xl shadow-lg overflow-hidden"
+                          className="absolute z-50 w-full mt-2 bg-[#151922] border border-[#2E3542] rounded-lg shadow-lg overflow-hidden"
                         >
                           <div className="max-h-60 overflow-y-auto">
                             {helpTopics.map((topic, index) => (
@@ -287,11 +278,11 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                                 key={index}
                                 type="button"
                                 onClick={() => handleTopicSelect(topic)}
-                                className={`w-full px-3 py-2.5 text-left hover:bg-[#21262d] transition-colors duration-150 ${
+                                className={`w-full px-3 py-2.5 text-left text-[0.875rem] transition-colors duration-150 ${
                                   form.helpType === topic 
-                                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                                    : 'text-gray-100'
-                                } ${index !== helpTopics.length - 1 ? 'border-b border-[#30363d]' : ''}`}
+                                    ? 'bg-[#E5484D] text-white hover:bg-[#DC3E42]' 
+                                    : 'text-[#F8FAFC] hover:bg-[#1B202A]'
+                                } ${index !== helpTopics.length - 1 ? 'border-b border-[#2E3542]' : ''}`}
                               >
                                 {topic}
                               </button>
@@ -312,7 +303,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                   
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-gray-200 font-medium mb-1 text-sm">
+                      <label className="bbs-label">
                         Name *
                       </label>
                       <input
@@ -321,12 +312,12 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                         value={form.name}
                         onChange={handleChange}
                         required
-                        className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                        className="bbs-input"
                         placeholder="Your full name"
                       />
                     </div>
                     <div>
-                      <label className="block text-gray-200 font-medium mb-1 text-sm">
+                      <label className="bbs-label">
                         Email *
                       </label>
                       <input
@@ -335,14 +326,14 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                         value={form.email}
                         onChange={handleChange}
                         required
-                        className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                        className="bbs-input"
                         placeholder="your.email@example.com"
                       />
                     </div>
                   </div>
                   
                   <div>
-                    <label className="block text-gray-200 font-medium mb-1 text-sm">
+                    <label className="bbs-label">
                       Subject *
                     </label>
                     <input
@@ -351,13 +342,13 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                       value={form.subject}
                       onChange={handleChange}
                       required
-                      className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                      className="bbs-input"
                       placeholder="Brief description of your inquiry"
                     />
                   </div>
                   
                   <div>
-                    <label className="block text-gray-200 font-medium mb-1 text-sm">
+                    <label className="bbs-label">
                       Message *
                     </label>
                     <textarea
@@ -366,7 +357,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                       onChange={handleChange}
                       required
                       rows={5}
-                      className="w-full border border-[#30363d] rounded-xl px-3 py-2 bg-[#1a1a1a] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 resize-none"
+                      className="bbs-input resize-y"
                       placeholder="Please provide as much detail as possible..."
                     />
                   </div>
@@ -374,15 +365,12 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`w-full py-3 px-4 rounded-xl font-semibold text-base transition-all duration-300 flex items-center justify-center gap-2 ${
-                      isSubmitting
-                        ? 'bg-gray-600 text-gray-300 cursor-not-allowed'
-                        : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'
-                    }`}
+                    className="bbs-btn bbs-btn-primary w-full"
+                    style={{ height: 44, fontSize: '0.875rem' }}
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         Sending...
                       </>
                     ) : (
@@ -395,17 +383,17 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                 </motion.form>
               )}
             </AnimatePresence>
-          </div>
         </div>
+      </div>
 
       {/* Use Cases */}
-      <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
-        <div className="p-4">
+      <div className="bbs-card">
+        <div className="bbs-body">
           <div className="text-center mb-4">
-            <h3 className="text-xl font-bold text-gray-100 mb-2">
+            <h3 className="bbs-title" style={{ fontSize: '1.125rem' }}>
               Need Quick Answers?
             </h3>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="bbs-muted mb-4 text-[0.875rem]">
               Discover how SellerQI can help you optimize your Amazon business and drive growth.
             </p>
             
@@ -414,14 +402,14 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                 href="https://www.sellerqi.com/use-cases"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-all duration-300 font-semibold inline-flex items-center justify-center gap-2 text-sm"
+                className="bbs-btn bbs-btn-primary no-underline"
               >
                 View Use Cases
                 <ArrowRight className="w-4 h-4" />
               </a>
               <Link
                 to={consultationPath}
-                className="border-2 border-[#30363d] text-gray-200 px-6 py-2 rounded-lg hover:border-[#21262d] hover:bg-[#21262d] transition-all duration-300 font-semibold text-center text-sm"
+                className="bbs-btn bbs-btn-gray no-underline"
               >
                 Book a call
               </Link>
@@ -446,10 +434,11 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
             ].map((useCase, index) => (
               <div
                 key={index}
-                className="bg-[#1a1a1a] rounded-xl p-4 border border-[#30363d] hover:border-blue-500/40 hover:shadow-md transition-all duration-300"
+                className="bbs-box bbs-box-hover"
+                style={{ padding: 14.4 }}
               >
-                <h4 className="font-semibold text-gray-100 mb-2 text-base">{useCase.title}</h4>
-                <p className="text-gray-400 text-sm leading-relaxed">{useCase.description}</p>
+                <h4 className="font-semibold text-[#F8FAFC] mb-2 mt-0 text-[1rem]">{useCase.title}</h4>
+                <p className="bbs-muted m-0 text-[0.875rem] leading-relaxed">{useCase.description}</p>
               </div>
             ))}
           </div>
@@ -459,4 +448,4 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
   );
 };
 
-export default Support; 
+export default Support;

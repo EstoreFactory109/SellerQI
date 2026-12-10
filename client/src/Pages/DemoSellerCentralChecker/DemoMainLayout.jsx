@@ -49,7 +49,7 @@ const DemoMainLayout = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#1a1a1a]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#0E1116]">
       <DemoLeftNavSection />
       <DemoLeftNavSectionForTablet />
       <section className="flex-1 min-w-0 h-[100vh] flex flex-col overflow-x-hidden">

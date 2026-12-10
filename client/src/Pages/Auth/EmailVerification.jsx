@@ -262,21 +262,21 @@ const OtpVerification = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center p-4">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <div className="bg-[#161b22] rounded-2xl shadow-xl border border-[#30363d] p-8">
+        <div className="auth-card bg-[#151922] rounded-2xl shadow-xl border border-[#2E3542] p-8">
           {/* Header */}
           <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4"
+              className="w-16 h-16 bg-[#E5484D] rounded-full flex items-center justify-center mx-auto mb-4"
             >
               <Mail className="w-8 h-8 text-white" />
             </motion.div>
@@ -359,12 +359,12 @@ const OtpVerification = () => {
                   transition={{ delay: 0.7 + index * 0.1 }}
                   className={`w-12 h-12 text-center text-xl font-semibold border-2 rounded-lg outline-none transition-all duration-200 ${
                     isExpired
-                      ? 'border-[#30363d] bg-[#21262d] text-gray-500 cursor-not-allowed'
+                      ? 'border-[#2E3542] bg-[#1B202A] text-gray-500 cursor-not-allowed'
                       : error && otp[index] === ""
                       ? 'border-red-500 bg-red-500/10 text-red-300 focus:border-red-400 focus:ring-2 focus:ring-red-500/20'
                       : otp[index]
                       ? 'border-green-500 bg-green-500/10 text-green-300 focus:border-green-400 focus:ring-2 focus:ring-green-500/20'
-                      : 'border-[#30363d] bg-[#21262d] text-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+                      : 'border-[#2E3542] bg-[#1B202A] text-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
                   }`}
                 />
               ))}
@@ -394,7 +394,7 @@ const OtpVerification = () => {
               className={`w-full py-3 px-4 rounded-lg font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                 loading || isExpired
                   ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-500 hover:to-blue-600 transform hover:scale-[1.02] active:scale-[0.98]'
+                  : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 transform hover:scale-[1.02] active:scale-[0.98]'
               }`}
             >
               {loading ? (

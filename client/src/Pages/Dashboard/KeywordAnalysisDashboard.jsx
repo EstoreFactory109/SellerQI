@@ -15,7 +15,7 @@ import {
   setError
 } from '../../redux/slices/KeywordRecommendationsSlice.js';
 import { TablePageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
-import { COLORS } from '../../Components/Shared/index.js';
+import { COLORS, StatCard, TabPills, CardHeading } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 
 // Main Dashboard Component
@@ -344,10 +344,10 @@ const KeywordAnalysisDashboard = () => {
   if (!isInitialLoading && asinsList.length === 0 && !reduxError) {
     return (
       <div className="dashboard-container">
-        <div className="container" style={{ padding: '10px 0' }}>
-          <div className="rounded p-4 text-center" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-            <AlertCircle size={32} color="#F87171" className="mx-auto mb-2" />
-            <p style={{ color: '#F87171', fontSize: '12px' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
+        <div className="container" style={{ padding: '9px 0' }}>
+          <div className="rounded-[10px] p-8 text-center" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
+            <AlertCircle size={32} color="#F2686C" className="mx-auto mb-2" />
+            <p style={{ color: '#F2686C', fontSize: '0.875rem' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
           </div>
         </div>
       </div>
@@ -363,10 +363,10 @@ const KeywordAnalysisDashboard = () => {
           alignItems: 'center', 
           minHeight: '100vh',
           flexDirection: 'column',
-          gap: '10px'
+          gap: '9px'
         }}>
-          <AlertCircle size={32} color="#F87171" />
-          <p style={{ color: '#F87171', fontSize: '12px' }}>{reduxError}</p>
+          <AlertCircle size={32} color="#F2686C" />
+          <p style={{ color: '#F2686C', fontSize: '0.875rem' }}>{reduxError}</p>
         </div>
       </div>
     );
@@ -381,48 +381,27 @@ const KeywordAnalysisDashboard = () => {
         .dashboard-container {
           min-height: 100vh;
           background: ${COLORS.bgBase};
-          padding: 10px;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          padding: 9px;
+          font-family: Inter, Helvetica, sans-serif;
         }
 
-        .container {
-          max-width: 1400px;
-          margin: 0 auto;
-        }
-
-        .header {
-          background: ${COLORS.surface};
-          padding: 10px 15px;
-          border-radius: 6px;
-          border: 1px solid ${COLORS.border};
-          margin-bottom: 10px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-
-        .logo {
-          font-size: 16px;
-          font-weight: 700;
-          color: ${COLORS.textPrimary};
-          display: flex;
-          align-items: center;
-          gap: 8px;
+        .dashboard-container .container {
+          width: 100%;
         }
 
         .asin-filter-container {
           background: ${COLORS.surface};
-          padding: 8px 12px;
-          border-radius: 6px;
+          padding: 10.8px 14.4px;
+          border-radius: 10px;
           border: 1px solid ${COLORS.border};
-          margin-bottom: 10px;
+          margin-bottom: 10.8px;
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 10.8px;
         }
 
         .asin-filter-label {
-          font-size: 12px;
+          font-size: 0.875rem;
           font-weight: 600;
           color: ${COLORS.textSecondary};
           white-space: nowrap;
@@ -431,37 +410,27 @@ const KeywordAnalysisDashboard = () => {
         .asin-filter-select {
           flex: 1;
           min-width: 0;
-          padding: 6px 10px;
+          padding: 7.2px 10.8px;
           border: 1px solid ${COLORS.border};
-          border-radius: 6px;
-          background: ${COLORS.bgBase};
-          font-size: 12px;
+          border-radius: 7.2px;
+          background: ${COLORS.surfaceElevated};
+          font-size: 0.875rem;
           font-weight: 500;
           color: ${COLORS.textPrimary};
           cursor: pointer;
           transition: all 0.2s;
           appearance: none;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23A5AEC0' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-          background-repeat: no-repeat;
-          background-position: right 10px center;
-          padding-right: 30px;
-        }
-
-        .asin-filter-select option {
-          padding: 6px;
-          white-space: normal;
-          background: ${COLORS.surfaceElevated};
-          color: ${COLORS.textPrimary};
+          padding-right: 28.8px;
         }
 
         .asin-filter-select:hover:not(:disabled) {
-          border-color: ${COLORS.accent};
+          border-color: ${COLORS.borderStrong};
         }
 
         .asin-filter-select:focus:not(:disabled) {
           outline: none;
           border-color: ${COLORS.accent};
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+          box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.2);
         }
 
         .asin-filter-select:disabled {
@@ -470,181 +439,52 @@ const KeywordAnalysisDashboard = () => {
           cursor: not-allowed;
         }
 
-        .metrics-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 8px;
-          margin-bottom: 10px;
-        }
-
-        .metric-card {
-          background: ${COLORS.surface};
-          padding: 14px 16px;
-          border-radius: 12px;
-          border: 1px solid ${COLORS.border};
-        }
-
-        .metric-content {
-          flex: 1;
-        }
-
-        .metric-label {
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .06em;
-          text-transform: uppercase;
-          color: ${COLORS.textSecondary};
-          margin-bottom: 8px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .metric-label-icon {
-          color: ${COLORS.textMuted};
-          flex-shrink: 0;
-        }
-
-        .metric-value {
-          font-size: 22px;
-          font-weight: 700;
-          color: ${COLORS.textPrimary};
-        }
-
-        .metric-caption {
-          font-size: 12px;
-          color: ${COLORS.textMuted};
-          margin-top: 6px;
-        }
-
-        .tabs-container {
-          background: ${COLORS.surface};
-          border-radius: 6px 6px 0 0;
-          padding: 0 12px;
-          display: flex;
-          gap: 16px;
-          border: 1px solid ${COLORS.border};
-          border-bottom: 1px solid ${COLORS.border};
-        }
-
-        .tab {
-          padding: 8px 0;
-          border-bottom: 2px solid transparent;
-          cursor: pointer;
-          font-weight: 500;
-          color: ${COLORS.textSecondary};
-          transition: all 0.2s;
-          font-size: 13px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .tab:hover {
-          color: ${COLORS.textPrimary};
-        }
-
-        .tab.active {
-          color: ${COLORS.textPrimary};
-          font-weight: 600;
-          border-bottom-color: ${COLORS.accent};
-        }
-
-        .tab-count {
-          padding: 1px 7px;
-          border-radius: 999px;
-          background: ${COLORS.surfaceElevated};
-          color: ${COLORS.textSecondary};
-          font-size: 11px;
-          font-weight: 600;
-        }
-
-        .table-container {
-          background: ${COLORS.surface};
-          border-radius: 0 0 6px 6px;
-          overflow-x: hidden;
-          overflow-y: visible;
-          border: 1px solid ${COLORS.border};
-          border-top: none;
-        }
-
-        table {
+        /* The table itself takes Bid Bison's look from the shared .bb-table class */
+        .keyword-table {
           width: 100%;
-          border-collapse: collapse;
           table-layout: fixed;
         }
 
-        thead {
-          background: ${COLORS.surfaceElevated};
-          position: relative;
-        }
-
-        th {
-          padding: 12px 12px;
+        .keyword-table thead th {
           text-align: left;
-          font-size: 12px;
-          font-weight: 600;
-          color: ${COLORS.textMuted};
-          text-transform: uppercase;
-          letter-spacing: .06em;
           cursor: pointer;
           user-select: none;
-          word-wrap: break-word;
           overflow-wrap: break-word;
           word-break: break-word;
         }
 
-        th:hover {
-          color: ${COLORS.textPrimary};
-        }
-
-        td {
-          padding: 14px 12px;
-          border-top: 1px solid ${COLORS.border};
-          font-size: 14px;
+        .keyword-table tbody td {
           text-align: left;
-          word-wrap: break-word;
           overflow-wrap: break-word;
           word-break: break-word;
-          color: ${COLORS.textPrimary};
-        }
-
-        tbody tr {
-          border-bottom: 1px solid ${COLORS.border};
-          transition: background 0.15s;
-        }
-
-        tbody tr:hover {
-          background: #1A202B;
         }
 
         .keyword-cell {
-          font-weight: 600;
-          font-size: 15px;
+          font-weight: 700;
+          font-size: 0.875rem;
           color: ${COLORS.textPrimary};
-          word-wrap: break-word;
           overflow-wrap: break-word;
           word-break: break-word;
         }
 
         .rank-pill {
           display: inline-block;
-          padding: 4px 10px;
-          border-radius: 7px;
-          font-size: 13px;
-          font-weight: 600;
+          padding: 2.7px 10.8px;
+          border-radius: 999px;
+          font-size: 0.75rem;
+          font-weight: 700;
         }
 
         .empty-state {
-          padding: 60px 20px;
-          text-align: center;
-          color: ${COLORS.textSecondary};
+          padding: 43.2px 18px !important;
+          text-align: center !important;
+          color: ${COLORS.textMuted} !important;
         }
 
         .loading {
           display: inline-block;
-          width: 14px;
-          height: 14px;
+          width: 12.6px;
+          height: 12.6px;
           border: 2px solid ${COLORS.border};
           border-top-color: ${COLORS.accent};
           border-radius: 50%;
@@ -660,21 +500,16 @@ const KeywordAnalysisDashboard = () => {
           to { transform: rotate(360deg); }
         }
 
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
         .tooltip-container {
           position: relative;
           display: inline-flex;
           align-items: center;
-          margin-left: 6px;
+          margin-left: 5.4px;
         }
 
         .tooltip-icon {
-          width: 14px;
-          height: 14px;
+          width: 12.6px;
+          height: 12.6px;
           color: ${COLORS.textMuted};
           cursor: help;
           transition: color 0.2s;
@@ -689,17 +524,17 @@ const KeywordAnalysisDashboard = () => {
           top: 100%;
           left: 0;
           transform: translateY(4px);
-          margin-top: 6px;
-          padding: 8px 10px;
+          margin-top: 5.4px;
+          padding: 9px 10.8px;
           background: ${COLORS.surfaceElevated};
           color: ${COLORS.textPrimary};
-          border: 1px solid ${COLORS.border};
-          border-radius: 6px;
-          font-size: 11px;
+          border: 1px solid ${COLORS.borderStrong};
+          border-radius: 7.2px;
+          font-size: 0.75rem;
           font-weight: 400;
-          line-height: 1.4;
+          line-height: 1.45;
           white-space: normal;
-          width: 240px;
+          width: 225px;
           max-width: calc(100vw - 40px);
           z-index: 10000;
           opacity: 0;
@@ -730,7 +565,7 @@ const KeywordAnalysisDashboard = () => {
           content: '';
           position: absolute;
           bottom: 100%;
-          left: 16px;
+          left: 14.4px;
           transform: translateX(0);
           border: 5px solid transparent;
           border-bottom-color: ${COLORS.surfaceElevated};
@@ -738,7 +573,7 @@ const KeywordAnalysisDashboard = () => {
 
         .tooltip-container.tooltip-last .tooltip-content::before {
           left: auto;
-          right: 20px;
+          right: 18px;
           transform: translateX(0);
         }
 
@@ -746,82 +581,49 @@ const KeywordAnalysisDashboard = () => {
           display: flex;
           align-items: center;
           justify-content: flex-start;
-          gap: 4px;
+          gap: 3.6px;
         }
       `}</style>
 
       <div className="container">
-        {/* Header */}
-        <div className="header">
-          <div className="logo">
-            <Target size={18} style={{ color: COLORS.good }} />
-            Keyword Opportunities
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <MarketplaceSwitcher />
-            <button
-              onClick={exportToCSV}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 12px',
-                backgroundColor: COLORS.accent,
-                color: '#061021',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: '600',
-                transition: 'background-color 0.2s'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#5A97F8'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = COLORS.accent}
-            >
-              <Download size={14} />
-              Export CSV
-            </button>
-            <div style={{ fontSize: '13px', color: COLORS.textSecondary }}>
-              {currentCountry ? `Marketplace: ${currentCountry.toUpperCase()}` : 'Amazon Ads'}
-            </div>
-          </div>
+        {/* Header: marketplace and export, the page name lives in the top bar */}
+        <div className="flex flex-wrap items-center justify-end gap-2 mb-3">
+          <MarketplaceSwitcher />
+          <button
+            type="button"
+            onClick={exportToCSV}
+            className="bb-btn-gray flex items-center gap-2 px-3 py-2 text-[0.875rem]"
+          >
+            <Download size={14} />
+            Export CSV
+          </button>
         </div>
 
         {/* Metrics Grid */}
-        <div className="metrics-grid">
-          <div className="metric-card">
-            <div className="metric-content">
-              <div className="metric-label">
-                <Search className="metric-label-icon" size={14} />
-                <span>Total Recommendations</span>
-              </div>
-              <div className="metric-value">{metrics.totalKeywords}</div>
-              {asinsList.length > 0 && (
-                <div className="metric-caption">Across {asinsList.length} advertised ASIN{asinsList.length === 1 ? '' : 's'}</div>
-              )}
-            </div>
-          </div>
-          <div className="metric-card">
-            <div className="metric-content">
-              <div className="metric-label">
-                <DollarSign className="metric-label-icon" size={14} />
-                <span>Avg. Bid</span>
-              </div>
-              <div className="metric-value">{formatCurrencyWithLocale(parseFloat(metrics.avgBid) || 0, currency, 2)}</div>
-            </div>
-          </div>
-          <div className="metric-card">
-            <div className="metric-content">
-              <div className="metric-label">
-                <Target className="metric-label-icon" size={14} />
-                <span>High Relevance Keywords</span>
-              </div>
-              <div className="metric-value" style={{ color: metrics.highRankKeywords > 0 ? COLORS.good : COLORS.textPrimary }}>{metrics.highRankKeywords}</div>
-              {metrics.highRankKeywords > 0 && (
-                <div className="metric-caption">Start with these</div>
-              )}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <StatCard
+            label="Total Recommendations"
+            value={metrics.totalKeywords}
+            icon={Search}
+            footer={asinsList.length > 0 ? (
+              <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>Across {asinsList.length} advertised ASIN{asinsList.length === 1 ? '' : 's'}</span>
+            ) : <span />}
+          />
+          <StatCard
+            label="Avg. Bid"
+            value={formatCurrencyWithLocale(parseFloat(metrics.avgBid) || 0, currency, 2)}
+            icon={DollarSign}
+            footer={<span />}
+          />
+          <StatCard
+            label="High Relevance Keywords"
+            value={metrics.highRankKeywords}
+            icon={Target}
+            tone={metrics.highRankKeywords > 0 ? 'good' : 'neutral'}
+            footer={metrics.highRankKeywords > 0 ? (
+              <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>Start with these</span>
+            ) : <span />}
+          />
         </div>
 
         {/* ASIN Filter - Custom Dropdown with Search */}
@@ -839,17 +641,17 @@ const KeywordAnalysisDashboard = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '6px 10px',
+                padding: '7.2px 10.8px',
                 border: `1px solid ${COLORS.border}`,
-                borderRadius: '6px',
-                background: COLORS.bgBase,
-                fontSize: '12px',
+                borderRadius: '7.2px',
+                background: COLORS.surfaceElevated,
+                fontSize: '0.875rem',
                 fontWeight: '500',
                 color: selectedAsin ? COLORS.textPrimary : COLORS.textMuted,
                 cursor: (loadingAsins || asinsList.length === 0) ? 'not-allowed' : 'pointer',
                 transition: 'all 0.2s',
                 appearance: 'none',
-                paddingRight: '30px'
+                paddingRight: '28.8px'
               }}
             >
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -870,7 +672,7 @@ const KeywordAnalysisDashboard = () => {
                 size={14}
                 style={{
                   position: 'absolute',
-                  right: '10px',
+                  right: '9px',
                   color: COLORS.textSecondary,
                   transform: isAsinDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                   transition: 'transform 0.2s'
@@ -884,24 +686,24 @@ const KeywordAnalysisDashboard = () => {
                 top: '100%',
                 left: 0,
                 right: 0,
-                marginTop: '2px',
+                marginTop: '3.6px',
                 backgroundColor: COLORS.surfaceElevated,
-                border: `1px solid ${COLORS.border}`,
-                borderRadius: '6px',
+                border: `1px solid ${COLORS.borderStrong}`,
+                borderRadius: '7.2px',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)',
                 zIndex: 1000,
-                maxHeight: '300px',
+                maxHeight: '270px',
                 display: 'flex',
                 flexDirection: 'column'
               }}>
                 {/* Search Bar */}
-                <div style={{ padding: '6px', borderBottom: `1px solid ${COLORS.border}` }}>
+                <div style={{ padding: '5.4px', borderBottom: `1px solid ${COLORS.border}` }}>
                   <div style={{ position: 'relative' }}>
                     <Search
                       size={14}
                       style={{
                         position: 'absolute',
-                        left: '8px',
+                        left: '7.2px',
                         top: '50%',
                         transform: 'translateY(-50%)',
                         color: COLORS.textMuted
@@ -915,36 +717,36 @@ const KeywordAnalysisDashboard = () => {
                       onClick={(e) => e.stopPropagation()}
                       style={{
                         width: '100%',
-                        padding: '6px 8px 6px 28px',
+                        padding: '7.2px 9px 7.2px 27px',
                         border: `1px solid ${COLORS.border}`,
-                        borderRadius: '4px',
-                        fontSize: '11px',
+                        borderRadius: '7.2px',
+                        fontSize: '0.8125rem',
                         outline: 'none',
                         transition: 'border-color 0.2s',
-                        backgroundColor: COLORS.bgBase,
+                        backgroundColor: COLORS.surface,
                         color: COLORS.textPrimary
                       }}
                       onFocus={(e) => e.target.style.borderColor = COLORS.accent}
                       onBlur={(e) => e.target.style.borderColor = COLORS.border}
                     />
                     {isSearching && (
-                      <div className="loading" style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)' }} />
+                      <div className="loading" style={{ position: 'absolute', right: '7.2px', top: '50%', transform: 'translateY(-50%)' }} />
                     )}
                   </div>
                 </div>
 
                 {/* Dropdown Options */}
                 <div style={{
-                  maxHeight: '250px',
+                  maxHeight: '225px',
                   overflowY: 'auto',
                   padding: '2px'
                 }}>
                   {displayedAsinsList.length === 0 ? (
                     <div style={{
-                      padding: '10px',
+                      padding: '9px',
                       textAlign: 'center',
                       color: COLORS.textSecondary,
-                      fontSize: '11px'
+                      fontSize: '0.8125rem'
                     }}>
                       {isSearching ? 'Searching...' : `No ASINs found matching "${asinSearchQuery}"`}
                     </div>
@@ -961,25 +763,25 @@ const KeywordAnalysisDashboard = () => {
                           onClick={() => handleAsinSelect(asinItem.asin)}
                           style={{
                             width: '100%',
-                            padding: '8px 10px',
+                            padding: '7.2px 9px',
                             textAlign: 'left',
                             border: 'none',
-                            background: isSelected ? 'rgba(59, 130, 246, 0.16)' : 'transparent',
-                            color: isSelected ? '#7EA8F8' : COLORS.textPrimary,
+                            background: isSelected ? 'rgba(229, 72, 77, 0.16)' : 'transparent',
+                            color: isSelected ? '#F2686C' : COLORS.textPrimary,
                             cursor: 'pointer',
-                            fontSize: '11px',
+                            fontSize: '0.8125rem',
                             transition: 'background-color 0.15s',
-                            borderRadius: '6px',
+                            borderRadius: '7.2px',
                             margin: '2px 0'
                           }}
                           onMouseEnter={(e) => {
-                            if (!isSelected) e.target.style.backgroundColor = COLORS.surface;
+                            if (!isSelected) e.currentTarget.style.backgroundColor = COLORS.border;
                           }}
                           onMouseLeave={(e) => {
-                            if (!isSelected) e.target.style.backgroundColor = 'transparent';
+                            if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
                           }}
                         >
-                          <div style={{ fontWeight: isSelected ? '600' : '500', marginBottom: '2px', fontSize: '11px' }}>
+                          <div style={{ fontWeight: isSelected ? '600' : '500', marginBottom: '2px', fontSize: '0.8125rem' }}>
                             {productSku
                               ? `ASIN: ${asinItem.asin} | SKU: ${productSku}`
                               : `ASIN: ${asinItem.asin}`
@@ -987,8 +789,8 @@ const KeywordAnalysisDashboard = () => {
                           </div>
                           {productName && (
                             <div style={{
-                              fontSize: '10px',
-                              color: isSelected ? '#7EA8F8' : COLORS.textSecondary,
+                              fontSize: '0.75rem',
+                              color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap'
@@ -998,8 +800,8 @@ const KeywordAnalysisDashboard = () => {
                           )}
                           {asinItem.keywordCount !== undefined && (
                             <div style={{
-                              fontSize: '10px',
-                              color: isSelected ? '#7EA8F8' : COLORS.textSecondary,
+                              fontSize: '0.75rem',
+                              color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               marginTop: '2px'
                             }}>
                               {asinItem.keywordCount} keywords
@@ -1017,46 +819,39 @@ const KeywordAnalysisDashboard = () => {
 
         {/* Loading state for initial load */}
         {isInitialLoading ? (
-          <div style={{ marginTop: '24px' }}>
+          <div style={{ marginTop: '21.6px' }}>
             <TablePageSkeleton rows={10} />
           </div>
         ) : (
         <>
-        {/* Tabs */}
-        <div className="tabs-container">
-          <div
-            className={`tab ${activeTab === 'all' ? 'active' : ''}`}
-            onClick={() => handleTabChange('all')}
-          >
-            All Keywords
-            <span className="tab-count">{summary?.totalKeywords || pagination.totalItems || 0}</span>
-          </div>
-          <div
-            className={`tab ${activeTab === 'highRank' ? 'active' : ''}`}
-            onClick={() => handleTabChange('highRank')}
-          >
-            High Relevance
-            <span className="tab-count">{summary?.highRelevanceCount || metrics.highRankKeywords}</span>
-          </div>
-          <div
-            className={`tab ${activeTab === 'highImpression' ? 'active' : ''}`}
-            onClick={() => handleTabChange('highImpression')}
-          >
-            High Impression
-            <span className="tab-count">{summary?.highImpressionCount || metrics.highImpressionKeywords}</span>
-          </div>
-        </div>
+        {/* Keywords: Bid Bison's page card, with the capsule tabs and a dashed rule under the header */}
+        <div className="rounded-[10px] border p-4 md:p-5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <CardHeading
+            title="Keyword Opportunities"
+            subtitle={currentCountry ? `Marketplace: ${currentCountry.toUpperCase()}` : 'Amazon Ads'}
+          />
+          <TabPills
+            className="mt-4"
+            ariaLabel="Keyword filters"
+            value={activeTab}
+            onChange={handleTabChange}
+            tabs={[
+              { key: 'all', label: 'All Keywords', count: summary?.totalKeywords || pagination.totalItems || 0 },
+              { key: 'highRank', label: 'High Relevance', count: summary?.highRelevanceCount || metrics.highRankKeywords },
+              { key: 'highImpression', label: 'High Impression', count: summary?.highImpressionCount || metrics.highImpressionKeywords },
+            ]}
+          />
 
-        {/* Keywords Table */}
-        <div className="table-container-wrapper">
+          {/* Keywords Table */}
+          <div className="table-container-wrapper mt-4 pt-3 border-t border-dashed" style={{ borderColor: '#3A4352' }}>
           <div className="table-container">
           {loadingKeywords ? (
-            <div style={{ padding: '40px', textAlign: 'center' }}>
+            <div style={{ padding: '43.2px 36px', textAlign: 'center' }}>
               <div className="loading" style={{ margin: '0 auto' }} />
-              <p style={{ color: COLORS.textSecondary, fontSize: '12px', marginTop: '10px' }}>Loading keywords...</p>
+              <p style={{ color: COLORS.textSecondary, fontSize: '0.875rem', marginTop: '9px' }}>Loading keywords...</p>
             </div>
           ) : (
-          <table>
+          <table className="bb-table keyword-table">
             <thead>
               <tr>
                 <th style={{ width: '30%' }} onClick={() => handleSort('keyword')}>
@@ -1126,10 +921,10 @@ const KeywordAnalysisDashboard = () => {
                             className="rank-pill"
                             style={
                               keyword.rank <= 5
-                                ? { background: 'rgba(34,197,94,.14)', color: COLORS.good }
+                                ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
                                 : keyword.rank <= 10
-                                  ? { background: 'rgba(245,166,35,.16)', color: COLORS.watch }
-                                  : { background: 'rgba(239,68,68,.14)', color: '#F87171' }
+                                  ? { background: 'rgba(247, 144, 9,.16)', color: COLORS.watch }
+                                  : { background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }
                             }
                           >
                             #{keyword.rank}
@@ -1144,10 +939,10 @@ const KeywordAnalysisDashboard = () => {
                       </td>
                       <td>
                         {keyword.suggestedBid ? (
-                          <span style={{ fontSize: '13px', color: COLORS.textSecondary }}>
+                          <span style={{ fontSize: '0.875rem', color: COLORS.textSecondary }}>
                             ${(keyword.suggestedBid.rangeStart / 100).toFixed(2)} - ${(keyword.suggestedBid.rangeEnd / 100).toFixed(2)}
                             <br />
-                            <span style={{ color: '#7EA8F8', fontWeight: 600 }}>
+                            <span style={{ color: '#F2686C', fontWeight: 600 }}>
                               Median: ${(keyword.suggestedBid.rangeMedian / 100).toFixed(2)}
                             </span>
                           </span>
@@ -1170,70 +965,42 @@ const KeywordAnalysisDashboard = () => {
           )}
           
           {/* Load More Controls */}
-          {pagination.hasMore && (
-            <div style={{
-              padding: '8px 12px',
-              borderTop: `1px solid ${COLORS.border}`,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              background: COLORS.surfaceElevated
-            }}>
-              <div style={{ fontSize: '11px', color: COLORS.textSecondary, marginRight: '10px' }}>
-                Showing {sortedKeywords.length} of {pagination.totalItems} keywords
+          {(pagination.hasMore || sortedKeywords.length > 0) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+              <div className="text-[0.875rem] font-semibold" style={{ color: COLORS.textSecondary }}>
+                {pagination.hasMore
+                  ? `Showing Rows 1 to ${sortedKeywords.length} of ${pagination.totalItems} keywords`
+                  : `Showing all ${pagination.totalItems} keywords`}
               </div>
-              <button
-                onClick={handleLoadMore}
-                disabled={loadingMoreKeywords}
-                style={{
-                  padding: '6px 12px',
-                  border: `1px solid ${COLORS.accent}`,
-                  borderRadius: '4px',
-                  background: loadingMoreKeywords ? COLORS.border : COLORS.accent,
-                  color: '#061021',
-                  cursor: loadingMoreKeywords ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '11px',
-                  fontWeight: '600',
-                  transition: 'background-color 0.2s'
-                }}
-                onMouseEnter={(e) => {
-                  if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = '#5A97F8';
-                }}
-                onMouseLeave={(e) => {
-                  if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = COLORS.accent;
-                }}
-              >
-                {loadingMoreKeywords ? (
-                  <>
-                    <div className="loading" />
-                    Loading...
-                  </>
-                ) : (
-                  <>
-                    Load More
-                    <ChevronDown size={12} />
-                  </>
-                )}
-              </button>
+              {pagination.hasMore && (
+                <button
+                  onClick={handleLoadMore}
+                  disabled={loadingMoreKeywords}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[0.875rem] font-semibold text-white transition-colors disabled:cursor-not-allowed"
+                  style={{ background: loadingMoreKeywords ? COLORS.border : COLORS.accent }}
+                  onMouseEnter={(e) => {
+                    if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = '#DC3E42';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = COLORS.accent;
+                  }}
+                >
+                  {loadingMoreKeywords ? (
+                    <>
+                      <div className="loading" />
+                      Loading...
+                    </>
+                  ) : (
+                    <>
+                      Load More
+                      <ChevronDown size={14} />
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           )}
-          {!pagination.hasMore && sortedKeywords.length > 0 && (
-            <div style={{
-              padding: '8px 12px',
-              borderTop: `1px solid ${COLORS.border}`,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              background: COLORS.surfaceElevated
-            }}>
-              <div style={{ fontSize: '11px', color: COLORS.textSecondary }}>
-                Showing all {pagination.totalItems} keywords
-              </div>
-            </div>
-          )}
+          </div>
           </div>
         </div>
         </>

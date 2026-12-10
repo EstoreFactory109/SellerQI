@@ -14,20 +14,20 @@ const BenchmarkBar = ({ healthyText, valueText, rangeStart = 0, rangeEnd, marker
           {valueText && <span style={{ color: markerColor }}>{valueText}</span>}
         </div>
       )}
-      <div className="relative h-[7px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
+      <div className="relative h-[6.3px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
         {rangeEnd != null && (
           <div
             className="absolute top-0 bottom-0 rounded-full"
             style={{
               left: `${rangeStart}%`,
               width: `${Math.max(0, rangeEnd - rangeStart)}%`,
-              background: 'rgba(34,197,94,0.35)',
+              background: 'rgba(18, 183, 106,0.35)',
             }}
           />
         )}
         {markerPosition != null && (
           <div
-            className="absolute -top-[2.5px] w-[4px] h-[12px] rounded-sm"
+            className="absolute -top-[2.3px] w-[3.6px] h-[10.8px] rounded-sm"
             style={{ left: `${markerPosition}%`, background: markerColor }}
           />
         )}

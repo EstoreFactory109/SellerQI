@@ -41,14 +41,14 @@ export default function MemberLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center">
+    <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       <div className="relative w-full flex items-center justify-center px-4 py-4 lg:py-8">
         <div className="w-full max-w-lg">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-[#161b22] rounded-2xl border border-[#30363d] p-6"
+            className="auth-card bg-[#151922] rounded-2xl border border-[#2E3542] p-6"
           >
             <div className="text-center mb-6">
               <div className="flex justify-center mb-4">
@@ -90,8 +90,8 @@ export default function MemberLogin() {
                       setFieldError('');
                       setErrorMessage('');
                     }}
-                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#3B4A6B] focus:border-transparent transition-all duration-300 ${
-                      fieldError ? 'border-red-500 bg-red-500/10' : 'border-[#30363d] bg-[#21262d] hover:border-gray-500'
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#3A4352] focus:border-transparent transition-all duration-300 ${
+                      fieldError ? 'border-red-500 bg-red-500/10' : 'border-[#2E3542] bg-[#1B202A] hover:border-gray-500'
                     }`}
                     placeholder="Enter your email"
                   />

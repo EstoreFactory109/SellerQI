@@ -23,7 +23,7 @@ const AgencySettings = () => {
 
   return (
     <div className="h-[90vh] w-full max-h-[90vh] p-4 lg:mt-0 mt-[8vh] overflow-y-auto">
-      <h1 className="text-2xl font-bold text-gray-100">Settings</h1>
+      <h1 className="text-[1.0563rem] font-bold text-[#F8FAFC] m-0">Settings</h1>
       <div className="w-full mt-4">
         {renderContent()}
       </div>

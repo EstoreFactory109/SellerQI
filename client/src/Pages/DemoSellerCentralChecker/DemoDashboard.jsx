@@ -502,9 +502,9 @@ const Dashboard = () => {
   ]
 
   return (
-    <div className='w-full bg-[#1a1a1a]'>
+    <div className='w-full bg-[#151922]'>
       {/* Header Section - compact */}
-      <div className='bg-[#161b22] border-b border-[#30363d] sticky top-0 z-40'>
+      <div className='bg-[#151922] border-b border-[#2E3542] sticky top-0 z-40'>
         <div className='px-2 lg:px-3 py-1.5'>
           <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1'>
             <div className='flex items-center gap-2'>
@@ -520,7 +520,7 @@ const Dashboard = () => {
                 <button 
                   ref={calendarAnchorRef}
                   onClick={() => setOpenCalender(!openCalender)}
-                  className='flex items-center gap-1 px-2 py-1 bg-[#21262d] border border-[#30363d] hover:border-blue-500/50 rounded transition-all duration-200'
+                  className='flex items-center gap-1 px-2 py-1 bg-[#1B202A] border border-[#2E3542] hover:border-blue-500/50 rounded transition-all duration-200'
                 >
                   <Calendar className='w-3 h-3 text-gray-300' />
                   <span className='text-xs font-medium text-gray-200'>{selectedPeriod}</span>
@@ -552,19 +552,19 @@ const Dashboard = () => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute top-full right-0 mt-1 z-50 bg-[#21262d] rounded border border-[#30363d] overflow-hidden min-w-[160px]"
+                      className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] rounded border border-[#2E3542] overflow-hidden min-w-[144px]"
                     >
                       <div className="py-1">
                         <button
                           onClick={handleDownloadCSV}
-                          className="w-full flex items-center gap-1.5 px-2 py-1.5 text-gray-200 hover:bg-[#161b22] transition-colors text-sm"
+                          className="w-full flex items-center gap-1.5 px-2 py-1.5 text-gray-200 hover:bg-[#151922] transition-colors text-sm"
                         >
                           <FileText className="w-4 h-4 text-blue-400" />
                           <span className="text-sm font-medium">Download as CSV</span>
                         </button>
                         <button
                           onClick={handleDownloadExcel}
-                          className="w-full flex items-center gap-1.5 px-2 py-1.5 text-gray-200 hover:bg-[#161b22] transition-colors text-sm"
+                          className="w-full flex items-center gap-1.5 px-2 py-1.5 text-gray-200 hover:bg-[#151922] transition-colors text-sm"
                         >
                           <FileSpreadsheet className="w-4 h-4 text-blue-400" />
                           <span className="text-sm font-medium">Download as Excel</span>
@@ -619,7 +619,7 @@ const Dashboard = () => {
           {/* Main grid - each section shows skeleton based on which phase provides its data */}
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-1.5 mb-1'>
             {/* Account Health - needs Phase 2 data (account health percentage) */}
-            <motion.div initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }} className='bg-[#161b22] rounded border border-[#30363d] overflow-hidden'>
+            <motion.div initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }} className='bg-[#151922] rounded border border-[#2E3542] overflow-hidden'>
               {!isPhase2Complete ? (
                 <SkeletonCardBody rows={3} />
               ) : (
@@ -629,7 +629,7 @@ const Dashboard = () => {
               )}
             </motion.div>
             {/* TotalSales - needs Phase 3 data (datewiseSales array for chart) */}
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.03 }} className='lg:col-span-2 bg-[#161b22] rounded border border-[#30363d] overflow-hidden'>
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.03 }} className='lg:col-span-2 bg-[#151922] rounded border border-[#2E3542] overflow-hidden'>
               {!isPhase3Complete ? (
                 <div className="p-1"><SkeletonChart height={220} /></div>
               ) : (
@@ -641,7 +641,7 @@ const Dashboard = () => {
           </div>
 
           {/* Product Checker - skeleton until Phase 4 (top 4 products) data is ready */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.06 }} className='bg-[#161b22] rounded border border-[#30363d] overflow-hidden mb-0'>
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.06 }} className='bg-[#151922] rounded border border-[#2E3542] overflow-hidden mb-0'>
             {!isPhase4Complete ? (
               <div className="p-1"><SkeletonTableBody rows={3} /></div>
             ) : (

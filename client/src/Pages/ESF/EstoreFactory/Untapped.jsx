@@ -28,7 +28,7 @@ import { PALETTE, dividerStyle } from '../../../Components/ESF/estoreFactoryThem
  */
 
 /** Longest first, so the bar reads big-to-small like the cards do. */
-const BAR_COLORS = [PALETTE.accent, '#2F5FCB', '#6B7684', '#4A525C', '#3B424B', '#31373F'];
+const BAR_COLORS = [PALETTE.accent, '#8992d4', '#6F7887', '#3A4352', '#3A4352', '#3A4352'];
 
 /**
  * Where "Discuss this" goes.
@@ -93,13 +93,13 @@ const relativeTime = (value) => {
 };
 
 const SectionEmpty = ({ children }) => (
-    <div className="py-8 text-center text-[13px]" style={{ color: PALETTE.textMuted }}>{children}</div>
+    <div className="py-8 text-center text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>{children}</div>
 );
 
 const CardShell = ({ children, background, borderColor }) => (
     <div
-        className="rounded-lg flex flex-col gap-4 transition-all"
-        style={{ background, border: `1px solid ${borderColor}`, padding: '22px 22px 18px' }}
+        className="rounded-[10px] flex flex-col gap-4 transition-all"
+        style={{ background, border: `1px solid ${borderColor}`, padding: '19.8px 19.8px 16.2px' }}
         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,.35)'; e.currentTarget.style.borderColor = PALETTE.borderHover; }}
         onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = borderColor; }}
     >
@@ -115,8 +115,8 @@ const OpportunityCard = ({ opp, eyebrow, raised, onDiscuss }) => {
     return (
         <CardShell background={background} borderColor={borderColor}>
             <div className="flex-1 min-h-0 flex flex-col gap-3.5">
-                <span className="self-start text-[10.5px]" style={{ color: PALETTE.textFaint }}>{eyebrow}</span>
-                <span className="text-[16.5px] font-semibold leading-[1.35] tracking-[-0.01em]" style={{ color: PALETTE.textPrimary }}>{opp.title}</span>
+                <span className="self-start text-[0.6563rem]" style={{ color: PALETTE.textFaint }}>{eyebrow}</span>
+                <span className="text-[1.0313rem] font-semibold leading-[1.35] tracking-[-0.01em]" style={{ color: PALETTE.textPrimary }}>{opp.title}</span>
 
                 {/*
                     A card with no figure still earns its place. The agency wrote the
@@ -125,24 +125,24 @@ const OpportunityCard = ({ opp, eyebrow, raised, onDiscuss }) => {
                 */}
                 {opp.amount !== null && (
                     <div className="flex flex-col gap-1">
-                        <span className="text-[31px] font-semibold tracking-[-0.025em] leading-none" style={{ color: '#FFFFFF' }}>
+                        <span className="text-[1.9375rem] font-semibold tracking-[-0.025em] leading-none" style={{ color: '#FFFFFF' }}>
                             {money(opp.amount, opp.currencyCode)}
-                            {suffix && <span className="text-[15px] font-medium" style={{ color: PALETTE.textSecondary }}>{suffix}</span>}
+                            {suffix && <span className="text-[0.9375rem] font-medium" style={{ color: PALETTE.textSecondary }}>{suffix}</span>}
                         </span>
                         {opp.amountLabel && (
-                            <span className="text-[11.5px]" style={{ color: PALETTE.textMuted }}>{opp.amountLabel}</span>
+                            <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>{opp.amountLabel}</span>
                         )}
                     </div>
                 )}
 
-                <p className="m-0 text-[13px] leading-[1.65] whitespace-pre-wrap" style={{ color: PALETTE.textTertiary }}>{opp.body}</p>
+                <p className="m-0 text-[0.8125rem] leading-[1.65] whitespace-pre-wrap" style={{ color: PALETTE.textTertiary }}>{opp.body}</p>
             </div>
 
             <div className="flex items-center gap-4 pt-3.5" style={dividerStyle()}>
                 <button
                     type="button"
                     onClick={() => onDiscuss(opp)}
-                    className="text-[12.5px] font-medium px-4 py-[9px] rounded-lg"
+                    className="text-[0.7813rem] font-medium px-4 py-[8.1px] rounded-lg"
                     style={{ color: PALETTE.textBody, border: `1px solid ${PALETTE.borderHover}` }}
                 >
                     Discuss this
@@ -156,9 +156,9 @@ const OpportunitySection = ({ section, items, currencyCode, loading, error, link
     const meta = SECTIONS[section];
     return (
         <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-[5px]">
+            <div className="flex flex-col gap-[4.5px]">
                 <h2 className="m-0 text-base font-bold tracking-[-0.01em]">{meta.heading}</h2>
-                <span className="text-[12.5px]" style={{ color: PALETTE.textMuted }}>{meta.blurb}</span>
+                <span className="text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>{meta.blurb}</span>
             </div>
 
             {loading ? (
@@ -172,7 +172,7 @@ const OpportunitySection = ({ section, items, currencyCode, loading, error, link
             ) : items.length === 0 ? (
                 <SectionEmpty>Nothing here yet. Your team adds opportunities as they spot them.</SectionEmpty>
             ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-[18px] items-stretch">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-[16.2px] items-stretch">
                     {items.map((o) => (
                         <OpportunityCard
                             key={o.id}
@@ -263,12 +263,12 @@ const Untapped = () => {
     }, [navigate]);
 
     return (
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
-            <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[34px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
+        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
+            <div className="w-full flex flex-col gap-[30.6px] p-3">
 
                 <header className="flex flex-col gap-2">
-                    <h1 className="m-0 text-[29px] font-semibold tracking-[-0.02em]">Untapped</h1>
-                    <p className="m-0 text-[13.5px] leading-[1.6] max-w-[720px]" style={{ color: PALETTE.textSecondary }}>
+                    <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Untapped</h1>
+                    <p className="m-0 text-[0.8438rem] leading-[1.6] max-w-[648px]" style={{ color: PALETTE.textSecondary }}>
                         Upside that is available on your account but not being worked on yet. Nothing here is urgent, and nothing here is behind.
                         {data?.syncedAt && (
                             <span style={{ color: PALETTE.textMuted }}> Updated {relativeTime(data.syncedAt)}.</span>
@@ -279,30 +279,30 @@ const Untapped = () => {
                 {/* Hidden until there is something true to put in it. */}
                 {!loading && !loadError && total > 0 && (
                     <section
-                        className="rounded-lg flex flex-col md:flex-row md:items-end gap-[52px]"
-                        style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(59,130,246,.08) 0%, rgba(20,22,26,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '26px 28px 24px' }}
+                        className="rounded-[10px] flex flex-col md:flex-row md:items-end gap-[46.8px]"
+                        style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(229, 72, 77,.08) 0%, rgba(14, 17, 22,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '23.4px 25.2px 21.6px' }}
                     >
-                        <div className="flex-none flex flex-col gap-[7px]">
-                            <span className="text-[11.5px] tracking-[.06em]" style={{ color: PALETTE.textMuted }}>IDENTIFIED UPSIDE</span>
-                            <span className="text-[46px] font-semibold tracking-[-0.03em] leading-none tabular-nums" style={{ color: '#FFFFFF' }}>
+                        <div className="flex-none flex flex-col gap-[6.3px]">
+                            <span className="text-[0.7188rem] tracking-[.06em]" style={{ color: PALETTE.textMuted }}>IDENTIFIED UPSIDE</span>
+                            <span className="text-[2.875rem] font-semibold tracking-[-0.03em] leading-none tabular-nums" style={{ color: '#FFFFFF' }}>
                                 {money(total, currencyCode)}
-                                {heroSuffix && <span className="text-[17px] font-medium" style={{ color: PALETTE.textSecondary }}>{heroSuffix}</span>}
+                                {heroSuffix && <span className="text-[1.0625rem] font-medium" style={{ color: PALETTE.textSecondary }}>{heroSuffix}</span>}
                             </span>
-                            <span className="text-[12.5px]" style={{ color: PALETTE.textSecondary }}>
+                            <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
                                 Across {all.length} opportunit{all.length === 1 ? 'y' : 'ies'}
                             </span>
                         </div>
                         <div className="flex-1 flex flex-col gap-3 pb-1">
-                            <div className="flex gap-[3px] h-2 rounded-full overflow-hidden">
+                            <div className="flex gap-[2.7px] h-2 rounded-full overflow-hidden">
                                 {segments.map((s) => (
                                     <span key={s.id} style={{ width: `${s.width}%`, background: s.color, borderRadius: 99 }} />
                                 ))}
                             </div>
-                            <div className="flex flex-wrap gap-x-[22px] gap-y-2">
+                            <div className="flex flex-wrap gap-x-[19.8px] gap-y-2">
                                 {segments.map((s) => (
-                                    <span key={s.id} className="flex items-center gap-[7px] text-xs" style={{ color: PALETTE.textTertiary }}>
-                                        <span className="w-[7px] h-[7px] rounded-[2px] shrink-0" style={{ background: s.color }} />
-                                        <span className="truncate max-w-[220px]">{s.label}</span>
+                                    <span key={s.id} className="flex items-center gap-[6.3px] text-xs" style={{ color: PALETTE.textTertiary }}>
+                                        <span className="w-[6.3px] h-[6.3px] rounded-[1.8px] shrink-0" style={{ background: s.color }} />
+                                        <span className="truncate max-w-[198px]">{s.label}</span>
                                         <span style={{ color: PALETTE.textMuted }}>{money(s.amount, currencyCode)}</span>
                                     </span>
                                 ))}

@@ -212,7 +212,7 @@ function LoadingPage() {
                 {[0, 1, 2, 3].map((index) => (
                   <div key={index} className="h-2 w-24 bg-gray-200 rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-[#333651] rounded-full"
+                      className="h-full bg-[#2E3542] rounded-full"
                       initial={{ width: '0%' }}
                       animate={{ 
                         width: getBarWidth(index)
@@ -231,7 +231,7 @@ function LoadingPage() {
             <div className="bg-gray-50 rounded-lg p-6 flex flex-col gap-2">
               <div className="font-semibold">Want deeper insights ?</div>
               <div className="text-gray-600 text-sm mb-2">Unlock product-specific issues with full solutions in Seller QI Pro</div>
-              <button className="bg-[#3B4A6B] text-white px-6 py-2 rounded hover:bg-[#2d3a52] w-max">Get Seller QI Now</button>
+              <button className="bg-[#3A4352] text-white px-6 py-2 rounded hover:bg-[#3A4352] w-max">Get Seller QI Now</button>
               
 
             </div>

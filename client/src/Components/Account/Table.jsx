@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ChevronDown, Calendar, AlertCircle, CheckCircle, History, Info } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronRight, History, Info } from 'lucide-react';
+import { filterHistoryByRange } from '../../utils/historyRange.js';
+import { TablePagination } from '../Shared/index.js';
 import {
   AHR_EXPLANATION,
   comparable,
@@ -11,7 +13,6 @@ import {
   snapshotDetails,
 } from '../../utils/accountHistory.js';
 
-const ITEMS_PER_PAGE = 10;
 
 const COUNT_CHANGE_NOTE = 'From this snapshot the total counts every open task on the Tasks page. Earlier weeks used an older count, so they are not comparable.';
 
@@ -76,8 +77,13 @@ const AccountSnapshotTable = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
   const pageDataHistory = useSelector(state => state.pageData?.accountHistory?.data?.accountHistory);
   const legacyHistoryInfo = useSelector(state => state.History?.HistoryInfo || []);
-  const info = pageDataHistory || legacyHistoryInfo;
+  const allInfo = pageDataHistory || legacyHistoryInfo;
+  // Same range as the chart above: the one chosen in the top bar
+  const startDate = useSelector(state => state.Dashboard?.DashBoardInfo?.startDate);
+  const endDate = useSelector(state => state.Dashboard?.DashBoardInfo?.endDate);
+  const info = useMemo(() => filterHistoryByRange(allInfo, startDate, endDate), [allInfo, startDate, endDate]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [ITEMS_PER_PAGE, setPageSize] = useState(10);
   const [openRow, setOpenRow] = useState(null);
 
   const totalPages = Math.max(1, Math.ceil(info.length / ITEMS_PER_PAGE));
@@ -89,37 +95,13 @@ const AccountSnapshotTable = () => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     const withIndex = info.map((item, i) => ({ item, i })).reverse();
     return withIndex.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, info]);
+  }, [currentPage, info, ITEMS_PER_PAGE]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(1);
     }
   }, [info.length, totalPages, currentPage]);
-
-  const getPaginationGroup = () => {
-    const group = [];
-    const maxButtons = 5;
-
-    if (totalPages <= maxButtons) {
-      for (let i = 1; i <= totalPages; i++) group.push(i);
-    } else {
-      let startPage = Math.max(1, currentPage - 2);
-      let endPage = Math.min(totalPages, currentPage + 2);
-
-      if (currentPage <= 3) {
-        startPage = 1;
-        endPage = 5;
-      } else if (currentPage >= totalPages - 2) {
-        startPage = totalPages - 4;
-        endPage = totalPages;
-      }
-
-      for (let i = startPage; i <= endPage; i++) group.push(i);
-    }
-
-    return group;
-  };
 
   // Helper function to format date nicely
   const formatDate = (dateString) => {
@@ -140,7 +122,7 @@ const AccountSnapshotTable = () => {
         className="text-center py-12"
       >
         <div className="flex flex-col items-center gap-4">
-          <History className="w-8 h-8" style={{ color: '#60a5fa' }} />
+          <History className="w-8 h-8" style={{ color: '#F2686C' }} />
           <div className="space-y-2">
             <h4 className="text-lg font-semibold text-gray-100">No Historical Records</h4>
             <p className="text-sm text-gray-400 max-w-md">
@@ -170,187 +152,87 @@ const AccountSnapshotTable = () => {
         </div>
       )}
 
-      {/* Table */}
-      <div className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead>
-              <tr className="bg-[#21262d] border-b border-[#30363d]">
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" style={{ color: '#60a5fa' }} />
-                    Date
-                  </div>
-                </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title={AHR_EXPLANATION}>
-                  <span className="inline-flex items-center gap-1">
-                    Amazon health rating
-                    <Info className="w-3.5 h-3.5 text-gray-400" aria-label={AHR_EXPLANATION} />
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">
-                  Products with Issues
-                </th>
-                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider" title="Open tasks when this weekly snapshot was saved, so it can differ from the live Dashboard number. Snapshots before 3 Dec 2026 were counted by an older engine and are not comparable. Click a row to see what it was made of.">
-                  Total Issues
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-[#161b22] divide-y divide-[#30363d]">
-              {paginatedData.map(({ item, i }, index) => {
-                // HealthScore is stored as a String: the band of Amazon's rating (see AHR_EXPLANATION).
-                const healthScore = item.HealthScore !== undefined && item.HealthScore !== null ? Number(item.HealthScore) : 0;
-                const previous = i > 0 ? info[i - 1] : null;
-                const isOpen = openRow === i;
-                const isCountChange = i === changeIndex;
-                const issues = item.TotalNumberOfIssues ?? 0;
-                const issueChange = comparable(item, previous) ? issues - (previous.TotalNumberOfIssues ?? 0) : null;
-
-                return (
-                  <React.Fragment key={`${item.Date}-${i}`}>
-                    <motion.tr
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="hover:bg-[#21262d] transition-colors duration-200 cursor-pointer"
-                      onClick={() => setOpenRow(isOpen ? null : i)}
-                      aria-expanded={isOpen}
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          {isOpen
-                            ? <ChevronDown className="w-4 h-4 flex-shrink-0 text-gray-400" />
-                            : <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />}
-                          <Calendar className="w-4 h-4 flex-shrink-0" style={{ color: '#60a5fa' }} />
-                          <div>
-                            <p className="text-sm font-medium text-gray-100">
-                              {item.Date ? formatDate(item.Date) : 'N/A'}
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              {item.Date ? new Date(item.Date).toLocaleDateString('en-US', { weekday: 'long' }) : 'No date'}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-4 text-center">
-                        <span className="text-sm font-semibold text-white" title={AHR_EXPLANATION}>
-                          {ratingText(healthScore, item.ahrScore)}
+      {/* Same table as Bid Bison's: left-aligned headers with a divider between them, plain rows.
+          A row opens to show what that snapshot was made of. */}
+      <div className="overflow-x-auto">
+        <table className="bb-table bb-table-roomy min-w-full">
+          <thead>
+            <tr>
+              <th className="text-left">Date</th>
+              <th className="text-left" title={AHR_EXPLANATION}>
+                <span className="inline-flex items-center gap-1">
+                  Amazon health rating
+                  <Info className="w-3.5 h-3.5" style={{ color: '#9AA4B2' }} aria-label={AHR_EXPLANATION} />
+                </span>
+              </th>
+              <th className="text-left">Products with Issues</th>
+              <th className="text-left" title="Open tasks when this weekly snapshot was saved, so it can differ from the live Dashboard number. Snapshots before 3 Dec 2026 were counted by an older engine and are not comparable. Click a row to see what it was made of.">
+                Total Issues
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedData.map(({ item, i }) => {
+              // HealthScore is stored as a String: the band of Amazon's rating (see AHR_EXPLANATION).
+              const healthScore = item.HealthScore !== undefined && item.HealthScore !== null ? Number(item.HealthScore) : 0;
+              const previous = i > 0 ? info[i - 1] : null;
+              const isOpen = openRow === i;
+              const isCountChange = i === changeIndex;
+              const issues = item.TotalNumberOfIssues ?? 0;
+              const issueChange = comparable(item, previous) ? issues - (previous.TotalNumberOfIssues ?? 0) : null;
+              return (
+                <React.Fragment key={`${item.Date}-${i}`}>
+                  <tr
+                    className="cursor-pointer"
+                    onClick={() => setOpenRow(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                  >
+                    <td>
+                      <span className="inline-flex items-center gap-2">
+                        {isOpen
+                          ? <ChevronDown className="w-4 h-4 flex-shrink-0" style={{ color: '#9AA4B2' }} />
+                          : <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: '#9AA4B2' }} />}
+                        {item.Date ? formatDate(item.Date) : 'N/A'}
+                      </span>
+                    </td>
+                    <td title={AHR_EXPLANATION}>{ratingText(healthScore, item.ahrScore)}</td>
+                    <td>{item.ProductsWithIssues !== undefined && item.ProductsWithIssues !== null ? item.ProductsWithIssues : 0}</td>
+                    <td>
+                      <div className="flex flex-col gap-0.5">
+                        <span style={{ color: issues > 0 ? '#F2686C' : '#12B76A', fontWeight: 600 }}>
+                          {issues > 0 ? `${issues} Issues` : 'No Issues'}
                         </span>
+                        {isCountChange ? (
+                          <span className="text-[0.6875rem] font-medium" style={{ color: '#F5A524' }} title={COUNT_CHANGE_NOTE}>New way of counting</span>
+                        ) : issueChange !== null && issueChange !== 0 ? (
+                          <span className="text-[0.6875rem]" style={{ color: issueChange > 0 ? '#F2686C' : '#12B76A' }}>
+                            {formatChange(issueChange)} from previous week
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                  {isOpen && (
+                    <tr>
+                      <td colSpan={4} style={{ background: '#1B202A' }}>
+                        <SnapshotDetails item={item} previous={previous} isCountChange={isCountChange} />
                       </td>
-
-                      <td className="px-6 py-4 text-center">
-                        <span className="text-sm font-medium text-white">
-                          {item.ProductsWithIssues !== undefined && item.ProductsWithIssues !== null ? item.ProductsWithIssues : 0}
-                        </span>
-                      </td>
-
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex flex-col items-center gap-0.5">
-                          {issues > 0 ? (
-                            <span className="text-sm font-semibold text-red-400">{issues} Issues</span>
-                          ) : (
-                            <span className="flex items-center gap-1">
-                              <CheckCircle className="w-3 h-3 text-green-400" />
-                              <span className="text-sm font-semibold text-green-400">No Issues</span>
-                            </span>
-                          )}
-                          {isCountChange ? (
-                            <span className="text-[11px] font-medium text-amber-400" title={COUNT_CHANGE_NOTE}>New way of counting</span>
-                          ) : issueChange !== null && issueChange !== 0 ? (
-                            <span className={`text-[11px] ${issueChange > 0 ? 'text-red-300' : 'text-green-300'}`}>
-                              {formatChange(issueChange)} from previous week
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
-                    </motion.tr>
-                    {isOpen && (
-                      <tr className="bg-[#0d1117]">
-                        <td colSpan={4} className="px-6 py-4">
-                          <SnapshotDetails item={item} previous={previous} isCountChange={isCountChange} />
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      {/* Enhanced Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between px-2 py-4">
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-gray-400">
-              Showing <span className="font-medium text-gray-300">{info.length > 0 ? ((currentPage - 1) * ITEMS_PER_PAGE) + 1 : 0}</span> to{' '}
-              <span className="font-medium text-gray-300">{Math.min(currentPage * ITEMS_PER_PAGE, info.length)}</span> of{' '}
-              <span className="font-medium text-gray-300">{info.length}</span> records
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                currentPage === 1
-                  ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]' 
-                  : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
-              }`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Previous
-            </button>
-            
-            <div className="flex items-center gap-1">
-              {getPaginationGroup().map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
-                    currentPage === page
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-              {totalPages > 5 && currentPage <= totalPages - 3 && (
-                <span className="px-2 text-gray-500">...</span>
-              )}
-              {totalPages > 5 && !getPaginationGroup().includes(totalPages) && (
-                <button
-                  onClick={() => setCurrentPage(totalPages)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
-                    currentPage === totalPages
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                      : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
-                  }`}
-                >
-                  {totalPages}
-                </button>
-              )}
-            </div>
-            
-            <button
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                currentPage === totalPages
-                  ? 'bg-[#21262d] text-gray-500 cursor-not-allowed border border-[#30363d]' 
-                  : 'bg-[#21262d] text-gray-300 hover:bg-[#161b22] border border-[#30363d] hover:border-blue-500/40'
-              }`}
-            >
-              Next
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <TablePagination
+        page={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        total={info.length}
+        onPage={setCurrentPage}
+        onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+      />
     </motion.div>
   );
 };

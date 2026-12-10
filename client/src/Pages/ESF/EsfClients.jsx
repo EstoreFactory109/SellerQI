@@ -11,14 +11,14 @@ import {
   X as XIcon,
   Mail,
   UserPlus,
-  ChevronLeft,
-  ChevronRight,
   FolderGit2,
   Lock,
   Radio,
   Receipt,
 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { TablePagination, TabPills } from '../../Components/Shared/index.js';
+import { Badge, ErrorBox } from '../Admin/bbConsole.jsx';
 import EsfAddClientForm from '../../Components/ESF/EsfAddClientForm.jsx';
 import EsfExistingUsersPicker from '../../Components/ESF/EsfExistingUsersPicker.jsx';
 import EsfConnectProjectModal from '../../Components/ESF/EsfConnectProjectModal.jsx';
@@ -76,6 +76,7 @@ const EsfClients = () => {
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState(() => (typeof savedView?.searchQuery === 'string' ? savedView.searchQuery : ''));
   const [currentPage, setCurrentPage] = useState(() => (Number(savedView?.currentPage) >= 1 ? Number(savedView.currentPage) : 1));
+  const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
   const hasLoadedRef = useRef(Array.isArray(savedView?.clients));
   const [loginLoadingId, setLoginLoadingId] = useState(null);
   const [notice, setNotice] = useState('');
@@ -149,18 +150,16 @@ const EsfClients = () => {
     return !q || name.includes(q) || email.includes(q) || brand.includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredClients.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(filteredClients.length / pageSize));
 
   // A restored page can be past the end if the list shrank since (e.g. a client was removed).
   useEffect(() => {
     if (!loading && currentPage > totalPages) setCurrentPage(totalPages);
   }, [loading, currentPage, totalPages]);
   const paginatedClients = filteredClients.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
   );
-
-  const getPaginationGroup = () => Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const formatDate = (dateString) => {
     if (!dateString) return '-';
@@ -235,36 +234,27 @@ const EsfClients = () => {
     );
 
   return (
-    <div className="relative min-h-full w-full overflow-hidden bg-[#0b0f17] p-4 md:p-6">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.18),transparent_34%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_30%)]" />
-      <div className="relative max-w-[1600px] w-full">
+    <div className="bb-con relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
+      <div className="relative max-w-[1440px] w-full">
         {/* Loading State */}
         {loading && (
-          <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#101722]/80 py-20 shadow-2xl shadow-black/20">
-            <div className="animate-spin rounded-full h-10 w-10 border-2 border-white/10 border-t-blue-500" />
-            <p className="ml-3 text-sm text-gray-400">Loading clients…</p>
+          <div className="flex items-center justify-center bb-con-card py-20">
+            <div className="bb-spinner" />
+            <p className="ml-3 text-[0.875rem] m-0 text-gray-400">Loading clients…</p>
           </div>
         )}
 
         {/* Error State */}
         {error && !loading && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-            <p className="text-sm font-medium text-red-300">Error: {error}</p>
-            <button
-              onClick={fetchClients}
-              className="mt-3 px-3 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-500 transition-colors"
-            >
-              Retry
-            </button>
-          </div>
+          <ErrorBox message={`Error: ${error}`} onRetry={fetchClients} className="mb-6" />
         )}
 
         {successNotice && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 mb-6 shadow-lg shadow-emerald-950/10">
-            <p className="text-sm font-medium text-emerald-300">{successNotice}</p>
+          <div className="bb-alert bb-alert--ok mb-6">
+            <p className="m-0 text-[0.875rem] font-medium">{successNotice}</p>
             <button
               onClick={() => setSuccessNotice('')}
-              className="mt-2 px-3 py-2 text-sm font-medium rounded-lg border border-white/10 text-gray-300 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+              className="bb-btn-gray mt-2 px-3 py-2 text-sm"
             >
               Dismiss
             </button>
@@ -273,11 +263,11 @@ const EsfClients = () => {
 
         {/* Action-level failures (opening a client, removing one) */}
         {notice && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-            <p className="text-sm font-medium text-red-300">{notice}</p>
+          <div className="bb-alert mb-6">
+            <p className="m-0 text-[0.875rem] font-medium">{notice}</p>
             <button
               onClick={() => setNotice('')}
-              className="mt-2 px-3 py-2 text-sm font-medium rounded-lg border border-white/10 text-gray-300 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+              className="bb-btn-gray mt-2 px-3 py-2 text-sm"
             >
               Dismiss
             </button>
@@ -288,7 +278,7 @@ const EsfClients = () => {
         {loginLoadingId &&
           createPortal(
             <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-[#101722] rounded-2xl border border-white/10 shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
+              <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[216px]">
                 <div className="w-12 h-12 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
                 <p className="text-gray-200 font-medium">Logging in as client…</p>
                 <p className="text-gray-500 text-sm">Please wait</p>
@@ -300,9 +290,9 @@ const EsfClients = () => {
         {!loading && !error && (
           <>
             {/* Search and Actions */}
-            <div className="rounded-2xl border border-white/10 bg-[#101722]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
+            <div className="bb-con-card p-4 md:p-5 mb-5">
               <div className="flex flex-col xl:flex-row gap-5 items-stretch">
-                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0b0f17]/70 p-4">
+                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] bb-con-box p-4">
                   <div className="relative flex-1 min-w-0">
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
                     <input
@@ -313,20 +303,20 @@ const EsfClients = () => {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="w-full pl-8 pr-3 py-2.5 text-sm border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10 placeholder-gray-500 transition"
+                      className="w-full pl-8 pr-3 py-2.5 text-sm"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-1 items-center justify-end gap-4">
-                  <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 px-4 py-3">
-                    <p className="text-xl font-semibold tabular-nums text-gray-100">{filteredClients.length}</p>
-                    <p className="text-xs text-gray-500">Total clients</p>
+                  <div className="bb-con-box px-4 py-3">
+                    <p className="m-0 text-[1.375rem] font-bold tabular-nums text-gray-50">{filteredClients.length}</p>
+                    <p className="m-0 text-[0.8125rem]" style={{ color: '#9AA4B2' }}>Total clients</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => { setAddClientTab('new'); setShowAddClientModal(true); }}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-950/30"
+                    className="bb-btn-primary"
                   >
                     <UserPlus className="w-4 h-4" />
                     Add client
@@ -336,35 +326,35 @@ const EsfClients = () => {
             </div>
 
             {/* Table */}
-            <div className="rounded-2xl border border-white/10 bg-[#101722]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
+            <div className="bb-con-card px-5 pt-2 pb-4">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[980px]">
+                <table className="w-full min-w-[882px]">
                   <thead>
-                    <tr className="border-b border-white/10 bg-[#080c12]/90">
-                      <th className="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[150px]">Client</th>
-                      <th className="px-2 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Brand</th>
-                      <th className="px-2 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Project</th>
+                    <tr>
+                      <th className="text-left min-w-[135px]">Client</th>
+                      <th className="text-left">Brand</th>
+                      <th className="text-left">Project</th>
                       {showBilling && (
-                        <th className="px-2 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Billing</th>
+                        <th className="text-left">Billing</th>
                       )}
-                      <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">SpAPI</th>
-                      <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Ads</th>
-                      <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Added By</th>
+                      <th className="text-center">SpAPI</th>
+                      <th className="text-center">Ads</th>
+                      <th className="text-center">Added By</th>
                       {showActivity && (
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Last active</th>
+                        <th className="text-center whitespace-nowrap">Last active</th>
                       )}
-                      <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Joining Date</th>
-                      <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Actions</th>
+                      <th className="text-center whitespace-nowrap">Joining Date</th>
+                      <th className="text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/10">
+                  <tbody>
                     {paginatedClients.map((client) => {
                       const isDropdownOpen = openDropdownId === client._id;
                       return (
-                        <tr key={client._id} className="group transition-colors hover:bg-white/[0.035] bg-transparent">
-                          <td className="px-3 py-2.5">
+                        <tr key={client._id} className="group">
+                          <td>
                             <div className="flex items-center gap-2">
-                              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm border bg-sky-500/10 border-sky-400/20">
+                              <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border bg-sky-500/10 border-sky-400/20">
                                 <span className="text-gray-100 text-xs font-semibold">
                                   {client.identityRedacted
                                     ? (client.label?.[0] || '?').toUpperCase()
@@ -382,32 +372,32 @@ const EsfClients = () => {
                               */}
                               {client.identityRedacted ? (
                                 <div className="min-w-0">
-                                  <p className="text-sm font-medium text-gray-100 break-words">
+                                  <p className="m-0 text-[0.875rem] font-bold text-gray-50 break-words">
                                     {client.label || '-'}
                                   </p>
-                                  <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                                  <p className="m-0 text-[0.7813rem] flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>
                                     <Lock className="w-3 h-3 shrink-0" />
                                     Contact details hidden
                                   </p>
                                 </div>
                               ) : (
                                 <div className="min-w-0">
-                                  <p className="text-sm font-medium text-gray-100 break-words">
+                                  <p className="m-0 text-[0.875rem] font-bold text-gray-50 break-words">
                                     {client.firstName} {client.lastName}
                                   </p>
-                                  <p className="text-xs text-gray-500 break-all flex items-center gap-1 mt-0.5">
+                                  <p className="m-0 text-[0.7813rem] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>
                                     <Mail className="w-3 h-3 shrink-0" />
                                     {client.email}
                                   </p>
-                                  <p className="text-xs text-gray-500">{client.phone || '-'}</p>
+                                  <p className="m-0 text-[0.7813rem]" style={{ color: '#9AA4B2' }}>{client.phone || '-'}</p>
                                 </div>
                               )}
                             </div>
                           </td>
-                          <td className="px-2 py-2.5 text-xs text-gray-400">
+                          <td className="text-xs text-gray-400">
                             <span className="line-clamp-2">{client.brandName || '-'}</span>
                           </td>
-                          <td className="px-2 py-2.5 text-xs">
+                          <td className="text-xs">
                             {client.zohoProject?.projectId ? (
                               <span className="line-clamp-2 text-gray-300" title={client.zohoProject.projectName}>
                                 {client.zohoProject.projectName}
@@ -416,14 +406,14 @@ const EsfClients = () => {
                               <button
                                 type="button"
                                 onClick={() => setProjectModalClient(client)}
-                                className="text-gray-500 hover:text-blue-400 transition-colors"
+                                className="bb-btn-light"
                               >
                                 Connect
                               </button>
                             )}
                           </td>
                           {showBilling && (
-                            <td className="px-2 py-2.5 text-xs">
+                            <td className="text-xs">
                               {client.billing?.linked ? (
                                 <span
                                   className="line-clamp-2 text-gray-300"
@@ -435,33 +425,33 @@ const EsfClients = () => {
                                 <button
                                   type="button"
                                   onClick={() => setBillingModalClient(client)}
-                                  className="text-gray-500 hover:text-blue-400 transition-colors"
+                                  className="bb-btn-light"
                                 >
                                   Link
                                 </button>
                               )}
                             </td>
                           )}
-                          <td className="px-2 py-2.5 text-center text-xs">
+                          <td className="text-center text-xs">
                             {connectionCell(client.hasSpApi === true, 'Seller account')}
                           </td>
-                          <td className="px-2 py-2.5 text-center text-xs">
+                          <td className="text-center text-xs">
                             {connectionCell(client.hasAdsApi === true, 'Ads account')}
                           </td>
-                          <td className="px-2 py-2.5 text-center">
-                            <span className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/[0.035] px-2 py-1 text-xs font-medium text-gray-400">
+                          <td className="text-center">
+                            <Badge tone="muted">
                               {client.addedByName || '-'}
-                            </span>
+                            </Badge>
                           </td>
                           {showActivity && (
-                            <td className="px-2 py-2.5 text-center">
+                            <td className="text-center">
                               <LastActiveBadge lastActiveAt={client.lastActiveAt} isActiveNow={client.isActiveNow} />
                             </td>
                           )}
-                          <td className="px-2 py-2.5 text-center text-xs text-gray-500 whitespace-nowrap">
+                          <td className="text-center text-xs text-gray-500 whitespace-nowrap">
                             {formatDate(client.createdAt)}
                           </td>
-                          <td className="px-2 py-2.5">
+                          <td>
                             <div className="flex items-center justify-center">
                               <button
                                 type="button"
@@ -482,7 +472,7 @@ const EsfClients = () => {
                                     setOpenDropdownId(client._id);
                                   }
                                 }}
-                                className="p-1.5 rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-gray-200 disabled:opacity-50"
+                                className="bb-icon-btn"
                                 aria-label="Actions"
                                 aria-expanded={isDropdownOpen}
                               >
@@ -497,51 +487,23 @@ const EsfClients = () => {
                 </table>
               </div>
 
-              {totalPages > 1 && (
-                <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#080c12]/90">
-                  <p className="text-xs text-gray-500">
-                    {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredClients.length)} of {filteredClients.length}
-                  </p>
-                  <div className="flex items-center gap-1 justify-center">
-                    <button
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      className="p-2 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    {getPaginationGroup().map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`min-w-[32px] py-2 px-2 rounded-lg text-sm font-medium transition ${
-                          currentPage === page
-                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/30'
-                            : 'border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200'
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                      className="p-2 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
+              <TablePagination
+                page={currentPage}
+                pageSize={pageSize}
+                total={filteredClients.length}
+                shown={paginatedClients.length}
+                onPage={setCurrentPage}
+                onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+              />
             </div>
 
             {filteredClients.length === 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#101722]/90 py-16 text-center shadow-2xl shadow-black/20">
-                <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
+              <div className="bb-con-card py-16 text-center mt-5">
+                <div className="w-12 h-12 rounded-lg bg-[#242A35] flex items-center justify-center mx-auto mb-3">
                   <Users className="w-6 h-6 text-gray-500" />
                 </div>
-                <h4 className="text-sm font-medium text-gray-300">No clients found</h4>
-                <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+                <h4 className="text-[1rem] font-bold text-gray-100 m-0">No clients found</h4>
+                <p className="text-[0.875rem] text-gray-400 mt-1 max-w-sm mx-auto">
                   Click &quot;Add client&quot; above to register a new client.
                 </p>
               </div>
@@ -551,26 +513,26 @@ const EsfClients = () => {
             {showAddClientModal &&
               createPortal(
                 <div
-                  className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                  className="bb-con fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
                   onClick={() => setShowAddClientModal(false)}
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="esf-add-client-modal-title"
                 >
                   <div
-                    className="bg-[#101722] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
+                    className="bb-con-card w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10">
+                    <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352]">
                       <div className="flex items-center gap-2">
-                        <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-lg bg-[#E5484D]/15 flex items-center justify-center">
                           <UserPlus className="w-4 h-4 text-blue-400" />
                         </div>
                         <div>
-                          <h2 id="esf-add-client-modal-title" className="text-lg font-semibold text-gray-100">
+                          <h2 id="esf-add-client-modal-title" className="m-0 text-[1.0563rem] font-bold text-gray-50">
                             Add client
                           </h2>
-                          <p className="text-xs text-gray-500">
+                          <p className="m-0 text-[0.7719rem]" style={{ color: '#6F7887' }}>
                             {addClientTab === 'new'
                               ? 'Create a brand new client account'
                               : 'Adopt an existing SellerQI seller'}
@@ -580,7 +542,7 @@ const EsfClients = () => {
                       <button
                         type="button"
                         onClick={() => setShowAddClientModal(false)}
-                        className="p-2 rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-gray-200 transition-colors"
+                        className="bb-icon-btn"
                         aria-label="Close"
                       >
                         <XIcon className="w-5 h-5" />
@@ -588,24 +550,16 @@ const EsfClients = () => {
                     </div>
                     {/* Two ways in: create a fresh account, or adopt a seller
                         who already has one. */}
-                    <div className="flex items-center gap-1 px-4 md:px-6 pt-4 border-b border-white/10">
-                      {[
-                        { key: 'new', label: 'New client' },
-                        { key: 'existing', label: 'Existing users' },
-                      ].map((tab) => (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          onClick={() => setAddClientTab(tab.key)}
-                          className={`px-4 py-2.5 text-sm font-medium transition-colors -mb-px border-b-2 ${
-                            addClientTab === tab.key
-                              ? 'text-gray-100 border-blue-500'
-                              : 'text-gray-300 border-transparent hover:text-white hover:border-white/25'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
+                    <div className="px-4 md:px-6 pt-4">
+                      <TabPills
+                        ariaLabel="Add client"
+                        value={addClientTab}
+                        onChange={setAddClientTab}
+                        tabs={[
+                          { key: 'new', label: 'New client' },
+                          { key: 'existing', label: 'Existing users' },
+                        ]}
+                      />
                     </div>
 
                     <div className="p-4 md:p-6">
@@ -648,7 +602,7 @@ const EsfClients = () => {
               return createPortal(
                 <div
                   ref={dropdownRef}
-                  className="fixed z-[100] min-w-[180px] w-[180px] py-1 rounded-lg bg-[#1a1a1a] border border-[#252525] shadow-lg"
+                  className="fixed z-[100] min-w-[162px] w-[162px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
                   style={{
                     left: dropdownPosition.left,
                     top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - menuHeight - 8)),
@@ -662,7 +616,7 @@ const EsfClients = () => {
                         setDropdownPosition(null);
                         setActivityClient(client);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-300 hover:bg-[#252525] hover:text-blue-200"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
                     >
                       <Radio className="w-3.5 h-3.5" />
                       View activity
@@ -676,7 +630,7 @@ const EsfClients = () => {
                       handleLoginAsClient(client);
                     }}
                     disabled={loginLoadingId === client._id}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-green-500 hover:bg-[#252525] hover:text-green-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     Login as client
@@ -688,7 +642,7 @@ const EsfClients = () => {
                       setDropdownPosition(null);
                       setProjectModalClient(client);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#252525] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <FolderGit2 className="w-3.5 h-3.5" />
                     {client.zohoProject?.projectId ? 'Change project' : 'Connect a project'}
@@ -701,7 +655,7 @@ const EsfClients = () => {
                         setDropdownPosition(null);
                         setBillingModalClient(client);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#252525] hover:text-gray-100"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                     >
                       <Receipt className="w-3.5 h-3.5" />
                       {client.billing?.linked ? 'Change billing' : 'Link billing'}
@@ -716,7 +670,7 @@ const EsfClients = () => {
                       setDeleteConfirmClient(client);
                     }}
                     disabled={deletingId === client._id}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#252525] hover:text-red-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Remove from portal
@@ -734,10 +688,10 @@ const EsfClients = () => {
                 onClick={() => !deletingId && setDeleteConfirmClient(null)}
               >
                 <div
-                  className="bg-[#101722] rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl"
+                  className="bb-con-card max-w-md w-full p-6 shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <h3 className="text-base font-semibold text-gray-100 mb-2">Remove from portal</h3>
+                  <h3 className="text-[0.9344rem] font-bold text-gray-50 mb-2">Remove from portal</h3>
                   <p className="text-sm text-gray-400 mb-4">
                     Remove {deleteConfirmClient.firstName} {deleteConfirmClient.lastName}
                     {deleteConfirmClient.email ? ` (${deleteConfirmClient.email})` : ''} from the eStore Factory
@@ -752,14 +706,14 @@ const EsfClients = () => {
                     <button
                       onClick={() => setDeleteConfirmClient(null)}
                       disabled={!!deletingId}
-                      className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-white/10 text-gray-300 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+                      className="bb-btn-gray flex-1 px-4 py-2 text-sm"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => handleRemoveClient(deleteConfirmClient)}
                       disabled={!!deletingId}
-                      className="flex-1 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-500 disabled:opacity-50 transition-colors"
+                      className="bb-btn-primary flex-1"
                     >
                       {deletingId ? 'Removing…' : 'Remove from portal'}
                     </button>

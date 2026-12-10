@@ -202,7 +202,7 @@ export default function AgencyProfile() {
   }
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
       <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
           <div className="w-2 h-6 bg-blue-400 rounded-full" />
@@ -252,8 +252,8 @@ export default function AgencyProfile() {
                   readOnly={activeField !== 'agencyName'}
                   className={`w-full px-3 py-2 rounded-lg border text-gray-100 focus:outline-none transition-colors ${
                     activeField === 'agencyName'
-                      ? 'bg-[#0d0d0d] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
-                      : 'bg-[#1a1a1a] border-[#30363d] cursor-default'
+                      ? 'bg-[#0E1116] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
+                      : 'bg-[#151922] border-[#2E3542] cursor-default'
                   }`}
                   placeholder="Your agency name"
                 />
@@ -282,8 +282,8 @@ export default function AgencyProfile() {
                     readOnly={activeField !== 'firstName'}
                     className={`w-full px-3 py-2 rounded-lg border text-gray-100 focus:outline-none transition-colors ${
                       activeField === 'firstName'
-                        ? 'bg-[#0d0d0d] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
-                        : 'bg-[#1a1a1a] border-[#30363d] cursor-default'
+                        ? 'bg-[#0E1116] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
+                        : 'bg-[#151922] border-[#2E3542] cursor-default'
                     }`}
                     required
                   />
@@ -311,8 +311,8 @@ export default function AgencyProfile() {
                     readOnly={activeField !== 'lastName'}
                     className={`w-full px-3 py-2 rounded-lg border text-gray-100 focus:outline-none transition-colors ${
                       activeField === 'lastName'
-                        ? 'bg-[#0d0d0d] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
-                        : 'bg-[#1a1a1a] border-[#30363d] cursor-default'
+                        ? 'bg-[#0E1116] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
+                        : 'bg-[#151922] border-[#2E3542] cursor-default'
                     }`}
                     required
                   />
@@ -324,7 +324,7 @@ export default function AgencyProfile() {
                   type="email"
                   value={form.email}
                   readOnly
-                  className="w-full px-3 py-2 rounded-lg bg-[#1a1a1a] border border-[#30363d] text-gray-500 cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg bg-[#151922] border border-[#2E3542] text-gray-500 cursor-not-allowed"
                 />
                 <p className="text-xs text-gray-500 mt-1">Email cannot be changed.</p>
               </div>
@@ -352,8 +352,8 @@ export default function AgencyProfile() {
                     readOnly={activeField !== 'phone'}
                     className={`w-full px-3 py-2 rounded-lg border text-gray-100 focus:outline-none transition-colors ${
                       activeField === 'phone'
-                        ? 'bg-[#0d0d0d] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
-                        : 'bg-[#1a1a1a] border-[#30363d] cursor-default'
+                        ? 'bg-[#0E1116] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
+                        : 'bg-[#151922] border-[#2E3542] cursor-default'
                     }`}
                   />
                 </div>
@@ -380,8 +380,8 @@ export default function AgencyProfile() {
                     readOnly={activeField !== 'whatsapp'}
                     className={`w-full px-3 py-2 rounded-lg border text-gray-100 focus:outline-none transition-colors ${
                       activeField === 'whatsapp'
-                        ? 'bg-[#0d0d0d] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
-                        : 'bg-[#1a1a1a] border-[#30363d] cursor-default'
+                        ? 'bg-[#0E1116] border-blue-500 ring-2 ring-blue-500/40 cursor-text'
+                        : 'bg-[#151922] border-[#2E3542] cursor-default'
                     }`}
                   />
                 </div>
@@ -401,12 +401,12 @@ export default function AgencyProfile() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`relative w-36 h-36 rounded-xl border-2 overflow-hidden bg-[#0d0d0d] transition-all duration-200 ${
+                className={`relative w-36 h-36 rounded-xl border-2 overflow-hidden bg-[#0E1116] transition-all duration-200 ${
                   isDragging
                     ? 'border-blue-500 bg-blue-500/10 scale-[1.02]'
                     : profilePicPreview || profilePic
-                      ? 'border-[#30363d]'
-                      : 'border-dashed border-[#404040] hover:border-[#525252]'
+                      ? 'border-[#2E3542]'
+                      : 'border-dashed border-[#3A4352] hover:border-[#4A5363]'
                 }`}
               >
                 {profilePicPreview ? (
@@ -421,7 +421,7 @@ export default function AgencyProfile() {
                     onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
                     className="w-full h-full flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-gray-400 cursor-pointer p-3"
                   >
-                    <div className="rounded-full bg-[#1a1a1a] p-3 ring-2 ring-[#252525] ring-offset-2 ring-offset-[#0d0d0d]">
+                    <div className="rounded-full bg-[#151922] p-3 ring-2 ring-[#1B202A] ring-offset-2 ring-offset-[#0E1116]">
                       <ImagePlus className="w-8 h-8" strokeWidth={1.5} />
                     </div>
                     <span className="text-xs text-center leading-tight">

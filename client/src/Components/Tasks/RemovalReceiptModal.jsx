@@ -152,7 +152,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
 
           {!loading && lines.length > 0 && !result && (
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: COLORS.border }}>
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[0.8125rem]">
                 <thead>
                   <tr style={{ background: COLORS.bgBase, color: COLORS.textMuted }}>
                     <th className="text-left font-medium px-3 py-2">Removal order</th>
@@ -169,13 +169,13 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
                       <tr key={k} style={{ borderTop: `1px solid ${COLORS.border}` }}>
                         <td className="px-3 py-2 align-top" style={{ color: COLORS.textPrimary }}>
                           <div className="tabular-nums">{l.orderId}</div>
-                          <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
+                          <div className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                             {shortDate(l.lastUpdatedDate || l.requestDate)}
                           </div>
                         </td>
                         <td className="px-3 py-2 align-top" style={{ color: COLORS.textSecondary }}>
-                          <div className="truncate max-w-[220px]" title={l.productName || l.sku}>{l.productName || l.sku}</div>
-                          <div className="text-[11px]" style={{ color: COLORS.textMuted }}>SKU {l.sku}{l.asin ? ` · ${l.asin}` : ''}</div>
+                          <div className="truncate max-w-[198px]" title={l.productName || l.sku}>{l.productName || l.sku}</div>
+                          <div className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>SKU {l.sku}{l.asin ? ` · ${l.asin}` : ''}</div>
                         </td>
                         <td className="px-3 py-2 align-top text-right tabular-nums" style={{ color: COLORS.textPrimary }}>
                           {l.shippedQuantity}
@@ -215,7 +215,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
                   : ' Everything arrived, so there is nothing to claim.'}
               </p>
               {result.rejected.length > 0 && (
-                <ul className="m-0 mt-2 pl-5 text-[13px]" style={{ color: COLORS.watch }}>
+                <ul className="m-0 mt-2 pl-5 text-[0.8125rem]" style={{ color: COLORS.watch }}>
                   {result.rejected.map((r) => (
                     <li key={`${r.orderId}-${r.sku}`}>Order {r.orderId}, SKU {r.sku}: {r.reason}</li>
                   ))}
@@ -225,7 +225,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
           )}
 
           {error && (
-            <p role="alert" className="m-0 mt-3 text-[13px]" style={{ color: COLORS.watch }}>{error}</p>
+            <p role="alert" className="m-0 mt-3 text-[0.8125rem]" style={{ color: COLORS.watch }}>{error}</p>
           )}
         </div>
 
@@ -254,7 +254,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
               onClick={submit}
               disabled={saving || loading || invalidKeys.size > 0}
               className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: COLORS.accent, color: '#061021' }}
+              style={{ background: COLORS.accent, color: '#fff' }}
             >
               {saving ? 'Saving…' : 'Confirm'}
             </button>

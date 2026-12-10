@@ -190,7 +190,7 @@ const Reports = () => {
         <p className='text-sm'>REPORTS</p>
         <div className='flex gap-4 flex-wrap'>
         <div className='fit-content relative ' ref={CalenderRef}>
-          <div ref={calendarAnchorRef} className='flex bg-white gap-3 justify-between items-center px-3 py-1 border-2 border-gray-200 cursor-pointer calendar-selector' onClick={() => setOpenCalender(!openCalender)}>
+          <div ref={calendarAnchorRef} className='flex bg-[#151922] gap-3 justify-between items-center px-3 py-1 border-2 border-[#2E3542] cursor-pointer calendar-selector' onClick={() => setOpenCalender(!openCalender)}>
             <p className='font-semi-bold text-xs'>
               {(info?.calendarMode === 'custom' && info?.startDate && info?.endDate)
                 ? `${new Date(info.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${new Date(info.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
@@ -214,7 +214,7 @@ const Reports = () => {
           />
         </div>
       </div>
-      <div className='w-full min-h-[12vh] md:min-h-[10vh] mt-7 bg-white px-4 py-3 shadow-sm rounded-lg'>
+      <div className='w-full min-h-[12vh] md:min-h-[10vh] mt-7 bg-[#151922] px-4 py-3 shadow-sm rounded-lg'>
         <RowOne  />
       </div>
 
@@ -226,17 +226,17 @@ const Reports = () => {
       <div className='w-full h-[40rem] lg:h-auto mt-5'>
         <p className='text-sm mb-4'>ACCOUNT AUDIT</p>
         <div className='w-full   lg:flex items-center justify-between  rounded-md relative gap-4'>
-          <div className='w-full lg:w-1/2 h-[350px]  lg:h-[250px] shadow-sm rounded-2xl'>
+          <div className='w-full lg:w-1/2 h-[315px]  lg:h-[225px] shadow-sm rounded-2xl'>
             <Health />
           </div>
-          <div className='lg:w-1/2 w-full  lg:h-[250px] lg:mt-0 mt-4 bg-white shadow-sm p-3 flex flex-col items-center justify-center rounded-2xl'>
+          <div className='lg:w-1/2 w-full  lg:h-[225px] lg:mt-0 mt-4 bg-[#151922] shadow-sm p-3 flex flex-col items-center justify-center rounded-2xl'>
           <AllIssues />
           </div>
         </div>
       </div>
       <div className='w-full lg:mt-5' > 
         <p className='text-sm mb-5'>ISSUES</p>
-        <div className='w-full min-h-[12vh] md:min-h-[10vh]  bg-white px-4 py-3 shadow-sm rounded-lg'>
+        <div className='w-full min-h-[12vh] md:min-h-[10vh]  bg-[#151922] px-4 py-3 shadow-sm rounded-lg'>
         <RowFour  />
       </div>
       </div>

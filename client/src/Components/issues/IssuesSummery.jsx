@@ -30,7 +30,7 @@ const IssuesSummery = () => {
         type: "donut",
       },
       labels: LableData, 
-      colors:["#fad12a", "#b92533", "#ff6b35", "#90acc7", "#05724e", "#333651"],
+      colors:["#FDB022", "#b92533", "#F79009", "#9AA4B2", "#027A48", "#2E3542"],
       
       legend: {
         show: false// Hides legend globally
@@ -89,7 +89,7 @@ const IssuesSummery = () => {
   const [tooltipForProductChecker, setToolTipForProductChecker] = useState(false);
   return (
    <>
-     <div className='lg:w-[45vw] w-full min-h-[320px] bg-white p-4 rounded-md shadow-sm'>
+     <div className='lg:w-[45vw] w-full min-h-[288px] bg-white p-4 rounded-md shadow-sm'>
           <div className='w-full flex flex-col'>
             {/* Header Section */}
             <div className='flex items-center gap-3 mb-4'>
@@ -121,7 +121,7 @@ const IssuesSummery = () => {
                 <ul className='space-y-3'>
                   <li className='flex items-center justify-between text-sm'>
                     <div className='flex items-center gap-2 min-w-0 flex-1'>
-                      <div className='w-3 h-3 rounded-full bg-[#fad12a] flex-shrink-0'></div>
+                      <div className='w-3 h-3 rounded-full bg-[#FDB022] flex-shrink-0'></div>
                       <p className='truncate'>{LableData[0]}</p>
                     </div>
                     <p className='text-gray-600 font-medium ml-2 flex-shrink-0'>{seriesData[0] || 0}</p>
@@ -135,28 +135,28 @@ const IssuesSummery = () => {
                   </li>
                   <li className='flex items-center justify-between text-sm'>
                     <div className='flex items-center gap-2 min-w-0 flex-1'>
-                      <div className='w-3 h-3 rounded-full bg-[#ff6b35] flex-shrink-0'></div>
+                      <div className='w-3 h-3 rounded-full bg-[#F79009] flex-shrink-0'></div>
                       <p className='truncate'>{LableData[2]}</p>
                     </div>
                     <p className='text-gray-600 font-medium ml-2 flex-shrink-0'>{seriesData[2] || 0}</p>
                   </li>
                   <li className='flex items-center justify-between text-sm'>
                     <div className='flex items-center gap-2 min-w-0 flex-1'>
-                      <div className='w-3 h-3 rounded-full bg-[#90acc7] flex-shrink-0'></div>
+                      <div className='w-3 h-3 rounded-full bg-[#9AA4B2] flex-shrink-0'></div>
                       <p className='truncate'>{LableData[3]}</p>
                     </div>
                     <p className='text-gray-600 font-medium ml-2 flex-shrink-0'>{seriesData[3] || 0}</p>
                   </li>
                   <li className='flex items-center justify-between text-sm'>
                     <div className='flex items-center gap-2 min-w-0 flex-1'>
-                      <div className='w-3 h-3 rounded-full bg-[#05724e] flex-shrink-0'></div>
+                      <div className='w-3 h-3 rounded-full bg-[#027A48] flex-shrink-0'></div>
                       <p className='truncate'>{LableData[4]}</p>
                     </div>
                     <p className='text-gray-600 font-medium ml-2 flex-shrink-0'>{seriesData[4] || 0}</p>
                   </li>
                   <li className='flex items-center justify-between text-sm'>
                     <div className='flex items-center gap-2 min-w-0 flex-1'>
-                      <div className='w-3 h-3 rounded-full bg-[#333651] flex-shrink-0'></div>
+                      <div className='w-3 h-3 rounded-full bg-[#2E3542] flex-shrink-0'></div>
                       <p className='truncate'>{LableData[5]}</p>
                     </div>
                     <p className='text-gray-600 font-medium ml-2 flex-shrink-0'>{seriesData[5] || 0}</p>

@@ -24,16 +24,16 @@ import LOGO_SRC from '../../assets/Logo/esf-logo.png?inline';
 const BRAND = {
     blue: '#0B4F8C',
     navy: '#0A3A66',
-    red: '#E3342F',
+    red: '#E5484D',
     teal: '#12A3B4',
-    ink: '#1F2937',
-    muted: '#6B7280',
-    faint: '#9CA3AF',
+    ink: '#1B202A',
+    muted: '#6F7887',
+    faint: '#9AA4B2',
     tile: '#F3F5F8',
-    tileBorder: '#DCE1E8',
+    tileBorder: '#D5DAE1',
     takeaway: '#EAF1F8',
-    zebra: '#F5F7FA',
-    grid: '#E1E6ED',
+    zebra: '#F8FAFC',
+    grid: '#D5DAE1',
     white: '#FFFFFF',
 };
 
@@ -384,7 +384,7 @@ const ReportDocumentPreview = ({ report, marketplace, currency, clientName = '',
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <img src={LOGO_SRC} alt={LOGO_ALT} style={{ width: 176, height: 'auto', flex: 'none', display: 'block' }} />
                 <div style={{ textAlign: 'right', minWidth: 0 }}>
-                    <h1 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BRAND.blue, textTransform: 'uppercase', letterSpacing: '.4px' }}>
+                    <h1 data-keep-title style={{ margin: 0, fontSize: 14, fontWeight: 700, color: BRAND.blue, textTransform: 'uppercase', letterSpacing: '.4px' }}>
                         {report.name}
                     </h1>
                     <div style={{ marginTop: 2, fontSize: 10.5, color: BRAND.muted }}>

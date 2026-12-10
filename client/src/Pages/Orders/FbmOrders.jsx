@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { COLORS } from '../../Components/Shared/index.js';
+import { COLORS, TabPills } from '../../Components/Shared/index.js';
 import axiosInstance from '../../config/axios.config.js';
 import { useChangeRequest } from '../../Components/Actions/ChangeRequestModal.jsx';
 import useActionCapabilities from '../../hooks/useActionCapabilities.js';
@@ -56,30 +56,26 @@ const OrderDialog = ({ orderId, onClose, onChange, canShip, canMessage }) => {
   return (
     <Dialog title={`Order ${orderId}`} subtitle={detail?.order ? `${detail.order.status} · ship by ${fmt(detail.order.latestShipDate)} · ${detail.order.shipServiceLevel}` : 'Reading the order from Amazon…'} onClose={onClose} footer={footer} wide labelId="fbm-order-title">
       {canShip && canMessage && (
-        <div className="flex gap-2 mb-4" role="tablist">
-          {[['ship', 'Confirm shipment'], ['message', 'Message the buyer']].map(([k, l]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="px-3 py-1.5 rounded-lg text-xs font-semibold border" style={{ borderColor: tab === k ? COLORS.accent : COLORS.border, color: tab === k ? COLORS.textPrimary : COLORS.textSecondary, background: 'transparent' }}>{l}</button>
-          ))}
-        </div>
+        <TabPills className="mb-4" ariaLabel="Order actions" value={tab} onChange={setTab} tabs={[{ key: 'ship', label: 'Confirm shipment' }, { key: 'message', label: 'Message the buyer' }]} />
       )}
 
       {detail && tab === 'ship' && canShip && (
         <div className="flex flex-col gap-4">
           <div className="overflow-x-auto rounded-lg border" style={{ borderColor: COLORS.border }}>
-            <table className="w-full text-sm">
-              <thead><tr style={{ background: COLORS.surfaceElevated }}>
-                <th className="text-left px-3 py-2 text-xs" style={{ color: COLORS.textSecondary }}>Item</th>
-                <th className="text-right px-3 py-2 text-xs" style={{ color: COLORS.textSecondary }}>Left to ship</th>
-                <th className="text-right px-3 py-2 text-xs" style={{ color: COLORS.textSecondary }}>In this package</th>
+            <table className="bb-table bb-table-roomy w-full">
+              <thead><tr>
+                <th className="text-left">Item</th>
+                <th className="text-right">Left to ship</th>
+                <th className="text-right">In this package</th>
               </tr></thead>
               <tbody>
                 {detail.items.map((i) => {
                   const left = i.quantityOrdered - i.quantityShipped;
                   return (
-                    <tr key={i.orderItemId} style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                      <td className="px-3 py-2" style={{ color: COLORS.textPrimary }}>{i.sku}<span className="block text-xs" style={{ color: COLORS.textMuted }}>{i.title.slice(0, 70)}</span></td>
-                      <td className="px-3 py-2 text-right" style={{ color: COLORS.textSecondary }}>{left}</td>
-                      <td className="px-3 py-2 text-right">
+                    <tr key={i.orderItemId}>
+                      <td style={{ color: COLORS.textPrimary }}><span className="font-semibold">{i.sku}</span><span className="block text-[0.8125rem]" style={{ color: COLORS.textMuted }}>{i.title.slice(0, 70)}</span></td>
+                      <td className="text-right" style={{ color: COLORS.textSecondary }}>{left}</td>
+                      <td className="text-right">
                         <label className="sr-only" htmlFor={`qty-${i.orderItemId}`}>Quantity of {i.sku} in this package</label>
                         <input id={`qty-${i.orderItemId}`} type="number" min="0" max={left} value={qty[i.orderItemId] ?? 0} disabled={left <= 0} onChange={(e) => setQty((q) => ({ ...q, [i.orderItemId]: e.target.value }))} className="w-20 rounded-lg border px-2 py-1 text-sm text-right" style={fieldStyle} />
                       </td>
@@ -163,47 +159,49 @@ const FbmOrders = () => {
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
       {changeModal}
-      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1280px' }}>
+      <div className="p-2 md:p-3 flex flex-col gap-5">
         <div>
-          <h1 className="m-0 mb-1 text-2xl font-semibold" style={{ color: COLORS.textPrimary }}>Orders to ship</h1>
-          <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Orders you ship yourself that Amazon is waiting for, oldest ship-by date first.</p>
+          <h1 className="m-0 mb-1 text-[1.0563rem] font-bold" style={{ color: COLORS.textPrimary }}>Orders to ship</h1>
+          <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>Orders you ship yourself that Amazon is waiting for, oldest ship-by date first.</p>
           <MarketplaceSwitcher className="mt-3 inline-block" />
         </div>
         {loaded && !canShip && !canMessage && (
-          <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>This page is not switched on for your account yet.</p>
+          <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>This page is not switched on for your account yet.</p>
         )}
-        {notice && <p role="status" className="m-0 text-sm" style={{ color: COLORS.good }}>{notice}</p>}
-        {error && <p role="alert" className="m-0 text-sm" style={{ color: COLORS.fix }}>{error}</p>}
+        {notice && <p role="status" className="m-0 text-[0.875rem]" style={{ color: COLORS.good }}>{notice}</p>}
+        {error && <p role="alert" className="m-0 text-[0.875rem]" style={{ color: COLORS.fix }}>{error}</p>}
         {(canShip || canMessage) && (
-          <div className="rounded-xl border overflow-x-auto" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-            <table className="min-w-full text-sm">
+          <div className="rounded-[10px] border p-4" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+           <div className="overflow-x-auto">
+            <table className="bb-table bb-table-roomy min-w-full">
               <thead>
-                <tr style={{ background: COLORS.surfaceElevated }}>
-                  {['Order', 'Ordered', 'Ship by', 'Items to ship', 'Service', ''].map((h) => (
-                    <th key={h} className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>{h}</th>
+                <tr>
+                  {['Order', 'Ordered', 'Ship by', 'Items to ship', 'Service', ''].map((h, i) => (
+                    <th key={`${h}-${i}`} className="text-left">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {orders === null && <tr><td colSpan={6} className="px-4 py-6 text-sm" style={{ color: COLORS.textSecondary }}>Reading your orders from Amazon…</td></tr>}
-                {orders && orders.length === 0 && !error && <tr><td colSpan={6} className="px-4 py-6 text-sm" style={{ color: COLORS.textSecondary }}>No orders waiting to ship.</td></tr>}
+                {orders === null && <tr><td colSpan={6} className="text-center py-8" style={{ color: COLORS.textSecondary }}>Reading your orders from Amazon…</td></tr>}
+                {orders && orders.length === 0 && !error && <tr><td colSpan={6} className="text-center py-8" style={{ color: COLORS.textSecondary }}>No orders waiting to ship.</td></tr>}
                 {(orders || []).map((o) => {
                   const late = o.latestShipDate && new Date(o.latestShipDate) < new Date();
                   return (
-                    <tr key={o.orderId} style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                      <td className="px-4 py-3 font-mono text-sm" style={{ color: COLORS.textSecondary }}>{o.orderId}{o.isPrime ? <span className="ml-2 text-[11px] font-semibold" style={{ color: COLORS.accent }}>Prime</span> : null}</td>
-                      <td className="px-4 py-3" style={{ color: COLORS.textSecondary }}>{fmt(o.purchaseDate)}</td>
-                      <td className="px-4 py-3" style={{ color: late ? COLORS.fix : COLORS.textPrimary }}>{fmt(o.latestShipDate)}{late ? ' (late)' : ''}</td>
-                      <td className="px-4 py-3" style={{ color: COLORS.textPrimary }}>{o.itemsUnshipped}</td>
-                      <td className="px-4 py-3" style={{ color: COLORS.textSecondary }}>{o.shipServiceLevel}</td>
-                      <td className="px-4 py-3 text-right">
-                        <button type="button" onClick={() => setOpen(o.orderId)} className="px-3 py-1.5 rounded-lg text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>Open</button>
+                    <tr key={o.orderId}>
+                      <td className="font-semibold" style={{ color: COLORS.textPrimary }}>{o.orderId}{o.isPrime ? <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-md text-[0.75rem] font-semibold border" style={{ color: '#2E90FA', background: 'rgba(46,144,250,0.14)', borderColor: 'rgba(46,144,250,0.35)' }}>Prime</span> : null}</td>
+                      <td style={{ color: COLORS.textSecondary }}>{fmt(o.purchaseDate)}</td>
+                      <td style={{ color: late ? '#F2686C' : COLORS.textPrimary }}>{fmt(o.latestShipDate)}{late ? <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-md text-[0.75rem] font-semibold border" style={{ color: '#F2686C', background: 'rgba(229,72,77,0.14)', borderColor: 'rgba(229,72,77,0.35)' }}>late</span> : ''}</td>
+                      <td style={{ color: COLORS.textPrimary }}>{o.itemsUnshipped}</td>
+                      <td style={{ color: COLORS.textSecondary }}>{o.shipServiceLevel}</td>
+                      <td className="text-right">
+                        <button type="button" onClick={() => setOpen(o.orderId)} className="px-3.5 py-1.5 rounded-lg text-[0.8125rem] font-semibold text-white bg-[#E5484D] hover:bg-[#DC3E42] transition-colors">Open</button>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+           </div>
           </div>
         )}
       </div>

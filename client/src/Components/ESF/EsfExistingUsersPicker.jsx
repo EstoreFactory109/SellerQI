@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Search, Loader2, ChevronLeft, ChevronRight, Check, X as XIcon, UserPlus } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import { extractServerError } from '../../utils/passwordCriteria.js';
+import '../../Pages/Admin/bbConsole.css';
 
 /**
  * Adopt existing SellerQI sellers into the ESF portal.
@@ -142,7 +143,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, brand, email or phone…"
-          className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-white/10 bg-white/[0.04] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10 transition"
+          className="w-full pl-9 pr-3 py-2.5 text-sm"
         />
       </div>
 
@@ -160,7 +161,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
         ))}
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-[#0b0f17]/70 overflow-hidden">
+      <div className="bb-con-box overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
@@ -176,7 +177,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             </p>
           </div>
         ) : (
-          <div className="max-h-[320px] overflow-y-auto divide-y divide-white/10">
+          <div className="max-h-[288px] overflow-y-auto divide-y divide-white/10">
             {users.map((u) => {
               const isSelected = selected.has(u._id);
               return (
@@ -199,11 +200,11 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                     </p>
                     <p className="text-xs text-gray-500 truncate">{u.email}</p>
                   </div>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.035] text-gray-400 shrink-0">
+                  <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-[#2E3542] bg-white/[0.035] text-gray-400 shrink-0">
                     {u.packageType}
                   </span>
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
+                    className={`text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
                       u.hasSpApi && u.hasAdsApi
                         ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                         : 'border-white/10 bg-white/[0.035] text-gray-500'
@@ -221,7 +222,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             )}
             {blocked.length > 0 && (
               <>
-                <p className="px-3 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 bg-[#080c12]/60">
+                <p className="px-3 pt-3 pb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 bg-[#0E1116]/60">
                   Found but can&apos;t be added
                 </p>
                 {blocked.map((u) => (
@@ -234,7 +235,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                       </p>
                       <p className="text-xs text-gray-500 truncate">{u.email}</p>
                     </div>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[200px] truncate">
+                    <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[180px] truncate">
                       {blockedLabel(u)}
                     </span>
                   </div>
@@ -245,7 +246,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
         )}
 
         {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-3 py-2 border-t border-white/10 bg-[#080c12]/60">
+          <div className="flex items-center justify-between px-3 py-2 border-t border-[#2E3542] bg-[#0E1116]/60">
             <span className="text-xs text-gray-500">
               Page {pagination.page} of {pagination.totalPages} · {pagination.totalCount} users
             </span>
@@ -254,7 +255,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={pagination.page <= 1}
-                className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] disabled:opacity-40"
+                className="bb-btn-gray px-4 py-2 text-sm"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -262,7 +263,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                 type="button"
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
                 disabled={pagination.page >= pagination.totalPages}
-                className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] disabled:opacity-40"
+                className="bb-btn-gray px-4 py-2 text-sm"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -294,7 +295,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-white/10 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+              className="bb-btn-gray px-4 py-2.5 text-sm"
             >
               Cancel
             </button>
@@ -303,7 +304,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             type="button"
             onClick={handleAdd}
             disabled={saving || selected.size === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-lg shadow-blue-950/30 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bb-btn-primary inline-flex items-center gap-2"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
             Add {selected.size > 0 ? `${selected.size} ` : ''}client{selected.size === 1 ? '' : 's'}
@@ -311,7 +312,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-gray-500 border-t border-white/10 pt-4">
+      <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
         Their account, password and Amazon connection stay exactly as they are — they simply become
         managed by this portal. Removing them later only unlinks them.
       </p>

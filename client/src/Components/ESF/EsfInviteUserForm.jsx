@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Mail, Shield, Send, Loader2, User, ChevronDown } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import { extractServerError } from '../../utils/passwordCriteria.js';
+import '../../Pages/Admin/bbConsole.css';
 
 /**
  * Invite someone to the ESF staff portal.
@@ -124,11 +125,11 @@ const EsfInviteUserForm = ({ onCancel, onSent, showCancelButton = false }) => {
               name="role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-white/10 hover:border-white/20 bg-[#0b0f17] text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500/70 transition appearance-none cursor-pointer"
+              className="w-full pl-10 pr-10 py-2.5 appearance-none cursor-pointer"
               style={{ colorScheme: 'dark' }}
             >
-              <option value="member" className="bg-[#101722] text-gray-100">Member — manage clients only</option>
-              <option value="admin" className="bg-[#101722] text-gray-100">Admin — manage clients and team members</option>
+              <option value="member" className="bg-[#151922] text-gray-100">Member — manage clients only</option>
+              <option value="admin" className="bg-[#151922] text-gray-100">Admin — manage clients and team members</option>
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4 pointer-events-none" />
           </div>
@@ -142,7 +143,7 @@ const EsfInviteUserForm = ({ onCancel, onSent, showCancelButton = false }) => {
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-white/10 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+              className="bb-btn-gray px-4 py-2.5 text-sm"
             >
               Cancel
             </button>
@@ -150,7 +151,7 @@ const EsfInviteUserForm = ({ onCancel, onSent, showCancelButton = false }) => {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-lg shadow-blue-950/30 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bb-btn-primary inline-flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             Send invite
@@ -158,7 +159,7 @@ const EsfInviteUserForm = ({ onCancel, onSent, showCancelButton = false }) => {
         </div>
       </form>
 
-      <p className="mt-4 text-xs text-gray-500 border-t border-white/10 pt-4">
+      <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
         We will email them a link to join. Opening it signs them straight in — no form and no
         password. Next time they choose &quot;Log in as a member&quot; to get a sign-in link. The
         invitation expires in 7 days.

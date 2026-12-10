@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot, User, UserPlus, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Users, Settings } from 'lucide-react';
+import { ChevronDown, Activity, Calendar, Lock, User, Link2, LifeBuoy, CreditCard, Building2, ListChecks, TrendingUp, FileText, MessageSquare, Receipt, Settings, Search } from 'lucide-react';
 import useEsfPageAccess from '../../hooks/useEsfPageAccess.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice.js'
@@ -9,12 +10,15 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
 import { AnimatePresence, motion } from "framer-motion";
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
+import esfIcon from '../../assets/Logo/esf-icon-white.svg';
 import NavSearch from './NavSearch.jsx';
 import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slices/PageDataSlice.js';
 import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, selectTaskCountsReady } from '../../redux/slices/TasksSlice.js';
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
+import { KiDashboard, KiProducts, KiTasks, KiProfit, KiReimbursement, KiIssues, KiReview, KiOrders, KiShipments, KiHistory, KiTeam, KiMember, KiSettings, KiGear, KiCalendar, KiSearch, KiCollapse, KiExpand } from './kiIcons.jsx';
+import { SURFACE } from '../../styles/tokens.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
 import useActionCapabilities from '../../hooks/useActionCapabilities.js';
 
@@ -25,6 +29,14 @@ const getInitials = (name) => {
 };
 
 const PLAN_LABELS = { LITE: 'Lite', PRO: 'Pro', AGENCY: 'Agency' };
+
+// The sidebar can fold down to a strip of icons. NavItem and the group rows read this, so every
+// row folds without each call site passing a prop. `expand` opens it again (a group row's icon,
+// the search icon).
+const NavCollapsedContext = createContext({ collapsed: false, expand: () => {} });
+const SIDEBAR_COLLAPSED_KEY = 'sellerqi_sidebar_collapsed';
+// True inside a group (Account & Settings, Your Growth Team): its pages get a round bullet, not an icon.
+const SubMenuContext = createContext(false);
 
 // Set to true to show Recent Orders in the left nav
 const SHOW_RECENT_ORDERS_NAV = true;
@@ -40,27 +52,48 @@ const pageKeyFromPath = (to) => {
     return segments.length ? segments[segments.length - 1] : null;
 };
 
-const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, tag, count, countTone = 'fix', expanded }) => {
+const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, tag, count, countTone = 'fix', expanded, cta }) => {
     // Hidden when the ESF staff member driving this session is blocked from the
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
+    const { collapsed } = useContext(NavCollapsedContext);
+    const inSub = useContext(SubMenuContext);
     if (to && !isPageAllowed(pageKeyFromPath(to))) return null;
 
     const countStyle = countTone === 'watch'
-        ? { background: 'rgba(245,166,35,.14)', color: COLORS.watch }
-        : { background: 'rgba(239,68,68,.14)', color: COLORS.fix };
+        ? { background: 'rgba(247, 144, 9,.14)', color: COLORS.watch }
+        : { background: 'rgba(229, 72, 77,.14)', color: COLORS.fix };
     const content = ({ isActive: linkActive }) => {
         const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
+        if (collapsed) {
+            // Icon only: the count becomes a small dot-sized badge on the corner, the label is the tooltip.
+            return (
+                <>
+                    <Icon className="flex-shrink-0" />
+                    {count != null && count > 0 && (
+                        <span
+                            className="absolute top-0.5 right-1.5 min-w-[14.4px] h-4 px-1 rounded-full text-[0.5625rem] font-semibold leading-4 text-center"
+                            style={{ background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
+                        >
+                            {count > 99 ? '99+' : count}
+                        </span>
+                    )}
+                    {locked && <Lock className="absolute bottom-1 right-2 w-2.5 h-2.5" style={{ color: COLORS.watch }} />}
+                </>
+            );
+        }
         return (
             <>
-                <Icon className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.accent : COLORS.textMuted }} />
+                {inSub
+                    ? <span className="bb-bullet" aria-hidden="true" />
+                    : <Icon className="flex-shrink-0" />}
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
                 {tag && (
                     <span
-                        className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                        style={{ letterSpacing: '.04em', background: 'rgba(59,130,246,.16)', color: '#7EA8F8' }}
+                        className="flex-shrink-0 text-[0.625rem] font-semibold px-1.5 py-0.5 rounded"
+                        style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
                     </span>
@@ -68,40 +101,39 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Real count pill, e.g. Account Issues count */}
                 {count != null && count > 0 && (
                     <span
-                        className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                        style={countStyle}
+                        className="flex-shrink-0 text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-full"
+                        style={isActive ? { background: 'rgba(229, 72, 77,.22)', color: COLORS.textPrimary } : countStyle}
                     >
                         {count}
                     </span>
                 )}
                 {expanded !== undefined && (
                     <motion.div
-                        animate={{ rotate: expanded ? 90 : 0 }}
+                        animate={{ rotate: expanded ? 180 : 0 }}
                         transition={{ duration: 0.3, ease: "easeInOut" }}
                         className="flex items-center justify-center flex-shrink-0"
                     >
-                        <ChevronRight className="w-4 h-4" style={{ color: COLORS.textMuted, opacity: 0.7 }} />
+                        {/* antd's submenu arrow: a thin 10px chevron, pointing down shut, up open */}
+                        <ChevronDown className="w-[0.625rem] h-[0.625rem]" strokeWidth={2} style={{ color: 'currentColor' }} />
                     </motion.div>
                 )}
             </>
         );
     };
 
-    const baseStyle = ({ isActive: linkActive }) => {
-        const isActive = isActiveOverride !== undefined ? isActiveOverride : linkActive;
-        return {
-            background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
-            color: isActive ? COLORS.textPrimary : COLORS.textSecondary,
-        };
-    };
+    // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
+    // cta = the Book a Call row: red text and icon with a red outline, as in Bid Bison (.bb-call).
+    const itemClass = (active) => collapsed
+        ? `bb-nav-item relative flex items-center justify-center !px-0${cta ? ' bb-call' : ''}${active ? ' is-active' : ''}`
+        : `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${cta ? ' bb-call' : ''}${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
         return (
             <div
-                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm cursor-pointer transition-colors"
-                style={baseStyle({ isActive })}
+                className={`${itemClass(isActive)} cursor-pointer`}
                 onClick={onClick}
+                title={collapsed ? label : undefined}
             >
                 {content({ isActive })}
             </div>
@@ -109,7 +141,14 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     }
 
     return (
-        <NavLink to={to} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors" style={baseStyle}>
+        <NavLink
+            to={to}
+            title={collapsed ? label : undefined}
+            aria-label={collapsed ? label : undefined}
+            // An explicit isActive (tabs sharing one path) must win over the router's aria-current.
+            aria-current={isActiveOverride !== undefined ? 'false' : undefined}
+            className={({ isActive: linkActive }) => itemClass(isActiveOverride !== undefined ? isActiveOverride : linkActive)}
+        >
             {content}
         </NavLink>
     );
@@ -117,15 +156,22 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
 
 // Category section header - matches the mock's uppercase, letter-spaced, muted label.
 const NavGroupLabel = ({ children }) => (
-    <div className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
+    <div className="text-[0.6875rem] font-semibold uppercase tracking-wider px-2.5 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
         {children}
     </div>
 );
 
 // A group of pages behind one row. Used for Your Growth Team and Account & Settings.
 // The count pill shows on the row only while it is collapsed (open, it sits on the child itself).
-const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, children }) => (
-    <div className="space-y-0.5">
+const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, children }) => {
+  const { collapsed, expand } = useContext(NavCollapsedContext);
+  // Folded: just the icon. Clicking it opens the sidebar with the group open, since its pages
+  // cannot be shown as a list in a strip of icons.
+  if (collapsed) {
+    return <NavItem icon={icon} label={label} isActive={isActive} count={count} locked={locked} onClick={() => { expand(); if (!open) onToggle(); }} />;
+  }
+  return (
+    <div>
         <NavItem icon={icon} label={label} isActive={isActive} locked={locked} count={open ? undefined : count} onClick={onToggle} expanded={open} />
         <AnimatePresence initial={false}>
             {open && (
@@ -134,17 +180,130 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className="ml-3 pl-2 space-y-0 overflow-hidden [&_a]:!py-1"
-                    style={{ borderLeft: `1px solid ${COLORS.border}` }}
+                    className="overflow-hidden"
                 >
-                    {children}
+                    <SubMenuContext.Provider value={true}>{children}</SubMenuContext.Provider>
                 </motion.div>
             )}
         </AnimatePresence>
     </div>
-);
+  );
+};
 
-const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors";
+const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.875rem] font-medium transition-colors";
+
+// The profile row at the foot of the sidebar: photo, name, email and a gear. It opens a small card
+// (My Profile, Account Settings, Sign Out). The card is drawn in a portal because the sidebar clips
+// whatever sticks out of it.
+const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, signingOut }) => {
+    const navigate = useNavigate();
+    const buttonRef = useRef(null);
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ left: 0, bottom: 0 });
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.brand || 'Your account';
+    const email = user?.email || '';
+    const initials = getInitials(name) || 'SQ';
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [open]);
+
+    const toggle = () => {
+        if (!open && buttonRef.current) {
+            const r = buttonRef.current.getBoundingClientRect();
+            setPos({ left: r.left + 8, bottom: window.innerHeight - r.top + 8 });
+        }
+        setOpen((o) => !o);
+    };
+    const go = (to) => { setOpen(false); navigate(to); };
+
+    const Avatar = ({ size }) => (pic
+        ? <img src={pic} alt="" className="rounded-full object-cover flex-shrink-0" style={{ width: size, height: size }} />
+        : (
+            <div
+                className="rounded-full flex-shrink-0 flex items-center justify-center font-semibold"
+                style={{ width: size, height: size, background: COLORS.accent, color: '#fff', fontSize: size * 0.36 }}
+            >
+                {initials}
+            </div>
+        ));
+    const menuRow = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[0.875rem] font-medium text-left transition-colors hover:bg-[rgba(255,255,255,0.06)]';
+
+    return (
+        <>
+            <button
+                ref={buttonRef}
+                type="button"
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                title={collapsed ? name : undefined}
+                className={`flex-shrink-0 w-full flex items-center ${collapsed ? 'justify-center px-2' : 'gap-[0.8125rem] px-[0.8125rem]'} py-[0.8125rem] text-left`}
+            >
+                <Avatar size={36} />
+                {!collapsed && (
+                    <>
+                        <div className="flex-1 min-w-0">
+                            <div className="text-[0.9347rem] font-semibold truncate" style={{ color: COLORS.textSecondary }}>{name}</div>
+                            <div className="text-[0.7719rem] font-medium truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                        </div>
+                        <KiGear className="flex-shrink-0" style={{ color: '#fff' }} />
+                    </>
+                )}
+            </button>
+            {open && createPortal(
+                <>
+                    <div className="fixed inset-0 z-[998]" onClick={() => setOpen(false)} />
+                    <div
+                        role="menu"
+                        className="fixed z-[999] w-[247.5px] rounded-[10px] py-3"
+                        style={{ left: pos.left, bottom: pos.bottom, background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, boxShadow: '0 0 30px rgba(0,0,0,.3)' }}
+                    >
+                        <div className="flex items-center gap-3 px-4 pb-3">
+                            <Avatar size={45} />
+                            <div className="min-w-0">
+                                <div className="text-[0.9347rem] font-semibold truncate" style={{ color: COLORS.textPrimary }}>{name}</div>
+                                <div className="text-[0.7719rem] font-medium truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                                {planText && <div className="text-[0.7188rem] mt-0.5 truncate" style={{ color: COLORS.textMuted }}>{planText}</div>}
+                            </div>
+                        </div>
+                        {(canManage || onSignOut) && <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />}
+                        {canManage && (
+                            <div className="px-2">
+                                <button type="button" role="menuitem" className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => go('/seller-central-checker/settings?tab=profile')}>
+                                    My Profile
+                                </button>
+                                <button type="button" role="menuitem" className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => go('/seller-central-checker/settings?tab=account-integration')}>
+                                    Account Settings
+                                </button>
+                            </div>
+                        )}
+                        {onSignOut && (
+                            <>
+                                <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />
+                                <div className="px-4 pt-2">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={(e) => { setOpen(false); onSignOut(e); }}
+                                        className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-colors border border-[#3A4352] hover:!border-[#E5484D]"
+                                        style={{ background: SURFACE.surfaceMuted, color: COLORS.textPrimary }}
+                                    >
+                                        {signingOut ? <BeatLoader color={COLORS.fix} size={6} /> : 'Sign Out'}
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </>,
+                document.body
+            )}
+        </>
+    );
+};
 
 const LeftNavSection = () => {
     // Pages for changes on Amazon appear only once switched on for the account.
@@ -154,9 +313,17 @@ const LeftNavSection = () => {
     const navigate=useNavigate();
     const location = useLocation();
     const [loader,setLoader]=useState(false)
+    const [collapsed, setCollapsed] = useState(() => {
+        try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'; } catch { return false; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch { /* storage blocked: it just will not be remembered */ }
+    }, [collapsed]);
+    const navCollapsedValue = React.useMemo(() => ({ collapsed, expand: () => setCollapsed(false) }), [collapsed]);
 
     // Get user subscription plan from Redux store
     const user = useSelector((state) => state.Auth?.user);
+    const profilePic = useSelector((state) => state.profileImage?.imageLink);
     const { isPageAllowed } = useEsfPageAccess();
     // ESF-managed clients get extra internal pages that no other account sees.
     const isEsfClient = user?.isEsfClient === true;
@@ -262,12 +429,14 @@ const LeftNavSection = () => {
     const currentSettingsTab = searchParams.get('tab') || 'profile';
     const isIssuesPage = location.pathname === '/seller-central-checker/issues';
     const isSettingsPage = location.pathname === '/seller-central-checker/settings';
+    // Add Member sits in the main list, not in the Account & Settings group.
+    const isMembersPage = isSettingsPage && (currentSettingsTab === 'members' || currentSettingsTab === 'teams');
     // Two dropdown groups (Your Growth Team, Account & Settings), one open at a time (an accordion) so the
     // menu always fits the screen.
     // The group holding the current page opens by itself, so the page is never hidden in a
     // collapsed group.
     const isGrowthTeamPage = location.pathname.includes('/client-dashboard') || location.pathname.includes('/estore-factory/');
-    const groupForPath = isGrowthTeamPage ? 'growth' : isSettingsPage ? 'account' : null;
+    const groupForPath = isGrowthTeamPage ? 'growth' : (isSettingsPage && !isMembersPage) ? 'account' : null;
     const [openGroup, setOpenGroup] = useState(groupForPath);
     React.useEffect(() => {
         if (groupForPath) setOpenGroup(groupForPath);
@@ -293,118 +462,164 @@ const LeftNavSection = () => {
     }
 
     const dropdownItemStyle = (isActive) => ({
-        background: isActive ? 'rgba(59,130,246,.14)' : 'transparent',
+        background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
         color: isActive ? COLORS.accent : COLORS.textMuted,
     });
 
     return (
         // data-preserve-scroll: the page's route-change scroll reset leaves this alone,
         // so the menu stays where it was after an item is clicked (see MainPagesLayout).
-        <aside data-preserve-scroll className="h-screen w-[252px] flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden" style={{ borderRight: `1px solid ${COLORS.border}`, background: COLORS.bgBase }}>
+        <NavCollapsedContext.Provider value={navCollapsedValue}>
+        <aside data-preserve-scroll className={`bb-aside bb-menu h-screen ${collapsed ? 'w-[64.8px]' : 'w-[270px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
             {/* Main Container - Top and Bottom Sections */}
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Logo Section - unchanged */}
-                    <div className="w-full px-3 py-3 flex-shrink-0">
-                        <div className="flex items-center justify-center">
-                            <img
-                                src={sellerQILogo}
-                                alt="Seller QI Logo"
-                                loading="lazy"
-                                className="h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                            />
+                    {/* Logo Section: the eStore Factory logo (the mark when folded) */}
+                    <div className={`w-full ${collapsed ? 'px-2' : 'px-[1.2rem]'} pb-3 flex-shrink-0`}>
+                        <div className={`bb-logo-card flex flex-col items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.4rem] py-[1.1rem]'}`}>
+                            {collapsed ? (
+                                // Folded: just the eStore Factory mark.
+                                <img src={esfIcon} alt="eStore Factory" className="bb-jello" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+                            ) : (
+                                <img
+                                    src={esfLogo}
+                                    alt="eStore Factory"
+                                    loading="lazy"
+                                    className="bb-jello w-[9.6rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                                />
+                            )}
                         </div>
                     </div>
 
-                    {/* Search Section - unchanged */}
-                    <NavSearch variant="dark" isPremiumLocked={isPremiumLocked} />
+                    {/* Fold / unfold the sidebar */}
+                    <div className={`flex-shrink-0 pb-2 flex ${collapsed ? 'justify-center px-2' : 'justify-end px-4'}`}>
+                        <button
+                            type="button"
+                            onClick={() => setCollapsed((c) => !c)}
+                            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            aria-expanded={!collapsed}
+                            className="bb-nav-item flex items-center justify-center !px-0 w-10"
+                        >
+                            {collapsed ? <KiExpand /> : <KiCollapse />}
+                        </button>
+                    </div>
+
+                    {/* Search: the full box, or just its icon while folded (opens the sidebar) */}
+                    {collapsed ? (
+                        <div className="px-2 pb-2 flex-shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setCollapsed(false)}
+                                title="Search"
+                                aria-label="Search pages"
+                                className="bb-nav-item flex items-center justify-center !px-0 !mx-0 w-full"
+                            >
+                                <KiSearch />
+                            </button>
+                        </div>
+                    ) : (
+                        <NavSearch variant="dark" isPremiumLocked={isPremiumLocked} />
+                    )}
 
                     {/* Navigation Section - grouped into categories */}
-                    <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 flex flex-col">
-                    <div className="px-2 py-1.5 flex flex-col gap-1.5">
+                    <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 flex flex-col" style={{ background: 'var(--color-app-bg)' }}>
+                    <div className="px-[0.6125rem] py-1.5 flex flex-col gap-1.5">
 
                         {/* Main pages — no group headings, so the whole menu fits on one screen */}
-                        <div className="space-y-0.5">
+                        <div>
                             {(!isLiteUser || isPremiumLocked) && (
-                                <NavItem to="/seller-central-checker/dashboard" icon={LayoutDashboard} label="Dashboard" locked={isPremiumLocked} />
+                                <NavItem to="/seller-central-checker/dashboard" icon={KiDashboard} label="Dashboard" locked={isPremiumLocked} />
                             )}
                             {(!isLiteUser || isPremiumLocked) && (
-                                <NavItem to="/seller-central-checker/your-products" icon={Package} label="Your Products" locked={isPremiumLocked} count={yourProductsCount} />
+                                <NavItem to="/seller-central-checker/your-products" icon={KiProducts} label="Your Products" locked={isPremiumLocked} count={yourProductsCount} />
                             )}
                             {(!isLiteUser || isPremiumLocked) && (
-                                <NavItem to="/seller-central-checker/tasks" icon={ClipboardPlus} label="Tasks" locked={isPremiumLocked} count={pendingTasksCount} countTone="watch" />
+                                <NavItem to="/seller-central-checker/tasks" icon={KiTasks} label="Tasks" locked={isPremiumLocked} count={pendingTasksCount} countTone="watch" />
                             )}
 
                             {/* Money & Health pages — listed directly (no heading, no dropdown) */}
-                                <NavItem to="/seller-central-checker/profitibility-dashboard" icon={ChartLine} label="Profitability" locked={isPremiumLocked} />
-                                <NavItem to="/seller-central-checker/reimbursement-dashboard" icon={DollarSign} label="Reimbursement" locked={isPremiumLocked} />
+                                <NavItem to="/seller-central-checker/profitibility-dashboard" icon={KiProfit} label="Profitability" locked={isPremiumLocked} />
+                                <NavItem to="/seller-central-checker/reimbursement-dashboard" icon={KiReimbursement} label="Reimbursement" locked={isPremiumLocked} />
                                 <NavItem
                                     to="/seller-central-checker/issues?tab=account"
-                                    icon={BadgeAlert}
+                                    icon={KiIssues}
                                     label="Account Issues"
                                     isActive={isIssuesPage && currentTab === 'account'}
                                     locked={isPremiumLocked}
                                     count={accountIssuesCount}
                                 />
                                 {SHOW_RECENT_ORDERS_NAV && (
-                                    <NavItem to="/seller-central-checker/review-request" icon={Clock8} label="Review Requests" locked={isPremiumLocked} />
+                                    <NavItem to="/seller-central-checker/review-request" icon={KiReview} label="Review Requests" locked={isPremiumLocked} />
                                 )}
                                 {/* Only once confirming FBM shipments is switched on for the account */}
                                 {canChange('orders.confirm_shipment') && (
-                                    <NavItem to="/seller-central-checker/fbm-orders" icon={Clock8} label="Orders to Ship" locked={isPremiumLocked} />
+                                    <NavItem to="/seller-central-checker/fbm-orders" icon={KiOrders} label="Orders to Ship" locked={isPremiumLocked} />
                                 )}
                                 {canChange('inbound.create_plan') && (
-                                    <NavItem to="/seller-central-checker/shipments" icon={Package} label="Shipments to Amazon" locked={isPremiumLocked} />
+                                    <NavItem to="/seller-central-checker/shipments" icon={KiShipments} label="Shipments to Amazon" locked={isPremiumLocked} />
                                 )}
-                                <NavItem to="/seller-central-checker/account-history" icon={Clock8} label="Accounts History" locked={isPremiumLocked} />
+                                <NavItem to="/seller-central-checker/account-history" icon={KiHistory} label="Accounts History" locked={isPremiumLocked} />
                                 {/* User Logging - Only for Super Admins */}
                                 {isSuperAdmin && (
                                     <NavLink
                                         to="/seller-central-checker/user-logging"
-                                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors"
+                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-[0.875rem] transition-colors`}
+                                        title={collapsed ? 'User Logging' : undefined}
                                         style={({ isActive }) => ({
-                                            background: isActive ? 'rgba(239,68,68,.14)' : 'transparent',
+                                            background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
                                             color: isActive ? COLORS.fix : COLORS.textSecondary,
                                         })}
                                     >
                                         {({ isActive }) => (
                                             <>
                                                 <Activity className="w-4 h-4 flex-shrink-0" style={{ color: isActive ? COLORS.fix : COLORS.textMuted }} />
-                                                <span className="flex-1">User Logging</span>
-                                                <span
-                                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
-                                                    style={{ background: 'rgba(239,68,68,.14)', color: COLORS.fix, border: `1px solid ${COLORS.fix}40` }}
-                                                >
-                                                    ADMIN
-                                                </span>
+                                                {!collapsed && <span className="flex-1">User Logging</span>}
+                                                {!collapsed && (
+                                                    <span
+                                                        className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[0.625rem] font-semibold"
+                                                        style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.fix, border: `1px solid ${COLORS.fix}40` }}
+                                                    >
+                                                        ADMIN
+                                                    </span>
+                                                )}
                                             </>
                                         )}
                                     </NavLink>
                                 )}
 
                             {/* Your Growth Team — Estore Factory-managed clients only */}
-                            {isEsfClient && (
-                                <FeaturedNavGroup icon={Users} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} childrenClassName="[&_a]:!py-1">
+                            {isEsfClient && collapsed && (
+                                <NavItem icon={KiTeam} label="Your Growth Team" isActive={isGrowthTeamPage} onClick={() => { setCollapsed(false); setOpenGroup('growth'); }} />
+                            )}
+                            {isEsfClient && !collapsed && (
+                                <FeaturedNavGroup icon={KiTeam} label="Your Growth Team" caption="eStore Factory team" open={openGroup === 'growth'} onToggle={() => toggleGroup('growth')} isActive={isGrowthTeamPage} childrenClassName="[&_a]:!py-1">
+                                    <SubMenuContext.Provider value={true}>
                                     <NavItem to="/seller-central-checker/client-dashboard" icon={Building2} label="Overview" />
                                     <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Status" />
                                     <NavItem to="/seller-central-checker/estore-factory/untapped" icon={TrendingUp} label="Untapped" />
                                     <NavItem to="/seller-central-checker/estore-factory/reports" icon={FileText} label="Reports" />
                                     <NavItem to="/seller-central-checker/estore-factory/messages" icon={MessageSquare} label="Messages" />
                                     <NavItem to="/seller-central-checker/estore-factory/billing" icon={Receipt} label="Billing" />
+                                    </SubMenuContext.Provider>
                                 </FeaturedNavGroup>
                             )}
 
                             {/* A past Fix it buyer (back to a normal seller) keeps the record of the team's work. */}
                             {!isEsfClient && user?.fixItHistory === true && (
-                                <NavItem to="/seller-central-checker/estore-factory/status" icon={ListChecks} label="Fix it history" />
+                                <NavItem to="/seller-central-checker/estore-factory/status" icon={KiHistory} label="Fix it history" />
+                            )}
+
+                            {/* Add Member — its own row in the main list */}
+                            {!isAgencyAdminViewingClient && (
+                                <NavItem to="/seller-central-checker/settings?tab=members" icon={KiMember} label="Add Member" isActive={isMembersPage} />
                             )}
 
                             {/* Account & Settings — hidden for an agency admin viewing a client */}
                             {!isAgencyAdminViewingClient && (
-                                <NavDropdown icon={Settings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage}>
+                                <NavDropdown icon={KiSettings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                     <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} />
-                                    <NavItem to="/seller-central-checker/settings?tab=members" icon={UserPlus} label="Add Member" isActive={isSettingsPage && currentSettingsTab === 'members'} />
 
                                     {/* Account Integration - Only for PRO users (not AGENCY) */}
                                     {!isLiteUser && !isAgencyUser && (
@@ -435,13 +650,18 @@ const LeftNavSection = () => {
                                     )}
                                 </NavDropdown>
                             )}
+
+                            {/* Need Help? - a normal menu row right under Account & Settings (opens Book a Call) */}
+                            {!isAgencyAdminViewingClient && (
+                                <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" cta />
+                            )}
                         </div>
 
                         {/* Ecommerce Calendar - Available for ALL users including LITE - HIDDEN */}
                         {false && (
                             <NavLink
                                 to="/seller-central-checker/ecommerce-calendar"
-                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-sm transition-colors"
+                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-[0.875rem] transition-colors"
                             >
                                 {({ isActive }) => (
                                     <>
@@ -457,49 +677,18 @@ const LeftNavSection = () => {
                 </div>
             </div>
 
-            {/* Pinned at the end of the menu, below the page list: Need Help? and Log Out.
-                Hidden for an agency admin viewing a client. */}
-            {!isAgencyAdminViewingClient && (
-            <div className="flex-shrink-0 px-2 pt-2 pb-1 flex flex-col gap-1.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                {/* Book Consultation - its own orange CTA accent, not part of the neutral nav palette */}
-                <NavLink
-                    to="/seller-central-checker/settings?tab=support"
-                    className="group flex items-center gap-2 px-2.5 py-1 rounded-lg font-medium text-sm cursor-pointer transition-all duration-300 border-2 border-orange-400 text-orange-400 hover:bg-gradient-to-r hover:from-orange-400 hover:to-amber-500 hover:text-black hover:shadow-lg hover:shadow-orange-500/25"
-                >
-                    <Calendar className="w-4 h-4 flex-shrink-0 text-orange-400 group-hover:text-black transition-colors duration-300" />
-                    <span className="font-semibold flex-1">Need Help?</span>
-                    <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse group-hover:bg-yellow-300 transition-colors duration-300"></div>
-                </NavLink>
-
-                <button
-                    className='group flex items-center gap-2 px-2.5 py-1 rounded-lg font-medium text-sm transition-colors w-full'
-                    style={{ color: COLORS.fix }}
-                    onClick={(e)=>logoutUser(e)}
-                >
-                    <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.fix }} />
-                    <span className="font-medium">Log Out</span>
-                    {loader && <BeatLoader color={COLORS.fix} size={6} />}
-                </button>
-            </div>
-            )}
-
-            {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
-            <div className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                <div
-                    className="w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
-                    style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
-                >
-                    {getInitials(user?.brand) || 'SQ'}
-                </div>
-                <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
-                    <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
-                        {PLAN_LABELS[userPlan] || userPlan}
-                        {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
-                    </div>
-                </div>
-            </div>
+            {/* Profile row, pinned at the very bottom: opens My Profile / Account Settings / Sign Out */}
+            <SidebarProfile
+                collapsed={collapsed}
+                user={user}
+                pic={profilePic}
+                planText={`${PLAN_LABELS[userPlan] || userPlan}${nextBillingDate ? ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`}
+                canManage={!isAgencyAdminViewingClient}
+                onSignOut={isAgencyAdminViewingClient ? null : logoutUser}
+                signingOut={loader}
+            />
         </aside>
+        </NavCollapsedContext.Provider>
     );
 };
 

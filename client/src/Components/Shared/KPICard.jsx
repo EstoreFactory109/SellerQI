@@ -69,9 +69,9 @@ const KPICard = ({
           : undefined
       }
     >
-      <div className={`flex items-start gap-2 ${compact ? '' : 'min-h-[32px]'}`}>
+      <div className={`flex items-start gap-2 ${compact ? '' : 'min-h-[28.8px]'}`}>
         <div>
-          <div className={`${compact ? 'text-[11px]' : 'text-sm'} font-semibold uppercase tracking-wide`} style={{ color: COLORS.textSecondary }}>
+          <div className={`${compact ? 'text-[0.6875rem]' : 'text-sm'} font-semibold uppercase tracking-wide`} style={{ color: COLORS.textSecondary }}>
             {label}
           </div>
           {meaning && (
@@ -110,7 +110,7 @@ const KPICard = ({
         <>
           <div className="flex items-baseline gap-2.5 flex-wrap">
             <div
-              className={`font-bold tracking-tight tabular-nums ${compact ? 'text-2xl' : 'text-[32px] leading-[38px]'}`}
+              className={`font-bold tracking-tight tabular-nums ${compact ? 'text-2xl' : 'text-[2rem] leading-[34.2px]'}`}
               style={{ color: COLORS.textPrimary }}
             >
               {value}

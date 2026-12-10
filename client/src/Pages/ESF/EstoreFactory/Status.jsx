@@ -25,15 +25,15 @@ import AttachmentPicker from '../../../Components/ESF/AttachmentPicker.jsx';
 const REQUEST_BADGE = {
     pending: {
         rail: 'Pending', label: 'Requested by you', note: 'Awaiting confirm',
-        bg: 'rgba(59,130,246,.12)', color: '#7EA8F8',
+        bg: 'rgba(229, 72, 77,.12)', color: '#F2686C',
     },
     accepted: {
         rail: 'Accepted', label: 'Accepted', note: 'Being added to your plan',
-        bg: 'rgba(34,197,94,.12)', color: '#5FD48A',
+        bg: 'rgba(18, 183, 106,.12)', color: '#32D583',
     },
     rejected: {
         rail: 'Declined', label: 'Not taken on', note: 'See the note',
-        bg: 'rgba(255,255,255,.06)', color: '#9AA3AF',
+        bg: 'rgba(255,255,255,.06)', color: '#9AA4B2',
     },
 };
 
@@ -186,29 +186,29 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
     return (
         <div
             className="flex flex-col gap-3 py-4"
-            style={isFirst ? undefined : { borderTop: '1px solid rgba(245,166,35,.16)' }}
+            style={isFirst ? undefined : { borderTop: '1px solid rgba(247, 144, 9,.16)' }}
         >
             <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-                <div className="flex-1 min-w-[260px] flex flex-col gap-1.5">
-                    <span className="text-[11.5px] font-semibold tracking-[.04em]" style={{ color: '#9C8354' }}>
+                <div className="flex-1 min-w-[234px] flex flex-col gap-1.5">
+                    <span className="text-[0.7188rem] font-semibold tracking-[.04em]" style={{ color: '#d8b349' }}>
                         {(ASK_LABEL[item.kind] || ASK_LABEL.other).toUpperCase()}
                     </span>
                     <span className="text-sm font-semibold" style={{ color: PALETTE.textPrimary }}>{item.ask}</span>
-                    <span className="text-[12.5px]" style={{ color: '#B99A63' }}>
+                    <span className="text-[0.7813rem]" style={{ color: '#d8b349' }}>
                         Blocking: {String(item.taskName || '').replace(/\s+/g, ' ').trim()}
                         {item.team ? ` · ${item.team}` : ''}
                     </span>
                 </div>
                 <div className="flex-none flex items-center gap-3 pt-1">
                     {waitingSince(item.since) && (
-                        <span className="text-[12.5px]" style={{ color: PALETTE.amberSub }}>
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.amberSub }}>
                             {waitingSince(item.since)}
                         </span>
                     )}
                     <button
                         type="button"
                         onClick={() => { setOpen((v) => !v); setError(''); setNote(''); }}
-                        className="text-[12.5px] font-semibold rounded-md px-3 py-1.5 transition-colors"
+                        className="text-[0.7813rem] font-semibold rounded-md px-3 py-1.5 transition-colors"
                         style={{ background: open ? 'transparent' : PALETTE.accent, color: open ? PALETTE.amberSub : PALETTE.onAccentText, border: open ? `1px solid ${PALETTE.amberBorder}` : 'none' }}
                     >
                         {open ? 'Cancel' : replies.length > 0 ? 'Send more' : 'Respond'}
@@ -223,14 +223,14 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                 <div className="flex flex-col gap-1.5 rounded-md px-3 py-2.5" style={{ background: 'rgba(255,255,255,.03)' }}>
                     {replies.map((reply, i) => (
                         <div key={i} className="flex flex-col gap-0.5">
-                            <span className="text-[11.5px] font-semibold" style={{ color: PALETTE.good }}>
+                            <span className="text-[0.7188rem] font-semibold" style={{ color: PALETTE.good }}>
                                 You replied {repliedWhen(reply.at)}
                             </span>
                             {reply.text && (
-                                <span className="text-[12.5px] whitespace-pre-wrap" style={{ color: PALETTE.textSecondary }}>{reply.text}</span>
+                                <span className="text-[0.7813rem] whitespace-pre-wrap" style={{ color: PALETTE.textSecondary }}>{reply.text}</span>
                             )}
                             {reply.attachments?.length > 0 && (
-                                <span className="text-[11.5px]" style={{ color: PALETTE.textMuted }}>
+                                <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>
                                     Sent: {reply.attachments.join(', ')}
                                 </span>
                             )}
@@ -246,7 +246,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                         onChange={(e) => setMessage(e.target.value)}
                         rows={3}
                         placeholder="Add anything your team should know…"
-                        className="w-full rounded-md px-3 py-2.5 text-[13px] outline-none resize-y"
+                        className="w-full rounded-md px-3 py-2.5 text-[0.8125rem] outline-none resize-y"
                         style={inputStyle}
                     />
 
@@ -255,7 +255,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             {files.map((file, i) => (
                                 <span
                                     key={`${file.name}-${i}`}
-                                    className="flex items-center gap-2 text-[11.5px] rounded-md px-2.5 py-1"
+                                    className="flex items-center gap-2 text-[0.7188rem] rounded-md px-2.5 py-1"
                                     style={{ background: PALETTE.input, color: PALETTE.textSecondary, border: `1px solid ${PALETTE.border}` }}
                                 >
                                     {file.name}
@@ -278,7 +278,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             enabling uploads needs no release. */}
                         {canAttachFiles && (
                             <label
-                                className="text-[12.5px] font-medium rounded-md px-3 py-1.5 cursor-pointer"
+                                className="text-[0.7813rem] font-medium rounded-md px-3 py-1.5 cursor-pointer"
                                 style={{ border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textSecondary }}
                             >
                                 Attach files
@@ -295,7 +295,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             type="button"
                             onClick={send}
                             disabled={nothingToSend || sending}
-                            className="text-[12.5px] font-semibold rounded-md px-4 py-1.5 transition-opacity"
+                            className="text-[0.7813rem] font-semibold rounded-md px-4 py-1.5 transition-opacity"
                             style={{
                                 background: PALETTE.accent,
                                 color: PALETTE.onAccentText,
@@ -305,15 +305,15 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                         >
                             {sending ? 'Sending…' : 'Send to team'}
                         </button>
-                        <span className="text-[11.5px]" style={{ color: PALETTE.textMuted }}>
+                        <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>
                             {canAttachFiles
                                 ? 'Goes straight onto this task in your project.'
                                 : 'Goes straight onto this task. To send files, reply to your account manager.'}
                         </span>
                     </div>
 
-                    {error && <span className="text-[12px]" style={{ color: '#F87171' }}>{error}</span>}
-                    {note && <span className="text-[12px]" style={{ color: PALETTE.amberSub }}>{note}</span>}
+                    {error && <span className="text-[0.75rem]" style={{ color: '#F2686C' }}>{error}</span>}
+                    {note && <span className="text-[0.75rem]" style={{ color: PALETTE.amberSub }}>{note}</span>}
                 </div>
             )}
         </div>
@@ -328,7 +328,7 @@ const PRIORITY_STYLE = {
     none: NEUTRAL_BADGE,
     low: { bg: 'rgba(255,255,255,.035)', color: PALETTE.textMuted },
     medium: NEUTRAL_BADGE,
-    high: { bg: 'rgba(245,166,35,.13)', color: PALETTE.amberValue },
+    high: { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
 };
 const badgeFor = (map, value) => map[String(value || '').toLowerCase()] || NEUTRAL_BADGE;
 
@@ -412,8 +412,8 @@ const parseDayWiseSummary = (text) => {
 /** A Fix it task carries the seller's tasks as subtasks: "12 of 30 done". */
 const FixItProgressPill = ({ fixIt }) => (fixIt && fixIt.total > 0 ? (
     <span
-        className="flex-none text-[10.5px] font-semibold rounded px-[7px] py-[2px] whitespace-nowrap"
-        style={{ background: 'rgba(59,130,246,.14)', color: PALETTE.accentLight }}
+        className="flex-none text-[0.6563rem] font-semibold rounded px-[6.3px] py-[2px] whitespace-nowrap"
+        style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}
         title="Your tasks from SellerQI that the team is fixing under this package"
     >
         {fixIt.done} of {fixIt.total} done
@@ -423,12 +423,12 @@ const FixItProgressPill = ({ fixIt }) => (fixIt && fixIt.total > 0 ? (
 /** The seller's tasks under a Fix it task, open ones first. */
 const FixItSubtaskList = ({ fixIt }) => (fixIt && fixIt.subtasks?.length ? (
     <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,.02)', border: `1px solid ${PALETTE.dividerFaint}` }}>
-        <p className="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: PALETTE.textMuted }}>
+        <p className="m-0 mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ color: PALETTE.textMuted }}>
             Your tasks in this package — {fixIt.done} of {fixIt.total} done
         </p>
         <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
             {fixIt.subtasks.map((sub) => (
-                <li key={sub.id} className="flex items-start gap-2 text-[12.5px]" style={{ color: sub.done ? PALETTE.textMuted : PALETTE.textBody }}>
+                <li key={sub.id} className="flex items-start gap-2 text-[0.7813rem]" style={{ color: sub.done ? PALETTE.textMuted : PALETTE.textBody }}>
                     <span aria-hidden="true" style={{ color: sub.done ? PALETTE.good : PALETTE.textFaint }}>{sub.done ? '✓' : '○'}</span>
                     <span style={sub.done ? { textDecoration: 'line-through' } : undefined}>{sub.name}</span>
                 </li>
@@ -458,28 +458,28 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                         const isLatest = i === dayWise.days.length - 1;
                         return (
                             <div key={i} className="flex gap-3">
-                                <div className="flex-none w-[9px] flex flex-col items-center">
+                                <div className="flex-none w-[8.1px] flex flex-col items-center">
                                     <span
-                                        className="w-[9px] h-[9px] rounded-full flex-none mt-[5px]"
+                                        className="w-[8.1px] h-[8.1px] rounded-full flex-none mt-[4.5px]"
                                         style={{
                                             background: isLatest ? PALETTE.accent : PALETTE.borderHover,
-                                            boxShadow: isLatest ? '0 0 0 3px rgba(59,130,246,.18)' : 'none',
+                                            boxShadow: isLatest ? '0 0 0 3px rgba(229, 72, 77,.18)' : 'none',
                                         }}
                                     />
-                                    {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 10 }} />}
+                                    {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 9 }} />}
                                 </div>
                                 <div className="flex-1 min-w-0 pb-3">
                                     <div className="flex items-baseline gap-2 flex-wrap">
-                                        <span className="text-[11px] font-semibold tracking-wide" style={{ color: isLatest ? PALETTE.accentLight : PALETTE.textMuted }}>
+                                        <span className="text-[0.6875rem] font-semibold tracking-wide" style={{ color: isLatest ? PALETTE.accentLight : PALETTE.textMuted }}>
                                             {day.label}
                                         </span>
                                         {isLatest && (
-                                            <span className="text-[9.5px] font-semibold uppercase tracking-wider rounded px-[6px] py-[1px]" style={{ background: 'rgba(59,130,246,.14)', color: PALETTE.accentLight }}>
+                                            <span className="text-[0.5938rem] font-semibold uppercase tracking-wider rounded px-[5.4px] py-[1px]" style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}>
                                                 Latest
                                             </span>
                                         )}
                                     </div>
-                                    <p className="m-0 mt-[3px] text-[13px] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9099A3' }}>
+                                    <p className="m-0 mt-[2.7px] text-[0.8125rem] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9AA4B2' }}>
                                         {day.text}
                                     </p>
                                     <DeliverableList items={forDay(day.label)} canManage={canManage} actions={actions} compact />
@@ -488,15 +488,15 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                         );
                     })}
                     {dayWise.note && (
-                        <p className="m-0 pl-5 pt-1 text-[11.5px] italic" style={{ color: PALETTE.textFaint }}>{dayWise.note}</p>
+                        <p className="m-0 pl-5 pt-1 text-[0.7188rem] italic" style={{ color: PALETTE.textFaint }}>{dayWise.note}</p>
                     )}
                 </div>
             ) : task.summary ? (
-                <p className="m-0 text-[13px] leading-[1.65] max-w-[80ch] whitespace-pre-line" style={{ color: '#B7BDC6' }}>
+                <p className="m-0 text-[0.8125rem] leading-[1.65] max-w-[80ch] whitespace-pre-line" style={{ color: '#D5DAE1' }}>
                     {task.summary}
                 </p>
             ) : deliverables.length === 0 ? (
-                <p className="m-0 text-[12.5px]" style={{ color: PALETTE.textMuted }}>No updates on this task yet.</p>
+                <p className="m-0 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>No updates on this task yet.</p>
             ) : null}
 
             {deliverables.length > 0 && (
@@ -536,17 +536,17 @@ const CompletedRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                 tabIndex={expandable ? 0 : undefined}
                 onClick={() => expandable && setOpen((v) => !v)}
                 onKeyDown={(e) => { if (expandable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen((v) => !v); } }}
-                className={`flex items-center gap-4 py-[14px] ${expandable ? 'cursor-pointer' : ''}`}
+                className={`flex items-center gap-4 py-[12.6px] ${expandable ? 'cursor-pointer' : ''}`}
             >
                 <span className="flex-1 flex items-center gap-2 min-w-0">
-                    <span className="text-[13px] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={task.name}>{task.name}</span>
+                    <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={task.name}>{task.name}</span>
                     <DeliverableCount items={deliverables} />
                 </span>
                 {task.team && (
                     <span className="flex-none text-xs" style={{ color: PALETTE.textDim }}>{task.team}</span>
                 )}
                 <span className="flex-none text-xs" style={{ color: PALETTE.textMuted }}>Completed {shortDate(task.updatedAt) || '-'}</span>
-                <span className="flex-none w-3 text-[10px] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
+                <span className="flex-none w-3 text-[0.625rem] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
                     {expandable ? '▾' : ''}
                 </span>
             </div>
@@ -579,7 +579,7 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                 tabIndex={0}
                 onClick={() => setOpen((v) => !v)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
-                className="grid items-center gap-[18px] py-4 cursor-pointer"
+                className="grid items-center gap-[16.2px] py-4 cursor-pointer"
                 style={{ gridTemplateColumns: GRID_COLS, ...(isFirst ? undefined : dividerStyle()) }}
             >
                 {/* Zoho task ids are 19-digit numbers — useless in a narrow column.
@@ -587,26 +587,26 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                     meaningful identifier in this portal. */}
                 <span className="text-xs truncate" style={{ color: PALETTE.textMuted }}>{task.tasklist || '-'}</span>
                 <span className="flex items-center gap-2 min-w-0">
-                    <span className="text-[13.5px] min-w-0 truncate" style={{ color: PALETTE.textBody }} title={task.name}>{task.name}</span>
+                    <span className="text-[0.8438rem] min-w-0 truncate" style={{ color: PALETTE.textBody }} title={task.name}>{task.name}</span>
                     <FixItProgressPill fixIt={task.fixIt} />
                     <DeliverableCount items={deliverables} />
                 </span>
-                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: priority.bg, color: priority.color }}>
+                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>
                     {task.priority || 'Normal'}
                 </span>
-                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1 truncate max-w-full" style={{ background: NEUTRAL_BADGE.bg, color: PALETTE.good }}>
+                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1 truncate max-w-full" style={{ background: NEUTRAL_BADGE.bg, color: PALETTE.good }}>
                     {task.status || '-'}
                 </span>
                 {/* The team handling it, never the individual — see the note on
                     ZohoProjectTaskModel.team. */}
                 <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-[22px] h-[22px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1E2228 0 4px, #252A31 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
-                    <span className="text-[12.5px] truncate" style={{ color: PALETTE.textTertiary }}>
+                    <span className="w-[19.8px] h-[19.8px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
+                    <span className="text-[0.7813rem] truncate" style={{ color: PALETTE.textTertiary }}>
                         {task.team || '-'}
                     </span>
                 </span>
                 <span className="text-xs text-right" style={{ color: PALETTE.textMuted }}>{relativeTime(task.updatedAt)}</span>
-                <span className="text-[10px] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
+                <span className="text-[0.625rem] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
                     {hasDetail ? '▾' : ''}
                 </span>
             </div>
@@ -621,12 +621,12 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
 };
 
 const SectionEmpty = ({ children }) => (
-    <div className="py-8 text-center text-[13px]" style={{ color: PALETTE.textMuted }}>{children}</div>
+    <div className="py-8 text-center text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>{children}</div>
 );
 
 const TableHeader = ({ dim }) => (
     <div
-        className="grid items-center gap-[18px] py-[15px] pb-[11px] text-[11px] tracking-[.09em]"
+        className="grid items-center gap-[16.2px] py-[13.5px] pb-[9.9px] text-[0.6875rem] tracking-[.09em]"
         style={{ gridTemplateColumns: GRID_COLS, borderBottom: `1px solid ${dim ? PALETTE.dividerFaint : PALETTE.borderHover}`, color: dim ? PALETTE.textDim : PALETTE.textMuted }}
     >
         <span>LIST</span><span>TASK</span><span>PRIORITY</span><span>STATUS</span><span>TEAM</span><span className="text-right">UPDATED</span><span />
@@ -767,14 +767,14 @@ const Status = () => {
            parent resolves to nothing, which is why the background used to stop partway
            down an empty page. The layout marks this route as filling the viewport, so
            the parent is a flex column and this grows into it. */
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "system-ui, -apple-system, 'Helvetica Neue', Helvetica, sans-serif" }}>
+        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             {/* w-full because mx-auto on a flex item cancels the default stretch, which
                 left this sized to its content once the parent became a flex column. */}
-            <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[26px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
+            <div className="w-full flex flex-col gap-[23.4px] p-3">
 
-                <header className="flex flex-col gap-[7px]">
-                    <h1 className="m-0 text-[29px] font-semibold tracking-[-0.02em]">Status</h1>
-                    <p className="m-0 text-[13.5px]" style={{ color: PALETTE.textSecondary }}>
+                <header className="flex flex-col gap-[6.3px]">
+                    <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Status</h1>
+                    <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
                         Everything your eStore Factory team is working on
                         {board?.projectName ? ` in ${board.projectName}` : ''}.
                         {/* Said out loud because this is a nightly sync — showing day-old
@@ -786,7 +786,7 @@ const Status = () => {
                 </header>
 
                 {board?.readOnly && (
-                    <p role="status" className="m-0 rounded-lg px-4 py-3 text-[13px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textSecondary }}>
+                    <p role="status" className="m-0 rounded-lg px-4 py-3 text-[0.8125rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textSecondary }}>
                         Your Fix it package has ended. This is the record of what the team did for you — buy a package again from the Tasks page to have them pick up more.
                     </p>
                 )}
@@ -795,17 +795,17 @@ const Status = () => {
                     empty amber "Waiting on you" banner reads as a warning about
                     nothing. */}
                 {waitingOnYou.length > 0 && !board?.readOnly && (
-                    <section className="rounded-lg" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '20px 24px 8px' }}>
+                    <section className="rounded-[10px]" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '18px 21.6px 7.2px' }}>
                         <div className="flex items-center gap-2.5 pb-1.5 flex-wrap">
-                            <span className="w-[7px] h-[7px] rounded-full" style={{ background: PALETTE.amberValue }} />
-                            <h2 className="m-0 text-[15px] font-bold tracking-[-0.01em]" style={{ color: '#F7C173' }}>Waiting on you</h2>
+                            <span className="w-[6.3px] h-[6.3px] rounded-full" style={{ background: PALETTE.amberValue }} />
+                            <h2 className="m-0 text-[0.9375rem] font-bold tracking-[-0.01em]" style={{ color: '#FEC84B' }}>Waiting on you</h2>
                             <span className="text-xs" style={{ color: PALETTE.amberSub }}>
                                 {waitingOnYou.length === 1
                                     ? 'Work is paused until this comes back'
                                     : `Work is paused on ${waitingOnYou.length} items until these come back`}
                             </span>
                         </div>
-                        <div style={{ borderTop: '1px solid rgba(245,166,35,.16)' }}>
+                        <div style={{ borderTop: '1px solid rgba(247, 144, 9,.16)' }}>
                             {waitingOnYou.map((item, i) => (
                                 <WaitingItem
                                     key={`${item.taskId}-${i}`}
@@ -828,14 +828,14 @@ const Status = () => {
                 <section className="flex flex-col gap-3">
                     <div className="flex items-center gap-2.5 flex-wrap">
                         <h2 className="m-0 text-base font-bold tracking-[-0.01em]">In progress</h2>
-                        <span className="flex-1 text-[12.5px]" style={{ color: PALETTE.textMuted }}>
+                        <span className="flex-1 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                             {loading ? 'Loading…' : `${inProgress.length} task${inProgress.length === 1 ? '' : 's'} · your team is handling these`}
                         </span>
                         {!board?.readOnly && (
                             <button
                                 type="button"
                                 onClick={() => setFormOpen((v) => !v)}
-                                className="flex-none text-[12.5px] font-bold px-[15px] py-2.5 rounded-lg"
+                                className="flex-none text-[0.7813rem] font-bold px-[13.5px] py-2.5 rounded-lg"
                                 style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
                             >
                                 ＋ Request a task
@@ -844,39 +844,39 @@ const Status = () => {
                     </div>
 
                     {formOpen && (
-                        <div className="rounded-lg flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(59,130,246,.24)', padding: '20px 24px' }}>
+                        <div className="rounded-[10px] flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '18px 21.6px' }}>
                             <div className="flex flex-col gap-1">
                                 <span className="text-sm font-semibold">Request a task</span>
-                                <span className="text-[12.5px]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
+                                <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
                             </div>
                             <div className="flex flex-col md:flex-row gap-3">
                                 <label className="flex-1 flex flex-col gap-1.5">
-                                    <span className="text-[11.5px] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>WHAT DO YOU NEED</span>
+                                    <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>WHAT DO YOU NEED</span>
                                     <input
                                         value={name}
                                         disabled={sendingRequest}
                                         maxLength={150}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder="e.g. Add a size chart to the mixing bowl listing"
-                                        className="rounded-lg px-3 py-2.5 text-[13px] outline-none disabled:opacity-50"
+                                        className="rounded-lg px-3 py-2.5 text-[0.8125rem] outline-none disabled:opacity-50"
                                         style={inputStyle}
                                     />
                                 </label>
-                                <label className="md:flex-none md:w-[180px] flex flex-col gap-1.5">
-                                    <span className="text-[11.5px] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>NEEDED BY</span>
+                                <label className="md:flex-none md:w-[162px] flex flex-col gap-1.5">
+                                    <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>NEEDED BY</span>
                                     <input
                                         type="date"
                                         value={due}
                                         disabled={sendingRequest}
                                         onChange={(e) => setDue(e.target.value)}
-                                        className="rounded-lg px-3 py-2.5 text-[13px] outline-none disabled:opacity-50"
+                                        className="rounded-lg px-3 py-2.5 text-[0.8125rem] outline-none disabled:opacity-50"
                                         style={{ ...inputStyle, colorScheme: 'dark' }}
                                     />
                                 </label>
                             </div>
 
                             <label className="flex flex-col gap-1.5">
-                                <span className="text-[11.5px] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DETAILS</span>
+                                <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DETAILS</span>
                                 <textarea
                                     rows={4}
                                     value={description}
@@ -884,13 +884,13 @@ const Status = () => {
                                     maxLength={5000}
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder="What needs doing, which products or ASINs it affects, and anything your team should know before starting."
-                                    className="rounded-lg px-3 py-2.5 text-[13px] leading-relaxed outline-none resize-none disabled:opacity-50"
+                                    className="rounded-lg px-3 py-2.5 text-[0.8125rem] leading-relaxed outline-none resize-none disabled:opacity-50"
                                     style={inputStyle}
                                 />
                             </label>
 
                             <div className="flex flex-col gap-1.5">
-                                <span className="text-[11.5px] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DOCUMENTS (OPTIONAL)</span>
+                                <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DOCUMENTS (OPTIONAL)</span>
                                 <AttachmentPicker
                                     files={reqFiles}
                                     onChange={setReqFiles}
@@ -901,7 +901,7 @@ const Status = () => {
                             </div>
 
                             {requestError && (
-                                <p className="m-0 text-[12.5px]" style={{ color: PALETTE.amberValue }}>{requestError}</p>
+                                <p className="m-0 text-[0.7813rem]" style={{ color: PALETTE.amberValue }}>{requestError}</p>
                             )}
 
                             <div className="flex gap-3 items-center">
@@ -909,28 +909,28 @@ const Status = () => {
                                     type="button"
                                     onClick={addTask}
                                     disabled={sendingRequest || !name.trim() || !description.trim()}
-                                    className="flex-none text-[12.5px] font-bold px-[18px] py-2.5 rounded-lg disabled:opacity-40"
+                                    className="flex-none text-[0.7813rem] font-bold px-[16.2px] py-2.5 rounded-lg disabled:opacity-40"
                                     style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
                                 >
                                     {sendingRequest ? 'Sending…' : 'Send request'}
                                 </button>
-                                <button type="button" disabled={sendingRequest} onClick={() => setFormOpen(false)} className="flex-none text-[12.5px] px-4 py-2.5 rounded-lg disabled:opacity-40" style={{ color: PALETTE.textSecondary, border: `1px solid ${PALETTE.border}` }}>Cancel</button>
+                                <button type="button" disabled={sendingRequest} onClick={() => setFormOpen(false)} className="flex-none text-[0.7813rem] px-4 py-2.5 rounded-lg disabled:opacity-40" style={{ color: PALETTE.textSecondary, border: `1px solid ${PALETTE.border}` }}>Cancel</button>
                             </div>
                         </div>
                     )}
 
                     {requests.length > 0 && (
-                        <div className="rounded-lg" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                        <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                             {/* GRID_COLS needs ~700px; without this it overflows a phone
                                 silently, the same reason the task table below scrolls. */}
                             <div className="overflow-x-auto">
                             {requests.map((r, i) => {
                                 const badge = REQUEST_BADGE[r.status] || REQUEST_BADGE.pending;
                                 return (
-                                    <div key={r.id || i} className="grid min-w-[700px] items-center gap-[18px] py-[15px]" style={{ gridTemplateColumns: GRID_COLS, ...(i > 0 ? dividerStyle() : undefined) }}>
+                                    <div key={r.id || i} className="grid min-w-[630px] items-center gap-[16.2px] py-[13.5px]" style={{ gridTemplateColumns: GRID_COLS, ...(i > 0 ? dividerStyle() : undefined) }}>
                                         <span className="text-xs" style={{ color: PALETTE.textDim, fontFamily: 'ui-monospace, Menlo, monospace' }}>{badge.rail}</span>
-                                        <span className="flex flex-col gap-[3px] min-w-0">
-                                            <span className="text-[13.5px]" style={{ color: PALETTE.textBody }}>{r.title}</span>
+                                        <span className="flex flex-col gap-[2.7px] min-w-0">
+                                            <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{r.title}</span>
                                             <span className="text-xs" style={{ color: PALETTE.textMuted }}>
                                                 {r.neededBy
                                                     ? `Needed ${new Date(r.neededBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
@@ -949,8 +949,8 @@ const Status = () => {
                                             )}
                                         </span>
                                         <span />
-                                        <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>
-                                        <span className="text-[12.5px]" style={{ color: PALETTE.textMuted }}>{badge.note}</span>
+                                        <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>
+                                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>{badge.note}</span>
                                         <span className="text-xs text-right" style={{ color: PALETTE.textMuted }}>{relativeRequestTime(r.requestedAt)}</span>
                                         <span />
                                     </div>
@@ -960,9 +960,9 @@ const Status = () => {
                         </div>
                     )}
 
-                    <div className="rounded-lg" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                         <div className="overflow-x-auto">
-                            <div className="min-w-[760px]">
+                            <div className="min-w-[684px]">
                                 <TableHeader />
                                 {loading ? (
                                     <SectionEmpty>Loading your team&rsquo;s work…</SectionEmpty>
@@ -986,8 +986,8 @@ const Status = () => {
 
                 <section className="flex flex-col gap-3">
                     <div className="flex items-baseline gap-2.5">
-                        <h2 className="m-0 text-[14.5px] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textTertiary }}>Coming up</h2>
-                        <span className="text-[12.5px]" style={{ color: PALETTE.textDim }}>
+                        <h2 className="m-0 text-[0.9063rem] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textTertiary }}>Coming up</h2>
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textDim }}>
                             {(() => {
                                 if (!comingUp.length) return 'Not started yet';
                                 const recommended = comingUp.filter((t) => t.source === 'suggested').length;
@@ -997,9 +997,9 @@ const Status = () => {
                             })()}
                         </span>
                     </div>
-                    <div className="rounded-lg overflow-x-auto" style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 24px 4px' }}>
-                        <div className="min-w-[440px]">
-                            <div className="grid items-center gap-[18px] py-[13px] pb-[10px] text-[11px] tracking-[.09em]" style={{ gridTemplateColumns: COMING_UP_COLS, borderBottom: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textDim }}>
+                    <div className="rounded-lg overflow-x-auto" style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 21.6px 3.6px' }}>
+                        <div className="min-w-[396px]">
+                            <div className="grid items-center gap-[16.2px] py-[11.7px] pb-[9px] text-[0.6875rem] tracking-[.09em]" style={{ gridTemplateColumns: COMING_UP_COLS, borderBottom: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textDim }}>
                                 <span>LIST</span><span>TASK</span><span>PRIORITY</span>
                             </div>
                             {comingUp.length === 0 ? (
@@ -1010,11 +1010,11 @@ const Status = () => {
                                     const suggested = t.source === 'suggested';
 
                                     return (
-                                        <div key={t.id} className="grid items-center gap-[18px] py-[14px]" style={{ gridTemplateColumns: COMING_UP_COLS, ...(i > 0 ? dividerStyle('rgba(255,255,255,.04)') : undefined) }}>
+                                        <div key={t.id} className="grid items-center gap-[16.2px] py-[12.6px]" style={{ gridTemplateColumns: COMING_UP_COLS, ...(i > 0 ? dividerStyle('rgba(255,255,255,.04)') : undefined) }}>
                                             <span className="text-xs truncate" style={{ color: suggested ? PALETTE.accentLight : PALETTE.textDim }}>
                                                 {suggested ? 'Recommended' : (t.tasklist || '-')}
                                             </span>
-                                            <span className="text-[13px] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={t.action || t.name}>
+                                            <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={t.action || t.name}>
                                                 {t.name}
                                                 {/* The money is why this is worth doing — the same figure the
                                                     Dashboard already shows, so the two cannot disagree. */}
@@ -1023,11 +1023,11 @@ const Status = () => {
                                                 )}
                                             </span>
                                             {suggested ? (
-                                                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: 'rgba(59,130,246,.13)', color: PALETTE.accentLight }}>
+                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: 'rgba(229, 72, 77,.13)', color: PALETTE.accentLight }}>
                                                     From your audit
                                                 </span>
                                             ) : (
-                                                <span className="justify-self-start text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: priority.bg, color: priority.color }}>{t.priority || 'Normal'}</span>
+                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>{t.priority || 'Normal'}</span>
                                             )}
                                         </div>
                                     );
@@ -1042,18 +1042,18 @@ const Status = () => {
                         type="button"
                         onClick={() => setDoneOpen((v) => !v)}
                         className="w-full flex items-center gap-3 rounded-lg cursor-pointer"
-                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '17px 24px' }}
+                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '15.3px 21.6px' }}
                     >
-                        <span className="flex-1 text-left text-[13.5px] font-semibold" style={{ color: PALETTE.textBody }}>Completed, last 30 days</span>
-                        <span className="flex-none text-[12.5px]" style={{ color: PALETTE.textSecondary }}>
+                        <span className="flex-1 text-left text-[0.8438rem] font-semibold" style={{ color: PALETTE.textBody }}>Completed, last 30 days</span>
+                        <span className="flex-none text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
                             {completed.length} task{completed.length === 1 ? '' : 's'}
                         </span>
-                        <span className="flex-none text-[10px]" style={{ color: PALETTE.textFaint, transform: doneOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}>▾</span>
+                        <span className="flex-none text-[0.625rem]" style={{ color: PALETTE.textFaint, transform: doneOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}>▾</span>
                     </button>
                 </div>
 
                 {doneOpen && (
-                    <div className="rounded-lg -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[10px] -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                         {completed.length === 0 ? (
                             <SectionEmpty>Nothing was completed in the last 30 days.</SectionEmpty>
                         ) : (

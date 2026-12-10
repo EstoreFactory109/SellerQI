@@ -97,11 +97,11 @@ const BulkApproveModal = ({ tasks, onClose, onApproved }) => {
           {error && <p role="alert" className="m-0 mt-3 text-sm" style={{ color: COLORS.fix }}>{error}</p>}
           <div className="flex justify-end gap-2 mt-5">
             {done ? (
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>Close</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>Close</button>
             ) : (
               <>
                 <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2 rounded-lg text-sm border" style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}>Cancel</button>
-                <button type="button" onClick={approve} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#061021', opacity: saving ? 0.6 : 1 }}>
+                <button type="button" onClick={approve} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: COLORS.accent, color: '#fff', opacity: saving ? 0.6 : 1 }}>
                   {saving ? 'Sending to Amazon…' : `Approve ${tasks.length} change${tasks.length === 1 ? '' : 's'}`}
                 </button>
               </>

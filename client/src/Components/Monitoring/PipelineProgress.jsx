@@ -22,11 +22,11 @@ import { formatUtcTimestamp, formatTimeAgo } from '../../utils/dateUtils';
 
 /** Matches UserLogging.jsx's palette so the widget doesn't look foreign on its host page. */
 const STATE_STYLE = {
-    completed: { color: '#22c55e', bg: 'rgba(34, 197, 94, 0.2)',  border: 'rgba(34, 197, 94, 0.35)' },
-    failed:    { color: '#f87171', bg: 'rgba(239, 68, 68, 0.2)',  border: 'rgba(239, 68, 68, 0.35)' },
-    stalled:   { color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 0.35)' },
-    running:   { color: '#60a5fa', bg: 'rgba(96, 165, 250, 0.2)', border: 'rgba(96, 165, 250, 0.35)' },
-    pending:   { color: '#9ca3af', bg: 'rgba(156, 163, 175, 0.15)', border: 'rgba(156, 163, 175, 0.3)' },
+    completed: { color: '#12B76A', bg: 'rgba(18, 183, 106, 0.2)',  border: 'rgba(18, 183, 106, 0.35)' },
+    failed:    { color: '#F2686C', bg: 'rgba(229, 72, 77, 0.2)',  border: 'rgba(229, 72, 77, 0.35)' },
+    stalled:   { color: '#FDB022', bg: 'rgba(253, 176, 34, 0.2)', border: 'rgba(253, 176, 34, 0.35)' },
+    running:   { color: '#F2686C', bg: 'rgba(242, 104, 108, 0.2)', border: 'rgba(242, 104, 108, 0.35)' },
+    pending:   { color: '#9AA4B2', bg: 'rgba(154, 164, 178, 0.15)', border: 'rgba(154, 164, 178, 0.3)' },
 };
 
 const STATE_ICON = {
@@ -76,8 +76,8 @@ function StageDot({ stage, isLast }) {
             {/* Connector sits behind the dot; the last stage has nothing to connect to. */}
             {!isLast && (
                 <div
-                    className="absolute top-[14px] left-1/2 w-full h-[2px] -z-0"
-                    style={{ backgroundColor: stage.state === 'completed' ? STATE_STYLE.completed.color : 'rgba(156,163,175,0.25)' }}
+                    className="absolute top-[12.6px] left-1/2 w-full h-[2px] -z-0"
+                    style={{ backgroundColor: stage.state === 'completed' ? STATE_STYLE.completed.color : 'rgba(154, 164, 178,0.25)' }}
                 />
             )}
             <div
@@ -91,13 +91,13 @@ function StageDot({ stage, isLast }) {
                 />
             </div>
             <div className="mt-1.5 text-center px-0.5 w-full">
-                <div className="text-[10px] font-medium truncate" style={{ color: style.color }}>
+                <div className="text-[0.625rem] font-medium truncate" style={{ color: style.color }}>
                     {shortPhase(stage.phase)}
                 </div>
                 {/* Elapsed is the point — see the design note at the top of this file. */}
-                {elapsed && <div className="text-[10px] text-gray-400 tabular-nums">{elapsed}</div>}
+                {elapsed && <div className="text-[0.625rem] text-gray-400 tabular-nums">{elapsed}</div>}
                 {stage.pollCount > 0 && (
-                    <div className="text-[9px] text-gray-500">{stage.pollCount} poll{stage.pollCount === 1 ? '' : 's'}</div>
+                    <div className="text-[0.5625rem] text-gray-500">{stage.pollCount} poll{stage.pollCount === 1 ? '' : 's'}</div>
                 )}
             </div>
         </div>
@@ -107,7 +107,7 @@ function StageDot({ stage, isLast }) {
 export default function PipelineProgress({ data, loading, error, onRefresh }) {
     if (loading && !data) {
         return (
-            <div className="rounded-lg border border-[#30363d] bg-[#161b22] p-4 text-sm text-gray-400">
+            <div className="rounded-lg border border-[#2E3542] bg-[#151922] p-4 text-sm text-gray-400">
                 Loading pipeline progress…
             </div>
         );
@@ -128,14 +128,14 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
     const pct = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
 
     return (
-        <div className="rounded-lg border border-[#30363d] bg-[#161b22] p-4">
+        <div className="rounded-lg border border-[#2E3542] bg-[#151922] p-4">
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-sm font-semibold text-gray-100">Pipeline progress</h3>
                         {overallStatus && (
                             <span
-                                className="text-[10px] px-1.5 py-0.5 rounded border"
+                                className="text-[0.625rem] px-1.5 py-0.5 rounded border"
                                 style={{
                                     color: (STATE_STYLE[overallStatus] || STATE_STYLE.pending).color,
                                     backgroundColor: (STATE_STYLE[overallStatus] || STATE_STYLE.pending).bg,
@@ -146,7 +146,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
                             </span>
                         )}
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">
+                    <div className="text-[0.6875rem] text-gray-400 mt-0.5">
                         {runStartedAt ? `started ${stampLabel(runStartedAt)}` : 'no run recorded'}
                         {dataRange?.endDate ? ` · through ${dataRange.endDate}` : ''}
                         {` · ${completedCount}/${totalCount} stages`}
@@ -155,14 +155,14 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
                 {onRefresh && (
                     <button
                         onClick={onRefresh}
-                        className="text-[11px] px-2 py-1 rounded border border-[#30363d] text-gray-300 hover:border-blue-500/50 transition-colors shrink-0"
+                        className="text-[0.6875rem] px-2 py-1 rounded border border-[#2E3542] text-gray-300 hover:border-blue-500/50 transition-colors shrink-0"
                     >
                         Refresh
                     </button>
                 )}
             </div>
 
-            <div className="h-1 w-full rounded bg-[#21262d] overflow-hidden mb-4">
+            <div className="h-1 w-full rounded bg-[#1B202A] overflow-hidden mb-4">
                 <div
                     className="h-full transition-all duration-500"
                     style={{ width: `${pct}%`, backgroundColor: failed.length ? STATE_STYLE.failed.color : STATE_STYLE.completed.color }}
@@ -178,7 +178,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             {/* The line that answers "stuck or just slow?" without opening a database. */}
             {active && (active.state === 'running' || active.state === 'stalled') && (
                 <div
-                    className="mt-3 text-[11px] px-2.5 py-1.5 rounded border"
+                    className="mt-3 text-[0.6875rem] px-2.5 py-1.5 rounded border"
                     style={{
                         color: STATE_STYLE[active.state].color,
                         backgroundColor: STATE_STYLE[active.state].bg,
@@ -200,7 +200,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             {failed.map((f) => (
                 <div
                     key={f.phase}
-                    className="mt-2 text-[11px] px-2.5 py-1.5 rounded border break-words"
+                    className="mt-2 text-[0.6875rem] px-2.5 py-1.5 rounded border break-words"
                     style={{ color: STATE_STYLE.failed.color, backgroundColor: STATE_STYLE.failed.bg, borderColor: STATE_STYLE.failed.border }}
                 >
                     <span className="font-medium">{shortPhase(f.phase)}</span> failed
@@ -209,7 +209,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             ))}
 
             {stalled && (
-                <div className="mt-2 text-[10px] text-gray-500">
+                <div className="mt-2 text-[0.625rem] text-gray-500">
                     A stalled stage is still marked running but has stopped reporting. It is not necessarily dead —
                     check the worker before intervening.
                 </div>

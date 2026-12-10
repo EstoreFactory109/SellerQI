@@ -2,21 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
-/* App-wide dark theme (Ahrefs-style): minimal whitespace, professional */
+/* App-wide Bid Bison dark theme. Keep in step with tailwind.config.js and src/styles/tokens.js. */
 :root {
-  --bg-base: #1a1a1a;
-  --bg-surface: #161b22;
-  --bg-elevated: #21262d;
-  --border-dark: #30363d;
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted: #6e7681;
-  --accent: #388bfd;
-  --accent-hover: #58a6ff;
+  /* Bid Bison names */
+  --color-primary: #E5484D;
+  --color-primary-hover: #DC3E42;
+  --color-primary-active: #B92B31;
+  --color-primary-soft: rgba(229, 72, 77, 0.12);
+  --color-app-bg: #0E1116;
+  --color-surface: #151922;
+  --color-surface-raised: #1B202A;
+  --color-surface-muted: #242A35;
+  --color-border: #2E3542;
+  --color-border-strong: #3A4352;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #D5DAE1;
+  --color-text-muted: #9AA4B2;
+  --color-text-disabled: #6F7887;
+  --color-hover-bg: rgba(255, 255, 255, 0.06);
+  --color-success: #12B76A;
+  --color-warning: #F79009;
+  --color-error: #E5484D;
+  --color-info: #2E90FA;
+  --sidebar-width: 300px;
+
+  /* Names the app already used */
+  --bg-base: var(--color-app-bg);
+  --bg-surface: var(--color-surface);
+  --bg-elevated: var(--color-surface-raised);
+  --border-dark: var(--color-border);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-muted);
+  --text-muted: var(--color-text-disabled);
+  --accent: var(--color-primary);
+  --accent-hover: var(--color-primary-hover);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
+  /* Bid Bison draws its pages at body zoom 90%, so its px sizes (14px text, 8px radii) render at 90%. CSS zoom would move
+     popovers placed from getBoundingClientRect and shorten every 100vh layout, so the same scale comes from the root
+     font size, and every px font size and radius in this app is written in rem or multiplied by 0.9. */
+  font-size: 90%;
 }
 
 html, body {
@@ -24,51 +52,63 @@ html, body {
   overflow-y: auto;
   max-width: 100vw;
   height: 100%;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
   overscroll-behavior-y: auto;
   overscroll-behavior-x: contain;
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-app-bg);
+  color: var(--color-text-primary);
+  font-family: Inter, Helvetica, sans-serif;
   scroll-behavior: smooth;
 }
 
 #root {
   height: 100%;
-  background-color: var(--bg-base);
+  background-color: var(--color-app-bg);
+}
+
+::selection {
+  background: rgba(229, 72, 77, 0.35);
+  color: #fff;
 }
 
 /* Form elements in dark theme */
+input, textarea, select, button {
+  font-family: inherit;
+}
 input, textarea, select {
-  color: var(--text-primary);
+  color: var(--color-text-primary);
 }
 input::placeholder, textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--color-text-disabled);
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.15rem rgba(229, 72, 77, 0.2);
 }
 
-/* Hide scrollbar for webkit browsers (Chrome, Safari, Opera) */
+/* Scrollbars: thin and themed, as in Bid Bison (6px, strong-border thumb). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 5.4px;
+  height: 5.4px;
+  background: transparent;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-app-bg);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 2.7px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-disabled);
+}
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
-/* Hide scrollbars globally on all elements - but don't prevent scrolling */
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  /* Only apply overscroll-behavior to elements that explicitly need it */
-  /* overscroll-behavior removed from universal selector to allow normal scrolling */
-}
-
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
+  background: var(--color-app-bg);
 }
 
 /* Custom animations for ASINAnalyzer */
@@ -130,8 +170,8 @@ body::-webkit-scrollbar {
 }
 .esf-scroll::-webkit-scrollbar {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: 7.2px;
+  height: 7.2px;
   background: transparent;
 }
 .esf-scroll::-webkit-scrollbar-track {
@@ -139,20 +179,20 @@ body::-webkit-scrollbar {
 }
 .esf-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
+  border-radius: 3.6px;
 }
 .esf-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.34);
 }
 
 .esf-scroll--light {
-  scrollbar-color: rgba(31, 56, 100, 0.35) transparent;
+  scrollbar-color: rgba(58, 67, 82, 0.35) transparent;
 }
 .esf-scroll--light::-webkit-scrollbar-thumb {
-  background: rgba(31, 56, 100, 0.3);
+  background: rgba(58, 67, 82, 0.3);
 }
 .esf-scroll--light::-webkit-scrollbar-thumb:hover {
-  background: rgba(31, 56, 100, 0.5);
+  background: rgba(58, 67, 82, 0.5);
 }
 
 /* Line clamp utilities */
@@ -183,25 +223,23 @@ body::-webkit-scrollbar {
 }
 
 .scrollbar-thin::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
+  height: 7.2px;
+  width: 7.2px;
 }
 
 .scrollbar-thumb-gray-300::-webkit-scrollbar-thumb {
-  background-color: #30363d;
-  border-radius: 4px;
+  background-color: #3A4352;
+  border-radius: 3.6px;
 }
 
 .scrollbar-track-gray-100::-webkit-scrollbar-track {
-  background-color: #161b22;
-  border-radius: 4px;
+  background-color: #151922;
+  border-radius: 3.6px;
 }
 
 /* Ensure table scrolling works properly (scrollbar hidden) */
 .overflow-x-auto {
   overflow-x: auto !important;
-  scrollbar-width: none; /* Firefox - hide scrollbar */
-  -ms-overflow-style: none; /* IE and Edge - hide scrollbar */
   scroll-behavior: smooth;
   /* Prevent scroll chaining */
   overscroll-behavior-x: contain;
@@ -233,14 +271,6 @@ table {
   overflow: hidden;
 }
 
-/* Hide horizontal scrollbar for tables (but keep scrolling functionality) */
-.overflow-x-auto::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
 /* Prevent scroll chaining for all overflow containers - but allow scrolling */
 .overflow-y-auto,
 .overflow-x-auto,
@@ -264,4 +294,687 @@ table {
 .animate-pulse *:focus-visible {
   outline: none !important;
   box-shadow: none !important;
+}
+
+/* =====================================================================================
+ * Bid Bison theme: animations and the shared layout pieces
+ * (ported from Bid Bison app/theme/GlobalStyle.tsx, public/assets/css/style.css and
+ * modules/layout/*). The layouts (main, admin, ESF, agency...) share these classes so the
+ * corners, borders and active states are the same everywhere.
+ * ===================================================================================== */
+
+/* Loading shimmer */
+.shinnerLoader {
+  -webkit-mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.11), #000 70%) right center / 300% 100%;
+  mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.11), #000 70%) right center / 300% 100%;
+  background-repeat: no-repeat;
+  animation: shinnerLoader 1.5s ease 0s infinite normal none running;
+}
+@keyframes shinnerLoader {
+  100% {
+    -webkit-mask-position: left center;
+    mask-position: left center;
+  }
+}
+
+/* Page and panel entrances */
+.fadeInLeftAllPage {
+  animation: fadeInLeftAllPage 0.5s both;
+}
+@keyframes fadeInLeftAllPage {
+  0% { opacity: 0; transform: translateX(100px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.fadeInLeftSidebar {
+  animation: fadeInLeftSidebar 0.5s both;
+}
+@keyframes fadeInLeftSidebar {
+  0% { opacity: 0; transform: translateX(-40px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.authFadeInBottomRuleFilter {
+  animation: authFadeInBottomRuleFilter 1s both;
+}
+@keyframes authFadeInBottomRuleFilter {
+  from { opacity: 0; transform: translateY(-10%); }
+  to { opacity: 1; }
+}
+.jello-horizontal {
+  animation: jello-horizontal 0.9s both;
+}
+@keyframes jello-horizontal {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+.flip-diagonal-1-bl {
+  animation: flip-diagonal-1-bl 1.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+@keyframes flip-diagonal-1-bl {
+  0% { transform: rotate3d(1, 1, 0, 0deg); }
+  100% { transform: rotate3d(1, 1, 0, -180deg); }
+}
+.slit-in-vertical {
+  animation: slit-in-vertical 0.45s ease-out both;
+}
+@keyframes slit-in-vertical {
+  0% { transform: translateZ(-800px) rotateY(90deg); opacity: 0; }
+  54% { transform: translateZ(-160px) rotateY(87deg); opacity: 1; }
+  100% { transform: translateZ(0) rotateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fadeInLeftAllPage, .fadeInLeftSidebar, .authFadeInBottomRuleFilter, .jello-horizontal,
+  .flip-diagonal-1-bl, .slit-in-vertical { animation: none; }
+}
+
+/* The brand splash: the product name drawn in as a red outline, then filled (Bid Bison's loader).
+   Used by <BrandSplash/> and by the static #boot-loader in index.html. */
+.bb-splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 180px;
+  padding: 21.6px 14.4px;
+  box-sizing: border-box;
+}
+.bb-splash--full {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-app-bg);
+}
+.bb-splash svg {
+  font-family: Inter, Helvetica, sans-serif;
+  width: min(100%, 612px);
+  height: auto;
+  font-size: 6rem;
+  font-weight: 800;
+  overflow: visible;
+}
+.bb-splash svg text,
+.bb-stroke {
+  /* paint-order: the fill (page colour while only the outline shows) is painted over the stroke,
+     so the font's overlapping contours (the bar of the e, the tail of the Q) never show as lines
+     inside the letters; only the outer half of the stroke remains. */
+  animation: bb-stroke 2.5s infinite alternate;
+  paint-order: stroke fill;
+  stroke-width: 4;
+  stroke: #E5484D;
+}
+.bb-splash--done svg text {
+  animation: none;
+  fill: #E5484D;
+  stroke-width: 0;
+}
+@keyframes bb-stroke {
+  0% { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 4; }
+  70% { fill: var(--color-app-bg); stroke: #E5484D; }
+  80% { fill: var(--color-app-bg); stroke: #E5484D; stroke-width: 6; }
+  100% { fill: #E5484D; stroke: rgba(229, 72, 77, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
+}
+
+/* ---- Layout pieces ---------------------------------------------------------------- */
+
+/* Sidebar: surface, a hairline on the right, the 2px brand line on top (desktop). */
+.bb-aside {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+@media (min-width: 992px) {
+  .bb-aside { border-top: 2px solid #E6332A; }
+}
+
+/* The logo card hanging from the top of the sidebar: only the bottom corners are round. */
+.bb-logo-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+}
+
+/* The floating top bar: app background, hairline, bottom corners 20px. */
+.bb-header {
+  background: var(--color-app-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 20px 20px;
+}
+@media (max-width: 991.98px) {
+  .bb-header { border-radius: 0; }
+}
+
+/* The page name lives in the top bar (like Bid Bison), so a page's own title heading is hidden where the
+   top bar shows it (desktop); the description under it stays. Headings that are not the page title carry
+   data-keep-title. */
+@media (min-width: 1024px) {
+  .bb-page h1:not([data-keep-title]) { display: none; }
+}
+
+/* Sidebar entries: .65rem corners; active = solid brand red with white text. */
+.bb-nav-item {
+  border-radius: 0 6px 6px 0;
+  border-left: 3px solid transparent;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.bb-nav-item:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-text-primary);
+}
+/* Selected: red 12% tint, 3px red bar on the left, near-white text and icon. A group whose page is
+   open (its row is passed isActive too) reads the same. */
+.bb-nav-item.is-active,
+.bb-nav-item[aria-current="page"] {
+  background: var(--color-primary-soft);
+  border-left-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+.bb-nav-item.is-active svg,
+.bb-nav-item[aria-current="page"] svg {
+  color: var(--color-text-primary) !important;
+}
+/* Pages inside a group: a small round bullet instead of an icon (Bid Bison's menu-bullet). */
+.bb-bullet {
+  display: inline-block;
+  width: 4.5px;
+  height: 4.5px;
+  margin: 0 5.4px 0 3.6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+.bb-nav-item.is-active .bb-bullet,
+.bb-nav-item[aria-current="page"] .bb-bullet {
+  background: var(--color-primary);
+  opacity: 1;
+}
+
+/* ---- Main sidebar menu (.bb-menu) ----------------------------------------------------------------
+   Bid Bison's antd Menu, measured at its 90% zoom (px x 0.9, in rem of the 14.4px root): a row is 36px
+   high with a 3.6px margin and 7.2px left padding, a 21px Keenicons glyph (#636674), a 9px gap, then 14px
+   (12.6) weight-500 text in #9AA4B2. Hover = a faint white wash. The selected page = red 12% tint, a 3px
+   red bar on the left, square left corners, near-white text and glyph. A group row whose page is open =
+   red 8% tint, rounded all round, no bar. Scoped to .bb-menu so the other layouts' rows keep their look. */
+.bb-menu .bb-nav-item {
+  box-sizing: border-box;
+  margin: 0.25rem;
+  min-height: 2.5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  border-left-width: 0;
+  border-radius: 0.75rem;
+  color: #9AA4B2;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+}
+.bb-menu .bb-nav-item > span { line-height: normal; }
+.bb-menu .bb-nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #9AA4B2; }
+.bb-menu .bb-nav-item .bb-ki { color: #636674; }
+.bb-ki {
+  flex-shrink: 0;
+  width: 1.4625rem;
+  height: 1.4625rem;
+  font-size: 1.4625rem;
+  line-height: 1;
+}
+.bb-menu .bb-nav-item.is-active,
+.bb-menu .bb-nav-item[aria-current="page"] {
+  background: var(--color-primary-soft);
+  border-left: 0.1875rem solid var(--color-primary);
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: #F8FAFC;
+}
+.bb-menu .bb-nav-item.is-active .bb-ki,
+.bb-menu .bb-nav-item[aria-current="page"] .bb-ki,
+.bb-menu .bb-nav-item.is-active svg,
+.bb-menu .bb-nav-item[aria-current="page"] svg {
+  color: #F8FAFC !important;
+}
+.bb-menu .bb-nav-item.is-group.is-active {
+  background: rgba(229, 72, 77, 0.08);
+  border-left-width: 0;
+  border-radius: 0.75rem;
+}
+.bb-menu .bb-nav-item.is-sub { padding-left: 2.1875rem; }
+/* Pages inside a group: Bid Bison's menu-bullet - a 4px round dot in a 14px slot, then a 10px gap. */
+.bb-menu .bb-bullet {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0;
+  background: none;
+  opacity: 1;
+}
+.bb-menu .bb-nav-item.is-active .bb-bullet,
+.bb-menu .bb-nav-item[aria-current="page"] .bb-bullet { background: none; opacity: 1; }
+.bb-menu .bb-bullet::before {
+  content: '';
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: #464852;
+}
+/* "Need Help?" is Bid Bison's "Book a Call": a 1px red outline, red semibold text and glyph, no fill. */
+.bb-menu .bb-nav-item.bb-call,
+.bb-menu .bb-nav-item.bb-call .bb-ki,
+.bb-menu .bb-nav-item.bb-call:hover {
+  color: #E5484D !important;
+  font-weight: 600;
+}
+.bb-menu .bb-nav-item.bb-call {
+  border: 1px solid #E5484D;
+  border-radius: 0.375rem;
+  margin-top: 0.5rem;
+}
+.bb-menu .bb-nav-item.bb-call:hover,
+.bb-menu .bb-nav-item.bb-call[aria-current="page"] { background: transparent; border-left-width: 1px; }
+
+/* Cards: surface, hairline, 12px corners (Bid Bison .card). */
+.bb-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+/* Folded corner on report cards (Bid Bison .cornerCardReport): a bent top-right corner. */
+.bb-corner-fold {
+  position: relative;
+}
+.bb-corner-fold::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 25px 25px 0;
+  border-color: transparent var(--color-app-bg) transparent transparent;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 0 12px 0 0;
+  z-index: 1;
+}
+.bb-corner-fold::after {
+  content: '';
+  width: 22.5px;
+  height: 22.5px;
+  background-image: linear-gradient(226deg, #7a7a7a, transparent, transparent);
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 0 12px 0 0;
+  z-index: 1;
+  animation: flip-diagonal-1-bl 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+
+/* Left tab on list rows (Bid Bison .bdr-left-user): a thin brand bar and a rounded notch. */
+.bb-row-tab {
+  position: relative;
+  z-index: 2;
+}
+.bb-row-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 27%;
+  width: 2px;
+  height: 27px;
+  background: var(--color-primary);
+  z-index: 9;
+}
+.bb-row-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 21%;
+  width: 37.8px;
+  height: 36px;
+  background: var(--color-surface-raised);
+  border-radius: 0 10px 10px 0;
+  z-index: -1;
+}
+
+/* Dashed row separators on tables, as in Bid Bison's .table-row-dashed. */
+.bb-table-dashed tbody tr {
+  border-bottom: 1px dashed var(--color-border);
+}
+
+/* Charts: Inter everywhere, like Bid Bison's Highcharts panels (ApexCharts and recharts default to Helvetica/Arial). */
+.apexcharts-canvas text,
+.apexcharts-tooltip,
+.apexcharts-legend-text,
+.recharts-wrapper text,
+.recharts-legend-item-text {
+  font-family: Inter, Helvetica, sans-serif !important;
+}
+.apexcharts-tooltip.apexcharts-theme-dark,
+.apexcharts-tooltip {
+  background: var(--color-surface-raised) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+.apexcharts-gridline { stroke: var(--color-border) !important; }
+
+/* ---- Profile page (Bid Bison's Profile Details look) --------------------------------- */
+.bb-profile { max-width: 860px; margin: 0 auto; }
+.bb-profile .profile-page-header {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-active) 100%);
+  border-radius: 10.8px 12px 0 0;
+  padding: 18px 21.6px;
+  display: flex;
+  align-items: center;
+  gap: 12.6px;
+}
+.bb-profile .profile-page-header-icon {
+  width: 37.8px; height: 42px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.bb-profile .profile-page-header-title { font-size: 0.9375rem; font-weight: 700; margin: 0; color: #fff; line-height: 1.2; }
+.bb-profile .profile-page-header-sub { font-size: 0.75rem; color: rgba(255, 255, 255, 0.78); margin: 2px 0 0; }
+.bb-profile .profile-body-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 21.6px;
+  margin-bottom: 14.4px;
+}
+.bb-profile .profile-section-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 21.6px;
+  margin-bottom: 14.4px;
+}
+.bb-profile .upload-label,
+.bb-profile .field-label {
+  font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+}
+.bb-profile .upload-label { margin-bottom: 10px; }
+.bb-profile .field-label { margin-bottom: 6px; }
+.bb-profile .upload-zone {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 10px;
+  padding: 25.2px 21.6px 19.8px;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 21.6px;
+}
+.bb-profile .upload-zone:hover { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.bb-profile .upload-avatar-img {
+  width: 57.6px; height: 64px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--color-primary); margin: 0 auto 12px; display: block;
+}
+.bb-profile .upload-avatar-initials {
+  width: 57.6px; height: 64px; border-radius: 50%;
+  background: var(--color-primary); color: #fff; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+}
+.bb-profile .upload-hint { font-size: 0.8125rem; color: var(--color-text-muted); margin-bottom: 12px; }
+.bb-profile .upload-choose-btn {
+  display: inline-block; padding: 6px 18px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: 5.4px;
+  font-size: 0.8125rem; font-weight: 500; color: var(--color-text-secondary);
+  cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.bb-profile .upload-choose-btn:hover {
+  background: var(--color-hover-bg); border-color: var(--color-border-strong); color: var(--color-text-primary);
+}
+.bb-profile .profile-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .bb-profile .profile-form-grid { grid-template-columns: 1fr; } }
+.bb-profile .field-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: 7.2px;
+  padding: 0 9px 0 10.8px; height: 42px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.bb-profile .field-wrap:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.bb-profile .field-wrap.readonly:focus-within { border-color: var(--color-border); box-shadow: none; }
+.bb-profile .field-icon { color: var(--color-text-muted); flex-shrink: 0; width: 16px; display: flex; justify-content: center; }
+.bb-profile .field-input {
+  flex: 1; border: none; background: transparent; color: var(--color-text-primary);
+  font-size: 0.8125rem; font-weight: 500; padding: 0; outline: none; min-width: 0; height: 100%;
+}
+.bb-profile .field-input::placeholder { color: var(--color-text-disabled); font-weight: 400; }
+.bb-profile .field-input:read-only { color: var(--color-text-secondary); cursor: default; }
+.bb-profile .field-eye-btn {
+  background: none; border: none; padding: 4px; cursor: pointer; color: var(--color-text-muted);
+  border-radius: 3.6px; display: flex; align-items: center; transition: color 0.15s; flex-shrink: 0;
+}
+.bb-profile .field-eye-btn:hover { color: var(--color-text-primary); }
+.bb-profile .form-action-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+.bb-profile .btn-primary-action {
+  background: var(--color-primary); color: #fff; border: none; border-radius: 7.2px;
+  padding: 9px 19.8px; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 160px;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(229, 72, 77, 0.22);
+}
+.bb-profile .btn-primary-action:hover:not(:disabled) { background: var(--color-primary-hover); box-shadow: 0 4px 14px rgba(229, 72, 77, 0.32); }
+.bb-profile .btn-primary-action:disabled { opacity: 0.62; cursor: not-allowed; }
+.bb-profile .pw-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.bb-profile .pw-avatar {
+  width: 37.8px; height: 42px; border-radius: 50%;
+  background: var(--color-primary); color: #fff; font-size: 1.0625rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.bb-profile .pw-title { font-size: 0.875rem; font-weight: 700; color: var(--color-text-primary); margin: 0 0 2px; line-height: 1.3; }
+.bb-profile .pw-sub { font-size: 0.75rem; color: var(--color-text-muted); margin: 0; }
+.bb-profile .profile-note {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 20px;
+  background: var(--color-primary-soft); border: 1px solid rgba(229, 72, 77, 0.3);
+  border-radius: 7.2px; padding: 10px 12px; font-size: 0.8125rem; color: var(--color-text-secondary);
+}
+.bb-profile .profile-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 7.2px; font-size: 0.8125rem; font-weight: 500; margin-bottom: 16px; }
+.bb-profile .profile-alert.ok { background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.4); color: #12B76A; }
+.bb-profile .profile-alert.err { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); color: #F2686C; }
+
+/* ---- Motion (Bid Bison) ----------------------------------------------------------------- */
+/* Each page slides in from the right and fades in. */
+@keyframes fadeInLeftAllPage {
+  from { opacity: 0; transform: translateX(100px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.fadeInLeftAllPage { animation: fadeInLeftAllPage 0.5s ease-out; }
+/* The logo wobbles once when the app opens. */
+@keyframes jello-horizontal {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+.bb-jello { animation: jello-horizontal 0.9s both; }
+/* Skeleton shimmer: a light band sweeps across. */
+@keyframes shinnerLoader {
+  from { -webkit-mask-position: 150%; mask-position: 150%; }
+  to { -webkit-mask-position: -50%; mask-position: -50%; }
+}
+.shinnerLoader {
+  -webkit-mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.35), #000 70%) right / 300% 100%;
+  mask: linear-gradient(-60deg, #000 30%, rgba(0, 0, 0, 0.35), #000 70%) right / 300% 100%;
+  animation: shinnerLoader 1.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fadeInLeftAllPage, .bb-jello, .shinnerLoader { animation: none; }
+}
+
+/* ---- Tables: dashed row dividers (Bid Bison) -------------------------------------------- */
+table tbody > tr,
+table tbody > tr > td {
+  border-style: dashed;
+}
+
+/* ---- Footer ----------------------------------------------------------------------------- */
+.bb-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7.2px 21.6px;
+  padding: 16.2px 21.6px 19.8px;
+  font-size: 0.7813rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.bb-footer a { color: var(--color-text-muted); transition: color 0.15s; }
+.bb-footer a:hover { color: var(--color-primary); }
+@media (min-width: 992px) { .bb-footer { padding-right: 190px; } } /* clear of the floating Ask QMate button */
+@media (max-width: 991.98px) { .bb-footer { justify-content: center; text-align: center; } }
+
+/* ---- Sign-in pages: photo background and a frosted glass card --------------------------- */
+.auth-shell {
+  min-height: 100vh;
+  background: #0E1116 url('/auth-bg.jpg') center / cover no-repeat fixed !important;
+  position: relative;
+}
+.auth-card {
+  background: rgba(11, 14, 20, 0.78) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+.auth-card input:not([type="checkbox"]):not([type="radio"]) {
+  background: rgba(24, 28, 38, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+}
+.auth-card input:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18) !important;
+  outline: none;
+}
+.auth-card button[type="submit"]:not(:disabled) {
+  background: var(--color-primary);
+  border-radius: 10px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.auth-card button[type="submit"]:not(:disabled):hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(229, 72, 77, 0.34);
+}
+.auth-card a { transition: opacity 0.15s; }
+.auth-card a:hover { opacity: 0.88; text-decoration: underline; }
+
+/* ───────── Your Products tables: Bid Bison's table look (antd Table, dark) ───────── */
+.bb-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  color: #F8FAFC;
+}
+.bb-table thead th {
+  background: #1B202A;
+  color: #F8FAFC !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 12.6px 10.8px;
+  border-bottom: 1px solid #3A4352 !important;
+  line-height: 1.25;
+}
+/* Bid Bison's (antd) header: a short 1px divider between the header cells. A background image
+   rather than a pseudo-element, so headers that are position:sticky keep working. */
+.bb-table thead th:not(:last-child) {
+  background-image: linear-gradient(#3A4352, #3A4352);
+  background-size: 1px 1.6em;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+.bb-table thead th:first-child { border-top-left-radius: 10.8px; }
+.bb-table thead th:last-child { border-top-right-radius: 10.8px; }
+/* Roomy variant (antd's default cell padding, 16px x 0.9): small read-only tables such as the
+   Account Snapshot History. Dense tables (Your Products and the like) keep the compact padding. */
+.bb-table.bb-table-roomy thead th { padding: 14.4px; }
+.bb-table.bb-table-roomy tbody td { padding: 14.4px; }
+.bb-table tbody td {
+  padding: 14.4px 10.8px;
+  background: #151922;
+  font-size: 0.875rem;
+  border-bottom: 1px solid #3A4352;
+  vertical-align: middle;
+}
+.bb-table tbody tr:hover > td { background: #1B202A; }
+.bb-table tbody td.p-0 { padding: 0; }
+/* Text and numbers in a row read at table size; pills and buttons keep their own */
+.bb-table tbody td:not(.p-0) .text-xs:not(.rounded-full):not(.rounded-md):not(button) { font-size: 0.875rem; }
+.bb-table tbody td:not(.p-0) .text-\[13px\] { font-size: 0.875rem; }
+.bb-table tbody td code {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: #E5484D;
+  word-break: break-all;
+}
+.bb-table tbody td button { font-size: 0.8125rem; }
+
+/* The product cell: a dashed box with a 60px image, bold name, ASIN / SKU line */
+.bb-prod {
+  border: 1px dashed #3A4352;
+  border-radius: 7.2px;
+  padding: 10.8px;
+  gap: 10.8px;
+}
+.bb-prod-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 0.3859rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.bb-prod-img img { width: 100%; height: 100%; object-fit: cover; }
+.bb-prod > div:last-child { min-width: 0; }
+.bb-prod > div:last-child > div:first-child {
+  color: #F8FAFC !important;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.bb-prod-sku {
+  margin-top: 3.6px;
+  font-size: 0.7813rem;
+  color: #9AA4B2;
+}
+.bb-prod-sku b { color: #D5DAE1; font-weight: 600; }
+.bb-prod-sku span { color: #E5484D; }
+
+/* Grey action buttons (Bid Bison's Export look). They stay grey on hover. */
+.bb-btn-gray,
+[data-download-button] > button {
+  background: #242A35 !important;
+  color: #F8FAFC !important;
+  border: 1px solid #3A4352 !important;
+  border-radius: 7.2px;
+  box-shadow: none !important;
+  font-weight: 600;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.bb-btn-gray:disabled,
+[data-download-button] > button:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ---- Bid Bison type rules ----------------------------------------------------------------
+   Bid Bison writes labels in normal case (no tracked-out capitals) and keeps the data in a table
+   row at regular weight: names, pills and buttons are the only bold things in a row. */
+.uppercase { text-transform: none !important; }
+.tracking-wide, .tracking-wider, .tracking-widest { letter-spacing: normal !important; }
+.bb-table tbody td:not(.p-0),
+.bb-table tbody td:not(.p-0) *:not(button):not(svg):not(svg *):not([class*="rounded"]):not(.bb-prod):not(.bb-prod *):not(code) {
+  font-weight: 400 !important;
 }

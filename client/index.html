@@ -15,6 +15,14 @@
   <!-- End Google Tag Manager -->
   <link rel="icon" type="image/svg+xml" href="/Logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0E1116" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+  <style>
+    html, body { background: #0E1116; margin: 0; }
+  </style>
   <meta name="msvalidate.01" content="CA53348C8CD7143FFF991501EAD21F54" />
   <title>SellerQI</title>
   <!-- Google tag (gtag.js) -->
@@ -84,28 +92,78 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TP4NTWCD" height="0" width="0"
       style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
-  <div id="root"></div>
+  <div id="root">
+    <!-- Shown until the app's code has loaded and React replaces it. The same splash as
+         <BrandSplash/> (Components/Loader/BrandSplash.jsx); the styles are inlined because they
+         must exist before any CSS file does. Keep the two in step. -->
+    <div id="boot-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 16px;box-sizing:border-box;background:#0E1116;font-family:Inter,Helvetica,sans-serif;">
+      <svg viewBox="0 0 680 160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SellerQI" style="width:min(100%,680px);height:auto;font-size:96px;font-weight:800;overflow:visible;">
+        <text class="boot-stroke" x="50%" y="50%" dy=".35em" text-anchor="middle">SellerQI</text>
+      </svg>
+      <div id="boot-text" style="display:none;color:#9AA4B2;text-align:center;font-size:14px;"></div>
+      <button id="boot-reload" type="button" onclick="location.reload()" style="display:none;padding:8px 18px;border:0;border-radius:6px;background:#E5484D;color:#fff;cursor:pointer;font-weight:600;">Reload</button>
+    </div>
+    <style>
+      #boot-loader .boot-stroke { animation: boot-stroke 2.5s infinite alternate; paint-order: stroke fill; stroke-width: 4; stroke: #E5484D; }
+      @keyframes boot-stroke {
+        0% { fill: #0E1116; stroke: #E5484D; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 4; }
+        70% { fill: #0E1116; stroke: #E5484D; }
+        80% { fill: #0E1116; stroke: #E5484D; stroke-width: 6; }
+        100% { fill: #E5484D; stroke: rgba(229, 72, 77, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
+      }
+    </style>
+  </div>
+  <script>
+    // If the app has not started (slow connection, a file that failed to load), say so instead
+    // of leaving a splash forever. Does nothing once React has replaced #root.
+    (function () {
+      function show(msg) {
+        var t = document.getElementById('boot-text'), b = document.getElementById('boot-reload');
+        if (!t || !b) return;
+        t.textContent = msg;
+        t.style.display = 'block';
+        b.style.display = 'inline-block';
+      }
+      setTimeout(function () {
+        show('This is taking longer than usual. Please check your connection and reload.');
+      }, 25000);
+      window.addEventListener('error', function (e) {
+        var el = e && e.target;
+        if (el && (el.tagName === 'SCRIPT' || el.tagName === 'LINK') && String(el.src || el.href || '').indexOf(location.origin) === 0) {
+          show('SellerQI could not load. Please reload the page.');
+        }
+      }, true);
+    })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
   <noscript><img height="1" width="1" style="display:none"
       src="https://www.facebook.com/tr?id=768383102744530&ev=PageView&noscript=1" /></noscript>
 
-  <!--Start of Tawk.to Script-->
-  <script type="text/javascript">
-    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+  <!-- Chat widgets (Tawk.to and Zoho SalesIQ). Hidden for now: set SHOW_CHAT_WIDGETS to true to bring both back. -->
+  <script>
     (function () {
-      var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-      s1.async = true;
-      s1.src = 'https://embed.tawk.to/69d4a9666839171c36f069af/1jljbbemi';
-      s1.charset = 'UTF-8';
-      s1.setAttribute('crossorigin', '*');
-      s0.parentNode.insertBefore(s1, s0);
+      var SHOW_CHAT_WIDGETS = false;
+      if (!SHOW_CHAT_WIDGETS) return;
+
+      // Tawk.to
+      window.Tawk_API = window.Tawk_API || {}; window.Tawk_LoadStart = new Date();
+      var t = document.createElement('script');
+      t.async = true;
+      t.src = 'https://embed.tawk.to/69d4a9666839171c36f069af/1jljbbemi';
+      t.charset = 'UTF-8';
+      t.setAttribute('crossorigin', '*');
+      document.body.appendChild(t);
+
+      // Zoho SalesIQ
+      window.$zoho = window.$zoho || {};
+      window.$zoho.salesiq = window.$zoho.salesiq || { ready: function () {} };
+      var z = document.createElement('script');
+      z.id = 'zsiqscript';
+      z.defer = true;
+      z.src = 'https://salesiq.zohopublic.com/widget?wc=siqc25f197035f8e8e502d8028a56fce91f5af1446e0f5fc7b980411ff3fdaa5833';
+      document.body.appendChild(z);
     })();
   </script>
-  <!--End of Tawk.to Script-->
-
-  <!-- Zoho SalesIQ -->
-  <script>window.$zoho=window.$zoho || {};$zoho.salesiq=$zoho.salesiq||{ready:function(){}}</script><script id="zsiqscript" src="https://salesiq.zohopublic.com/widget?wc=siqc25f197035f8e8e502d8028a56fce91f5af1446e0f5fc7b980411ff3fdaa5833" defer></script>
-  <!-- End of Zoho SalesIQ -->
 </body>
 
 </html>

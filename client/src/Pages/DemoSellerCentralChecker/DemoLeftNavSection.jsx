@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, Settings, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot } from 'lucide-react';
+import { Star, LayoutDashboard, BadgeAlert, ClipboardPlus, Clock8, Settings, ChartLine, LaptopMinimalCheck, ChevronRight, Activity, Calendar, DollarSign, Lock, Package, BarChart3, LogOut, Bot } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice.js'
 import { clearCogsData } from '../../redux/slices/cogsSlice.js'
@@ -133,22 +133,22 @@ const LeftNavSection = () => {
 
     // Responsive classes for menu items - compact sizing, dark theme
     const menuItemClass = "group flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-sm transition-all duration-300";
-    const activeMenuItemClass = "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-500/25 transform scale-[1.02]";
-    const inactiveMenuItemClass = "text-gray-300 hover:bg-[#21262d] hover:text-blue-400 hover:scale-[1.01]";
+    const activeMenuItemClass = "bb-nav-item is-active text-white";
+    const inactiveMenuItemClass = "text-gray-300 hover:bg-[#1B202A] hover:text-blue-400 hover:scale-[1.01]";
     const iconClass = "w-4 h-4 flex-shrink-0 transition-colors duration-300";
     const iconInactiveClass = "text-gray-400 group-hover:text-blue-400";
     const iconActiveClass = "text-white";
     const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-300";
 
     return (
-        <aside className="h-screen w-[252px] flex-shrink-0 border-r border-[#30363d] font-roboto bg-[#161b22] hidden lg:flex lg:flex-col overflow-hidden">
+        <aside className="bb-aside h-screen w-[252px] flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden">
             {/* Main Container - Top and Bottom Sections */}
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Logo Section */}
-                    <div className="w-full px-3 py-4 flex-shrink-0">
-                        <div className="flex items-center justify-center">
+                    <div className="w-full px-4 pb-3 flex-shrink-0">
+                        <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
                             <img 
                                 src={sellerQILogo}
                                 alt="Seller QI Logo"
@@ -316,8 +316,8 @@ const LeftNavSection = () => {
                                                 className={({ isActive }) =>
                                                     `${dropdownItemClass} ${
                                                         isActive
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                     }`
                                                 }
                                             >
@@ -336,8 +336,8 @@ const LeftNavSection = () => {
                                                 className={({ isActive }) =>
                                                     `${dropdownItemClass} ${
                                                         isActive
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                     }`
                                                 }
                                             >
@@ -401,7 +401,7 @@ const LeftNavSection = () => {
                             >
                                 {({ isActive }) => (
                                     <>
-                                        <Clock8 className={`${iconClass} ${isActive ? iconActiveClass : iconInactiveClass}`} />
+                                        <Star className={`${iconClass} ${isActive ? iconActiveClass : iconInactiveClass}`} />
                                         <span className="font-medium flex-1">Review Requests</span>
                                         {isPremiumLocked && (
                                             <Lock className="w-3.5 h-3.5 text-amber-500" />
@@ -473,7 +473,7 @@ const LeftNavSection = () => {
                             <NavLink
                                 to="/seller-central-checker-demo/user-logging"
                                 className={({ isActive }) =>
-                                    `${menuItemClass} ${isActive ? 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg shadow-red-500/25 transform scale-[1.02]' : 'text-gray-300 hover:bg-[#21262d] hover:text-red-400 hover:scale-[1.01]'}`
+                                    `${menuItemClass} ${isActive ? 'bg-[#E5484D] text-white shadow-lg shadow-red-500/25 transform scale-[1.02]' : 'text-gray-300 hover:bg-[#1B202A] hover:text-red-400 hover:scale-[1.01]'}`
                                 }
                             >
                                 {({ isActive }) => (
@@ -496,7 +496,7 @@ const LeftNavSection = () => {
                 </div>
 
                 {/* Bottom Section - Book a Call, Settings, and Logout */}
-                <div className="flex-shrink-0 border-t border-[#30363d] bg-[#1a1a1a]">
+                <div className="flex-shrink-0 border-t border-[#2E3542] bg-[#151922]">
                 <div className="px-2 py-2">
                     {/* Settings Section - Hidden for agency admin viewing client */}
                     {!isAgencyAdminViewingClient && (
@@ -550,8 +550,8 @@ const LeftNavSection = () => {
                                                 className={() =>
                                                     `${dropdownItemClass} ${
                                                         isSettingsPage && currentSettingsTab === 'profile'
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                     }`
                                                 }
                                             >
@@ -573,8 +573,8 @@ const LeftNavSection = () => {
                                                     className={() =>
                                                         `${dropdownItemClass} ${
                                                             isSettingsPage && currentSettingsTab === 'account-integration'
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                         }`
                                                     }
                                                 >
@@ -597,8 +597,8 @@ const LeftNavSection = () => {
                                                     className={() =>
                                                         `${dropdownItemClass} ${
                                                             isSettingsPage && currentSettingsTab === 'support'
-                                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                                : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                                ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                                : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                         }`
                                                     }
                                                 >
@@ -620,8 +620,8 @@ const LeftNavSection = () => {
                                                 className={() =>
                                                     `${dropdownItemClass} ${
                                                         isSettingsPage && currentSettingsTab === 'plans-billing'
-                                                            ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25'
-                                                            : 'text-gray-400 hover:bg-[#21262d] hover:text-blue-400'
+                                                            ? 'bg-[#E5484D] text-white shadow-md shadow-blue-500/25'
+                                                            : 'text-gray-400 hover:bg-[#1B202A] hover:text-blue-400'
                                                     }`
                                                 }
                                             >
@@ -642,9 +642,9 @@ const LeftNavSection = () => {
                                                     className="my-1.5"
                                                 >
                                                     <div className="flex items-center gap-2 px-2.5 py-1">
-                                                        <div className="h-px bg-gradient-to-r from-purple-500/30 to-purple-400/30 flex-1"></div>
+                                                        <div className="h-px bg-[#E5484D]/30 flex-1"></div>
                                                         <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider">Admin</span>
-                                                        <div className="h-px bg-gradient-to-r from-purple-400/30 to-purple-500/30 flex-1"></div>
+                                                        <div className="h-px bg-[#E5484D]/30 flex-1"></div>
                                                     </div>
                                                 </motion.div>
 
@@ -660,8 +660,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `${dropdownItemClass} ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-user-profile'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-400 hover:bg-[#21262d] hover:text-purple-400'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-gray-400 hover:bg-[#1B202A] hover:text-purple-400'
                                                             }`
                                                         }
                                                     >
@@ -682,8 +682,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `${dropdownItemClass} ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-account-integration'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-400 hover:bg-[#21262d] hover:text-purple-400'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-gray-400 hover:bg-[#1B202A] hover:text-purple-400'
                                                             }`
                                                         }
                                                     >
@@ -704,8 +704,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `${dropdownItemClass} ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-plans-billing'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-400 hover:bg-[#21262d] hover:text-purple-400'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-gray-400 hover:bg-[#1B202A] hover:text-purple-400'
                                                             }`
                                                         }
                                                     >
@@ -726,8 +726,8 @@ const LeftNavSection = () => {
                                                         className={() =>
                                                             `${dropdownItemClass} ${
                                                                 isSettingsPage && currentSettingsTab === 'admin-support'
-                                                                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25'
-                                                                    : 'text-gray-400 hover:bg-[#21262d] hover:text-purple-400'
+                                                                    ? 'bg-[#E5484D] text-white shadow-md shadow-purple-500/25'
+                                                                    : 'text-gray-400 hover:bg-[#1B202A] hover:text-purple-400'
                                                             }`
                                                         }
                                                     >
@@ -760,14 +760,14 @@ const LeftNavSection = () => {
 
                     {/* Logout Section - Hidden for agency admin viewing client */}
                     {!isAgencyAdminViewingClient && (
-                    <div className="mt-2 pt-2 border-t border-[#30363d]">
+                    <div className="mt-2 pt-2 border-t border-[#2E3542]">
                         <button 
                             className='group flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium text-sm transition-all duration-300 text-red-400 hover:bg-red-500/20 hover:scale-[1.01] w-full'
                             onClick={(e)=>logoutUser(e)}
                         >
                             <LogOut className="w-4 h-4 flex-shrink-0 text-red-400 group-hover:text-red-300" />
                             <span className="font-medium">Log Out</span>
-                            {loader && <BeatLoader color="#dc2626" size={6} />}
+                            {loader && <BeatLoader color="#DC3E42" size={6} />}
                         </button>
                     </div>
                     )}

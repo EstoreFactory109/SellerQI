@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  UserPlus,
   Users,
   Mail,
   User,
@@ -18,6 +17,7 @@ import { useSelector } from 'react-redux';
 import axiosInstance from '../../../config/axios.config.js';
 import RenameDialog from '../../Shared/RenameDialog.jsx';
 import { PageAccessPicker, MemberPageAccessModal, accessLabel, deniedFrom } from './MemberPageAccess.jsx';
+import { SetHead } from '../SettingsUi.jsx';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -157,30 +157,17 @@ const Teams = () => {
     }
   };
 
-  const inputClass = (hasError) =>
-    `w-full pl-10 pr-4 py-2.5 rounded-lg border bg-[#21262d] text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition ${
-      hasError ? 'border-red-500' : 'border-[#30363d] hover:border-gray-500'
-    }`;
+  const inputClass = (hasError) => `bbs-input has-icon${hasError ? ' is-error' : ''}`;
 
   return (
-    <div className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+    <div className="bbs-card">
       {/* Header */}
-      <div className="bg-blue-600 px-4 py-5 text-white relative overflow-hidden">
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-2 h-6 bg-blue-400 rounded-full"></div>
-            <div className="flex items-center gap-3">
-              <UserPlus className="w-5 h-5 text-white" />
-              <h2 className="text-xl font-bold text-white">Add member</h2>
-            </div>
-          </div>
-          <p className="text-gray-200 text-xs">
-            Add members to manage your business account easily — share the work without sharing your password.
-          </p>
-        </div>
-      </div>
+      <SetHead
+        title="Add member"
+        subtitle="Add members to manage your business account easily — share the work without sharing your password."
+      />
 
-      <div className="p-4 space-y-5">
+      <div className="bbs-body space-y-5">
         {/* How it works */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {[
@@ -188,23 +175,23 @@ const Teams = () => {
             { Icon: ShieldCheck, title: 'One click to join', text: 'Opening the link signs them straight in — no form, no password.' },
             { Icon: Users, title: 'You choose the pages', text: 'Give access to every page or only some. Change it or remove them any time.' },
           ].map(({ Icon, title, text }) => (
-            <div key={title} className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-3">
+            <div key={title} className="bbs-box bbs-box-hover">
               <div className="flex items-center gap-2 mb-1">
-                <Icon className="w-4 h-4 text-blue-400" />
-                <p className="text-sm font-semibold text-gray-100">{title}</p>
+                <Icon className="w-4 h-4 text-[#F2686C]" />
+                <p className="m-0 text-[0.875rem] font-semibold text-[#F8FAFC]">{title}</p>
               </div>
-              <p className="text-xs text-gray-500">{text}</p>
+              <p className="m-0 text-[0.8125rem] text-[#9AA4B2]">{text}</p>
             </div>
           ))}
         </div>
 
         {/* Invite form */}
-        <form onSubmit={handleInvite} className="rounded-xl border border-[#30363d] bg-[#1a1a1a] p-4">
-          <h3 className="text-sm font-semibold text-gray-100 mb-3">Invite a member</h3>
+        <form onSubmit={handleInvite} className="bbs-box" style={{ padding: 14.4 }}>
+          <h3 className="bbs-h3">Invite a member</h3>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-start">
             <div>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F7887] w-4 h-4" />
                 <input
                   type="email"
                   value={email}
@@ -220,7 +207,7 @@ const Teams = () => {
             </div>
             <div>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F7887] w-4 h-4" />
                 <input
                   type="text"
                   value={name}
@@ -238,33 +225,34 @@ const Teams = () => {
             <button
               type="submit"
               disabled={inviting}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bbs-btn bbs-btn-primary"
+              style={{ height: 42 }}
             >
               {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               Invite member
             </button>
           </div>
-          {fieldError && <p className="text-red-400 text-xs mt-2">{fieldError}</p>}
+          {fieldError && <p className="text-[#F2686C] text-[0.75rem] mt-2 mb-0">{fieldError}</p>}
 
           {/* Page access for the invitee */}
           {pages.length > 0 && (
-            <div className="mt-3 rounded-lg border border-[#30363d] bg-[#161b22] px-3 py-2.5">
+            <div className="mt-3 rounded-lg border border-[#2E3542] bg-[#151922] px-3 py-2.5">
               {isMemberSession ? (
-                <p className="text-xs text-gray-400 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0" />
+                <p className="m-0 text-[0.8125rem] text-[#9AA4B2] flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#F2686C] shrink-0" />
                   They will get the same page access as you. Only the account owner can change it.
                 </p>
               ) : (
                 <>
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs text-gray-300 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0" />
-                      Page access: <span className="font-semibold">{accessLabel(pages, deniedFrom(pages, inviteAllowed))}</span>
+                    <p className="m-0 text-[0.8125rem] text-[#D5DAE1] flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#F2686C] shrink-0" />
+                      Page access: <span className="font-semibold text-[#F8FAFC]">{accessLabel(pages, deniedFrom(pages, inviteAllowed))}</span>
                     </p>
                     <button
                       type="button"
                       onClick={() => setCustomiseAccess((open) => !open)}
-                      className="text-xs font-medium text-blue-400 hover:text-blue-300"
+                      className="bbs-btn-link"
                     >
                       {customiseAccess ? 'Done' : 'Customise'}
                     </button>
@@ -279,141 +267,151 @@ const Teams = () => {
             </div>
           )}
 
-          <p className="text-xs text-gray-500 mt-3">
+          <p className="text-[0.75rem] text-[#9AA4B2] mt-3 mb-0">
             The address must not already have its own SellerQI account. The invitation expires in 7 days. Next time,
             members choose &quot;Log in as a member&quot; on the sign-in page to get a sign-in link.
           </p>
         </form>
 
         {success && (
-          <div className="flex items-center gap-2 text-emerald-400 text-sm">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+          <div className="bbs-alert is-ok">
+            <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
             {success}
           </div>
         )}
         {error && (
-          <div className="flex items-center gap-2 text-red-400 text-sm">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="bbs-alert is-err">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             {error}
           </div>
         )}
 
         {/* Members */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-100 mb-2">
-            Members {members.length > 0 && <span className="text-gray-500 font-normal">({members.length})</span>}
+          <h3 className="bbs-h3">
+            Members {members.length > 0 && <span className="text-[#6F7887] font-normal">({members.length})</span>}
           </h3>
 
           {loading ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-gray-400">
+            <div className="bbs-loading">
               <Loader2 className="w-4 h-4 animate-spin" /> Loading members…
             </div>
           ) : members.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#30363d] py-10 text-center">
-              <Users className="w-6 h-6 text-gray-500 mx-auto mb-2" />
-              <p className="text-sm text-gray-300">No members yet</p>
-              <p className="text-xs text-gray-500 mt-1">Invite someone above to help manage this account.</p>
+            <div className="bbs-empty">
+              <Users className="w-6 h-6 text-[#6F7887] mx-auto" />
+              <p className="bbs-empty-title">No members yet</p>
+              <p className="bbs-empty-text">Invite someone above to help manage this account.</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {members.map((member) => {
-                const busy = busyId === member._id;
-                const pending = member.status === 'pending';
-                return (
-                  <div
-                    key={member._id}
-                    className="flex flex-wrap items-center gap-3 rounded-xl border border-[#30363d] bg-[#1a1a1a] px-3 py-2.5"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
-                      <span className="text-xs font-semibold text-gray-100">
-                        {(member.name || member.email).slice(0, 2).toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-gray-100 break-all">
-                        {member.name || member.email}
-                        {member.isYou && (
-                          <span className="ml-2 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded border border-blue-400/30 bg-blue-500/10 text-blue-300">
-                            You
-                          </span>
+            <div className="overflow-x-auto">
+              <table className="bb-table bb-table-roomy w-full" style={{ minWidth: 648 }}>
+                <thead>
+                  <tr>
+                    <th className="text-left">Member</th>
+                    <th className="text-left">Status</th>
+                    {pages.length > 0 && <th className="text-left">Page access</th>}
+                    <th className="text-left">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((member) => {
+                    const busy = busyId === member._id;
+                    const pending = member.status === 'pending';
+                    return (
+                      <tr key={member._id}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <div className="bbs-icon-chip" style={{ width: 34, height: 34 }}>
+                              <span className="text-[0.75rem] font-bold">
+                                {(member.name || member.email).slice(0, 2).toUpperCase()}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="m-0 text-[0.875rem] font-semibold text-[#F8FAFC] break-all">
+                                {member.name || member.email}
+                                {member.isYou && (
+                                  <span className="bbs-pill is-info ml-2 align-middle" style={{ padding: '1px 7.2px', fontSize: '0.6875rem' }}>
+                                    You
+                                  </span>
+                                )}
+                              </p>
+                              {member.name && <p className="m-0 text-[0.75rem] text-[#9AA4B2] break-all">{member.email}</p>}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          {pending ? (
+                            <span className={`bbs-pill ${member.isExpired ? 'is-error' : 'is-amber'}`}>
+                              <Clock className="w-3 h-3" />
+                              {member.isExpired ? 'Invitation expired' : `Invited · expires ${formatDate(member.inviteExpiresAt)}`}
+                            </span>
+                          ) : (
+                            <span className="bbs-pill is-success">
+                              <CheckCircle className="w-3 h-3" />
+                              Active · last sign-in {formatDate(member.lastLoginAt)}
+                            </span>
+                          )}
+                        </td>
+                        {pages.length > 0 && (
+                          <td>
+                            <span className="bbs-pill">
+                              <ShieldCheck className="w-3 h-3" />
+                              {accessLabel(pages, member.deniedPages || [])}
+                            </span>
+                          </td>
                         )}
-                      </p>
-                      {member.name && <p className="text-xs text-gray-500 break-all">{member.email}</p>}
-                    </div>
-
-                    {pending ? (
-                      <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                          member.isExpired
-                            ? 'border-red-400/30 bg-red-500/10 text-red-300'
-                            : 'border-amber-400/30 bg-amber-500/10 text-amber-300'
-                        }`}
-                      >
-                        <Clock className="w-3 h-3" />
-                        {member.isExpired ? 'Invitation expired' : `Invited · expires ${formatDate(member.inviteExpiresAt)}`}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
-                        <CheckCircle className="w-3 h-3" />
-                        Active · last sign-in {formatDate(member.lastLoginAt)}
-                      </span>
-                    )}
-
-                    {pages.length > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border border-[#30363d] bg-white/[0.03] text-gray-300">
-                        <ShieldCheck className="w-3 h-3" />
-                        {accessLabel(pages, member.deniedPages || [])}
-                      </span>
-                    )}
-
-                    <div className="flex items-center gap-3">
-                      {!isMemberSession && pages.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setAccessTarget(member)}
-                          disabled={busy}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 disabled:opacity-50"
-                        >
-                          <ShieldCheck className="w-3.5 h-3.5" />
-                          Page access
-                        </button>
-                      )}
-                      {pending && (
-                        <button
-                          type="button"
-                          onClick={() => handleResend(member)}
-                          disabled={busy}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 disabled:opacity-50"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          Resend
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setRenameTarget(member)}
-                        disabled={busy}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-gray-300 hover:text-gray-100 disabled:opacity-50"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        Name
-                      </button>
-                      {/* A member can rename themselves but not remove themselves (the server refuses too). */}
-                      {!member.isYou && (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmRemove(member)}
-                          disabled={busy}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          {pending ? 'Revoke' : 'Remove'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+                        <td>
+                          <div className="flex flex-wrap items-center gap-3">
+                            {!isMemberSession && pages.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setAccessTarget(member)}
+                                disabled={busy}
+                                className="bbs-btn-link"
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                                Page access
+                              </button>
+                            )}
+                            {pending && (
+                              <button
+                                type="button"
+                                onClick={() => handleResend(member)}
+                                disabled={busy}
+                                className="bbs-btn-link"
+                              >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                Resend
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setRenameTarget(member)}
+                              disabled={busy}
+                              className="bbs-btn-link is-grey"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              Name
+                            </button>
+                            {/* A member can rename themselves but not remove themselves (the server refuses too). */}
+                            {!member.isYou && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRemove(member)}
+                                disabled={busy}
+                                className="bbs-btn-link is-red"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                {pending ? 'Revoke' : 'Remove'}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
@@ -446,17 +444,17 @@ const Teams = () => {
       {/* Remove confirmation */}
       {confirmRemove && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[210] p-4"
+          className="bbs-overlay"
           onClick={() => !busyId && setConfirmRemove(null)}
         >
           <div
-            className="bg-[#161b22] rounded-2xl max-w-md w-full p-6 border border-[#30363d] shadow-2xl"
+            className="bbs-modal max-w-md p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-gray-100 mb-2">
+            <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-2 mt-0">
               {confirmRemove.status === 'pending' ? 'Revoke invitation' : 'Remove member'}
             </h3>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-[0.875rem] text-[#9AA4B2] mb-4">
               {confirmRemove.status === 'pending'
                 ? `The invitation link sent to ${confirmRemove.email} will stop working.`
                 : `${confirmRemove.name || confirmRemove.email} will be signed out and can no longer open this account. You can invite them again later.`}
@@ -465,14 +463,14 @@ const Teams = () => {
               <button
                 onClick={() => setConfirmRemove(null)}
                 disabled={!!busyId}
-                className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#30363d] text-gray-300 hover:bg-white/[0.05] transition-colors"
+                className="bbs-btn bbs-btn-gray flex-1"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleRemove(confirmRemove)}
                 disabled={!!busyId}
-                className="flex-1 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-500 disabled:opacity-50 transition-colors"
+                className="bbs-btn bbs-btn-primary flex-1"
               >
                 {busyId ? 'Removing…' : confirmRemove.status === 'pending' ? 'Revoke' : 'Remove'}
               </button>

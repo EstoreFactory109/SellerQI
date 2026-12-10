@@ -15,10 +15,10 @@ const USD = '$'
 
 // Order = legend order. `kind` decides how recharts draws it.
 export const SERIES = [
-  { key: 'totalSales', label: 'Total sales', kind: 'bar', color: '#3B82F6' },
-  { key: 'ppcSales', label: 'PPC sales', kind: 'bar', color: '#22D3EE' },
-  { key: 'grossProfit', label: 'Gross profit', kind: 'line', color: '#22C55E' },
-  { key: 'adSpend', label: 'Ad spend', kind: 'line', color: '#F5A623', dashed: true },
+  { key: 'totalSales', label: 'Total sales', kind: 'bar', color: '#E5484D' },
+  { key: 'ppcSales', label: 'PPC sales', kind: 'bar', color: '#2E90FA' },
+  { key: 'grossProfit', label: 'Gross profit', kind: 'line', color: '#12B76A' },
+  { key: 'adSpend', label: 'Ad spend', kind: 'line', color: '#F79009', dashed: true },
 ]
 
 /** "2026-09-14" -> "Sep 14". Parsed as a plain date so the timezone can't shift the day. */
@@ -55,7 +55,7 @@ const ChartTooltip = ({ active, payload, label, hidden }) => {
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   return (
-    <div className='rounded-lg border px-3 py-2.5 shadow-xl text-xs' style={{ background: '#1C2230', borderColor: COLORS.border, minWidth: 190 }}>
+    <div className='rounded-lg border px-3 py-2.5 shadow-xl text-xs' style={{ background: '#1B202A', borderColor: COLORS.border, minWidth: 171 }}>
       <div className='font-semibold mb-1.5' style={{ color: COLORS.textPrimary }}>{formatDay(label)}</div>
       {SERIES.filter((s) => !hidden[s.key]).map((s) => (
         <div key={s.key} className='flex items-center justify-between gap-4 py-0.5'>
@@ -81,7 +81,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
 
   if (!hasData) {
     return (
-      <div className='rounded-2xl border h-full min-h-[280px] flex items-center justify-center text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted }}>
+      <div className='rounded-2xl border h-full min-h-[252px] flex items-center justify-center text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted }}>
         No daily data for this period yet.
       </div>
     )
@@ -96,15 +96,15 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
         </div>
       </div>
 
-      <div className='flex-1 min-h-[300px]'>
+      <div className='flex-1 min-h-[270px]'>
         <ResponsiveContainer width='100%' height='100%'>
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap='18%' barGap={2}>
             <CartesianGrid stroke={COLORS.border} strokeDasharray='3 3' vertical={false} />
-            <XAxis dataKey='date' tickFormatter={formatDay} interval={tickInterval(rows.length)} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={{ stroke: COLORS.border }} tickLine={false} />
-            <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
-            <ReferenceLine y={0} stroke={COLORS.borderStrong || '#3B4658'} />
+            <XAxis dataKey='date' tickFormatter={formatDay} interval={tickInterval(rows.length)} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={{ stroke: COLORS.border }} tickLine={false} />
+            <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={false} tickLine={false} width={56} />
+            <ReferenceLine y={0} stroke={COLORS.borderStrong || '#3A4352'} />
             <Tooltip content={<ChartTooltip hidden={hidden} />} cursor={{ fill: 'rgba(255,255,255,.04)' }} />
-            <Legend onClick={toggle} wrapperStyle={{ fontSize: 12, cursor: 'pointer', paddingTop: 6 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
+            <Legend onClick={toggle} wrapperStyle={{ fontSize: '0.75rem', cursor: 'pointer', paddingTop: 5.4 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
             {SERIES.filter((s) => s.kind === 'bar').map((s) => (
               <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} fillOpacity={0.85} radius={[3, 3, 0, 0]} hide={Boolean(hidden[s.key])} isAnimationActive={false} />
             ))}
@@ -115,7 +115,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
         </ResponsiveContainer>
       </div>
 
-      <div className='text-[11px] mt-2' style={{ color: COLORS.textMuted }}>
+      <div className='text-[0.6875rem] mt-2' style={{ color: COLORS.textMuted }}>
         {ratesAsOf ? `Converted at the ECB reference rate of ${ratesAsOf}. ` : ''}
         {windowsDiffer ? 'Each marketplace uses its own data window; a day with no data for a marketplace adds nothing.' : 'A day with no data for a marketplace adds nothing.'}
       </div>

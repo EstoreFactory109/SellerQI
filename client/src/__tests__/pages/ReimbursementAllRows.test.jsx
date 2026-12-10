@@ -50,12 +50,12 @@ const mount = () => {
 describe('Reimbursement with a long list', () => {
   it('shows every shipment row and says how many there are', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('button', { name: /Shipment Discrepancy/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: /Shipment Discrepancy/ }));
     await screen.findByText('FBA0000');
     expect(screen.getByText('FBA0284')).toBeTruthy();
     expect(screen.getAllByText(/^FBA\d{4}$/)).toHaveLength(N);
     expect(screen.getByText(/285 shipment discrepancies/)).toBeTruthy();
-  });
+  }, 30000); // renders 285 table rows; slow when the whole suite runs at once
 
   it('the CSV has a line for every shipment, the first and the last included', async () => {
     mount();

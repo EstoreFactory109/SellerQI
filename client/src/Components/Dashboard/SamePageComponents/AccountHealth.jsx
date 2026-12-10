@@ -58,7 +58,7 @@ const navigatie = useNavigate()
         startAngle: -135,
         endAngle: 135,
         track: {
-          background: "#21262d",
+          background: "#1B202A",
           strokeWidth: "100%",
         },
         hollow: {
@@ -80,7 +80,7 @@ const navigatie = useNavigate()
         shade: "dark",
         type: "horizontal",
         shadeIntensity: 0.6,
-        gradientToColors: ["#2563eb"],
+        gradientToColors: ["#DC3E42"],
         inverseColors: false,
         opacityFrom: 1,
         opacityTo: 0.85,
@@ -91,7 +91,7 @@ const navigatie = useNavigate()
       lineCap: "round",
       width: 3,
     },
-    colors: ["#2563eb"], // blue-600 - deep vibrant blue for dark theme
+    colors: ["#E5484D"],
     labels: ["Health"],
   };
 
@@ -129,7 +129,7 @@ const navigatie = useNavigate()
         <div className='relative w-full flex-1 flex items-center justify-center'>
           <Chart options={options} series={series} type="radialBar" height={240} width="100%" />
           <div className='absolute inset-0 flex flex-col items-center justify-center pointer-events-none'>
-            <p className='text-3xl font-bold text-gray-100' style={{ marginTop: '-20px' }}>
+            <p className='text-3xl font-bold text-gray-100' style={{ marginTop: '-18px' }}>
               {healthPercentage}%
             </p>
             <p className={`text-sm font-semibold mt-1 ${
@@ -148,7 +148,7 @@ const navigatie = useNavigate()
               return (
                 <div 
                   key={metric.key}
-                  className='flex items-center gap-1 p-1.5 bg-[#21262d] rounded border border-[#30363d]'
+                  className='flex items-center gap-1 p-1.5 bg-[#1B202A] rounded border border-[#2E3542]'
                 >
                   <Icon className={`w-3 h-3 ${metric.isError ? 'text-red-400' : 'text-green-400'}`} />
                   <div className='flex-1 min-w-0'>

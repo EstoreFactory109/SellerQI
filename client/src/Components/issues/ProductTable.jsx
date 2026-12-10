@@ -191,13 +191,13 @@ export default function ProductTable() {
   }
 
   return (
-    <div className="bg-white shadow rounded-lg p-4">
+    <div className="bg-[#151922] shadow rounded-lg p-4">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2 mb-4">
         <h2 className="text-xl font-semibold">Top Products to Optimize</h2>
         <div className="flex flex-col md:flex-row gap-2">
           <div className="relative" ref={sortDropdownRef}>
             <button
-              className="flex items-center justify-between gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md text-sm hover:bg-gray-50 outline-none w-[20rem]"
+              className="flex items-center justify-between gap-2 px-4 py-2 bg-[#151922] border border-[#2E3542] rounded-md text-sm hover:bg-[#1B202A] outline-none w-[20rem]"
               onClick={() => setShowSortDropdown(!showSortDropdown)}
             >
               <span>{getSortDisplayText(sortBy)}</span>
@@ -207,27 +207,27 @@ export default function ProductTable() {
             <AnimatePresence>
               {showSortDropdown && (
                 <motion.div
-                  className="absolute top-full mt-1 w-[20rem] bg-white border border-gray-300 rounded-md shadow-lg z-10 overflow-hidden"
+                  className="absolute top-full mt-1 w-[20rem] bg-[#151922] border border-[#2E3542] rounded-md shadow-lg z-10 overflow-hidden"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.2, ease: "easeInOut" }}
                 >
-                  <ul className="py-1 text-sm text-gray-700">
+                  <ul className="py-1 text-sm text-[#D5DAE1]">
                     <li
-                      className="px-4 py-2 hover:bg-[#333651] hover:text-white cursor-pointer"
+                      className="px-4 py-2 hover:bg-[#2E3542] hover:text-white cursor-pointer"
                       onClick={() => handleSortChange('revenue')}
                     >
                       Top 10 products by revenue
                     </li>
                     <li
-                      className="px-4 py-2 hover:bg-[#333651] hover:text-white cursor-pointer"
+                      className="px-4 py-2 hover:bg-[#2E3542] hover:text-white cursor-pointer"
                       onClick={() => handleSortChange('unitsSold')}
                     >
                       Top 10 products by unit sold
                     </li>
                     <li
-                      className="px-4 py-2 hover:bg-[#333651] hover:text-white cursor-pointer"
+                      className="px-4 py-2 hover:bg-[#2E3542] hover:text-white cursor-pointer"
                       onClick={() => handleSortChange('issues')}
                     >
                       Top 10 products by issues
@@ -252,7 +252,7 @@ export default function ProductTable() {
               height="24"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#90adc7"
+              stroke="#9AA4B2"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -270,16 +270,16 @@ export default function ProductTable() {
                   exit={{ opacity: 0, scaleY: 0 }}
                   transition={{ duration: 0.3, ease: "easeInOut" }}
                   style={{ transformOrigin: "top" }}
-                  className="py-2 px-2 w-[20rem] bg-white absolute top-[110%] right-0 z-[99] shadow-md border flex flex-col items-center justify-center origin-top"
+                  className="py-2 px-2 w-[20rem] bg-[#151922] absolute top-[110%] right-0 z-[99] shadow-md border flex flex-col items-center justify-center origin-top"
                 >
                   {suggestions.length === 0 ? (
-                    <ScaleLoader color="#90adc7" height={10} width={3} />
+                    <ScaleLoader color="#9AA4B2" height={10} width={3} />
                   ) : (
                     suggestions.map((product) => (
                       <li
                         key={product.asin}
                         onClick={() => navigate(`/seller-central-checker/${product.asin}`)}
-                        className="text-sm cursor-pointer hover:scale-105 hover:bg-gray-100 transition-all ease-in-out duration-300 py-2 px-2 w-full"
+                        className="text-sm cursor-pointer hover:scale-105 hover:bg-[#242A35] transition-all ease-in-out duration-300 py-2 px-2 w-full"
                       >
                         {product.asin} - {product.name}...
                       </li>
@@ -294,30 +294,30 @@ export default function ProductTable() {
       </div>
       <div className="overflow-auto">
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[768px] text-sm text-left table-fixed">
-            <thead className="bg-[#333651] text-white">
+          <table className="w-full min-w-[691.2px] text-sm text-left table-fixed">
+            <thead className="bg-[#2E3542] text-white">
               <tr>
-                <th className="pl-2 w-[128px] min-w-[100px]">ASIN</th>
-                <th className="pl-2 w-[400px] min-w-[200px]">Product Name</th>
-                <th className="p-2 w-[160px] min-w-[120px]">Priority</th>
-                <th className="p-2 w-[8rem] min-w-[80px]">Unit Sold</th>
-                <th className="p-2 w-[6rem] min-w-[60px]">Sales</th>
-                <th className="p-2 min-w-[80px]">Issues</th>
+                <th className="pl-2 w-[115.2px] min-w-[90px]">ASIN</th>
+                <th className="pl-2 w-[360px] min-w-[180px]">Product Name</th>
+                <th className="p-2 w-[144px] min-w-[108px]">Priority</th>
+                <th className="p-2 w-[8rem] min-w-[72px]">Unit Sold</th>
+                <th className="p-2 w-[6rem] min-w-[54px]">Sales</th>
+                <th className="p-2 min-w-[72px]">Issues</th>
               </tr>
             </thead>
-            <tbody className="min-h-[450px]">
+            <tbody className="min-h-[405px]">
               {prioritizedProducts.map((product, index) => (
                 <tr key={index} className="border-t">
-                  <td className="pl-2 w-[128px] break-words hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.asin}</td>
-                  <td className="p-2 w-[400px] truncate hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>
+                  <td className="pl-2 w-[115.2px] break-words hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.asin}</td>
+                  <td className="p-2 w-[360px] truncate hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>
                     {product.name?.length > 50 ? `${product.name.slice(0, 50)}...` : product.name}
                   </td>
-                  <td className={`p-2 w-[160px] font-bold ${priorityColors[product.priority]}`}>
+                  <td className={`p-2 w-[144px] font-bold ${priorityColors[product.priority]}`}>
                     {product.priority}
                   </td>
                   <td className="p-2  w-[8rem]">{product.quantity ?? "-"}</td>
                   <td className="p-2 w-[6rem]">{product.sales ?? "-"}</td>
-                  <td className="p-2 text-blue-600 hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.errors ?? 0} Issues</td>
+                  <td className="p-2 text-[#F2686C] hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.errors ?? 0} Issues</td>
                 </tr>
               ))}
             </tbody>

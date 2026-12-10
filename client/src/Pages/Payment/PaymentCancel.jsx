@@ -11,30 +11,30 @@ export default function PaymentCancel() {
     }, []);
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-            <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-8 text-center">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0E1116]">
+            <div className="max-w-[468px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
                 <div className="mb-6">
-                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-yellow-100">
-                        <X className="h-8 w-8 text-yellow-600" />
+                    <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-[#F5A524]/15">
+                        <X className="h-9 w-9 text-[#F5A524]" />
                     </div>
                 </div>
                 
-                <h1 className="text-2xl font-bold text-gray-900 mb-4">
+                <h1 className="text-[1.625rem] font-bold text-[#F8FAFC] mb-3">
                     Payment Cancelled
                 </h1>
                 
-                <p className="text-gray-600 mb-6">
+                <p className="text-[1rem] text-[#D5DAE1] mb-3">
                     No worries! Your payment was cancelled and no charges were made to your account.
                 </p>
 
-                <p className="text-sm text-gray-500 mb-8">
+                <p className="text-[0.875rem] text-[#9AA4B2] mb-8">
                     You can try again anytime or continue with our free plan.
                 </p>
                 
                 <div className="space-y-3">
                     <button
                         onClick={() => navigate('/pricing')}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md transition duration-200 flex items-center justify-center gap-2"
+                        className="w-full bg-[#E5484D] hover:bg-[#DC3E42] hover:-translate-y-px text-white text-[0.875rem] font-bold py-3 px-4 rounded-full transition duration-200 flex items-center justify-center gap-2"
                     >
                         <CreditCard className="w-4 h-4" />
                         Try Payment Again
@@ -42,17 +42,18 @@ export default function PaymentCancel() {
                     
                     <button
                         onClick={() => navigate('/seller-central-checker/dashboard')}
-                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-md transition duration-200 flex items-center justify-center gap-2"
+                        className="bb-btn-gray w-full text-[0.875rem] font-bold py-3 px-4 flex items-center justify-center gap-2"
+                        style={{ borderRadius: 50 }}
                     >
                         <ArrowLeft className="w-4 h-4" />
                         Continue with Free Plan
                     </button>
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                    <p className="text-xs text-gray-400">
+                <div className="mt-6 pt-6 border-t border-[#2E3542]">
+                    <p className="text-[0.8125rem] text-[#9AA4B2]">
                         Need help? Contact our support team at{' '}
-                        <a href="mailto:support@sellerqi.com" className="text-blue-600 hover:text-blue-700">
+                        <a href="mailto:support@sellerqi.com" className="font-semibold text-[#F2686C] hover:underline">
                             support@sellerqi.com
                         </a>
                     </p>

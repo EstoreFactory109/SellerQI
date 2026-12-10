@@ -1,0 +1,360 @@
+/* Settings pages in Bid Bison's look (modules/pages/setting): surface cards with a dashed rule under the header,
+   dashed raised boxes, red primary buttons, grey action buttons that stay grey, and pill status tags.
+   Sizes are px on purpose: the app root is html{font-size:90%}, Bid Bison's are px. */
+
+/* ---- Cards ------------------------------------------------------------------------------ */
+.bbs-card {
+  background: #151922;
+  border: 1px solid #2E3542;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bbs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10.8px;
+  padding: 18px 21.6px 14.4px;
+  border-bottom: 1px dashed #3A4352;
+}
+.bbs-title {
+  margin: 0 0 3.6px;
+  font-size: 1.0563rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+.bbs-sub {
+  margin: 0;
+  font-size: 0.7719rem;
+  color: #9AA4B2;
+}
+.bbs-body { padding: 20px 24px; }
+@media (max-width: 600px) {
+  .bbs-head { padding: 16px 16px 12px; }
+  .bbs-body { padding: 16px; }
+}
+.bbs-h3 { margin: 0 0 12px; font-size: 1rem; font-weight: 700; color: #F8FAFC; }
+.bbs-muted { color: #9AA4B2; }
+.bbs-faint { color: #6F7887; }
+
+/* ---- Dashed raised boxes (Bid Bison's product / info box) -------------------------------- */
+.bbs-box {
+  background: #1B202A;
+  border: 1px dashed #3A4352;
+  border-radius: 7.2px;
+  padding: 12.6px 14.4px;
+}
+.bbs-box-hover { transition: border-color .18s ease, background-color .18s ease; }
+.bbs-box-hover:hover { border-color: #E5484D; }
+.bbs-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32.4px;
+  height: 32.4px;
+  flex-shrink: 0;
+  border-radius: 7.2px;
+  background: rgba(229, 72, 77, 0.12);
+  color: #F2686C;
+}
+.bbs-icon-chip.is-green { background: rgba(18, 183, 106, 0.12); color: #12B76A; }
+.bbs-icon-chip.is-amber { background: rgba(245, 165, 36, 0.14); color: #F5A524; }
+.bbs-icon-chip.is-info { background: rgba(46, 144, 250, 0.14); color: #2E90FA; }
+.bbs-icon-chip.is-grey { background: #242A35; color: #9AA4B2; }
+
+/* ---- Fields ----------------------------------------------------------------------------- */
+.bbs-label {
+  display: block;
+  margin-bottom: 5.4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #6F7887;
+}
+.bbs-input {
+  width: 100%;
+  height: 37.8px;
+  padding: 0 10.8px;
+  background: #1B202A;
+  border: 1px solid #2E3542;
+  border-radius: 7.2px;
+  color: #F8FAFC;
+  font-size: 0.875rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.bbs-input.has-icon { padding-left: 38px; }
+.bbs-input::placeholder { color: #6F7887; font-weight: 400; }
+.bbs-input:hover { border-color: #3A4352; }
+.bbs-input:focus { border-color: #E5484D; box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12); }
+.bbs-input.is-error { border-color: #E5484D; }
+textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
+
+/* ---- Buttons ---------------------------------------------------------------------------- */
+.bbs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6.3px;
+  padding: 9px 16.2px;
+  border-radius: 7.2px;
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.bbs-btn:disabled { opacity: .6; cursor: not-allowed; }
+.bbs-btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+.bbs-btn-primary { background: #E5484D; color: #fff; box-shadow: 0 2px 8px rgba(229, 72, 77, 0.22); }
+.bbs-btn-primary:hover:not(:disabled) { background: #DC3E42; box-shadow: 0 4px 14px rgba(229, 72, 77, 0.32); }
+/* Grey action button: grey, and it stays grey on hover (only the border lifts a little). */
+.bbs-btn-gray { background: #242A35; color: #F8FAFC; border-color: #3A4352; }
+.bbs-btn-gray:hover:not(:disabled) { background: #242A35; border-color: #4A5568; }
+.bbs-btn-danger { background: rgba(229, 72, 77, 0.12); color: #F2686C; border-color: rgba(229, 72, 77, 0.35); }
+.bbs-btn-danger:hover:not(:disabled) { background: #E5484D; color: #fff; border-color: #E5484D; }
+.bbs-btn-success { background: #12B76A; color: #fff; }
+.bbs-btn-success:hover:not(:disabled) { background: #0FA35E; }
+.bbs-btn-amber { background: #F5A524; color: #3F2E00; }
+.bbs-btn-amber:hover:not(:disabled) { background: #E69A1F; }
+.bbs-btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.6px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #F2686C;
+  cursor: pointer;
+  transition: color .18s ease;
+}
+.bbs-btn-link:hover:not(:disabled) { color: #F8FAFC; }
+.bbs-btn-link:disabled { opacity: .5; cursor: not-allowed; }
+.bbs-btn-link.is-grey { color: #D5DAE1; }
+.bbs-btn-link.is-red { color: #F2686C; }
+
+/* ---- Pills and tags --------------------------------------------------------------------- */
+.bbs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4.5px;
+  padding: 2.7px 9px;
+  border-radius: 999px;
+  border: 1px solid #2E3542;
+  background: #242A35;
+  color: #D5DAE1;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.bbs-pill.is-success { background: rgba(18, 183, 106, 0.12); border-color: rgba(18, 183, 106, 0.28); color: #12B76A; }
+.bbs-pill.is-error { background: rgba(229, 72, 77, 0.12); border-color: rgba(229, 72, 77, 0.32); color: #F2686C; }
+.bbs-pill.is-amber { background: rgba(245, 165, 36, 0.14); border-color: rgba(245, 165, 36, 0.32); color: #F5A524; }
+.bbs-pill.is-info { background: rgba(46, 144, 250, 0.14); border-color: rgba(46, 144, 250, 0.3); color: #2E90FA; }
+
+/* ---- Alerts ----------------------------------------------------------------------------- */
+.bbs-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 7.2px;
+  padding: 9px 10.8px;
+  border-radius: 7.2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.bbs-alert.is-ok { background: rgba(18, 183, 106, 0.1); border-color: rgba(18, 183, 106, 0.4); color: #12B76A; }
+.bbs-alert.is-err { background: rgba(229, 72, 77, 0.1); border-color: rgba(229, 72, 77, 0.4); color: #F2686C; }
+.bbs-alert.is-warn { background: rgba(245, 165, 36, 0.1); border-color: rgba(245, 165, 36, 0.35); border-left: 3px solid #F5A524; color: #F5A524; }
+
+/* ---- Lists / rows ----------------------------------------------------------------------- */
+.bbs-rows { margin: 0; padding: 0; list-style: none; }
+.bbs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10.8px;
+  padding: 12.6px 14.4px;
+  background: #151922;
+  border-bottom: 1px solid #2E3542;
+  transition: background-color .18s ease;
+}
+.bbs-row:last-child { border-bottom: none; }
+.bbs-row:hover { background: #1B202A; }
+.bbs-list-wrap { border: 1px solid #2E3542; border-radius: 7.2px; overflow: hidden; }
+
+/* ---- Empty / loading states -------------------------------------------------------------- */
+.bbs-empty {
+  padding: 32.4px 14.4px;
+  text-align: center;
+  background: #1B202A;
+  border: 1px dashed #3A4352;
+  border-radius: 7.2px;
+}
+.bbs-empty-title { margin: 8px 0 0; font-size: 0.875rem; font-weight: 600; color: #D5DAE1; }
+.bbs-empty-text { margin: 4px auto 0; max-width: 460px; font-size: 0.8125rem; color: #9AA4B2; }
+.bbs-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 32px 0; font-size: 0.875rem; color: #9AA4B2; }
+
+/* ---- Modals ----------------------------------------------------------------------------- */
+.bbs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14.4px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+.bbs-modal {
+  position: relative;
+  width: 100%;
+  max-height: 90vh;
+  background: #151922;
+  border: 1px solid #2E3542;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.bbs-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10.8px;
+  padding: 14.4px 18px;
+  border-bottom: 1px dashed #3A4352;
+}
+.bbs-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7.2px;
+  padding: 12.6px 18px;
+  border-top: 1px dashed #3A4352;
+}
+.bbs-x {
+  display: inline-flex;
+  padding: 5.4px;
+  border-radius: 7.2px;
+  background: none;
+  border: none;
+  color: #9AA4B2;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.bbs-x:hover { background: #242A35; color: #F8FAFC; }
+
+/* ---- Plan cards (Bid Bison .billing-plan-card) -------------------------------------------- */
+.bbs-plan {
+  position: relative;
+  background: #151922;
+  border: 1px solid #2E3542;
+  border-radius: 10px;
+  padding: 21.6px;
+  text-align: center;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.bbs-plan:hover { border-color: #E5484D; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.bbs-plan.is-featured { border-color: rgba(229, 72, 77, 0.5); }
+.bbs-plan-icon {
+  width: 50.4px;
+  height: 50.4px;
+  margin: 0 auto 14.4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(229, 72, 77, 0.12);
+  color: #F2686C;
+}
+.bbs-plan-name { margin: 0 0 4px; font-size: 1.125rem; font-weight: 700; color: #F8FAFC; }
+.bbs-plan-desc { margin: 0 0 12px; font-size: 0.8125rem; color: #9AA4B2; }
+.bbs-plan-price { font-size: 2rem; font-weight: 800; line-height: 1.2; color: #F8FAFC; }
+.bbs-plan-interval { font-size: 0.875rem; color: #9AA4B2; font-weight: 500; }
+.bbs-plan-feature { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; font-size: 0.875rem; color: #D5DAE1; text-align: left; }
+.bbs-plan-check { flex-shrink: 0; margin-top: 2px; color: #12B76A; }
+.bbs-plan-flag {
+  position: absolute;
+  top: 12.6px;
+  right: 12.6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #F5A524;
+  color: #3F2E00;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+/* ---- Billing page (Bid Bison .subscription-billing-page) ------------------------------------ */
+.bbs-hero {
+  border-radius: 10px;
+  padding: 28.8px 21.6px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, #E5484D 0%, #B92B31 100%);
+}
+.bbs-hero-title { margin: 0 0 8px; font-size: 1.75rem; font-weight: 700; color: #fff; }
+.bbs-hero-sub { margin: 0 auto; max-width: 560px; font-size: 0.9375rem; color: rgba(255, 255, 255, 0.88); }
+.bbs-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.4px;
+  margin-bottom: 12.6px;
+  padding: 4.5px 12.6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+}
+.bbs-section { margin-bottom: 32px; }
+.bbs-section-title { margin: 0 0 4px; font-size: 1.125rem; font-weight: 700; color: #F8FAFC; }
+.bbs-section-sub { margin: 0 0 16px; font-size: 0.875rem; color: #9AA4B2; }
+.bbs-meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.bbs-meta-label {
+  display: block;
+  margin-bottom: 3.6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6F7887;
+}
+.bbs-meta-value { display: block; font-size: 0.9375rem; font-weight: 600; color: #F8FAFC; }
+.bbs-active {
+  background: #151922;
+  border: 1px solid rgba(18, 183, 106, 0.35);
+  border-radius: 10px;
+  padding: 21.6px;
+  box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.06);
+}
+.bbs-hist-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14.4px;
+  padding: 14.4px 18px;
+  border-bottom: 1px solid #2E3542;
+  transition: background-color .18s ease;
+}
+.bbs-hist-row:last-child { border-bottom: none; }
+.bbs-hist-row:hover { background: #1B202A; }
+.bbs-hist-title { font-size: 0.875rem; font-weight: 600; color: #F8FAFC; }
+.bbs-hist-date { font-size: 0.8125rem; color: #9AA4B2; }
+.bbs-banner { border-radius: 10px; padding: 14px 18px; }
+.bbs-banner.is-amber { background: rgba(245, 165, 36, 0.1); border: 1px solid rgba(245, 165, 36, 0.35); }
+.bbs-banner.is-red { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); }
+.bbs-btn-outline { background: transparent; color: #F2686C; border-color: #E5484D; }
+.bbs-btn-outline:hover:not(:disabled) { background: rgba(229, 72, 77, 0.12); }

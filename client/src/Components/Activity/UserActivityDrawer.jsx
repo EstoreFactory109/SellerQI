@@ -28,7 +28,7 @@ const clock = (date) => new Date(date).toLocaleTimeString(undefined, { hour: '2-
 
 const Stat = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-    <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-gray-500">
+    <div className="flex items-center gap-1.5 text-[0.6875rem] uppercase tracking-wider text-gray-500">
       <Icon className="w-3.5 h-3.5" /> {label}
     </div>
     <div className="mt-1 text-base font-semibold text-gray-100 tabular-nums">{value}</div>
@@ -44,14 +44,14 @@ const Sitting = ({ sitting }) => {
         <span className="font-semibold text-gray-200 tabular-nums">{clock(sitting.startedAt)} – {clock(sitting.endedAt)}</span>
         <span className="text-gray-500">· {formatPageTime(sitting.seconds)}</span>
         {who && (
-          <span className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${staff ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}`}>
+          <span className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] ${staff ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}`}>
             {staff ? <Eye className="w-3 h-3" /> : <Users className="w-3 h-3" />} {who}
           </span>
         )}
       </div>
       <ol className="mt-2.5 space-y-1.5">
         {sitting.pages.map((page, i) => (
-          <li key={`${page.startedAt}-${i}`} className="flex items-center gap-2.5 text-[13px]">
+          <li key={`${page.startedAt}-${i}`} className="flex items-center gap-2.5 text-[0.8125rem]">
             <span className={`h-1.5 w-1.5 flex-none rounded-full ${staff ? 'bg-gray-600' : 'bg-blue-400'}`} />
             <span className={`truncate ${staff ? 'text-gray-400' : 'text-gray-200'}`} title={page.path}>{page.label}</span>
             <span className="ml-auto flex-none text-xs text-gray-500 tabular-nums">{clock(page.startedAt)} · {formatPageTime(page.seconds)}</span>
@@ -100,11 +100,11 @@ const UserActivityDrawer = ({ open, onClose, timelineUrl, title }) => {
   return createPortal(
     <div className="fixed inset-0 z-[120] flex justify-end" role="dialog" aria-modal="true" aria-label="User activity">
       <button type="button" aria-label="Close" className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <aside className="relative h-full w-full max-w-[520px] overflow-y-auto border-l border-white/10 bg-[#0d131c] shadow-2xl">
-        <div className="sticky top-0 z-10 border-b border-white/10 bg-[#0d131c]/95 px-5 py-4 backdrop-blur">
+      <aside className="relative h-full w-full max-w-[468px] overflow-y-auto border-l border-white/10 bg-[#151922] shadow-2xl">
+        <div className="sticky top-0 z-10 border-b border-white/10 bg-[#151922]/95 px-5 py-4 backdrop-blur">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] uppercase tracking-wider text-gray-500">Activity</div>
+              <div className="text-[0.6875rem] uppercase tracking-wider text-gray-500">Activity</div>
               <h2 className="mt-0.5 truncate text-lg font-semibold text-gray-100">{user?.name || title || '…'}</h2>
               {user?.email && <div className="truncate text-xs text-gray-500">{user.email}</div>}
             </div>
@@ -162,7 +162,7 @@ const UserActivityDrawer = ({ open, onClose, timelineUrl, title }) => {
                 <div className="mt-3 space-y-5">
                   {byDay.map((group) => (
                     <section key={group.heading}>
-                      <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{group.heading}</div>
+                      <div className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{group.heading}</div>
                       <div className="space-y-2">
                         {group.sittings.map((s) => <Sitting key={`${s.activityId}-${s.actor.kind}`} sitting={s} />)}
                       </div>
@@ -170,7 +170,7 @@ const UserActivityDrawer = ({ open, onClose, timelineUrl, title }) => {
                   ))}
                 </div>
               )}
-              <p className="mt-6 text-[11px] leading-4 text-gray-600">
+              <p className="mt-6 text-[0.6875rem] leading-4 text-gray-600">
                 Time counts only while the page is open and the person is using it. Visits by staff are shown
                 dashed and never count as the seller being active. History is kept for 90 days.
               </p>

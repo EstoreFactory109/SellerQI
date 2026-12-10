@@ -113,7 +113,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             className="absolute inset-0"
-            style={{ background: 'rgba(4,6,10,.6)', backdropFilter: 'blur(2px)' }}
+            style={{ background: 'rgba(14, 17, 22,.6)', backdropFilter: 'blur(2px)' }}
             onClick={onClose}
           />
           <motion.div
@@ -122,15 +122,15 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
             exit={{ x: 420 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
             className="relative h-full flex flex-col"
-            style={{ width: 420, maxWidth: '100vw', background: '#0E121A', borderLeft: `1px solid ${COLORS.border}` }}
+            style={{ width: 420, maxWidth: '100vw', background: '#0E1116', borderLeft: `1px solid ${COLORS.border}` }}
           >
-            <div className="flex items-center gap-2.5" style={{ padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
-              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-[13px] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#061021' }}>
+            <div className="flex items-center gap-2.5" style={{ padding: '14.4px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
+              <div className="w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center text-[0.8125rem] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#fff' }}>
                 Q
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>QMate</div>
-                <div className="text-[11px]" style={{ color: COLORS.good }}>● Using your live account data</div>
+                <div className="text-[0.6875rem]" style={{ color: COLORS.good }}>● Using your live account data</div>
               </div>
               <button
                 type="button"
@@ -142,7 +142,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto flex flex-col gap-3.5" style={{ padding: '18px' }}>
+            <div className="flex-1 overflow-y-auto flex flex-col gap-3.5" style={{ padding: '16.2px' }}>
               {messages.length === 0 && (
                 <>
                   <p className="text-sm m-0" style={{ color: COLORS.textSecondary }}>
@@ -155,7 +155,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
                         type="button"
                         onClick={() => sendMessage(s)}
                         className="rounded-full text-xs transition-colors"
-                        style={{ padding: '6px 11px', border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary, background: 'transparent' }}
+                        style={{ padding: '5.4px 9.9px', border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary, background: 'transparent' }}
                       >
                         {s}
                       </button>
@@ -166,14 +166,14 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
               {messages.map((m) => (
                 <div
                   key={m.id}
-                  className={`text-[13px] leading-5 ${m.role === 'user' ? 'self-end' : ''}`}
+                  className={`text-[0.8125rem] leading-5 ${m.role === 'user' ? 'self-end' : ''}`}
                   style={{
                     maxWidth: m.role === 'user' ? '84%' : '92%',
                     padding: m.role === 'user' ? '10px 13px' : '12px 14px',
                     borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
                     background: m.role === 'user' ? COLORS.surfaceElevated : COLORS.surface,
                     border: m.role === 'user' ? 'none' : `1px solid ${COLORS.border}`,
-                    color: '#E2E7F0',
+                    color: '#D5DAE1',
                     whiteSpace: 'pre-wrap',
                   }}
                 >
@@ -188,32 +188,32 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
               <div ref={messagesEndRef} />
             </div>
 
-            <div style={{ padding: '14px 16px', borderTop: `1px solid ${COLORS.border}` }}>
+            <div style={{ padding: '12.6px 14.4px', borderTop: `1px solid ${COLORS.border}` }}>
               <form
                 onSubmit={handleSubmit}
                 className="flex items-center gap-2"
-                style={{ padding: '9px 12px', border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.surface }}
+                style={{ padding: '8.1px 10.8px', border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.surface }}
               >
                 <input
                   ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about your account…"
-                  className="flex-1 bg-transparent outline-none text-[13px]"
+                  className="flex-1 bg-transparent outline-none text-[0.8125rem]"
                   style={{ color: COLORS.textPrimary }}
                   disabled={isLoading}
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="w-[26px] h-[26px] rounded-md flex items-center justify-center flex-shrink-0 disabled:opacity-40"
-                  style={{ background: COLORS.accent, color: '#061021' }}
+                  className="w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+                  style={{ background: COLORS.accent, color: '#fff' }}
                 >
                   <Send className="w-3 h-3" />
                 </button>
               </form>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-[11px]" style={{ color: COLORS.textMuted }}>QMate can make mistakes — check important info.</span>
+                <span className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>QMate can make mistakes — check important info.</span>
               </div>
             </div>
           </motion.div>

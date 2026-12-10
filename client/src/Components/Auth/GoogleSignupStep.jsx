@@ -35,7 +35,7 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[200] bg-[#111827]/60 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[200] bg-[#151922]/60 backdrop-blur-[2px]"
           aria-hidden
         />
         <div className="fixed inset-0 z-[201] flex items-center justify-center p-4 overflow-y-auto">
@@ -47,9 +47,9 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="google-signup-title"
-            className="bg-[#161b22] rounded-2xl border border-[#30363d] shadow-2xl p-6 sm:p-8 max-w-md w-full relative overflow-hidden my-8"
+            className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-2xl p-6 sm:p-8 max-w-md w-full relative overflow-hidden my-8"
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#60a5fa] via-[#a78bfa] to-[#22d3ee]" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#F2686C] via-[#8992d4] to-[#2E90FA]" />
 
             <button
               type="button"
@@ -61,16 +61,16 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-14 h-14 bg-[#21262d] border border-[#30363d] rounded-full flex items-center justify-center mb-5">
-              <Sparkles className="w-7 h-7 text-[#60a5fa]" />
+            <div className="w-14 h-14 bg-[#1B202A] border border-[#2E3542] rounded-full flex items-center justify-center mb-5">
+              <Sparkles className="w-7 h-7 text-[#F2686C]" />
             </div>
 
-            <h2 id="google-signup-title" className="text-xl font-bold text-[#e6edf3] mb-2">
+            <h2 id="google-signup-title" className="text-xl font-bold text-[#F8FAFC] mb-2">
               {firstName ? `Welcome, ${firstName}` : 'Welcome'}
             </h2>
-            <p className="text-sm text-[#9ca3af] leading-relaxed mb-6">
+            <p className="text-sm text-[#9AA4B2] leading-relaxed mb-6">
               You don&rsquo;t have a SellerQI account yet
-              {profile?.email ? <> — we&rsquo;ll create one for <span className="text-[#e6edf3]">{profile.email}</span>.</> : '.'}{' '}
+              {profile?.email ? <> — we&rsquo;ll create one for <span className="text-[#F8FAFC]">{profile.email}</span>.</> : '.'}{' '}
               Next you&rsquo;ll connect your Amazon account so we can analyse it.
             </p>
 
@@ -83,15 +83,15 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
                   setTermsError('');
                 }}
                 disabled={loading}
-                className="mt-0.5 w-4 h-4 rounded border-[#484f58] bg-[#0d1117] accent-[#60a5fa]"
+                className="mt-0.5 w-4 h-4 rounded border-[#3A4352] bg-[#0E1116] accent-[#F2686C]"
               />
-              <span className="text-xs text-[#9ca3af] leading-relaxed">
+              <span className="text-xs text-[#9AA4B2] leading-relaxed">
                 I agree to the{' '}
-                <a href="https://www.sellerqi.com/terms-of-use" target="_blank" rel="noreferrer" className="text-[#60a5fa] hover:underline">
+                <a href="https://www.sellerqi.com/terms-of-use" target="_blank" rel="noreferrer" className="text-[#F2686C] hover:underline">
                   Terms of Use
                 </a>{' '}
                 and{' '}
-                <a href="https://www.sellerqi.com/privacy-policy" target="_blank" rel="noreferrer" className="text-[#60a5fa] hover:underline">
+                <a href="https://www.sellerqi.com/privacy-policy" target="_blank" rel="noreferrer" className="text-[#F2686C] hover:underline">
                   Privacy Policy
                 </a>
               </span>
@@ -103,15 +103,15 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="w-full mt-4 bg-[#60a5fa] hover:bg-[#3b82f6] disabled:opacity-60 text-[#0d1117] font-semibold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+              className="w-full mt-4 bg-[#F2686C] hover:bg-[#E5484D] disabled:opacity-60 text-white font-semibold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               {loading ? 'Creating your account…' : 'Create my account'}
             </button>
 
-            <p className="text-[11px] text-[#6b7280] text-center mt-4">
+            <p className="text-[0.6875rem] text-[#6F7887] text-center mt-4">
               Running an agency?{' '}
-              <Link to="/agency-sign-up" className="text-[#60a5fa] hover:underline">
+              <Link to="/agency-sign-up" className="text-[#F2686C] hover:underline">
                 Use agency sign-up
               </Link>
             </p>

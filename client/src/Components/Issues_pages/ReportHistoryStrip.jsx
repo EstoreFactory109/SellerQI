@@ -20,7 +20,7 @@ const ReportHistoryStrip = ({ days = [], badDays = [], tone = STATUS.FIX }) => {
 
     return (
         <div className="mt-2.5 flex items-center gap-2 flex-wrap" data-testid="report-history-strip">
-            <span className="text-[11px]" style={{ color: COLORS.textMuted }}>
+            <span className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                 Last {ordered.length} daily reports
             </span>
             <span className="flex items-center gap-1" role="list" aria-label="Daily report history">

@@ -60,7 +60,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative min-w-[198px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="text"
@@ -82,20 +82,20 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-gray-600">Updates every 30 seconds</span>
+        <span className="text-[0.6875rem] text-gray-600">Updates every 30 seconds</span>
       </div>
 
       {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
 
       {/* Active now */}
-      <section className="rounded-2xl border border-white/10 bg-[#101722]/90 p-4">
+      <section className="rounded-2xl border border-white/10 bg-[#151922]/90 p-4">
         <div className="mb-3 flex items-center gap-2">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </span>
           <h2 className="text-sm font-semibold text-gray-100">Active now</h2>
-          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">{activeNow.length}</span>
+          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-300">{activeNow.length}</span>
         </div>
         {!data ? (
           <div className="flex items-center py-6 text-sm text-gray-400"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…</div>
@@ -125,7 +125,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
       </section>
 
       {/* Recently active */}
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#101722]/90">
+      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#151922]/90">
         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
           <Activity className="h-4 w-4 text-gray-500" />
           <h2 className="text-sm font-semibold text-gray-100">Recently active</h2>
@@ -135,9 +135,9 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
           <div className="py-10 text-center text-sm text-gray-500">Nobody else was active in this period.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-[576px]">
               <thead>
-                <tr className="bg-[#080c12]/90 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <tr className="bg-[#0E1116]/90 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">
                   <th className="px-4 py-2.5">{subjectLabel === 'clients' ? 'Client' : 'Seller'}</th>
                   <th className="px-3 py-2.5">Brand</th>
                   <th className="px-3 py-2.5">Last active</th>

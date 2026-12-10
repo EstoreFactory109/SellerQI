@@ -9,7 +9,7 @@ const EXPENSES_LABEL = 'Expenses';
 const EXPENSES_DROPDOWN_WIDTH = 340;
 
 // noData: no finance data behind this card — value is '—' and the card shows the "Set up" pill instead of a caption.
-const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$', caption, tintColor, noData = false }) => {
+const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$', caption, tintColor, noData = false, inlineBreakdown = false }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState(null);
     const cardRef = useRef(null);
@@ -29,7 +29,10 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
 
     const IconComponent = getIconComponent(icon);
     const hasBreakdown = Array.isArray(breakdown) && breakdown.length > 0;
-    const canExpand = !noData && isExpandable && hasBreakdown;
+    const canExpand = !noData && isExpandable && hasBreakdown && !inlineBreakdown;
+    // inlineBreakdown: the parts are always shown inside the card, under the number (Total Sales: Organic and
+    // PPC), instead of opening on a click over the page like the long Expenses list.
+    const inline = inlineBreakdown && !noData && hasBreakdown;
 
     const updateDropdownPosition = useCallback(() => {
       if (!cardRef.current) return;
@@ -68,7 +71,7 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
 
     const dropdownPanel = (
       <AnimatePresence>
-        {isOpen && hasBreakdown && dropdownPos && (
+        {!inline && isOpen && hasBreakdown && dropdownPos && (
           <motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -89,15 +92,15 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
             <div className="p-2">
               {breakdown.map((item, idx) => {
                 const amt = Number(item.amount || 0);
-                const amtColor = amt > 0 ? COLORS.good : amt < 0 ? '#F87171' : COLORS.textSecondary;
+                const amtColor = amt > 0 ? COLORS.good : amt < 0 ? '#F2686C' : COLORS.textSecondary;
                 return (
                   <div
                     key={`${item.label}-${idx}`}
                     className="flex items-center justify-between px-2 py-1.5 rounded"
-                    style={{ background: idx % 2 === 0 ? 'transparent' : 'rgba(59,130,246,0.06)' }}
+                    style={{ background: idx % 2 === 0 ? 'transparent' : 'rgba(229, 72, 77,0.06)' }}
                   >
-                    <span className="text-[10px] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
-                    <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: amtColor }}>
+                    <span className="text-[0.625rem] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
+                    <span className="text-[0.625rem] font-medium whitespace-nowrap" style={{ color: amtColor }}>
                       {formatCurrencyWithLocale(amt, currency, 2)}
                     </span>
                   </div>
@@ -110,19 +113,16 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
     );
 
     return (
-      <div ref={cardRef} className="relative">
+      <div ref={cardRef} className="relative h-full">
         <motion.div
-          whileHover={{ y: -2 }}
-          transition={{ duration: 0.2 }}
-          className="group rounded-lg transition-all duration-300 flex flex-col w-full"
-          style={{ background: COLORS.surface, border: `1px solid ${tintColor || COLORS.border}`, borderRadius: '12px', padding: '14px 16px', cursor: canExpand ? 'pointer' : 'default' }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = COLORS.accent; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = tintColor || COLORS.border; }}
+          className="group transition-colors flex flex-col w-full h-full min-h-[104.4px]"
+          // Every card has the same dashed border and the same size; a tint only colours the caption.
+          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px', padding: '10.8px 12.6px', cursor: canExpand ? 'pointer' : 'default' }}
           onClick={handleClick}
         >
           <div className="flex items-center gap-2 mb-2">
             <IconComponent className="w-4 h-4" style={{ color: COLORS.textMuted }} />
-            <div className="text-[11px] font-medium uppercase tracking-wide flex-1" style={{ color: COLORS.textSecondary }}>
+            <div className="text-[0.6875rem] font-medium uppercase tracking-wide flex-1" style={{ color: COLORS.textSecondary }}>
               {label}
             </div>
             {canExpand && (
@@ -131,21 +131,32 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
                 : <ChevronDown className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} />
             )}
           </div>
-          <div className="text-[21px] font-bold transition-colors duration-200 truncate" style={{ color: COLORS.textPrimary }}>
+          <div className="text-[1.3125rem] font-bold transition-colors duration-200 truncate" style={{ color: COLORS.textPrimary }}>
             {value}
           </div>
           {noData ? (
             <div className="mt-1.5">
               <StatusPill status={STATUS.SETUP} compact />
             </div>
+          ) : inline ? (
+            <div className="mt-1.5 flex flex-col gap-0.5" data-testid="metric-breakdown">
+              {breakdown.map((item, idx) => (
+                <div key={`${item.label}-${idx}`} className="flex items-center justify-between gap-2">
+                  <span className="text-[0.75rem]" style={{ color: COLORS.textMuted }}>{item.label}</span>
+                  <span className="text-[0.75rem] font-medium whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
+                    {currency}{Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+              ))}
+            </div>
           ) : caption && (
-            <div className="text-[12px] mt-1.5 truncate" style={{ color: tintColor || COLORS.textMuted }}>
+            <div className="text-[0.75rem] mt-1.5 truncate" style={{ color: tintColor || COLORS.textMuted }}>
               {caption}
             </div>
           )}
         </motion.div>
 
-        {typeof document !== 'undefined' && createPortal(dropdownPanel, document.body)}
+        {!inline && typeof document !== 'undefined' && createPortal(dropdownPanel, document.body)}
       </div>
     );
   };

@@ -8,7 +8,7 @@ import { formatLastActive } from '../../utils/activityFormat.js';
 const LastActiveBadge = ({ lastActiveAt, isActiveNow, now }) => {
   if (isActiveNow) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-300 whitespace-nowrap">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />

@@ -39,13 +39,13 @@ const Row = ({ market, product, symbol, draft, onDraft, onSave, saving, error })
     <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: COLORS.border }} data-testid={`cost-row-${market.country}-${product.asin}`}>
       <Thumb src={product.image} />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] line-clamp-2 break-words" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title}</div>
+        <div className="text-[0.8125rem] line-clamp-2 break-words" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title}</div>
         <div className="mt-0.5 text-xs flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: COLORS.textMuted }}>
           <span>ASIN <span style={{ color: COLORS.textSecondary }}>{product.asin}</span></span>
           <span>SKU <span style={{ color: COLORS.textSecondary }}>{(product.skus || []).join(', ') || '—'}</span></span>
         </div>
       </div>
-      <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0" style={{ color: product.active ? COLORS.good : COLORS.textMuted, borderColor: COLORS.border }}>
+      <span className="hidden sm:inline-block text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full border shrink-0" style={{ color: product.active ? COLORS.good : COLORS.textMuted, borderColor: COLORS.border }}>
         {product.active ? 'Active' : `${product.status || 'Inactive'} · optional`}
       </span>
       <div className="shrink-0 w-28 sm:w-36">
@@ -70,7 +70,7 @@ const Row = ({ market, product, symbol, draft, onDraft, onSave, saving, error })
               : costed && !dirty ? <Check size={14} style={{ color: COLORS.good }} aria-label="Saved" /> : null}
           </span>
         </div>
-        {error && <div className="mt-1 text-[11px]" style={{ color: COLORS.fix }}>{error}</div>}
+        {error && <div className="mt-1 text-[0.6875rem]" style={{ color: COLORS.fix }}>{error}</div>}
       </div>
     </div>
   );
@@ -212,8 +212,8 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
             <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg" style={{ color: COLORS.textSecondary }}><X size={18} /></button>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-              <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: COLORS.border, maxWidth: 320 }}>
+            <div className="flex items-center gap-3 flex-1 min-w-[216px]">
+              <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: COLORS.border, maxWidth: 288 }}>
                 <div className="h-full rounded-full" style={{ width: `${Math.max(overall.costed > 0 ? 2 : 0, pct)}%`, background: overall.missing === 0 ? COLORS.good : COLORS.accent }} />
               </div>
               <span className="text-xs" style={{ color: COLORS.textSecondary }} data-testid="costs-progress">
@@ -226,13 +226,13 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
             <button type="button" disabled={busy !== ''} onClick={() => onDownload('csv')} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold" style={{ borderColor: COLORS.border, color: COLORS.textPrimary }}>
               <Download size={14} /> Template (CSV)
             </button>
-            <button type="button" disabled={busy !== ''} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+            <button type="button" disabled={busy !== ''} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
               {busy === 'upload' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Upload costs
             </button>
             <input ref={fileRef} type="file" accept=".xlsx,.csv" className="hidden" data-testid="costs-file-input" onChange={onFile} />
           </div>
           {notice && (
-            <div role="status" className="mt-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: notice.kind === 'ok' ? 'rgba(34,197,94,.4)' : 'rgba(239,68,68,.4)', background: notice.kind === 'ok' ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)', color: COLORS.textPrimary }}>
+            <div role="status" className="mt-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: notice.kind === 'ok' ? 'rgba(18, 183, 106,.4)' : 'rgba(229, 72, 77,.4)', background: notice.kind === 'ok' ? 'rgba(18, 183, 106,.08)' : 'rgba(229, 72, 77,.08)', color: COLORS.textPrimary }}>
               <div className="flex items-center gap-2">
                 {notice.kind === 'ok' ? <CheckCircle2 size={14} style={{ color: COLORS.good }} /> : <AlertCircle size={14} style={{ color: COLORS.fix }} />}
                 <span>{notice.text}</span>
@@ -265,17 +265,17 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
                   aria-selected={active}
                   onClick={() => setActiveKey(k)}
                   title={meta?.domain || m.country}
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-sm font-medium rounded-lg border whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[36px] text-sm font-medium rounded-lg border whitespace-nowrap"
                   style={{
                     color: active ? COLORS.textPrimary : COLORS.textSecondary,
                     borderColor: active ? COLORS.accent : COLORS.border,
-                    background: active ? 'rgba(59,130,246,.14)' : COLORS.surface,
+                    background: active ? 'rgba(229, 72, 77,.14)' : COLORS.surface,
                   }}
                 >
                   <span aria-hidden="true">{meta?.flag}</span>
                   <span className="sm:hidden">{m.country}</span>
                   <span className="hidden sm:inline">{meta?.domain || m.country}</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(34,197,94,.15)' : 'rgba(245,166,35,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
+                  <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(18, 183, 106,.15)' : 'rgba(247, 144, 9,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
                     {s.missing === 0 ? '✓' : `${s.costed}/${s.required}`}
                   </span>
                 </button>
@@ -286,7 +286,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
 
         {/* Toolbar */}
         <div className="shrink-0 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 border-b" style={{ borderColor: COLORS.border }}>
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: COLORS.textMuted }} />
             <input
               type="search"
@@ -304,7 +304,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
           </label>
           <div className="flex-1" />
           {pending.length > 0 && (
-            <button type="button" onClick={saveAll} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#061021' }}>
+            <button type="button" onClick={saveAll} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>
               Save {pending.length} change{pending.length === 1 ? '' : 's'}
             </button>
           )}
