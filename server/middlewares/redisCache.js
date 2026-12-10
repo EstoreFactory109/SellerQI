@@ -200,6 +200,20 @@ const analyseDataCache = (cacheDurationInSeconds = 3600, pageType = 'dashboard')
                 cacheKey = `analyse_data:${pageType}:${userId}:${country}:${region}:${adminId || 'null'}:${startDate}:${endDate}`;
             }
             
+            // The reimbursement summary answers differently for each limit / page / category /
+            // summaryOnly, so each combination gets its own slot. A request with none of them
+            // keeps the plain key. Without this, a cached 20-row answer was served to a
+            // request for every row (and a totals-only answer to a request for rows).
+            if (pageType === 'reimbursement-summary') {
+                const q = req.query || {};
+                const parts = ['limit', 'page', 'category', 'summaryOnly']
+                    .filter((k) => q[k] !== undefined && q[k] !== '')
+                    .map((k) => `${k}${String(q[k]).toLowerCase()}`);
+                if (parts.length) {
+                    cacheKey = `${cacheKey}:${parts.join(':')}`;
+                }
+            }
+            
             const redisClient = getRedisClient();
             
             // Allow client to bypass cache for issues-by-product (e.g. after server deploy with recommendation text changes)

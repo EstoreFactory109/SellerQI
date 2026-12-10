@@ -463,7 +463,7 @@ const LeftNavSection = () => {
             <div className="flex-shrink-0 px-2 pt-2 pb-1 flex flex-col gap-1.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                 {/* Book Consultation - its own orange CTA accent, not part of the neutral nav palette */}
                 <NavLink
-                    to="/seller-central-checker/consultation"
+                    to="/seller-central-checker/settings?tab=support"
                     className="group flex items-center gap-2 px-2.5 py-1 rounded-lg font-medium text-sm cursor-pointer transition-all duration-300 border-2 border-orange-400 text-orange-400 hover:bg-gradient-to-r hover:from-orange-400 hover:to-amber-500 hover:text-black hover:shadow-lg hover:shadow-orange-500/25"
                 >
                     <Calendar className="w-4 h-4 flex-shrink-0 text-orange-400 group-hover:text-black transition-colors duration-300" />

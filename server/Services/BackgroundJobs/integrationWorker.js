@@ -30,6 +30,8 @@ const { addPhaseJob, INTEGRATION_QUEUE_NAME } = require('./integrationQueue.js')
 const JobStatus = require('../../models/system/JobStatusModel.js');
 const logger = require('../../utils/Logger.js');
 const dbConnect = require('../../config/dbConn.js');
+const { exportsEnabled } = require('../Exports/exportsFlag.js');
+const { createExportWorker } = require('../Exports/exportWorker.js');
 const { connectRedis } = require('../../config/redisConn.js');
 const { Integration } = require('../main/Integration.js');
 const { runWithLockExtension: runWithLockExtensionShared } = require('./lockExtension.js');
@@ -355,6 +357,17 @@ async function startWorker() {
         logger.warn(`[IntegrationWorker:${WORKER_NAME}] Job ${jobId} stalled`);
     });
 
+    // Large exports (Your Products / Tasks) are built by this same process: no extra PM2 app, no extra
+    // memory ceiling on the host. One build at a time; switched off with EXPORTS_ENABLED=false.
+    let exportWorker = null;
+    if (exportsEnabled()) {
+        try {
+            exportWorker = createExportWorker();
+        } catch (error) {
+            logger.error(`[IntegrationWorker:${WORKER_NAME}] Could not start the export worker: ${error?.message || error}`);
+        }
+    }
+
     const SHUTDOWN_GRACE_MS = parseInt(process.env.INTEGRATION_WORKER_SHUTDOWN_GRACE_MS || '120000', 10);
     let isShuttingDown = false;
     const gracefulShutdown = (signal) => {
@@ -365,7 +378,7 @@ async function startWorker() {
             logger.warn(`[IntegrationWorker:${WORKER_NAME}] Force exit after grace timeout`);
             process.exit(1);
         }, SHUTDOWN_GRACE_MS);
-        worker.close()
+        Promise.all([worker.close(), exportWorker ? exportWorker.close() : null])
             .then(() => { clearTimeout(forceExit); process.exit(0); })
             .catch((err) => { clearTimeout(forceExit); logger.error(`[IntegrationWorker:${WORKER_NAME}] Close error: ${err.message}`); process.exit(1); });
     };

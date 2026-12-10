@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -39,6 +39,7 @@ import { useQMate } from '../../contexts/QMateContext.js';
 import { useTopProducts } from '../../hooks/useTopProducts.js';
 import axiosInstance from '../../config/axios.config.js';
 import DownloadReport from '../../Components/DownloadReport/DownloadReport.jsx';
+import useBackgroundExport from '../../hooks/useBackgroundExport.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import BulkStockUpdate from '../../Components/Products/BulkStockUpdate.jsx';
 import NewListingButton from '../../Components/Listings/NewListingButton.jsx';
@@ -842,6 +843,47 @@ const YourProducts = () => {
     })
   ];
 
+  // Summary tiles at the top of the page: shared by the browser-built export and the header rows
+  // the server-built (background) export is given.
+  const exportSummaryRows = () => {
+    const nonSellableCount = (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0);
+    return [
+      ['Summary'],
+      ['Products (distinct ASINs)', productsCount],
+      ['Listings (SKUs)', listingsCount],
+      ...(soldProducts !== null ? [['Products sold in period', soldProducts], ['Period', soldPeriod || '—']] : []),
+      ['Sellable listings', summary.activeProducts || 0],
+      ['Non-sellable listings', nonSellableCount],
+      ['Without A+ Content', summary.productsWithoutAPlus || 0],
+      ['Has Brand Story', summary.hasBrandStory ? 'Yes' : 'No'],
+      [],
+    ];
+  };
+
+  const topProductsCapitalNote = () => `A further ${formatCurrencyWithLocale(topProductsCapital, currency)} is capital locked in unsellable stock — shown per product, but not counted as profit. Amounts marked * include advertising spend attributed by campaign rather than measured per product.`;
+
+  // What the server needs to build the same file in the background: the rows the page already holds
+  // (summary + Top Products to Fix), plus the page's sort and currency. The tables themselves are read
+  // by the server.
+  const buildBackgroundExportParams = useCallback(() => {
+    const header = [...exportSummaryRows(), [`Top Products to Fix - Total: ${topProducts.length}`]];
+    if (topProducts.length > 0) header.push(...topProductsSection());
+    else header.push(['No products in this tab.']);
+    if (topProducts.length > 0 && topProductsCapital > 0) header.push([topProductsCapitalNote()]);
+    header.push([]);
+    return { currency, sort: sortConfig, preamble: header };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currency, sortConfig, summary, productsCount, listingsCount, soldProducts, soldPeriod, topProducts, topProductsCapital]);
+
+  // Rows the file will roughly have: the sellable, non-sellable, optimization, without-A+ and not-targeted tabs.
+  const backgroundExport = useBackgroundExport({
+    kind: 'your-products',
+    getParams: buildBackgroundExportParams,
+    estimatedRows: (summary.activeProducts || 0)
+      + (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0)
+      + (summary.productsWithoutAPlus || 0) + (summary.productsNotTargetedInAds || 0) + productsCount,
+  });
+
   // Export — every tab, all of its data, in one file (same approach as the
   // Campaign Audit export). Each product tab is fetched in full from the same
   // endpoint its table uses, so the file isn't limited to what "Load More" loaded.
@@ -859,22 +901,12 @@ const YourProducts = () => {
       fetchAllTabProducts(V3_TAB_ENDPOINTS.nonSellable),
     ]);
 
-    const nonSellableCount = (summary.inactiveProducts || 0) + (summary.incompleteProducts || 0) + (summary.zeroAvailabilityProducts || 0);
     const rows = [
       ['Your Products Report'],
       ['Marketplace', currentCountry ? currentCountry.toUpperCase() : '—'],
       ['Generated on', new Date().toLocaleDateString()],
       [],
-      // Summary tiles at the top of the page
-      ['Summary'],
-      ['Products (distinct ASINs)', productsCount],
-      ['Listings (SKUs)', listingsCount],
-      ...(soldProducts !== null ? [['Products sold in period', soldProducts], ['Period', soldPeriod || '—']] : []),
-      ['Sellable listings', summary.activeProducts || 0],
-      ['Non-sellable listings', nonSellableCount],
-      ['Without A+ Content', summary.productsWithoutAPlus || 0],
-      ['Has Brand Story', summary.hasBrandStory ? 'Yes' : 'No'],
-      [],
+      ...exportSummaryRows(),
     ];
 
     // Same order as the tabs on the page
@@ -895,7 +927,7 @@ const YourProducts = () => {
         rows.push(['No products in this tab.']);
       }
       if (label === 'Top Products to Fix' && count > 0 && topProductsCapital > 0) {
-        rows.push([`A further ${formatCurrencyWithLocale(topProductsCapital, currency)} is capital locked in unsellable stock — shown per product, but not counted as profit. Amounts marked * include advertising spend attributed by campaign rather than measured per product.`]);
+        rows.push([topProductsCapitalNote()]);
       }
       rows.push([]);
     });
@@ -948,6 +980,7 @@ const YourProducts = () => {
           <BulkStockUpdate onSent={() => setChangesRefresh((n) => n + 1)} />
           <DownloadReport
             prepareDataFunc={prepareYourProductsExport}
+            backgroundExport={backgroundExport}
             filename="Your_Products_Report"
             buttonText="Export"
             showIcon={true}

@@ -412,7 +412,7 @@ const LeftNavSection = () => {
             {!isAgencyAdminViewingClient && (
             <div className="flex-shrink-0 px-3 pt-3 pb-2 flex flex-col gap-2" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                 <NavLink
-                    to="/seller-central-checker/consultation"
+                    to="/seller-central-checker/settings?tab=support"
                     onClick={closeMenu}
                     className="group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs cursor-pointer transition-all duration-300 border-2 border-orange-400 text-orange-400 hover:bg-gradient-to-r hover:from-orange-400 hover:to-amber-500 hover:text-black"
                 >

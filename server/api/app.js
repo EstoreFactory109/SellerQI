@@ -43,6 +43,7 @@ const activityRoute=require('../routes/activity.routes.js')
 const reimbursementRoute=require('../routes/reimbursement.routes.js')
 const mcpRoute=require('../routes/mcp.routes.js')
 const pageWiseDataRoute=require('../routes/pageWiseData.routes.js')
+const exportsRoute=require('../routes/exports.routes.js')
 const totalSalesFilterRoute=require('../routes/totalSalesFilter.routes.js')
 const buyboxTestRoute=require('../routes/buyboxTest.routes.js')
 const mcpEconomicsTestRoute=require('../routes/mcpEconomicsTest.routes.js')
@@ -171,6 +172,9 @@ app.use('/api/whatsapp/webhook', express.raw({type: 'application/json'}));
 // Costs (COGS) uploads carry up to a thousand rows per request (read from the template in the browser).
 app.use('/api/cogs', express.json({limit:"1mb"}));
 
+// Large-export requests carry the page's own header rows (up to ~200 KB), more than the global limit.
+app.use('/api/exports', express.json({limit:"256kb"}));
+
 // Apply JSON parsing for all other routes
 app.use(express.json({limit:"16kb"}));
 app.use(express.urlencoded({extended:true,limit:"16kb",}))
@@ -210,6 +214,8 @@ app.use('/app/mcp',mcpRoute)
 // Enforces ESF per-member page access before any client data is served.
 // No-ops unless an ESF staff session is viewing an ESF client.
 app.use('/api/pagewise',esfPageGuard,memberPageGuard,pageWiseDataRoute)
+// Large exports (built in the background, kept one hour). Guarded by the page each export belongs to.
+app.use('/api/exports',esfPageGuard,memberPageGuard,exportsRoute)
 app.use('/api/total-sales',totalSalesFilterRoute)
 if (testRoutesEnabled) {
     app.use('/api/test', testRoute);
