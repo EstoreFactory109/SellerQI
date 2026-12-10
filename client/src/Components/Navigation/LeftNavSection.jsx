@@ -52,7 +52,7 @@ const pageKeyFromPath = (to) => {
     return segments.length ? segments[segments.length - 1] : null;
 };
 
-const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, tag, count, countTone = 'fix', expanded }) => {
+const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, tag, count, countTone = 'fix', expanded, cta }) => {
     // Hidden when the ESF staff member driving this session is blocked from the
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
@@ -122,9 +122,10 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     };
 
     // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
+    // cta = the Book a Call row: red text and icon with a red outline, as in Bid Bison (.bb-call).
     const itemClass = (active) => collapsed
-        ? `bb-nav-item relative flex items-center justify-center !px-0${active ? ' is-active' : ''}`
-        : `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${active ? ' is-active' : ''}`;
+        ? `bb-nav-item relative flex items-center justify-center !px-0${cta ? ' bb-call' : ''}${active ? ' is-active' : ''}`
+        : `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${cta ? ' bb-call' : ''}${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -660,7 +661,7 @@ const LeftNavSection = () => {
 
                             {/* Need Help? - a normal menu row right under Account & Settings (opens Book a Call) */}
                             {!isAgencyAdminViewingClient && (
-                                <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" />
+                                <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" cta />
                             )}
                         </div>
 

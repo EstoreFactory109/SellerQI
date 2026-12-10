@@ -42,7 +42,7 @@ const pageKeyFromPath = (to) => {
     return segments.length ? segments[segments.length - 1] : null;
 };
 
-const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, expanded, onNavigate, tag, count, countTone = 'fix' }) => {
+const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, onClick, expanded, onNavigate, tag, count, countTone = 'fix', cta }) => {
     // Hidden when the ESF staff member driving this session is blocked from the
     // page. Non-ESF sessions and the owner always pass.
     const { isPageAllowed } = useEsfPageAccess();
@@ -86,7 +86,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
         );
     };
 
-    const itemClass = (active) => `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${active ? ' is-active' : ''} touch-manipulation`;
+    const itemClass = (active) => `bb-nav-item flex items-center gap-[0.625rem]${inSub ? ' is-sub' : ''}${expanded !== undefined ? ' is-group' : ''}${cta ? ' bb-call' : ''}${active ? ' is-active' : ''} touch-manipulation`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -416,7 +416,7 @@ const LeftNavSection = () => {
 
                         {/* Need Help? - a normal menu row under Account & Settings (opens Book a Call) */}
                         {!isAgencyAdminViewingClient && (
-                            <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" onNavigate={closeMenu} />
+                            <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" onNavigate={closeMenu} cta />
                         )}
                     </div>
 
