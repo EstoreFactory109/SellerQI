@@ -10,8 +10,8 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
 import { AnimatePresence, motion } from "framer-motion";
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
-import PoweredByEsf from './PoweredByEsf.jsx';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
+import esfIcon from '../../assets/Logo/esf-icon-white.svg';
 import NavSearch from './NavSearch.jsx';
 import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slices/PageDataSlice.js';
 import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, selectTaskCountsReady } from '../../redux/slices/TasksSlice.js';
@@ -475,27 +475,19 @@ const LeftNavSection = () => {
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Logo Section - unchanged */}
+                    {/* Logo Section: the eStore Factory logo (the mark when folded) */}
                     <div className={`w-full ${collapsed ? 'px-2' : 'px-[1.2rem]'} pb-3 flex-shrink-0`}>
-                        <div className={`bb-logo-card flex flex-col items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.4rem] py-[0.9rem] gap-2'}`}>
+                        <div className={`bb-logo-card flex flex-col items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.4rem] py-[1.1rem]'}`}>
                             {collapsed ? (
-                                // Only the gauge "Q" of the logo: the wide logo image cropped to a square.
-                                <div
-                                    role="img"
-                                    aria-label="Seller QI"
-                                    className="bb-jello"
-                                    style={{ width: 32, height: 32, backgroundImage: `url(${sellerQILogo})`, backgroundRepeat: 'no-repeat', backgroundSize: '148px 32px', backgroundPosition: '-107px 0' }}
-                                />
+                                // Folded: just the eStore Factory mark.
+                                <img src={esfIcon} alt="eStore Factory" className="bb-jello" style={{ width: 32, height: 32, objectFit: 'contain' }} />
                             ) : (
-                                <>
-                                    <img
-                                        src={sellerQILogo}
-                                        alt="Seller QI Logo"
-                                        loading="lazy"
-                                        className="bb-jello w-[7.4rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                                    />
-                                    <PoweredByEsf />
-                                </>
+                                <img
+                                    src={esfLogo}
+                                    alt="eStore Factory"
+                                    loading="lazy"
+                                    className="bb-jello w-[9.6rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                                />
                             )}
                         </div>
                     </div>

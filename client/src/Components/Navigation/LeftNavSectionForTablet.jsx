@@ -16,7 +16,7 @@ import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, 
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
-import PoweredByEsf from './PoweredByEsf.jsx';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 import { KiDashboard, KiProducts, KiTasks, KiProfit, KiReimbursement, KiIssues, KiHistory, KiTeam, KiMember, KiSettings, KiCalendar, KiShipments } from './kiIcons.jsx';
 
 // True inside a group (Account & Settings): its pages get a round bullet, not an icon.
@@ -304,17 +304,12 @@ const LeftNavSection = () => {
             {/* Logo Section - unchanged */}
             <div className="w-full px-4 pb-4 flex-shrink-0">
                 <div className="bb-logo-card flex items-center justify-between px-4 py-3">
-                    <div className="flex flex-col items-start gap-1.5">
-                        <img
-                            src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png"
-                            alt="Seller QI Logo"
-                            loading="lazy"
-                            className="h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
-                            width="103"
-                            height="24"
-                        />
-                        <PoweredByEsf />
-                    </div>
+                    <img
+                        src={esfLogo}
+                        alt="eStore Factory"
+                        loading="lazy"
+                        className="h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
+                    />
                     <button
                         onClick={closeMenu}
                         className="p-2 rounded-lg transition-colors duration-200 touch-manipulation"
