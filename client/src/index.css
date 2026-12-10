@@ -759,10 +759,6 @@ table tbody > tr > td {
   background: #0E1116 url('/auth-bg.jpg') center / cover no-repeat fixed !important;
   position: relative;
 }
-@media (min-width: 992px) {
-  .auth-shell { justify-content: flex-end !important; padding-right: 6vw; }
-  .auth-shell > div { justify-content: flex-end !important; }
-}
 .auth-card {
   background: rgba(11, 14, 20, 0.78) !important;
   -webkit-backdrop-filter: blur(16px);
