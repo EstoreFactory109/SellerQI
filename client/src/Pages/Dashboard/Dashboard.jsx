@@ -80,7 +80,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
       className='w-full min-h-full bg-[#0E1116] text-[#F8FAFC] text-sm leading-5'
       style={{ fontFamily: "Inter, Helvetica, sans-serif" }}
     >
-      <div className='px-7 pt-[23.4px] pb-6 max-w-[1260px] w-full'>
+      <div className='px-[9px] pt-[23.4px] pb-6 w-full'>
         <div className='flex items-end justify-between gap-6 flex-wrap mb-[19.8px]'>
           <div>
             <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]'>Dashboard</h1>
@@ -933,7 +933,7 @@ const DashboardContent = () => {
       {/* Main Content */}
       <div
         ref={contentRef}
-        className='px-7 pt-[23.4px] pb-6 max-w-[1260px] w-full'
+        className='px-[9px] pt-[23.4px] pb-6 w-full'
       >
           {/* A Fix it buyer who has not yet shared Seller Central access with the team. */}
           <EsfAccessReminder />

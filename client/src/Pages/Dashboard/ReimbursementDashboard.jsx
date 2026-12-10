@@ -462,7 +462,7 @@ const ReimbursementDashboard = () => {
 
   return (
     <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div className="w-full" style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div className="w-full">
         <div>
           {/* Header */}
           <motion.div

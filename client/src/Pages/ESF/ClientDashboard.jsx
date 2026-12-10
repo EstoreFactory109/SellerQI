@@ -260,7 +260,7 @@ const ClientDashboard = () => {
 
     return (
         <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
+            <div className="w-full flex flex-col gap-7 p-3">
 
                 {/* Header */}
                 <header className="flex flex-col gap-[6.3px]">

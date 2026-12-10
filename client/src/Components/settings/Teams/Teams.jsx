@@ -304,7 +304,7 @@ const Teams = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="bb-table w-full" style={{ minWidth: 648 }}>
+              <table className="bb-table bb-table-roomy w-full" style={{ minWidth: 648 }}>
                 <thead>
                   <tr>
                     <th className="text-left">Member</th>

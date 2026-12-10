@@ -889,16 +889,28 @@ table tbody > tr > td {
   text-transform: none;
   letter-spacing: 0;
   padding: 12.6px 10.8px;
-  border-bottom: 1px solid #2E3542 !important;
+  border-bottom: 1px solid #3A4352 !important;
   line-height: 1.25;
 }
-.bb-table thead th:first-child { border-top-left-radius: 8px; }
-.bb-table thead th:last-child { border-top-right-radius: 8px; }
+/* Bid Bison's (antd) header: a short 1px divider between the header cells. A background image
+   rather than a pseudo-element, so headers that are position:sticky keep working. */
+.bb-table thead th:not(:last-child) {
+  background-image: linear-gradient(#3A4352, #3A4352);
+  background-size: 1px 1.6em;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+.bb-table thead th:first-child { border-top-left-radius: 10.8px; }
+.bb-table thead th:last-child { border-top-right-radius: 10.8px; }
+/* Roomy variant (antd's default cell padding, 16px x 0.9): small read-only tables such as the
+   Account Snapshot History. Dense tables (Your Products and the like) keep the compact padding. */
+.bb-table.bb-table-roomy thead th { padding: 14.4px; }
+.bb-table.bb-table-roomy tbody td { padding: 14.4px; }
 .bb-table tbody td {
   padding: 14.4px 10.8px;
   background: #151922;
   font-size: 0.875rem;
-  border-bottom: 1px solid #2E3542;
+  border-bottom: 1px solid #3A4352;
   vertical-align: middle;
 }
 .bb-table tbody tr:hover > td { background: #1B202A; }

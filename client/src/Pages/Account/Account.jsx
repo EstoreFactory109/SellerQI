@@ -20,7 +20,7 @@ const AccountHistoryPanel = () => {
 
   return (
     <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
           <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>
             How many issues your account had, snapshot by snapshot{rangeText ? ` · ${rangeText}` : ''}.

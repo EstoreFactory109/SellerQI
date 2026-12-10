@@ -132,7 +132,7 @@ const ReportHistory = () => {
             className="flex w-full flex-1 flex-col"
             style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}
         >
-            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-[23.4px] px-8 md:px-10 py-8 md:py-10">
+            <div className="w-full flex flex-col gap-[23.4px] p-3">
 
                 <div className="flex items-center gap-[8.1px] text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                     <button type="button" onClick={() => navigate(REPORTS_PAGE)} style={{ color: PALETTE.textTertiary }}>Reports</button>

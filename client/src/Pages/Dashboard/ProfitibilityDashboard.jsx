@@ -1202,7 +1202,7 @@ const ProfitabilityDashboard = () => {
   return (
     <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       {/* Main Dashboard Container */}
-      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div>
         <div className="w-full">
           {/* Header always visible */}
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '9px' }}>

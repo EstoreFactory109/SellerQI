@@ -62,7 +62,7 @@ const Settings = () => {
       <h1 className="text-[1.375rem] font-bold" style={{ color: '#F8FAFC' }}>Settings</h1>
 
       {/* Content Area */}
-      <div className="w-full mt-4 max-w-[1260px] mx-auto">
+      <div className="w-full mt-4">
         {renderComponent()}
       </div>
     </div>

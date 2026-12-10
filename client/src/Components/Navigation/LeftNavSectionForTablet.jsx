@@ -16,6 +16,7 @@ import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, 
 import stripeService from '../../services/stripeService';
 import { COLORS } from '../Shared/index.js';
 import FeaturedNavGroup from './FeaturedNavGroup.jsx';
+import PoweredByEsf from './PoweredByEsf.jsx';
 import { KiDashboard, KiProducts, KiTasks, KiProfit, KiReimbursement, KiIssues, KiHistory, KiTeam, KiMember, KiSettings, KiCalendar, KiShipments } from './kiIcons.jsx';
 
 // True inside a group (Account & Settings): its pages get a round bullet, not an icon.
@@ -302,15 +303,18 @@ const LeftNavSection = () => {
             >
             {/* Logo Section - unchanged */}
             <div className="w-full px-4 pb-4 flex-shrink-0">
-                <div className="bb-logo-card flex items-center justify-between px-4 py-4">
-                    <img
-                        src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png"
-                        alt="Seller QI Logo"
-                        loading="lazy"
-                        className="h-7 w-auto object-contain transition-transform duration-300 hover:scale-105"
-                        width="120"
-                        height="28"
-                    />
+                <div className="bb-logo-card flex items-center justify-between px-4 py-3">
+                    <div className="flex flex-col items-start gap-1.5">
+                        <img
+                            src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png"
+                            alt="Seller QI Logo"
+                            loading="lazy"
+                            className="h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
+                            width="103"
+                            height="24"
+                        />
+                        <PoweredByEsf />
+                    </div>
                     <button
                         onClick={closeMenu}
                         className="p-2 rounded-lg transition-colors duration-200 touch-manipulation"
@@ -409,6 +413,11 @@ const LeftNavSection = () => {
                                 )}
                             </NavDropdown>
                         )}
+
+                        {/* Need Help? - a normal menu row under Account & Settings (opens Book a Call) */}
+                        {!isAgencyAdminViewingClient && (
+                            <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" onNavigate={closeMenu} />
+                        )}
                     </div>
 
                     {/* Ecommerce Calendar - Available for ALL users including LITE - HIDDEN */}
@@ -420,17 +429,9 @@ const LeftNavSection = () => {
 
             </div>
 
-            {/* Pinned at the end of the menu: Need Help? and Log Out. Hidden for an agency admin viewing a client. */}
+            {/* Pinned at the end of the menu: Log Out. Hidden for an agency admin viewing a client. */}
             {!isAgencyAdminViewingClient && (
             <div className="flex-shrink-0 px-3 pt-3 pb-2 flex flex-col gap-2" style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                <NavLink
-                    to="/seller-central-checker/consultation"
-                    onClick={closeMenu}
-                    className="bb-nav-item bb-call flex items-center gap-[0.625rem] cursor-pointer"
-                >
-                    <KiCalendar className="flex-shrink-0" />
-                    <span className="flex-1">Need Help?</span>
-                </NavLink>
                 <button
                     className='group flex items-center gap-2 px-3 py-2.5 rounded-xl font-medium text-xs transition-colors w-full'
                     style={{ color: COLORS.fix }}

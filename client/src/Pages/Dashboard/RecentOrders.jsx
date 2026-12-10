@@ -304,7 +304,7 @@ const RecentOrders = () => {
 
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
-      <div className="mx-auto px-4 py-6" style={{ display: 'flex', flexDirection: 'column', gap: '18px', maxWidth: '1152px', width: '100%' }}>
+      <div className="p-2 md:p-3" style={{ display: 'flex', flexDirection: 'column', gap: '18px', width: '100%' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '21.6px' }}>
           <div>
             <h1 style={{ margin: '0 0 3.6px', fontSize: '1.5rem', lineHeight: '28.8px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>Review Requests</h1>
@@ -354,7 +354,7 @@ const RecentOrders = () => {
             Most recent orders first. Eligibility is calculated from the delivery date, not the order date.
           </div>
           <div className="overflow-x-auto">
-            <table className="bb-table min-w-full text-sm">
+            <table className="bb-table bb-table-roomy min-w-full text-sm">
               <thead style={{ background: COLORS.surfaceElevated }}>
                 <tr>
                   <th className="w-8" style={{ borderBottom: `1px solid ${COLORS.border}` }} />

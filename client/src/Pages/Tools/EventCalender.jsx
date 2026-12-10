@@ -491,7 +491,7 @@ const EcommerceHolidaysCalendar = () => {
 
   return (
     <div className="min-h-screen bg-[#0E1116] p-2 md:p-3 font-sans overflow-x-hidden">
-      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div>
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
           <div>

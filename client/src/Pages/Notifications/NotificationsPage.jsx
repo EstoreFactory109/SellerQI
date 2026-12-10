@@ -165,7 +165,7 @@ const NotificationsPage = () => {
 
   return (
     <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div>
         <SectionBox>
           <CardHeading
             className="mb-4"

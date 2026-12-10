@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
 import { AnimatePresence, motion } from "framer-motion";
 import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import PoweredByEsf from './PoweredByEsf.jsx';
 import NavSearch from './NavSearch.jsx';
 import { fetchAccountIssues, fetchYourProductsSummaryV3 } from '../../redux/slices/PageDataSlice.js';
 import { fetchTaskCounts, selectOpenTasksCount, selectOpenTasksCountByCategory, selectTaskCountsReady } from '../../redux/slices/TasksSlice.js';
@@ -475,7 +476,7 @@ const LeftNavSection = () => {
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Logo Section - unchanged */}
                     <div className={`w-full ${collapsed ? 'px-2' : 'px-[1.2rem]'} pb-3 flex-shrink-0`}>
-                        <div className={`bb-logo-card flex items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.8rem] py-[1.2rem]'}`}>
+                        <div className={`bb-logo-card flex flex-col items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.4rem] py-[0.9rem] gap-2'}`}>
                             {collapsed ? (
                                 // Only the gauge "Q" of the logo: the wide logo image cropped to a square.
                                 <div
@@ -485,12 +486,15 @@ const LeftNavSection = () => {
                                     style={{ width: 32, height: 32, backgroundImage: `url(${sellerQILogo})`, backgroundRepeat: 'no-repeat', backgroundSize: '148px 32px', backgroundPosition: '-107px 0' }}
                                 />
                             ) : (
-                                <img
-                                    src={sellerQILogo}
-                                    alt="Seller QI Logo"
-                                    loading="lazy"
-                                    className="bb-jello w-[9.1rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                                />
+                                <>
+                                    <img
+                                        src={sellerQILogo}
+                                        alt="Seller QI Logo"
+                                        loading="lazy"
+                                        className="bb-jello w-[7.4rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                                    />
+                                    <PoweredByEsf />
+                                </>
                             )}
                         </div>
                     </div>
@@ -653,6 +657,11 @@ const LeftNavSection = () => {
                                     )}
                                 </NavDropdown>
                             )}
+
+                            {/* Need Help? - a normal menu row right under Account & Settings (opens Book a Call) */}
+                            {!isAgencyAdminViewingClient && (
+                                <NavItem to="/seller-central-checker/consultation" icon={KiCalendar} label="Need Help?" />
+                            )}
                         </div>
 
                         {/* Ecommerce Calendar - Available for ALL users including LITE - HIDDEN */}
@@ -674,24 +683,6 @@ const LeftNavSection = () => {
                 </div>
                 </div>
             </div>
-
-            {/* Pinned at the end of the menu, below the page list: Need Help?.
-                Hidden for an agency admin viewing a client. */}
-            {!isAgencyAdminViewingClient && (
-            <div className="flex-shrink-0 px-[0.6125rem] pb-1 flex flex-col gap-1.5" style={{ background: 'var(--color-app-bg)' }}>
-                {/* Book Consultation - its own orange CTA accent, not part of the neutral nav palette */}
-                <NavLink
-                    to="/seller-central-checker/consultation"
-                    title={collapsed ? 'Need Help?' : undefined}
-                    aria-label={collapsed ? 'Need Help?' : undefined}
-                    className={`bb-nav-item bb-call flex items-center ${collapsed ? 'justify-center !px-0' : 'gap-[0.625rem]'} cursor-pointer`}
-                >
-                    <KiCalendar className="flex-shrink-0" />
-                    {!collapsed && <span className="flex-1">Need Help?</span>}
-                </NavLink>
-
-            </div>
-            )}
 
             {/* Profile row, pinned at the very bottom: opens My Profile / Account Settings / Sign Out */}
             <SidebarProfile

@@ -221,7 +221,7 @@ export const IssuesTableRowsSkeleton = ({ rows = 5 }) => (
  */
 export const TasksPageSkeleton = ({ rows = 10 }) => (
   <div className="min-h-screen overflow-x-hidden w-full animate-in fade-in duration-300" style={{ background: '#0E1116', padding: '9px' }} aria-hidden>
-    <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+    <div>
       {/* Header */}
       <div className="rounded-lg mb-2.5 p-2.5 border border-[#2E3542] bg-[#151922]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">

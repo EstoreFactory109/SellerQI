@@ -178,7 +178,7 @@ const CampaignManager = ({ onChanged }) => {
       {message && <p role="status" className="m-0 px-5 pt-3 text-[0.875rem]" style={{ color: COLORS.good }}>{message}</p>}
       {error && <p role="alert" className="m-0 px-5 pt-3 text-[0.875rem]" style={{ color: COLORS.fix }}>{error}</p>}
       <div className="overflow-x-auto">
-        <table className="bb-table min-w-full w-full">
+        <table className="bb-table bb-table-roomy min-w-full w-full">
           <thead>
             <tr>
               <th className="w-10" />

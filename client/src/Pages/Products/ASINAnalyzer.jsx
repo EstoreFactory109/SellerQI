@@ -512,7 +512,7 @@ const ASINAnalyzer = () => {
   // Search Component
   const SearchComponent = () => (
     <div className="min-h-screen w-full" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+      <div>
       {/* Header Section */}
       <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '9px' }}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -851,7 +851,7 @@ const ASINAnalyzer = () => {
 
          return (
       <div className="w-full" style={{ background: '#151922', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-        <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
+        <div>
         {/* Header with New Search Button */}
         <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '9px 13.5px', marginBottom: '9px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '7.2px', flexWrap: 'wrap' }}>
           <div className="flex items-center gap-2">

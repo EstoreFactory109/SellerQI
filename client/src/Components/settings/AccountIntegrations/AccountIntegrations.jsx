@@ -145,7 +145,7 @@ export default function AccountCards() {
           </div>
         ) : accounts && accounts.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="bb-table w-full" style={{ minWidth: 684 }}>
+            <table className="bb-table bb-table-roomy w-full" style={{ minWidth: 684 }}>
               <thead>
                 <tr>
                   <th className="text-left">Brand</th>

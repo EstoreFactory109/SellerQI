@@ -214,7 +214,7 @@ const AdminAccountIntegrations = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="bb-table w-full">
+            <table className="bb-table bb-table-roomy w-full">
             <thead className="bg-[#1B202A]">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">

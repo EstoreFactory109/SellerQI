@@ -386,8 +386,7 @@ const KeywordAnalysisDashboard = () => {
         }
 
         .dashboard-container .container {
-          max-width: 1260px;
-          margin: 0 auto;
+          width: 100%;
         }
 
         .asin-filter-container {

@@ -770,7 +770,7 @@ const Status = () => {
         <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             {/* w-full because mx-auto on a flex item cancels the default stretch, which
                 left this sized to its content once the parent became a flex column. */}
-            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-[23.4px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
+            <div className="w-full flex flex-col gap-[23.4px] p-3">
 
                 <header className="flex flex-col gap-[6.3px]">
                     <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Status</h1>

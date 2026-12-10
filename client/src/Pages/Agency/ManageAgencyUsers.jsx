@@ -260,7 +260,7 @@ const ManageAgencyUsers = () => {
 
             {paginatedClients.length > 0 && (
             <div className="px-4 pb-2 overflow-x-auto">
-              <table className="bb-table w-full min-w-[684px]">
+              <table className="bb-table bb-table-roomy w-full min-w-[684px]">
                 <thead>
                   <tr>
                     <th className="text-left min-w-[216px]">Client</th>

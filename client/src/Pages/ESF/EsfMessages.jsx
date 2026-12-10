@@ -350,7 +350,7 @@ const EsfMessages = () => {
             to scroll to it.
         */
         <div className="h-[calc(100dvh-132px)] min-h-[468px] w-full bg-[#0E1116] p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-[1440px] overflow-hidden rounded-[10px] border border-[#2E3542] bg-[#151922]">
+            <div className="flex h-full overflow-hidden rounded-[10px] border border-[#2E3542] bg-[#151922]">
 
                 {/* ── Conversation list ── */}
                 {/*

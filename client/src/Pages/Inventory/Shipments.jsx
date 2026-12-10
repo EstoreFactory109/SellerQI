@@ -272,7 +272,7 @@ const Shipments = () => {
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
       {changeModal}
-      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1152px' }}>
+      <div className="p-2 md:p-3 flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="m-0 mb-1 text-[1.0563rem] font-bold" style={{ color: COLORS.textPrimary }}>Shipments to Amazon</h1>

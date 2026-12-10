@@ -62,7 +62,7 @@ const OrderDialog = ({ orderId, onClose, onChange, canShip, canMessage }) => {
       {detail && tab === 'ship' && canShip && (
         <div className="flex flex-col gap-4">
           <div className="overflow-x-auto rounded-lg border" style={{ borderColor: COLORS.border }}>
-            <table className="bb-table w-full">
+            <table className="bb-table bb-table-roomy w-full">
               <thead><tr>
                 <th className="text-left">Item</th>
                 <th className="text-right">Left to ship</th>
@@ -159,7 +159,7 @@ const FbmOrders = () => {
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
       {changeModal}
-      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1152px' }}>
+      <div className="p-2 md:p-3 flex flex-col gap-5">
         <div>
           <h1 className="m-0 mb-1 text-[1.0563rem] font-bold" style={{ color: COLORS.textPrimary }}>Orders to ship</h1>
           <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>Orders you ship yourself that Amazon is waiting for, oldest ship-by date first.</p>
@@ -173,7 +173,7 @@ const FbmOrders = () => {
         {(canShip || canMessage) && (
           <div className="rounded-[10px] border p-4" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
            <div className="overflow-x-auto">
-            <table className="bb-table min-w-full">
+            <table className="bb-table bb-table-roomy min-w-full">
               <thead>
                 <tr>
                   {['Order', 'Ordered', 'Ship by', 'Items to ship', 'Service', ''].map((h, i) => (

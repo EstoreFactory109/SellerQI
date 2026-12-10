@@ -373,7 +373,7 @@ const Messages = () => {
         <div className="flex min-h-0 w-full flex-1 flex-col p-3 md:p-6" style={{ background: PALETTE.bg }}>
             {/* w-full so the max-width is a cap rather than the width — an auto-margined
                 flex item sizes to its content otherwise. */}
-            <div className="mx-auto flex w-full max-w-[1440px] flex-1 overflow-hidden rounded-xl border" style={panel}>
+            <div className="flex w-full flex-1 overflow-hidden rounded-xl border" style={panel}>
 
                 {/* Conversation list */}
                 {/*

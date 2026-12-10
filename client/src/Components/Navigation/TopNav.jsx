@@ -14,6 +14,7 @@ import Calender, { isClickInsideGaCalDropdown } from '../Calender/Calender.jsx'
 import { useDashboardData } from '../../hooks/usePageData.js'
 import useEsfPageAccess, { clearEsfPageAccessCache } from '../../hooks/useEsfPageAccess.js'
 import MarketplaceLabel from '../Marketplace/MarketplaceLabel.jsx'
+import OtherAppsMenu from './OtherAppsMenu.jsx'
 import { PER_PAGE_MARKETPLACE } from '../../utils/featureFlags.js'
 
 const DASHBOARD_ROUTES = ['/seller-central-checker/dashboard', '/seller-central-checker-demo/dashboard']
@@ -767,6 +768,8 @@ const TopNav = () => {
                         )}
                     </AnimatePresence>
                 </div>
+                {/* Our other apps (Bid Bison, Refunzo) */}
+                <OtherAppsMenu />
                 {/* Profile Photo - Always visible; non-clickable for agency admin viewing client */}
                 <div
                     className={`group w-9 h-9 rounded-full overflow-hidden flex items-center justify-center transition-colors duration-200 ${

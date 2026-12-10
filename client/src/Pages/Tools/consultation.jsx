@@ -67,7 +67,7 @@ export default function CalendlyWidget() {
       className="w-full min-h-full"
       style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}
     >
-      <div className="mx-auto w-full max-w-[1260px] p-2 md:p-3 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-4 items-start">
+      <div className="w-full p-2 md:p-3 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-4 items-start">
         {/* Left: heading, what to expect, how it works. Stays in view while the (tall) calendar scrolls. */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
           {/* Header */}
