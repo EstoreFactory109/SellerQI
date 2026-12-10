@@ -3411,13 +3411,195 @@ async function buildAsinSalesMap(userId, Region, Country) {
 }
 
 /**
+ * Page tail of a Your Products tab pipeline.
+ *  - paged: a $facet holding the total and ONE page (what the tab endpoints have always returned).
+ *  - all:   just sort + project, so one pass returns every row. ($facet's output is a single document, capped
+ *           at 16 MB, so it cannot carry a 26,000-row account.) `allSort` adds sku as a tiebreaker: several SKUs
+ *           can share an ASIN and the paged order is not stable across page boundaries.
+ */
+const tabTail = ({ all, page, limit, sort, allSort, project, extraFacets = {} }) => (all
+    ? [{ $sort: allSort || sort }, { $project: project }]
+    : [{
+        $facet: {
+            count: [{ $count: 'total' }],
+            ...extraFacets,
+            products: [{ $sort: sort }, { $skip: (page - 1) * limit }, { $limit: limit }, { $project: project }]
+        }
+    }]);
+
+/** Runs a tab pipeline built with tabTail and returns { totalItems, products, result }. */
+const runTabPipeline = async (pipeline, all) => {
+    if (all) {
+        const rows = await Seller.aggregate(pipeline).allowDiskUse(true);
+        return { totalItems: rows.length, products: rows, result: null };
+    }
+    const [result] = await Seller.aggregate(pipeline);
+    return { totalItems: result?.count[0]?.total || 0, products: result?.products || [], result };
+};
+
+/** enrichProductsWithFbaInventory over a long list in slices, so one $in never carries tens of thousands of SKUs. */
+const enrichFbaInChunks = async (products, opts, size = 1000) => {
+    if (products.length <= size) return enrichProductsWithFbaInventory(products, opts);
+    const out = [];
+    for (let i = 0; i < products.length; i += size) {
+        out.push(...await enrichProductsWithFbaInventory(products.slice(i, i + size), opts));
+    }
+    return out;
+};
+
+/**
  * V3 Active Products Endpoint
  * Returns: Paginated Active products with ratings (NO A+ or Ads columns)
  *
  * Query params: page (default 1), limit (default 20)
  */
-const getYourProductsActiveV3 = asyncHandler(async (req, res) => {
+const buildActiveProductRows = async ({ userId, region: Region, country: Country, page = 1, limit = 20, search = '', all = false }) => {
     const startTime = Date.now();
+    const rawSearch = (search || '').toString().trim();
+    let effLimit = limit; // an `all` build is one page holding every row
+    logger.info(`[v3-active] Getting Active products for user ${userId}, page ${page}`);
+
+    const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
+
+    // Sellable only: Active with quantity > 0
+    const pipeline = [
+        { $match: { User: userObjectId } },
+        { $unwind: '$sellerAccount' },
+        { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+        { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
+        { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
+        { $match: { 'sellerAccount.products.status': 'Active', $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
+        ...(searchRegex ? [{
+            $match: {
+                $or: [
+                    { 'sellerAccount.products.asin': { $regex: searchRegex } },
+                    { 'sellerAccount.products.sku': { $regex: searchRegex } },
+                    { 'sellerAccount.products.itemName': { $regex: searchRegex } }
+                ]
+            }
+        }] : []),
+        ...tabTail({
+            all, page, limit,
+            sort: { 'sellerAccount.products.asin': 1 },
+            allSort: { 'sellerAccount.products.asin': 1, 'sellerAccount.products.sku': 1 },
+            project: {
+                _id: 0,
+                asin: '$sellerAccount.products.asin',
+                sku: '$sellerAccount.products.sku',
+                itemName: '$sellerAccount.products.itemName',
+                price: '$sellerAccount.products.price',
+                status: '$sellerAccount.products.status',
+                quantity: '$sellerAccount.products.quantity',
+                issueCount: '$sellerAccount.products.issueCount',
+                issues: { $ifNull: ['$sellerAccount.products.issues', []] },
+                has_b2b_pricing: '$sellerAccount.products.has_b2b_pricing'
+            }
+        })
+    ];
+
+    const { totalItems, products: rawProducts } = await runTabPipeline(pipeline, all);
+    if (all) effLimit = Math.max(totalItems, 1);
+
+    if (rawProducts.length === 0) {
+        return {
+                products: [],
+                pagination: { page, limit: effLimit, totalItems, totalPages: 0, hasMore: false },
+                country: Country,
+                region: Region
+            };
+    }
+
+    // Collect ASINs for enrichment (ratings only - no A+ or Ads)
+    const pageAsins = rawProducts.map(p => p.asin?.toUpperCase()).filter(Boolean);
+    const pageAsinSet = new Set(pageAsins);
+
+    // Fetch only ratings data (minimal)
+    const productReviews = await NumberOfProductReviews.findOne({
+        User: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('Products.asin Products.product_num_ratings Products.product_star_ratings Products.product_title Products.product_photos').lean();
+
+    // Build reviews map
+    const reviewsMap = new Map();
+    if (productReviews?.Products) {
+        productReviews.Products.forEach(p => {
+            const key = p.asin?.toUpperCase() || '';
+            if (pageAsinSet.has(key)) {
+                reviewsMap.set(key, {
+                    numRatings: p.product_num_ratings || '0',
+                    starRatings: p.product_star_ratings || '0',
+                    title: p.product_title || '',
+                    image: p.product_photos?.[0] || null
+                });
+            }
+        });
+    }
+
+    // Real sales data: live finance, then a tagged one-day BuyBox figure
+    // (see buildAsinSalesMap).
+    const salesMap = await buildAsinSalesMap(userId, Region, Country);
+
+    // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
+    // Active products never get real text in sellerAccount.products.issues, only Inactive/
+    // Incomplete do, so this is the only real source of short issue detail for this tab)
+    const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
+    const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
+    const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
+    const issueDetailMap = new Map();
+    productWiseErrorList.forEach(p => {
+        const k = (p.asin || '').toUpperCase();
+        if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
+    });
+
+    // Enrich products (NO A+, NO Ads)
+    let enrichedProducts = rawProducts.map(product => {
+        const key = product.asin?.toUpperCase() || '';
+        const reviewData = reviewsMap.get(key) || {};
+        const rawIssues = Array.isArray(product.issues) ? product.issues : [];
+
+        return {
+        asin: product.asin,
+        sku: product.sku,
+        title: product.itemName || reviewData.title || '',
+        price: product.price || '0',
+        status: 'Active',
+        quantity: product.quantity ?? 0,
+        numRatings: reviewData.numRatings || '0',
+        starRatings: reviewData.starRatings || '0',
+        image: reviewData.image || null,
+        sales: salesMap.has(key) ? salesMap.get(key).amount : null,
+        // 1 when the only source was a single-day BuyBox snapshot, so the UI
+        // can say so instead of implying a 30-day figure. null = unknown.
+        salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
+        issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
+        issueCount: product.issueCount || 0,
+        has_b2b_pricing: product.has_b2b_pricing || false
+    };
+    });
+
+    enrichedProducts = await enrichFbaInChunks(enrichedProducts, {
+        userId: userObjectId,
+        country: Country,
+        region: Region,
+    });
+
+    const totalPages = Math.ceil(totalItems / effLimit);
+    const elapsed = Date.now() - startTime;
+    logger.info(`[v3-active] Completed in ${elapsed}ms - ${enrichedProducts.length} products`);
+
+    return {
+        products: enrichedProducts,
+        pagination: { page, limit: effLimit, totalItems, totalPages, hasMore: page < totalPages },
+        country: Country,
+        region: Region
+    };
+
+};
+
+const getYourProductsActiveV3 = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const Region = req.region;
     const Country = req.country;
@@ -3426,158 +3608,8 @@ const getYourProductsActiveV3 = asyncHandler(async (req, res) => {
     const rawSearch = (req.query.search || '').toString().trim();
 
     try {
-        logger.info(`[v3-active] Getting Active products for user ${userId}, page ${page}`);
-
-        const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
-        const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
-
-        // Sellable only: Active with quantity > 0
-        const pipeline = [
-            { $match: { User: userObjectId } },
-            { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
-            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
-            { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            { $match: { 'sellerAccount.products.status': 'Active', $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
-            ...(searchRegex ? [{
-                $match: {
-                    $or: [
-                        { 'sellerAccount.products.asin': { $regex: searchRegex } },
-                        { 'sellerAccount.products.sku': { $regex: searchRegex } },
-                        { 'sellerAccount.products.itemName': { $regex: searchRegex } }
-                    ]
-                }
-            }] : []),
-            {
-                $facet: {
-                    count: [{ $count: 'total' }],
-                    products: [
-                        { $sort: { 'sellerAccount.products.asin': 1 } },
-                        { $skip: (page - 1) * limit },
-                        { $limit: limit },
-                        {
-                            $project: {
-                                _id: 0,
-                                asin: '$sellerAccount.products.asin',
-                                sku: '$sellerAccount.products.sku',
-                                itemName: '$sellerAccount.products.itemName',
-                                price: '$sellerAccount.products.price',
-                                status: '$sellerAccount.products.status',
-                                quantity: '$sellerAccount.products.quantity',
-                                issueCount: '$sellerAccount.products.issueCount',
-                                issues: { $ifNull: ['$sellerAccount.products.issues', []] },
-                                has_b2b_pricing: '$sellerAccount.products.has_b2b_pricing'
-                            }
-                        }
-                    ]
-                }
-            }
-        ];
-
-        const [result] = await Seller.aggregate(pipeline);
-        const totalItems = result?.count[0]?.total || 0;
-        const rawProducts = result?.products || [];
-
-        if (rawProducts.length === 0) {
-            return res.status(200).json(
-                new ApiResponse(200, {
-                    products: [],
-                    pagination: { page, limit, totalItems, totalPages: 0, hasMore: false },
-                    country: Country,
-                    region: Region
-                }, "Sellable products retrieved")
-            );
-        }
-
-        // Collect ASINs for enrichment (ratings only - no A+ or Ads)
-        const pageAsins = rawProducts.map(p => p.asin?.toUpperCase()).filter(Boolean);
-        const pageAsinSet = new Set(pageAsins);
-
-        // Fetch only ratings data (minimal)
-        const productReviews = await NumberOfProductReviews.findOne({
-            User: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('Products.asin Products.product_num_ratings Products.product_star_ratings Products.product_title Products.product_photos').lean();
-
-        // Build reviews map
-        const reviewsMap = new Map();
-        if (productReviews?.Products) {
-            productReviews.Products.forEach(p => {
-                const key = p.asin?.toUpperCase() || '';
-                if (pageAsinSet.has(key)) {
-                    reviewsMap.set(key, {
-                        numRatings: p.product_num_ratings || '0',
-                        starRatings: p.product_star_ratings || '0',
-                        title: p.product_title || '',
-                        image: p.product_photos?.[0] || null
-                    });
-                }
-            });
-        }
-
-        // Real sales data: live finance, then a tagged one-day BuyBox figure
-        // (see buildAsinSalesMap).
-        const salesMap = await buildAsinSalesMap(userId, Region, Country);
-
-        // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
-        // Active products never get real text in sellerAccount.products.issues, only Inactive/
-        // Incomplete do, so this is the only real source of short issue detail for this tab)
-        const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
-        const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
-        const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
-        const issueDetailMap = new Map();
-        productWiseErrorList.forEach(p => {
-            const k = (p.asin || '').toUpperCase();
-            if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
-        });
-
-        // Enrich products (NO A+, NO Ads)
-        let enrichedProducts = rawProducts.map(product => {
-            const key = product.asin?.toUpperCase() || '';
-            const reviewData = reviewsMap.get(key) || {};
-            const rawIssues = Array.isArray(product.issues) ? product.issues : [];
-
-            return {
-                asin: product.asin,
-                sku: product.sku,
-                title: product.itemName || reviewData.title || '',
-                price: product.price || '0',
-                status: 'Active',
-                quantity: product.quantity ?? 0,
-                numRatings: reviewData.numRatings || '0',
-                starRatings: reviewData.starRatings || '0',
-                image: reviewData.image || null,
-                sales: salesMap.has(key) ? salesMap.get(key).amount : null,
-                // 1 when the only source was a single-day BuyBox snapshot, so the UI
-                // can say so instead of implying a 30-day figure. null = unknown.
-                salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
-                issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
-                issueCount: product.issueCount || 0,
-                has_b2b_pricing: product.has_b2b_pricing || false
-            };
-        });
-
-        enrichedProducts = await enrichProductsWithFbaInventory(enrichedProducts, {
-            userId: userObjectId,
-            country: Country,
-            region: Region,
-        });
-
-        const totalPages = Math.ceil(totalItems / limit);
-        const elapsed = Date.now() - startTime;
-        logger.info(`[v3-active] Completed in ${elapsed}ms - ${enrichedProducts.length} products`);
-
-        return res.status(200).json(
-            new ApiResponse(200, {
-                products: enrichedProducts,
-                pagination: { page, limit, totalItems, totalPages, hasMore: page < totalPages },
-                country: Country,
-                region: Region
-            }, "Active products retrieved")
-        );
-
+        const data = await buildActiveProductRows({ userId, region: Region, country: Country, page, limit, search: rawSearch });
+        return res.status(200).json(new ApiResponse(200, data, data.products.length === 0 ? "Sellable products retrieved" : "Active products retrieved"));
     } catch (error) {
         logger.error("[v3-active] Error:", error);
         return res.status(500).json(
@@ -3766,8 +3798,136 @@ const getYourProductsIncompleteV3 = asyncHandler(async (req, res) => {
  * Uses single aggregation with $facet for efficiency
  * Note: B2B pricing is NOT fetched for non-sellable products
  */
-const getYourProductsNonSellableV3 = asyncHandler(async (req, res) => {
+const buildNonSellableProductRows = async ({ userId, region: Region, country: Country, page = 1, limit = 20, search = '', all = false }) => {
     const startTime = Date.now();
+    const rawSearch = (search || '').toString().trim();
+    let effLimit = limit; // an `all` build is one page holding every row
+    logger.info(`[v3-non-sellable] Getting Non-Sellable (Inactive+Incomplete) products for user ${userId}, page ${page}`);
+
+    const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
+
+    // Non-sellable: Inactive, Incomplete, or Active with quantity 0 (0 availability)
+    const pipeline = [
+        { $match: { User: userObjectId } },
+        { $unwind: '$sellerAccount' },
+        { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+        { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
+        { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
+        {
+            $match: {
+                $or: [
+                    { 'sellerAccount.products.status': { $regex: /^(inactive|incomplete)$/i } },
+                    { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $lte: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } }
+                ]
+            }
+        },
+        ...(searchRegex ? [{
+            $match: {
+                $or: [
+                    { 'sellerAccount.products.asin': { $regex: searchRegex } },
+                    { 'sellerAccount.products.sku': { $regex: searchRegex } },
+                    { 'sellerAccount.products.itemName': { $regex: searchRegex } }
+                ]
+            }
+        }] : []),
+        ...tabTail({
+            all, page, limit,
+            sort: { 'sellerAccount.products.status': 1, 'sellerAccount.products.asin': 1 },
+            allSort: { 'sellerAccount.products.status': 1, 'sellerAccount.products.asin': 1, 'sellerAccount.products.sku': 1 },
+            extraFacets: {
+                inactiveCount: [
+                    { $match: { 'sellerAccount.products.status': { $regex: /^inactive$/i } } },
+                    { $count: 'total' }
+                ],
+                incompleteCount: [
+                    { $match: { 'sellerAccount.products.status': { $regex: /^incomplete$/i } } },
+                    { $count: 'total' }
+                ],
+                zeroAvailabilityCount: [
+                    { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $lte: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
+                    { $count: 'total' }
+                ]
+            },
+            project: {
+                _id: 0,
+                asin: '$sellerAccount.products.asin',
+                sku: '$sellerAccount.products.sku',
+                itemName: '$sellerAccount.products.itemName',
+                price: '$sellerAccount.products.price',
+                status: '$sellerAccount.products.status',
+                quantity: '$sellerAccount.products.quantity',
+                issues: { $ifNull: ['$sellerAccount.products.issues', []] }
+            }
+        })
+    ];
+
+    const { totalItems, products, result } = await runTabPipeline(pipeline, all);
+    if (all) effLimit = Math.max(totalItems, 1);
+    const isZeroAvailabilityRow = (p) => /^active$/i.test(p.status || '') && (p.quantity ?? 0) <= 0;
+    const inactiveTotal = all ? products.filter(p => /^inactive$/i.test(p.status || '')).length : (result?.inactiveCount[0]?.total || 0);
+    const incompleteTotal = all ? products.filter(p => /^incomplete$/i.test(p.status || '')).length : (result?.incompleteCount[0]?.total || 0);
+    const zeroAvailabilityTotal = all ? products.filter(isZeroAvailabilityRow).length : (result?.zeroAvailabilityCount[0]?.total || 0);
+
+    // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
+    const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
+    const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
+        User: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
+
+    const reviewsMap = new Map();
+    if (productReviews?.Products) {
+        productReviews.Products.forEach(p => {
+            const key = p.asin?.toUpperCase() || '';
+            if (pageAsinSet.has(key)) {
+                reviewsMap.set(key, { image: p.product_photos?.[0] || null });
+            }
+        });
+    }
+
+    // Map products to response format; for Active with qty 0, keep status Active and set issue to "0 availability"
+    let responseProducts = products.map(p => {
+        const statusLower = (p.status || '').toLowerCase();
+        const qty = p.quantity ?? 0;
+        const isZeroAvailability = statusLower === 'active' && qty <= 0;
+        const issues = isZeroAvailability ? ['This product has 0 availability (out of stock).'] : (Array.isArray(p.issues) ? p.issues : []);
+        const reviewData = reviewsMap.get(p.asin?.toUpperCase()) || {};
+        return {
+        asin: p.asin,
+        sku: p.sku,
+        title: p.itemName || '',
+        price: p.price || '0',
+        status: statusLower === 'inactive' ? 'Inactive' : statusLower === 'incomplete' ? 'Incomplete' : 'Active',
+        quantity: qty,
+        image: reviewData.image || null,
+        issues
+    };
+    });
+
+    responseProducts = await enrichFbaInChunks(responseProducts, {
+        userId: userObjectId,
+        country: Country,
+        region: Region,
+    });
+
+    const totalPages = Math.ceil(totalItems / effLimit);
+    const elapsed = Date.now() - startTime;
+    logger.info(`[v3-non-sellable] Completed in ${elapsed}ms - ${responseProducts.length} products (${inactiveTotal} inactive, ${incompleteTotal} incomplete, ${zeroAvailabilityTotal} 0 availability)`);
+
+    return {
+        products: responseProducts,
+        pagination: { page, limit: effLimit, totalItems, totalPages, hasMore: page < totalPages },
+        counts: { inactive: inactiveTotal, incomplete: incompleteTotal, zeroAvailability: zeroAvailabilityTotal },
+        country: Country,
+        region: Region
+    };
+
+};
+
+const getYourProductsNonSellableV3 = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const Region = req.region;
     const Country = req.country;
@@ -3776,136 +3936,8 @@ const getYourProductsNonSellableV3 = asyncHandler(async (req, res) => {
     const rawSearch = (req.query.search || '').toString().trim();
 
     try {
-        logger.info(`[v3-non-sellable] Getting Non-Sellable (Inactive+Incomplete) products for user ${userId}, page ${page}`);
-
-        const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
-        const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
-
-        // Non-sellable: Inactive, Incomplete, or Active with quantity 0 (0 availability)
-        const pipeline = [
-            { $match: { User: userObjectId } },
-            { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
-            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
-            { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            {
-                $match: {
-                    $or: [
-                        { 'sellerAccount.products.status': { $regex: /^(inactive|incomplete)$/i } },
-                        { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $lte: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } }
-                    ]
-                }
-            },
-            ...(searchRegex ? [{
-                $match: {
-                    $or: [
-                        { 'sellerAccount.products.asin': { $regex: searchRegex } },
-                        { 'sellerAccount.products.sku': { $regex: searchRegex } },
-                        { 'sellerAccount.products.itemName': { $regex: searchRegex } }
-                    ]
-                }
-            }] : []),
-            {
-                $facet: {
-                    count: [{ $count: 'total' }],
-                    inactiveCount: [
-                        { $match: { 'sellerAccount.products.status': { $regex: /^inactive$/i } } },
-                        { $count: 'total' }
-                    ],
-                    incompleteCount: [
-                        { $match: { 'sellerAccount.products.status': { $regex: /^incomplete$/i } } },
-                        { $count: 'total' }
-                    ],
-                    zeroAvailabilityCount: [
-                        { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $lte: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
-                        { $count: 'total' }
-                    ],
-                    products: [
-                        { $sort: { 'sellerAccount.products.status': 1, 'sellerAccount.products.asin': 1 } },
-                        { $skip: (page - 1) * limit },
-                        { $limit: limit },
-                        {
-                            $project: {
-                                _id: 0,
-                                asin: '$sellerAccount.products.asin',
-                                sku: '$sellerAccount.products.sku',
-                                itemName: '$sellerAccount.products.itemName',
-                                price: '$sellerAccount.products.price',
-                                status: '$sellerAccount.products.status',
-                                quantity: '$sellerAccount.products.quantity',
-                                issues: { $ifNull: ['$sellerAccount.products.issues', []] }
-                            }
-                        }
-                    ]
-                }
-            }
-        ];
-
-        const [result] = await Seller.aggregate(pipeline);
-        const totalItems = result?.count[0]?.total || 0;
-        const inactiveTotal = result?.inactiveCount[0]?.total || 0;
-        const incompleteTotal = result?.incompleteCount[0]?.total || 0;
-        const zeroAvailabilityTotal = result?.zeroAvailabilityCount[0]?.total || 0;
-        const products = result?.products || [];
-
-        // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
-        const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
-        const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
-            User: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
-
-        const reviewsMap = new Map();
-        if (productReviews?.Products) {
-            productReviews.Products.forEach(p => {
-                const key = p.asin?.toUpperCase() || '';
-                if (pageAsinSet.has(key)) {
-                    reviewsMap.set(key, { image: p.product_photos?.[0] || null });
-                }
-            });
-        }
-
-        // Map products to response format; for Active with qty 0, keep status Active and set issue to "0 availability"
-        let responseProducts = products.map(p => {
-            const statusLower = (p.status || '').toLowerCase();
-            const qty = p.quantity ?? 0;
-            const isZeroAvailability = statusLower === 'active' && qty <= 0;
-            const issues = isZeroAvailability ? ['This product has 0 availability (out of stock).'] : (Array.isArray(p.issues) ? p.issues : []);
-            const reviewData = reviewsMap.get(p.asin?.toUpperCase()) || {};
-            return {
-                asin: p.asin,
-                sku: p.sku,
-                title: p.itemName || '',
-                price: p.price || '0',
-                status: statusLower === 'inactive' ? 'Inactive' : statusLower === 'incomplete' ? 'Incomplete' : 'Active',
-                quantity: qty,
-                image: reviewData.image || null,
-                issues
-            };
-        });
-
-        responseProducts = await enrichProductsWithFbaInventory(responseProducts, {
-            userId: userObjectId,
-            country: Country,
-            region: Region,
-        });
-
-        const totalPages = Math.ceil(totalItems / limit);
-        const elapsed = Date.now() - startTime;
-        logger.info(`[v3-non-sellable] Completed in ${elapsed}ms - ${responseProducts.length} products (${inactiveTotal} inactive, ${incompleteTotal} incomplete, ${zeroAvailabilityTotal} 0 availability)`);
-
-        return res.status(200).json(
-            new ApiResponse(200, {
-                products: responseProducts,
-                pagination: { page, limit, totalItems, totalPages, hasMore: page < totalPages },
-                counts: { inactive: inactiveTotal, incomplete: incompleteTotal, zeroAvailability: zeroAvailabilityTotal },
-                country: Country,
-                region: Region
-            }, "Non-Sellable products retrieved")
-        );
-
+        const data = await buildNonSellableProductRows({ userId, region: Region, country: Country, page, limit, search: rawSearch });
+        return res.status(200).json(new ApiResponse(200, data, "Non-Sellable products retrieved"));
     } catch (error) {
         logger.error("[v3-non-sellable] Error:", error);
         return res.status(500).json(
@@ -3920,8 +3952,156 @@ const getYourProductsNonSellableV3 = asyncHandler(async (req, res) => {
  * 
  * Logic: Get Active products from Seller, exclude ASINs with A+ from APlusContent.
  */
-const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
+const buildWithoutAPlusProductRows = async ({ userId, region: Region, country: Country, page = 1, limit = 20, search = '', all = false }) => {
     const startTime = Date.now();
+    const rawSearch = (search || '').toString().trim();
+    let effLimit = limit; // an `all` build is one page holding every row
+    logger.info(`[v3-without-aplus] Getting products without A+ for user ${userId}, page ${page}`);
+
+    const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
+
+    // Get all ASINs with A+ (APPROVED or PUBLISHED)
+    const aPlusDoc = await APlusContent.findOne({
+        User: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('ApiContentDetails').lean();
+
+    const asinsWithAPlus = new Set();
+    if (aPlusDoc?.ApiContentDetails) {
+        aPlusDoc.ApiContentDetails.forEach(item => {
+            if (aplusStateOf(item.status) === 'present') {
+                asinsWithAPlus.add(item.Asins?.toUpperCase() || '');
+            }
+        });
+    }
+
+    // Get products that are NOT in the A+ set
+    // We use aggregation to filter products whose ASIN is NOT in the A+ set
+    const asinsWithAPlusList = Array.from(asinsWithAPlus);
+
+    const pipeline = [
+        { $match: { User: userObjectId } },
+        { $unwind: '$sellerAccount' },
+        { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+        { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
+        { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
+        // Sellable listings only (Active, with stock): the same population as the summary's
+        // "without A+" / "not targeted" product counts (shared/productCounts.js).
+        { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
+        // Filter out products with A+ content
+        {
+            $match: {
+                $expr: {
+                    $not: {
+                        $in: [{ $toUpper: '$sellerAccount.products.asin' }, asinsWithAPlusList]
+                    }
+                }
+            }
+        },
+        ...(searchRegex ? [{
+            $match: {
+                $or: [
+                    { 'sellerAccount.products.asin': { $regex: searchRegex } },
+                    { 'sellerAccount.products.sku': { $regex: searchRegex } },
+                    { 'sellerAccount.products.itemName': { $regex: searchRegex } }
+                ]
+            }
+        }] : []),
+        // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
+        // listing, so the rows, the tab count and the summary all count the same distinct products.
+        {
+            $group: {
+                _id: { $toUpper: '$sellerAccount.products.asin' },
+                asin: { $first: '$sellerAccount.products.asin' },
+                sku: { $first: '$sellerAccount.products.sku' },
+                skus: { $push: '$sellerAccount.products.sku' },
+                itemName: { $first: '$sellerAccount.products.itemName' },
+                price: { $first: '$sellerAccount.products.price' },
+                status: { $first: '$sellerAccount.products.status' },
+                quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
+                issueCount: { $first: '$sellerAccount.products.issueCount' },
+                issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
+            }
+        },
+        ...tabTail({ all, page, limit, sort: { _id: 1 }, project: { _id: 0, asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1 } })
+    ];
+
+    const { totalItems, products } = await runTabPipeline(pipeline, all);
+    if (all) effLimit = Math.max(totalItems, 1);
+
+    // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
+    const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
+    const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
+        User: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
+
+    const reviewsMap = new Map();
+    if (productReviews?.Products) {
+        productReviews.Products.forEach(p => {
+            const key = p.asin?.toUpperCase() || '';
+            if (pageAsinSet.has(key)) {
+                reviewsMap.set(key, { image: p.product_photos?.[0] || null });
+            }
+        });
+    }
+
+    // Real sales data: live finance, then a tagged one-day BuyBox figure
+    // (see buildAsinSalesMap).
+    const salesMap = await buildAsinSalesMap(userId, Region, Country);
+
+    // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
+    // these are Active products, so sellerAccount.products.issues is never populated for
+    // them; the precomputed productWiseError snapshot is the only real source of detail)
+    const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
+    const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
+    const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
+    const issueDetailMap = new Map();
+    productWiseErrorList.forEach(p => {
+        const k = (p.asin || '').toUpperCase();
+        if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
+    });
+
+    // Map to response format
+    const responseProducts = products.map(p => {
+        const key = p.asin?.toUpperCase() || '';
+        const rawIssues = Array.isArray(p.issues) ? p.issues : [];
+        return {
+        asin: p.asin,
+        sku: p.sku,
+        title: p.itemName || '',
+        price: p.price || '0',
+        status: p.status || 'Active',
+        quantity: p.quantity ?? 0,
+        image: reviewsMap.get(key)?.image || null,
+        sales: salesMap.has(key) ? salesMap.get(key).amount : null,
+        // 1 when the only source was a single-day BuyBox snapshot, so the UI
+        // can say so instead of implying a 30-day figure. null = unknown.
+        salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
+        issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
+        issueCount: p.issueCount || 0,
+        hasAPlus: false
+    };
+    });
+
+    const totalPages = Math.ceil(totalItems / effLimit);
+    const elapsed = Date.now() - startTime;
+    logger.info(`[v3-without-aplus] Completed in ${elapsed}ms - ${responseProducts.length} products`);
+
+    return {
+        products: responseProducts,
+        pagination: { page, limit: effLimit, totalItems, totalPages, hasMore: page < totalPages },
+        country: Country,
+        region: Region
+    };
+
+};
+
+const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const Region = req.region;
     const Country = req.country;
@@ -3930,167 +4110,8 @@ const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
     const rawSearch = (req.query.search || '').toString().trim();
 
     try {
-        logger.info(`[v3-without-aplus] Getting products without A+ for user ${userId}, page ${page}`);
-
-        const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
-        const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
-
-        // Get all ASINs with A+ (APPROVED or PUBLISHED)
-        const aPlusDoc = await APlusContent.findOne({
-            User: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('ApiContentDetails').lean();
-
-        const asinsWithAPlus = new Set();
-        if (aPlusDoc?.ApiContentDetails) {
-            aPlusDoc.ApiContentDetails.forEach(item => {
-                if (aplusStateOf(item.status) === 'present') {
-                    asinsWithAPlus.add(item.Asins?.toUpperCase() || '');
-                }
-            });
-        }
-
-        // Get products that are NOT in the A+ set
-        // We use aggregation to filter products whose ASIN is NOT in the A+ set
-        const asinsWithAPlusList = Array.from(asinsWithAPlus);
-
-        const pipeline = [
-            { $match: { User: userObjectId } },
-            { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
-            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
-            { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            // Sellable listings only (Active, with stock): the same population as the summary's
-            // "without A+" / "not targeted" product counts (shared/productCounts.js).
-            { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
-            // Filter out products with A+ content
-            {
-                $match: {
-                    $expr: {
-                        $not: {
-                            $in: [{ $toUpper: '$sellerAccount.products.asin' }, asinsWithAPlusList]
-                        }
-                    }
-                }
-            },
-            ...(searchRegex ? [{
-                $match: {
-                    $or: [
-                        { 'sellerAccount.products.asin': { $regex: searchRegex } },
-                        { 'sellerAccount.products.sku': { $regex: searchRegex } },
-                        { 'sellerAccount.products.itemName': { $regex: searchRegex } }
-                    ]
-                }
-            }] : []),
-            // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
-            // listing, so the rows, the tab count and the summary all count the same distinct products.
-            {
-                $group: {
-                    _id: { $toUpper: '$sellerAccount.products.asin' },
-                    asin: { $first: '$sellerAccount.products.asin' },
-                    sku: { $first: '$sellerAccount.products.sku' },
-                    skus: { $push: '$sellerAccount.products.sku' },
-                    itemName: { $first: '$sellerAccount.products.itemName' },
-                    price: { $first: '$sellerAccount.products.price' },
-                    status: { $first: '$sellerAccount.products.status' },
-                    quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
-                    issueCount: { $first: '$sellerAccount.products.issueCount' },
-                    issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
-                }
-            },
-            {
-                $facet: {
-                    count: [{ $count: 'total' }],
-                    products: [
-                        { $sort: { _id: 1 } },
-                        { $skip: (page - 1) * limit },
-                        { $limit: limit },
-                        {
-                            $project: {
-                                _id: 0,
-                                asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1
-                            }
-                        }
-                    ]
-                }
-            }
-        ];
-
-        const [result] = await Seller.aggregate(pipeline);
-        const totalItems = result?.count[0]?.total || 0;
-        const products = result?.products || [];
-
-        // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
-        const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
-        const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
-            User: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
-
-        const reviewsMap = new Map();
-        if (productReviews?.Products) {
-            productReviews.Products.forEach(p => {
-                const key = p.asin?.toUpperCase() || '';
-                if (pageAsinSet.has(key)) {
-                    reviewsMap.set(key, { image: p.product_photos?.[0] || null });
-                }
-            });
-        }
-
-        // Real sales data: live finance, then a tagged one-day BuyBox figure
-        // (see buildAsinSalesMap).
-        const salesMap = await buildAsinSalesMap(userId, Region, Country);
-
-        // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
-        // these are Active products, so sellerAccount.products.issues is never populated for
-        // them; the precomputed productWiseError snapshot is the only real source of detail)
-        const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
-        const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
-        const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
-        const issueDetailMap = new Map();
-        productWiseErrorList.forEach(p => {
-            const k = (p.asin || '').toUpperCase();
-            if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
-        });
-
-        // Map to response format
-        const responseProducts = products.map(p => {
-            const key = p.asin?.toUpperCase() || '';
-            const rawIssues = Array.isArray(p.issues) ? p.issues : [];
-            return {
-                asin: p.asin,
-                sku: p.sku,
-                title: p.itemName || '',
-                price: p.price || '0',
-                status: p.status || 'Active',
-                quantity: p.quantity ?? 0,
-                image: reviewsMap.get(key)?.image || null,
-                sales: salesMap.has(key) ? salesMap.get(key).amount : null,
-                // 1 when the only source was a single-day BuyBox snapshot, so the UI
-                // can say so instead of implying a 30-day figure. null = unknown.
-                salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
-                issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
-                issueCount: p.issueCount || 0,
-                hasAPlus: false
-            };
-        });
-
-        const totalPages = Math.ceil(totalItems / limit);
-        const elapsed = Date.now() - startTime;
-        logger.info(`[v3-without-aplus] Completed in ${elapsed}ms - ${responseProducts.length} products`);
-
-        return res.status(200).json(
-            new ApiResponse(200, {
-                products: responseProducts,
-                pagination: { page, limit, totalItems, totalPages, hasMore: page < totalPages },
-                country: Country,
-                region: Region
-            }, "Products without A+ retrieved")
-        );
-
+        const data = await buildWithoutAPlusProductRows({ userId, region: Region, country: Country, page, limit, search: rawSearch });
+        return res.status(200).json(new ApiResponse(200, data, "Products without A+ retrieved"));
     } catch (error) {
         logger.error("[v3-without-aplus] Error:", error);
         return res.status(500).json(
@@ -4105,8 +4126,160 @@ const getYourProductsWithoutAPlusV3 = asyncHandler(async (req, res) => {
  * 
  * Logic: Get distinct ASINs from ProductWiseSponsoredAdsItem, subtract from all products
  */
-const getYourProductsNotTargetedInAdsV3 = asyncHandler(async (req, res) => {
+const buildNotTargetedProductRows = async ({ userId, region: Region, country: Country, page = 1, limit = 20, search = '', all = false }) => {
     const startTime = Date.now();
+    const rawSearch = (search || '').toString().trim();
+    let effLimit = limit; // an `all` build is one page holding every row
+    logger.info(`[v3-not-targeted] Getting products not targeted in ads for user ${userId}, page ${page}`);
+
+    const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
+
+    // Get distinct ASINs targeted in ads (latest batch only)
+    // First find latest batchId
+    const latestItem = await ProductWiseSponsoredAdsItem.findOne({
+        userId: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('batchId').lean();
+
+    const asinsTargetedInAds = new Set();
+    if (latestItem?.batchId) {
+        // Get distinct ASINs for this batch using aggregation
+        const distinctAsins = await ProductWiseSponsoredAdsItem.aggregate([
+            { $match: { batchId: latestItem.batchId } },
+            { $group: { _id: { $toUpper: '$asin' } } },
+            { $project: { _id: 0, asin: '$_id' } }
+        ]);
+        distinctAsins.forEach(item => {
+            if (item.asin) asinsTargetedInAds.add(item.asin);
+        });
+    }
+
+    const asinsTargetedList = Array.from(asinsTargetedInAds);
+
+    // Get products that are NOT targeted in ads
+    const pipeline = [
+        { $match: { User: userObjectId } },
+        { $unwind: '$sellerAccount' },
+        { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
+        { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
+        { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
+        // Sellable listings only (Active, with stock): the same population as the summary's
+        // "without A+" / "not targeted" product counts (shared/productCounts.js).
+        { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
+        // Filter out products that ARE targeted
+        {
+            $match: {
+                $expr: {
+                    $not: {
+                        $in: [{ $toUpper: '$sellerAccount.products.asin' }, asinsTargetedList]
+                    }
+                }
+            }
+        },
+        ...(searchRegex ? [{
+            $match: {
+                $or: [
+                    { 'sellerAccount.products.asin': { $regex: searchRegex } },
+                    { 'sellerAccount.products.sku': { $regex: searchRegex } },
+                    { 'sellerAccount.products.itemName': { $regex: searchRegex } }
+                ]
+            }
+        }] : []),
+        // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
+        // listing, so the rows, the tab count and the summary all count the same distinct products.
+        {
+            $group: {
+                _id: { $toUpper: '$sellerAccount.products.asin' },
+                asin: { $first: '$sellerAccount.products.asin' },
+                sku: { $first: '$sellerAccount.products.sku' },
+                skus: { $push: '$sellerAccount.products.sku' },
+                itemName: { $first: '$sellerAccount.products.itemName' },
+                price: { $first: '$sellerAccount.products.price' },
+                status: { $first: '$sellerAccount.products.status' },
+                quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
+                issueCount: { $first: '$sellerAccount.products.issueCount' },
+                issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
+            }
+        },
+        ...tabTail({ all, page, limit, sort: { _id: 1 }, project: { _id: 0, asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1 } })
+    ];
+
+    const { totalItems, products } = await runTabPipeline(pipeline, all);
+    if (all) effLimit = Math.max(totalItems, 1);
+
+    // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
+    const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
+    const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
+        User: userObjectId,
+        country: Country,
+        region: Region
+    }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
+
+    const reviewsMap = new Map();
+    if (productReviews?.Products) {
+        productReviews.Products.forEach(p => {
+            const key = p.asin?.toUpperCase() || '';
+            if (pageAsinSet.has(key)) {
+                reviewsMap.set(key, { image: p.product_photos?.[0] || null });
+            }
+        });
+    }
+
+    // Real sales data: live finance, then a tagged one-day BuyBox figure
+    // (see buildAsinSalesMap).
+    const salesMap = await buildAsinSalesMap(userId, Region, Country);
+
+    // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
+    // these are Active products, so sellerAccount.products.issues is never populated for
+    // them; the precomputed productWiseError snapshot is the only real source of detail)
+    const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
+    const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
+    const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
+    const issueDetailMap = new Map();
+    productWiseErrorList.forEach(p => {
+        const k = (p.asin || '').toUpperCase();
+        if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
+    });
+
+    // Map to response format
+    const responseProducts = products.map(p => {
+        const key = p.asin?.toUpperCase() || '';
+        const rawIssues = Array.isArray(p.issues) ? p.issues : [];
+        return {
+        asin: p.asin,
+        sku: p.sku,
+        title: p.itemName || '',
+        price: p.price || '0',
+        status: p.status || 'Active',
+        quantity: p.quantity ?? 0,
+        image: reviewsMap.get(key)?.image || null,
+        sales: salesMap.has(key) ? salesMap.get(key).amount : null,
+        // 1 when the only source was a single-day BuyBox snapshot, so the UI
+        // can say so instead of implying a 30-day figure. null = unknown.
+        salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
+        issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
+        issueCount: p.issueCount || 0,
+        isTargetedInAds: false
+    };
+    });
+
+    const totalPages = Math.ceil(totalItems / effLimit);
+    const elapsed = Date.now() - startTime;
+    logger.info(`[v3-not-targeted] Completed in ${elapsed}ms - ${responseProducts.length} products`);
+
+    return {
+        products: responseProducts,
+        pagination: { page, limit: effLimit, totalItems, totalPages, hasMore: page < totalPages },
+        country: Country,
+        region: Region
+    };
+
+};
+
+const getYourProductsNotTargetedInAdsV3 = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const Region = req.region;
     const Country = req.country;
@@ -4115,171 +4288,8 @@ const getYourProductsNotTargetedInAdsV3 = asyncHandler(async (req, res) => {
     const rawSearch = (req.query.search || '').toString().trim();
 
     try {
-        logger.info(`[v3-not-targeted] Getting products not targeted in ads for user ${userId}, page ${page}`);
-
-        const userObjectId = require('mongoose').Types.ObjectId.createFromHexString(userId);
-        const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchRegex = rawSearch ? new RegExp(escapeRegex(rawSearch), 'i') : null;
-
-        // Get distinct ASINs targeted in ads (latest batch only)
-        // First find latest batchId
-        const latestItem = await ProductWiseSponsoredAdsItem.findOne({
-            userId: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('batchId').lean();
-
-        const asinsTargetedInAds = new Set();
-        if (latestItem?.batchId) {
-            // Get distinct ASINs for this batch using aggregation
-            const distinctAsins = await ProductWiseSponsoredAdsItem.aggregate([
-                { $match: { batchId: latestItem.batchId } },
-                { $group: { _id: { $toUpper: '$asin' } } },
-                { $project: { _id: 0, asin: '$_id' } }
-            ]);
-            distinctAsins.forEach(item => {
-                if (item.asin) asinsTargetedInAds.add(item.asin);
-            });
-        }
-
-        const asinsTargetedList = Array.from(asinsTargetedInAds);
-
-        // Get products that are NOT targeted in ads
-        const pipeline = [
-            { $match: { User: userObjectId } },
-            { $unwind: '$sellerAccount' },
-            { $match: { 'sellerAccount.region': Region, 'sellerAccount.country': Country } },
-            { $limit: 1 }, // one account per marketplace (some sellers hold a duplicate entry): the first, as everywhere else
-            { $unwind: { path: '$sellerAccount.products', preserveNullAndEmptyArrays: false } },
-            // Sellable listings only (Active, with stock): the same population as the summary's
-            // "without A+" / "not targeted" product counts (shared/productCounts.js).
-            { $match: { 'sellerAccount.products.status': { $regex: /^active$/i }, $expr: { $gt: [{ $ifNull: ['$sellerAccount.products.quantity', 0] }, 0] } } },
-            // Filter out products that ARE targeted
-            {
-                $match: {
-                    $expr: {
-                        $not: {
-                            $in: [{ $toUpper: '$sellerAccount.products.asin' }, asinsTargetedList]
-                        }
-                    }
-                }
-            },
-            ...(searchRegex ? [{
-                $match: {
-                    $or: [
-                        { 'sellerAccount.products.asin': { $regex: searchRegex } },
-                        { 'sellerAccount.products.sku': { $regex: searchRegex } },
-                        { 'sellerAccount.products.itemName': { $regex: searchRegex } }
-                    ]
-                }
-            }] : []),
-            // One row per PRODUCT (ASIN): A+ content and ad targeting belong to the product, not to a
-            // listing, so the rows, the tab count and the summary all count the same distinct products.
-            {
-                $group: {
-                    _id: { $toUpper: '$sellerAccount.products.asin' },
-                    asin: { $first: '$sellerAccount.products.asin' },
-                    sku: { $first: '$sellerAccount.products.sku' },
-                    skus: { $push: '$sellerAccount.products.sku' },
-                    itemName: { $first: '$sellerAccount.products.itemName' },
-                    price: { $first: '$sellerAccount.products.price' },
-                    status: { $first: '$sellerAccount.products.status' },
-                    quantity: { $sum: { $ifNull: ['$sellerAccount.products.quantity', 0] } },
-                    issueCount: { $first: '$sellerAccount.products.issueCount' },
-                    issues: { $first: { $ifNull: ['$sellerAccount.products.issues', []] } }
-                }
-            },
-            {
-                $facet: {
-                    count: [{ $count: 'total' }],
-                    products: [
-                        { $sort: { _id: 1 } },
-                        { $skip: (page - 1) * limit },
-                        { $limit: limit },
-                        {
-                            $project: {
-                                _id: 0,
-                                asin: 1, sku: 1, skus: 1, itemName: 1, price: 1, status: 1, quantity: 1, issueCount: 1, issues: 1
-                            }
-                        }
-                    ]
-                }
-            }
-        ];
-
-        const [result] = await Seller.aggregate(pipeline);
-        const totalItems = result?.count[0]?.total || 0;
-        const products = result?.products || [];
-
-        // Fetch real product photos for this page (same pattern as getYourProductsActiveV3)
-        const pageAsinSet = new Set(products.map(p => p.asin?.toUpperCase()).filter(Boolean));
-        const productReviews = pageAsinSet.size > 0 ? await NumberOfProductReviews.findOne({
-            User: userObjectId,
-            country: Country,
-            region: Region
-        }).sort({ createdAt: -1 }).select('Products.asin Products.product_photos').lean() : null;
-
-        const reviewsMap = new Map();
-        if (productReviews?.Products) {
-            productReviews.Products.forEach(p => {
-                const key = p.asin?.toUpperCase() || '';
-                if (pageAsinSet.has(key)) {
-                    reviewsMap.set(key, { image: p.product_photos?.[0] || null });
-                }
-            });
-        }
-
-        // Real sales data: live finance, then a tagged one-day BuyBox figure
-        // (see buildAsinSalesMap).
-        const salesMap = await buildAsinSalesMap(userId, Region, Country);
-
-        // Fetch precomputed short issue labels (cheap chunked read, not a live recompute -
-        // these are Active products, so sellerAccount.products.issues is never populated for
-        // them; the precomputed productWiseError snapshot is the only real source of detail)
-        const IssuesDataChunks = require('../../models/system/IssuesDataChunksModel.js');
-        const { getShortIssueLabels } = require('../../Services/Calculations/RecommendationService.js');
-        const productWiseErrorList = await IssuesDataChunks.getFieldData(userId, Country, Region, 'productWiseError');
-        const issueDetailMap = new Map();
-        productWiseErrorList.forEach(p => {
-            const k = (p.asin || '').toUpperCase();
-            if (k && pageAsinSet.has(k)) issueDetailMap.set(k, p);
-        });
-
-        // Map to response format
-        const responseProducts = products.map(p => {
-            const key = p.asin?.toUpperCase() || '';
-            const rawIssues = Array.isArray(p.issues) ? p.issues : [];
-            return {
-                asin: p.asin,
-                sku: p.sku,
-                title: p.itemName || '',
-                price: p.price || '0',
-                status: p.status || 'Active',
-                quantity: p.quantity ?? 0,
-                image: reviewsMap.get(key)?.image || null,
-                sales: salesMap.has(key) ? salesMap.get(key).amount : null,
-                // 1 when the only source was a single-day BuyBox snapshot, so the UI
-                // can say so instead of implying a 30-day figure. null = unknown.
-                salesWindowDays: salesMap.has(key) ? salesMap.get(key).windowDays : null,
-                issues: rawIssues.length > 0 ? rawIssues : getShortIssueLabels(issueDetailMap.get(key)),
-                issueCount: p.issueCount || 0,
-                isTargetedInAds: false
-            };
-        });
-
-        const totalPages = Math.ceil(totalItems / limit);
-        const elapsed = Date.now() - startTime;
-        logger.info(`[v3-not-targeted] Completed in ${elapsed}ms - ${responseProducts.length} products`);
-
-        return res.status(200).json(
-            new ApiResponse(200, {
-                products: responseProducts,
-                pagination: { page, limit, totalItems, totalPages, hasMore: page < totalPages },
-                country: Country,
-                region: Region
-            }, "Products not targeted in ads retrieved")
-        );
-
+        const data = await buildNotTargetedProductRows({ userId, region: Region, country: Country, page, limit, search: rawSearch });
+        return res.status(200).json(new ApiResponse(200, data, "Products not targeted in ads retrieved"));
     } catch (error) {
         logger.error("[v3-not-targeted] Error:", error);
         return res.status(500).json(
@@ -4577,6 +4587,10 @@ module.exports = {
     getYourProductsByStatusV2,
     // v3 highly optimized endpoints
     getYourProductsSummaryV3,
+    buildActiveProductRows,
+    buildNonSellableProductRows,
+    buildWithoutAPlusProductRows,
+    buildNotTargetedProductRows,
     getYourProductsActiveV3,
     // Exported for tests: the sales-source precedence is the thing worth pinning down.
     buildAsinSalesMap,

@@ -17,6 +17,7 @@ const RemovalReceipt = require('../../../models/inventory/RemovalReceiptModel.js
 const { getAsinFinanceForWindow } = require('../../Finance/AsinFinanceWindowService.js');
 const { getFBAReimbursementsData } = require('../../Finance/FBAReimbursementsService.js');
 const logger = require('../../../utils/Logger.js');
+const { shipmentDay } = require('../ShipmentValue.js');
 const { SUPPRESSED_SALES_LOOKBACK_DAYS, FBA_FEE_MIN_SNAPSHOT_GAP_DAYS } = require('./KpiRules.js');
 // The fee report has one row per SKU per store: only the account's own store counts.
 const { isOwnStoreRow } = require('../../inventory/FeeReportStore.js');
@@ -379,29 +380,48 @@ function buildInboundShortage(shipmentDoc, reimbursementsDoc) {
     const shipments = [];
     for (const s of shipmentDoc.shipmentData || []) {
         const lines = [];
+        // Lines Amazon received MORE of than the shipment listed (often the same product filed under a second
+        // SKU, e.g. the stickerless one). They offset a short line of the same product in openInboundShortages.
+        const surplus = [];
         for (const item of s.itemDetails || []) {
             const received = parseInt(item.QuantityReceived, 10) || 0;
-            const short = (parseInt(item.QuantityShipped, 10) || 0) - received;
-            if (short > 0) lines.push({ sku: String(item.SellerSKU || '').trim(), fnsku: String(item.FulfillmentNetworkSKU || '').trim(), short, received });
+            const shipped = parseInt(item.QuantityShipped, 10) || 0;
+            const short = shipped - received;
+            const sku = String(item.SellerSKU || '').trim();
+            const fnsku = String(item.FulfillmentNetworkSKU || '').trim();
+            if (short > 0) lines.push({ sku, fnsku, short, received });
+            else if (short < 0) surplus.push({ sku, fnsku, units: -short });
         }
         if (lines.length > 0) {
             shipments.push({
                 shipmentId: s.shipmentId || '',
                 shipmentName: s.shipmentName || '',
                 shipmentDate: s.shipmentDate ? new Date(s.shipmentDate).toISOString() : null,
-                lines
+                // The day it was created, read from the name the way the marketplace writes it
+                shipmentDay: shipmentDay(s.shipmentName, shipmentDoc.country, s.shipmentDate),
+                lines,
+                surplus
             });
         }
     }
     const reimbursedByFnsku = {};
+    // The same units with the day Amazon paid them: a payment can only be for a shipment that already existed.
+    const reimbursedEvents = {};
     for (const row of reimbursementsDoc?.data || []) {
         const reason = String(row?.reason || '').toLowerCase();
         if (reason !== 'lost_inbound' && reason !== 'damaged_inbound') continue;
         const fnsku = String(row.fnsku || '').trim();
         const units = Number(String(row.quantity_reimbursed_total ?? '0').replace(/[^0-9.-]/g, '')) || 0;
-        if (fnsku && units > 0) reimbursedByFnsku[fnsku] = (reimbursedByFnsku[fnsku] || 0) + units;
+        if (fnsku && units > 0) {
+            reimbursedByFnsku[fnsku] = (reimbursedByFnsku[fnsku] || 0) + units;
+            const at = Date.parse(row.approval_date || '');
+            (reimbursedEvents[fnsku] = reimbursedEvents[fnsku] || []).push({
+                units,
+                day: Number.isFinite(at) ? new Date(at).toISOString().slice(0, 10) : null
+            });
+        }
     }
-    return { fetchedAt: shipmentDoc.createdAt, shipments, reimbursedByFnsku, reimbursementsRead: !!reimbursementsDoc };
+    return { fetchedAt: shipmentDoc.createdAt, shipments, reimbursedByFnsku, reimbursedEvents, reimbursementsRead: !!reimbursementsDoc };
 }
 
 /**

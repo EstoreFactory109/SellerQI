@@ -18,6 +18,7 @@ import reimbursementSlice from '../slices/ReimbursementSlice.js'
 import ppcMetricsSlice from '../slices/PPCMetricsSlice.js'
 import ppcUnitsSoldSlice from '../slices/PPCUnitsSoldSlice.js'
 import ppcCampaignAnalysisSlice from '../slices/PPCCampaignAnalysisSlice.js'
+import exportsSlice from '../slices/exportsSlice.js'
 import marketplaceSlice, { sameMarketplace } from '../slices/marketplaceSlice.js'
 import { amazonMarketplaceCurrencies } from '../../utils/amazonAllowedCountries.js'
 
@@ -41,6 +42,8 @@ const appReducer = combineReducers({
   ppcUnitsSold: ppcUnitsSoldSlice,
   ppcCampaignAnalysis: ppcCampaignAnalysisSlice,
   marketplace: marketplaceSlice,
+  // Large exports are the seller's own, not a marketplace's: NOT in MARKETPLACE_SCOPED_SLICES.
+  exports: exportsSlice,
 });
 
 /**

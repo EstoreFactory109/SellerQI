@@ -80,6 +80,30 @@ describe('analyseDataCache', () => {
         expect(store.has(`analyse_data:dashboard-phase3:${U}:US:NA:null`)).toBe(false);
     });
 
+    it('the reimbursement summary keeps a separate slot per limit / page / category / summaryOnly', async () => {
+        const slot = async (query) => {
+            const out = await run(analyseDataCache(3600, 'reimbursement-summary'), { ...req, query });
+            out.res.json({ statusCode: 200, data: { q: JSON.stringify(query) } });
+            await new Promise((r) => setImmediate(r));
+        };
+        const base = `analyse_data:reimbursement-summary:${U}:US:NA:null`;
+        await slot({});
+        await slot({ limit: 'all' });
+        await slot({ page: '2', limit: '100', category: 'shipment' });
+        await slot({ summaryOnly: 'true' });
+        expect([...store.keys()].sort()).toEqual([
+            base,
+            `${base}:limitall`,
+            `${base}:limit100:page2:categoryshipment`,
+            `${base}:summaryOnlytrue`,
+        ].sort());
+        // an older cached 20-row answer under the plain key is not served to a limit=all request
+        store.set(base, '{"old":20}');
+        const hit = await run(analyseDataCache(3600, 'reimbursement-summary'), { ...req, query: { limit: 'all' } });
+        expect(JSON.parse(store.get(`${base}:limitall`))).toEqual({ q: '{"limit":"all"}' });
+        expect(hit.sent).toContain('"q"');
+    });
+
     it('does not keep a stand-in answer that a background rebuild will replace', async () => {
         const out = await run(analyseDataCache(3600, 'top-opportunities'), req);
         out.res.json({ statusCode: 200, data: { opportunities: [], preparing: true, awaitingRefresh: true } });

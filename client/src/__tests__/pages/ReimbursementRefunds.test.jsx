@@ -13,6 +13,8 @@ vi.mock('../../hooks/usePageData', () => ({
   useReimbursementData: () => ({ data: { summary: page.summary, reimbursements: [] }, loading: false, error: null }),
 }));
 vi.mock('../../Components/Marketplace/MarketplaceSwitcher.jsx', () => ({ default: () => null }));
+// The page asks for the default date window when the Dashboard has not loaded; here none is on record.
+vi.mock('../../config/axios.config.js', () => ({ default: { get: vi.fn(() => Promise.reject(new Error('no window'))) } }));
 
 import ReimbursementDashboard from '../../Pages/Dashboard/ReimbursementDashboard.jsx';
 
@@ -70,7 +72,8 @@ describe('Reimbursement page: refunds never returned', () => {
   it('says what the date window covers once, with no "18 months"', () => {
     page.summary = SUMMARY;
     renderPage();
-    expect(screen.getByText(/Lost, damaged and disposed items: last 30 days\. Short shipments and refund cases: every open case\./)).toBeTruthy();
+    // no window on record: the last 30 days, named with its dates (e.g. "Nov 9, 2026 - Dec 9, 2026")
+    expect(screen.getByText(/Lost, damaged and disposed items: \w{3} \d{1,2}, \d{4} - \w{3} \d{1,2}, \d{4}\. Short shipments and refund cases: every open case\./)).toBeTruthy();
     expect(screen.queryByText(/18 months/)).toBeNull();
   });
 

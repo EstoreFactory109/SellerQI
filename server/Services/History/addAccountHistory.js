@@ -1,6 +1,10 @@
 const AccountHistory = require('../../models/user-auth/AccountHistory.js')
 const dbConnect = require('../../config/dbConn.js')
 const logger = require('../../utils/Logger.js')
+const { loadSnapshotBreakdown } = require('./snapshotBreakdown.js')
+
+/** Issue totals count open tasks (see TaskCounts.js). Older snapshots have no countVersion. */
+const COUNT_VERSION_OPEN_TASKS = 2
 
 /**
  * Calculate the next Sunday at 23:59:59 UTC
@@ -26,7 +30,13 @@ const getNextSundayExpiry = () => {
     return nextSunday;
 }
 
-const addAccountHistory = async(userId, country, region, HealthScore, TotalProducts, ProductsWithIssues, TotalNumberOfIssues, TotalListings) => {
+/**
+ * @param {object} [extras]
+ * @param {number} [extras.ahrScore] - Amazon's Account Health Rating behind HealthScore
+ * @param {number} [extras.countVersion] - how the issue total was counted; defaults to open tasks (2).
+ *   Pass 0 when the total is something else, so the history page never compares it with open tasks.
+ */
+const addAccountHistory = async(userId, country, region, HealthScore, TotalProducts, ProductsWithIssues, TotalNumberOfIssues, TotalListings, extras = {}) => {
     try {
         logger.info("addAccountHistory called", {
             userId,
@@ -58,6 +68,33 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
 
         await dbConnect();
 
+        const countVersion = extras && extras.countVersion !== undefined ? extras.countVersion : COUNT_VERSION_OPEN_TASKS;
+        const ahrScore = Number(extras?.ahrScore);
+        // Built only when an entry is added (this runs daily; entries are weekly).
+        const newEntry = async (today, expireDate) => {
+            const entry = {
+                Date: today,
+                HealthScore: healthScoreStr,
+                TotalProducts: totalProductsNum,
+                TotalListings: totalListingsNum,
+                ProductsWithIssues: productsWithIssuesNum,
+                TotalNumberOfIssues: totalIssuesNum,
+                expireDate: expireDate
+            };
+            if (countVersion !== null && countVersion !== undefined) entry.countVersion = countVersion;
+            if (extras?.ahrScore !== undefined && extras?.ahrScore !== null && Number.isFinite(ahrScore)) entry.ahrScore = ahrScore;
+            // What the snapshot was made of, so the history page can show what rose or fell.
+            // Optional: a failed read still saves the totals.
+            const breakdown = countVersion === COUNT_VERSION_OPEN_TASKS
+                ? await loadSnapshotBreakdown(userId, country, region)
+                : null;
+            if (breakdown) {
+                entry.byCategory = breakdown.byCategory;
+                entry.topTypes = breakdown.topTypes;
+            }
+            return entry;
+        };
+
         const getAccountHistory = await AccountHistory.findOne({ User: userId, country: country, region: region });
         const today = new Date();
 
@@ -76,15 +113,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
                 User: userId,
                 country: country,
                 region: region,
-                accountHistory: [{
-                    Date: today,
-                    HealthScore: healthScoreStr,
-                    TotalProducts: totalProductsNum,
-                    TotalListings: totalListingsNum,
-                    ProductsWithIssues: productsWithIssuesNum,
-                    TotalNumberOfIssues: totalIssuesNum,
-                    expireDate: expireDate
-                }]
+                accountHistory: [await newEntry(today, expireDate)]
             });
         
             if (!createAccountHistory) {
@@ -113,15 +142,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
             // Set expiry to next Sunday at 23:59:59 UTC
             const expireDate = getNextSundayExpiry();
 
-            getAccountHistory.accountHistory = [{
-                Date: today,
-                HealthScore: healthScoreStr,
-                TotalProducts: totalProductsNum,
-                    TotalListings: totalListingsNum,
-                ProductsWithIssues: productsWithIssuesNum,
-                TotalNumberOfIssues: totalIssuesNum,
-                expireDate: expireDate
-            }];
+            getAccountHistory.accountHistory = [await newEntry(today, expireDate)];
 
             await getAccountHistory.save();
             logger.info("First history entry added to existing record", { userId, country, region });
@@ -146,15 +167,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
             const expireDate = getNextSundayExpiry();
 
             // Replace invalid entries with a new valid entry
-            getAccountHistory.accountHistory = [{
-                Date: today,
-                HealthScore: healthScoreStr,
-                TotalProducts: totalProductsNum,
-                    TotalListings: totalListingsNum,
-                ProductsWithIssues: productsWithIssuesNum,
-                TotalNumberOfIssues: totalIssuesNum,
-                expireDate: expireDate
-            }];
+            getAccountHistory.accountHistory = [await newEntry(today, expireDate)];
 
             await getAccountHistory.save();
             logger.info("First history entry added after fixing invalid entries", { userId, country, region });
@@ -168,15 +181,7 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
             // Set expiry to next Sunday at 23:59:59 UTC
             const expireDate = getNextSundayExpiry();
             
-            const newHistory = {
-                Date: today,
-                HealthScore: healthScoreStr,
-                TotalProducts: totalProductsNum,
-                    TotalListings: totalListingsNum,
-                ProductsWithIssues: productsWithIssuesNum,
-                TotalNumberOfIssues: totalIssuesNum,
-                expireDate: expireDate
-            };
+            const newHistory = await newEntry(today, expireDate);
 
             getAccountHistory.accountHistory.push(newHistory);
 
@@ -215,4 +220,4 @@ const addAccountHistory = async(userId, country, region, HealthScore, TotalProdu
     }
 }
 
-module.exports = { addAccountHistory }
+module.exports = { addAccountHistory, COUNT_VERSION_OPEN_TASKS }

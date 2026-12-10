@@ -4,6 +4,7 @@ import * as ExcelJS from 'exceljs';
 import Papa from 'papaparse';
 import { saveAs } from 'file-saver';
 import { Download, ChevronDown, FileText, FileSpreadsheet, Loader2 } from 'lucide-react';
+import BackgroundExportDialog from '../Exports/BackgroundExportDialog.jsx';
 
 const DownloadReport = ({ 
     data, 
@@ -11,11 +12,46 @@ const DownloadReport = ({
     buttonText = 'Export',
     buttonClass = '',
     showIcon = true,
-    prepareDataFunc = null
+    prepareDataFunc = null,
+    // One line at the top of the menu saying what the file holds (which cards, which dates)
+    description = '',
+    // Optional: lets a very large export be built by the server instead of in this browser tab.
+    // { estimatedRows, threshold, start(format) => Promise<{ ok, error? }> } (see useBackgroundExport).
+    // Below the threshold, or when absent, the export is built here exactly as before.
+    backgroundExport = null
 }) => {
     const [showDownloadOptions, setShowDownloadOptions] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
+    const [pendingFormat, setPendingFormat] = useState(null);
+    const [backgroundStarting, setBackgroundStarting] = useState(false);
+    const [backgroundError, setBackgroundError] = useState('');
     const downloadRef = useRef(null);
+
+    const goesToBackground = Boolean(backgroundExport) && (backgroundExport.estimatedRows || 0) >= (backgroundExport.threshold || 0);
+
+    const confirmBackgroundExport = async () => {
+        if (!pendingFormat || backgroundStarting) return;
+        setBackgroundStarting(true);
+        setBackgroundError('');
+        try {
+            const result = await backgroundExport.start(pendingFormat);
+            if (result && result.ok) {
+                setPendingFormat(null);
+            } else {
+                setBackgroundError((result && result.error) || 'We could not start this report. Please try again.');
+            }
+        } catch {
+            setBackgroundError('We could not start this report. Please try again.');
+        } finally {
+            setBackgroundStarting(false);
+        }
+    };
+
+    const closeBackgroundDialog = () => {
+        if (backgroundStarting) return;
+        setPendingFormat(null);
+        setBackgroundError('');
+    };
 
     useEffect(() => {
         function handleClickOutside(e) {
@@ -41,6 +77,7 @@ const DownloadReport = ({
     const downloadExcel = async () => {
         if (isExporting) return;
         setShowDownloadOptions(false);
+        if (goesToBackground) { setPendingFormat('xlsx'); return; }
         setIsExporting(true);
         try {
             const exportData = await prepareExportData();
@@ -115,6 +152,7 @@ const DownloadReport = ({
     const downloadCSV = async () => {
         if (isExporting) return;
         setShowDownloadOptions(false);
+        if (goesToBackground) { setPendingFormat('csv'); return; }
         setIsExporting(true);
         try {
             const exportData = await prepareExportData();
@@ -177,8 +215,13 @@ const DownloadReport = ({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute top-full right-0 mt-2 z-50 bg-[#151922] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden min-w-[162px]"
+                            className={`absolute top-full right-0 mt-2 z-50 bg-[#151922] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden ${description ? 'w-[300px]' : 'min-w-[162px]'}`}
                         >
+                            {description && (
+                                <p className="px-3 py-2.5 text-xs leading-snug text-[#9AA4B2] bg-[#1B202A] border-b border-[#2E3542]" data-testid="export-description">
+                                    {description}
+                                </p>
+                            )}
                             <div className="py-1">
                                 <button
                                     className="w-full flex items-center gap-2 px-3 py-2 text-[#D5DAE1] hover:bg-[#1B202A] transition-colors duration-200"
@@ -199,6 +242,14 @@ const DownloadReport = ({
                     )}
                 </AnimatePresence>
             </div>
+            <BackgroundExportDialog
+                format={pendingFormat}
+                estimatedRows={backgroundExport ? backgroundExport.estimatedRows : 0}
+                starting={backgroundStarting}
+                error={backgroundError}
+                onConfirm={confirmBackgroundExport}
+                onCancel={closeBackgroundDialog}
+            />
         </>
     );
 };

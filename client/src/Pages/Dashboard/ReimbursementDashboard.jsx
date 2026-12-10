@@ -11,6 +11,8 @@ import { reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
 import { PageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS, TabPills } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
+import useDashboardWindow from '../../hooks/useDashboardWindow.js';
+import { formatWindowLabel } from '../../utils/dateUtils.js';
 
 const ReimbursementDashboard = () => {
   const currency = useSelector(state => state.currency?.currency) || '$';
@@ -109,14 +111,14 @@ const ReimbursementDashboard = () => {
 
   // The window the Dashboard is showing: the last 30 days by default, or the picked range (same rule
   // and same helper as the Dashboard's "Money Amazon Owes You" card).
-  const calendarMode = useSelector((state) => state.Dashboard?.DashBoardInfo?.calendarMode);
-  const windowStart = useSelector((state) => state.Dashboard?.DashBoardInfo?.startDate);
-  const windowEnd = useSelector((state) => state.Dashboard?.DashBoardInfo?.endDate);
-  const { picked: rangePicked, inWindow } = useMemo(
+  // The Dashboard's window or the picked range, or (this page opened before the Dashboard) the same default
+  // window fetched on its own: the dates the top bar shows are the dates counted here.
+  const { calendarMode, startDate: windowStart, endDate: windowEnd } = useDashboardWindow();
+  const { inWindow, startDate: countedStart, endDate: countedEnd } = useMemo(
     () => reimbursementWindowFilter({ calendarMode, startDate: windowStart, endDate: windowEnd }),
     [calendarMode, windowStart, windowEnd]
   );
-  const windowLabel = rangePicked ? `${String(windowStart).slice(0, 10)} to ${String(windowEnd).slice(0, 10)}` : 'last 30 days';
+  const windowLabel = countedStart && countedEnd ? formatWindowLabel(countedStart, countedEnd) : 'last 30 days';
   const filterByWindow = (data, dateField = 'date') => (Array.isArray(data) ? data.filter((item) => inWindow(item[dateField])) : []);
 
   // Export to CSV - includes summary totals and all table data
@@ -148,7 +150,7 @@ const ReimbursementDashboard = () => {
     const shipmentData = summary?.feeProtector?.backendShipmentItems?.data || [];
     if (shipmentData.length > 0) {
       csvRows.push('SHIPMENT DISCREPANCY DETAILS');
-      csvRows.push('Date,Shipment ID,Shipment Name,ASIN,SKU,Shipped,Received,Discrepancy,Expected Amount');
+      csvRows.push('Date,Shipment ID,Shipment Name,ASIN,SKU,Shipped,Units Received,Already Reimbursed,Discrepancy,Expected Amount');
       shipmentData.forEach(item => {
         csvRows.push([
           formatDate(item.date),
@@ -158,6 +160,7 @@ const ReimbursementDashboard = () => {
           `"${(item.sku || '').replace(/"/g, '""')}"`,
           item.quantityShipped || 0,
           item.quantityReceived || 0,
+          item.unitsReimbursed || 0,
           item.discrepancyUnits || 0,
           (item.expectedAmount || 0).toFixed(2)
         ].join(','));
@@ -704,7 +707,7 @@ const ReimbursementDashboard = () => {
                             <th className="text-left">ASIN</th>
                             <th className="text-left">SKU</th>
                             <th className="text-left">Shipped</th>
-                            <th className="text-left">Received</th>
+                            <th className="text-left">Units received</th>
                             <th className="text-left">Discrepancy</th>
                             <th className="text-left">Expected Amount</th>
                           </tr>
@@ -718,8 +721,22 @@ const ReimbursementDashboard = () => {
                               <td className="text-[0.8125rem] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                               <td className="text-[0.8125rem] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                               <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityShipped || 0}</td>
-                              <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityReceived || 0}</td>
-                              <td className="text-[0.8125rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.discrepancyUnits || 0}</td>
+                              <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>
+                                {item.quantityReceived || 0}
+                                {item.unitsOnOtherSku > 0 && (
+                                  <div className="text-[0.6875rem] font-normal" style={{ color: COLORS.textMuted }}>
+                                    incl. {item.unitsOnOtherSku} received on another SKU of this product
+                                  </div>
+                                )}
+                              </td>
+                              <td className="text-[0.8125rem] font-semibold align-top" style={{ color: '#F2686C' }}>
+                                {item.discrepancyUnits || 0}
+                                {item.unitsReimbursed > 0 && (
+                                  <div className="text-[0.6875rem] font-normal" style={{ color: COLORS.textMuted }}>
+                                    {item.unitsReimbursed} more short, already reimbursed (not counted)
+                                  </div>
+                                )}
+                              </td>
                               <td className="text-[0.8125rem] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
                             </tr>
                           ))}

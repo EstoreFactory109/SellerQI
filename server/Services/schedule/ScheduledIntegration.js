@@ -2529,7 +2529,8 @@ class ScheduledIntegration {
                 totalProducts,
                 numberOfProductsWithIssues,
                 totalIssues,
-                productCounts.listings
+                productCounts.listings,
+                { ahrScore: getAnalyseData.message.AccountData?.getAccountHealthPercentge?.ahrScore }
             );
 
             if (!addAccountHistoryData) {
@@ -4641,7 +4642,8 @@ class ScheduledIntegration {
                         const healthScore = analysisResult.message.AccountData?.getAccountHealthPercentge?.Percentage || 0;
                         const histCounts = summarizeProducts(dd.TotalProduct);
                         await addAccountHistory(userId, Country, Region, healthScore,
-                            histCounts.products, dd.numberOfProductsWithIssues ?? (dd.productWiseError?.length || 0), totalIssues, histCounts.listings);
+                            histCounts.products, dd.numberOfProductsWithIssues ?? (dd.productWiseError?.length || 0), totalIssues, histCounts.listings,
+                            { ahrScore: analysisResult.message.AccountData?.getAccountHealthPercentge?.ahrScore });
                     }
                 }
             } catch (historyError) {
@@ -4834,7 +4836,10 @@ class ScheduledIntegration {
             const productsWithErrors = (issuesSlice.counts && issuesSlice.counts.failed) || 0;
             await addAccountHistory(
                 userId, country, region,
-                healthPercentage, totalProducts, productsWithErrors, totalServicesFailed, totalListings
+                healthPercentage, totalProducts, productsWithErrors, totalServicesFailed, totalListings,
+                // This total is failed services, not open tasks: version 0 marks it as not comparable
+                // (an entry without a version is judged by its date and would pass for open tasks).
+                { countVersion: 0 }
             );
         } catch (historyError) {
             logger.error('[ScheduledIntegration:FinalizePhase:Sliced] Account history error', { error: historyError?.message });

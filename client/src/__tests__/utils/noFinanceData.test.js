@@ -52,9 +52,9 @@ describe('Profitability KPI row', () => {
     });
   });
 
-  it('formats real values as before', () => {
+  it('formats real values with a thousands separator, like the Dashboard', () => {
     const row = buildProfitabilityRow1(withData);
-    expect(row.map((c) => c.value)).toEqual(['$1000.00', '1,234', '$250.50', '$749.50']);
+    expect(row.map((c) => c.value)).toEqual(['$1,000.00', '1,234', '$250.50', '$749.50']);
     expect(row.some((c) => c.noData)).toBe(false);
     expect(row[0].isExpandable).toBe(true);
     expect(row[2].isExpandable).toBe(true);
@@ -63,6 +63,14 @@ describe('Profitability KPI row', () => {
   it('keeps a real 0 as $0.00', () => {
     const row = buildProfitabilityRow1({ ...withData, totalSales: 0, totalUnitsSold: 0, totalExpenses: 0, netProfit: 0 });
     expect(row.map((c) => c.value)).toEqual(['$0.00', '0', '$0.00', '$0.00']);
+  });
+
+  it('the report\'s figures read like the Dashboard ($35,138.53, not $35138.53)', () => {
+    const row = buildProfitabilityRow1({ ...withData, totalSales: 35138.53, totalExpenses: 28829.71, netProfit: 6308.82 });
+    expect(row[0].value).toBe('$35,138.53');
+    expect(row[2].value).toBe('$28,829.71');
+    expect(row[3].value).toBe('$6,308.82');
+    expect(formatKpiAmount(1234567.8, '€')).toBe('€1,234,567.80');
   });
 
   it('formatKpiAmount is null-aware', () => {

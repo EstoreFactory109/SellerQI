@@ -34,6 +34,7 @@ import usePreviousPeriod from '../../hooks/usePreviousPeriod.js'
 import { pctChange } from '../../utils/previousPeriod.js'
 import { resolveProfitabilityQueryDates } from '../../utils/profitabilityDateRange.js'
 import { healthDataMissing, healthWord, healthSummary } from '../../utils/healthLabels.js'
+import { AHR_EXPLANATION, ratingText } from '../../utils/accountHistory.js';
 import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js'
 
 /**
@@ -92,6 +93,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
             <DownloadReport
               buttonText="Export report"
               filename="SellerQI_All_Marketplaces"
+              description="One column per marketplace, each in its own currency, plus combined totals in USD. The same figures as the cards on this page."
               showIcon={false}
               buttonClass="flex items-center gap-2 px-[12.6px] py-[8.1px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
               prepareDataFunc={() => {
@@ -520,6 +522,8 @@ const DashboardContent = () => {
   // Everything below reuses values already computed above — no new fetches, no invented numbers.
 
   const healthPercentage = dashboardInfo?.accountHealthPercentage?.Percentage || 0;
+  // Amazon's own rating (0-1000); the percentage is only the band it falls in.
+  const healthAhrScore = dashboardInfo?.accountHealthPercentage?.ahrScore;
   const healthStatusRaw = dashboardInfo?.accountHealthPercentage?.status || 'POOR';
   const healthPillStatus = (healthStatusRaw === 'GOOD' || healthStatusRaw === 'Healthy')
     ? STATUS.GOOD
@@ -876,6 +880,7 @@ const DashboardContent = () => {
 
     rows.push(['Account Health', 'Status', pillLabel(healthPillStatus)]);
     rows.push(['Account Health', 'Score', `${healthPercentage}%`]);
+    if (Number.isFinite(Number(healthAhrScore)) && healthAhrScore !== null) rows.push(['Account Health', 'Amazon rating (0-1000)', String(healthAhrScore)]);
     rows.push(['Account Health', 'Summary', healthSummary(healthLevel, healthMissing)]);
     rows.push(['Account Health', 'Open issues', `${totalIssues.toLocaleString()} open issues (the same list as Tasks)`]);
     rows.push(['Potential Profit Impact', 'De-duplicated estimate from open tasks', formatFullCurrency(taskRecoverableAmount)]);
@@ -948,6 +953,7 @@ const DashboardContent = () => {
               <DownloadReport
                 buttonText="Export report"
                 filename="SellerQI_Dashboard_Summary"
+                description={`The cards on this page (Money Amazon Owes You, Wasted Ad Spend, Sales & Profit, Account Health, Potential Profit Impact), the top things to fix, and where your money goes, for ${selectedPeriod}. The first rows of the file name the period.`}
                 showIcon={false}
                 buttonClass="flex items-center gap-2 px-[12.6px] py-[8.1px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
                 prepareDataFunc={prepareDashboardExportData}
@@ -1091,7 +1097,7 @@ const DashboardContent = () => {
 
             <StatCard
               label="Account Health"
-              tooltip={`Amazon-facing risk · Current. ${healthSummary(healthLevel, healthMissing)}`}
+              tooltip={`Amazon-facing risk · Current. ${healthMissing ? '' : `Amazon health rating ${ratingText(healthPercentage, healthAhrScore)}. ${AHR_EXPLANATION} `}${healthSummary(healthLevel, healthMissing)}`}
               icon={HeartPulse}
               tone={healthPillStatus === STATUS.GOOD ? 'good' : healthPillStatus === STATUS.WATCH ? 'watch' : 'bad'}
               loading={!isPhase2Complete}

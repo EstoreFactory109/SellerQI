@@ -7,7 +7,7 @@ const { getProductWiseFBAData: getAllStoresFBAData } = require('../inventory/Pro
 const { ownStoreRows } = require('../inventory/FeeReportStore.js');
 const { buildInboundShortage } = require('./kpi/KpiInputs.js');
 const { openInboundShortages } = require('./kpi/Wave1Detectors.js');
-const { feeByFnsku, priceBySku, unitClaimValue } = require('./ShipmentValue.js');
+const { feeByFnsku, priceBySku, asinBySku, unitClaimValue } = require('./ShipmentValue.js');
 
 // The fee report holds a row per SKU for every store of the region (a US account also gets its CA
 // and MX rows, in their own currencies). Every calculation here reads only the account's own store,
@@ -212,7 +212,7 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
             logger.warn(`Shipment discrepancy: FBA reimbursements unavailable, counting every short unit: ${error.message}`);
             return null;
         });
-        const openShipments = openInboundShortages(buildInboundShortage(shipmentData, reimbursementsDoc));
+        const openShipments = openInboundShortages(buildInboundShortage(shipmentData, reimbursementsDoc), { asinBySku: asinBySku(sellerAccount.products) });
 
         openShipments.forEach(shipment => {
             shipment.lines.forEach(line => {
@@ -234,14 +234,20 @@ const calculateShipmentDiscrepancy = async (userId, country, region) => {
                 // Refunds system only saves records with ExpectedAmount >= 0
                 if (discrepancy > 0 && reimbursementAmount > 0) {
                     calculations.push({
-                        date: extractDateFromShipmentName(shipment.shipmentName),
+                        // The day the shipment was created, read from its name the way the marketplace writes it
+                        // (a US name is month/day). Only when no date can be read does it fall back to today.
+                        date: shipment.shipmentDay || extractDateFromShipmentName(shipment.shipmentName),
                         shipmentId: shipment.shipmentId || '',
                         shipmentName: shipment.shipmentName || '',
                         sellerSKU: sellerSKU,
                         fnsku: fnsku,
                         quantityShipped: quantityShipped,
+                        // Units Amazon checked in, including extra units it received on another SKU of the same product
                         quantityReceived: quantityReceived,
+                        // Units still unpaid; `unitsReimbursed` are short units Amazon already paid for
                         discrepancy: discrepancy,
+                        unitsReimbursed: line.covered || 0,
+                        unitsOnOtherSku: line.netted || 0,
                         productPrice: parseFloat(productPrice.toFixed(2)),
                         estimatedFees: parseFloat(estimatedFees.toFixed(2)),
                         actualAmount: parseFloat(actualAmount.toFixed(2)),

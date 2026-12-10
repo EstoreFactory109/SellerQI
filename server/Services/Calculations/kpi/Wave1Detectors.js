@@ -20,7 +20,7 @@
 
 const { rowDay, shiftDay, newestRowDay, isAdsDataStale } = require('../AdsSignals.js');
 const R = require('./KpiRules.js');
-const { priceBySku, unitClaimValue } = require('../ShipmentValue.js');
+const { priceBySku, asinBySku, lineAsin, unitClaimValue } = require('../ShipmentValue.js');
 const { receiptKey, isReturnShippedLine, receiptsByKey, linesAwaitingConfirmation } = require('./RemovalReceipts.js');
 
 const PENDING = 'pending';
@@ -503,22 +503,67 @@ function detectLostDamagedUnreimbursed({ lostDamaged, productsByAsin = new Map()
 }
 
 /**
- * The short lines Amazon has not paid for yet: inbound reimbursements (by FNSKU) are matched to
- * the oldest shipment first. One rule for the shortage tasks and the Reimbursement page.
- * @returns {{ shipmentId, shipmentName, shipmentDate, lines: { sku, fnsku, short, received, open }[] }[]}
+ * The short lines Amazon has not paid for yet, oldest shipment first. One rule for the shortage tasks and the
+ * Reimbursement page.
+ * 1. Extra units Amazon received on another line of the same shipment for the SAME PRODUCT (same ASIN: the unit was
+ *    filed under a second SKU, e.g. the stickerless one) count as received. Amazon calls such a shipment complete
+ *    ("No discrepancies found"). Extra units of a different product do not offset a shortage.
+ * 2. Inbound reimbursements (by FNSKU) are matched to the oldest shipment first, and only a payment dated on or
+ *    after the shipment's creation can be for it (without payment dates, every payment counts as before).
+ * @param {object} inboundShortage - buildInboundShortage(...)
+ * @param {{ asinBySku?: Map<string,string> }} [opts] - ASIN by SKU from the seller's products
+ * @returns {{ shipmentId, shipmentName, shipmentDate, shipmentDay, lines: { sku, fnsku, short, received, netted, covered, open }[] }[]}
+ *   per line: `short` = units still short after offsetting, `received` = received + offset units, `netted` = units
+ *   offset by another SKU of the same product, `covered` = units already reimbursed, `open` = short - covered.
  */
-function openInboundShortages(inboundShortage) {
-    const credit = { ...(inboundShortage?.reimbursedByFnsku || {}) };
+function openInboundShortages(inboundShortage, { asinBySku = new Map() } = {}) {
+    const flat = { ...(inboundShortage?.reimbursedByFnsku || {}) };
+    const events = {};
+    for (const [fnsku, list] of Object.entries(inboundShortage?.reimbursedEvents || {})) {
+        events[fnsku] = list.map((e) => ({ ...e })).sort((x, y) => String(x.day || '').localeCompare(String(y.day || '')));
+    }
+    const dated = Object.keys(events).length > 0;
+    const when = (s) => s.shipmentDay || String(s.shipmentDate || '').slice(0, 10);
     const shipments = [...(inboundShortage?.shipments || [])]
-        .sort((x, y) => String(x.shipmentDate || '').localeCompare(String(y.shipmentDate || '')));
+        .sort((x, y) => when(x).localeCompare(when(y)));
+
+    // Units a shipment's payment can still draw on for this FNSKU (a payment dated before the shipment cannot).
+    const takeCredit = (fnsku, want, day) => {
+        if (want <= 0) return 0;
+        if (!dated) {
+            const got = Math.min(want, flat[fnsku] || 0);
+            if (got > 0) flat[fnsku] -= got;
+            return got;
+        }
+        let got = 0;
+        for (const e of events[fnsku] || []) {
+            if (got >= want) break;
+            if (e.units <= 0) continue;
+            if (e.day && day && e.day < day) continue; // paid before this shipment existed
+            const t = Math.min(want - got, e.units);
+            e.units -= t;
+            got += t;
+        }
+        return got;
+    };
+
     const out = [];
     for (const s of shipments) {
+        const spare = {};
+        for (const x of s.surplus || []) {
+            const asin = lineAsin(x.sku, x.fnsku, asinBySku);
+            if (asin) spare[asin] = (spare[asin] || 0) + x.units;
+        }
         const lines = [];
         for (const line of s.lines) {
-            const covered = Math.min(line.short, credit[line.fnsku] || 0);
-            if (covered > 0) credit[line.fnsku] -= covered;
-            const open = line.short - covered;
-            if (open > 0) lines.push({ ...line, open });
+            const asin = lineAsin(line.sku, line.fnsku, asinBySku);
+            const netted = asin && spare[asin] > 0 ? Math.min(line.short, spare[asin]) : 0;
+            if (netted > 0) spare[asin] -= netted;
+            const short = line.short - netted;
+            if (short <= 0) continue;
+            const covered = takeCredit(line.fnsku, short, when(s));
+            const open = short - covered;
+            if (open > 0) lines.push({ ...line, short, received: line.received + netted, netted, covered, open });
         }
         if (lines.length > 0) out.push({ ...s, lines });
     }
@@ -541,7 +586,7 @@ function detectInboundShortage({ inboundShortage, products = [], now }) {
     const fees = inboundShortage.feeByFnsku || {};
 
     const tasks = [];
-    for (const s of openInboundShortages(inboundShortage)) {
+    for (const s of openInboundShortages(inboundShortage, { asinBySku: asinBySku(products) })) {
         let units = 0;
         let value = 0;
         // What Amazon received on the lines still unpaid, so the task can say "you sent X,

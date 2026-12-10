@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { 
   Send, 
   CheckCircle,
@@ -10,15 +11,20 @@ import {
 } from 'lucide-react';
 import axiosInstance from '../../../config/axios.config';
 import { SetHead } from '../SettingsUi.jsx';
+import { supportPrefill, openChat } from '../../../utils/supportPrefill.js';
 
 const Support = ({ consultationPath = '/seller-central-checker/consultation' }) => {
+  // The signed-in seller's name and email, so the form does not ask for what the app already knows.
+  const user = useSelector((state) => state.Auth?.user);
+  const prefill = supportPrefill(user);
   const [form, setForm] = useState({ 
-    name: '', 
-    email: '', 
+    name: prefill.name, 
+    email: prefill.email, 
     subject: '', 
     message: '', 
     helpType: '' 
   });
+  const [chatBlocked, setChatBlocked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -40,6 +46,17 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
       setError('');
     }
   };
+
+  // The user can finish loading after the form is shown: fill the name and email in then, but never over
+  // something the seller has already typed.
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      name: f.name || prefill.name,
+      email: f.email || prefill.email,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill.name, prefill.email]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -85,7 +102,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
       if (response.status === 201) {
         setSubmitted(true);
         // Reset form
-        setForm({ name: '', email: '', subject: '', message: '', helpType: '' });
+        setForm({ name: prefill.name, email: prefill.email, subject: '', message: '', helpType: '' });
       }
     } catch (error) {
       console.error('Error submitting support ticket:', error);
@@ -126,6 +143,43 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
 
   return (
     <div className="space-y-4">
+      {/* Which way to get help: one place that says when to use each */}
+      <div className="bbs-card" data-testid="help-options">
+        <SetHead
+          title="How would you like help?"
+          subtitle="Pick the one that fits. They all reach the SellerQI team."
+        />
+        <div className="bbs-body">
+          <div className="grid md:grid-cols-3 gap-3">
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Chat with us</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">For a quick question while you are in the app.</p>
+              <button
+                type="button"
+                onClick={() => setChatBlocked(!openChat())}
+                className="text-[0.875rem] font-semibold"
+                style={{ color: '#F2686C' }}
+              >
+                Open chat
+              </button>
+              {chatBlocked && (
+                <p className="text-[0.75rem] mt-1" style={{ color: '#F5A524' }}>The chat could not open. Use the form below instead.</p>
+              )}
+            </div>
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Send a message</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">For something we need to look into, like a bug, a figure that looks wrong, or billing. Use the form below.</p>
+              <a href="#support-form" className="text-[0.875rem] font-semibold" style={{ color: '#F2686C' }}>Go to the form</a>
+            </div>
+            <div style={{ border: '1px dashed #3A4352', borderRadius: '7.2px', background: '#1B202A', padding: '12.6px 14.4px' }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>Book a call</div>
+              <p className="bbs-muted text-[0.8125rem] mt-1 mb-2">To talk it through with a person.</p>
+              <Link to={consultationPath} className="text-[0.875rem] font-semibold" style={{ color: '#F2686C' }}>Pick a time</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Contact Form Section */}
       <div className="bbs-card">
         <SetHead
@@ -172,6 +226,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit}
+                  id="support-form"
                   className="space-y-4"
                 >
                   {/* Error Message */}
@@ -356,7 +411,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                 to={consultationPath}
                 className="bbs-btn bbs-btn-gray no-underline"
               >
-                Need Help?
+                Book a call
               </Link>
             </div>
           </div>

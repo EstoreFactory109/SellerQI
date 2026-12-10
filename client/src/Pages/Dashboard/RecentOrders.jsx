@@ -2,17 +2,9 @@ import { Fragment, useEffect, useState, useRef, useCallback } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import axios from 'axios';
 import { reviewSummaryBoxes } from '../../utils/reviewSummary.js';
+import { formatOrderMoney, formatItemCount, eligibilityBadge } from '../../utils/reviewOrders.js';
 import { COLORS } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
-import { getCurrencySymbolForCode } from '../../utils/amazonAllowedCountries.js';
-
-// An order amount shows with its currency sign ($, CA$, £, €), not the ISO code ("USD").
-const orderMoney = (amount, code) => {
-  if (amount == null || !Number.isFinite(Number(amount))) return '—';
-  const c = String(code || '').toUpperCase();
-  const sign = c === 'CAD' ? 'CA$' : (c ? getCurrencySymbolForCode(c) : '$');
-  return `${sign}${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-};
 
 // Every box at the top of the page wears the same dashed Bid Bison border.
 const BOX = { border: '1px dashed #3A4352', borderRadius: '7.2px', background: COLORS.surfaceElevated, padding: '12.6px 14.4px' };
@@ -32,6 +24,8 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  // false = item detail has not been pulled for this order yet (an empty list is then expected)
+  const [itemsFetched, setItemsFetched] = useState(true);
   const pageRef = useRef(0);
   const loadingRef = useRef(false);
 
@@ -51,6 +45,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
       if (res?.data?.success) {
         pageRef.current = nextPage;
         setHasMore(!!res.data.hasMore);
+        setItemsFetched(res.data.itemsFetched !== false);
         setItems((prev) => [...prev, ...(res.data.items || [])]);
       } else {
         setHasMore(false);
@@ -72,7 +67,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
     if (!priceObj) return '—';
     const amt = priceObj.Amount ?? priceObj.amount;
     const cur = priceObj.CurrencyCode ?? priceObj.currencyCode ?? '';
-    return amt != null ? orderMoney(amt, cur) : '—';
+    return amt != null ? formatOrderMoney(amt, cur) : '—';
   };
 
   return (
@@ -117,7 +112,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
               {items.length === 0 && !loading && (
                 <tr>
                   <td colSpan={6} className="px-4 py-4 text-center" style={{ color: COLORS.textSecondary }}>
-                    No items found.
+                    {itemsFetched ? 'No items found.' : "Item details haven't been loaded for this order yet."}
                   </td>
                 </tr>
               )}
@@ -172,7 +167,13 @@ const RecentOrders = () => {
   const [autoSendEnabled, setAutoSendEnabled] = useState(false);
   const [autoSendLoading, setAutoSendLoading] = useState(true);
   const [summary, setSummary] = useState(null);
+  // 'eligible' = only orders a request can be sent for (oldest first, window closing soonest);
+  // 'all' = every order, newest first. Opens on 'eligible' so the seller sees what to act on.
+  const [filter, setFilter] = useState('eligible');
+  const [eligibleTotal, setEligibleTotal] = useState(null);
 
+  const filterRef = useRef('eligible');
+  const requestRef = useRef(0);
   const pageRef = useRef(0);
   const hasMoreRef = useRef(true);
   const loadingRef = useRef(false);
@@ -187,30 +188,61 @@ const RecentOrders = () => {
     setError(null);
 
     const nextPage = pageRef.current + 1;
+    const wanted = filterRef.current;
+    const token = requestRef.current;
 
     try {
       const res = await axios.get(
         `${import.meta.env.VITE_BASE_URI}/api/review/recent-orders`,
-        { withCredentials: true, params: { page: nextPage, limit: ORDERS_PAGE_SIZE } }
+        { withCredentials: true, params: { page: nextPage, limit: ORDERS_PAGE_SIZE, filter: wanted } }
       );
+      // The seller switched the filter while this was loading: drop the stale answer.
+      if (token !== requestRef.current) return;
 
       if (res?.data?.success) {
         const { orders: newOrders, hasMore } = res.data;
         pageRef.current = nextPage;
         hasMoreRef.current = !!hasMore;
+        if (wanted === 'eligible') setEligibleTotal(res.data.total ?? null);
+        // Nothing can be sent right now: open on all orders instead of an empty list.
+        if (wanted === 'eligible' && nextPage === 1 && !res.data.total && !userPickedFilter.current) {
+          loadingRef.current = false;
+          selectFilter('all');
+          return;
+        }
         setOrders((prev) => (nextPage === 1 ? newOrders : [...prev, ...(newOrders || [])]));
       } else {
         hasMoreRef.current = false;
         setError(res?.data?.error || 'Failed to load recent orders');
       }
     } catch (err) {
+      if (token !== requestRef.current) return;
       hasMoreRef.current = false;
       setError(err?.response?.data?.error || err.message || 'Failed to load recent orders');
     } finally {
-      loadingRef.current = false;
-      setLoading(false);
+      if (token === requestRef.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const userPickedFilter = useRef(false);
+
+  // Switch the list (resets paging and fetches page 1 of the new list).
+  function selectFilter(next) {
+    filterRef.current = next;
+    requestRef.current += 1;
+    pageRef.current = 0;
+    hasMoreRef.current = true;
+    loadingRef.current = false;
+    setFilter(next);
+    setOrders([]);
+    setExpandedOrderId(null);
+    setError(null);
+    fetchNextPage();
+  }
 
   // Initial load
   useEffect(() => {
@@ -301,6 +333,11 @@ const RecentOrders = () => {
   };
 
   const COL_COUNT = 8;
+  const eligibleCount = eligibleTotal ?? (Number.isFinite(summary?.eligibleNow) ? summary.eligibleNow : null);
+  const tabs = [
+    { key: 'eligible', label: 'Can be sent', count: eligibleCount },
+    { key: 'all', label: 'All orders', count: null },
+  ];
 
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
@@ -350,8 +387,33 @@ const RecentOrders = () => {
         </div>
 
         <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.surface, overflow: 'hidden' }}>
-          <div style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.8125rem', color: COLORS.textSecondary }}>
-            Most recent orders first. Eligibility is calculated from the delivery date, not the order date.
+          <div style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}`, display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+            <div role="tablist" aria-label="Orders to show" style={{ display: 'inline-flex', gap: '6px' }}>
+              {tabs.map((t) => {
+                const active = filter === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => { userPickedFilter.current = true; if (!active) selectFilter(t.key); }}
+                    className="px-3 py-1.5 rounded-md text-[0.8125rem] font-semibold transition-colors"
+                    style={{
+                      background: active ? 'rgba(229, 72, 77,.14)' : 'transparent',
+                      color: active ? '#F2686C' : COLORS.textSecondary,
+                      border: `1px solid ${active ? 'rgba(229, 72, 77,.4)' : COLORS.border}`,
+                    }}
+                  >
+                    {t.label}{t.count !== null ? ` (${t.count.toLocaleString()})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+            <span style={{ fontSize: '0.8125rem', color: COLORS.textSecondary }}>
+              {filter === 'eligible'
+                ? 'Oldest first, so the orders whose window closes soonest are at the top.'
+                : 'Most recent orders first. Eligibility is calculated from the delivery date, not the order date.'}
+            </span>
           </div>
           <div className="overflow-x-auto">
             <table className="bb-table bb-table-roomy min-w-full text-sm">
@@ -374,10 +436,7 @@ const RecentOrders = () => {
                   const purchaseDate = order.purchaseDate
                     ? new Date(order.purchaseDate).toLocaleString()
                     : '—';
-                  const total =
-                    order.orderTotalAmount != null
-                      ? orderMoney(order.orderTotalAmount, order.orderTotalCurrencyCode)
-                      : '—';
+                  const total = formatOrderMoney(order.orderTotalAmount, order.orderTotalCurrencyCode);
                   // Three states: Amazon said yes / Amazon said no / not asked yet. `canRequestReview`
                   // alone made "not asked yet" look like "Amazon said no".
                   const eligibilityState = order.eligibilityState
@@ -385,11 +444,7 @@ const RecentOrders = () => {
                   const canRequestStyle = eligibilityState === 'eligible'
                     ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
                     : { background: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary };
-                  const eligibilityLabel = eligibilityState === 'eligible'
-                    ? 'Can be sent'
-                    : eligibilityState === 'unchecked'
-                      ? 'Not checked yet'
-                      : 'Not eligible yet';
+                  const eligibilityLabel = eligibilityBadge(order).label;
                   const statusConfig = REVIEW_STATUS_CONFIG[order.reviewRequestStatus] || REVIEW_STATUS_CONFIG.not_requested;
 
                   return (
@@ -406,7 +461,7 @@ const RecentOrders = () => {
                         </td>
                         <td className="px-4 py-3.5 font-mono text-sm" style={{ color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }}>{order.amazonOrderId}</td>
                         <td className="px-4 py-3.5 text-sm" style={{ color: COLORS.textSecondary }}>{purchaseDate}</td>
-                        <td className="px-4 py-3.5 text-sm" style={{ color: COLORS.textPrimary }}>{order.itemCount ?? 0}</td>
+                        <td className="px-4 py-3.5 text-sm" style={{ color: COLORS.textPrimary }}><span title={Number.isFinite(order.itemCount) ? undefined : "Item details haven't been loaded for this order yet"}>{formatItemCount(order.itemCount)}</span></td>
                         <td className="px-4 py-3.5 text-right text-sm" style={{ color: COLORS.textPrimary, fontVariantNumeric: 'tabular-nums' }}>{total}</td>
                         <td className="px-4 py-3.5 text-center">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.75rem] font-semibold" style={canRequestStyle}>
@@ -430,7 +485,7 @@ const RecentOrders = () => {
                 {orders.length === 0 && !loading && !error && (
                   <tr>
                     <td colSpan={COL_COUNT} className="px-4 py-10 text-center text-sm" style={{ color: COLORS.textSecondary }}>
-                      No recent orders found.
+                      {filter === 'eligible' ? 'No orders can be sent right now. Switch to "All orders" to see every order.' : 'No recent orders found.'}
                     </td>
                   </tr>
                 )}

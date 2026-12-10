@@ -11,12 +11,20 @@ const {
 } = require('../../Services/Calculations/Reimbursement.js');
 const { loadOpenRefundCases } = require('../../Services/Calculations/RefundsNotReturned.js');
 
+// "limit=all" returns every row (up to this safety cap); otherwise 1-100, default 20.
+const MAX_ALL_ROWS = 5000;
+const resolveReimbursementLimit = (raw) => {
+    if (String(raw).toLowerCase() === 'all') return MAX_ALL_ROWS;
+    return Math.min(100, Math.max(1, parseInt(raw) || 20));
+};
+
 /**
  * Get reimbursement summary for all types with pagination support
  * 
  * Query params:
  * - page: Page number for each category (default: 1)
- * - limit: Items per page for each category (default: 20, max: 100)
+ * - limit: Items per page for each category (default: 20, max: 100), or "all" to return every row
+ *   (capped at MAX_ALL_ROWS) so the page table and its CSV cover the whole list
  * - summaryOnly: If true, return only summary totals without detailed data (default: false)
  * - category: If specified, only return data for that category (shipment, lost, damaged, disposed)
  */
@@ -27,7 +35,7 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
     
     // Pagination parameters
     const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+    const limit = resolveReimbursementLimit(req.query.limit);
     const summaryOnly = req.query.summaryOnly === 'true';
     const category = req.query.category; // Optional: shipment, lost, damaged, disposed
 
@@ -170,6 +178,9 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
             quantityShipped: item.quantityShipped || 0,
             quantityReceived: item.quantityReceived || 0,
             discrepancyUnits: item.discrepancy || 0,
+            // Short units Amazon already paid for, and received units counted from another SKU of the same product
+            unitsReimbursed: item.unitsReimbursed || 0,
+            unitsOnOtherSku: item.unitsOnOtherSku || 0,
             expectedAmount: item.reimbursementAmount || 0
         });
 
@@ -356,6 +367,8 @@ const getReimbursementTimeline = asyncHandler(async (req, res) => {
 
 module.exports = {
     getReimbursementSummary,
+    resolveReimbursementLimit,
+    MAX_ALL_ROWS,
     getAllReimbursements,
     getReimbursementTimeline
 };

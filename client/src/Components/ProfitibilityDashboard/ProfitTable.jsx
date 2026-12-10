@@ -11,6 +11,7 @@ import axiosInstance from '../../config/axios.config';
 import { SkeletonBar } from '../Skeleton/Skeleton.jsx';
 import { COLORS } from '../Shared/index.js';
 import useProductNames from '../../hooks/useProductNames.js';
+import { displayProductName, isPlaceholderName } from '../../utils/productName.js';
 
 // Currency symbol mapping by country code
 const CURRENCY_SYMBOLS = {
@@ -314,7 +315,7 @@ const ProfitTable = ({
                 
                 return {
                     ...product,
-                    name: product.itemName || product.name || `Product ${product.asin}`,
+                    name: displayProductName(product.itemName || product.name, product.asin),
                     units: quantity,
                     cogsPerUnit,
                     totalCogs,
@@ -372,7 +373,7 @@ const ProfitTable = ({
             if (profitMargin < 0) status = 'bad';
             
             return {
-                name: productDetails.itemName || productDetails.title || `Product ${asin}`,
+                name: displayProductName(productDetails.itemName || productDetails.title, asin),
                 asin: asin,
                 parentAsin: agg.parentAsin,
                 sku: productDetails.sku || '',
@@ -523,7 +524,7 @@ const ProfitTable = ({
                     .sort((a, b) => b.sales - a.sales);
                 
                 products.push({
-                    name: productDetails.itemName || productDetails.title || `Product ${parentAsin}`,
+                    name: displayProductName(productDetails.itemName || productDetails.title, parentAsin),
                     asin: parentAsin,
                     parentAsin: null, // This IS the parent
                     sku: productDetails.sku || '',
@@ -575,7 +576,7 @@ const ProfitTable = ({
             if (profitMargin < 0) status = 'bad';
             
             return {
-                name: productDetails.itemName || productDetails.title || `Product ${item.asin}`,
+                name: displayProductName(productDetails.itemName || productDetails.title, item.asin),
                 asin: item.asin,
                 sku: productDetails.sku || item.sku || '',
                 units: unitsSold,
@@ -942,7 +943,7 @@ const ProfitTable = ({
       const financeRowDisplayName = (row, catalogDetail) => {
         const n = row?.productName != null ? String(row.productName).trim() : '';
         if (n) return n;
-        return catalogDetail?.itemName || catalogDetail?.title || `Product ${row.asin}`;
+        return displayProductName(catalogDetail?.itemName || catalogDetail?.title, row.asin);
       };
 
       const financeParentDisplayName = (children, parentAsin, catalogDetail) => {
@@ -950,7 +951,7 @@ const ProfitTable = ({
           const n = c?.productName != null ? String(c.productName).trim() : '';
           if (n) return n;
         }
-        return catalogDetail?.itemName || catalogDetail?.title || `Product ${parentAsin}`;
+        return displayProductName(catalogDetail?.itemName || catalogDetail?.title, parentAsin);
       };
 
       const parentCount = groupedRows.length;
@@ -1291,7 +1292,7 @@ const ProfitTable = ({
                         </td>
                         <td className="px-3 py-2 align-middle">
                           <div className="min-w-0">
-                            <div className="text-[0.875rem] font-medium leading-relaxed break-words" style={{ color: '#F8FAFC' }} title={product.name}>
+                            <div className="text-[0.875rem] font-medium leading-relaxed break-words" style={{ color: isPlaceholderName(product.name) ? '#9AA4B2' : '#F8FAFC', fontStyle: isPlaceholderName(product.name) ? 'italic' : 'normal' }} title={product.name}>
                               {product.name}
                             </div>
                             {product.isExpandable && (
@@ -1446,7 +1447,7 @@ const ProfitTable = ({
                                 </td>
                                 <td className="px-3 py-2 align-middle">
                                   <div className="min-w-0 pl-2">
-                                    <div className="text-[0.875rem] leading-relaxed break-words" style={{ color: '#F8FAFC' }}>
+                                    <div className="text-[0.875rem] leading-relaxed break-words" style={{ color: isPlaceholderName(child.name) ? '#9AA4B2' : '#F8FAFC', fontStyle: isPlaceholderName(child.name) ? 'italic' : 'normal' }}>
                                       {child.name}
                                     </div>
                                   </div>

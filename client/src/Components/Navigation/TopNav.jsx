@@ -16,6 +16,8 @@ import useEsfPageAccess, { clearEsfPageAccessCache } from '../../hooks/useEsfPag
 import MarketplaceLabel from '../Marketplace/MarketplaceLabel.jsx'
 import OtherAppsMenu from './OtherAppsMenu.jsx'
 import { PER_PAGE_MARKETPLACE } from '../../utils/featureFlags.js'
+import useDashboardWindow from '../../hooks/useDashboardWindow.js'
+import { formatWindowLabel, dataThroughNote } from '../../utils/dateUtils.js'
 
 const DASHBOARD_ROUTES = ['/seller-central-checker/dashboard', '/seller-central-checker-demo/dashboard']
 
@@ -75,7 +77,9 @@ const TopNav = () => {
     // Date-range control: always visible, beside the marketplace pill, on every page.
     // Dashboard.jsx used to render its own trigger + dropdown; moved up here per redesign.
     const isDashboardRoute = DASHBOARD_ROUTES.includes(location.pathname)
-    const dashboardInfoForDates = useSelector(state => state.Dashboard?.DashBoardInfo)
+    // The Dashboard's window (or the picked range), or, when the Dashboard has not loaded on this page,
+    // the same default window fetched on its own, so every page shows real dates (hooks/useDashboardWindow.js).
+    const dashboardWindow = useDashboardWindow({ enabled: !isDemoNotificationsContext })
     const [openCalender, setOpenCalender] = useState(false)
     const [selectedPeriod, setSelectedPeriod] = useState('Last 30 Days')
     const calenderRef = useRef(null)
@@ -91,17 +95,13 @@ const TopNav = () => {
     } = useDashboardData(false)
     const isRefreshingDashboard = loadingPhase1 || loadingPhase2 || loadingPhase3
 
+    const dataNote = dataThroughNote(dashboardWindow.endDate)
+
     useEffect(() => {
-        if (!dashboardInfoForDates?.startDate || !dashboardInfoForDates?.endDate) return
-
-        const parseLocal = (dateString) => {
-            const [year, month, day] = dateString.split('-').map(Number)
-            return new Date(year, month - 1, day)
-        }
-        const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-
-        setSelectedPeriod(`${formatDate(parseLocal(dashboardInfoForDates.startDate))} - ${formatDate(parseLocal(dashboardInfoForDates.endDate))}`)
-    }, [dashboardInfoForDates?.startDate, dashboardInfoForDates?.endDate, dashboardInfoForDates?.calendarMode])
+        // No dates known (another marketplace still loading, or none on record): the generic label, never
+        // the previous marketplace's dates.
+        setSelectedPeriod(formatWindowLabel(dashboardWindow.startDate, dashboardWindow.endDate, 'Last 30 Days'))
+    }, [dashboardWindow.startDate, dashboardWindow.endDate, dashboardWindow.calendarMode])
 
     useEffect(() => {
         const handleClickOutsideCalendar = (event) => {
@@ -565,7 +565,7 @@ const TopNav = () => {
                 {/* Date range - always visible in the navbar, on every page. The underlying
                     startDate/endDate/calendarMode in Redux already drives filtering on
                     several pages (Dashboard, PPC, Profitability), not just this one. */}
-                <div className="relative" ref={calenderRef}>
+                <div className="relative flex items-center gap-2" ref={calenderRef}>
                     <button
                         ref={calendarAnchorRef}
                         onClick={() => setOpenCalender(!openCalender)}
@@ -574,6 +574,17 @@ const TopNav = () => {
                         <Calendar className="w-3.5 h-3.5 text-[#6F7887]" />
                         <span className="font-medium text-[#F8FAFC] whitespace-nowrap">{selectedPeriod}</span>
                     </button>
+                    {/* The default range ends at the last data update, which can be a day or two before today:
+                        say so, so the missing newest days do not look like lost data. */}
+                    {dashboardWindow.calendarMode === 'default' && dataNote && (
+                        <span
+                            className="hidden lg:inline text-[11px] whitespace-nowrap text-[#6B7486]"
+                            title={dataNote.long}
+                            data-testid="data-through-note"
+                        >
+                            {dataNote.short}
+                        </span>
+                    )}
 
                     {openCalender && (
                         <Calender

@@ -39,6 +39,9 @@ import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
+import useBackgroundExport from '../../hooks/useBackgroundExport.js';
+import BackgroundExportDialog from '../../Components/Exports/BackgroundExportDialog.jsx';
+import { displayProductName, isPlaceholderName } from '../../utils/productName.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
 // Bid Bison's raised dashed box (info notes, product line, filters).
@@ -457,16 +460,16 @@ export default function Tasks() {
       // Get the product name - prioritize the one from products list if the task has a generic name
       let productName = task.productName;
       
-      // If product name is generic (starts with "Product " followed by ASIN), look it up
-      if (productName && productName.startsWith('Product ') && task.asin) {
+      // If the task's name is a placeholder ("Product <ASIN>" or "Title missing"), look the real one up
+      if (productName && isPlaceholderName(productName) && task.asin) {
         if (productDetails?.name) {
           productName = productDetails.name;
         }
       }
       
-      // If no product name at all, try to look it up
+      // If no product name at all, try to look it up; otherwise say the title is missing
       if (!productName && task.asin) {
-        productName = productDetails?.name || `Product ${task.asin}`;
+        productName = displayProductName(productDetails?.name, task.asin);
       }
       
       // Get SKU from product details
@@ -762,7 +765,24 @@ export default function Tasks() {
 
   // Every task matching the filters, streamed by the server (only the loaded rows are here).
   const [exporting, setExporting] = useState(false);
+  // A big account's file is built by the server in the background (kept 1 hour, even if the tab is closed).
+  const [backgroundDialog, setBackgroundDialog] = useState({ open: false, starting: false, error: '' });
+  const getTasksExportParams = useCallback(() => ({ filters: taskFilterParams(filters) }), [filters]);
+  const backgroundExport = useBackgroundExport({
+    kind: 'tasks',
+    getParams: getTasksExportParams,
+    estimatedRows: overview?.counts?.total || 0,
+  });
+  const confirmBackgroundTasksExport = async () => {
+    setBackgroundDialog((d) => ({ ...d, starting: true, error: '' }));
+    const result = await backgroundExport.start('csv');
+    setBackgroundDialog(result.ok ? { open: false, starting: false, error: '' } : { open: true, starting: false, error: result.error });
+  };
   const exportToCSV = async () => {
+    if (backgroundExport && backgroundExport.estimatedRows >= backgroundExport.threshold) {
+      setBackgroundDialog({ open: true, starting: false, error: '' });
+      return;
+    }
     setExporting(true);
     try {
       const res = await axiosInstance.get('/api/pagewise/tasks/export.csv', {
@@ -884,6 +904,14 @@ export default function Tasks() {
             <Download size={15} />
             {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
+          <BackgroundExportDialog
+            format={backgroundDialog.open ? 'csv' : null}
+            estimatedRows={backgroundExport ? backgroundExport.estimatedRows : 0}
+            starting={backgroundDialog.starting}
+            error={backgroundDialog.error}
+            onConfirm={confirmBackgroundTasksExport}
+            onCancel={() => setBackgroundDialog({ open: false, starting: false, error: '' })}
+          />
 
           {/* Refresh Button */}
           <button
@@ -1159,7 +1187,7 @@ export default function Tasks() {
                             );
                           })()}
                           <span className="inline-flex items-center gap-2 min-w-0 max-w-full px-2.5 py-1" style={DASHED_BOX}>
-                            <span className="text-[0.8125rem] font-medium truncate" style={{ color: COLORS.textPrimary }} title={item.product}>{item.product}</span>
+                            <span className="text-[0.8125rem] font-medium truncate" style={{ color: COLORS.textPrimary, fontStyle: isPlaceholderName(item.product) ? 'italic' : 'normal' }} title={item.product}>{item.product}</span>
                             <span className="text-[0.7813rem] tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
                           </span>
                           {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (

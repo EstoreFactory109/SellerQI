@@ -66,6 +66,8 @@ const GET_FBA_FULFILLMENT_INBOUND_NONCOMPLIANCE = require('../../models/inventor
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const UserAccountLogs = require('../../models/system/ErrorLogs.js');
 const UserPageView = require('../../models/system/UserPageViewModel.js');
+const ExportJob = require('../../models/system/ExportJobModel.js');
+const exportStore = require('../Exports/exportStore.js');
 
 const ListingItemsKeyword = require('../../models/products/ListingItemsKeywordModel.js');
 const ListingItems = require('../../models/products/GetListingItemsModel.js');
@@ -333,6 +335,7 @@ const collectionsWithUserid = [{ model: ProductWiseFinancial, key: 'userid' }];
 
 /** Some models store userId as string (use string for query) */
 const collectionsWithUserIdString = [
+    { model: ExportJob, key: 'userId' },
     { model: NegativeKeywords, key: 'userId' },
     // Overflow-chunk siblings. Must be purged alongside their primary snapshot or the
     // chunk documents outlive the account. See utils/snapshotChunkStore.js.
@@ -385,6 +388,15 @@ async function purgeAllUserData(userId, options = {}) {
             }
         }
     };
+
+    // Large-export files (GridFS) are found by owner, not by a collection filter.
+    try {
+        const removed = await exportStore.deleteFilesForUser(userIdStr);
+        if (removed > 0) deletedByCollection['exports.files'] = removed;
+    } catch (err) {
+        logger.error(`[fullUserDataPurge] Error purging export files for user ${userIdStr}:`, err);
+        errors.push(`exports.files: ${err.message}`);
+    }
 
     await runOne(collectionsWithUser, { User: userObjectId });
     await runOne(collectionsWithUserId, { userId: userObjectId });

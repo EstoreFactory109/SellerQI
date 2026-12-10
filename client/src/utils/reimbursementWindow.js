@@ -1,7 +1,8 @@
 /**
  * "Money Amazon Owes You": which reimbursement items count for the Dashboard's date window.
  *
- * Default window  → the last 30 days from now (as it always was).
+ * Default window  → the Dashboard's own window (the last data pull) when its dates are known and current,
+ *                   else the last 30 days from now.
  * A picked range  → the items dated inside that range (7 / 14 days, custom).
  * Shipment discrepancies carry no usable date (one all-time total), so they are always all-time.
  * Refunds never returned are open cases, also counted whatever the window.
@@ -58,17 +59,47 @@ const withinRange = (dateValue, startDate, endDate) => {
  * @returns {{ total: number, parts: { label: string, amount: number }[] }}
  */
 /**
- * The window rule as a function: `inWindow(dateValue)` and whether a range was picked. One rule for the
- * Dashboard card, the Reimbursement page and (mirrored on the server) the all-marketplaces tile.
+ * A Dashboard window is "current" when its last day is within this many days of today. Amazon's data
+ * arrives a day or two late, so a healthy account's window ends 1-2 days ago. An account whose data stopped
+ * syncing has a window that ended months ago; counting items over THAT window would swap its claims for months-old
+ * ones, so it keeps the last-30-days rule. (Mirrored in server MarketplaceComparisonService.)
+ */
+export const CURRENT_WINDOW_MAX_AGE_DAYS = 3;
+
+const isCurrentWindow = (endYmd, now) => endYmd >= localYmd(new Date(now.getTime() - CURRENT_WINDOW_MAX_AGE_DAYS * DAY_MS));
+
+/**
+ * The window rule as a function: `inWindow(dateValue)`, whether a range was picked, and the dates counted (for
+ * the label). One rule for the Dashboard card, the Reimbursement page and (mirrored on the server) the
+ * all-marketplaces tile.
+ *
+ * - A picked range (7 / 14 days, custom): the items dated inside it, whatever its age.
+ * - Otherwise the Dashboard's own window (the last data pull) when its dates are known and current, so the dates
+ *   shown at the top of the page are the dates counted.
+ * - Otherwise (dates not known, or the data pull is old): the last 30 days from `now`, as before, and those
+ *   dates are the ones reported.
  */
 export function reimbursementWindowFilter({ calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
-  const picked = (calendarMode || 'default') !== 'default' && Boolean(startDate && endDate);
-  const inWindow = picked
-    ? (value) => withinRange(value, String(startDate).slice(0, 10), String(endDate).slice(0, 10))
-    : (value) => withinLast30Days(value, now);
-  return { picked, inWindow };
+  const hasDates = Boolean(startDate && endDate);
+  const picked = (calendarMode || 'default') !== 'default' && hasDates;
+  const start = hasDates ? String(startDate).slice(0, 10) : null;
+  const end = hasDates ? String(endDate).slice(0, 10) : null;
+  if (hasDates && (picked || isCurrentWindow(end, now))) {
+    return { picked, inWindow: (value) => withinRange(value, start, end), startDate: start, endDate: end };
+  }
+  return {
+    picked: false,
+    inWindow: (value) => withinLast30Days(value, now),
+    startDate: localYmd(new Date(now.getTime() - 30 * DAY_MS)),
+    endDate: localYmd(now),
+  };
 }
 
+/**
+ * @param {object} rawData  state.reimbursement.summary.rawData
+ * @param {{ calendarMode?: string, startDate?: string|null, endDate?: string|null, now?: Date }} [window]
+ * @returns {{ total: number, parts: { label: string, amount: number }[] }}
+ */
 export function computeReimbursementBreakdown(rawData, { calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
   if (!rawData) return { total: 0, parts: [] };
 

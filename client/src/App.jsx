@@ -19,6 +19,7 @@ import Issues from './Pages/Issues/Issues.jsx';
 import AccountHistory from './Pages/Account/Account.jsx';
 import Settings from './Pages/Account/Settings.jsx';
 import ProductDetails from './Pages/Products/ProductDetails.jsx';
+import ProductRoute from './Pages/Products/ProductRoute.jsx';
 import IssuesByProduct from './Pages/Issues/IssuesByProduct.jsx';
 import Error from './Pages/Error/error.jsx';
 import ProtectedRouteWrapper from './Layout/ProtectedRouteWrapper.jsx';
@@ -342,7 +343,7 @@ const App = () => {
             <Route path='user-logging' element={<UserLogging />} />
             <Route path='consultation' element={<CalendlyWidget />} />
             {/* Product detail (ASIN) - must be last so fixed paths are matched first */}
-            <Route path=':asin' element={<ProductDetails />} />
+            <Route path=':asin' element={<ProductRoute><ProductDetails /></ProductRoute>} />
             </Route>
           </Route>
         </Route>
@@ -373,7 +374,7 @@ const App = () => {
           <Route path='user-logging' element={<DemoUserLogging />} />
           <Route path='consultation' element={<CalendlyWidget />} />
           {/* Product detail (ASIN) - must be last so fixed paths are matched first */}
-          <Route path=':asin' element={<DemoProductDetails />} />
+          <Route path=':asin' element={<ProductRoute dashboardPath='/seller-central-checker-demo/dashboard'><DemoProductDetails /></ProductRoute>} />
         </Route>
         <Route path='/error/:status' element={<Error />} />
         <Route path='*' element={<Navigate to="/error/404" />} />

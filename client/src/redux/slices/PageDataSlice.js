@@ -1665,7 +1665,7 @@ export const fetchReimbursementData = createAsyncThunk(
             }
             
             // Single endpoint call - summary includes all reimbursement data
-            const summaryRes = await axiosInstance.get('/app/reimbursements/summary');
+            const summaryRes = await axiosInstance.get('/app/reimbursements/summary', { params: { limit: 'all' } });
             const summaryData = summaryRes.data?.data || summaryRes.data;
             
             return {
