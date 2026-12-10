@@ -4,7 +4,7 @@ import { Users, LogOut, Menu, Building2, Plus, Settings, User, Key, HelpCircle, 
 import axiosInstance from '../config/axios.config.js';
 import { useDispatch } from 'react-redux';
 import { logout } from '../redux/slices/authSlice.js';
-import sellerQILogo from '../assets/Logo/sellerQILogo.png';
+import esfLogo from '../assets/Logo/esf-logo-white.svg';
 
 const PAGE_TITLES = {
   '/manage-agency-users': { title: 'Clients', subtitle: 'Manage your agency clients' },
@@ -101,7 +101,7 @@ const ManageAgencyUsersLayout = () => {
         <div className="flex flex-col h-full w-[216px] shrink-0">
           <div className="px-5 pb-4">
             <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
-              <img src={sellerQILogo} alt="SellerQI" className="h-7 w-auto object-contain" />
+              <img src={esfLogo} alt="eStore Factory" className="h-6 w-auto max-w-full object-contain" />
             </div>
           </div>
           <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">

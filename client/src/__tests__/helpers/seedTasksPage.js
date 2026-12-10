@@ -10,7 +10,8 @@ import { buildTaskOverviewLocal, buildTaskListLocal } from '../../utils/taskPage
 export function filtersForRoute(route = '/') {
   const sp = new URLSearchParams(String(route).split('?')[1] || '');
   return {
-    status: 'all',
+    // the page opens on the pending tasks unless the link says ?status=all|completed
+    status: ['all', 'completed'].includes(sp.get('status')) ? sp.get('status') : 'pending',
     category: sp.get('category') || 'all',
     type: sp.get('type') || null,
     asin: sp.get('asin') || null,

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -83,14 +83,11 @@ const ProtectedDemoRouteWrapper = ({ children }) => {
     checkDemoAuth();
   }, [dispatch, navigate]);
 
-  useEffect(() => {
-    if (authChecked && navbarLoaded) {
-      const timer = setTimeout(() => {
-        if (isMountedRef.current) setShowLoader(false);
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [authChecked, navbarLoaded]);
+  // When sign-in and the menu data are ready, the splash shows the finished (coloured) logo for a
+  // moment and fades out (Loader's isDataReady), then the page takes its place.
+  const hideLoader = useCallback(() => {
+    if (isMountedRef.current) setShowLoader(false);
+  }, []);
 
   return (
     <>
@@ -100,7 +97,7 @@ const ProtectedDemoRouteWrapper = ({ children }) => {
             key="demo-loader"
             className="fixed top-0 left-0 w-full h-screen z-[9999] bg-[#0E1116] flex justify-center items-center"
           >
-            <Loader />
+            <Loader isDataReady={authChecked && navbarLoaded} onComplete={hideLoader} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -388,33 +388,41 @@ table {
   background: var(--color-app-bg);
 }
 .bb-splash svg {
-  font-family: Inter, Helvetica, sans-serif;
   width: min(100%, 612px);
   height: auto;
-  font-size: 6rem;
-  font-weight: 800;
   overflow: visible;
 }
-.bb-splash svg text,
-.bb-stroke {
-  /* paint-order: the fill (page colour while only the outline shows) is painted over the stroke,
-     so the font's overlapping contours (the bar of the e, the tail of the Q) never show as lines
-     inside the letters; only the outer half of the stroke remains. */
-  animation: bb-stroke 2.5s infinite alternate;
+.bb-splash svg path {
+  /* The logo's outline is traced in red, then the shape fills with its own colour. paint-order: the fill (page
+     colour while only the outline shows) is painted over the stroke, so only the outer half of the
+     stroke remains. pathLength="1" on each path lets the dash run from 0 to 1 whatever its size. */
+  --bb-fill: #FFFFFF;
+  stroke-dasharray: 1;
+  animation: bb-logo-draw 3s infinite;
+  animation-delay: var(--bb-splash-delay, 0ms);
   paint-order: stroke fill;
-  stroke-width: 4;
   stroke: #E5484D;
+  stroke-width: 10;
 }
-.bb-splash--done svg text {
-  animation: none;
-  fill: #E5484D;
-  stroke-width: 0;
+/* The logo's own colours once it is drawn: the "e" mark red, the lettering blue. */
+.bb-splash svg path:nth-child(1) { --bb-fill: #E43028; }
+.bb-splash svg path:nth-child(2) { --bb-fill: #005090; }
+.bb-splash--done svg path {
+  animation: bb-logo-settle 0.45s ease-out forwards;
 }
-@keyframes bb-stroke {
-  0% { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 4; }
-  70% { fill: var(--color-app-bg); stroke: #E5484D; }
-  80% { fill: var(--color-app-bg); stroke: #E5484D; stroke-width: 6; }
-  100% { fill: #E5484D; stroke: rgba(229, 72, 77, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
+@keyframes bb-logo-draw {
+  /* Trace the outline at an even pace, fill in the logo's colours, hold, then fade back to the
+     page colour so the next cycle starts from nothing without a jump. */
+  0% { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  50% { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 0; animation-timing-function: ease-in-out; }
+  70% { fill: var(--bb-fill); stroke: rgba(229, 72, 77, 0); stroke-dashoffset: 0; }
+  88% { fill: var(--bb-fill); stroke: rgba(229, 72, 77, 0); stroke-dashoffset: 0; animation-timing-function: ease-in; }
+  100% { fill: var(--color-app-bg); stroke: rgba(229, 72, 77, 0); stroke-dashoffset: 0; }
+}
+/* Loading finished: whatever point the drawing was at, the outline settles into the coloured logo. */
+@keyframes bb-logo-settle {
+  from { fill: var(--color-app-bg); stroke: #E5484D; stroke-dashoffset: 0; }
+  to { fill: var(--bb-fill); stroke: rgba(229, 72, 77, 0); stroke-dashoffset: 0; }
 }
 
 /* ---- Layout pieces ---------------------------------------------------------------- */

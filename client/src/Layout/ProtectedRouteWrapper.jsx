@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
@@ -241,19 +241,11 @@ const ProtectedRouteWrapper = ({ children }) => {
     checkAuthAndFetchData();
   }, []); // Empty dependency array to run only once on mount
 
-  // Hide loader when authentication is complete and navbar data is loaded
-  useEffect(() => {
-    if (authChecked && navbarDataLoaded) {
-      const timer = setTimeout(() => {
-        if (isMountedRef.current) {
-          setShowLoader(false);
-        }
-      }, 300); // shorter delay since we're loading less data
-      
-      // Cleanup timeout on unmount
-      return () => clearTimeout(timer);
-    }
-  }, [authChecked, navbarDataLoaded]);
+  // When sign-in and the menu data are ready, the splash shows the finished (coloured) logo for a
+  // moment and fades out (Loader's isDataReady), then the page takes its place.
+  const hideLoader = useCallback(() => {
+    if (isMountedRef.current) setShowLoader(false);
+  }, []);
 
   return (
     <>
@@ -264,7 +256,7 @@ const ProtectedRouteWrapper = ({ children }) => {
             key="loader"
             className="fixed top-0 left-0 w-full h-screen z-[9999] bg-[#0E1116] flex justify-center items-center"
           >
-            <Loader />
+            <Loader isDataReady={authChecked && navbarDataLoaded} onComplete={hideLoader} />
           </motion.div>
         )}
       </AnimatePresence>

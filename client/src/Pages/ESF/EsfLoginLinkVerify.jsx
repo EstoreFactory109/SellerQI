@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 
 /**
  * Landing page for the one-time link sent by "Log in as a member" on /esf-login.
@@ -34,7 +34,7 @@ const EsfLoginLinkVerify = () => {
     <div className="min-h-screen bg-[#0E1116] flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-lg bg-[#151922]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 p-6">
         <div className="flex justify-center mb-5">
-          <img src={sellerQILogo} alt="SellerQI" className="h-9 w-auto object-contain" />
+          <img src={esfLogo} alt="eStore Factory" className="h-7 w-auto object-contain" />
         </div>
         {error ? (
           <div className="text-center py-6">

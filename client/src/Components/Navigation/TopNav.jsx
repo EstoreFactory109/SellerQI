@@ -71,6 +71,8 @@ const TopNav = () => {
     // ESFToken cookie), not localStorage, so it cannot show for the client themselves.
     const { isEsfSession } = useEsfPageAccess();
     const profilepic = useSelector(state => state.profileImage?.imageLink)
+    // A photo the browser can't load (removed, blocked) shows the person icon, not a broken image.
+    const [picFailedFor, setPicFailedFor] = useState(null)
     const dropdownRef = useRef(null)
     const notificationRef = useRef(null)
 
@@ -799,9 +801,11 @@ const TopNav = () => {
                     role={isAgencyAdminViewingClient ? 'img' : 'button'}
                     aria-label={isAgencyAdminViewingClient ? 'Profile (view only)' : 'Go to settings'}
                 >
-                    {profilepic ? (
+                    {profilepic && picFailedFor !== profilepic ? (
                         <img
                             src={profilepic}
+                            referrerPolicy="no-referrer"
+                            onError={() => setPicFailedFor(profilepic)}
                             alt="Profile"
                             className="w-full h-full object-cover"
                         />

@@ -4,7 +4,7 @@ import { Users, UserCog, LogOut, Menu, User, Key, HelpCircle, Building2, Message
 import { canViewClientActivity } from '../utils/esfActivityAccess.js';
 import axiosInstance from '../config/axios.config.js';
 import { useEsfUser } from '../contexts/EsfUserContext.js';
-import sellerQILogo from '../assets/Logo/sellerQILogo.png';
+import esfLogo from '../assets/Logo/esf-logo-white.svg';
 
 const PAGE_TITLES = {
   '/esf/clients': { title: 'Manage client', subtitle: 'Manage all clients onboarded by the team' },
@@ -78,7 +78,7 @@ const EsfLayout = () => {
         <div className="flex flex-col h-full w-[234px] shrink-0">
           <div className="px-5 pb-4">
             <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
-              <img src={sellerQILogo} alt="SellerQI" className="h-8 w-auto object-contain" />
+              <img src={esfLogo} alt="eStore Factory" className="h-6 w-auto max-w-full object-contain" />
             </div>
           </div>
 

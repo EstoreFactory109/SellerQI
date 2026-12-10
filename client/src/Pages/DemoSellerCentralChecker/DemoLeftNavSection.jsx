@@ -8,7 +8,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import BeatLoader from "react-spinners/BeatLoader";
 import { AnimatePresence, motion } from "framer-motion";
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 
 // Set to true to show Recent Orders in the left nav
 const SHOW_RECENT_ORDERS_NAV = true;
@@ -150,8 +150,8 @@ const LeftNavSection = () => {
                     <div className="w-full px-4 pb-3 flex-shrink-0">
                         <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
                             <img 
-                                src={sellerQILogo}
-                                alt="Seller QI Logo"
+                                src={esfLogo}
+                                alt="eStore Factory"
                                 loading="lazy"
                                 className="h-6 w-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
                             />

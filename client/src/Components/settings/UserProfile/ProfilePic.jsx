@@ -18,7 +18,7 @@ const ProfilePic = ({ handleFile }) => {
     <div>
       <div className="upload-label">Profile photo</div>
       <div className="upload-zone">
-        <img src={profilepic} alt="Profile" className="upload-avatar-img" />
+        <img src={profilepic} referrerPolicy="no-referrer" alt="Profile" className="upload-avatar-img" />
         <input type="file" accept="image/*" className="hidden" onChange={handleUpdateImage} ref={newImageRef} />
         <button type="button" className="upload-choose-btn" onClick={openFiles}>Change photo</button>
       </div>

@@ -1,24 +1,26 @@
-import React, { useMemo, useState } from 'react'
-import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts'
-import { COLORS } from '../Shared/index.js'
+import React, { useMemo } from 'react'
+import { COLORS, CardHeading, TrendChart } from '../Shared/index.js'
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js'
+import { formatDateDisplay } from '../../utils/dateUtils.js'
 
 /**
  * Daily Total sales, PPC sales, Gross profit and Ad spend — every marketplace added together, in USD.
  *
- * One shared USD axis (two axes would let the lines and bars suggest relationships that aren't
- * there). Bars are the two revenue measures, which compare directly with each other; lines are the
- * two measures read as a trend over them: gross profit (what's kept) and ad spend (what ads cost).
+ * Drawn with the same shared Highcharts chart as the Profitability page (TrendChart): its card, its
+ * palette, its tooltip and its legend. One USD axis (two axes would let the lines and bars suggest
+ * relationships that aren't there). Columns are the two revenue measures, which compare directly
+ * with each other; lines are the two measures read as a trend over them: gross profit (what's kept)
+ * and ad spend (what ads cost).
  */
 
 const USD = '$'
 
-// Order = legend order. `kind` decides how recharts draws it.
+// Order = legend order (and the order of TrendChart's palette). `kind`: 'bar' is a column, 'line' a line.
 export const SERIES = [
-  { key: 'totalSales', label: 'Total sales', kind: 'bar', color: '#E5484D' },
-  { key: 'ppcSales', label: 'PPC sales', kind: 'bar', color: '#2E90FA' },
-  { key: 'grossProfit', label: 'Gross profit', kind: 'line', color: '#12B76A' },
-  { key: 'adSpend', label: 'Ad spend', kind: 'line', color: '#F79009', dashed: true },
+  { key: 'totalSales', label: 'Total sales', kind: 'bar' },
+  { key: 'ppcSales', label: 'PPC sales', kind: 'bar' },
+  { key: 'grossProfit', label: 'Gross profit', kind: 'line' },
+  { key: 'adSpend', label: 'Ad spend', kind: 'line' },
 ]
 
 /** "2026-09-14" -> "Sep 14". Parsed as a plain date so the timezone can't shift the day. */
@@ -51,73 +53,37 @@ export const compactUsd = (v) => {
   return `${n < 0 ? '-' : ''}${USD}${body}`
 }
 
-const ChartTooltip = ({ active, payload, label, hidden }) => {
-  if (!active || !payload?.length) return null
-  const row = payload[0].payload
-  return (
-    <div className='rounded-lg border px-3 py-2.5 shadow-xl text-xs' style={{ background: '#1B202A', borderColor: COLORS.border, minWidth: 171 }}>
-      <div className='font-semibold mb-1.5' style={{ color: COLORS.textPrimary }}>{formatDay(label)}</div>
-      {SERIES.filter((s) => !hidden[s.key]).map((s) => (
-        <div key={s.key} className='flex items-center justify-between gap-4 py-0.5'>
-          <span className='inline-flex items-center gap-1.5' style={{ color: COLORS.textSecondary }}>
-            <span className='inline-block w-2.5 h-2.5 rounded-sm' style={{ background: s.color }} />
-            {s.label}
-          </span>
-          <span className='font-semibold tabular-nums' style={{ color: s.key === 'grossProfit' && row.grossProfit < 0 ? COLORS.fix : COLORS.textPrimary }}>{money(row[s.key])}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
-  const [hidden, setHidden] = useState({})
   const { rows, hasData } = useMemo(() => shapeChartData(daily), [daily])
 
-  const toggle = (e) => {
-    const key = e?.dataKey
-    if (key) setHidden((h) => ({ ...h, [key]: !h[key] }))
-  }
+  // TrendChart redraws whenever these change identity, so they are built once per data set.
+  const categories = useMemo(() => rows.map((r) => formatDateDisplay(r.date)), [rows])
+  const series = useMemo(
+    () => SERIES.map((s) => ({
+      name: s.label,
+      data: rows.map((r) => Number(r[s.key]) || 0),
+      ...(s.kind === 'line' ? { type: 'line' } : {}),
+    })),
+    [rows]
+  )
 
-  if (!hasData) {
-    return (
-      <div className='rounded-2xl border h-full min-h-[252px] flex items-center justify-center text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted }}>
-        No daily data for this period yet.
-      </div>
-    )
-  }
+  const subtitle = `All marketplaces, in USD. ${ratesAsOf ? `Converted at the ECB reference rate of ${ratesAsOf}. ` : ''}${
+    windowsDiffer ? 'Each marketplace uses its own data window; a day with no data for a marketplace adds nothing.' : 'A day with no data for a marketplace adds nothing.'
+  }`
 
   return (
-    <div className='rounded-2xl border p-5 h-full flex flex-col' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-      <div className='flex items-baseline justify-between gap-3 flex-wrap mb-3'>
-        <div>
-          <div className='text-sm font-semibold' style={{ color: COLORS.textPrimary }}>Daily sales, profit and ad spend</div>
-          <div className='text-xs' style={{ color: COLORS.textMuted }}>All marketplaces, in USD · click a legend item to show or hide it</div>
-        </div>
+    <div className='rounded-[10px] border overflow-hidden h-full flex flex-col' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+      <div className='px-5 py-4' style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
+        <CardHeading title='Daily sales, profit and ad spend' subtitle={subtitle} />
       </div>
-
-      <div className='flex-1 min-h-[270px]'>
-        <ResponsiveContainer width='100%' height='100%'>
-          <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap='18%' barGap={2}>
-            <CartesianGrid stroke={COLORS.border} strokeDasharray='3 3' vertical={false} />
-            <XAxis dataKey='date' tickFormatter={formatDay} interval={tickInterval(rows.length)} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={{ stroke: COLORS.border }} tickLine={false} />
-            <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={false} tickLine={false} width={56} />
-            <ReferenceLine y={0} stroke={COLORS.borderStrong || '#3A4352'} />
-            <Tooltip content={<ChartTooltip hidden={hidden} />} cursor={{ fill: 'rgba(255,255,255,.04)' }} />
-            <Legend onClick={toggle} wrapperStyle={{ fontSize: '0.75rem', cursor: 'pointer', paddingTop: 5.4 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
-            {SERIES.filter((s) => s.kind === 'bar').map((s) => (
-              <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} fillOpacity={0.85} radius={[3, 3, 0, 0]} hide={Boolean(hidden[s.key])} isAnimationActive={false} />
-            ))}
-            {SERIES.filter((s) => s.kind === 'line').map((s) => (
-              <Line key={s.key} type='monotone' dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dashed ? '6 4' : undefined} dot={{ r: rows.length > 20 ? 0 : 3, fill: s.color, strokeWidth: 0 }} activeDot={{ r: 5 }} hide={Boolean(hidden[s.key])} isAnimationActive={false} />
-            ))}
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-
-      <div className='text-[0.6875rem] mt-2' style={{ color: COLORS.textMuted }}>
-        {ratesAsOf ? `Converted at the ECB reference rate of ${ratesAsOf}. ` : ''}
-        {windowsDiffer ? 'Each marketplace uses its own data window; a day with no data for a marketplace adds nothing.' : 'A day with no data for a marketplace adds nothing.'}
+      <div className='py-2 px-2 flex-1'>
+        {hasData ? (
+          <TrendChart categories={categories} series={series} formatValue={money} formatAxis={compactUsd} />
+        ) : (
+          <div className='min-h-[225px] flex items-center justify-center text-sm' style={{ color: COLORS.textMuted }}>
+            No daily data available for this period yet.
+          </div>
+        )}
       </div>
     </div>
   )

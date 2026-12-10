@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import stripeService from '../../services/stripeService.js';
 import { detectCountry } from '../../utils/countryDetection.js';
 import IndiaPricing from '../../Components/Pricing/IndiaPricing.jsx';
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 
 export default function PricingPage() {
   const navigate = useNavigate();
@@ -223,7 +223,7 @@ export default function PricingPage() {
 
       {/* Top bar, like Bid Bison's pricing nav */}
       <div className="sq-pr-nav">
-        <img src={sellerQILogo} alt="SellerQI Logo" style={{ height: 30, display: 'block' }} />
+        <img src={esfLogo} alt="eStore Factory" style={{ height: 24, display: 'block' }} />
       </div>
 
       {/* Hero band */}

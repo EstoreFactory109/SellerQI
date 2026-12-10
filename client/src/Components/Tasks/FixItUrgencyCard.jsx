@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, ShieldAlert, Wrench, TrendingDown, ArrowRight } from 'lucide-react';
+import { ShieldAlert, Wrench, TrendingDown, ArrowRight } from 'lucide-react';
 import { COLORS } from '../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import { packageValueFromAmounts } from '../../utils/taskUrgency.js';
@@ -56,7 +56,8 @@ const fmt = (n, currency, decimals = 0) => formatCurrencyWithLocale(n, currency,
  * @param {Object} props.urgency - summarizeUrgency() result
  * @param {Object} props.openSummary - what the server summed over the open tasks:
  *   {topProfitAmounts, pricedProfitCount, openByCategory} (GET /tasks/overview)
- * @param {number} props.totalTasks - every task for the marketplace, any status
+ * @param {number} props.totalTasks - every task for the marketplace, any status (only tells "no tasks yet" from "all done")
+ * @param {number} [props.openTasks] - the open tasks, the number the card shows (same as the sidebar badge)
  * @param {string} props.currency - marketplace currency symbol
  * @param {(source: string) => void} [props.onFix] Without it there is no "Fix it now" button
  *   and no price line — the Fix it packages are switched off (VITE_FIX_IT_PACKAGES).
@@ -65,7 +66,10 @@ const fmt = (n, currency, decimals = 0) => formatCurrencyWithLocale(n, currency,
  *   only said when Amazon does not rate the account Healthy and normal; without it,
  *   the cautious wording stays.
  */
-const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency = '$', onFix, accountHealth = null }) => {
+const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, openTasks, currency = '$', onFix, accountHealth = null }) => {
+  // The number shown is the OPEN tasks, the same count as the sidebar badge. totalTasks (every task,
+  // any status) only tells "no tasks yet" apart from "every task is done".
+  const shownTasks = openTasks ?? totalTasks;
   const hasMoney = urgency.monthlyRecoverable > 0;
   const risks = urgency.accountRisks || [];
   const hasRisk = risks.length > 0;
@@ -92,7 +96,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
               : 'New issues will appear here as soon as we find them.'}
           </div>
         </div>
-        <TotalTasks totalTasks={totalTasks} />
+        <TotalTasks openTasks={shownTasks} />
       </div>
     );
   }
@@ -116,16 +120,29 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
     <section
       aria-label="Potential profit impact from open tasks"
       className="relative rounded-[10px] overflow-hidden mb-3 border"
-      style={{ borderColor: COLORS.border, background: COLORS.surface }}
+      style={{
+        borderColor: severe ? 'rgba(229, 72, 77,.55)' : 'rgba(247, 144, 9,.5)',
+        background: severe
+          ? `linear-gradient(135deg, rgba(229, 72, 77,.16) 0%, rgba(229, 72, 77,.04) 45%, ${COLORS.surface} 100%)`
+          : `linear-gradient(135deg, rgba(247, 144, 9,.12) 0%, rgba(247, 144, 9,.03) 45%, ${COLORS.surface} 100%)`,
+        boxShadow: severe
+          ? '0 0 0 1px rgba(229, 72, 77,.12), 0 8px 30px rgba(229, 72, 77,.14)'
+          : '0 0 0 1px rgba(247, 144, 9,.1), 0 8px 30px rgba(247, 144, 9,.1)',
+      }}
     >
+      {/* accent bar down the left edge */}
+      <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1" style={{ background: severe ? RED : AMBER }} />
       <div className="px-5 pt-4 pb-4 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5">
         {/* Left: the account-level impact */}
         <div className="min-w-0">
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.75rem] font-medium"
+            className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-[0.75rem] font-semibold uppercase tracking-wide"
             style={{ background: severe ? 'rgba(229, 72, 77,.18)' : 'rgba(247, 144, 9,.18)', color: severe ? '#FDA29B' : '#FEC84B' }}
           >
-            <AlertTriangle size={12} />
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: severe ? '#F2686C' : '#F79009' }} />
+              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: severe ? '#F2686C' : '#F79009' }} />
+            </span>
             {accountAtRisk ? 'Action needed — account at risk' : 'Action needed'}
           </span>
 
@@ -135,7 +152,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
                 Potential Profit Impact
               </div>
               <div className="flex items-baseline gap-2 flex-wrap" data-testid="urgency-headline">
-                <span className="text-[1.75rem] font-semibold leading-none tabular-nums" style={{ color: '#F2686C' }}>
+                <span className="text-[2.75rem] font-bold leading-none tabular-nums" style={{ color: '#F2686C', textShadow: '0 0 24px rgba(229, 72, 77,.35)' }}>
                   {fmt(urgency.monthlyRecoverable, currency)}
                 </span>
                 <span className="text-[0.875rem] font-medium" style={{ color: COLORS.textPrimary }}>
@@ -147,13 +164,6 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
                 {pricedCount === urgency.openCount || pricedCount === 0
                   ? <> open {urgency.openCount === 1 ? 'task' : 'tasks'}</>
                   : <> of your {urgency.openCount} open tasks (the others carry no recurring profit amount)</>}, de-duplicated where fixes overlap.
-              </div>
-
-              {/* The headline is de-duplicated; row totals below are intentionally not. */}
-              <div className="mt-4 grid grid-cols-3 gap-2 max-w-[414px]">
-                <Stat label="Headline impact" value={fmt(urgency.monthlyRecoverable, currency)} strong />
-                <Stat label="All task amounts added" value={fmt(urgency.taskRecoverableTotal, currency)} />
-                <Stat label="Open tasks" value={urgency.openCount.toLocaleString()} />
               </div>
 
               {(urgency.lostSalesAtRisk > 0 || urgency.oneTimeRecoverable > 0 || urgency.capitalTiedUp > 0) && (
@@ -181,7 +191,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
             </>
           ) : (
             <>
-              <div className="mt-2.5 text-[1.25rem] font-semibold leading-tight" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
+              <div className="mt-2.5 text-[1.5rem] font-bold leading-tight" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
                 <span className="tabular-nums">{urgency.openCount}</span> open {urgency.openCount === 1 ? 'task needs' : 'tasks need'} your attention
               </div>
               <div className="mt-1.5 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
@@ -228,7 +238,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
             <div
               role="alert"
               className="px-3.5 py-3"
-              style={{ background: 'rgba(229, 72, 77,.10)', border: '1px dashed rgba(229, 72, 77,.5)', borderRadius: 7.2 }}
+              style={{ background: 'rgba(229, 72, 77,.14)', border: '1px solid rgba(229, 72, 77,.6)', borderRadius: 7.2 }}
             >
               <div className="flex items-center gap-2 text-[0.8125rem] font-medium" style={{ color: '#FEE4E2' }}>
                 <ShieldAlert size={16} style={{ color: '#F2686C' }} />
@@ -276,20 +286,21 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
         </div>
         ) : <span />}
         <div className="flex items-center gap-4 flex-shrink-0">
-          <TotalTasks totalTasks={totalTasks} />
+          <TotalTasks openTasks={shownTasks} />
           {onFix && (
           <button
             type="button"
             onClick={() => onFix(hasRisk ? 'card_risk' : 'hero')}
-            className="group flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[0.8125rem] font-medium transition-colors hover:!bg-[#DC3E42]"
+            className="group flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[0.9375rem] font-semibold transition-all hover:!bg-[#DC3E42] hover:-translate-y-px"
             style={{
               background: '#E5484D',
               color: '#fff',
+              boxShadow: '0 6px 20px rgba(229, 72, 77,.4)',
             }}
           >
-            <Wrench size={15} />
+            <Wrench size={16} />
             Fix it now
-            <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
           </button>
           )}
         </div>
@@ -304,25 +315,14 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
   );
 };
 
-function Stat({ label, value, strong }) {
-  return (
-    <div className="px-3 py-2" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: 7.2 }}>
-      <div className={`tabular-nums font-semibold ${strong ? 'text-[1rem]' : 'text-[0.9375rem]'}`} style={{ color: strong ? '#F2686C' : COLORS.textPrimary }}>
-        {value}
-      </div>
-      <div className="text-[0.75rem] mt-0.5" style={{ color: COLORS.textMuted }}>{label}</div>
-    </div>
-  );
-}
-
-function TotalTasks({ totalTasks }) {
+function TotalTasks({ openTasks }) {
   return (
     <div className="text-right">
       <div className="text-[1.125rem] font-semibold tabular-nums leading-6" style={{ color: COLORS.textPrimary }} data-testid="total-tasks">
-        {totalTasks}
+        {openTasks}
       </div>
       <div className="text-[0.7813rem] whitespace-nowrap" style={{ color: COLORS.textMuted }}>
-        {totalTasks === 1 ? 'task' : 'tasks'} in total, incl. done
+        open {openTasks === 1 ? 'task' : 'tasks'}
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Info
 } from 'lucide-react';
-import { fetchTaskOverview, fetchTaskRows, updateTaskStatus, toggleTaskStatusLocal, taskFilterParams, PAGE_SIZE } from '../../redux/slices/TasksSlice.js';
+import { fetchTaskOverview, fetchTaskRows, updateTaskStatus, toggleTaskStatusLocal, taskFilterParams, selectOpenTasksCount, PAGE_SIZE } from '../../redux/slices/TasksSlice.js';
 import { TasksPageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS, TabPills } from '../../Components/Shared/index.js';
 
@@ -331,7 +331,9 @@ export default function Tasks() {
   // Arrived from the Dashboard's Fees at Risk card (?highlight=fees): show and highlight the tasks that
   // make up that figure. The server matches them against the same figure the card shows.
   const [highlightFees, setHighlightFees] = useState(searchParams.get('highlight') === 'fees');
-  const [filterStatus, setFilterStatus] = useState('all');
+  // Opens on the pending tasks, the number the sidebar badge shows; All / Completed are one click away
+  // (or arrive with ?status=all / ?status=completed).
+  const [filterStatus, setFilterStatus] = useState(() => (['all', 'completed'].includes(searchParams.get('status')) ? searchParams.get('status') : 'pending'));
   // The search goes to the server once typing pauses.
   const [debouncedQuery, setDebouncedQuery] = useState('');
   useEffect(() => {
@@ -369,6 +371,8 @@ export default function Tasks() {
 
   // Get user data from Redux store
   const userData = useSelector(state => state.Auth?.user);
+  // The open tasks: the same count the sidebar badge shows.
+  const openTasksCount = useSelector(selectOpenTasksCount);
 
   // Get currency from Redux store
   const currency = useSelector(state => state.currency?.currency) || '$';
@@ -950,6 +954,7 @@ export default function Tasks() {
           urgency={urgency}
           openSummary={openSummary}
           totalTasks={overview?.counts?.total || 0}
+          openTasks={openTasksCount}
           currency={currency}
           onFix={FIX_IT_PACKAGES ? openFixIt : undefined}
           accountHealth={accountHealth}
@@ -1391,7 +1396,9 @@ export default function Tasks() {
             <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
               {searchQuery || filterCategory !== 'all'
                 ? 'Try adjusting your search or filter criteria.'
-                : 'No issues detected in your account.'}
+                : filterStatus === 'pending' && (overview?.counts?.total || 0) > 0
+                  ? 'No open tasks. Choose All or Completed to see the finished ones.'
+                  : 'No issues detected in your account.'}
             </p>
           </div>
         )}

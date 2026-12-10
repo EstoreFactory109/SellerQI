@@ -19,7 +19,7 @@ import {
   Loader2,
   UserPlus,
 } from "lucide-react";
-import sellerQILogo from "../../../assets/Logo/sellerQILogo.png";
+import esfLogo from '../../../assets/Logo/esf-logo-white.svg';
 import axiosInstance from "../../../config/axios.config.js";
 
 const COLORS = {
@@ -232,7 +232,7 @@ const AgencyAnalysingAccount = () => {
           transition={{ duration: 0.4 }}
           className="mb-1 flex items-center justify-between"
         >
-          <img src={sellerQILogo} alt="SellerQI" className="h-8 w-auto" />
+          <img src={esfLogo} alt="eStore Factory" className="h-6 w-auto" />
           <button
             type="button"
             onClick={handleAddMoreClients}

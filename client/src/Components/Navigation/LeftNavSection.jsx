@@ -221,7 +221,7 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
     const go = (to) => { setOpen(false); navigate(to); };
 
     const Avatar = ({ size }) => (pic
-        ? <img src={pic} alt="" className="rounded-full object-cover flex-shrink-0" style={{ width: size, height: size }} />
+        ? <img src={pic} referrerPolicy="no-referrer" alt="" className="rounded-full object-cover flex-shrink-0" style={{ width: size, height: size }} />
         : (
             <div
                 className="rounded-full flex-shrink-0 flex items-center justify-center font-semibold"
@@ -475,32 +475,27 @@ const LeftNavSection = () => {
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Logo Section: the eStore Factory logo (the mark when folded) */}
-                    <div className={`w-full ${collapsed ? 'px-2' : 'px-[1.2rem]'} pb-3 flex-shrink-0`}>
-                        <div className={`bb-logo-card flex flex-col items-center justify-center ${collapsed ? 'px-2 py-3.5' : 'px-[1.4rem] py-[1.1rem]'}`}>
-                            {collapsed ? (
-                                // Folded: just the eStore Factory mark.
-                                <img src={esfIcon} alt="eStore Factory" className="bb-jello" style={{ width: 32, height: 32, objectFit: 'contain' }} />
-                            ) : (
-                                <img
-                                    src={esfLogo}
-                                    alt="eStore Factory"
-                                    loading="lazy"
-                                    className="bb-jello w-[9.6rem] h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
-                                />
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Fold / unfold the sidebar */}
-                    <div className={`flex-shrink-0 pb-2 flex ${collapsed ? 'justify-center px-2' : 'justify-end px-4'}`}>
+                    {/* Logo Section: the eStore Factory logo (the mark when folded) on the plain sidebar background,
+                        with the fold / unfold button beside it (under the mark while folded, where there is no room beside it). */}
+                    <div className={`w-full ${collapsed ? 'px-2 pt-4 flex-col justify-center gap-2' : 'pl-[1.4rem] pr-3 pt-5 flex-row justify-between gap-2'} pb-3 flex items-center flex-shrink-0`}>
+                        {collapsed ? (
+                            // Folded: just the eStore Factory mark.
+                            <img src={esfIcon} alt="eStore Factory" className="bb-jello" style={{ width: 40, height: 40, objectFit: 'contain' }} />
+                        ) : (
+                            <img
+                                src={esfLogo}
+                                alt="eStore Factory"
+                                loading="lazy"
+                                className="bb-jello w-[11rem] min-w-0 h-auto max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                            />
+                        )}
                         <button
                             type="button"
                             onClick={() => setCollapsed((c) => !c)}
                             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                             aria-expanded={!collapsed}
-                            className="bb-nav-item flex items-center justify-center !px-0 w-10"
+                            className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-[#9AA4B2] hover:bg-white/10 transition-colors"
                         >
                             {collapsed ? <KiExpand /> : <KiCollapse />}
                         </button>

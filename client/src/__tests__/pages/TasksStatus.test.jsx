@@ -50,9 +50,9 @@ const seededTasksState = () => tasksReducer(undefined, {
   payload: { tasks: TASKS, groups: [], taskRenewalDate: null },
 });
 
-const renderTasks = () => {
+const renderTasks = (route = '/') => {
   const store = configureStore({
-    preloadedState: { tasks: seedTasksState(TASKS) },
+    preloadedState: { tasks: seedTasksState(TASKS, { route }) },
     reducer: {
       tasks: tasksReducer,
       currency: () => ({ currency: '$' }),
@@ -63,7 +63,7 @@ const renderTasks = () => {
   });
   return render(
     <Provider store={store}>
-      <MemoryRouter><Tasks /></MemoryRouter>
+      <MemoryRouter initialEntries={[route]}><Tasks /></MemoryRouter>
     </Provider>
   );
 };
@@ -85,7 +85,7 @@ describe('TasksSlice', () => {
 
 describe('Tasks page - server-set statuses', () => {
   it('labels a resolved task "Resolved automatically" and disables its checkbox', () => {
-    renderTasks();
+    renderTasks('/?status=all');
     // Done tasks are never highlighted, so the resolved one sits in the collapsed bucket.
     fireEvent.click(screen.getByText('Everything else').closest('button'));
     const badge = screen.getByText('Resolved automatically');

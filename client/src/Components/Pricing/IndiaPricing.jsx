@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, Loader2, Sparkles, Target, FileText, TrendingUp, Package, Shield, Bell, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 
 const featureIcons = [Target, FileText, TrendingUp, Package, Shield, Bell];
 
@@ -29,7 +29,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               className="mb-8"
             >
               <div className="inline-block rounded-2xl px-8 py-4 bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] shadow-xl">
-                <img src={sellerQILogo} alt="SellerQI Logo" className="h-11 w-auto" />
+                <img src={esfLogo} alt="eStore Factory" className="h-8 w-auto" />
               </div>
             </motion.div>
             

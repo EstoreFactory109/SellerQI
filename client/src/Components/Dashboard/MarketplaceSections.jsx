@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { ArrowUpRight, Calendar, AlertTriangle, Lightbulb } from 'lucide-react'
+import { ArrowUpRight, Calendar, AlertTriangle, Lightbulb, ShoppingBag, TrendingUp, Landmark, DollarSign, Coins, Percent, Gauge, Ban, Package, Target, MousePointerClick } from 'lucide-react'
 import axiosInstance from '../../config/axios.config.js'
-import { COLORS, InfoTooltip, StatusPill, STATUS } from '../Shared/index.js'
-import { MiniBar } from './SamePageComponents/CampaignAuditKpis.jsx'
+import { COLORS, StatusPill, STATUS, StatCard, SectionBox, SectionHeading, CardHeading } from '../Shared/index.js'
+import { TONES } from '../Shared/StatCard.jsx'
 import ProductCountsNote from '../Costs/ProductCountsNote.jsx'
 import GlobalDailyChart from './GlobalDailyChart.jsx'
 import { marketplaceMeta } from '../Marketplace/MarketplaceLabel.jsx'
@@ -214,32 +214,63 @@ function useMarketplaceSections() {
 
 /* -------------------------------------------------------------------------------- UI */
 
-const Tile = ({ label, tooltip, value, valueColor, hint, children, note }) => (
-  <div className='rounded-xl border p-4 flex flex-col gap-1.5 min-w-0' style={{ background: COLORS.bgBase, borderColor: COLORS.border }}>
-    <div className='flex items-start gap-1.5'>
-      <span className='text-[0.6875rem] font-semibold uppercase tracking-wide flex-1' style={{ color: COLORS.textSecondary }}>{label}</span>
-      {tooltip && <InfoTooltip text={tooltip} position='left' />}
-    </div>
-    <div className='flex items-baseline gap-2 flex-wrap'>
-      <span className='text-[1.5rem] leading-[27px] font-bold tracking-tight tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : (valueColor || COLORS.textPrimary) }}>{value}</span>
-      {hint && <span className='text-xs tabular-nums' style={{ color: COLORS.textMuted }}>{hint}</span>}
-    </div>
+// The page is built from the same cards as the single-marketplace Dashboard: SectionBox, SectionHeading,
+// StatCard (dashed box, label + figure, icon, divider, footnote) and the slim dashed strip of small figures.
+
+const toneOfColor = (color) => (color === COLORS.good ? 'good' : color === COLORS.watch ? 'watch' : color === COLORS.fix ? 'bad' : 'neutral')
+const toneOfStatus = (status) => (status === STATUS.GOOD ? 'good' : status === STATUS.WATCH ? 'watch' : status === STATUS.FIX ? 'bad' : 'neutral')
+
+/**
+ * One figure as a Dashboard StatCard. `note` is the footnote under the divider and `hint` the faint "≈ $"
+ * figure beside it; both are cut to one line on a fixed-height card (hover for the full text). `wrap`
+ * lets the footnote run over several lines, for the taller boxes beside the chart.
+ */
+const Stat = ({ label, tooltip, icon, tone, value, valueColor, hint, note, wrap = false, className = '', dense = false }) => {
+  const muted = value === '—'
+  const full = [note, hint].filter(Boolean).join(' · ')
+  return (
+    <StatCard
+      label={label}
+      tooltip={tooltip}
+      icon={icon}
+      dense={dense}
+      tone={tone || toneOfColor(valueColor)}
+      className={className}
+      value={<span style={{ color: muted ? COLORS.textMuted : valueColor || undefined }}>{value}</span>}
+      footer={(note || hint) ? (
+        <div className={`flex items-center justify-between gap-2 min-w-0 w-full text-xs ${wrap ? 'leading-snug' : ''}`} style={{ color: COLORS.textMuted }} title={full}>
+          <span className={wrap ? 'break-words min-w-0' : 'truncate'}>{note}</span>
+          {hint && <span className='flex-none tabular-nums'>{hint}</span>}
+        </div>
+      ) : <span />}
+    />
+  )
+}
+
+/** The slim dashed strip the Campaign Audit page uses for its small figures. */
+const MiniStat = ({ label, value, tooltip, icon: Icon }) => (
+  <div className='flex items-center justify-between gap-2 rounded-lg px-3 py-2.5' style={{ border: '1px dashed #3A4352', background: COLORS.surfaceElevated }} title={tooltip}>
+    <span className='flex items-center gap-2 text-xs font-semibold' style={{ color: COLORS.textSecondary }}>
+      {Icon && <Icon className='w-3.5 h-3.5' style={{ color: COLORS.textMuted }} aria-hidden='true' />}
+      {label}
+    </span>
+    <span className='text-[1rem] font-bold tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : COLORS.textPrimary }}>{value}</span>
+  </div>
+)
+
+const CurrencyChip = ({ children }) => (
+  <span className='px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold' style={{ background: TONES.neutral.bg, color: COLORS.textSecondary }}>{children}</span>
+)
+
+/** The Dashboard's verdict-banner look: tinted gradient, a colour stripe on the left, 10px corners. */
+const FixBanner = ({ color, children }) => (
+  <div
+    className='relative overflow-hidden rounded-[10px] flex items-center gap-3 flex-wrap px-4 py-3'
+    style={{ border: `1px solid ${color}47`, background: `linear-gradient(90deg, ${color}1A, ${color}05 55%, transparent)` }}
+  >
+    <div className='absolute left-0 top-0 bottom-0 w-[2.7px]' style={{ background: color }} />
+    <Lightbulb className='w-4 h-4 flex-none' style={{ color }} />
     {children}
-    {note && <div className='text-xs leading-[15.3px] mt-auto' style={{ color: COLORS.textMuted }}>{note}</div>}
-  </div>
-)
-
-const MiniStat = ({ label, value, tooltip }) => (
-  <div className='flex items-baseline justify-between gap-3 rounded-lg px-3 py-2' style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}` }}>
-    <span className='text-xs inline-flex items-center gap-1' style={{ color: COLORS.textSecondary }}>{label}{tooltip && <InfoTooltip text={tooltip} position='left' />}</span>
-    <span className='text-sm font-semibold tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : COLORS.textPrimary }}>{value}</span>
-  </div>
-)
-
-const GroupTitle = ({ children, aside }) => (
-  <div className='flex items-center justify-between gap-3 flex-wrap mb-2.5'>
-    <div className='text-[0.6875rem] font-semibold uppercase tracking-wider' style={{ color: COLORS.textMuted }}>{children}</div>
-    {aside}
   </div>
 )
 
@@ -251,191 +282,172 @@ const MarketplaceSection = ({ m, onOpen }) => {
   const meta = marketplaceMeta[m.country]
   const partial = (m.failedSources || []).length > 0
 
-  const marginBar = present(x.marginPct) ? (
-    <MiniBar
-      pct={Math.max(0, x.marginPct)}
-      color={colorOf(marginStatus(x.marginPct))}
-      leftLabel={x.marginPct >= 0 ? `${x.marginPct.toFixed(1)}% kept` : `${Math.abs(x.marginPct).toFixed(1)}% loss`}
-      rightLabel={x.marginPct >= 0 ? `${(100 - x.marginPct).toFixed(1)}% costs` : undefined}
-    />
-  ) : null
+  const marginStatusNow = marginStatus(x.marginPct)
+  const marginNote = present(x.marginPct)
+    ? (x.marginPct >= 0 ? `${x.marginPct.toFixed(1)}% kept · ${(100 - x.marginPct).toFixed(1)}% costs` : `${Math.abs(x.marginPct).toFixed(1)}% loss`)
+    : null
+  const profitNote = costsNote(x) || marginNote
 
   const wastedPct = present(x.wastedSpend) && x.adSpend > 0 ? (x.wastedSpend / x.adSpend) * 100 : null
+  const wastedNote = wastedTileNote(x, cur) || (!x.wastedNoData && wastedPct !== null && x.wastedSpend > 0 ? `${Math.min(100, wastedPct).toFixed(0)}% of your ad spend` : undefined)
 
   return (
-    <section
-      id={`marketplace-${m.country}`}
-      className='rounded-2xl border overflow-hidden scroll-mt-6'
-      style={{ background: COLORS.surface, borderColor: COLORS.border }}
-    >
+    <SectionBox id={`marketplace-${m.country}`} className='scroll-mt-6 flex flex-col gap-5'>
       {/* Header */}
-      <div
-        className='flex items-center gap-4 flex-wrap px-6 py-4 border-b'
-        style={{ borderColor: COLORS.border, background: 'linear-gradient(90deg, rgba(229, 72, 77,.10), transparent 60%)' }}
-      >
+      <div className='flex items-start justify-between gap-4 flex-wrap'>
         <div className='flex items-center gap-3 min-w-0 flex-1'>
           <span className='text-[1.75rem] leading-none' aria-hidden='true'>{meta?.flag || '🌐'}</span>
-          <div className='min-w-0'>
-            <div className='flex items-center gap-2 flex-wrap'>
-              <h2 className='m-0 text-lg font-semibold' style={{ color: COLORS.textPrimary }}>{meta?.domain || m.country}</h2>
-              <span className='px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>{cur}</span>
-            </div>
-            <div className='flex items-center gap-3 flex-wrap text-xs mt-0.5' style={{ color: COLORS.textMuted }}>
-              {window && <span className='inline-flex items-center gap-1'><Calendar className='w-3 h-3' />{window}</span>}
-              {partial && <span className='inline-flex items-center gap-1' style={{ color: COLORS.watch }}><AlertTriangle className='w-3 h-3' />Some data unavailable ({m.failedSources.join(', ')})</span>}
-            </div>
-          </div>
+          <CardHeading
+            title={<span className='inline-flex items-center gap-2 flex-wrap'>{meta?.domain || m.country}<CurrencyChip>{cur}</CurrencyChip></span>}
+            subtitle={(window || partial) ? (
+              <span className='inline-flex items-center gap-3 flex-wrap'>
+                {window && <span className='inline-flex items-center gap-1'><Calendar className='w-3 h-3' />{window}</span>}
+                {partial && <span className='inline-flex items-center gap-1' style={{ color: COLORS.watch }}><AlertTriangle className='w-3 h-3' />Some data unavailable ({m.failedSources.join(', ')})</span>}
+              </span>
+            ) : undefined}
+          />
         </div>
-        {hs && (
-          <div className='flex items-center gap-2'>
-            <span className='text-xs' style={{ color: COLORS.textMuted }}>Account health</span>
-            <StatusPill status={hs} label={`${x.healthStatus || ''} ${Math.round(x.healthPct)}%`.trim()} compact />
-          </div>
+        <div className='flex items-center gap-3 flex-wrap'>
+          {hs && (
+            <div className='flex items-center gap-2'>
+              <span className='text-xs' style={{ color: COLORS.textMuted }}>Account health</span>
+              <StatusPill status={hs} label={`${x.healthStatus || ''} ${Math.round(x.healthPct)}%`.trim()} compact />
+            </div>
+          )}
+          <button
+            type='button'
+            onClick={() => onOpen?.(m)}
+            className='inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[0.8125rem] font-medium border transition-colors hover:border-[#3A4352]'
+            style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
+          >
+            Open full dashboard <ArrowUpRight className='w-3.5 h-3.5' />
+          </button>
+        </div>
+      </div>
+
+      {/* Performance */}
+      <div>
+        <div className='flex items-end justify-between gap-3 flex-wrap mb-3'>
+          <SectionHeading size='sm' title='Performance' />
+          <ProductCountsNote total={x.productsTotal} listings={x.listingsTotal} sold={x.productsSold} />
+        </div>
+        <div className='grid grid-cols-2 lg:grid-cols-4 gap-3'>
+          <Stat label='Total Sales' icon={ShoppingBag} value={formatMoney(x.totalSales, cur)} hint={hintFor(x.totalSales, m)}
+            note={present(x.totalSales) ? (present(x.adSalesSharePct) ? `${x.adSalesSharePct.toFixed(0)}% of sales came from ads` : 'Everything you sold this period') : 'No finance data for this period yet'} />
+          <Stat label='Gross Profit' icon={TrendingUp} tooltip='Sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided.'
+            value={formatMoney(x.grossProfit, cur)} valueColor={colorOf(marginStatusNow)} tone={toneOfStatus(marginStatusNow)} hint={hintFor(x.grossProfit, m)} note={profitNote} />
+          <Stat label='Money Amazon owes you' icon={Landmark} tooltip='Estimated amount Amazon may owe you for lost, damaged or over-charged items. Most claims must be filed within 60 days.'
+            value={formatMoney(x.moneyOwed, cur)} tone={x.moneyOwed > 0 ? 'good' : 'neutral'} hint={hintFor(x.moneyOwed, m)}
+            note={x.moneyOwed > 0 ? 'Ready to claim' : 'No unclaimed reimbursements found'} />
+          <Stat label='Open issues' icon={AlertTriangle} value={present(x.totalIssues) ? Number(x.totalIssues).toLocaleString() : '—'}
+            valueColor={x.totalIssues > 0 ? COLORS.watch : COLORS.good}
+            note={x.totalIssues > 0 ? `Across ${Number(x.productsWithIssues || 0).toLocaleString()} product${x.productsWithIssues === 1 ? '' : 's'} and your account` : 'Nothing needs attention'} />
+        </div>
+      </div>
+
+      {/* Ads */}
+      <div>
+        <SectionHeading size='sm' title='Ads' className='mb-3' />
+        <div className='grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3'>
+          <Stat label='PPC Sales' icon={DollarSign} value={formatMoney(x.ppcSales, cur)} hint={hintFor(x.ppcSales, m)}
+            note={x.ppcSales > 0 ? 'Sales your ads brought in' : 'No ad sales this period'} />
+          <Stat label='Ad Spend' icon={Coins} value={formatMoney(x.adSpend, cur)} hint={hintFor(x.adSpend, m)}
+            note={x.adSpend > 0 ? `${formatMoney(x.ppcSales - x.adSpend, cur)} ${x.ppcSales - x.adSpend >= 0 ? 'left' : 'short'} after ad spend` : 'No ad spend this period'} />
+          <Stat label='ACoS' icon={Percent} tooltip={`Ad cost as % of ad sales. Healthy: under ${ACOS_HEALTHY_MAX}%.`}
+            value={formatPct(x.acos)} valueColor={colorOf(acosStatus(x.acos))} tone={toneOfStatus(acosStatus(x.acos))}
+            note={present(x.acos) ? (x.acos > ACOS_HEALTHY_MAX ? `Above the ${ACOS_HEALTHY_MAX}% healthy mark` : `Within the ${ACOS_HEALTHY_MAX}% healthy mark`) : 'No ad sales to measure'} />
+          <Stat label='ROAS' icon={Gauge} tooltip={`Ad sales per 1 of ad spend. Healthy: above ${ROAS_HEALTHY_MIN}x.`}
+            value={present(x.roas) ? `${x.roas.toFixed(2)}x` : '—'} valueColor={colorOf(roasStatus(x.roas))} tone={toneOfStatus(roasStatus(x.roas))}
+            note={present(x.roas) ? (x.roas >= ROAS_HEALTHY_MIN ? `Above the ${ROAS_HEALTHY_MIN}x healthy mark` : `Below the ${ROAS_HEALTHY_MIN}x healthy mark`) : 'No ad sales to measure'} />
+          <Stat label='Wasted ad spend' icon={Ban} tooltip='Ad spend in campaigns (Sponsored Products, Brands, Display) that got no purchases in this period, as the Amazon Ads console shows it.'
+            value={x.wastedNoData ? '—' : formatMoney(x.wastedSpend, cur)} valueColor={!x.wastedNoData && x.wastedSpend > 0 ? COLORS.fix : undefined} tone={!x.wastedNoData && x.wastedSpend > 0 ? 'bad' : undefined}
+            hint={x.wastedNoData ? null : hintFor(x.wastedSpend, m)} note={wastedNote} />
+        </div>
+        <div className='grid grid-cols-2 min-[1000px]:grid-cols-4 gap-3 mt-3'>
+          <MiniStat icon={Package} label='Units from ads' value={present(x.unitsFromAds) ? Number(x.unitsFromAds).toLocaleString() : '—'} />
+          <MiniStat icon={Target} label='TACoS' tooltip='Ad spend as % of total sales.' value={formatPct(x.tacos)} />
+          <MiniStat icon={MousePointerClick} label='CTR' tooltip='Clicks as % of impressions.' value={formatPct(x.ctr)} />
+          <MiniStat icon={Coins} label='CPC' tooltip='Average cost per click.' value={formatMoney(x.cpc, cur)} />
+        </div>
+      </div>
+
+      {/* What to fix */}
+      <FixBanner color={x.topFix ? COLORS.watch : COLORS.good}>
+        {x.topFix ? (
+          <>
+            <div className='flex-1 min-w-[198px]'>
+              <div className='text-xs' style={{ color: COLORS.textMuted }}>Biggest fix here</div>
+              <div className='text-[0.9375rem] leading-6 font-medium' style={{ color: COLORS.textPrimary }}>{x.topFix.title}</div>
+            </div>
+            <div className='text-right'>
+              <div className='text-base font-bold tabular-nums' style={{ color: COLORS.good }}>{formatMoney(x.topFix.amount, cur)}</div>
+              {hintFor(x.topFix.amount, m) && <div className='text-[0.6875rem] tabular-nums' style={{ color: COLORS.textMuted }}>{hintFor(x.topFix.amount, m)}</div>}
+            </div>
+          </>
+        ) : (
+          <span className='text-sm' style={{ color: COLORS.textSecondary }}>Nothing high-impact is outstanding here right now.</span>
         )}
-        <button
-          type='button'
-          onClick={() => onOpen?.(m)}
-          className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[0.8125rem] font-semibold border transition-colors hover:border-[#E5484D]'
-          style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
-        >
-          Open full dashboard <ArrowUpRight className='w-3.5 h-3.5' />
-        </button>
-      </div>
-
-      <div className='p-6 flex flex-col gap-6'>
-        {/* Performance */}
-        <div>
-          <GroupTitle aside={<ProductCountsNote total={x.productsTotal} listings={x.listingsTotal} sold={x.productsSold} />}>Performance</GroupTitle>
-          <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3'>
-            <Tile label='Total Sales' value={formatMoney(x.totalSales, cur)} hint={hintFor(x.totalSales, m)}
-              note={present(x.totalSales) ? (present(x.adSalesSharePct) ? `${x.adSalesSharePct.toFixed(0)}% of sales came from ads` : 'Everything you sold this period') : 'No finance data for this period yet'} />
-            <Tile label='Gross Profit' tooltip='Sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided.'
-              value={formatMoney(x.grossProfit, cur)} valueColor={colorOf(marginStatus(x.marginPct))} hint={hintFor(x.grossProfit, m)}
-              note={costsNote(x)}>
-              {marginBar}
-            </Tile>
-            <Tile label='Money Amazon owes you' tooltip='Estimated amount Amazon may owe you for lost, damaged or over-charged items. Most claims must be filed within 60 days.'
-              value={formatMoney(x.moneyOwed, cur)} hint={hintFor(x.moneyOwed, m)}
-              note={x.moneyOwed > 0 ? 'Ready to claim' : 'No unclaimed reimbursements found'} />
-            <Tile label='Open issues' value={present(x.totalIssues) ? Number(x.totalIssues).toLocaleString() : '—'}
-              valueColor={x.totalIssues > 0 ? COLORS.watch : COLORS.good}
-              note={x.totalIssues > 0 ? `Across ${Number(x.productsWithIssues || 0).toLocaleString()} product${x.productsWithIssues === 1 ? '' : 's'} and your account` : 'Nothing needs attention'} />
-          </div>
-        </div>
-
-        {/* Ads */}
-        <div>
-          <GroupTitle>Ads</GroupTitle>
-          <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3'>
-            <Tile label='PPC Sales' value={formatMoney(x.ppcSales, cur)} hint={hintFor(x.ppcSales, m)}
-              note={x.ppcSales > 0 ? 'Sales your ads brought in' : 'No ad sales this period'} />
-            <Tile label='Ad Spend' value={formatMoney(x.adSpend, cur)} hint={hintFor(x.adSpend, m)}
-              note={x.adSpend > 0 ? `${formatMoney(x.ppcSales - x.adSpend, cur)} ${x.ppcSales - x.adSpend >= 0 ? 'left' : 'short'} after ad spend` : 'No ad spend this period'} />
-            <Tile label='ACoS' tooltip={`Ad cost as % of ad sales. Healthy: under ${ACOS_HEALTHY_MAX}%.`}
-              value={formatPct(x.acos)} valueColor={colorOf(acosStatus(x.acos))}
-              note={present(x.acos) ? (x.acos > ACOS_HEALTHY_MAX ? `Above the ${ACOS_HEALTHY_MAX}% healthy mark` : `Within the ${ACOS_HEALTHY_MAX}% healthy mark`) : 'No ad sales to measure'} />
-            <Tile label='ROAS' tooltip={`Ad sales per 1 of ad spend. Healthy: above ${ROAS_HEALTHY_MIN}x.`}
-              value={present(x.roas) ? `${x.roas.toFixed(2)}x` : '—'} valueColor={colorOf(roasStatus(x.roas))}>
-              {present(x.roas) && <MiniBar pct={(x.roas / ROAS_HEALTHY_MIN) * 100} color={colorOf(roasStatus(x.roas))} leftLabel='0x' rightLabel={`${ROAS_HEALTHY_MIN}x healthy`} />}
-            </Tile>
-            <Tile label='Wasted ad spend' tooltip='Ad spend in campaigns (Sponsored Products, Brands, Display) that got no purchases in this period, as the Amazon Ads console shows it.'
-              value={x.wastedNoData ? '—' : formatMoney(x.wastedSpend, cur)} valueColor={!x.wastedNoData && x.wastedSpend > 0 ? COLORS.fix : undefined} hint={x.wastedNoData ? null : hintFor(x.wastedSpend, m)}
-              note={wastedTileNote(x, cur)}>
-              {!x.wastedNoData && wastedPct !== null && x.wastedSpend > 0 && (
-                <MiniBar pct={wastedPct} color={COLORS.fix} leftLabel={`${Math.min(100, wastedPct).toFixed(0)}% wasted`} rightLabel={`${Math.max(0, 100 - wastedPct).toFixed(0)}% working`} />
-              )}
-            </Tile>
-          </div>
-          <div className='grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3'>
-            <MiniStat label='Units from ads' value={present(x.unitsFromAds) ? Number(x.unitsFromAds).toLocaleString() : '—'} />
-            <MiniStat label='TACoS' tooltip='Ad spend as % of total sales.' value={formatPct(x.tacos)} />
-            <MiniStat label='CTR' tooltip='Clicks as % of impressions.' value={formatPct(x.ctr)} />
-            <MiniStat label='CPC' tooltip='Average cost per click.' value={formatMoney(x.cpc, cur)} />
-          </div>
-        </div>
-
-        {/* What to fix */}
-        <div
-          className='rounded-xl border px-4 py-3.5 flex items-center gap-3 flex-wrap'
-          style={{ background: 'rgba(247, 144, 9,.06)', borderColor: 'rgba(247, 144, 9,.25)' }}
-        >
-          <Lightbulb className='w-4 h-4 flex-none' style={{ color: COLORS.watch }} />
-          {x.topFix ? (
-            <>
-              <div className='flex-1 min-w-[198px]'>
-                <div className='text-[0.6875rem] font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Biggest fix here</div>
-                <div className='text-sm font-medium' style={{ color: COLORS.textPrimary }}>{x.topFix.title}</div>
-              </div>
-              <div className='text-right'>
-                <div className='text-base font-bold tabular-nums' style={{ color: COLORS.good }}>{formatMoney(x.topFix.amount, cur)}</div>
-                {hintFor(x.topFix.amount, m) && <div className='text-[0.6875rem] tabular-nums' style={{ color: COLORS.textMuted }}>{hintFor(x.topFix.amount, m)}</div>}
-              </div>
-            </>
-          ) : (
-            <span className='text-sm' style={{ color: COLORS.textSecondary }}>Nothing high-impact is outstanding here right now.</span>
-          )}
-          {present(x.profitInPlay) && x.profitInPlay > 0 && (
-            <span className='text-xs' style={{ color: COLORS.textMuted }}>{formatMoney(x.profitInPlay, cur)} of profit in play across all fixes</span>
-          )}
-        </div>
-      </div>
-    </section>
+        {present(x.profitInPlay) && x.profitInPlay > 0 && (
+          <span className='text-xs' style={{ color: COLORS.textMuted }}>{formatMoney(x.profitInPlay, cur)} of profit in play across all fixes</span>
+        )}
+      </FixBanner>
+    </SectionBox>
   )
 }
 
 const Skeleton = () => (
   <div className='flex flex-col gap-5'>
     {[0, 1].map((i) => (
-      <div key={i} className='rounded-2xl border p-6 flex flex-col gap-4' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+      <SectionBox key={i} className='flex flex-col gap-4'>
         <div className='h-8 w-56 rounded animate-pulse' style={{ background: COLORS.border }} />
-        <div className='grid grid-cols-4 gap-3'>{[0, 1, 2, 3].map((j) => <div key={j} className='h-24 rounded-xl animate-pulse' style={{ background: COLORS.border }} />)}</div>
-        <div className='grid grid-cols-5 gap-3'>{[0, 1, 2, 3, 4].map((j) => <div key={j} className='h-24 rounded-xl animate-pulse' style={{ background: COLORS.border }} />)}</div>
-      </div>
+        <div className='grid grid-cols-2 lg:grid-cols-4 gap-3'>{[0, 1, 2, 3].map((j) => <StatCard key={j} loading />)}</div>
+        <div className='grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3'>{[0, 1, 2, 3, 4].map((j) => <StatCard key={j} loading />)}</div>
+      </SectionBox>
     ))}
   </div>
 )
 
-/** All marketplaces added together in USD — four separate boxes above the per-marketplace sections. */
+/** All marketplaces added together in USD: the daily chart, and four headline boxes beside it. */
 const UsdTotals = ({ totals, windowsDiffer }) => {
   if (!totals) return null
   const hasFinance = present(totals.totalSales)
   const hasAds = present(totals.ppcSales)
   const note = { color: COLORS.textMuted }
   const warn = { color: COLORS.watch }
-  const subLine = (field) => (
-    <div className='text-[0.6875rem] leading-[13.5px] mt-auto break-words' style={note}>{usdBreakdown(totals, field)}</div>
-  )
+  // One line under the figure, like every other card; a long list of marketplaces is cut short and shown in full on hover.
+  const breakdown = (field, show) => {
+    const text = show ? usdBreakdown(totals, field) : ''
+    return (
+      <span className='text-xs truncate min-w-0' style={note} title={text || undefined}>{text || '\u00a0'}</span>
+    )
+  }
 
   return (
     <div className='flex flex-col gap-3'>
-      <div className='flex items-center gap-3 flex-wrap'>
-        <h2 className='m-0 text-base font-semibold' style={{ color: COLORS.textPrimary }}>Global performance</h2>
-        <span className='px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>USD</span>
-        {totals.ratesAsOf && <span className='text-xs ml-auto' style={note}>Converted at the ECB reference rate of {totals.ratesAsOf}</span>}
+      <div className='flex items-end justify-between gap-3 flex-wrap'>
+        <SectionHeading title='Global performance' subtitle='Every marketplace added together' />
+        <CurrencyChip>USD</CurrencyChip>
       </div>
 
-      {/* Daily chart on the left; the four headline boxes stacked one after another on the right. */}
-      <div className='grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-3 items-stretch'>
-        <GlobalDailyChart daily={totals.daily} ratesAsOf={totals.ratesAsOf} windowsDiffer={windowsDiffer} />
-
-        <div className='flex flex-col gap-3'>
-          <Tile label='Total sales' value={formatMoney(totals.totalSales, 'USD')}>{hasFinance && subLine('sales')}</Tile>
-          <Tile
-            label='Gross profit'
-            tooltip='Sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided, added across marketplaces in USD.'
-            value={formatMoney(totals.grossProfit, 'USD')}
-            valueColor={colorOf(marginStatus(totals.marginPct))}
-          >
-            {present(totals.marginPct) && <div className='text-xs font-medium' style={{ color: COLORS.textSecondary }}>{totals.marginPct.toFixed(1)}% margin</div>}
-            {hasFinance && subLine('profit')}
-          </Tile>
-          <Tile label='PPC sales' value={formatMoney(totals.ppcSales, 'USD')}>{hasAds && subLine('ppcSales')}</Tile>
-          <Tile label='Ad spend' value={formatMoney(totals.adSpend, 'USD')}>
-            {present(totals.acos) && <div className='text-xs font-medium' style={{ color: colorOf(acosStatus(totals.acos)) }}>{totals.acos.toFixed(1)}% ACoS combined</div>}
-            {hasAds && subLine('adSpend')}
-          </Tile>
-        </div>
+      {/* The four headline boxes in one row, like the single Dashboard, then the daily chart across the full width. */}
+      <div className='grid grid-cols-2 lg:grid-cols-4 gap-3'>
+        <StatCard label='Total sales' icon={ShoppingBag} tone='neutral' value={formatMoney(totals.totalSales, 'USD')}
+          footer={breakdown('sales', hasFinance)} />
+        <StatCard label='Gross profit' icon={TrendingUp}
+          tooltip='Sales minus Amazon fees (referral, fulfilment, storage, aged inventory and low-inventory fees), ad spend, refunds, overhead and product cost where provided, added across marketplaces in USD.'
+          tone={toneOfStatus(marginStatus(totals.marginPct))}
+          labelBadge={present(totals.marginPct) ? { text: `${totals.marginPct.toFixed(1)}% margin`, color: colorOf(marginStatus(totals.marginPct)) } : undefined}
+          value={<span style={{ color: colorOf(marginStatus(totals.marginPct)) }}>{formatMoney(totals.grossProfit, 'USD')}</span>}
+          footer={breakdown('profit', hasFinance)} />
+        <StatCard label='PPC sales' icon={DollarSign} tone='neutral' value={formatMoney(totals.ppcSales, 'USD')}
+          footer={breakdown('ppcSales', hasAds)} />
+        <StatCard label='Ad spend' icon={Coins} tone={toneOfStatus(acosStatus(totals.acos))}
+          labelBadge={present(totals.acos) ? { text: `${totals.acos.toFixed(1)}% ACoS`, color: colorOf(acosStatus(totals.acos)) } : undefined}
+          value={formatMoney(totals.adSpend, 'USD')}
+          footer={breakdown('adSpend', hasAds)} />
       </div>
+
+      <GlobalDailyChart daily={totals.daily} ratesAsOf={totals.ratesAsOf} windowsDiffer={windowsDiffer} />
 
       {(!hasFinance || totals.excluded?.length > 0 || totals.adsExcluded?.length > 0 || totals.dailyExcluded?.length > 0 || totals.anyStaleRate || totals.costsIncompleteFor?.length > 0) && (
         <div className='flex flex-col gap-1 text-xs'>
@@ -458,7 +470,7 @@ const MarketplaceSections = ({ onOpenMarketplace, onData }) => {
   useEffect(() => { onData?.(data) }, [data, onData])
 
   if (error) {
-    return <div className='rounded-2xl border p-6 text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.fix }}>{error}</div>
+    return <div className='rounded-[10px] border p-5 text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.fix }}>{error}</div>
   }
   if (loading && !data) return <Skeleton />
 

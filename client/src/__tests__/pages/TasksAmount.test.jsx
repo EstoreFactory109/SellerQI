@@ -313,7 +313,7 @@ describe('Tasks page - CSV export', () => {
     renderTasks(TASKS, { route: '/?category=profitability&type=negative_profit' });
     fireEvent.click(screen.getByRole('button', { name: /export csv/i }));
     await waitFor(() => expect(get).toHaveBeenCalledWith('/api/pagewise/tasks/export.csv', expect.objectContaining({
-      params: { category: 'profitability', type: 'negative_profit' },
+      params: { category: 'profitability', type: 'negative_profit', status: 'pending' },
       responseType: 'blob',
     })));
   });
@@ -343,21 +343,27 @@ describe('Tasks page - Fix it', () => {
     expect(within(dialog).getByRole('button', { name: 'Purchase' })).toBeDisabled();
   });
 
-  it('shows the total number of tasks', () => {
+  it('shows the number of open tasks, the same count as the sidebar badge', () => {
     renderTasks();
-    expect(screen.getByTestId('total-tasks')).toHaveTextContent(String(TASKS.length));
-    expect(screen.getByText(/tasks in total/)).toBeInTheDocument();
+    const open = TASKS.filter((t) => t.status !== 'completed' && t.status !== 'resolved').length;
+    expect(screen.getByTestId('total-tasks')).toHaveTextContent(String(open));
+    expect(screen.getByText(/^open tasks$/)).toBeInTheDocument();
+    expect(screen.queryByText(/in total/)).not.toBeInTheDocument();
   });
 
   it('uses the singular for one task, and explains an empty list', () => {
     renderTasks([makeTask({ taskId: 'only', asin: 'B1' })]);
-    expect(screen.getByText(/task in total/)).toBeInTheDocument();
-    expect(screen.queryByText(/tasks in total/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^open task$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^open tasks$/)).not.toBeInTheDocument();
   });
 
-  it('counts finished tasks in the total too', () => {
-    renderTasks([makeTask({ taskId: 'a', asin: 'B1' }), { ...makeTask({ taskId: 'b', asin: 'B2' }), status: 'completed' }]);
-    expect(screen.getByTestId('total-tasks')).toHaveTextContent('2');
+  it('does not count finished or auto-resolved tasks', () => {
+    renderTasks([
+      makeTask({ taskId: 'a', asin: 'B1' }),
+      { ...makeTask({ taskId: 'b', asin: 'B2' }), status: 'completed' },
+      { ...makeTask({ taskId: 'c', asin: 'B3' }), status: 'resolved' },
+    ]);
+    expect(screen.getByTestId('total-tasks')).toHaveTextContent('1');
   });
 
   // Nothing to fix means nothing to sell: no button, just the explanation.
@@ -435,11 +441,10 @@ describe('Tasks page - urgency card', () => {
     expect(screen.getByText('Potential Profit Impact')).toBeInTheDocument();
   });
 
-  it('shows headline and raw task sum as separate figures', () => {
+  it('has no row of three stat boxes under the headline', () => {
     renderTasks();
-    expect(screen.getByText('Headline impact').previousSibling).toHaveTextContent('A$792');
-    expect(screen.getByText('All task amounts added').previousSibling).toHaveTextContent('A$1,007');
-    expect(screen.getByText('Open tasks').previousSibling).toHaveTextContent('9');
+    expect(screen.queryByText('Headline impact')).not.toBeInTheDocument();
+    expect(screen.queryByText('All task amounts added')).not.toBeInTheDocument();
   });
 
   it('does not show real-time loss language', () => {

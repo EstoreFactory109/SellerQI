@@ -8,7 +8,6 @@ import {
 import { COLORS } from '../../Components/Shared/index.js';
 import stripeService from '../../services/stripeService.js';
 import { esfAccessShared } from '../../redux/slices/authSlice.js';
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
 import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 import videoThumbnail from '../../assets/esf-access/video-thumbnail.jpg';
 import step1 from '../../assets/esf-access/step-1-settings.png';
@@ -196,12 +195,10 @@ export default function FixItShareAccess() {
     <div className="relative min-h-screen overflow-x-hidden" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
 
       <div className="relative mx-auto max-w-[828px] px-4 pb-48 pt-7 sm:px-6">
-        {/* Brand header: SellerQI × eStore Factory */}
+        {/* Brand header: eStore Factory */}
         <header className="mb-7 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={sellerQILogo} alt="SellerQI" className="h-6 w-auto sm:h-7" />
-            <span aria-hidden="true" className="text-lg font-light" style={{ color: COLORS.textMuted }}>×</span>
-            <img src={esfLogo} alt="eStore Factory" className="h-[14.4px] w-auto sm:h-[18px]" />
+            <img src={esfLogo} alt="eStore Factory" className="h-[18px] w-auto sm:h-[22px]" />
           </div>
           <span
             className="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider sm:inline-flex"

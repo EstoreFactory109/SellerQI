@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import { extractServerError } from '../../utils/passwordCriteria.js';
-import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 
 /**
  * Where an invited team member lands from the emailed link.
@@ -53,7 +53,7 @@ const EsfAcceptInvite = () => {
           className="bg-[#151922]/90 rounded-2xl border border-white/10 shadow-2xl shadow-black/20 backdrop-blur p-6"
         >
           <div className="flex justify-center mb-5">
-            <img src={sellerQILogo} alt="SellerQI" className="h-9 w-auto object-contain" />
+            <img src={esfLogo} alt="eStore Factory" className="h-7 w-auto object-contain" />
           </div>
 
           {error ? (
