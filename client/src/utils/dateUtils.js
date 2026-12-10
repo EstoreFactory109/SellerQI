@@ -122,3 +122,24 @@ export const formatWindowLabel = (startDate, endDate, fallback = 'Last 30 Days')
   if (!startDate || !endDate) return fallback;
   return `${formatDateDisplay(String(startDate).slice(0, 10))} - ${formatDateDisplay(String(endDate).slice(0, 10))}`;
 };
+
+/**
+ * A note for the default date range when its last day is earlier than yesterday: the data covers the days up
+ * to the last data update, so the newest days are not in it yet. Without the note, a range that stops two days
+ * back looks like missing data. Returns null when the range already reaches yesterday (or no end date is known).
+ * @param {string} [endDate] - YYYY-MM-DD (a longer ISO string is cut to its date)
+ * @param {Date} [now]
+ * @returns {{ short: string, long: string } | null}
+ */
+export const dataThroughNote = (endDate, now = new Date()) => {
+  if (!endDate) return null;
+  const end = String(endDate).slice(0, 10);
+  const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  if (end >= yesterday) return null;
+  const day = formatDateDisplay(end, { month: 'short', day: 'numeric' });
+  return {
+    short: `Data through ${day}`,
+    long: `Your data covers the days up to ${day}. The newest days are added at the next data update.`,
+  };
+};

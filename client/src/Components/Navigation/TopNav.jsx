@@ -16,7 +16,7 @@ import useEsfPageAccess, { clearEsfPageAccessCache } from '../../hooks/useEsfPag
 import MarketplaceLabel from '../Marketplace/MarketplaceLabel.jsx'
 import { PER_PAGE_MARKETPLACE } from '../../utils/featureFlags.js'
 import useDashboardWindow from '../../hooks/useDashboardWindow.js'
-import { formatWindowLabel } from '../../utils/dateUtils.js'
+import { formatWindowLabel, dataThroughNote } from '../../utils/dateUtils.js'
 
 const DASHBOARD_ROUTES = ['/seller-central-checker/dashboard', '/seller-central-checker-demo/dashboard']
 
@@ -93,6 +93,8 @@ const TopNav = () => {
         loadingPhase3,
     } = useDashboardData(false)
     const isRefreshingDashboard = loadingPhase1 || loadingPhase2 || loadingPhase3
+
+    const dataNote = dataThroughNote(dashboardWindow.endDate)
 
     useEffect(() => {
         // No dates known (another marketplace still loading, or none on record): the generic label, never
@@ -508,7 +510,7 @@ const TopNav = () => {
                 {/* Date range - always visible in the navbar, on every page. The underlying
                     startDate/endDate/calendarMode in Redux already drives filtering on
                     several pages (Dashboard, PPC, Profitability), not just this one. */}
-                <div className="relative" ref={calenderRef}>
+                <div className="relative flex items-center gap-2" ref={calenderRef}>
                     <button
                         ref={calendarAnchorRef}
                         onClick={() => setOpenCalender(!openCalender)}
@@ -517,6 +519,17 @@ const TopNav = () => {
                         <Calendar className="w-3.5 h-3.5 text-[#6B7486]" />
                         <span className="font-medium text-[#F5F7FA] whitespace-nowrap">{selectedPeriod}</span>
                     </button>
+                    {/* The default range ends at the last data update, which can be a day or two before today:
+                        say so, so the missing newest days do not look like lost data. */}
+                    {dashboardWindow.calendarMode === 'default' && dataNote && (
+                        <span
+                            className="hidden lg:inline text-[11px] whitespace-nowrap text-[#6B7486]"
+                            title={dataNote.long}
+                            data-testid="data-through-note"
+                        >
+                            {dataNote.short}
+                        </span>
+                    )}
 
                     {openCalender && (
                         <Calender

@@ -11,7 +11,9 @@ const DownloadReport = ({
     buttonText = 'Export',
     buttonClass = '',
     showIcon = true,
-    prepareDataFunc = null
+    prepareDataFunc = null,
+    // One line at the top of the menu saying what the file holds (which cards, which dates)
+    description = ''
 }) => {
     const [showDownloadOptions, setShowDownloadOptions] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
@@ -177,8 +179,13 @@ const DownloadReport = ({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute top-full right-0 mt-2 z-50 bg-white shadow-xl rounded-xl border border-gray-200 overflow-hidden min-w-[180px]"
+                            className={`absolute top-full right-0 mt-2 z-50 bg-white shadow-xl rounded-xl border border-gray-200 overflow-hidden ${description ? 'w-[300px]' : 'min-w-[180px]'}`}
                         >
+                            {description && (
+                                <p className="px-3 py-2.5 text-xs leading-snug text-gray-600 bg-gray-50 border-b border-gray-200" data-testid="export-description">
+                                    {description}
+                                </p>
+                            )}
                             <div className="py-1">
                                 <button
                                     className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200"

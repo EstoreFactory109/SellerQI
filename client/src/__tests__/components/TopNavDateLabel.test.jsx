@@ -74,3 +74,23 @@ describe('TopNav date label', () => {
     expect(api.get.mock.calls.some(([u]) => String(u).includes('date-range'))).toBe(false);
   });
 });
+
+describe('TopNav "Data through" note', () => {
+  beforeEach(() => {
+    resetDashboardWindowCache();
+    api.get = vi.fn(() => Promise.resolve({ data: { data: [] } }));
+  });
+
+  it('default range that stops before yesterday says which day the data goes to', async () => {
+    renderNav({ calendarMode: 'default', startDate: '2020-01-01', endDate: '2020-01-30' });
+    const note = await screen.findByTestId('data-through-note');
+    expect(note.textContent).toBe('Data through Jan 30');
+    expect(note.getAttribute('title')).toContain('up to Jan 30');
+  });
+
+  it('a range the seller picked gets no note (it ends where they chose)', async () => {
+    renderNav({ calendarMode: 'custom', startDate: '2020-01-01', endDate: '2020-01-30' });
+    await screen.findByText('Jan 1, 2020 - Jan 30, 2020');
+    expect(screen.queryByTestId('data-through-note')).toBeNull();
+  });
+});

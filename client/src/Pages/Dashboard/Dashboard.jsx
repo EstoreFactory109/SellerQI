@@ -85,6 +85,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
             <DownloadReport
               buttonText="Export report"
               filename="SellerQI_All_Marketplaces"
+              description="One column per marketplace, each in its own currency, plus combined totals in USD. The same figures as the cards on this page."
               showIcon={false}
               buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#252C3A] hover:border-[#3B4658] rounded-lg bg-[#151A23] text-[#F5F7FA] text-[13px] font-medium transition-colors"
               prepareDataFunc={() => {
@@ -972,6 +973,7 @@ const DashboardContent = () => {
               <DownloadReport
                 buttonText="Export report"
                 filename="SellerQI_Dashboard_Summary"
+                description={`The cards on this page (Money Amazon Owes You, Wasted Ad Spend, Sales & Profit, Account Health, Potential Profit Impact), the top things to fix, and where your money goes, for ${selectedPeriod}. The first rows of the file name the period.`}
                 showIcon={false}
                 buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#252C3A] hover:border-[#3B4658] rounded-lg bg-[#151A23] text-[#F5F7FA] text-[13px] font-medium transition-colors"
                 prepareDataFunc={prepareDashboardExportData}
