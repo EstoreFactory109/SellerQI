@@ -60,3 +60,91 @@ describe('reviewEligibilityState', () => {
         expect(state({})).toBe('unchecked');
     });
 });
+
+describe('reviewItemCount', () => {
+    const { reviewItemCount } = require('../../../controllers/review/RecentOrdersController.js');
+
+    it('is null while items were never loaded (0 + no fetch time), not a made-up 0', () => {
+        expect(reviewItemCount({ itemCount: 0, itemsFetchedAt: null })).toBeNull();
+        expect(reviewItemCount({})).toBeNull();
+    });
+    it('keeps a positive count even without a fetch time (older ingestion path)', () => {
+        expect(reviewItemCount({ itemCount: 2, itemsFetchedAt: null })).toBe(2);
+    });
+    it('is 0 only when items were fetched and there are none', () => {
+        expect(reviewItemCount({ itemCount: 0, itemsFetchedAt: new Date() })).toBe(0);
+    });
+});
+
+describe('reviewWindowClosed', () => {
+    const { reviewWindowClosed } = require('../../../controllers/review/RecentOrdersController.js');
+    const now = new Date('2026-12-10T12:00:00Z');
+    const daysAgo = (d) => new Date(now.getTime() - d * 24 * 60 * 60 * 1000);
+
+    it('is true for an old order nothing was sent for', () => {
+        expect(reviewWindowClosed({ purchaseDate: daysAgo(53), reviewRequestStatus: 'not_requested' }, { now })).toBe(true);
+    });
+    it('is false inside the window, or when a request was sent or can be sent', () => {
+        expect(reviewWindowClosed({ purchaseDate: daysAgo(10) }, { now })).toBe(false);
+        expect(reviewWindowClosed({ purchaseDate: daysAgo(53), reviewRequestStatus: 'sent' }, { now })).toBe(false);
+        expect(reviewWindowClosed({ purchaseDate: daysAgo(53), canRequestReview: true }, { now })).toBe(false);
+        expect(reviewWindowClosed({}, { now })).toBe(false);
+    });
+});
+
+describe('eligibleNowCriteria', () => {
+    const { eligibleNowCriteria } = require('../../../controllers/review/RecentOrdersController.js');
+
+    it('is the one rule: Amazon said yes recently, nothing sent, order not too old', () => {
+        const now = new Date('2026-12-10T12:00:00Z');
+        const c = eligibleNowCriteria(now);
+        expect(c.canRequestReview).toBe(true);
+        expect(c.reviewRequestStatus).toEqual({ $in: ['not_requested', 'queued', 'failed'] });
+        expect(c.purchaseDate.$gte.toISOString()).toBe('2026-10-26T12:00:00.000Z');
+        expect(c.eligibilityLastCheckedAt.$gte.toISOString()).toBe('2026-12-07T12:00:00.000Z');
+    });
+});
+
+describe('getRecentOrders', () => {
+    const ReviewOrder = require('../../../models/review/ReviewOrderModel.js');
+    const User = require('../../../models/user-auth/userModel.js');
+    const { getRecentOrders } = require('../../../controllers/review/RecentOrdersController.js');
+
+    const run = async (query, docs = []) => {
+        const chain = { sort: jest.fn().mockReturnThis(), skip: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(), select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(docs) };
+        const find = jest.spyOn(ReviewOrder, 'find').mockReturnValue(chain);
+        const count = jest.spyOn(ReviewOrder, 'countDocuments').mockResolvedValue(docs.length);
+        jest.spyOn(User, 'findById').mockReturnValue({ select: () => ({ lean: () => Promise.resolve({}) }) });
+        const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+        await getRecentOrders({ userId: 'u1', country: 'US', region: 'NA', query }, res);
+        return { res, chain, find, count };
+    };
+    afterEach(() => jest.restoreAllMocks());
+
+    it('default: every order, newest first', async () => {
+        const { chain, find } = await run({});
+        expect(chain.sort).toHaveBeenCalledWith({ purchaseDate: -1 });
+        expect(find.mock.calls[0][0].canRequestReview).toBeUndefined();
+    });
+
+    it('filter=eligible: only sendable orders, oldest first (window closing soonest)', async () => {
+        const { chain, find, count } = await run({ filter: 'eligible' });
+        expect(chain.sort).toHaveBeenCalledWith({ purchaseDate: 1 });
+        expect(find.mock.calls[0][0].canRequestReview).toBe(true);
+        expect(count.mock.calls[0][0].canRequestReview).toBe(true);
+    });
+
+    it('sends the item count as null when not loaded, and flags closed windows', async () => {
+        const old = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+        const { res } = await run({}, [
+            { amazonOrderId: 'A', purchaseDate: new Date(), itemCount: 0, itemsFetchedAt: null },
+            { amazonOrderId: 'B', purchaseDate: old, itemCount: 2, itemsFetchedAt: new Date(), eligibilityLastCheckedAt: old },
+        ]);
+        const { orders } = res.json.mock.calls[0][0];
+        expect(orders[0].itemCount).toBeNull();
+        expect(orders[0].windowClosed).toBe(false);
+        expect(orders[1].itemCount).toBe(2);
+        expect(orders[1].windowClosed).toBe(true);
+        expect(orders[1]).not.toHaveProperty('itemsFetchedAt');
+    });
+});

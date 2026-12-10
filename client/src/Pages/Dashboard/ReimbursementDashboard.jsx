@@ -150,7 +150,7 @@ const ReimbursementDashboard = () => {
     const shipmentData = summary?.feeProtector?.backendShipmentItems?.data || [];
     if (shipmentData.length > 0) {
       csvRows.push('SHIPMENT DISCREPANCY DETAILS');
-      csvRows.push('Date,Shipment ID,Shipment Name,ASIN,SKU,Shipped,Received,Discrepancy,Expected Amount');
+      csvRows.push('Date,Shipment ID,Shipment Name,ASIN,SKU,Shipped,Units Received,Already Reimbursed,Discrepancy,Expected Amount');
       shipmentData.forEach(item => {
         csvRows.push([
           formatDate(item.date),
@@ -160,6 +160,7 @@ const ReimbursementDashboard = () => {
           `"${(item.sku || '').replace(/"/g, '""')}"`,
           item.quantityShipped || 0,
           item.quantityReceived || 0,
+          item.unitsReimbursed || 0,
           item.discrepancyUnits || 0,
           (item.expectedAmount || 0).toFixed(2)
         ].join(','));
@@ -726,7 +727,7 @@ const ReimbursementDashboard = () => {
                             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>ASIN</th>
                             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>SKU</th>
                             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Shipped</th>
-                            <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Received</th>
+                            <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Units received</th>
                             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Discrepancy</th>
                             <th className="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted }}>Expected Amount</th>
                           </tr>
@@ -740,8 +741,22 @@ const ReimbursementDashboard = () => {
                               <td className="px-3 py-4 text-[13px] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
                               <td className="px-3 py-4 text-[13px] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
                               <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityShipped || 0}</td>
-                              <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>{item.quantityReceived || 0}</td>
-                              <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>{item.discrepancyUnits || 0}</td>
+                              <td className="px-3 py-4 text-[13px] align-top" style={{ color: COLORS.textSecondary }}>
+                                {item.quantityReceived || 0}
+                                {item.unitsOnOtherSku > 0 && (
+                                  <div className="text-[11px] font-normal" style={{ color: COLORS.textMuted }}>
+                                    incl. {item.unitsOnOtherSku} received on another SKU of this product
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: '#F87171' }}>
+                                {item.discrepancyUnits || 0}
+                                {item.unitsReimbursed > 0 && (
+                                  <div className="text-[11px] font-normal" style={{ color: COLORS.textMuted }}>
+                                    {item.unitsReimbursed} more short, already reimbursed (not counted)
+                                  </div>
+                                )}
+                              </td>
                               <td className="px-3 py-4 text-[13px] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
                             </tr>
                           ))}
