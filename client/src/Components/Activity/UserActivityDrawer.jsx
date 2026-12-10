@@ -100,7 +100,7 @@ const UserActivityDrawer = ({ open, onClose, timelineUrl, title }) => {
   return createPortal(
     <div className="fixed inset-0 z-[120] flex justify-end" role="dialog" aria-modal="true" aria-label="User activity">
       <button type="button" aria-label="Close" className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <aside className="relative h-full w-full max-w-[520px] overflow-y-auto border-l border-white/10 bg-[#151922] shadow-2xl">
+      <aside className="relative h-full w-full max-w-[468px] overflow-y-auto border-l border-white/10 bg-[#151922] shadow-2xl">
         <div className="sticky top-0 z-10 border-b border-white/10 bg-[#151922]/95 px-5 py-4 backdrop-blur">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">

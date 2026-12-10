@@ -172,7 +172,7 @@ const AdminUserLogs = () => {
   };
 
   return (
-    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1440px] mx-auto w-full">
       {/* Loading State */}
       {loading && <LoadingBlock label="Loading users..." />}
 
@@ -227,7 +227,7 @@ const AdminUserLogs = () => {
           {/* Table */}
           <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
-              <table className="w-full table-fixed min-w-[700px]">
+              <table className="w-full table-fixed min-w-[630px]">
                 <thead>
                   <tr>
                     <th className="text-left w-[28%]">User</th>

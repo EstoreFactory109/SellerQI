@@ -373,7 +373,7 @@ const Messages = () => {
         <div className="flex min-h-0 w-full flex-1 flex-col p-3 md:p-6" style={{ background: PALETTE.bg }}>
             {/* w-full so the max-width is a cap rather than the width — an auto-margined
                 flex item sizes to its content otherwise. */}
-            <div className="mx-auto flex w-full max-w-[1600px] flex-1 overflow-hidden rounded-xl border" style={panel}>
+            <div className="mx-auto flex w-full max-w-[1440px] flex-1 overflow-hidden rounded-xl border" style={panel}>
 
                 {/* Conversation list */}
                 {/*
@@ -381,7 +381,7 @@ const Messages = () => {
                     leave a conversation too thin to read.
                 */}
                 <aside
-                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col md:w-[300px] md:max-w-[360px] md:border-r lg:w-[360px]`}
+                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col md:w-[270px] md:max-w-[324px] md:border-r lg:w-[324px]`}
                     style={{ borderColor: PALETTE.border }}
                 >
                     <div className="px-4 py-3">
@@ -484,7 +484,7 @@ const Messages = () => {
                                                 /* The count is UNREAD, not total — a "5" here on a
                                                    thread with one new message would be a lie. */
                                                 <span
-                                                    className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold"
+                                                    className="ml-auto flex h-[16.2px] min-w-[16.2px] shrink-0 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold"
                                                     style={{ background: PALETTE.good, color: PALETTE.bg }}
                                                 >
                                                     {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}

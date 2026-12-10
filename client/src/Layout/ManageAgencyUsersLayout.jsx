@@ -94,11 +94,11 @@ const ManageAgencyUsersLayout = () => {
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-[240px] max-w-[85vw] lg:max-w-none bb-aside flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-full w-[216px] max-w-[85vw] lg:max-w-none bb-aside flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="flex flex-col h-full w-[240px] shrink-0">
+        <div className="flex flex-col h-full w-[216px] shrink-0">
           <div className="px-5 pb-4">
             <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
               <img src={sellerQILogo} alt="SellerQI" className="h-7 w-auto object-contain" />
@@ -179,7 +179,7 @@ const ManageAgencyUsersLayout = () => {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-[240px]">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-[216px]">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-4 py-3 bg-[#111] border-b border-[#1B202A]">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -204,7 +204,7 @@ const ManageAgencyUsersLayout = () => {
                 <Plus className="w-2.5 h-2.5 text-blue-400 absolute -bottom-0.5 -right-0.5" aria-hidden />
               </div>
             )}
-            <span className="text-sm font-medium text-white truncate max-w-[140px] md:max-w-[200px]" title={agencyName || 'Agency'}>
+            <span className="text-sm font-medium text-white truncate max-w-[126px] md:max-w-[180px]" title={agencyName || 'Agency'}>
               {agencyName || 'Agency'}
             </span>
           </div>

@@ -57,7 +57,7 @@ export default function FixItSuccess() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: COLORS.bgBase }}>
-      <div className="w-full max-w-[520px] rounded-[18px] border px-8 py-10 text-center shadow-[0_25px_50px_rgba(0,0,0,0.4)]" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+      <div className="w-full max-w-[468px] rounded-[18px] border px-8 py-10 text-center shadow-[0_25px_50px_rgba(0,0,0,0.4)]" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
         {status === 'confirming' && (
           <>
             <Loader2 className="mx-auto h-10 w-10 animate-spin" style={{ color: COLORS.accent }} />

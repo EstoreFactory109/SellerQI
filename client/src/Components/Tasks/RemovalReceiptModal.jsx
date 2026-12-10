@@ -174,7 +174,7 @@ const RemovalReceiptModal = ({ open, onClose, onConfirmed }) => {
                           </div>
                         </td>
                         <td className="px-3 py-2 align-top" style={{ color: COLORS.textSecondary }}>
-                          <div className="truncate max-w-[220px]" title={l.productName || l.sku}>{l.productName || l.sku}</div>
+                          <div className="truncate max-w-[198px]" title={l.productName || l.sku}>{l.productName || l.sku}</div>
                           <div className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>SKU {l.sku}{l.asin ? ` · ${l.asin}` : ''}</div>
                         </td>
                         <td className="px-3 py-2 align-top text-right tabular-nums" style={{ color: COLORS.textPrimary }}>

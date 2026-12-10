@@ -195,7 +195,7 @@ const ManageAgencyUsers = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="p-4 md:p-6 max-w-[1440px] mx-auto w-full">
       {loading && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#2E3542] border-t-[#E5484D]" />
@@ -226,11 +226,11 @@ const ManageAgencyUsers = () => {
 
       {!loading && !error && (
         <>
-          <div className="rounded-[0.6906rem] border bg-[#151922] border-[#2E3542] relative">
+          <div className="rounded-[10px] border bg-[#151922] border-[#2E3542] relative">
             {/* Search + count + Add client, then a dashed rule, like Bid Bison's table cards */}
             <div className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="relative w-full min-w-[200px] max-w-sm">
+                <div className="relative w-full min-w-[180px] max-w-sm">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA4B2]" size={15} />
                   <input
                     type="text"
@@ -260,10 +260,10 @@ const ManageAgencyUsers = () => {
 
             {paginatedClients.length > 0 && (
             <div className="px-4 pb-2 overflow-x-auto">
-              <table className="bb-table w-full min-w-[760px]">
+              <table className="bb-table w-full min-w-[684px]">
                 <thead>
                   <tr>
-                    <th className="text-left min-w-[240px]">Client</th>
+                    <th className="text-left min-w-[216px]">Client</th>
                     <th className="text-left">Phone</th>
                     <th className="text-left">Brand name</th>
                     <th className="text-center">Seller account</th>
@@ -391,7 +391,7 @@ const ManageAgencyUsers = () => {
                 aria-labelledby="add-client-modal-title"
               >
                 <div
-                  className="bg-[#151922] rounded-[12.6px] border border-[#2E3542] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+                  className="bg-[#151922] rounded-[10px] border border-[#2E3542] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352]">
@@ -433,7 +433,7 @@ const ManageAgencyUsers = () => {
             return createPortal(
               <div
                 ref={dropdownRef}
-                className="fixed z-[100] min-w-[160px] py-1 rounded-lg bg-[#1B202A] border border-[#2E3542] shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
+                className="fixed z-[100] min-w-[144px] py-1 rounded-lg bg-[#1B202A] border border-[#2E3542] shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
                 style={{
                   left: dropdownPosition.left,
                   top: Math.min(dropdownPosition.top, window.innerHeight - 120),
@@ -493,7 +493,7 @@ const ManageAgencyUsers = () => {
               onClick={() => !deletingId && setDeleteConfirmClient(null)}
             >
               <div
-                className="bg-[#151922] rounded-[12.6px] max-w-md w-full p-6 border border-[#2E3542] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+                className="bg-[#151922] rounded-[10px] max-w-md w-full p-6 border border-[#2E3542] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-2">Remove client</h3>

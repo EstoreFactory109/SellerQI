@@ -76,7 +76,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
                 >
                   <td className="px-4 py-3 font-mono text-blue-400">{item.asin || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{item.sellerSKU || '—'}</td>
-                  <td className="px-4 py-3 text-gray-300 max-w-[260px] truncate">
+                  <td className="px-4 py-3 text-gray-300 max-w-[234px] truncate">
                     {item.title || '—'}
                   </td>
                   <td className="px-4 py-3 text-center text-gray-300">

@@ -860,7 +860,7 @@ export default function Tasks() {
 
   return (
     <div className="min-h-screen overflow-x-hidden w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
         <div>
@@ -873,7 +873,7 @@ export default function Tasks() {
           <button
             onClick={exportToCSV}
             disabled={exporting}
-            className="bb-btn-gray flex items-center gap-1.5 px-[14px] py-[9px] text-[0.8125rem]"
+            className="bb-btn-gray flex items-center gap-1.5 px-[12.6px] py-[8.1px] text-[0.8125rem]"
           >
             <Download size={15} />
             {exporting ? 'Exporting…' : 'Export CSV'}
@@ -883,7 +883,7 @@ export default function Tasks() {
           <button
             onClick={refreshTasks}
             disabled={page.loading}
-            className="bb-btn-gray flex items-center gap-1.5 px-[14px] py-[9px] text-[0.8125rem]"
+            className="bb-btn-gray flex items-center gap-1.5 px-[12.6px] py-[8.1px] text-[0.8125rem]"
           >
             <RefreshCw size={15} className={page.loading ? 'animate-spin' : ''} />
             Refresh
@@ -990,7 +990,7 @@ export default function Tasks() {
 
       {/* Search + status toggle */}
       <div className="flex items-center gap-3 flex-wrap mb-3">
-        <div className="relative flex-1 min-w-[240px] max-w-[380px]">
+        <div className="relative flex-1 min-w-[216px] max-w-[342px]">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
           <input
             type="text"
@@ -1032,7 +1032,7 @@ export default function Tasks() {
           Select for a batch action
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-[15px] h-[15px] rounded border inline-block" style={{ borderColor: COLORS.borderStrong }} />
+          <span className="w-[13.5px] h-[13.5px] rounded border inline-block" style={{ borderColor: COLORS.borderStrong }} />
           Mark complete
         </span>
       </div>
@@ -1052,7 +1052,7 @@ export default function Tasks() {
           const subtitle = BUCKET_SUBTITLES[groupId];
 
           return (
-            <div key={groupId} className="rounded-[0.6906rem] border overflow-hidden" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
+            <div key={groupId} className="rounded-[10px] border overflow-hidden" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
               <div className="flex items-center gap-3 px-5 py-4" style={isOpen ? { borderBottom: `1px dashed ${COLORS.borderStrong}` } : undefined}>
                 <button
                   type="button"
@@ -1113,7 +1113,7 @@ export default function Tasks() {
                         ...(feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { boxShadow: 'inset 3px 0 0 #F79009' } : {}),
                       }}
                     >
-                      <div className="flex-none flex flex-col items-center gap-[11px] pr-3" style={{ borderRight: `1px solid ${COLORS.border}` }}>
+                      <div className="flex-none flex flex-col items-center gap-[9.9px] pr-3" style={{ borderRight: `1px solid ${COLORS.border}` }}>
                         <button
                           type="button"
                           title="Select for a batch action"
@@ -1167,7 +1167,7 @@ export default function Tasks() {
                         <div className="text-[0.9375rem] font-semibold mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
                           <FormattedMessage message={item.error} errorCategory={item.errorCategory} currency={currency} />
                         </div>
-                        <div className="text-[0.875rem] leading-[22px]" style={{ color: COLORS.textSecondary }}>
+                        <div className="text-[0.875rem] leading-[19.8px]" style={{ color: COLORS.textSecondary }}>
                           <span style={{ color: COLORS.textMuted }}>How to fix — </span>
                           <FormattedHowToSolve text={item.howToSolve} />
                         </div>
@@ -1351,7 +1351,7 @@ export default function Tasks() {
         })}
 
         {matchedCount === 0 && (
-          <div className="rounded-[0.6906rem] border py-12 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
+          <div className="rounded-[10px] border py-12 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
             <AlertTriangle className="w-6 h-6 mx-auto mb-2" style={{ color: COLORS.textMuted }} />
             <h3 className="text-[1.125rem] font-bold mb-1" style={{ color: COLORS.textPrimary }}>No tasks found</h3>
             <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
@@ -1366,7 +1366,7 @@ export default function Tasks() {
       {/* Sticky batch-action bar */}
       {selectedTaskIds.size > 0 && (
         <div
-          className="sticky bottom-[18px] z-20 mt-3 flex items-center gap-3 px-[18px] py-[13px] rounded-[0.6906rem] border shadow-2xl"
+          className="sticky bottom-[16.2px] z-20 mt-3 flex items-center gap-3 px-[16.2px] py-[11.7px] rounded-[10px] border shadow-2xl"
           style={{ borderColor: COLORS.borderStrong, background: COLORS.surfaceElevated }}
         >
           <span className="text-[0.875rem] font-semibold" style={{ color: COLORS.textPrimary }}>{selectedTaskIds.size} selected</span>

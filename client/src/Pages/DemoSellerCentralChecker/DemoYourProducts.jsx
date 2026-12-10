@@ -736,7 +736,7 @@ const YourProducts = () => {
                   <ChevronDown size={14} className={`text-gray-400 transition-transform ${columnDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {columnDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1 z-50 min-w-[220px] bg-[#1B202A] border border-[#2E3542] rounded shadow-lg py-3 px-3">
+                  <div className="absolute right-0 top-full mt-1 z-50 min-w-[198px] bg-[#1B202A] border border-[#2E3542] rounded shadow-lg py-3 px-3">
                     <p className="text-xs text-gray-400 mb-3">Choose up to 2 columns for the table.</p>
                     {activeTab === 'optimization' ? (
                       <div className="space-y-2">

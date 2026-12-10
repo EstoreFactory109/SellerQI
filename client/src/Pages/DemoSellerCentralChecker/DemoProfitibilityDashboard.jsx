@@ -1314,7 +1314,7 @@ const ProfitabilityDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       {/* COGS Information Popup */}
       <AnimatePresence>
         {showCogsPopup && (
@@ -1330,7 +1330,7 @@ const ProfitabilityDashboard = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3 }}
-              style={{ background: '#151922', borderRadius: '10.8px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '500px', width: '100%', margin: '0 16px', border: '1px solid #2E3542' }}
+              style={{ background: '#151922', borderRadius: '10px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '450px', width: '100%', margin: '0 14.4px', border: '1px solid #2E3542' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -1412,11 +1412,11 @@ const ProfitabilityDashboard = () => {
       </AnimatePresence>
 
       {/* Main Dashboard Container */}
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div className="w-full">
           {/* Header always visible */}
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '10px' }}>
-            <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '9px' }}>
+            <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '7.2px' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" style={{ color: '#32D583' }} />
                 <div>
@@ -1425,7 +1425,7 @@ const ProfitabilityDashboard = () => {
                     <div className="relative group">
                       <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
                       <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
+                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '230.4px', border: '1px solid #2E3542' }}>
                           Advanced profitability analysis dashboard that tracks gross and net profit margins by product. Add COGS (Cost of Goods Sold) values to get accurate net profit calculations and identify underperforming products that need optimization.
                         </div>
                         <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
@@ -1458,37 +1458,37 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               {/* Show skeleton when loading OR when metricsData is not yet available (initial state) */}
               {(metricsLoading || !profitSummary) ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '7.2px' }}>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '7.2px' }}>
                     {[...Array(5)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '16px' }}>
-                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '14.4px' }}>
+                        <div style={{ background: '#2E3542', height: '12.6px', width: '60%', borderRadius: '3.6px', marginBottom: '7.2px' }}></div>
+                        <div style={{ background: '#2E3542', height: '21.6px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '8px' }}>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '7.2px' }}>
                     {[...Array(4)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '16px' }}>
-                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '14.4px' }}>
+                        <div style={{ background: '#2E3542', height: '12.6px', width: '60%', borderRadius: '3.6px', marginBottom: '7.2px' }}></div>
+                        <div style={{ background: '#2E3542', height: '21.6px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '7.2px' }}>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '7.2px' }}>
                     {metrics.row1.map((metric) => (
                       <MetricCard key={metric.label} label={metric.label} value={metric.value} icon={metric.icon} />
                     ))}
                   </div>
                   {metrics.row2.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '8px' }}>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '7.2px' }}>
                       {metrics.row2.map((metric) => (
                         <MetricCard key={metric.label} label={metric.label} value={metric.value} icon={metric.icon} />
                       ))}
@@ -1503,10 +1503,10 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
+                <div style={{ padding: '7.2px 10.8px', borderBottom: '1px solid #2E3542' }}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <BarChart3 className="w-4 h-4" style={{ color: '#F2686C' }} />
@@ -1519,7 +1519,7 @@ const ProfitabilityDashboard = () => {
                           <div className="relative group">
                             <HelpCircle className="w-3.5 h-3.5 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
                             <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                              <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
+                              <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '230.4px', border: '1px solid #2E3542' }}>
                                 Visual comparison of your gross profit (sales minus Amazon fees and ad spend) versus total sales over time. The green area shows your gross profit, while the blue area represents total sales revenue. Use this to identify profitability trends and seasonal patterns.
                               </div>
                               <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
@@ -1540,7 +1540,7 @@ const ProfitabilityDashboard = () => {
                     </div>
                   </div>
                 </div>
-                <div style={{ padding: '8px' }}>
+                <div style={{ padding: '7.2px' }}>
                   {chartLoading ? (
                     <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '7.2px' }}>
                       <div className="text-center">
@@ -1583,8 +1583,8 @@ const ProfitabilityDashboard = () => {
                         contentStyle={{
                           backgroundColor: '#1B202A',
                           border: '1px solid #2E3542',
-                          borderRadius: '10.8px',
-                          padding: '12px',
+                          borderRadius: '10px',
+                          padding: '10.8px',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
                           fontSize: '0.875rem',
                           color: '#F8FAFC'
@@ -1623,7 +1623,7 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
                 <div className="flex border-b border-[#2E3542]" style={{ background: '#1B202A' }}>
@@ -1690,7 +1690,7 @@ const ProfitabilityDashboard = () => {
             </motion.div>
 
             {/* Bottom Spacer */}
-            <div style={{ width: '100%', height: '20px' }}></div>
+            <div style={{ width: '100%', height: '18px' }}></div>
           </div>
         </div>
     </div>

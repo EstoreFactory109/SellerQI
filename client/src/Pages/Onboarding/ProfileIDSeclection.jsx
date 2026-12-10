@@ -499,7 +499,7 @@ const ProfileIDSelection = () => {
                 style={{ width: 46, height: 46, borderRadius: '50%', border: `3px solid ${COLORS.surfaceElevated}`, borderTopColor: COLORS.accent }}
               />
               <div className="text-center">
-                <h3 style={{ margin: '0 0 6px', fontSize: '1.125rem', fontWeight: 600, color: COLORS.textPrimary }}>Loading your ad profiles</h3>
+                <h3 style={{ margin: '0 0 5.4px', fontSize: '1.125rem', fontWeight: 600, color: COLORS.textPrimary }}>Loading your ad profiles</h3>
                 <p style={{ margin: 0, fontSize: '0.875rem', color: COLORS.textSecondary }}>
                   {loadAttempt > 1
                     ? `Amazon is taking longer than usual — still loading (attempt ${loadAttempt} of 4)…`
@@ -511,17 +511,17 @@ const ProfileIDSelection = () => {
         ) : (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
             {/* Header Section */}
-            <div style={{ marginBottom: 22 }}>
+            <div style={{ marginBottom: 19.8 }}>
               <div
                 className="inline-flex items-center gap-2"
-                style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: '0.75rem', fontWeight: 600, marginBottom: 16 }}
+                style={{ padding: '4.5px 9.9px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: '0.75rem', fontWeight: 600, marginBottom: 14.4 }}
               >
                 Step 3 of 5 · Almost done
               </div>
-              <h1 style={{ margin: '0 0 8px', fontSize: '1.6875rem', lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
+              <h1 style={{ margin: '0 0 7.2px', fontSize: '1.6875rem', lineHeight: '30.6px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
                 Pick your ads profile
               </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
+              <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: '19.8px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
                 Amazon Ads is connected. One account can hold several advertising profiles — choose the one whose campaigns you want audited.
               </p>
             </div>
@@ -533,7 +533,7 @@ const ProfileIDSelection = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 className="flex items-center gap-3"
-                style={{ marginBottom: 16, padding: 14, borderRadius: 9.9, background: 'rgba(247, 144, 9,.1)', border: '1px solid rgba(247, 144, 9,.35)' }}
+                style={{ marginBottom: 14.4, padding: 12.6, borderRadius: 10, background: 'rgba(247, 144, 9,.1)', border: '1px solid rgba(247, 144, 9,.35)' }}
               >
                 <motion.div
                   className="flex-shrink-0"
@@ -557,7 +557,7 @@ const ProfileIDSelection = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 className="flex items-center gap-3"
-                style={{ marginBottom: 16, padding: 14, borderRadius: 9.9, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
+                style={{ marginBottom: 14.4, padding: 12.6, borderRadius: 10, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
               >
                 <motion.div
                   className="flex-shrink-0"
@@ -578,10 +578,10 @@ const ProfileIDSelection = () => {
                 mismatches Seller and Advertising data, so it's called out before the list. */}
             <div
               className="flex items-start gap-2.5"
-              style={{ padding: '13px 15px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 9.9, background: 'rgba(247, 144, 9,.07)', marginBottom: 16 }}
+              style={{ padding: '11.7px 13.5px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 10, background: 'rgba(247, 144, 9,.07)', marginBottom: 14.4 }}
             >
               <AlertTriangle className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.watch, marginTop: 1 }} />
-              <div style={{ fontSize: '0.8125rem', lineHeight: '20px', color: '#D5DAE1' }}>
+              <div style={{ fontSize: '0.8125rem', lineHeight: '18px', color: '#D5DAE1' }}>
                 <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Pick one profile, from the same account.</span>{' '}
                 Only one advertising profile can be connected, and it must belong to the same Amazon account and
                 marketplace{connectedCountry ? <> you connected as Seller Central (<span style={{ color: COLORS.textPrimary, fontWeight: 500 }}>{connectedCountry}</span>)</> : ' you connected as Seller Central'}.
@@ -590,14 +590,14 @@ const ProfileIDSelection = () => {
             </div>
 
             {/* Search and count */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between" style={{ gap: 12, marginBottom: 14 }}>
-              <div className="relative flex-1" style={{ maxWidth: 380 }}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between" style={{ gap: 10.8, marginBottom: 12.6 }}>
+              <div className="relative flex-1" style={{ maxWidth: 342 }}>
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: COLORS.textMuted }} />
                 <input
                   type="text"
                   placeholder="Search by name, profile ID, or country…"
                   className="w-full outline-none transition-colors"
-                  style={{ padding: '9px 12px 9px 36px', border: `1px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.textPrimary, borderRadius: 8.1, fontSize: '0.8125rem' }}
+                  style={{ padding: '8.1px 10.8px 8.1px 32.4px', border: `1px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.textPrimary, borderRadius: 7.2, fontSize: '0.8125rem' }}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={(e) => e.target.style.borderColor = COLORS.accent}
@@ -615,22 +615,22 @@ const ProfileIDSelection = () => {
             {profileData.length === 0 ? (
               <div
                 className="text-center"
-                style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, padding: '40px 28px' }}
+                style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, background: COLORS.surface, padding: '36px 25.2px' }}
               >
                 <div
                   className="mx-auto flex items-center justify-center"
-                  style={{ width: 40, height: 40, borderRadius: 9.9, background: 'rgba(247, 144, 9,.14)', marginBottom: 14 }}
+                  style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(247, 144, 9,.14)', marginBottom: 12.6 }}
                 >
                   <User className="w-5 h-5" style={{ color: COLORS.watch }} />
                 </div>
-                <h3 style={{ margin: '0 0 8px', fontSize: '1.0625rem', fontWeight: 600, color: COLORS.textPrimary }}>
+                <h3 style={{ margin: '0 0 7.2px', fontSize: '1.0625rem', fontWeight: 600, color: COLORS.textPrimary }}>
                   {loadError === 'unavailable'
                     ? 'Couldn\u2019t load your profiles from Amazon'
                     : loadError === 'reconnect'
                       ? 'Reconnect Amazon Ads'
                       : 'No ads profiles on this account'}
                 </h3>
-                <p style={{ margin: '0 auto 18px', maxWidth: '62ch', fontSize: '0.8125rem', lineHeight: '20px', color: COLORS.textSecondary }}>
+                <p style={{ margin: '0 auto 16.2px', maxWidth: '62ch', fontSize: '0.8125rem', lineHeight: '18px', color: COLORS.textSecondary }}>
                   {loadError === 'unavailable' ? (
                     <>Amazon is slow to respond right now — this happens most with accounts that have many profiles. Your profiles are still there: please try again in a moment.</>
                   ) : loadError === 'reconnect' ? (
@@ -645,7 +645,7 @@ const ProfileIDSelection = () => {
                     disabled={loading || waitingForAnalysis}
                     className="bb-btn-gray"
                     style={{
-                      padding: '11px 18px', borderRadius: 8.1,
+                      padding: '9.9px 16.2px', borderRadius: 7.2,
                       fontSize: '0.8125rem', fontWeight: 600,
                       cursor: (loading || waitingForAnalysis) ? 'not-allowed' : 'pointer',
                       opacity: (loading || waitingForAnalysis) ? 0.5 : 1,
@@ -658,7 +658,7 @@ const ProfileIDSelection = () => {
                     disabled={loading || waitingForAnalysis}
                     className="inline-flex items-center justify-center gap-2 transition-colors"
                     style={{
-                      padding: '11px 18px', border: 0, borderRadius: 8.1,
+                      padding: '9.9px 16.2px', border: 0, borderRadius: 7.2,
                       background: (loading || waitingForAnalysis) ? COLORS.surfaceElevated : COLORS.accent,
                       color: (loading || waitingForAnalysis) ? COLORS.textMuted : '#fff',
                       fontSize: '0.8125rem', fontWeight: 600,
@@ -679,7 +679,7 @@ const ProfileIDSelection = () => {
             ) : (
               <>
                 {/* Table Section */}
-                <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, overflow: 'hidden' }}>
+                <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, background: COLORS.surface, overflow: 'hidden' }}>
                   <div className="overflow-x-auto">
                     <table className="bb-table min-w-full w-full">
                       <thead>
@@ -723,7 +723,7 @@ const ProfileIDSelection = () => {
                                       <span
                                         title="This profile belongs to your Seller Central account in this marketplace."
                                         style={{
-                                          padding: '1px 6px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700,
+                                          padding: '1px 5.4px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700,
                                           letterSpacing: '.04em', textTransform: 'uppercase',
                                           background: 'rgba(18, 183, 106,.16)', color: COLORS.good,
                                         }}
@@ -759,7 +759,7 @@ const ProfileIDSelection = () => {
                                       <span
                                         title={`This profile is for ${profile.country}, but you connected Seller Central for ${connectedCountry}.`}
                                         style={{
-                                          padding: '1px 6px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700,
+                                          padding: '1px 5.4px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700,
                                           letterSpacing: '.04em', textTransform: 'uppercase',
                                           background: 'rgba(247, 144, 9,.16)', color: COLORS.watch,
                                         }}
@@ -778,7 +778,7 @@ const ProfileIDSelection = () => {
                                     }}
                                     className={`${isSelected ? '' : 'bb-btn-gray'} inline-flex items-center justify-center gap-1.5 transition-colors`}
                                     style={{
-                                      padding: '7px 14px',
+                                      padding: '6.3px 12.6px',
                                       borderRadius: 7.2,
                                       fontSize: '0.8125rem',
                                       fontWeight: 600,
@@ -822,12 +822,12 @@ const ProfileIDSelection = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
-                    style={{ marginTop: 16, border: '1px solid rgba(229, 72, 77,.4)', borderRadius: 11.7, background: 'rgba(229, 72, 77,.06)', padding: 20 }}
+                    style={{ marginTop: 14.4, border: '1px solid rgba(229, 72, 77,.4)', borderRadius: 10, background: 'rgba(229, 72, 77,.06)', padding: 18 }}
                   >
-                    <div className="flex items-center justify-between flex-wrap" style={{ gap: 20 }}>
+                    <div className="flex items-center justify-between flex-wrap" style={{ gap: 18 }}>
                       <div className="min-w-0">
-                        <h3 style={{ margin: '0 0 12px', fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>Selected profile</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 16 }}>
+                        <h3 style={{ margin: '0 0 10.8px', fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>Selected profile</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 14.4 }}>
                           <div>
                             <span style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>Brand name</span>
                             <p style={{ margin: '2px 0 0', fontSize: '0.8125rem', fontWeight: 500, color: COLORS.textPrimary }}>{String(selectedProfile.name || 'N/A')}</p>
@@ -848,7 +848,7 @@ const ProfileIDSelection = () => {
                       <div className="flex flex-col items-end gap-2 flex-none">
                         {/* Last-chance caution if the chosen profile isn't the connected marketplace. */}
                         {connectedCountry && String(selectedProfile.country || '').toUpperCase() !== connectedCountry && (
-                          <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', color: COLORS.watch, maxWidth: 320, textAlign: 'right' }}>
+                          <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', color: COLORS.watch, maxWidth: 288, textAlign: 'right' }}>
                             <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
                             <span>
                               This profile is for {String(selectedProfile.country || 'another marketplace')}, not {connectedCountry}. Your ads and sales data won&rsquo;t line up.
@@ -861,7 +861,7 @@ const ProfileIDSelection = () => {
                           disabled={loading}
                           className="inline-flex items-center justify-center gap-2 transition-colors"
                           style={{
-                            padding: '11px 18px', border: 0, borderRadius: 8.1,
+                            padding: '9.9px 16.2px', border: 0, borderRadius: 7.2,
                             background: loading ? COLORS.surfaceElevated : COLORS.accent,
                             color: loading ? COLORS.textMuted : '#fff',
                             fontSize: '0.8125rem', fontWeight: 600,
@@ -888,7 +888,7 @@ const ProfileIDSelection = () => {
                           }}
                           className="bb-btn-gray"
                           style={{
-                            padding: '11px 16px', borderRadius: 8.1,
+                            padding: '9.9px 14.4px', borderRadius: 7.2,
                             fontSize: '0.8125rem', cursor: 'pointer',
                           }}
                         >
@@ -902,7 +902,7 @@ const ProfileIDSelection = () => {
 
                 {/* Selection status — mirrors the "select a profile to continue" cue. */}
                 {!selectedProfile && (
-                  <div style={{ marginTop: 14, fontSize: '0.75rem', color: COLORS.textMuted }}>
+                  <div style={{ marginTop: 12.6, fontSize: '0.75rem', color: COLORS.textMuted }}>
                     Select one profile above to continue.
                   </div>
                 )}

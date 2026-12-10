@@ -37,7 +37,7 @@ const AdminEmailLogs = () => {
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
   return (
-    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1440px] mx-auto w-full">
       {error && (
         <ErrorBox message={error} onRetry={fetchData} className="mb-6" />
       )}
@@ -90,7 +90,7 @@ const AdminEmailLogs = () => {
 
           <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px]">
+              <table className="w-full min-w-[630px]">
                 <thead>
                   <tr>
                     <th className="text-left">Type</th>
@@ -113,7 +113,7 @@ const AdminEmailLogs = () => {
                           {log.status}
                         </Badge>
                       </td>
-                      <td className="text-sm text-gray-400 max-w-[200px] truncate" title={log.subject}>{log.subject || '—'}</td>
+                      <td className="text-sm text-gray-400 max-w-[180px] truncate" title={log.subject}>{log.subject || '—'}</td>
                       <td className="text-xs whitespace-nowrap" style={{ color: '#9AA4B2' }}>{formatDate(log.createdAt)}</td>
                     </tr>
                   ))}

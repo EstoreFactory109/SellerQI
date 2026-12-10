@@ -58,7 +58,7 @@ export const CampaignAnalysisSkeleton = () => (
         ))}
       </div>
     </div>
-    <div className="p-2" style={{ minHeight: '300px' }}>
+    <div className="p-2" style={{ minHeight: '270px' }}>
       <div className="mb-2 flex gap-2">
         <SkeletonBar height="0.875rem" width="35%" />
         <SkeletonBar height="0.875rem" width="15%" />
@@ -220,8 +220,8 @@ export const IssuesTableRowsSkeleton = ({ rows = 5 }) => (
  * Tasks page skeleton (dark theme) - header, filters, table with 7 columns
  */
 export const TasksPageSkeleton = ({ rows = 10 }) => (
-  <div className="min-h-screen overflow-x-hidden w-full animate-in fade-in duration-300" style={{ background: '#0E1116', padding: '10px' }} aria-hidden>
-    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+  <div className="min-h-screen overflow-x-hidden w-full animate-in fade-in duration-300" style={{ background: '#0E1116', padding: '9px' }} aria-hidden>
+    <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
       {/* Header */}
       <div className="rounded-lg mb-2.5 p-2.5 border border-[#2E3542] bg-[#151922]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -249,24 +249,24 @@ export const TasksPageSkeleton = ({ rows = 10 }) => (
         <table className="w-full">
           <thead style={{ background: '#1B202A', borderBottom: '1px solid #2E3542' }}>
             <tr>
-              <th className="px-2 py-2 w-[60px]"><div className="h-3 bg-[#2E3542] rounded w-10 animate-pulse" /></th>
-              <th className="px-2 py-2 min-w-[200px]"><div className="h-3 bg-[#2E3542] rounded w-24 animate-pulse" /></th>
-              <th className="px-2 py-2 min-w-[130px]"><div className="h-3 bg-[#2E3542] rounded w-20 animate-pulse" /></th>
-              <th className="px-2 py-2 w-[110px]"><div className="h-3 bg-[#2E3542] rounded w-24 animate-pulse" /></th>
+              <th className="px-2 py-2 w-[54px]"><div className="h-3 bg-[#2E3542] rounded w-10 animate-pulse" /></th>
+              <th className="px-2 py-2 min-w-[180px]"><div className="h-3 bg-[#2E3542] rounded w-24 animate-pulse" /></th>
+              <th className="px-2 py-2 min-w-[117px]"><div className="h-3 bg-[#2E3542] rounded w-20 animate-pulse" /></th>
+              <th className="px-2 py-2 w-[99px]"><div className="h-3 bg-[#2E3542] rounded w-24 animate-pulse" /></th>
               <th className="px-2 py-2"><div className="h-3 bg-[#2E3542] rounded w-16 animate-pulse" /></th>
               <th className="px-2 py-2"><div className="h-3 bg-[#2E3542] rounded w-24 animate-pulse" /></th>
-              <th className="px-2 py-2 w-[100px]"><div className="h-3 bg-[#2E3542] rounded w-14 animate-pulse" /></th>
+              <th className="px-2 py-2 w-[90px]"><div className="h-3 bg-[#2E3542] rounded w-14 animate-pulse" /></th>
             </tr>
           </thead>
           <tbody>
             {Array.from({ length: rows }).map((_, i) => (
               <tr key={i} style={{ borderBottom: '1px solid #2E3542' }}>
                 <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-8 animate-pulse" /></td>
-                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-3/4 max-w-[200px] animate-pulse" /></td>
+                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-3/4 max-w-[180px] animate-pulse" /></td>
                 <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-24 animate-pulse" /></td>
                 <td className="px-2 py-2"><div className="h-5 bg-[#2E3542] rounded w-20 animate-pulse" /></td>
-                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-full max-w-[180px] animate-pulse" /></td>
-                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-full max-w-[160px] animate-pulse" /></td>
+                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-full max-w-[162px] animate-pulse" /></td>
+                <td className="px-2 py-2"><div className="h-4 bg-[#2E3542] rounded w-full max-w-[144px] animate-pulse" /></td>
                 <td className="px-2 py-2"><div className="flex items-center gap-1.5"><div className="h-3.5 w-3.5 rounded bg-[#2E3542] animate-pulse" /><div className="h-4 bg-[#2E3542] rounded w-16 animate-pulse" /></div></td>
               </tr>
             ))}
@@ -308,7 +308,7 @@ export const IssuesCategoryPageSkeleton = () => (
       <div className="bg-[#151922] rounded border border-[#2E3542] p-2 mb-2">
         <div className="h-4 bg-[#2E3542] rounded w-24 mb-1 animate-pulse" />
         <div className="h-3 bg-[#2E3542] rounded w-40 animate-pulse" />
-        <div className="mt-2 h-8 bg-[#2E3542] rounded w-[140px] animate-pulse" />
+        <div className="mt-2 h-8 bg-[#2E3542] rounded w-[126px] animate-pulse" />
       </div>
       {[1, 2, 3].map((i) => (
         <div key={i} className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden mb-2">

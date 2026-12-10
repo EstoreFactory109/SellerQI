@@ -89,7 +89,7 @@ const IssuesSummery = () => {
   const [tooltipForProductChecker, setToolTipForProductChecker] = useState(false);
   return (
    <>
-     <div className='lg:w-[45vw] w-full min-h-[320px] bg-white p-4 rounded-md shadow-sm'>
+     <div className='lg:w-[45vw] w-full min-h-[288px] bg-white p-4 rounded-md shadow-sm'>
           <div className='w-full flex flex-col'>
             {/* Header Section */}
             <div className='flex items-center gap-3 mb-4'>

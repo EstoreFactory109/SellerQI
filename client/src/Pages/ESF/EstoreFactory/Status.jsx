@@ -189,7 +189,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
             style={isFirst ? undefined : { borderTop: '1px solid rgba(247, 144, 9,.16)' }}
         >
             <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-                <div className="flex-1 min-w-[260px] flex flex-col gap-1.5">
+                <div className="flex-1 min-w-[234px] flex flex-col gap-1.5">
                     <span className="text-[0.7188rem] font-semibold tracking-[.04em]" style={{ color: '#d8b349' }}>
                         {(ASK_LABEL[item.kind] || ASK_LABEL.other).toUpperCase()}
                     </span>
@@ -412,7 +412,7 @@ const parseDayWiseSummary = (text) => {
 /** A Fix it task carries the seller's tasks as subtasks: "12 of 30 done". */
 const FixItProgressPill = ({ fixIt }) => (fixIt && fixIt.total > 0 ? (
     <span
-        className="flex-none text-[0.6563rem] font-semibold rounded px-[7px] py-[2px] whitespace-nowrap"
+        className="flex-none text-[0.6563rem] font-semibold rounded px-[6.3px] py-[2px] whitespace-nowrap"
         style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}
         title="Your tasks from SellerQI that the team is fixing under this package"
     >
@@ -458,15 +458,15 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                         const isLatest = i === dayWise.days.length - 1;
                         return (
                             <div key={i} className="flex gap-3">
-                                <div className="flex-none w-[9px] flex flex-col items-center">
+                                <div className="flex-none w-[8.1px] flex flex-col items-center">
                                     <span
-                                        className="w-[9px] h-[9px] rounded-full flex-none mt-[5px]"
+                                        className="w-[8.1px] h-[8.1px] rounded-full flex-none mt-[4.5px]"
                                         style={{
                                             background: isLatest ? PALETTE.accent : PALETTE.borderHover,
                                             boxShadow: isLatest ? '0 0 0 3px rgba(229, 72, 77,.18)' : 'none',
                                         }}
                                     />
-                                    {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 10 }} />}
+                                    {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 9 }} />}
                                 </div>
                                 <div className="flex-1 min-w-0 pb-3">
                                     <div className="flex items-baseline gap-2 flex-wrap">
@@ -474,12 +474,12 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                                             {day.label}
                                         </span>
                                         {isLatest && (
-                                            <span className="text-[0.5938rem] font-semibold uppercase tracking-wider rounded px-[6px] py-[1px]" style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}>
+                                            <span className="text-[0.5938rem] font-semibold uppercase tracking-wider rounded px-[5.4px] py-[1px]" style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}>
                                                 Latest
                                             </span>
                                         )}
                                     </div>
-                                    <p className="m-0 mt-[3px] text-[0.8125rem] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9AA4B2' }}>
+                                    <p className="m-0 mt-[2.7px] text-[0.8125rem] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9AA4B2' }}>
                                         {day.text}
                                     </p>
                                     <DeliverableList items={forDay(day.label)} canManage={canManage} actions={actions} compact />
@@ -536,7 +536,7 @@ const CompletedRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                 tabIndex={expandable ? 0 : undefined}
                 onClick={() => expandable && setOpen((v) => !v)}
                 onKeyDown={(e) => { if (expandable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen((v) => !v); } }}
-                className={`flex items-center gap-4 py-[14px] ${expandable ? 'cursor-pointer' : ''}`}
+                className={`flex items-center gap-4 py-[12.6px] ${expandable ? 'cursor-pointer' : ''}`}
             >
                 <span className="flex-1 flex items-center gap-2 min-w-0">
                     <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={task.name}>{task.name}</span>
@@ -579,7 +579,7 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                 tabIndex={0}
                 onClick={() => setOpen((v) => !v)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
-                className="grid items-center gap-[18px] py-4 cursor-pointer"
+                className="grid items-center gap-[16.2px] py-4 cursor-pointer"
                 style={{ gridTemplateColumns: GRID_COLS, ...(isFirst ? undefined : dividerStyle()) }}
             >
                 {/* Zoho task ids are 19-digit numbers — useless in a narrow column.
@@ -591,16 +591,16 @@ const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
                     <FixItProgressPill fixIt={task.fixIt} />
                     <DeliverableCount items={deliverables} />
                 </span>
-                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[10px] py-1" style={{ background: priority.bg, color: priority.color }}>
+                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>
                     {task.priority || 'Normal'}
                 </span>
-                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[10px] py-1 truncate max-w-full" style={{ background: NEUTRAL_BADGE.bg, color: PALETTE.good }}>
+                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1 truncate max-w-full" style={{ background: NEUTRAL_BADGE.bg, color: PALETTE.good }}>
                     {task.status || '-'}
                 </span>
                 {/* The team handling it, never the individual — see the note on
                     ZohoProjectTaskModel.team. */}
                 <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-[22px] h-[22px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
+                    <span className="w-[19.8px] h-[19.8px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
                     <span className="text-[0.7813rem] truncate" style={{ color: PALETTE.textTertiary }}>
                         {task.team || '-'}
                     </span>
@@ -626,7 +626,7 @@ const SectionEmpty = ({ children }) => (
 
 const TableHeader = ({ dim }) => (
     <div
-        className="grid items-center gap-[18px] py-[15px] pb-[11px] text-[0.6875rem] tracking-[.09em]"
+        className="grid items-center gap-[16.2px] py-[13.5px] pb-[9.9px] text-[0.6875rem] tracking-[.09em]"
         style={{ gridTemplateColumns: GRID_COLS, borderBottom: `1px solid ${dim ? PALETTE.dividerFaint : PALETTE.borderHover}`, color: dim ? PALETTE.textDim : PALETTE.textMuted }}
     >
         <span>LIST</span><span>TASK</span><span>PRIORITY</span><span>STATUS</span><span>TEAM</span><span className="text-right">UPDATED</span><span />
@@ -770,9 +770,9 @@ const Status = () => {
         <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
             {/* w-full because mx-auto on a flex item cancels the default stretch, which
                 left this sized to its content once the parent became a flex column. */}
-            <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[26px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
+            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-[23.4px] px-4 sm:px-8 md:px-10 py-9 md:py-11">
 
-                <header className="flex flex-col gap-[7px]">
+                <header className="flex flex-col gap-[6.3px]">
                     <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Status</h1>
                     <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
                         Everything your eStore Factory team is working on
@@ -795,9 +795,9 @@ const Status = () => {
                     empty amber "Waiting on you" banner reads as a warning about
                     nothing. */}
                 {waitingOnYou.length > 0 && !board?.readOnly && (
-                    <section className="rounded-[0.6906rem]" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '20px 24px 8px' }}>
+                    <section className="rounded-[10px]" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '18px 21.6px 7.2px' }}>
                         <div className="flex items-center gap-2.5 pb-1.5 flex-wrap">
-                            <span className="w-[7px] h-[7px] rounded-full" style={{ background: PALETTE.amberValue }} />
+                            <span className="w-[6.3px] h-[6.3px] rounded-full" style={{ background: PALETTE.amberValue }} />
                             <h2 className="m-0 text-[0.9375rem] font-bold tracking-[-0.01em]" style={{ color: '#FEC84B' }}>Waiting on you</h2>
                             <span className="text-xs" style={{ color: PALETTE.amberSub }}>
                                 {waitingOnYou.length === 1
@@ -835,7 +835,7 @@ const Status = () => {
                             <button
                                 type="button"
                                 onClick={() => setFormOpen((v) => !v)}
-                                className="flex-none text-[0.7813rem] font-bold px-[15px] py-2.5 rounded-lg"
+                                className="flex-none text-[0.7813rem] font-bold px-[13.5px] py-2.5 rounded-lg"
                                 style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
                             >
                                 ＋ Request a task
@@ -844,7 +844,7 @@ const Status = () => {
                     </div>
 
                     {formOpen && (
-                        <div className="rounded-[0.6906rem] flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '20px 24px' }}>
+                        <div className="rounded-[10px] flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '18px 21.6px' }}>
                             <div className="flex flex-col gap-1">
                                 <span className="text-sm font-semibold">Request a task</span>
                                 <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
@@ -862,7 +862,7 @@ const Status = () => {
                                         style={inputStyle}
                                     />
                                 </label>
-                                <label className="md:flex-none md:w-[180px] flex flex-col gap-1.5">
+                                <label className="md:flex-none md:w-[162px] flex flex-col gap-1.5">
                                     <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>NEEDED BY</span>
                                     <input
                                         type="date"
@@ -909,7 +909,7 @@ const Status = () => {
                                     type="button"
                                     onClick={addTask}
                                     disabled={sendingRequest || !name.trim() || !description.trim()}
-                                    className="flex-none text-[0.7813rem] font-bold px-[18px] py-2.5 rounded-lg disabled:opacity-40"
+                                    className="flex-none text-[0.7813rem] font-bold px-[16.2px] py-2.5 rounded-lg disabled:opacity-40"
                                     style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
                                 >
                                     {sendingRequest ? 'Sending…' : 'Send request'}
@@ -920,16 +920,16 @@ const Status = () => {
                     )}
 
                     {requests.length > 0 && (
-                        <div className="rounded-[0.6906rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                        <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                             {/* GRID_COLS needs ~700px; without this it overflows a phone
                                 silently, the same reason the task table below scrolls. */}
                             <div className="overflow-x-auto">
                             {requests.map((r, i) => {
                                 const badge = REQUEST_BADGE[r.status] || REQUEST_BADGE.pending;
                                 return (
-                                    <div key={r.id || i} className="grid min-w-[700px] items-center gap-[18px] py-[15px]" style={{ gridTemplateColumns: GRID_COLS, ...(i > 0 ? dividerStyle() : undefined) }}>
+                                    <div key={r.id || i} className="grid min-w-[630px] items-center gap-[16.2px] py-[13.5px]" style={{ gridTemplateColumns: GRID_COLS, ...(i > 0 ? dividerStyle() : undefined) }}>
                                         <span className="text-xs" style={{ color: PALETTE.textDim, fontFamily: 'ui-monospace, Menlo, monospace' }}>{badge.rail}</span>
-                                        <span className="flex flex-col gap-[3px] min-w-0">
+                                        <span className="flex flex-col gap-[2.7px] min-w-0">
                                             <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{r.title}</span>
                                             <span className="text-xs" style={{ color: PALETTE.textMuted }}>
                                                 {r.neededBy
@@ -949,7 +949,7 @@ const Status = () => {
                                             )}
                                         </span>
                                         <span />
-                                        <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[10px] py-1" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>
+                                        <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>
                                         <span className="text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>{badge.note}</span>
                                         <span className="text-xs text-right" style={{ color: PALETTE.textMuted }}>{relativeRequestTime(r.requestedAt)}</span>
                                         <span />
@@ -960,9 +960,9 @@ const Status = () => {
                         </div>
                     )}
 
-                    <div className="rounded-[0.6906rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                         <div className="overflow-x-auto">
-                            <div className="min-w-[760px]">
+                            <div className="min-w-[684px]">
                                 <TableHeader />
                                 {loading ? (
                                     <SectionEmpty>Loading your team&rsquo;s work…</SectionEmpty>
@@ -997,9 +997,9 @@ const Status = () => {
                             })()}
                         </span>
                     </div>
-                    <div className="rounded-lg overflow-x-auto" style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 24px 4px' }}>
-                        <div className="min-w-[440px]">
-                            <div className="grid items-center gap-[18px] py-[13px] pb-[10px] text-[0.6875rem] tracking-[.09em]" style={{ gridTemplateColumns: COMING_UP_COLS, borderBottom: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textDim }}>
+                    <div className="rounded-lg overflow-x-auto" style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 21.6px 3.6px' }}>
+                        <div className="min-w-[396px]">
+                            <div className="grid items-center gap-[16.2px] py-[11.7px] pb-[9px] text-[0.6875rem] tracking-[.09em]" style={{ gridTemplateColumns: COMING_UP_COLS, borderBottom: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textDim }}>
                                 <span>LIST</span><span>TASK</span><span>PRIORITY</span>
                             </div>
                             {comingUp.length === 0 ? (
@@ -1010,7 +1010,7 @@ const Status = () => {
                                     const suggested = t.source === 'suggested';
 
                                     return (
-                                        <div key={t.id} className="grid items-center gap-[18px] py-[14px]" style={{ gridTemplateColumns: COMING_UP_COLS, ...(i > 0 ? dividerStyle('rgba(255,255,255,.04)') : undefined) }}>
+                                        <div key={t.id} className="grid items-center gap-[16.2px] py-[12.6px]" style={{ gridTemplateColumns: COMING_UP_COLS, ...(i > 0 ? dividerStyle('rgba(255,255,255,.04)') : undefined) }}>
                                             <span className="text-xs truncate" style={{ color: suggested ? PALETTE.accentLight : PALETTE.textDim }}>
                                                 {suggested ? 'Recommended' : (t.tasklist || '-')}
                                             </span>
@@ -1023,11 +1023,11 @@ const Status = () => {
                                                 )}
                                             </span>
                                             {suggested ? (
-                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[10px] py-1" style={{ background: 'rgba(229, 72, 77,.13)', color: PALETTE.accentLight }}>
+                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: 'rgba(229, 72, 77,.13)', color: PALETTE.accentLight }}>
                                                     From your audit
                                                 </span>
                                             ) : (
-                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[10px] py-1" style={{ background: priority.bg, color: priority.color }}>{t.priority || 'Normal'}</span>
+                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>{t.priority || 'Normal'}</span>
                                             )}
                                         </div>
                                     );
@@ -1042,7 +1042,7 @@ const Status = () => {
                         type="button"
                         onClick={() => setDoneOpen((v) => !v)}
                         className="w-full flex items-center gap-3 rounded-lg cursor-pointer"
-                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '17px 24px' }}
+                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '15.3px 21.6px' }}
                     >
                         <span className="flex-1 text-left text-[0.8438rem] font-semibold" style={{ color: PALETTE.textBody }}>Completed, last 30 days</span>
                         <span className="flex-none text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
@@ -1053,7 +1053,7 @@ const Status = () => {
                 </div>
 
                 {doneOpen && (
-                    <div className="rounded-[0.6906rem] -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[10px] -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
                         {completed.length === 0 ? (
                             <SectionEmpty>Nothing was completed in the last 30 days.</SectionEmpty>
                         ) : (

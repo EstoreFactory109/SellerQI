@@ -111,9 +111,9 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
     return (
       <div ref={cardRef} className="relative">
         <motion.div
-          className="group transition-colors flex flex-col w-full h-[116px]"
+          className="group transition-colors flex flex-col w-full h-[104.4px]"
           // Every card has the same dashed border and the same size; a tint only colours the caption.
-          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px', padding: '12px 14px', cursor: canExpand ? 'pointer' : 'default' }}
+          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px', padding: '10.8px 12.6px', cursor: canExpand ? 'pointer' : 'default' }}
           onClick={handleClick}
         >
           <div className="flex items-center gap-2 mb-2">

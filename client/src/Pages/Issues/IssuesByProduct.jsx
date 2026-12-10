@@ -637,7 +637,7 @@ const RankingIssuesTable = ({ product }) => {
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] w-full max-w-lg mx-2 p-5 shadow-xl relative"
+                            className="bg-[#151922] border border-[#2E3542] rounded-[10px] w-full max-w-lg mx-2 p-5 shadow-xl relative"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -719,7 +719,7 @@ const RankingIssuesTable = ({ product }) => {
                                                     <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                                                     <textarea
                                                         rows={2}
-                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[60px]"
+                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[54px]"
                                                         placeholder={`Bullet point ${idx + 1}`}
                                                         value={bullet}
                                                         onChange={(e) => setFixForm(prev => ({
@@ -1539,7 +1539,7 @@ const IssuesByProduct = () => {
                 <IssuesByProductPageSkeleton />
             ) : !products || products.length === 0 ? (
                 <motion.div 
-                    className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-6 text-center"
+                    className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-6 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
@@ -1554,7 +1554,7 @@ const IssuesByProduct = () => {
                 <div className="space-y-2">
                     {/* Enhanced Banner Section with margins */}
                     <div className="mx-1">
-                        <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] p-2 relative overflow-hidden">
+                        <div className="bg-[#151922] border border-[#2E3542] rounded-[10px] p-2 relative overflow-hidden">
                             <div className="relative z-10 px-2 py-2">
                                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                                     <div className="space-y-1">
@@ -1591,7 +1591,7 @@ const IssuesByProduct = () => {
                     </div>
 
                     {/* Product count */}
-                    <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] p-2">
+                    <div className="bg-[#151922] border border-[#2E3542] rounded-[10px] p-2">
                         <div className="px-2 py-1.5 text-[0.875rem] font-semibold text-[#9AA4B2]">
                             Showing <span className="font-semibold text-[#F2686C]">{products.length}</span> of <span className="font-semibold text-[#D5DAE1]">{total}</span> products
                         </div>
@@ -1601,7 +1601,7 @@ const IssuesByProduct = () => {
                     <div className="space-y-6">
                 {products.length === 0 ? (
                     <motion.div 
-                        className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-6 text-center"
+                        className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-6 text-center"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
@@ -1629,7 +1629,7 @@ const IssuesByProduct = () => {
                                 return (
                                     <motion.div 
                                         key={product.asin} 
-                                        className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] hover:border-[#3A4352] transition-all duration-300 overflow-hidden"
+                                        className="bg-[#151922] rounded-[10px] border border-[#2E3542] hover:border-[#3A4352] transition-all duration-300 overflow-hidden"
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -1647,15 +1647,15 @@ const IssuesByProduct = () => {
                                                             <LazyLoadImage
                                                                 src={product.MainImage}
                                                                 alt="Product"
-                                                                className="w-[60px] h-[60px] rounded-[0.3859rem] object-cover"
+                                                                className="w-[54px] h-[54px] rounded-[0.3859rem] object-cover"
                                                                 effect="blur"
                                                             />
                                                         ) : (
-                                                            <div className="w-[60px] h-[60px] rounded-[0.3859rem] bg-[#242A35] border border-[#2E3542] flex items-center justify-center text-[#6F7887]">
+                                                            <div className="w-[54px] h-[54px] rounded-[0.3859rem] bg-[#242A35] border border-[#2E3542] flex items-center justify-center text-[#6F7887]">
                                                                 <ImageOff className="w-6 h-6" />
                                                             </div>
                                                         )}
-                                                        <div className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 ${priority.color} rounded-full flex items-center justify-center`}>
+                                                        <div className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-5 px-1 ${priority.color} rounded-full flex items-center justify-center`}>
                                                             <span className="text-white text-[0.6875rem] font-bold">{totalIssues}</span>
                                                         </div>
                                                     </div>
@@ -1854,7 +1854,7 @@ const IssuesByProduct = () => {
                                         </div>
                                         
                                         {/* Enhanced Tab Content */}
-                                        <div className="p-4 relative bg-[#151922]" style={{ minHeight: '200px' }}>
+                                        <div className="p-4 relative bg-[#151922]" style={{ minHeight: '180px' }}>
                                             <AnimatePresence custom={getDirection(product.asin)} mode="sync">
                                                 <motion.div
                                                     key={activeTab}

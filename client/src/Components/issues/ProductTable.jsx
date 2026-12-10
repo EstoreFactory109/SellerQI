@@ -294,25 +294,25 @@ export default function ProductTable() {
       </div>
       <div className="overflow-auto">
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[768px] text-sm text-left table-fixed">
+          <table className="w-full min-w-[691.2px] text-sm text-left table-fixed">
             <thead className="bg-[#2E3542] text-white">
               <tr>
-                <th className="pl-2 w-[128px] min-w-[100px]">ASIN</th>
-                <th className="pl-2 w-[400px] min-w-[200px]">Product Name</th>
-                <th className="p-2 w-[160px] min-w-[120px]">Priority</th>
-                <th className="p-2 w-[8rem] min-w-[80px]">Unit Sold</th>
-                <th className="p-2 w-[6rem] min-w-[60px]">Sales</th>
-                <th className="p-2 min-w-[80px]">Issues</th>
+                <th className="pl-2 w-[115.2px] min-w-[90px]">ASIN</th>
+                <th className="pl-2 w-[360px] min-w-[180px]">Product Name</th>
+                <th className="p-2 w-[144px] min-w-[108px]">Priority</th>
+                <th className="p-2 w-[8rem] min-w-[72px]">Unit Sold</th>
+                <th className="p-2 w-[6rem] min-w-[54px]">Sales</th>
+                <th className="p-2 min-w-[72px]">Issues</th>
               </tr>
             </thead>
-            <tbody className="min-h-[450px]">
+            <tbody className="min-h-[405px]">
               {prioritizedProducts.map((product, index) => (
                 <tr key={index} className="border-t">
-                  <td className="pl-2 w-[128px] break-words hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.asin}</td>
-                  <td className="p-2 w-[400px] truncate hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>
+                  <td className="pl-2 w-[115.2px] break-words hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>{product.asin}</td>
+                  <td className="p-2 w-[360px] truncate hover:underline cursor-pointer" onClick={() => openProductWithIssuePage(product.asin)}>
                     {product.name?.length > 50 ? `${product.name.slice(0, 50)}...` : product.name}
                   </td>
-                  <td className={`p-2 w-[160px] font-bold ${priorityColors[product.priority]}`}>
+                  <td className={`p-2 w-[144px] font-bold ${priorityColors[product.priority]}`}>
                     {product.priority}
                   </td>
                   <td className="p-2  w-[8rem]">{product.quantity ?? "-"}</td>

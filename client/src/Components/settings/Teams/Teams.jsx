@@ -186,7 +186,7 @@ const Teams = () => {
         </div>
 
         {/* Invite form */}
-        <form onSubmit={handleInvite} className="bbs-box" style={{ padding: 16 }}>
+        <form onSubmit={handleInvite} className="bbs-box" style={{ padding: 14.4 }}>
           <h3 className="bbs-h3">Invite a member</h3>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-start">
             <div>
@@ -304,7 +304,7 @@ const Teams = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="bb-table w-full" style={{ minWidth: 720 }}>
+              <table className="bb-table w-full" style={{ minWidth: 648 }}>
                 <thead>
                   <tr>
                     <th className="text-left">Member</th>
@@ -330,7 +330,7 @@ const Teams = () => {
                               <p className="m-0 text-[0.875rem] font-semibold text-[#F8FAFC] break-all">
                                 {member.name || member.email}
                                 {member.isYou && (
-                                  <span className="bbs-pill is-info ml-2 align-middle" style={{ padding: '1px 8px', fontSize: '0.6875rem' }}>
+                                  <span className="bbs-pill is-info ml-2 align-middle" style={{ padding: '1px 7.2px', fontSize: '0.6875rem' }}>
                                     You
                                   </span>
                                 )}

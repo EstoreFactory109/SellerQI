@@ -413,10 +413,10 @@ const UserLogging = () => {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
       {/* Header */}
-      <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+      <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '9px' }}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4" style={{ color: '#F2686C' }} />

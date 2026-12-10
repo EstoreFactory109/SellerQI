@@ -76,7 +76,7 @@ function StageDot({ stage, isLast }) {
             {/* Connector sits behind the dot; the last stage has nothing to connect to. */}
             {!isLast && (
                 <div
-                    className="absolute top-[14px] left-1/2 w-full h-[2px] -z-0"
+                    className="absolute top-[12.6px] left-1/2 w-full h-[2px] -z-0"
                     style={{ backgroundColor: stage.state === 'completed' ? STATE_STYLE.completed.color : 'rgba(154, 164, 178,0.25)' }}
                 />
             )}

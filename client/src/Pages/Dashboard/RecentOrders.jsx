@@ -15,7 +15,7 @@ const orderMoney = (amount, code) => {
 };
 
 // Every box at the top of the page wears the same dashed Bid Bison border.
-const BOX = { border: '1px dashed #3A4352', borderRadius: '7.2px', background: COLORS.surfaceElevated, padding: '14px 16px' };
+const BOX = { border: '1px dashed #3A4352', borderRadius: '7.2px', background: COLORS.surfaceElevated, padding: '12.6px 14.4px' };
 
 const REVIEW_STATUS_CONFIG = {
   not_requested: { label: 'Not requested', bg: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary },
@@ -99,7 +99,7 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
                 >
                   <td className="px-4 py-3 font-mono text-sm" style={{ color: '#F2686C' }}>{item.asin || '—'}</td>
                   <td className="px-4 py-3 text-sm" style={{ color: COLORS.textSecondary }}>{item.sellerSKU || '—'}</td>
-                  <td className="px-4 py-3 text-sm max-w-[260px] truncate" style={{ color: COLORS.textPrimary }}>
+                  <td className="px-4 py-3 text-sm max-w-[234px] truncate" style={{ color: COLORS.textPrimary }}>
                     {item.title || '—'}
                   </td>
                   <td className="px-4 py-3 text-center text-sm" style={{ color: COLORS.textSecondary }}>
@@ -304,17 +304,17 @@ const RecentOrders = () => {
 
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
-      <div className="mx-auto px-4 py-6" style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1280px', width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '24px' }}>
+      <div className="mx-auto px-4 py-6" style={{ display: 'flex', flexDirection: 'column', gap: '18px', maxWidth: '1152px', width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '21.6px' }}>
           <div>
-            <h1 style={{ margin: '0 0 4px', fontSize: '1.5rem', lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>Review Requests</h1>
+            <h1 style={{ margin: '0 0 3.6px', fontSize: '1.5rem', lineHeight: '28.8px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>Review Requests</h1>
             <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: '0.875rem', maxWidth: '76ch' }}>
               Amazon lets you ask for a review between 5 and 30 days after delivery — once per order. Outside that window the button disappears.
             </p>
             <MarketplaceSwitcher className="mt-3 inline-block" />
           </div>
-          <div style={{ ...BOX, flex: 'none', minWidth: '300px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '7px' }}>
+          <div style={{ ...BOX, flex: 'none', minWidth: '270px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10.8px', marginBottom: '6.3px' }}>
               <span style={{ fontSize: '0.875rem', fontWeight: 600, flex: 1, color: COLORS.textPrimary }}>Auto review requests</span>
               <button
                 onClick={handleToggleAutoSend}
@@ -327,30 +327,30 @@ const RecentOrders = () => {
                   style={{ background: autoSendEnabled ? COLORS.good : COLORS.textMuted }}
                 />
               </button>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textSecondary, width: '22px' }}>{autoSendEnabled ? 'On' : 'Off'}</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textSecondary, width: '19.8px' }}>{autoSendEnabled ? 'On' : 'Off'}</span>
             </div>
-            <p style={{ margin: 0, fontSize: '0.75rem', lineHeight: '18px', color: COLORS.textMuted }}>
+            <p style={{ margin: 0, fontSize: '0.75rem', lineHeight: '16.2px', color: COLORS.textMuted }}>
               We send a request on day 6 after delivery for every eligible order, and skip anything with an open return or A-to-Z claim.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10.8px' }}>
           {reviewSummaryBoxes(summary).map((kpi) => (
-            <div key={kpi.label} style={{ ...BOX, minHeight: '112px' }}>
-              <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: COLORS.textSecondary, marginBottom: '8px' }}>
+            <div key={kpi.label} style={{ ...BOX, minHeight: '100.8px' }}>
+              <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: COLORS.textSecondary, marginBottom: '7.2px' }}>
                 {kpi.label}
               </div>
               <div style={{ fontSize: '1.3125rem', fontWeight: 700, color: kpi.value === null ? COLORS.textMuted : COLORS.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value === null ? '—' : kpi.value.toLocaleString()}
               </div>
-              <div style={{ fontSize: '0.75rem', color: COLORS.textMuted, marginTop: '6px' }}>{kpi.note}</div>
+              <div style={{ fontSize: '0.75rem', color: COLORS.textMuted, marginTop: '5.4px' }}>{kpi.note}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '0.6906rem', background: COLORS.surface, overflow: 'hidden' }}>
-          <div style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.8125rem', color: COLORS.textSecondary }}>
+        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.surface, overflow: 'hidden' }}>
+          <div style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.8125rem', color: COLORS.textSecondary }}>
             Most recent orders first. Eligibility is calculated from the delivery date, not the order date.
           </div>
           <div className="overflow-x-auto">
@@ -416,7 +416,7 @@ const RecentOrders = () => {
                         <td className="px-4 py-3.5 text-sm text-center" style={{ color: COLORS.textSecondary }}>
                           {statusConfig.label}
                         </td>
-                        <td className="px-4 py-3.5 text-xs" style={{ color: COLORS.textSecondary, minWidth: '220px', maxWidth: '320px' }}>
+                        <td className="px-4 py-3.5 text-xs" style={{ color: COLORS.textSecondary, minWidth: '198px', maxWidth: '288px' }}>
                           {order.notEligibleReason || (order.canRequestReview ? 'Ready to send' : '—')}
                         </td>
                       </tr>

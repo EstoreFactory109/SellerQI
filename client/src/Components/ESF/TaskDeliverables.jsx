@@ -60,7 +60,7 @@ const Thumb = ({ item, onOpen, canManage, onVisibility, busy }) => {
   }, [item.key]);
 
   return (
-    <div className="relative h-[72px] w-[72px] flex-none">
+    <div className="relative h-[64.8px] w-[64.8px] flex-none">
       <button
         type="button"
         onClick={() => onOpen(item)}
@@ -137,7 +137,7 @@ const Chip = ({ item, canManage, onDownload, onVisibility, busy }) => {
         : <button type="button" onClick={() => onDownload(item)} className="flex min-w-0 items-center gap-2 text-left hover:text-blue-300">{body}<Download className="h-3.5 w-3.5 flex-none opacity-60" /></button>}
       {canManage && (
         <span className="ml-1 flex flex-none items-center gap-1 border-l border-white/10 pl-2">
-          {hidden && item.aiReason && <span className="max-w-[180px] truncate text-[0.6875rem] italic text-gray-500" title={item.aiReason}>{item.aiReason}</span>}
+          {hidden && item.aiReason && <span className="max-w-[162px] truncate text-[0.6875rem] italic text-gray-500" title={item.aiReason}>{item.aiReason}</span>}
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (
             <>
               <button type="button" title={hidden ? 'Show to client' : 'Hide from client'} aria-label={hidden ? `Show ${item.name} to client` : `Hide ${item.name} from client`}

@@ -380,7 +380,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
               <div
                 key={index}
                 className="bbs-box bbs-box-hover"
-                style={{ padding: 16 }}
+                style={{ padding: 14.4 }}
               >
                 <h4 className="font-semibold text-[#F8FAFC] mb-2 mt-0 text-[1rem]">{useCase.title}</h4>
                 <p className="bbs-muted m-0 text-[0.875rem] leading-relaxed">{useCase.description}</p>

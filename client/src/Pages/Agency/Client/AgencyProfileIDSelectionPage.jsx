@@ -237,7 +237,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
   return (
     <div className="min-h-screen bg-[#0E1116] w-full p-6 overflow-y-auto">
       <style>{'.bb-table tbody tr[data-selected] > td, .bb-table tbody tr[data-selected]:hover > td { background: rgba(229, 72, 77, 0.10); }'}</style>
-      <div className="max-w-[1600px] mx-auto">
+      <div className="max-w-[1440px] mx-auto">
         {dataLoading ? (
           <div className="flex items-center justify-center min-h-[60vh]">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-4">
@@ -297,7 +297,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
             {/* Search + stats */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
-              className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-4 mb-6">
+              className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-4 mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#9AA4B2]" />
@@ -322,7 +322,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Empty state */}
             {profileData.length === 0 ? (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center">
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center">
                 <User className="w-8 h-8 text-[#9AA4B2] mx-auto mb-4" />
                 <h3 className="text-[1.0563rem] font-bold text-[#F8FAFC] mb-2">
                   {loadError === 'unavailable'
@@ -345,7 +345,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <>
                 {/* Table */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                  className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                  className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                   <div className="overflow-x-auto px-4 pt-4">
                     <table className="bb-table min-w-full w-full">
                       <thead>
@@ -426,7 +426,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                 {/* Selected profile confirm */}
                 {selectedProfile && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                    className="mt-6 bg-[#E5484D]/10 rounded-[0.6906rem] border border-[#E5484D]/40 p-5">
+                    className="mt-6 bg-[#E5484D]/10 rounded-[10px] border border-[#E5484D]/40 p-5">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-[1.0563rem] font-bold text-[#F8FAFC] mb-2">Selected Profile</h3>

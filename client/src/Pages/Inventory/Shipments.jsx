@@ -28,7 +28,7 @@ async function prepare(planId, body) {
 }
 
 const Step = ({ n, title, done, children }) => (
-  <section className="rounded-[0.6906rem] border p-5 transition-colors hover:border-[#3A4352]" style={card}>
+  <section className="rounded-[10px] border p-5 transition-colors hover:border-[#3A4352]" style={card}>
     <h3 className="m-0 mb-4 pb-3 text-[0.8938rem] font-bold flex items-center gap-3 border-b border-dashed border-[#3A4352]" style={{ color: COLORS.textPrimary }}>
       <span className="inline-flex w-7 h-7 rounded-full items-center justify-center text-[0.8125rem]" style={{ background: done ? 'rgba(18, 183, 106,.15)' : COLORS.accent, color: done ? COLORS.good : '#fff' }}>{done ? '✓' : n}</span>
       {title}
@@ -226,7 +226,7 @@ const PlanView = ({ planId, run, can }) => {
                       {can('inbound.update_tracking') && (
                         <>
                           <label className="sr-only" htmlFor={`trk-${s.shipmentId}`}>Tracking numbers</label>
-                          <input id={`trk-${s.shipmentId}`} placeholder="Tracking numbers, one per box" value={tracking[s.shipmentId] || ''} onChange={(e) => setTracking((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="flex-1 min-w-[200px] rounded-lg border px-2.5 py-1.5 text-[0.875rem]" style={fieldStyle} />
+                          <input id={`trk-${s.shipmentId}`} placeholder="Tracking numbers, one per box" value={tracking[s.shipmentId] || ''} onChange={(e) => setTracking((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="flex-1 min-w-[180px] rounded-lg border px-2.5 py-1.5 text-[0.875rem]" style={fieldStyle} />
                           <button type="button" onClick={() => approve('inbound.update_tracking', { inboundPlanId: planId, shipmentId: s.shipmentId, mode: 'SPD', trackingIds: tracking[s.shipmentId] || '' })} className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]">Review tracking</button>
                         </>
                       )}
@@ -272,7 +272,7 @@ const Shipments = () => {
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
       {changeModal}
-      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1280px' }}>
+      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1152px' }}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="m-0 mb-1 text-[1.0563rem] font-bold" style={{ color: COLORS.textPrimary }}>Shipments to Amazon</h1>
@@ -285,7 +285,7 @@ const Shipments = () => {
         {error && <p role="alert" className="m-0 text-[0.875rem]" style={{ color: COLORS.fix }}>{error}</p>}
         {enabled && (
           <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
-            <ul className="m-0 p-0 list-none rounded-[0.6906rem] border self-start overflow-hidden" style={card} aria-label="Shipment plans">
+            <ul className="m-0 p-0 list-none rounded-[10px] border self-start overflow-hidden" style={card} aria-label="Shipment plans">
               {plans === null && <li className="px-4 py-3 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>Reading your plans…</li>}
               {plans && plans.length === 0 && <li className="px-4 py-3 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>No shipment plans yet.</li>}
               {(plans || []).map((p) => (

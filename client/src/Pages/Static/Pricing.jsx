@@ -247,7 +247,7 @@ export default function PricingPage() {
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#E5484D' }} />
           </div>
         ) : (
-        <div className="w-full max-w-[1080px] mx-auto">
+        <div className="w-full max-w-[972px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
 
             {/* Free Trial Card - Now with PRO content */}
@@ -384,7 +384,7 @@ export default function PricingPage() {
             { icon: BadgeCheck, label: '30-day money back' },
           ].map(({ icon: Icon, label }) => (
             <div key={label} className="sq-pr-trust-item">
-              <div className="sq-pr-trust-icon"><Icon className="w-[18px] h-[18px]" /></div>
+              <div className="sq-pr-trust-icon"><Icon className="w-[16.2px] h-[16.2px]" /></div>
               <div className="sq-pr-trust-text">{label}</div>
             </div>
           ))}
@@ -422,7 +422,7 @@ function FeatureList({ items }) {
     <ul className="sq-pr-features">
       {items.map((feature) => (
         <li key={feature}>
-          <Check className="w-4 h-4 flex-shrink-0 mt-[3px]" style={{ color: '#12B76A' }} />
+          <Check className="w-4 h-4 flex-shrink-0 mt-[2.7px]" style={{ color: '#12B76A' }} />
           <span>{feature}</span>
         </li>
       ))}
@@ -443,20 +443,20 @@ const PRICING_CSS = `
 .sq-pr-hero-sub { font-size: 1rem; color:rgba(255,255,255,.88); margin:0 auto; max-width:560px; line-height:1.6; }
 .sq-pr-card { position:relative; display:flex; flex-direction:column; background:#151922; border:1px solid #2E3542; border-radius:20px; padding:32px 28px; box-shadow:0 20px 40px rgba(0,0,0,.32); transition:transform .2s, box-shadow .2s, border-color .2s; }
 .sq-pr-card:hover { transform:translateY(-4px); border-color:#3A4352; box-shadow:0 24px 48px rgba(0,0,0,.42); }
-.sq-pr-icon { width:54px; height:54px; margin-bottom:14px; border-radius:14px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
+.sq-pr-icon { width:54px; height:54px; margin-bottom:14px; border-radius: 10px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
 .sq-pr-name { font-size: 1.1875rem; font-weight:700; color:#F8FAFC; margin:0 0 8px; }
 .sq-pr-price { font-size: 2.375rem; font-weight:800; line-height:1.1; color:#F8FAFC; }
 .sq-pr-per { font-size: 0.875rem; font-weight:500; color:#9AA4B2; }
 .sq-pr-desc { font-size: 0.875rem; color:#9AA4B2; line-height:1.55; margin:0 0 18px; }
 .sq-pr-features { list-style:none; padding:0; margin:0 0 26px; flex:1; }
 .sq-pr-features li { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size: 0.875rem; color:#D5DAE1; }
-.sq-pr-cta { display:block; width:100%; text-align:center; font-weight:700; font-size: 0.9063rem; padding:12px 0; border-radius:12px; color:#fff; background:#E5484D; border:0; cursor:pointer; transition:background .2s, transform .15s; }
+.sq-pr-cta { display:block; width:100%; text-align:center; font-weight:700; font-size: 0.9063rem; padding:12px 0; border-radius: 10px; color:#fff; background:#E5484D; border:0; cursor:pointer; transition:background .2s, transform .15s; }
 .sq-pr-cta:hover:not(:disabled) { background:#DC3E42; transform:translateY(-1px); }
 .sq-pr-cta:disabled { background:#242A35; color:#6F7887; cursor:not-allowed; border:1px solid #2E3542; }
 .sq-pr-trust { width:100%; max-width:1080px; margin:40px auto 0; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
 @media (max-width:900px) { .sq-pr-trust { grid-template-columns:repeat(2,1fr); } }
 @media (max-width:520px) { .sq-pr-trust { grid-template-columns:1fr; } }
-.sq-pr-trust-item { display:flex; align-items:center; gap:12px; background:#1B202A; border:1px solid #2E3542; border-radius:14px; padding:16px 18px; }
+.sq-pr-trust-item { display:flex; align-items:center; gap:12px; background:#1B202A; border:1px solid #2E3542; border-radius: 10px; padding:16px 18px; }
 .sq-pr-trust-icon { width:38px; height:38px; flex-shrink:0; border-radius:10px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
 .sq-pr-trust-text { font-size: 0.875rem; font-weight:600; color:#D5DAE1; }
 `;

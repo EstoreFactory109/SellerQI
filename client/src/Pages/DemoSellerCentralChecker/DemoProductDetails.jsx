@@ -118,14 +118,14 @@ const IssueItem = ({ label, message, solutionKey, solutionContent, stateValue, t
                 onClick={() => toggleFunc(solutionKey)}
             >
                 How to solve
-                <ChevronDown className="w-[7px] h-[7px] text-gray-400" />
+                <ChevronDown className="w-[6.3px] h-[6.3px] text-gray-400" />
             </button>
         </div>
         <div
             className="bg-[#1B202A] border border-[#2E3542] mt-2 flex justify-center items-center transition-all duration-700 ease-in-out"
             style={
                 stateValue === solutionKey
-                    ? { opacity: 1, maxHeight: "200px", minHeight: "80px", display: "flex",padding:"2rem" }
+                    ? { opacity: 1, maxHeight: "180px", minHeight: "72px", display: "flex",padding:"2rem" }
                     : { opacity: 0, maxHeight: "0px", minHeight: "0px", overflow: "hidden", display: "flex" }
             }
         >
@@ -1536,7 +1536,7 @@ const Dashboard = () => {
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] shadow-xl rounded border border-[#2E3542] overflow-hidden min-w-[160px]"
+                                            className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] shadow-xl rounded border border-[#2E3542] overflow-hidden min-w-[144px]"
                                         >
                                             <div className="py-1">
                                                 <button
@@ -1560,7 +1560,7 @@ const Dashboard = () => {
                             </div>
                             <div className="relative" ref={dropdownRef}>
                                 <button
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 bg-[#1B202A] border border-[#2E3542] rounded text-xs hover:bg-[#2E3542] focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-300 min-w-[120px]"
+                                    className="flex items-center justify-between gap-2 px-2 py-1.5 bg-[#1B202A] border border-[#2E3542] rounded text-xs hover:bg-[#2E3542] focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-300 min-w-[108px]"
                                     onClick={() => setOpenSelector(!openSelector)}
                                 >
                                     <span>Switch Product</span>
@@ -2368,7 +2368,7 @@ const Dashboard = () => {
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-300 mb-1">New Description</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[90px]"
                                                             placeholder="Enter optimized product description"
                                                             value={fixForm.description}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -2429,7 +2429,7 @@ const Dashboard = () => {
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-300 mb-1">Backend Keywords</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[72px]"
                                                             placeholder="Enter backend keywords"
                                                             value={fixForm.backendKeywords}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}

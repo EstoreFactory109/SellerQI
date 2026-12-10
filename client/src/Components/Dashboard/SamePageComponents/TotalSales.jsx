@@ -528,7 +528,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       ) : (
         <>
           {/* No overflow-hidden here: it clipped the hover popup. Each segment rounds its own colour layer. */}
-          <div className="flex h-[18px] gap-[2px] mb-2.5">
+          <div className="flex h-[16.2px] gap-[2px] mb-2.5">
             {(() => {
               const barSlices = visibleSlices
                 .map((slice, index) => ({ slice, index, pct: totalSales > 0 ? (slice.value / totalSales) * 100 : 0 }))

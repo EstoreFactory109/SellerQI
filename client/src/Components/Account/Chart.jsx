@@ -161,10 +161,10 @@ const IssuesLineChart = () => {
         
         return `
           <div style="
-            padding: 8px; 
+            padding: 7.2px; 
             background: #1B202A; 
             border: 1px solid #2E3542;
-            border-radius: 6px; 
+            border-radius: 7.2px; 
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             font-family: Inter, sans-serif;
             color: #F8FAFC;

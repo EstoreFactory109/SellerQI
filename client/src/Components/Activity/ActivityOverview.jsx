@@ -60,7 +60,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative min-w-[198px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="text"
@@ -135,7 +135,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
           <div className="py-10 text-center text-sm text-gray-500">Nobody else was active in this period.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-[576px]">
               <thead>
                 <tr className="bg-[#0E1116]/90 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">
                   <th className="px-4 py-2.5">{subjectLabel === 'clients' ? 'Client' : 'Seller'}</th>

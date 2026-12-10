@@ -81,7 +81,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 
   if (totalTasks === 0 || !hasOpen) {
     return (
-      <div className="rounded-[0.6906rem] border px-5 py-[18px] mb-3 flex items-center justify-between gap-4"
+      <div className="rounded-[10px] border px-5 py-[16.2px] mb-3 flex items-center justify-between gap-4"
         style={{ background: COLORS.surface, borderColor: COLORS.border }}>
         <div>
           <div className="text-[1.125rem] font-bold" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
@@ -116,7 +116,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
   return (
     <section
       aria-label="Potential profit impact from open tasks"
-      className="relative rounded-[0.6906rem] overflow-hidden mb-3 border"
+      className="relative rounded-[10px] overflow-hidden mb-3 border"
       style={{
         borderColor: severe ? 'rgba(229, 72, 77,.45)' : 'rgba(247, 144, 9,.4)',
         background: severe
@@ -159,7 +159,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
               </div>
 
               {/* The headline is de-duplicated; row totals below are intentionally not. */}
-              <div className="mt-4 grid grid-cols-3 gap-2 max-w-[460px]">
+              <div className="mt-4 grid grid-cols-3 gap-2 max-w-[414px]">
                 <Stat label="Headline impact" value={fmt(urgency.monthlyRecoverable, currency)} strong />
                 <Stat label="All task amounts added" value={fmt(urgency.taskRecoverableTotal, currency)} />
                 <Stat label="Open tasks" value={urgency.openCount.toLocaleString()} />

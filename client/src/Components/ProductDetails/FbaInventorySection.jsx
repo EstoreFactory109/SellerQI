@@ -69,7 +69,7 @@ export default function FbaInventorySection({ asin }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.15 }}
-      className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] overflow-hidden"
+      className="bg-[#151922] border border-[#2E3542] rounded-[10px] overflow-hidden"
     >
       <div className="border-b border-dashed border-[#3A4352] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-3">

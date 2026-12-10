@@ -141,7 +141,7 @@ const AttachmentPicker = ({
                             )}
 
                             <span className="flex min-w-0 flex-col">
-                                <span className={`max-w-[170px] truncate text-[0.75rem] ${styles.name}`} title={file.name}>
+                                <span className={`max-w-[153px] truncate text-[0.75rem] ${styles.name}`} title={file.name}>
                                     {file.name}
                                 </span>
                                 <span className={`text-[0.6563rem] ${styles.meta}`}>{formatBytes(file.size)}</span>

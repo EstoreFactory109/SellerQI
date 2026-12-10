@@ -79,7 +79,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
     <div
       role="region"
       aria-label={`Your Fix it ${packageName} subscription${where ? ` for ${where}` : ''}`}
-      className="mb-3 rounded-[0.6906rem] border px-4 py-3 flex flex-wrap items-center gap-3"
+      className="mb-3 rounded-[10px] border px-4 py-3 flex flex-wrap items-center gap-3"
       style={{ borderColor: COLORS.border, background: COLORS.surface }}
     >
       <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(229, 72, 77,.12)' }}>

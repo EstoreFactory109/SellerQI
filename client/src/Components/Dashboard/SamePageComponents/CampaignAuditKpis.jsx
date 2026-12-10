@@ -237,7 +237,7 @@ export const MiniBar = ({ pct, color, leftLabel, rightLabel }) => {
   const width = Math.max(0, Math.min(100, Number(pct) || 0));
   return (
     <div className="w-full">
-      <div className="h-[8px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
+      <div className="h-[7.2px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
         <div className="h-full rounded-full" style={{ width: `${width}%`, background: color }} />
       </div>
       {(leftLabel || rightLabel) && (
@@ -252,7 +252,7 @@ export const MiniBar = ({ pct, color, leftLabel, rightLabel }) => {
 
 const DashboardCard = ({ label, meaning, tooltip, value, valueColor, rows, footnote, visual }) => (
   <div className="rounded-2xl border p-5 flex flex-col gap-2.5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-    <div className="flex items-start gap-2 min-h-[32px]">
+    <div className="flex items-start gap-2 min-h-[28.8px]">
       <div>
         <div className="text-sm font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>{label}</div>
         {meaning && <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>{meaning}</div>}

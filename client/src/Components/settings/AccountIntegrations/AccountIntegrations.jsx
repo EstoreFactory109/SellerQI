@@ -132,7 +132,7 @@ export default function AccountCards() {
       />
 
       {/* Content Section */}
-      <div className="bbs-body" style={{ paddingTop: 8 }}>
+      <div className="bbs-body" style={{ paddingTop: 7.2 }}>
         {loading ? (
           <div className="bbs-loading">
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -145,7 +145,7 @@ export default function AccountCards() {
           </div>
         ) : accounts && accounts.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="bb-table w-full" style={{ minWidth: 760 }}>
+            <table className="bb-table w-full" style={{ minWidth: 684 }}>
               <thead>
                 <tr>
                   <th className="text-left">Brand</th>
@@ -209,7 +209,7 @@ export default function AccountCards() {
                         </td>
                       </tr>
                       <tr>
-                        <td colSpan={5} style={{ padding: '0 12px 16px' }}>
+                        <td colSpan={5} style={{ padding: '0 10.8px 14.4px' }}>
                           <VatReclaimSetting account={account} />
                         </td>
                       </tr>
@@ -226,7 +226,7 @@ export default function AccountCards() {
               <Link className="w-6 h-6" />
             </div>
             <h3 className="bbs-empty-title" style={{ fontSize: '1rem' }}>No accounts connected</h3>
-            <p className="bbs-empty-text" style={{ marginBottom: 16 }}>
+            <p className="bbs-empty-text" style={{ marginBottom: 14.4 }}>
               Connect your Amazon seller account to start analyzing your business performance and get insights.
             </p>
             <button

@@ -21,7 +21,7 @@ export default function PausedScreen({ onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className="bbs-btn bbs-btn-gray w-full mt-2" style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+        className="bbs-btn bbs-btn-gray w-full mt-2" style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
       >
         Close
       </button>

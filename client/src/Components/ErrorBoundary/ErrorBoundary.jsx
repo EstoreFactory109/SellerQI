@@ -65,7 +65,7 @@ class ErrorBoundary extends Component {
 
       // Default fallback UI
       return (
-        <div className="min-h-[400px] flex items-center justify-center p-6">
+        <div className="min-h-[360px] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-[#151922] rounded-xl shadow-lg border border-[#2E3542] p-8 text-center">
             <div className="w-16 h-16 bg-[#E5484D]/15 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-8 h-8 text-[#F2686C]" />

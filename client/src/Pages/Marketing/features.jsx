@@ -158,7 +158,7 @@ const FeaturesPage = () => {
                 <p className="text-gray-600 mb-4 leading-relaxed">{feature.content1}</p>
                 <p className="text-gray-600 leading-relaxed">{feature.content2}</p>
               </div>
-              <div className={`bg-gray-100 rounded-xl overflow-hidden min-h-[300px] shadow-md ${
+              <div className={`bg-gray-100 rounded-xl overflow-hidden min-h-[270px] shadow-md ${
                 index % 2 === 1 ? 'lg:order-1' : ''
               }`}>
                 <img className="w-full h-full object-cover" src={feature.screenshot} alt={feature.title} />

@@ -18,7 +18,7 @@ const NewListingButton = ({ onCreated }) => {
   return (
     <>
       {changeModal}
-      <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[0.8125rem] font-medium border" style={{ borderColor: COLORS.border, background: COLORS.surface, color: COLORS.textPrimary }}>
+      <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-2 px-[12.6px] py-[8.1px] rounded-lg text-[0.8125rem] font-medium border" style={{ borderColor: COLORS.border, background: COLORS.surface, color: COLORS.textPrimary }}>
         New listing
       </button>
       {open && <NewListingDialog onClose={() => setOpen(false)} onReview={review} />}

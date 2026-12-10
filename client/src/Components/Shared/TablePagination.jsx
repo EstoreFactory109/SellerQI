@@ -35,7 +35,7 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
   const to = Math.min(total, shown != null && shown > 0 ? from + shown - 1 : page * pageSize);
 
   const btn = (active, disabled) => ({
-    minWidth: 32,
+    minWidth: 28.8,
     height: 32,
     borderRadius: active ? '0.5281rem' : 8,
     border: '1px solid ' + (active ? COLORS.accent : 'transparent'),
@@ -53,7 +53,7 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
           value={pageSize}
           disabled={loading}
           onChange={(e) => onPageSize?.(Number(e.target.value))}
-          className="h-8 px-2 rounded-[0.5281rem] text-[0.875rem] font-medium focus:outline-none"
+          className="h-8 px-2 rounded-[7.2px] text-[0.875rem] font-medium focus:outline-none"
           style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, width: 75 }}
         >
           {sizes.map((s) => <option key={s} value={s}>{s}</option>)}

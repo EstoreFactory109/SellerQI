@@ -333,7 +333,7 @@ export default function AccountHealthDashboard() {
             />
 
             {/* Search + Export toolbar */}
-            <div className="rounded-[0.6906rem] border border-dashed p-3 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }}>
+            <div className="rounded-[10px] border border-dashed p-3 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }}>
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
                     <input
@@ -364,7 +364,7 @@ export default function AccountHealthDashboard() {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                 transition={{ duration: 0.2 }}
-                                className="absolute top-full right-0 mt-1.5 z-50 min-w-[180px] rounded-xl shadow-lg py-1 overflow-hidden"
+                                className="absolute top-full right-0 mt-1.5 z-50 min-w-[162px] rounded-xl shadow-lg py-1 overflow-hidden"
                                 style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}
                             >
                                 <button
@@ -397,14 +397,14 @@ export default function AccountHealthDashboard() {
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.25, delay: index * 0.03 }}
-                                    className="relative overflow-hidden rounded-[0.6906rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                    className="relative overflow-hidden rounded-[10px] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
                                     style={{ background: COLORS.surface }}
                                 >
-                                    <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: fixColor }} />
+                                    <div className="absolute left-0 top-0 bottom-0 w-[2.7px]" style={{ background: fixColor }} />
                                     <div className="pl-5 pr-5 py-4">
                                         <div className="flex items-start gap-3 flex-wrap">
                                             <Icon size={18} style={{ color: fixColor }} className="flex-shrink-0 mt-0.5" />
-                                            <div className="flex-1 min-w-[220px]">
+                                            <div className="flex-1 min-w-[198px]">
                                                 <div className="flex items-center gap-2 flex-wrap mb-1">
                                                     <span data-metric-name className="text-[1.125rem] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
                                                     <StatusPill status={tone} label={unstable ? 'Unstable' : 'Issue'} compact />
@@ -438,7 +438,7 @@ export default function AccountHealthDashboard() {
                         })}
                     </div>
                 ) : (activeTab === 'needs' || (searchQuery && healthyMetrics.length === 0)) ? (
-                    <div className="rounded-[0.6906rem] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
+                    <div className="rounded-[10px] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
                         {searchQuery ? (
                             <>
                                 <div className="text-[0.9375rem] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No metrics match your search.</div>
@@ -469,13 +469,13 @@ export default function AccountHealthDashboard() {
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.25, delay: (issueMetrics.length + index) * 0.03 }}
-                                className="relative overflow-hidden rounded-[0.6906rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                className="relative overflow-hidden rounded-[10px] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
                                 style={{ background: COLORS.surface }}
                             >
-                                <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: toneColor }} />
+                                <div className="absolute left-0 top-0 bottom-0 w-[2.7px]" style={{ background: toneColor }} />
                                 <div className="pl-5 pr-5 py-4 flex items-start gap-3 flex-wrap">
                                     <Icon size={18} style={{ color: toneColor }} className="flex-shrink-0 mt-0.5" />
-                                    <div className="flex-1 min-w-[220px]">
+                                    <div className="flex-1 min-w-[198px]">
                                         <div className="flex items-center gap-2 flex-wrap mb-1">
                                             <span data-metric-name className="text-[1.125rem] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
                                             <StatusPill status={tone} label={noData ? 'No data yet' : 'Healthy'} compact />
@@ -497,7 +497,7 @@ export default function AccountHealthDashboard() {
             {activeTab === 'needs' && !showHealthyList && totalHealthy > 0 && (
                 <button
                     onClick={() => setHealthyOpen(true)}
-                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-[0.6906rem] border border-dashed hover:!border-[#6F7887] transition-colors"
+                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-[10px] border border-dashed hover:!border-[#6F7887] transition-colors"
                     style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase, color: COLORS.textSecondary }}
                 >
                     <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
@@ -509,7 +509,7 @@ export default function AccountHealthDashboard() {
             )}
 
             {showHealthyList && totalHealthy > 0 && (
-                <div className="rounded-[0.6906rem] border border-dashed px-5 py-4" style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase }}>
+                <div className="rounded-[10px] border border-dashed px-5 py-4" style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase }}>
                     <div className="flex items-center gap-2.5 mb-3">
                         <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
                         <span className="text-[0.8125rem] font-semibold" style={{ color: COLORS.textPrimary }}>

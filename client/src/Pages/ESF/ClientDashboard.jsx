@@ -49,7 +49,7 @@ const StatCard = ({ label, value, valueColor, sub, subColor, tone, href, title }
     <Link
         to={href}
         title={title || undefined}
-        className="flex flex-col gap-3 rounded-[0.6906rem] p-5 pb-[18px] transition-colors"
+        className="flex flex-col gap-3 rounded-[10px] p-5 pb-[16.2px] transition-colors"
         style={{
             background: tone === 'alert' ? PALETTE.amberBg : PALETTE.surface,
             border: `1px solid ${tone === 'alert' ? PALETTE.amberBorder : PALETTE.border}`,
@@ -74,7 +74,7 @@ const MESSAGES_PAGE = '/seller-central-checker/estore-factory/messages';
 const REPORTS_PAGE = '/seller-central-checker/estore-factory/reports';
 
 const EmptyLine = ({ children }) => (
-    <div className="py-[15px] text-[0.8125rem]" style={{ borderTop: `1px solid ${PALETTE.divider}`, color: PALETTE.textMuted }}>
+    <div className="py-[13.5px] text-[0.8125rem]" style={{ borderTop: `1px solid ${PALETTE.divider}`, color: PALETTE.textMuted }}>
         {children}
     </div>
 );
@@ -123,8 +123,8 @@ const CLAMP_2 = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: '
  * server-side in EsfProjectStatusController.js alongside `summary`.
  */
 const WorkItemRow = ({ task, status }) => (
-    <div className="flex items-start gap-4 py-[15px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-        <div className="flex-1 min-w-0 flex flex-col gap-[5px]">
+    <div className="flex items-start gap-4 py-[13.5px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
+        <div className="flex-1 min-w-0 flex flex-col gap-[4.5px]">
             <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{task.name}</span>
             {task.latestSummaryLine && (
                 <span className="text-[0.7813rem] leading-[1.55]" style={{ color: PALETTE.textTertiary, ...CLAMP_2 }}>
@@ -141,7 +141,7 @@ const WorkItemRow = ({ task, status }) => (
         >
             {status}
         </span>
-        <span className="flex-none w-[88px] text-right text-xs" style={{ color: PALETTE.textMuted }}>
+        <span className="flex-none w-[79.2px] text-right text-xs" style={{ color: PALETTE.textMuted }}>
             {relativeTime(task.lastUpdateAt || task.updatedAt)}
         </span>
     </div>
@@ -151,13 +151,13 @@ const WorkItemRow = ({ task, status }) => (
 /** Every activity row is a completion, so there is one glyph rather than the mock's
  *  assortment of shapes for event types that do not exist here. */
 const ActivityGlyph = () => (
-    <span className="flex-none w-[26px] h-[26px] rounded-md flex items-center justify-center" style={{ background: 'rgba(18, 183, 106,.1)' }}>
-        <span className="w-[9px] h-[9px] rounded-full" style={{ background: PALETTE.good }} />
+    <span className="flex-none w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center" style={{ background: 'rgba(18, 183, 106,.1)' }}>
+        <span className="w-[8.1px] h-[8.1px] rounded-full" style={{ background: PALETTE.good }} />
     </span>
 );
 
 const ActivityRow = ({ text, time }) => (
-    <div className="flex items-center gap-3.5 py-[13px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
+    <div className="flex items-center gap-3.5 py-[11.7px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
         <ActivityGlyph />
         <span className="flex-1 min-w-0 text-[0.8438rem] truncate" style={{ color: PALETTE.textBody }}>{text}</span>
         <span className="flex-none text-xs" style={{ color: PALETTE.textMuted }}>{time}</span>
@@ -260,18 +260,18 @@ const ClientDashboard = () => {
 
     return (
         <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-            <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
+            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
 
                 {/* Header */}
-                <header className="flex flex-col gap-[7px]">
+                <header className="flex flex-col gap-[6.3px]">
                     <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Overview</h1>
-                    <div className="flex items-center gap-[9px] text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
+                    <div className="flex items-center gap-[8.1px] text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
                         <span style={{ color: '#D5DAE1' }}>{user?.brand || 'Your Brand'}</span>
-                        <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
+                        <span className="w-[2.7px] h-[2.7px] rounded-full" style={{ background: '#3A4352' }} />
                         <span>Managed by eStore Factory</span>
                     </div>
                     {marketplaces.length > 0 && (
-                        <div className="flex items-center gap-2.5 flex-wrap mt-[9px]">
+                        <div className="flex items-center gap-2.5 flex-wrap mt-[8.1px]">
                             <span className="text-[0.7188rem] tracking-[.04em] mr-0.5" style={{ color: PALETTE.textMuted }}>MARKETPLACES</span>
                             {marketplaces.map((acc, i) => {
                                 const domain = MARKETPLACE_DOMAIN[acc.country] || `Amazon · ${acc.country}`;
@@ -279,7 +279,7 @@ const ClientDashboard = () => {
                                 return (
                                     <span
                                         key={`${acc.country}-${acc.region}-${i}`}
-                                        className="flex items-center gap-[7px] text-[0.7813rem] px-[11px] py-[5px] rounded-md"
+                                        className="flex items-center gap-[6.3px] text-[0.7813rem] px-[9.9px] py-[4.5px] rounded-md"
                                         style={{
                                             fontWeight: connected ? 600 : 400,
                                             color: connected ? PALETTE.textPrimary : PALETTE.textTertiary,
@@ -287,7 +287,7 @@ const ClientDashboard = () => {
                                             border: `1px solid ${connected ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.08)'}`,
                                         }}
                                     >
-                                        <span className="w-[5px] h-[5px] rounded-full" style={{ background: connected ? PALETTE.good : PALETTE.textMuted }} />
+                                        <span className="w-[4.5px] h-[4.5px] rounded-full" style={{ background: connected ? PALETTE.good : PALETTE.textMuted }} />
                                         {domain}{acc.country ? ` · ${acc.country}` : ''}
                                     </span>
                                 );
@@ -343,7 +343,7 @@ const ClientDashboard = () => {
                 {/* What we're working on | Your team */}
                 <section className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5 items-start">
 
-                    <div className="rounded-[0.6906rem] flex flex-col gap-1" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 16px' }}>
+                    <div className="rounded-[10px] flex flex-col gap-1" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 14.4px' }}>
                         <h2 className="m-0 mb-3 text-[0.9375rem] font-semibold tracking-[-0.01em]">What we&rsquo;re working on</h2>
 
                         {loading && <EmptyLine>Loading…</EmptyLine>}
@@ -373,7 +373,7 @@ const ClientDashboard = () => {
                         are never identified to a client, so this shows which teams are
                         actually engaged on the account instead — real, and useful in a way
                         a single name was not. */}
-                    <div className="rounded-[0.6906rem] flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 24px' }}>
+                    <div className="rounded-[10px] flex flex-col gap-[16.2px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 21.6px' }}>
                         <h2 className="m-0 text-[1.0563rem] font-bold">Your team</h2>
 
                         {teams.length === 0 ? (
@@ -389,7 +389,7 @@ const ClientDashboard = () => {
                                     {teams.map((team) => (
                                         <span
                                             key={team}
-                                            className="text-[0.7813rem] px-[11px] py-[5px] rounded-md"
+                                            className="text-[0.7813rem] px-[9.9px] py-[4.5px] rounded-md"
                                             style={{ background: 'rgba(255,255,255,.06)', border: `1px solid ${PALETTE.border}`, color: PALETTE.textTertiary }}
                                         >
                                             {team}
@@ -399,7 +399,7 @@ const ClientDashboard = () => {
                             </div>
                         )}
 
-                        <div className="flex flex-col gap-[9px]">
+                        <div className="flex flex-col gap-[8.1px]">
                             <Link
                                 to={STATUS_PAGE}
                                 className="text-center text-[0.8438rem] font-semibold py-3 rounded-lg transition-colors"
@@ -419,7 +419,7 @@ const ClientDashboard = () => {
                 </section>
 
                 {/* Recent activity */}
-                <section className="rounded-[0.6906rem] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 12px' }}>
+                <section className="rounded-[10px] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 10.8px' }}>
                     <h2 className="m-0 mb-2 text-[0.9375rem] font-semibold tracking-[-0.01em]">Recent activity</h2>
 
                     {/* Real completions from the nightly sync. The mock's version quoted
@@ -444,10 +444,10 @@ const ClientDashboard = () => {
                     the figure the Dashboard already reports. Hidden entirely when the team
                     has everything covered, rather than padded with a filler suggestion. */}
                 {topFinding && (
-                    <section className="rounded-[0.6906rem] flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 26px' }}>
+                    <section className="rounded-[10px] flex flex-col gap-[16.2px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '21.6px 23.4px 23.4px' }}>
                         <h2 className="m-0 text-[1.0563rem] font-bold">One thing worth looking at</h2>
                         <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-                            <div className="flex-1 flex flex-col gap-2.5 max-w-[640px]">
+                            <div className="flex-1 flex flex-col gap-2.5 max-w-[576px]">
                                 <span className="text-[0.6563rem]" style={{ color: PALETTE.textFaint }}>
                                     From your account data · Nobody is working on this yet
                                 </span>
@@ -461,7 +461,7 @@ const ClientDashboard = () => {
                                 )}
                             </div>
                             {topFinding.amount > 0 && (
-                                <div className="flex-none flex flex-col gap-3.5 items-start min-w-[190px]">
+                                <div className="flex-none flex flex-col gap-3.5 items-start min-w-[171px]">
                                     <div className="flex flex-col gap-1">
                                         <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>ESTIMATED UPSIDE</span>
                                         <span className="text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums">
@@ -470,7 +470,7 @@ const ClientDashboard = () => {
                                     </div>
                                     <Link
                                         to={STATUS_PAGE}
-                                        className="text-[0.8125rem] font-medium px-[18px] py-2.5 rounded-lg transition-colors"
+                                        className="text-[0.8125rem] font-medium px-[16.2px] py-2.5 rounded-lg transition-colors"
                                         style={{ border: '1px solid rgba(255,255,255,.16)', color: '#F8FAFC' }}
                                         onMouseEnter={(e) => { e.currentTarget.style.borderColor = PALETTE.accent; e.currentTarget.style.color = PALETTE.accentHover; }}
                                         onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.16)'; e.currentTarget.style.color = '#F8FAFC'; }}

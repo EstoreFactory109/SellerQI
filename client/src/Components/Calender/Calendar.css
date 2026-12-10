@@ -38,7 +38,7 @@
 /* Hug preset list only — no empty strip on the right when calendar is closed */
 .ga-cal-popover:not(.ga-cal-popover--split) {
   width: fit-content;
-  max-width: min(100vw - 24px, 360px);
+  max-width: min(100vw - 21.6px, 324px);
 }
 
 .ga-cal-dropdown--portal {
@@ -54,7 +54,7 @@
 .ga-cal-menu {
   display: flex;
   flex-direction: column;
-  padding: 4px 0;
+  padding: 3.6px 0;
   flex-shrink: 0;
 }
 
@@ -65,16 +65,16 @@
 
 .ga-cal-popover--split .ga-cal-menu {
   border-right: 1px solid var(--ga-cal-border);
-  min-width: 170px;
+  min-width: 153px;
 }
 
 .ga-cal-menuItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  padding: 9px 14px;
+  padding: 8.1px 12.6px;
   border: none;
   background: transparent;
   color: var(--ga-cal-text);
@@ -117,26 +117,26 @@
   max-width: calc(100vw - 200px);
   /* No max-height / inner scroll — full calendar + Apply stay in one view */
   overflow: visible;
-  padding: 10px 12px 12px;
+  padding: 9px 10.8px 10.8px;
   background: rgba(11, 18, 32, 0.55);
 }
 
 .ga-cal__rangePills {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 9px;
+  margin-bottom: 10.8px;
 }
 
 .ga-cal__pill {
   flex: 0 0 auto;
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  border-radius: 9px;
+  gap: 7.2px;
+  border-radius: 10px;
   border: 1px solid var(--ga-cal-border);
   background: rgba(255, 255, 255, 0.03);
-  padding: 10px 14px;
+  padding: 9px 12.6px;
   min-width: 0;
 }
 
@@ -164,8 +164,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
-  margin-bottom: 14px;
-  gap: 12px;
+  margin-bottom: 12.6px;
+  gap: 10.8px;
   width: 100%;
 }
 
@@ -193,12 +193,12 @@
 .ga-cal__footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 9px;
 }
 
 .ga-cal__footer--custom {
   flex-shrink: 0;
-  margin-top: 14px;
+  margin-top: 12.6px;
 }
 
 .ga-cal__footer--backOnly {
@@ -210,7 +210,7 @@
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14.4px;
   flex-wrap: nowrap;
   width: 100%;
   box-sizing: border-box;
@@ -229,23 +229,23 @@
   align-items: center;
   gap: 2px;
   max-width: 100%;
-  padding: 3px 4px;
-  border-radius: 9px;
+  padding: 2.7px 3.6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--ga-cal-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .ga-cal__monthNavCluster--dual {
-  gap: 6px;
-  padding: 3px 6px;
+  gap: 5.4px;
+  padding: 2.7px 5.4px;
 }
 
 /* Separator between left month block and right month block (inside arrows) */
 .ga-cal__monthNavBetweenPickers {
   width: 1px;
   align-self: stretch;
-  min-height: 26px;
+  min-height: 23.4px;
   margin: 0 2px;
   background: var(--ga-cal-border-strong);
   opacity: 0.85;
@@ -253,8 +253,8 @@
 }
 
 .ga-cal__monthNavPickers--labels {
-  gap: 10px !important;
-  padding: 0 4px;
+  gap: 9px !important;
+  padding: 0 3.6px;
 }
 
 .ga-cal__monthNavLabel {
@@ -269,7 +269,7 @@
   flex: 0 1 auto !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 4px !important;
+  gap: 3.6px !important;
   justify-content: center !important;
   margin: 0 1px;
   min-width: 0;
@@ -277,7 +277,7 @@
 
 .ga-cal__monthNavDivider {
   width: 1px;
-  height: 18px;
+  height: 16.2px;
   margin: 0 1px;
   background: var(--ga-cal-border-strong);
   opacity: 0.85;
@@ -296,9 +296,9 @@
 }
 
 .ga-cal__btn--navApply {
-  height: 34px !important;
-  padding: 0 18px !important;
-  border-radius: 8.1px !important;
+  height: 30.6px !important;
+  padding: 0 16.2px !important;
+  border-radius: 7.2px !important;
   font-size: 0.8125rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em;
@@ -307,17 +307,17 @@
 }
 
 .ga-cal__footer--custom .ga-cal__btn {
-  height: 36px;
-  padding: 0 18px;
-  border-radius: 8.1px;
+  height: 32.4px;
+  padding: 0 16.2px;
+  border-radius: 7.2px;
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .ga-cal__btn {
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 9px;
+  height: 34.2px;
+  padding: 0 12.6px;
+  border-radius: 10px;
   font-size: 0.8125rem;
   font-weight: 650;
   border: 1px solid var(--ga-cal-border);
@@ -355,12 +355,12 @@
 .ga-cal__btnLoading {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 /* react-date-range: cleaner GA-like dark treatment */
 .calendar-container .rdrCalendarWrapper {
-  border-radius: 12.6px;
+  border-radius: 10px;
   border: 1px solid var(--ga-cal-border);
   background: rgba(21, 25, 34, 0.55);
   overflow: visible;
@@ -393,15 +393,15 @@
 .calendar-container .rdrMonthAndYearPickers select {
   background: rgba(255, 255, 255, 0.03);
   color: var(--ga-cal-text);
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--ga-cal-border);
-  padding: 6px 10px;
+  padding: 5.4px 9px;
   font-weight: 650;
 }
 
 .calendar-container .rdrNextPrevButton {
   background: rgba(255, 255, 255, 0.05);
-  border-radius: 9px;
+  border-radius: 10px;
   transition: all 0.18s ease;
   color: var(--ga-cal-text);
 }
@@ -453,13 +453,13 @@
 .calendar-container .rdrStartEdge,
 .calendar-container .rdrEndEdge {
   background: var(--ga-cal-accent) !important;
-  border-radius: 9px;
+  border-radius: 10px;
   z-index: 0;
 }
 
 .calendar-container .rdrInRange {
   background: rgba(229, 72, 77, 0.26) !important;
-  border-radius: 9px;
+  border-radius: 10px;
   z-index: 0;
 }
 
@@ -482,9 +482,9 @@
 .ga-cal__calendar--embedded .rdrDateRangeWrapper,
 .ga-cal__calendar--embedded .rdrCalendarWrapper {
   width: 100% !important;
-  min-width: min(500px, 100%);
+  min-width: min(450px, 100%);
   max-width: none;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 0.8125rem;
   margin: 0;
   overflow: visible;
@@ -497,8 +497,8 @@
   flex-direction: row !important;
   align-items: flex-start;
   width: 100%;
-  gap: 14px;
-  padding: 4px 2px 8px;
+  gap: 12.6px;
+  padding: 3.6px 2px 7.2px;
   box-sizing: border-box;
 }
 
@@ -523,13 +523,13 @@
   color: rgba(213, 218, 225, 0.65);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 0 0 10px 2px;
+  padding: 0 0 9px 2px;
   margin: 0;
 }
 
 .ga-cal__calendar--embedded .rdrWeekDays {
   display: flex;
-  padding: 0 2px 10px;
+  padding: 0 2px 9px;
   margin: 0;
 }
 
@@ -549,17 +549,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 10px 14px;
-  margin: 0 0 4px;
+  padding: 9px 9px 12.6px;
+  margin: 0 0 3.6px;
   border-bottom: 1px solid var(--ga-cal-border);
   background: transparent;
 }
 
 .ga-cal__calendar--embedded .ga-cal__monthNavCluster .rdrMonthAndYearPickers select {
-  padding: 6px 8px;
+  padding: 5.4px 7.2px;
   font-size: 0.8125rem;
   font-weight: 650;
-  border-radius: 6.3px;
+  border-radius: 7.2px;
   border-color: rgba(154, 164, 178, 0.22);
   background: rgba(15, 23, 42, 0.45);
 }
@@ -581,18 +581,18 @@
 }
 
 .ga-cal__calendar--embedded .ga-cal__monthNavCluster .rdrNextPrevButton {
-  width: 30px !important;
-  height: 30px !important;
+  width: 27px !important;
+  height: 27px !important;
   margin: 0 !important;
-  border-radius: 6.3px !important;
+  border-radius: 7.2px !important;
 }
 
 .ga-cal__calendar--embedded .rdrMonthAndYearPickers {
-  gap: 8px;
+  gap: 7.2px;
 }
 
 .ga-cal__calendar--embedded .rdrMonthAndYearPickers select {
-  padding: 8px 12px;
+  padding: 7.2px 10.8px;
   font-size: 0.8125rem;
   font-weight: 650;
   border-radius: 7.2px;
@@ -612,8 +612,8 @@
 }
 
 .ga-cal__calendar--embedded .rdrDay .rdrDayNumber {
-  top: 4px;
-  bottom: 4px;
+  top: 3.6px;
+  bottom: 3.6px;
   left: 2px;
   right: 2px;
   display: flex;
@@ -637,45 +637,45 @@
 
 .ga-cal__calendar--embedded .rdrStartEdge,
 .ga-cal__calendar--embedded .rdrEndEdge {
-  border-radius: 8.1px !important;
-  top: 4px !important;
-  bottom: 4px !important;
+  border-radius: 7.2px !important;
+  top: 3.6px !important;
+  bottom: 3.6px !important;
 }
 
 .ga-cal__calendar--embedded .rdrInRange {
   border-radius: 5.4px !important;
-  top: 4px !important;
-  bottom: 4px !important;
+  top: 3.6px !important;
+  bottom: 3.6px !important;
 }
 
 .ga-cal__calendar--embedded .rdrNextPrevButton {
-  width: 34px !important;
-  height: 34px !important;
-  margin: 0 4px;
+  width: 30.6px !important;
+  height: 30.6px !important;
+  margin: 0 3.6px;
   border-radius: 7.2px !important;
 }
 /* ───────── Bid Bison look: presets on the left, the calendar on the right, red range ───────── */
 .ga-cal-popover {
   background: #151922;
   border: 1px solid #2E3542;
-  border-radius: 10.8px !important;
+  border-radius: 10px !important;
   overflow: hidden;
   align-items: stretch;
 }
 
 .ga-cal-popover--split .ga-cal-menu {
-  min-width: 168px;
-  padding: 8px 0;
+  min-width: 151.2px;
+  padding: 7.2px 0;
   border-right: 1px solid #2E3542;
 }
 
 /* Presets: flat rows; hover and the chosen one are solid brand red with white text */
 .ga-cal-menuItem {
   border-radius: 0;
-  padding: 8px 16px;
+  padding: 7.2px 14.4px;
   font-size: 0.875rem;
   font-weight: 400;
-  line-height: 22px;
+  line-height: 19.8px;
   color: #F8FAFC;
 }
 .ga-cal-menuItem:hover:not(:disabled) {
@@ -689,7 +689,7 @@
 
 .ga-cal-customPane {
   background: transparent;
-  padding: 12px 14px 14px;
+  padding: 10.8px 12.6px 12.6px;
 }
 
 /* The calendar sits straight on the panel: no second box around it */
@@ -718,7 +718,7 @@
 .ga-cal__calendar--embedded .rdrDayToday:not(.rdrDayDisabled) .rdrDayNumber::before {
   content: '';
   position: absolute;
-  inset: 4px 2px;
+  inset: 3.6px 2px;
   border: 1px solid #E5484D;
   border-radius: 5.4px;
   pointer-events: none;

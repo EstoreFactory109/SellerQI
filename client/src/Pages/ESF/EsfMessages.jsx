@@ -349,8 +349,8 @@ const EsfMessages = () => {
             collapsing address bar, which pushed the composer below the fold with no way
             to scroll to it.
         */
-        <div className="h-[calc(100dvh-132px)] min-h-[520px] w-full bg-[#0E1116] p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-[0.6906rem] border border-[#2E3542] bg-[#151922]">
+        <div className="h-[calc(100dvh-132px)] min-h-[468px] w-full bg-[#0E1116] p-3 md:p-6">
+            <div className="mx-auto flex h-full max-w-[1440px] overflow-hidden rounded-[10px] border border-[#2E3542] bg-[#151922]">
 
                 {/* ── Conversation list ── */}
                 {/*
@@ -360,7 +360,7 @@ const EsfMessages = () => {
                     exactly as every mail client does.
                 */}
                 <aside
-                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-[#2E3542] bg-[#151922] md:w-[320px] md:max-w-[380px] md:border-r lg:w-[380px]`}
+                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-[#2E3542] bg-[#151922] md:w-[288px] md:max-w-[342px] md:border-r lg:w-[342px]`}
                 >
                     <div className="flex items-center gap-2 px-4 py-3.5">
                         <h2 className="m-0 flex-1 text-[0.9344rem] font-bold text-gray-50">Chats</h2>
@@ -434,7 +434,7 @@ const EsfMessages = () => {
                                         {thread.unread ? (
                                             /* The count is UNREAD, not total — a "5" here on a
                                                thread with one new message would be a lie. */
-                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[0.625rem] font-bold text-white">
+                                            <span className="flex h-[16.2px] min-w-[16.2px] shrink-0 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[0.625rem] font-bold text-white">
                                                 {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
                                             </span>
                                         ) : thread.needsReply ? (

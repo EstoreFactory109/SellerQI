@@ -59,7 +59,7 @@ const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
         aria-haspopup='listbox'
         aria-expanded={open}
         aria-label='Choose marketplace'
-        className='flex items-center gap-2 px-[12px] py-[8px] rounded-lg border text-[0.8125rem] font-medium transition-colors'
+        className='flex items-center gap-2 px-[10.8px] py-[7.2px] rounded-lg border text-[0.8125rem] font-medium transition-colors'
         style={{ background: COLORS.surface, borderColor: open ? '#3A4352' : COLORS.border, color: COLORS.textPrimary }}
       >
         {isAll ? (
@@ -73,7 +73,7 @@ const MarketplaceSwitcher = ({ allowAll = false, className = '' }) => {
       {open && (
         <div
           role='listbox'
-          className='absolute right-0 top-[calc(100%+6px)] z-[60] min-w-[15rem] rounded-[9px] border p-1.5 shadow-xl'
+          className='absolute right-0 top-[calc(100%+6px)] z-[60] min-w-[15rem] rounded-[10px] border p-1.5 shadow-xl'
           style={{ background: '#1B202A', borderColor: COLORS.border }}
         >
           {allowAll && (

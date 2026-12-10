@@ -78,7 +78,7 @@ export default function NotificationDetailsPage() {
   if (loading) {
     return (
       <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
           <SectionBox>
             <div role="status" aria-label="Loading notification details" className="animate-pulse">
               <span className="sr-only">Loading notification details...</span>
@@ -97,7 +97,7 @@ export default function NotificationDetailsPage() {
   if (error || !alert) {
     return (
       <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
           <button
             type="button"
             onClick={handleBack}
@@ -303,7 +303,7 @@ export default function NotificationDetailsPage() {
 
   return (
     <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
           <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>Complete details for this alert</p>
           <button

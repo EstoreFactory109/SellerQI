@@ -177,7 +177,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             </p>
           </div>
         ) : (
-          <div className="max-h-[320px] overflow-y-auto divide-y divide-white/10">
+          <div className="max-h-[288px] overflow-y-auto divide-y divide-white/10">
             {users.map((u) => {
               const isSelected = selected.has(u._id);
               return (
@@ -235,7 +235,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                       </p>
                       <p className="text-xs text-gray-500 truncate">{u.email}</p>
                     </div>
-                    <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[200px] truncate">
+                    <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[180px] truncate">
                       {blockedLabel(u)}
                     </span>
                   </div>

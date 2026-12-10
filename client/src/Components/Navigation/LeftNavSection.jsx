@@ -67,10 +67,10 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
             // Icon only: the count becomes a small dot-sized badge on the corner, the label is the tooltip.
             return (
                 <>
-                    <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />
+                    <Icon className="w-[16.2px] h-[16.2px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />
                     {count != null && count > 0 && (
                         <span
-                            className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[0.5625rem] font-semibold leading-4 text-center"
+                            className="absolute top-0.5 right-1.5 min-w-[14.4px] h-4 px-1 rounded-full text-[0.5625rem] font-semibold leading-4 text-center"
                             style={{ background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
                         >
                             {count > 99 ? '99+' : count}
@@ -84,7 +84,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
             <>
                 {inSub
                     ? <span className="bb-bullet" aria-hidden="true" />
-                    : <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />}
+                    : <Icon className="w-[16.2px] h-[16.2px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />}
                 <span className="flex-1 truncate">{label}</span>
                 {locked && <Lock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.watch }} />}
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
@@ -121,7 +121,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
     // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
     const itemClass = (active) => collapsed
         ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-[0.875rem]${active ? ' is-active' : ''}`
-        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 min-h-[40px] font-medium text-[0.875rem]${active ? ' is-active' : ''}`;
+        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 min-h-[36px] font-medium text-[0.875rem]${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -247,7 +247,7 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
                             <div className="text-[0.9375rem] font-bold truncate" style={{ color: COLORS.textSecondary }}>{name}</div>
                             <div className="text-[0.7813rem] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
                         </div>
-                        <Settings className="w-[18px] h-[18px] flex-shrink-0" style={{ color: COLORS.textMuted }} />
+                        <Settings className="w-[16.2px] h-[16.2px] flex-shrink-0" style={{ color: COLORS.textMuted }} />
                     </>
                 )}
             </button>
@@ -256,7 +256,7 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
                     <div className="fixed inset-0 z-[998]" onClick={() => setOpen(false)} />
                     <div
                         role="menu"
-                        className="fixed z-[999] w-[275px] rounded-[9px] py-3"
+                        className="fixed z-[999] w-[247.5px] rounded-[10px] py-3"
                         style={{ left: pos.left, bottom: pos.bottom, background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, boxShadow: '0 0 30px rgba(0,0,0,.3)' }}
                     >
                         <div className="flex items-center gap-3 px-4 pb-3">
@@ -467,7 +467,7 @@ const LeftNavSection = () => {
         // data-preserve-scroll: the page's route-change scroll reset leaves this alone,
         // so the menu stays where it was after an item is clicked (see MainPagesLayout).
         <NavCollapsedContext.Provider value={navCollapsedValue}>
-        <aside data-preserve-scroll className={`bb-aside h-screen ${collapsed ? 'w-[72px]' : 'w-[288px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
+        <aside data-preserve-scroll className={`bb-aside h-screen ${collapsed ? 'w-[64.8px]' : 'w-[259.2px]'} flex-shrink-0 hidden lg:flex lg:flex-col overflow-hidden transition-[width] duration-200`}>
             {/* Main Container - Top and Bottom Sections */}
             <div className="flex flex-col justify-between h-full min-h-0">
                 {/* Top Section - Logo and Navigation */}
@@ -504,7 +504,7 @@ const LeftNavSection = () => {
                             aria-expanded={!collapsed}
                             className="bb-nav-item flex items-center justify-center w-8 h-8"
                         >
-                            {collapsed ? <PanelLeftOpen className="w-[18px] h-[18px]" /> : <PanelLeftClose className="w-[18px] h-[18px]" />}
+                            {collapsed ? <PanelLeftOpen className="w-[16.2px] h-[16.2px]" /> : <PanelLeftClose className="w-[16.2px] h-[16.2px]" />}
                         </button>
                     </div>
 
@@ -518,7 +518,7 @@ const LeftNavSection = () => {
                                 aria-label="Search pages"
                                 className="bb-nav-item flex items-center justify-center w-full h-10"
                             >
-                                <Search className="w-[18px] h-[18px]" />
+                                <Search className="w-[16.2px] h-[16.2px]" />
                             </button>
                         </div>
                     ) : (

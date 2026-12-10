@@ -464,7 +464,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-4"
             >
-              <div className="bg-white/95 rounded-[9px] px-4 py-2 inline-block">
+              <div className="bg-white/95 rounded-[10px] px-4 py-2 inline-block">
                 <img 
                   src="https://res.cloudinary.com/ddoa960le/image/upload/v1752478546/Seller_QI_Logo___V1_1_t9s3kh.png" 
                   alt="SellerQI Logo" 
@@ -479,7 +479,7 @@ export default function IndiaBilling() {
             <h1 data-keep-title className="bbs-hero-title">
               Manage Your Plan & Billing
             </h1>
-            <p className="bbs-hero-sub" style={{ marginBottom: 16 }}>
+            <p className="bbs-hero-sub" style={{ marginBottom: 14.4 }}>
               {isTrialPeriod 
                 ? 'Your free trial is active. Upgrade to continue enjoying all features after the trial ends.'
                 : `Current Plan: ${plans[currentPlan]?.displayName || currentPlan} - Manage your subscription and view payment history`
@@ -492,7 +492,7 @@ export default function IndiaBilling() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="bbs-hero-pill"
-              style={{ marginBottom: 0, padding: '6px 16px', fontSize: '0.875rem' }}
+              style={{ marginBottom: 0, padding: '5.4px 14.4px', fontSize: '0.875rem' }}
             >
               <Crown className="w-4 h-4" />
               <span className="font-semibold">
@@ -632,7 +632,7 @@ export default function IndiaBilling() {
                         ? 'bbs-btn-primary'
                         : 'bbs-btn-gray'
                     }`}
-                    style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+                    style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
                   >
                     {loading.PRO ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
@@ -695,7 +695,7 @@ export default function IndiaBilling() {
                     onClick={() => handleUpgrade('AGENCY')}
                     disabled={loading.AGENCY}
                     className="bbs-btn bbs-btn-primary w-full"
-                    style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+                    style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
                   >
                     {loading.AGENCY ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -992,7 +992,7 @@ export default function IndiaBilling() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="bbs-section-sub"
-              style={{ maxWidth: 520, margin: '0 auto 16px' }}
+              style={{ maxWidth: 468, margin: '0 auto 14.4px' }}
             >
               Our dedicated support team is here to help you choose the right plan and answer any billing questions.
             </motion.p>
@@ -1003,7 +1003,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.5, delay: 0.2 }}
               onClick={() => navigate('/seller-central-checker/settings?tab=support')}
               className="bbs-btn bbs-btn-primary"
-              style={{ padding: '11px 24px', fontSize: '0.875rem' }}
+              style={{ padding: '9.9px 21.6px', fontSize: '0.875rem' }}
             >
               <div className="flex items-center justify-center gap-2">
                 <MessageCircle className="w-4 h-4" />

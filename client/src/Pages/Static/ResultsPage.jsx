@@ -508,7 +508,7 @@ function ResultsPage() {
                   {keyMetrics.map((metric, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#f8fafc] border border-[#D5DAE1] rounded-lg p-4 flex flex-col items-center gap-1 min-w-[120px]"
+                      className="bg-[#f8fafc] border border-[#D5DAE1] rounded-lg p-4 flex flex-col items-center gap-1 min-w-[108px]"
                     >
                       <div className="flex items-center gap-1 text-xs text-[#6F7887] mb-1">
                         {metric.label}
@@ -548,7 +548,7 @@ function ResultsPage() {
               <div className="font-semibold text-[#1B202A] mb-3 text-base">ISSUES</div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Donut Chart Card */}
-                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-4 min-h-[260px]">
+                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-4 min-h-[234px]">
                   <div className="text-sm text-[#1B202A] mb-2">{totalErrorsFromChart} Issues found with the product</div>
                   <div className="flex items-center gap-6">
                     {/* Donut Chart */}
@@ -590,7 +590,7 @@ function ResultsPage() {
                   </div>
                 </div>
                 {/* Ranking and Conversion Scores */}
-                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-6 min-h-[260px]">
+                <div className="bg-white border border-[#D5DAE1] rounded-xl p-6 flex flex-col gap-6 min-h-[234px]">
                   <div className="text-sm text-[#1B202A] mb-2 font-semibold">Performance Scores</div>
                   
                   {/* Ranking Score */}

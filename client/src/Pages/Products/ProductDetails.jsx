@@ -115,7 +115,7 @@ const FormattedMessageComponent = ({ message }) => {
 // Open tasks of one category as a table (profitability, ads and account issues). Same look as the
 // ranking / conversion / inventory tables.
 const TaskIssuesTable = ({ title, subtitle, rows }) => (
-    <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+    <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
             <div>
                 <h3 className="m-0 mb-0.5 text-[0.8938rem] leading-tight font-bold text-[#F8FAFC]">{title}</h3>
@@ -179,14 +179,14 @@ const IssueItem = ({ label, message, solutionKey, solutionContent, stateValue, t
                 onClick={() => toggleFunc(solutionKey)}
             >
                 How to solve
-                <ChevronDown className="w-[7px] h-[7px] text-[#9AA4B2]" />
+                <ChevronDown className="w-[6.3px] h-[6.3px] text-[#9AA4B2]" />
             </button>
         </div>
         <div
             className="bg-[#1B202A] border border-[#2E3542] mt-2 flex justify-center items-center transition-all duration-700 ease-in-out"
             style={
                 stateValue === solutionKey
-                    ? { opacity: 1, maxHeight: "200px", minHeight: "80px", display: "flex",padding:"2rem" }
+                    ? { opacity: 1, maxHeight: "180px", minHeight: "72px", display: "flex",padding:"2rem" }
                     : { opacity: 0, maxHeight: "0px", minHeight: "0px", overflow: "hidden", display: "flex" }
             }
         >
@@ -1546,7 +1546,7 @@ const Dashboard = () => {
         <div className="product-details-page bg-[#151922] lg:mt-0 mt-[10vh] h-screen overflow-y-auto">
             <div className="p-2">
                 {/* Page Header */}
-                <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] mb-3">
+                <div className="bg-[#151922] border border-[#2E3542] rounded-[10px] mb-3">
                     <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <Box className="w-5 h-5 text-[#F2686C] shrink-0" />
@@ -1568,7 +1568,7 @@ const Dashboard = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] hover:border-[#3A4352] transition-all duration-300 overflow-visible"
+                    className="bg-[#151922] border border-[#2E3542] rounded-[10px] hover:border-[#3A4352] transition-all duration-300 overflow-visible"
                 >
                     <div className="px-5 py-3 border-b border-dashed border-[#3A4352] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1592,7 +1592,7 @@ const Dashboard = () => {
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="absolute top-full right-0 mt-1.5 z-50 bg-[#1B202A] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden min-w-[180px]"
+                                            className="absolute top-full right-0 mt-1.5 z-50 bg-[#1B202A] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden min-w-[162px]"
                                         >
                                             <div className="py-1">
                                                 <button
@@ -1616,7 +1616,7 @@ const Dashboard = () => {
                             </div>
                             <div className="relative" ref={dropdownRef}>
                                 <button
-                                    className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-1.5 text-[0.8125rem] min-w-[130px]"
+                                    className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-1.5 text-[0.8125rem] min-w-[117px]"
                                     onClick={() => setOpenSelector(!openSelector)}
                                 >
                                     <span>Switch Product</span>
@@ -1657,7 +1657,7 @@ const Dashboard = () => {
                     </div>
                     <div className="p-3">
                         <div className="flex flex-col md:flex-row md:items-start gap-4">
-                            <div className="w-[84px] h-[84px] bg-[#1B202A] border border-[#2E3542] rounded-[0.3859rem] shadow-[0_1px_3px_rgba(0,0,0,0.4)] overflow-hidden shrink-0">
+                            <div className="w-[75.6px] h-[75.6px] bg-[#1B202A] border border-[#2E3542] rounded-[0.3859rem] shadow-[0_1px_3px_rgba(0,0,0,0.4)] overflow-hidden shrink-0">
                                 {updatedProduct.MainImage ? (
                                     <LazyLoadImage
                                         src={updatedProduct.MainImage}
@@ -1734,7 +1734,7 @@ const Dashboard = () => {
                     transition={{ duration: 0.5, delay: 0.2 }}
                     className="mb-2"
                 >
-                    <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                    <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                         {/* Performance section header with WoW/MoM filter */}
                         <div className="px-5 py-3 border-b border-dashed border-[#3A4352] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
@@ -2179,7 +2179,7 @@ const Dashboard = () => {
                     transition={{ duration: 0.5, delay: 0.3 }}
                     className="mb-2"
                 >
-                    <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                    <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                         <div className="px-5 py-3 border-b border-dashed border-[#3A4352]">
                             <div className="flex items-center gap-2">
                                 <AlertTriangle className="w-5 h-5 text-[#F5A524] shrink-0" />
@@ -2192,7 +2192,7 @@ const Dashboard = () => {
                         <div className="p-4 space-y-4">
                             {/* Issues summary tables (same format as Issues by Category) */}
                             {rankingTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                                <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                                     <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
                                             <TrendingUp className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -2260,7 +2260,7 @@ const Dashboard = () => {
                             )}
 
                             {conversionTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                                <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                                     <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
                                             <LineChart className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -2306,7 +2306,7 @@ const Dashboard = () => {
                             )}
 
                             {inventoryTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                                <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                                     <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
                                             <PackageOpen className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -2363,7 +2363,7 @@ const Dashboard = () => {
 
                             {/* Keywords Optimization (per-ASIN, backend-calculated and accurate) - placed after Inventory issues */}
                             {perAsinCachedData?.ppcIssues && (
-                                <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+                                <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
                                     <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
                                             <LineChartIcon className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -2393,7 +2393,7 @@ const Dashboard = () => {
                                         exit={{ opacity: 0 }}
                                     >
                                         <motion.div
-                                            className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] w-full max-w-lg mx-2 p-5 shadow-xl"
+                                            className="bg-[#151922] border border-[#2E3542] rounded-[10px] w-full max-w-lg mx-2 p-5 shadow-xl"
                                             initial={{ scale: 0.9, opacity: 0 }}
                                             animate={{ scale: 1, opacity: 1 }}
                                             exit={{ scale: 0.9, opacity: 0 }}
@@ -2465,7 +2465,7 @@ const Dashboard = () => {
                                                     <div>
                                                         <label className="block text-[0.8125rem] font-medium text-[#D5DAE1] mb-1">New Description</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[0.8125rem] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[100px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[0.8125rem] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[90px]"
                                                             placeholder="Enter optimized product description"
                                                             value={fixForm.description}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -2526,7 +2526,7 @@ const Dashboard = () => {
                                                     <div>
                                                         <label className="block text-[0.8125rem] font-medium text-[#D5DAE1] mb-1">Backend Keywords</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[0.8125rem] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[80px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[0.8125rem] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[72px]"
                                                             placeholder="Enter backend keywords"
                                                             value={fixForm.backendKeywords}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}

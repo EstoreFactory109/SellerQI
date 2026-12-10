@@ -105,10 +105,10 @@ const EsfTaskRequests = () => {
             queue drew a short card against a tall expanse of background.
         */
         <div className="bb-con flex min-h-full w-full flex-col p-4 md:p-6">
-            <div className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col">
+            <div className="mx-auto flex w-full max-w-[990px] flex-1 flex-col">
 
                 <div className="mb-4 flex flex-wrap items-center gap-3">
-                    <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#2E3542] bg-[#1B202A] px-3 py-2.5 transition-colors focus-within:border-[#E5484D] focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.12)]">
+                    <div className="flex min-w-[198px] flex-1 items-center gap-2 rounded-lg border border-[#2E3542] bg-[#1B202A] px-3 py-2.5 transition-colors focus-within:border-[#E5484D] focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.12)]">
                         <Search className="h-4 w-4 shrink-0 text-gray-500" />
                         <input
                             value={search}
@@ -350,7 +350,7 @@ const EsfTaskRequests = () => {
                                         maxLength={500}
                                         onChange={(e) => setReason(e.target.value)}
                                         placeholder="Why not? The client reads this."
-                                        className="min-w-[240px] flex-1 px-3 py-2 text-[0.875rem]"
+                                        className="min-w-[216px] flex-1 px-3 py-2 text-[0.875rem]"
                                     />
                                     <button
                                         type="button"

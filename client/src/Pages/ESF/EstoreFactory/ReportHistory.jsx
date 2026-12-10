@@ -45,7 +45,7 @@ const StatCard = ({ stat }) => {
 
     return (
         <div
-            className="rounded-[0.6906rem] flex flex-col gap-[11px] p-5"
+            className="rounded-[10px] flex flex-col gap-[9.9px] p-5"
             style={{
                 background: alert ? PALETTE.amberBg : PALETTE.surface,
                 border: `1px solid ${alert ? PALETTE.amberBorder : PALETTE.border}`,
@@ -132,9 +132,9 @@ const ReportHistory = () => {
             className="flex w-full flex-1 flex-col"
             style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}
         >
-            <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-[26px] px-8 md:px-10 py-8 md:py-10">
+            <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-[23.4px] px-8 md:px-10 py-8 md:py-10">
 
-                <div className="flex items-center gap-[9px] text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
+                <div className="flex items-center gap-[8.1px] text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                     <button type="button" onClick={() => navigate(REPORTS_PAGE)} style={{ color: PALETTE.textTertiary }}>Reports</button>
                     <span>/</span>
                     <span style={{ color: PALETTE.textInputBody }}>{history?.name || 'Report history'}</span>
@@ -144,17 +144,17 @@ const ReportHistory = () => {
                     <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">
                         {loading ? 'Loading…' : history?.name || 'Report history'}
                     </h1>
-                    <div className="flex items-center gap-[9px] text-[0.8438rem] flex-wrap" style={{ color: PALETTE.textSecondary }}>
+                    <div className="flex items-center gap-[8.1px] text-[0.8438rem] flex-wrap" style={{ color: PALETTE.textSecondary }}>
                         {history?.cadence && (
                             <>
                                 <span>{history.cadence.charAt(0) + history.cadence.slice(1).toLowerCase()}</span>
-                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
+                                <span className="w-[2.7px] h-[2.7px] rounded-full" style={{ background: '#3A4352' }} />
                             </>
                         )}
                         {history?.marketplace?.country && (
                             <>
                                 <span style={{ color: PALETTE.textInputBody }}>Amazon {history.marketplace.country}</span>
-                                <span className="w-[3px] h-[3px] rounded-full" style={{ background: '#3A4352' }} />
+                                <span className="w-[2.7px] h-[2.7px] rounded-full" style={{ background: '#3A4352' }} />
                             </>
                         )}
                         <span>{loading ? '…' : shownLabel}</span>
@@ -195,13 +195,13 @@ const ReportHistory = () => {
 
                 {!loading && (failed || !history?.available) && (
                     <section
-                        className="rounded-[0.6906rem] flex flex-col gap-2"
-                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
+                        className="rounded-[10px] flex flex-col gap-2"
+                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 21.6 }}
                     >
                         <h2 className="m-0 text-[1.0563rem] font-bold" style={{ color: PALETTE.textBody }}>
                             {failed ? 'History is unavailable right now' : 'No editions yet'}
                         </h2>
-                        <p className="m-0 text-[0.8125rem] leading-[1.6] max-w-[640px]" style={{ color: PALETTE.textMuted }}>
+                        <p className="m-0 text-[0.8125rem] leading-[1.6] max-w-[576px]" style={{ color: PALETTE.textMuted }}>
                             {failed
                                 ? 'We could not reach this report’s history. Refresh the page to try again.'
                                 : history?.reason || 'Nothing has been captured for this report on this marketplace yet.'}
@@ -227,10 +227,10 @@ const ReportHistory = () => {
 
                         {latest && (
                             <section
-                                className="rounded-[0.6906rem] flex flex-col gap-2"
-                                style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: '20px 24px' }}
+                                className="rounded-[10px] flex flex-col gap-2"
+                                style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: '18px 21.6px' }}
                             >
-                                <div className="flex items-baseline gap-[10px] flex-wrap">
+                                <div className="flex items-baseline gap-[9px] flex-wrap">
                                     <h2 className="m-0 text-[1.0563rem] font-bold">Latest edition, {latest.date}</h2>
                                     <span className="flex-1 text-xs" style={{ color: PALETTE.textMuted }}>
                                         {latest.showCapturedTime
@@ -252,7 +252,7 @@ const ReportHistory = () => {
                             </section>
                         )}
 
-                        <section className="flex flex-col gap-[14px]">
+                        <section className="flex flex-col gap-[12.6px]">
                             <div className="flex items-center gap-3 flex-wrap">
                                 <h2 className="m-0 text-[0.9063rem] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textTertiary }}>
                                     Earlier editions
@@ -264,7 +264,7 @@ const ReportHistory = () => {
                                         aria-label="Editions from"
                                         value={from}
                                         onChange={(e) => setFrom(e.target.value)}
-                                        className="rounded-lg px-[10px] py-2 text-[0.7813rem] outline-none"
+                                        className="rounded-lg px-[9px] py-2 text-[0.7813rem] outline-none"
                                         style={{ background: PALETTE.input, border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textBody, colorScheme: 'dark' }}
                                     />
                                     <span className="text-xs" style={{ color: PALETTE.textMuted }}>to</span>
@@ -273,7 +273,7 @@ const ReportHistory = () => {
                                         aria-label="Editions to"
                                         value={to}
                                         onChange={(e) => setTo(e.target.value)}
-                                        className="rounded-lg px-[10px] py-2 text-[0.7813rem] outline-none"
+                                        className="rounded-lg px-[9px] py-2 text-[0.7813rem] outline-none"
                                         style={{ background: PALETTE.input, border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textBody, colorScheme: 'dark' }}
                                     />
                                     <button
@@ -289,15 +289,15 @@ const ReportHistory = () => {
 
                             <div
                                 className="rounded-lg"
-                                style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 22px 4px' }}
+                                style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 19.8px 3.6px' }}
                             >
                                 {editions.map((e, index) => (
                                     <div
                                         key={`${e.capturedAt || e.iso}-${index}`}
-                                        className="flex items-center gap-5 py-[14px] flex-wrap sm:flex-nowrap"
+                                        className="flex items-center gap-5 py-[12.6px] flex-wrap sm:flex-nowrap"
                                         style={{ borderTop: `1px solid ${PALETTE.dividerFaint}` }}
                                     >
-                                        <span className="flex-none w-[104px] text-[0.7813rem] tabular-nums" style={{ color: PALETTE.textInputBody }}>
+                                        <span className="flex-none w-[93.6px] text-[0.7813rem] tabular-nums" style={{ color: PALETTE.textInputBody }}>
                                             {e.date}
                                         </span>
                                         <span className="flex-1 min-w-0 text-[0.8125rem]" style={{ color: TONE_COLOR[e.tone] || PALETTE.textTertiary }}>
@@ -311,7 +311,7 @@ const ReportHistory = () => {
                                     </div>
                                 ))}
                                 {editions.length === 0 && (
-                                    <div className="py-[26px] text-center text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
+                                    <div className="py-[23.4px] text-center text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                                         No editions captured in that range.
                                     </div>
                                 )}

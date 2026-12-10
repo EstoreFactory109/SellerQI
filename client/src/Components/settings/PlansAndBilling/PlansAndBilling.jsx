@@ -677,7 +677,7 @@ export default function PlansAndBilling() {
                       <button
                         onClick={() => navigate('/seller-central-checker/settings?tab=support')}
                         className="bbs-btn bbs-btn-primary w-full"
-                        style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+                        style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
                       >
                         <Mail className="w-4 h-4" />
                         <span>Let's Talk</span>
@@ -694,7 +694,7 @@ export default function PlansAndBilling() {
                             ? 'bbs-btn-primary'
                             : 'bbs-btn-gray'
                         }`}
-                        style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+                        style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
                       >
                         {loading[planKey] ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -973,14 +973,14 @@ export default function PlansAndBilling() {
               </div>
               
               <h3 className="bbs-section-title" style={{ fontSize: '1.375rem' }}>Need Help with Your Plan?</h3>
-              <p className="bbs-section-sub" style={{ maxWidth: 520, margin: '0 auto 16px' }}>
+              <p className="bbs-section-sub" style={{ maxWidth: 468, margin: '0 auto 14.4px' }}>
                 Our dedicated support team is here to help you choose the right plan and answer any billing questions.
               </p>
               
               <button 
                 onClick={() => navigate('/seller-central-checker/settings?tab=support')}
                 className="bbs-btn bbs-btn-primary"
-                style={{ padding: '11px 24px', fontSize: '0.875rem' }}
+                style={{ padding: '9.9px 21.6px', fontSize: '0.875rem' }}
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Contact Support</span>

@@ -212,8 +212,8 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
             <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg" style={{ color: COLORS.textSecondary }}><X size={18} /></button>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-              <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: COLORS.border, maxWidth: 320 }}>
+            <div className="flex items-center gap-3 flex-1 min-w-[216px]">
+              <div className="flex-1 rounded-full overflow-hidden" style={{ height: 6, background: COLORS.border, maxWidth: 288 }}>
                 <div className="h-full rounded-full" style={{ width: `${Math.max(overall.costed > 0 ? 2 : 0, pct)}%`, background: overall.missing === 0 ? COLORS.good : COLORS.accent }} />
               </div>
               <span className="text-xs" style={{ color: COLORS.textSecondary }} data-testid="costs-progress">
@@ -265,7 +265,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
                   aria-selected={active}
                   onClick={() => setActiveKey(k)}
                   title={meta?.domain || m.country}
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-sm font-medium rounded-lg border whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[36px] text-sm font-medium rounded-lg border whitespace-nowrap"
                   style={{
                     color: active ? COLORS.textPrimary : COLORS.textSecondary,
                     borderColor: active ? COLORS.accent : COLORS.border,
@@ -286,7 +286,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
 
         {/* Toolbar */}
         <div className="shrink-0 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 border-b" style={{ borderColor: COLORS.border }}>
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="relative flex-1 min-w-[180px] max-w-sm">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: COLORS.textMuted }} />
             <input
               type="search"

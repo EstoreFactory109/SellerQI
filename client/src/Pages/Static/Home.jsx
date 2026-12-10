@@ -185,7 +185,7 @@ export default function SellerQIHomepage() {
                 <div className="relative" ref={marketDropdownRef}>
                   <button
                     type="button"
-                    className={`flex items-center justify-between gap-2 px-6 py-4 border border-gray-300 rounded-xl focus:outline-none font-medium min-w-[200px] text-lg transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-6 py-4 border border-gray-300 rounded-xl focus:outline-none font-medium min-w-[180px] text-lg transition-colors ${
                       searchesLeft <= 0 
                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
                         : 'bg-white hover:bg-gray-50 text-gray-900'

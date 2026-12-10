@@ -4,7 +4,7 @@ import EsfDriveIntegration from '../../Components/ESF/EsfDriveIntegration.jsx';
 /** "Estore Factory" section > Google Drive. Same frame as EsfEstoreFactoryZoho. */
 const EsfEstoreFactoryDrive = () => (
   <div className="relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
-    <div className="relative max-w-[1600px] w-full">
+    <div className="relative max-w-[1440px] w-full">
       <EsfDriveIntegration />
     </div>
   </div>

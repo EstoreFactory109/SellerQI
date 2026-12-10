@@ -129,7 +129,7 @@ const navigatie = useNavigate()
         <div className='relative w-full flex-1 flex items-center justify-center'>
           <Chart options={options} series={series} type="radialBar" height={240} width="100%" />
           <div className='absolute inset-0 flex flex-col items-center justify-center pointer-events-none'>
-            <p className='text-3xl font-bold text-gray-100' style={{ marginTop: '-20px' }}>
+            <p className='text-3xl font-bold text-gray-100' style={{ marginTop: '-18px' }}>
               {healthPercentage}%
             </p>
             <p className={`text-sm font-semibold mt-1 ${

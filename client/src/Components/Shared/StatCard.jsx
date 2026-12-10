@@ -60,7 +60,7 @@ const CardLabel = ({ label, tooltip }) => {
     >
       <span className={`text-xs font-semibold truncate ${tooltip ? 'cursor-help' : ''}`} style={{ color: COLORS.textSecondary }} title={label}>{label}</span>
       {tooltip && open && (
-        <div role="tooltip" className="absolute left-0 top-5 z-40 w-60 rounded-[9px] p-2.5 text-xs leading-[18px] font-normal shadow-xl pointer-events-none" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#D5DAE1' }}>
+        <div role="tooltip" className="absolute left-0 top-5 z-40 w-60 rounded-[10px] p-2.5 text-xs leading-[16.2px] font-normal shadow-xl pointer-events-none" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#D5DAE1' }}>
           {tooltip}
         </div>
       )}
@@ -90,7 +90,7 @@ const StatCard = ({
   const effectiveTone = tone || (hasChange ? (changeTone(change, goodWhen) === 'good' ? 'good' : changeTone(change, goodWhen) === 'bad' ? 'bad' : 'neutral') : 'neutral');
   const colors = TONES[effectiveTone] || TONES.neutral;
 
-  const base = `rounded-lg ${dense ? 'px-2.5 py-2 h-[90px]' : 'px-3 py-2.5 h-[98px]'} flex flex-col justify-between transition-colors ${clickable ? 'cursor-pointer hover:border-[#3A4352]' : ''} ${className}`;
+  const base = `rounded-lg ${dense ? 'px-2.5 py-2 h-[81px]' : 'px-3 py-2.5 h-[88.2px]'} flex flex-col justify-between transition-colors ${clickable ? 'cursor-pointer hover:border-[#3A4352]' : ''} ${className}`;
   const style = { border: '1px dashed #3A4352', background: COLORS.surfaceElevated };
 
   if (loading) {
@@ -140,7 +140,7 @@ const StatCard = ({
 
       <div className="h-0 border-t border-dashed" style={{ borderColor: '#3A4352' }} />
 
-      <div className="flex items-center justify-between gap-2 min-h-[22px] min-w-0">
+      <div className="flex items-center justify-between gap-2 min-h-[19.8px] min-w-0">
         {footer !== undefined ? footer : (
           <>
             {prevLoading ? (

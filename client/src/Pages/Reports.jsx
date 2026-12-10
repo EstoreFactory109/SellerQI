@@ -226,10 +226,10 @@ const Reports = () => {
       <div className='w-full h-[40rem] lg:h-auto mt-5'>
         <p className='text-sm mb-4'>ACCOUNT AUDIT</p>
         <div className='w-full   lg:flex items-center justify-between  rounded-md relative gap-4'>
-          <div className='w-full lg:w-1/2 h-[350px]  lg:h-[250px] shadow-sm rounded-2xl'>
+          <div className='w-full lg:w-1/2 h-[315px]  lg:h-[225px] shadow-sm rounded-2xl'>
             <Health />
           </div>
-          <div className='lg:w-1/2 w-full  lg:h-[250px] lg:mt-0 mt-4 bg-[#151922] shadow-sm p-3 flex flex-col items-center justify-center rounded-2xl'>
+          <div className='lg:w-1/2 w-full  lg:h-[225px] lg:mt-0 mt-4 bg-[#151922] shadow-sm p-3 flex flex-col items-center justify-center rounded-2xl'>
           <AllIssues />
           </div>
         </div>

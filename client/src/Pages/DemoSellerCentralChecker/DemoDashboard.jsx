@@ -552,7 +552,7 @@ const Dashboard = () => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] rounded border border-[#2E3542] overflow-hidden min-w-[160px]"
+                      className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] rounded border border-[#2E3542] overflow-hidden min-w-[144px]"
                     >
                       <div className="py-1">
                         <button

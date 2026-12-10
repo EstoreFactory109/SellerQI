@@ -399,7 +399,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                             <MoreVertical className="w-4 h-4" />
                                                         </button>
                                                         {openActionIdx === idx && (
-                                                            <div className={`absolute right-0 z-20 min-w-[180px] py-1 rounded-md border border-[#2E3542] bg-[#151922] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}>
+                                                            <div className={`absolute right-0 z-20 min-w-[162px] py-1 rounded-md border border-[#2E3542] bg-[#151922] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}>
                                                                 {kw.keywordId != null && kw.keywordId !== '' && (
                                                                     <button
                                                                         type="button"
@@ -627,7 +627,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                             />
                         </div>
                     </div>
-                    <div className="px-2 pb-2 pt-1 relative overflow-hidden" style={{ minHeight: '260px' }}>
+                    <div className="px-2 pb-2 pt-1 relative overflow-hidden" style={{ minHeight: '234px' }}>
                         <motion.div
                             key={activeTab}
                             custom={direction}

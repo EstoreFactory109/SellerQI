@@ -160,7 +160,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                 <span className="tabular-nums">{clients.length}</span> clients allocated
               </p>
 
-              <div className="bb-con-box p-2 max-h-[320px] overflow-y-auto">
+              <div className="bb-con-box p-2 max-h-[288px] overflow-y-auto">
                 {visible.length === 0 ? (
                   <p className="py-8 text-center text-sm text-gray-500">
                     {search ? 'No clients match.' : 'There are no clients in the portal yet.'}

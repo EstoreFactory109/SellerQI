@@ -40,7 +40,7 @@ export default function PaymentFailed() {
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#0E1116]">
-            <div className="max-w-[520px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
+            <div className="max-w-[468px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
                 <div className="mb-6">
                     <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-[#E5484D]/15">
                         <AlertCircle className="h-9 w-9 text-[#F2686C]" />
@@ -55,7 +55,7 @@ export default function PaymentFailed() {
                     {getErrorMessage()}
                 </p>
 
-                <div className="bg-[#E5484D]/10 border border-[#E5484D]/30 rounded-[9px] p-4 mb-6">
+                <div className="bg-[#E5484D]/10 border border-[#E5484D]/30 rounded-[10px] p-4 mb-6">
                     <h3 className="text-[0.875rem] font-semibold text-[#F2686C] mb-2">Common solutions:</h3>
                     <ul className="text-[0.8125rem] text-[#F2686C] space-y-1 text-left">
                         <li>• Check your card details and billing address</li>

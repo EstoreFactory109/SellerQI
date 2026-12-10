@@ -117,7 +117,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] shadow-2xl w-[900px] max-w-full max-h-full overflow-y-auto"
+            className="bg-[#151922] rounded-[10px] border border-[#2E3542] shadow-2xl w-[810px] max-w-full max-h-full overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -155,7 +155,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                   {calendarDays.map((dayData, index) => (
                     <div
                       key={index}
-                      className={`border-t border-r border-[#2E3542] p-2 min-h-[72px] transition-colors ${
+                      className={`border-t border-r border-[#2E3542] p-2 min-h-[64.8px] transition-colors ${
                         dayData.isEmpty ? 'bg-[#1B202A]' : dayData.isWeekend ? 'bg-[#E5484D]/10' : 'bg-[#151922] hover:bg-[#1B202A]'
                       }`}
                     >
@@ -216,7 +216,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: index * 0.06 }}
-        className="bg-[#151922] rounded-[0.6906rem] overflow-hidden transition-colors duration-200 hover:border-[#3A4352] border border-[#2E3542] flex flex-col h-full"
+        className="bg-[#151922] rounded-[10px] overflow-hidden transition-colors duration-200 hover:border-[#3A4352] border border-[#2E3542] flex flex-col h-full"
       >
         <div className="px-5 py-4" style={{ borderBottom: '1px dashed #3A4352' }}>
           <h3 className="m-0 font-bold text-[1.0563rem] leading-tight text-[#F8FAFC]">{month}</h3>
@@ -491,7 +491,7 @@ const EcommerceHolidaysCalendar = () => {
 
   return (
     <div className="min-h-screen bg-[#0E1116] p-2 md:p-3 font-sans overflow-x-hidden">
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
           <div>
@@ -524,7 +524,7 @@ const EcommerceHolidaysCalendar = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.6 }}
-          className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-5 mb-6"
+          className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-5 mb-6"
         >
           <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-4 text-center">Event Types</h3>
           <Legend dot="w-3.5 h-3.5" />

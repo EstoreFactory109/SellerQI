@@ -391,14 +391,14 @@ const TopNav = () => {
                                         type="button"
                                         onClick={() => navigate(item.path)}
                                         title={item.label}
-                                        className="text-xs text-[#9AA4B2] hover:text-[#F2686C] hover:bg-[#1B202A] px-1.5 py-0.5 rounded transition-colors duration-150 truncate max-w-[180px]"
+                                        className="text-xs text-[#9AA4B2] hover:text-[#F2686C] hover:bg-[#1B202A] px-1.5 py-0.5 rounded transition-colors duration-150 truncate max-w-[162px]"
                                     >
                                         {item.label}
                                     </button>
                                 ) : (
                                     <span
                                         title={item.label}
-                                        className="text-xs text-[#F8FAFC] font-medium px-1.5 py-0.5 truncate max-w-[220px]"
+                                        className="text-xs text-[#F8FAFC] font-medium px-1.5 py-0.5 truncate max-w-[198px]"
                                     >
                                         {item.label}
                                     </span>
@@ -476,7 +476,7 @@ const TopNav = () => {
                                 animate={{ opacity: 1, scaleY: 1 }}
                                 exit={{ opacity: 0, scaleY: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className="w-full absolute top-11 flex flex-col border border-[#2E3542] rounded-[9px] p-2 bg-[#1B202A] origin-top z-[99] min-w-[16rem] shadow-xl"
+                                className="w-full absolute top-11 flex flex-col border border-[#2E3542] rounded-[10px] p-2 bg-[#1B202A] origin-top z-[99] min-w-[16rem] shadow-xl"
                             >
                                 {/* Current account: brand + marketplace */}
                                 <div className="px-2 py-2">
@@ -633,7 +633,7 @@ const TopNav = () => {
                             openNotifications ? 'text-[#F8FAFC]' : 'text-[#9AA4B2] group-hover:text-[#F8FAFC]'
                         }`} />
                         {unreadCount > 0 && (
-                            <div className='absolute -top-1 -right-1 bg-[#F04438] text-white text-[0.625rem] font-bold px-1.5 py-0.5 rounded-full min-w-[16px] text-center leading-4'>
+                            <div className='absolute -top-1 -right-1 bg-[#F04438] text-white text-[0.625rem] font-bold px-1.5 py-0.5 rounded-full min-w-[14.4px] text-center leading-4'>
                                 {unreadCount > 99 ? '99+' : unreadCount}
                             </div>
                         )}
@@ -647,7 +647,7 @@ const TopNav = () => {
                                 animate={{ opacity: 1, scaleY: 1 }}
                                 exit={{ opacity: 0, scaleY: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className="absolute top-14 right-0 w-96 max-h-[500px] bg-[#1B202A] border border-[#2E3542] rounded-[9px] origin-top z-[999] overflow-hidden shadow-xl"
+                                className="absolute top-14 right-0 w-96 max-h-[450px] bg-[#1B202A] border border-[#2E3542] rounded-[10px] origin-top z-[999] overflow-hidden shadow-xl"
                             >
                                 {/* Header */}
                                 <div className="p-5 border-b border-[#2E3542] flex justify-between items-center bg-[#151922]">
@@ -799,7 +799,7 @@ const TopNav = () => {
                 instead of the viewport. Plain div (no framer-motion) to keep this path simple. */}
             {isLoading && createPortal(
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-                    <div className="bg-[#1B202A] rounded-[9px] p-8 flex flex-col items-center justify-center border border-[#2E3542]">
+                    <div className="bg-[#1B202A] rounded-[10px] p-8 flex flex-col items-center justify-center border border-[#2E3542]">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#E5484D] mb-4"></div>
                         <p className="text-[#F8FAFC] text-lg font-medium">Switching Account...</p>
                         <p className="text-[#6F7887] text-sm mt-2">Please wait</p>

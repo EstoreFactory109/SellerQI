@@ -103,7 +103,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-[#151922] rounded-xl shadow-2xl w-[900px] h-[700px] overflow-hidden"
+            className="bg-[#151922] rounded-xl shadow-2xl w-[810px] h-[630px] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -136,7 +136,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                 </div>
 
                 {/* Calendar Days */}
-                <div className="grid grid-cols-7 h-[400px]">
+                <div className="grid grid-cols-7 h-[360px]">
                   {calendarDays.map((dayData, index) => (
                     <div
                       key={index}

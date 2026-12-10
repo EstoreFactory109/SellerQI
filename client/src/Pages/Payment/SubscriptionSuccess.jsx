@@ -155,7 +155,7 @@ export default function SubscriptionSuccess() {
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#0E1116]">
-            <div className="max-w-[520px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
+            <div className="max-w-[468px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[18px] px-8 py-10 text-center">
                 <div className="mb-6">
                     <div className={`mx-auto flex items-center justify-center h-20 w-20 rounded-full ${getIconColor()}`}>
                         {getIcon()}

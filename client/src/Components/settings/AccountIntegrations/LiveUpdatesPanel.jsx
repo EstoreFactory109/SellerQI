@@ -45,7 +45,7 @@ const LiveUpdatesPanel = () => {
       {state.available && (
         <ul className="bbs-rows">
           {state.types.map((t) => (
-            <li key={t.type} className="bbs-row" style={{ padding: '14px 24px' }}>
+            <li key={t.type} className="bbs-row" style={{ padding: '12.6px 21.6px' }}>
               <span className="flex-1 min-w-0 text-[0.875rem]" style={{ color: COLORS.textPrimary }}>{t.label}</span>
               {t.lastEventAt && <span className="text-[0.75rem]" style={{ color: COLORS.textMuted }}>last {new Date(t.lastEventAt).toLocaleString()}</span>}
               <span className={`bbs-pill ${t.on ? 'is-success' : ''}`}>{t.on ? 'On' : 'Off'}</span>

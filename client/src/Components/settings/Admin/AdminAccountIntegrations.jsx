@@ -122,10 +122,10 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.6906rem] p-8 text-white"
+        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[10px] p-8 text-white"
       >
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.6906rem] flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[10px] flex items-center justify-center">
             <Link2 className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -142,7 +142,7 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-6"
+        className="bg-[#151922] rounded-[10px] border border-[#2E3542] p-6"
       >
         <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
           <div className="flex-1 max-w-md">
@@ -188,7 +188,7 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden"
+        className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden"
       >
         <div className="bbs-head">
           <div>

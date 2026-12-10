@@ -12,7 +12,7 @@ export default function FooterActions({ leftLabel, onLeft, rightLabel, onRight, 
         <button
           type="button"
           onClick={onLeft}
-          className="bbs-btn bbs-btn-gray flex-1" style={{ padding: '11px 16px', fontSize: '0.875rem' }}
+          className="bbs-btn bbs-btn-gray flex-1" style={{ padding: '9.9px 14.4px', fontSize: '0.875rem' }}
         >
           {leftLabel}
         </button>

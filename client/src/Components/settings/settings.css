@@ -6,7 +6,7 @@
 .bbs-card {
   background: #151922;
   border: 1px solid #2E3542;
-  border-radius: 0.6906rem;
+  border-radius: 10px;
   overflow: hidden;
 }
 .bbs-head {
@@ -14,12 +14,12 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px 24px 16px;
+  gap: 10.8px;
+  padding: 18px 21.6px 14.4px;
   border-bottom: 1px dashed #3A4352;
 }
 .bbs-title {
-  margin: 0 0 4px;
+  margin: 0 0 3.6px;
   font-size: 1.0563rem;
   line-height: 1.25;
   font-weight: 700;
@@ -44,7 +44,7 @@
   background: #1B202A;
   border: 1px dashed #3A4352;
   border-radius: 7.2px;
-  padding: 14px 16px;
+  padding: 12.6px 14.4px;
 }
 .bbs-box-hover { transition: border-color .18s ease, background-color .18s ease; }
 .bbs-box-hover:hover { border-color: #E5484D; }
@@ -52,8 +52,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32.4px;
+  height: 32.4px;
   flex-shrink: 0;
   border-radius: 7.2px;
   background: rgba(229, 72, 77, 0.12);
@@ -67,7 +67,7 @@
 /* ---- Fields ----------------------------------------------------------------------------- */
 .bbs-label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 5.4px;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -76,8 +76,8 @@
 }
 .bbs-input {
   width: 100%;
-  height: 42px;
-  padding: 0 12px;
+  height: 37.8px;
+  padding: 0 10.8px;
   background: #1B202A;
   border: 1px solid #2E3542;
   border-radius: 7.2px;
@@ -99,8 +99,8 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 18px;
+  gap: 6.3px;
+  padding: 9px 16.2px;
   border-radius: 7.2px;
   border: 1px solid transparent;
   font-size: 0.8125rem;
@@ -126,7 +126,7 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-btn-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3.6px;
   padding: 0;
   background: none;
   border: none;
@@ -145,8 +145,8 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 4.5px;
+  padding: 2.7px 9px;
   border-radius: 999px;
   border: 1px solid #2E3542;
   background: #242A35;
@@ -165,8 +165,8 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-alert {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 7.2px;
+  padding: 9px 10.8px;
   border-radius: 7.2px;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -182,8 +182,8 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10.8px;
+  padding: 12.6px 14.4px;
   background: #151922;
   border-bottom: 1px solid #2E3542;
   transition: background-color .18s ease;
@@ -194,7 +194,7 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 
 /* ---- Empty / loading states -------------------------------------------------------------- */
 .bbs-empty {
-  padding: 36px 16px;
+  padding: 32.4px 14.4px;
   text-align: center;
   background: #1B202A;
   border: 1px dashed #3A4352;
@@ -212,7 +212,7 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14.4px;
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(2px);
 }
@@ -222,28 +222,28 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
   max-height: 90vh;
   background: #151922;
   border: 1px solid #2E3542;
-  border-radius: 0.6906rem;
+  border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 .bbs-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
+  gap: 10.8px;
+  padding: 14.4px 18px;
   border-bottom: 1px dashed #3A4352;
 }
 .bbs-modal-foot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 14px 20px;
+  gap: 7.2px;
+  padding: 12.6px 18px;
   border-top: 1px dashed #3A4352;
 }
 .bbs-x {
   display: inline-flex;
-  padding: 6px;
+  padding: 5.4px;
   border-radius: 7.2px;
   background: none;
   border: none;
@@ -258,21 +258,21 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
   position: relative;
   background: #151922;
   border: 1px solid #2E3542;
-  border-radius: 0.6906rem;
-  padding: 24px;
+  border-radius: 10px;
+  padding: 21.6px;
   text-align: center;
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 .bbs-plan:hover { border-color: #E5484D; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
 .bbs-plan.is-featured { border-color: rgba(229, 72, 77, 0.5); }
 .bbs-plan-icon {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 16px;
+  width: 50.4px;
+  height: 50.4px;
+  margin: 0 auto 14.4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10.8px;
+  border-radius: 10px;
   background: rgba(229, 72, 77, 0.12);
   color: #F2686C;
 }
@@ -284,9 +284,9 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-plan-check { flex-shrink: 0; margin-top: 2px; color: #12B76A; }
 .bbs-plan-flag {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  padding: 2px 10px;
+  top: 12.6px;
+  right: 12.6px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: #F5A524;
   color: #3F2E00;
@@ -298,8 +298,8 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 
 /* ---- Billing page (Bid Bison .subscription-billing-page) ------------------------------------ */
 .bbs-hero {
-  border-radius: 14.4px;
-  padding: 32px 24px;
+  border-radius: 10px;
+  padding: 28.8px 21.6px;
   text-align: center;
   color: #fff;
   background: linear-gradient(135deg, #E5484D 0%, #B92B31 100%);
@@ -309,9 +309,9 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-hero-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-  padding: 5px 14px;
+  gap: 5.4px;
+  margin-bottom: 12.6px;
+  padding: 4.5px 12.6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -325,7 +325,7 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
 .bbs-meta-label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 3.6px;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -336,16 +336,16 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-active {
   background: #151922;
   border: 1px solid rgba(18, 183, 106, 0.35);
-  border-radius: 14.4px;
-  padding: 24px;
+  border-radius: 10px;
+  padding: 21.6px;
   box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.06);
 }
 .bbs-hist-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 14.4px;
+  padding: 14.4px 18px;
   border-bottom: 1px solid #2E3542;
   transition: background-color .18s ease;
 }
@@ -353,7 +353,7 @@ textarea.bbs-input { height: auto; padding: 10px 12px; line-height: 1.5; }
 .bbs-hist-row:hover { background: #1B202A; }
 .bbs-hist-title { font-size: 0.875rem; font-weight: 600; color: #F8FAFC; }
 .bbs-hist-date { font-size: 0.8125rem; color: #9AA4B2; }
-.bbs-banner { border-radius: 10.8px; padding: 14px 18px; }
+.bbs-banner { border-radius: 10px; padding: 14px 18px; }
 .bbs-banner.is-amber { background: rgba(245, 165, 36, 0.1); border: 1px solid rgba(245, 165, 36, 0.35); }
 .bbs-banner.is-red { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); }
 .bbs-btn-outline { background: transparent; color: #F2686C; border-color: #E5484D; }

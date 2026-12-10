@@ -993,7 +993,7 @@ const ProfitTable = ({
         return (
           <React.Fragment key={`${row.asin}_${row.sku || 'x'}`}>
             <div
-              style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center', background: isChild ? 'rgba(229, 72, 77, 0.05)' : 'transparent' }}
+              style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '10.8px', padding: '14.4px 16.2px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center', background: isChild ? 'rgba(229, 72, 77, 0.05)' : 'transparent' }}
               className="hover:bg-[#1B202A] transition-colors"
             >
               <div className="min-w-0 flex items-center gap-2">
@@ -1079,7 +1079,7 @@ const ProfitTable = ({
       };
 
       return (
-        <div className="rounded-lg overflow-hidden" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '11.7px' }}>
+        <div className="rounded-lg overflow-hidden" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '10px' }}>
           <div className="p-3 border-b" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center gap-2 mb-1.5">
               <Table className="w-4 h-4" style={{ color: COLORS.accent }} />
@@ -1095,8 +1095,8 @@ const ProfitTable = ({
           </div>
 
           <div className="w-full overflow-x-auto">
-            <div style={{ minWidth: 900 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '14px 18px', borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated, fontSize: '0.875rem', letterSpacing: 0, textTransform: 'none', color: COLORS.textPrimary, fontWeight: 600 }}>
+            <div style={{ minWidth: 810 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '10.8px', padding: '12.6px 16.2px', borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated, fontSize: '0.875rem', letterSpacing: 0, textTransform: 'none', color: COLORS.textPrimary, fontWeight: 600 }}>
                 <span>Product</span><span>ASIN</span><span>Units</span><span>Sales</span><span>Expenses</span><span>COGS/unit</span><span>Gross</span><span>Net</span>
               </div>
 
@@ -1121,7 +1121,7 @@ const ProfitTable = ({
                   <React.Fragment key={group.parentAsin}>
                     {/* Parent aggregated row — same ASIN, multiple SKUs grouped underneath */}
                     <div
-                      style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center' }}
+                      style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '10.8px', padding: '14.4px 16.2px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center' }}
                       className="hover:bg-[#1B202A] transition-colors"
                     >
                       <div className="min-w-0 flex items-center gap-2">
@@ -1217,7 +1217,7 @@ const ProfitTable = ({
     if (useFinanceTableOnly && (!financeDashAsinWise || financeDashAsinWise.length === 0)) {
       return (
         <div className="rounded-lg overflow-hidden" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
-          <div className="p-8 flex flex-col items-center justify-center gap-3" style={{ minHeight: 200 }}>
+          <div className="p-8 flex flex-col items-center justify-center gap-3" style={{ minHeight: 180 }}>
             {tableLoading ? (
               <>
                 <Loader2 className="w-8 h-8 animate-spin" style={{ color: COLORS.accent }} />
@@ -1347,7 +1347,7 @@ const ProfitTable = ({
                           ) : (
                             /* For standalone products: show COGS input */
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-[0.875rem] font-medium min-w-[20px]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
+                              <span className="text-[0.875rem] font-medium min-w-[18px]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
                               <div className="relative">
                                 <input
                                   type="number"
@@ -1667,7 +1667,7 @@ const ProfitTable = ({
                         onClick={() => setCurrentPage(i)}
                         disabled={false}
                         className="w-8 h-8 text-[0.875rem] font-medium rounded-lg transition-colors"
-                        style={currentPage === i ? { background: '#E5484D', color: 'white', border: '1px solid #E5484D', borderRadius: '0.5281rem' } : { background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
+                        style={currentPage === i ? { background: '#E5484D', color: 'white', border: '1px solid #E5484D', borderRadius: '7.2px' } : { background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
                         onMouseEnter={(e) => currentPage !== i && (e.target.style.borderColor = '#E5484D')}
                         onMouseLeave={(e) => currentPage !== i && (e.target.style.borderColor = 'transparent')}
                       >

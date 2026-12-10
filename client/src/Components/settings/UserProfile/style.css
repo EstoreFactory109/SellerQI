@@ -1,7 +1,7 @@
 .custom-range {
   -webkit-appearance: none;
   width: 20rem;
-  height: 4px; /* thickness of the line */
+  height: 3.6px; /* thickness of the line */
   background: #3A4352;
   border-radius: 1.8px;
   cursor: pointer;
@@ -9,7 +9,7 @@
 
 /* Track for Chrome/Safari */
 .custom-range::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 3.6px;
   background: #3A4352;
   border-radius: 1.8px;
 }
@@ -17,25 +17,25 @@
 /* Thumb for Chrome/Safari */
 .custom-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  height: 16px;
-  width: 16px;
+  height: 14.4px;
+  width: 14.4px;
   background: #E5484D;
   border-radius: 50%;
   cursor: pointer;
-  margin-top: -6px; /* to center the thumb vertically */
+  margin-top: -5.4px; /* to center the thumb vertically */
 }
 
 /* Track for Firefox */
 .custom-range::-moz-range-track {
-  height: 4px;
+  height: 3.6px;
   background: #3A4352;
   border-radius: 1.8px;
 }
 
 /* Thumb for Firefox */
 .custom-range::-moz-range-thumb {
-  height: 16px;
-  width: 16px;
+  height: 14.4px;
+  width: 14.4px;
   background: #E5484D;
   border-radius: 50%;
   cursor: pointer;

@@ -36,7 +36,7 @@ const EsfClientLayout = () => {
           <h1 className="text-xl font-semibold text-gray-100 tracking-tight truncate">{pageTitle}</h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-sm font-medium text-gray-300 truncate max-w-[140px] md:max-w-[200px]">
+          <span className="text-sm font-medium text-gray-300 truncate max-w-[126px] md:max-w-[180px]">
             eStore Factory
           </span>
         </div>

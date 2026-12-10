@@ -162,7 +162,7 @@ const CampaignManager = ({ onChanged }) => {
   );
 
   return (
-    <section className="rounded-[0.6906rem] border mb-3 overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-labelledby="campaign-manager-title">
+    <section className="rounded-[10px] border mb-3 overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-labelledby="campaign-manager-title">
       {changeModal}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
         <div>
@@ -214,7 +214,7 @@ const CampaignManager = ({ onChanged }) => {
                       {groups.map((g) => (
                         <tr key={g.adGroupId} className="[&>td]:!bg-[#1B202A]">
                           <td />
-                          <td style={{ color: COLORS.textPrimary, paddingLeft: 28 }}>{g.name}</td>
+                          <td style={{ color: COLORS.textPrimary, paddingLeft: 25.2 }}>{g.name}</td>
                           <td style={{ color: COLORS.textSecondary }}>Ad group{g.defaultBid ? ` · bid ${g.defaultBid.toFixed(2)}` : ''}</td>
                           <td><StateBadge state={g.state} /></td>
                           <td />
@@ -231,7 +231,7 @@ const CampaignManager = ({ onChanged }) => {
                       {can('ads.create_ad_group') && c.state !== 'ARCHIVED' && (
                         <tr className="[&>td]:!bg-[#1B202A]">
                           <td />
-                          <td colSpan={5} style={{ paddingLeft: 28 }}>
+                          <td colSpan={5} style={{ paddingLeft: 25.2 }}>
                             <button type="button" onClick={() => setDialog({ kind: 'addAdGroup', campaign: c })} className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold" style={{ color: '#F2686C', background: 'transparent' }}>
                               <Plus size={12} /> New ad group
                             </button>

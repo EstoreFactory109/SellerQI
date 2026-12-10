@@ -63,7 +63,7 @@ const ProductChecker = ({ loading = false }) => {
                     view
                   </button>
                 </div>
-                <div className="h-[5px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
+                <div className="h-[4.5px] rounded-full overflow-hidden" style={{ background: COLORS.border }}>
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${widthPct}%`, background: isFlag ? FLAG_COLOR : BAR_COLOR }}

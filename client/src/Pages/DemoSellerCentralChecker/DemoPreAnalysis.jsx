@@ -704,10 +704,10 @@ export default function PreAnalysis() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         {/* Header Section */}
-        <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+        <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '9px' }}>
           <div className='flex items-center gap-2'>
             <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
@@ -724,7 +724,7 @@ export default function PreAnalysis() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            style={{ background: '#151922', borderLeft: '3px solid #E5484D', borderRadius: '5.4px', padding: '10px 12px', marginBottom: '10px', border: '1px solid #2E3542' }}
+            style={{ background: '#151922', borderLeft: '3px solid #E5484D', borderRadius: '5.4px', padding: '9px 10.8px', marginBottom: '9px', border: '1px solid #2E3542' }}
           >
             <div className="flex items-start gap-2">
               <Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
@@ -748,7 +748,7 @@ export default function PreAnalysis() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             onSubmit={handleSubmit}
-            style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}
+            style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '10.8px', marginBottom: '9px' }}
             className="space-y-4"
           >
         {/* Product Title */}

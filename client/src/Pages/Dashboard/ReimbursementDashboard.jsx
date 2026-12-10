@@ -461,20 +461,20 @@ const ReimbursementDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div className="w-full" style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div className="w-full" style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div>
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ marginBottom: '10px' }}
+            style={{ marginBottom: '9px' }}
           >
-            <div style={{ padding: '10px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ padding: '9px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '7.2px' }}>
               <div className="flex items-center gap-2.5">
                 <DollarSign className="w-5 h-5" style={{ color: COLORS.good }} />
                 <div>
-                  <h1 style={{ margin: '0 0 4px', fontSize: '1.5rem', lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>
+                  <h1 style={{ margin: '0 0 3.6px', fontSize: '1.5rem', lineHeight: '28.8px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>
                     Reimbursement
                   </h1>
                   <p style={{ margin: 0, fontSize: '0.875rem', color: COLORS.textSecondary }}>Money Amazon may owe you. Lost, damaged and disposed items: {windowLabel}. Short shipments and refund cases: every open case. You still have to file each claim.</p>
@@ -580,7 +580,7 @@ const ReimbursementDashboard = () => {
           ) : (
           <>
           {/* Summary Boxes — hero "Total Reimbursement" card (wider, green-tinted) + 5 standard cards */}
-          <div className="grid" style={{ gridTemplateColumns: '1.35fr repeat(5, minmax(0, 1fr))', gap: '12px', marginBottom: '10px' }}>
+          <div className="grid" style={{ gridTemplateColumns: '1.35fr repeat(5, minmax(0, 1fr))', gap: '10.8px', marginBottom: '9px' }}>
             {summaryBoxes.map((box, index) => {
               const Icon = box.icon;
 
@@ -594,9 +594,9 @@ const ReimbursementDashboard = () => {
                   style={box.hero ? {
                     background: `linear-gradient(140deg, rgba(18, 183, 106,.10), transparent 65%), ${COLORS.surface}`,
                     border: '1px dashed rgba(18, 183, 106,.45)',
-                    padding: '12px 16px',
+                    padding: '10.8px 14.4px',
                   } : {
-                    background: COLORS.surface, border: '1px dashed #3A4352', padding: '10px 14px',
+                    background: COLORS.surface, border: '1px dashed #3A4352', padding: '9px 12.6px',
                   }}
                   onMouseEnter={(e) => { if (!box.hero) e.currentTarget.style.borderColor = COLORS.accent; }}
                   onMouseLeave={(e) => { if (!box.hero) e.currentTarget.style.borderColor = '#3A4352'; }}
@@ -620,11 +620,11 @@ const ReimbursementDashboard = () => {
 
           {/* Action banner — real total, only shown when there's something to file */}
           {totalReimbursement > 0 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '10px' }}>
-              <div className="relative overflow-hidden flex items-center gap-5 flex-wrap" style={{ border: '1px solid rgba(18, 183, 106,.25)', borderRadius: '11.7px', background: COLORS.surface, padding: '16px 20px 16px 22px' }}>
-                <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: COLORS.good }} />
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '9px' }}>
+              <div className="relative overflow-hidden flex items-center gap-5 flex-wrap" style={{ border: '1px solid rgba(18, 183, 106,.25)', borderRadius: '10px', background: COLORS.surface, padding: '14.4px 18px 14.4px 19.8px' }}>
+                <div className="absolute left-0 top-0 bottom-0" style={{ width: '2.7px', background: COLORS.good }} />
                 <div style={{ flex: 1 }} className="min-w-0">
-                  <div className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '4px' }}>
+                  <div className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '3.6px' }}>
                     You may be owed {formatCurrency(totalReimbursement)} — here&rsquo;s how to file
                   </div>
                   <p className="text-[0.8125rem]" style={{ color: COLORS.textSecondary, margin: 0, maxWidth: '86ch' }}>
@@ -635,7 +635,7 @@ const ReimbursementDashboard = () => {
                   type="button"
                   onClick={() => tabsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="flex-shrink-0 rounded-lg text-[0.8125rem] font-semibold transition-colors"
-                  style={{ padding: '10px 16px', background: COLORS.accent, color: '#fff' }}
+                  style={{ padding: '9px 14.4px', background: COLORS.accent, color: '#fff' }}
                 >
                   View cases
                 </button>
@@ -648,7 +648,7 @@ const ReimbursementDashboard = () => {
               ref={tabsSectionRef}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               <TabPills
                 ariaLabel="Reimbursement types"
@@ -677,7 +677,7 @@ const ReimbursementDashboard = () => {
                       <div>
                   {summary?.feeProtector?.backendShipmentItems?.data?.length > 0 ? (
                     <>
-                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                           {summary.feeProtector.backendShipmentItems.count || summary.feeProtector.backendShipmentItems.data.length} shipment discrepancies — all-time. All amounts are estimates until Amazon confirms.
                         </span>
@@ -740,7 +740,7 @@ const ReimbursementDashboard = () => {
                   <div>
                   {filteredLostInventoryData.length > 0 ? (
                     <>
-                    <div className="flex items-center justify-between gap-4 flex-wrap" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                    <div className="flex items-center justify-between gap-4 flex-wrap" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                           {filteredLostInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                           {filteredLostInventoryData.filter(item => item.isUnderpaid).length > 0 && (
@@ -840,7 +840,7 @@ const ReimbursementDashboard = () => {
                   <div>
                   {filteredDamagedInventoryData.length > 0 ? (
                     <>
-                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                           {filteredDamagedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                         </span>
@@ -903,7 +903,7 @@ const ReimbursementDashboard = () => {
                 <div>
                   {filteredDisposedInventoryData.length > 0 ? (
                     <>
-                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                           {filteredDisposedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
                         </span>
@@ -966,7 +966,7 @@ const ReimbursementDashboard = () => {
                 <div>
                   {refundCases.length > 0 ? (
                     <>
-                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                           {refundCount} product{refundCount === 1 ? '' : 's'} where a customer was refunded more than 60 days ago, the item never came back, and Amazon has not reimbursed you. File a claim per order in Seller Central before its deadline.
                         </span>

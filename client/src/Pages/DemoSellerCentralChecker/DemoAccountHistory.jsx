@@ -16,16 +16,16 @@ const AccountHistoryPanel = () => {
   const historyInfo = accountHistoryPageData?.accountHistory || legacyHistoryInfo;
 
   return (
-    <div className="min-h-screen" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         {/* Header Section */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          style={{ marginBottom: '10px' }}
+          style={{ marginBottom: '9px' }}
         >
-          <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', alignItems: 'center', gap: '7.2px' }}>
             <History className="w-4 h-4" style={{ color: '#F2686C' }} />
             <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>
               Account History
@@ -38,10 +38,10 @@ const AccountHistoryPanel = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          style={{ marginBottom: '10px' }}
+          style={{ marginBottom: '9px' }}
         >
           <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
+            <div style={{ padding: '7.2px 10.8px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-4 h-4" style={{ color: '#F2686C' }} />
@@ -53,7 +53,7 @@ const AccountHistoryPanel = () => {
                 </div>
               </div>
             </div>
-            <div style={{ padding: '8px 12px' }}>
+            <div style={{ padding: '7.2px 10.8px' }}>
               {accountHistoryLoading ? <SkeletonChart height={256} /> : <Chart />}
             </div>
           </div>
@@ -64,16 +64,16 @@ const AccountHistoryPanel = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          style={{ marginBottom: '10px' }}
+          style={{ marginBottom: '9px' }}
         >
           <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
+            <div style={{ padding: '7.2px 10.8px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4" style={{ color: '#F2686C' }} />
                 <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Account Snapshot History</h3>
               </div>
             </div>
-            <div style={{ padding: '8px 12px' }}>
+            <div style={{ padding: '7.2px 10.8px' }}>
               {accountHistoryLoading ? <SkeletonTableBody rows={6} /> : <Table />}
             </div>
           </div>

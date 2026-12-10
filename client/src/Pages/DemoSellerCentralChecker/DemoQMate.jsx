@@ -172,7 +172,7 @@ function ContentSuggestionsPanel({
           <span className="text-sm font-semibold text-gray-200">{getTypeLabel()}</span>
         </div>
         {productTitle && (
-          <span className="text-xs text-gray-500 truncate max-w-[200px]" title={productTitle}>
+          <span className="text-xs text-gray-500 truncate max-w-[180px]" title={productTitle}>
             {productTitle}
           </span>
         )}
@@ -742,7 +742,7 @@ function QMateChart({ chart }) {
               backgroundColor: '#1B202A',
               border: '1px solid #2E3542',
               borderRadius: '7.2px',
-              padding: '8px 12px',
+              padding: '7.2px 10.8px',
               fontSize: '0.75rem',
               color: '#F8FAFC',
             }}
@@ -1631,7 +1631,7 @@ const QMate = () => {
                   placeholder="Message QMate..."
                   rows={1}
                   className="w-full px-4 py-3 pr-12 bg-[#1B202A] border border-[#2E3542] rounded-xl text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none max-h-32 overflow-y-auto scrollbar-hide"
-                  style={{ minHeight: '48px' }}
+                  style={{ minHeight: '43.2px' }}
                 />
               </div>
               <button

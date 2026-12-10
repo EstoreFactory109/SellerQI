@@ -124,8 +124,8 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
             className="relative h-full flex flex-col"
             style={{ width: 420, maxWidth: '100vw', background: '#0E1116', borderLeft: `1px solid ${COLORS.border}` }}
           >
-            <div className="flex items-center gap-2.5" style={{ padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}` }}>
-              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-[0.8125rem] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#fff' }}>
+            <div className="flex items-center gap-2.5" style={{ padding: '14.4px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
+              <div className="w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center text-[0.8125rem] font-bold flex-shrink-0" style={{ background: COLORS.accent, color: '#fff' }}>
                 Q
               </div>
               <div className="flex-1 min-w-0">
@@ -142,7 +142,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto flex flex-col gap-3.5" style={{ padding: '18px' }}>
+            <div className="flex-1 overflow-y-auto flex flex-col gap-3.5" style={{ padding: '16.2px' }}>
               {messages.length === 0 && (
                 <>
                   <p className="text-sm m-0" style={{ color: COLORS.textSecondary }}>
@@ -155,7 +155,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
                         type="button"
                         onClick={() => sendMessage(s)}
                         className="rounded-full text-xs transition-colors"
-                        style={{ padding: '6px 11px', border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary, background: 'transparent' }}
+                        style={{ padding: '5.4px 9.9px', border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary, background: 'transparent' }}
                       >
                         {s}
                       </button>
@@ -188,11 +188,11 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
               <div ref={messagesEndRef} />
             </div>
 
-            <div style={{ padding: '14px 16px', borderTop: `1px solid ${COLORS.border}` }}>
+            <div style={{ padding: '12.6px 14.4px', borderTop: `1px solid ${COLORS.border}` }}>
               <form
                 onSubmit={handleSubmit}
                 className="flex items-center gap-2"
-                style={{ padding: '9px 12px', border: `1px solid ${COLORS.border}`, borderRadius: '9px', background: COLORS.surface }}
+                style={{ padding: '8.1px 10.8px', border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.surface }}
               >
                 <input
                   ref={inputRef}
@@ -206,7 +206,7 @@ const QMatePanel = ({ isOpen, onClose, initialQuestion = null }) => {
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="w-[26px] h-[26px] rounded-md flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+                  className="w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center flex-shrink-0 disabled:opacity-40"
                   style={{ background: COLORS.accent, color: '#fff' }}
                 >
                   <Send className="w-3 h-3" />

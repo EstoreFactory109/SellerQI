@@ -45,7 +45,7 @@ const DetailRow = ({ sub }) => (
         </div>
         <div>
           <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Subscription ID</p>
-          <p className="text-gray-400 font-mono text-xs truncate max-w-[180px]" title={sub.stripeSubscriptionId || sub.razorpaySubscriptionId || ''}>
+          <p className="text-gray-400 font-mono text-xs truncate max-w-[162px]" title={sub.stripeSubscriptionId || sub.razorpaySubscriptionId || ''}>
             {sub.stripeSubscriptionId || sub.razorpaySubscriptionId || '—'}
           </p>
         </div>
@@ -99,7 +99,7 @@ const AdminSubscription = () => {
   const records = data?.subscriptionRecords || [];
 
   return (
-    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full space-y-6">
+    <div className="bb-con p-4 md:p-6 max-w-[1440px] mx-auto w-full space-y-6">
       {error && (
         <ErrorBox message={error} onRetry={fetchData} />
       )}

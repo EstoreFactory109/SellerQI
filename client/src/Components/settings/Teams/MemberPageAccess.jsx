@@ -71,7 +71,7 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
       <div className="space-y-3">
         {groups.map(([group, items]) => (
           <div key={group} className="bbs-box">
-            <p className="bbs-label" style={{ marginBottom: 8 }}>{group}</p>
+            <p className="bbs-label" style={{ marginBottom: 7.2 }}>{group}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
               {items.map((page) => (
                 <label

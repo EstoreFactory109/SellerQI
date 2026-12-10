@@ -55,7 +55,7 @@ const ChartTooltip = ({ active, payload, label, hidden }) => {
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   return (
-    <div className='rounded-lg border px-3 py-2.5 shadow-xl text-xs' style={{ background: '#1B202A', borderColor: COLORS.border, minWidth: 190 }}>
+    <div className='rounded-lg border px-3 py-2.5 shadow-xl text-xs' style={{ background: '#1B202A', borderColor: COLORS.border, minWidth: 171 }}>
       <div className='font-semibold mb-1.5' style={{ color: COLORS.textPrimary }}>{formatDay(label)}</div>
       {SERIES.filter((s) => !hidden[s.key]).map((s) => (
         <div key={s.key} className='flex items-center justify-between gap-4 py-0.5'>
@@ -81,7 +81,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
 
   if (!hasData) {
     return (
-      <div className='rounded-2xl border h-full min-h-[280px] flex items-center justify-center text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted }}>
+      <div className='rounded-2xl border h-full min-h-[252px] flex items-center justify-center text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textMuted }}>
         No daily data for this period yet.
       </div>
     )
@@ -96,7 +96,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
         </div>
       </div>
 
-      <div className='flex-1 min-h-[300px]'>
+      <div className='flex-1 min-h-[270px]'>
         <ResponsiveContainer width='100%' height='100%'>
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap='18%' barGap={2}>
             <CartesianGrid stroke={COLORS.border} strokeDasharray='3 3' vertical={false} />
@@ -104,7 +104,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
             <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={false} tickLine={false} width={56} />
             <ReferenceLine y={0} stroke={COLORS.borderStrong || '#3A4352'} />
             <Tooltip content={<ChartTooltip hidden={hidden} />} cursor={{ fill: 'rgba(255,255,255,.04)' }} />
-            <Legend onClick={toggle} wrapperStyle={{ fontSize: '0.75rem', cursor: 'pointer', paddingTop: 6 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
+            <Legend onClick={toggle} wrapperStyle={{ fontSize: '0.75rem', cursor: 'pointer', paddingTop: 5.4 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
             {SERIES.filter((s) => s.kind === 'bar').map((s) => (
               <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} fillOpacity={0.85} radius={[3, 3, 0, 0]} hide={Boolean(hidden[s.key])} isAnimationActive={false} />
             ))}

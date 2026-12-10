@@ -441,7 +441,7 @@ const LeftNavSection = () => {
             {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
             <div className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                 <div
-                    className="w-[30px] h-[30px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
+                    className="w-[27px] h-[27px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
                     style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
                 >
                     {getInitials(user?.brand) || 'SQ'}

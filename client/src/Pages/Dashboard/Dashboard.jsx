@@ -80,8 +80,8 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
       className='w-full min-h-full bg-[#0E1116] text-[#F8FAFC] text-sm leading-5'
       style={{ fontFamily: "Inter, Helvetica, sans-serif" }}
     >
-      <div className='px-7 pt-[26px] pb-6 max-w-[1400px] w-full'>
-        <div className='flex items-end justify-between gap-6 flex-wrap mb-[22px]'>
+      <div className='px-7 pt-[23.4px] pb-6 max-w-[1260px] w-full'>
+        <div className='flex items-end justify-between gap-6 flex-wrap mb-[19.8px]'>
           <div>
             <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]'>Dashboard</h1>
             <p className='m-0 text-sm text-[#9AA4B2]'>One section per marketplace, each in its own currency. Open one for its full Dashboard.</p>
@@ -93,7 +93,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
               buttonText="Export report"
               filename="SellerQI_All_Marketplaces"
               showIcon={false}
-              buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
+              buttonClass="flex items-center gap-2 px-[12.6px] py-[8.1px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
               prepareDataFunc={() => {
                 // DownloadReport treats null as "the page already explained", so say why here.
                 if (!data) {
@@ -933,12 +933,12 @@ const DashboardContent = () => {
       {/* Main Content */}
       <div
         ref={contentRef}
-        className='px-7 pt-[26px] pb-6 max-w-[1400px] w-full'
+        className='px-7 pt-[23.4px] pb-6 max-w-[1260px] w-full'
       >
           {/* A Fix it buyer who has not yet shared Seller Central access with the team. */}
           <EsfAccessReminder />
           {/* Page title row — exact match to the redesign mock (§3.1) */}
-          <div className='flex items-end justify-between gap-6 flex-wrap mb-[22px]'>
+          <div className='flex items-end justify-between gap-6 flex-wrap mb-[19.8px]'>
             <div>
               <h1 className='m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]'>Dashboard</h1>
               <p className='m-0 text-sm text-[#9AA4B2]'>Your account health, sales, and top issues — ranked by what needs attention first.</p>
@@ -949,14 +949,14 @@ const DashboardContent = () => {
                 buttonText="Export report"
                 filename="SellerQI_Dashboard_Summary"
                 showIcon={false}
-                buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
+                buttonClass="flex items-center gap-2 px-[12.6px] py-[8.1px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
                 prepareDataFunc={prepareDashboardExportData}
               />
             </div>
           </div>
 
           {/* Verdict Banner — one-sentence takeaway, driven by real ACoS + Account Health status */}
-          <div className='mb-[22px]'>
+          <div className='mb-[19.8px]'>
             {verdictDataReady ? (
               <VerdictBanner
                 status={overallVerdictStatus}
@@ -1005,11 +1005,11 @@ const DashboardContent = () => {
                 )}
               </VerdictBanner>
             ) : (
-              <div className='h-[92px] rounded-[12.6px] animate-pulse' style={{ background: COLORS.surface }} />
+              <div className='h-[82.8px] rounded-[10px] animate-pulse' style={{ background: COLORS.surface }} />
             )}
           </div>
 
-          <SectionBox className='mb-[22px]'>
+          <SectionBox className='mb-[19.8px]'>
           <SectionHeading className='mb-3' title="Sales & profit" subtitle="What you sold and where the money goes." />
           {/* Where your money goes */}
           <motion.div ref={totalSalesSectionRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className='rounded-xl overflow-visible' style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352' }}>
@@ -1025,7 +1025,7 @@ const DashboardContent = () => {
           </motion.div>
           </SectionBox>
 
-          <SectionBox className='mb-[22px]'>
+          <SectionBox className='mb-[19.8px]'>
           <div className='mb-3 flex items-end justify-between gap-x-6 gap-y-2 flex-wrap'>
             <SectionHeading title="Performance" subtitle="Your profit, account health and money owed at a glance." />
             <div className='flex items-center gap-3 flex-wrap'>
@@ -1145,16 +1145,16 @@ const DashboardContent = () => {
 
           <SectionHeading className='mb-3 mt-2' title="Ads" subtitle="How your ad campaigns are performing for this period." />
           {/* Advertising — the same 10 PPC boxes as the Campaign Audit page */}
-          <div className='mb-[22px]'>
+          <div className='mb-[19.8px]'>
             <CampaignAuditKpis kpiData={campaignAuditKpis} loading={ppcKPISummaryLoading || ppcKpi.waiting || customRangeMoneyWastedLoading} groupLabels variant='dashboard' previous={previous} previousLoading={previous.loading} />
           </div>
 
           <SectionHeading className='mb-3 mt-2' title="What to fix first" subtitle="The actions worth the most to your profit, in order." />
           {/* Top Things to Fix — every row reuses a value already computed above, or already
               shown elsewhere on this page (ProductChecker.jsx's category counts). */}
-          <div ref={topFixesSectionRef} className='rounded-[12.6px] border overflow-hidden mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <div ref={topFixesSectionRef} className='rounded-[10px] border overflow-hidden mb-[19.8px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
             <div className='flex items-center gap-4 px-7 py-5 border-b flex-wrap' style={{ borderColor: COLORS.border }}>
-              <div className='flex-1 min-w-[240px]'>
+              <div className='flex-1 min-w-[216px]'>
                 <div className='flex items-center gap-2'>
                   <h2 className='m-0 text-xl font-semibold' style={{ color: COLORS.textPrimary }}>Top things to fix</h2>
                   <span className='text-[0.6875rem] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border' style={{ color: COLORS.textMuted, borderColor: COLORS.border }} title='These show your account as it is now; they do not change with the date range.'>Current</span>

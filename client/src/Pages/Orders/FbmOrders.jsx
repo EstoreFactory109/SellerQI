@@ -159,7 +159,7 @@ const FbmOrders = () => {
   return (
     <div className="min-h-screen w-full" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
       {changeModal}
-      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1280px' }}>
+      <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1152px' }}>
         <div>
           <h1 className="m-0 mb-1 text-[1.0563rem] font-bold" style={{ color: COLORS.textPrimary }}>Orders to ship</h1>
           <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>Orders you ship yourself that Amazon is waiting for, oldest ship-by date first.</p>
@@ -171,7 +171,7 @@ const FbmOrders = () => {
         {notice && <p role="status" className="m-0 text-[0.875rem]" style={{ color: COLORS.good }}>{notice}</p>}
         {error && <p role="alert" className="m-0 text-[0.875rem]" style={{ color: COLORS.fix }}>{error}</p>}
         {(canShip || canMessage) && (
-          <div className="rounded-[0.6906rem] border p-4" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <div className="rounded-[10px] border p-4" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
            <div className="overflow-x-auto">
             <table className="bb-table min-w-full">
               <thead>

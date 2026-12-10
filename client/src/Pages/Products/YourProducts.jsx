@@ -912,7 +912,7 @@ const YourProducts = () => {
             filename="Your_Products_Report"
             buttonText="Export"
             showIcon={true}
-            buttonClass="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[0.8125rem] font-medium border border-[#2E3542] hover:border-[#3A4352] bg-[#151922] text-[#F8FAFC] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            buttonClass="flex items-center gap-2 px-[12.6px] py-[8.1px] rounded-lg text-[0.8125rem] font-medium border border-[#2E3542] hover:border-[#3A4352] bg-[#151922] text-[#F8FAFC] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           />
           </div>
         </div>
@@ -1016,7 +1016,7 @@ const YourProducts = () => {
             start". Same task data as the Dashboard and the Tasks page. */}
         {activeTab === 'topProductsToFix' ? (
           <div className="rounded-2xl border" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-            <div className="px-[18px] py-3" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+            <div className="px-[16.2px] py-3" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
               <div className="flex items-center gap-2 mb-1">
                 <h2 className="m-0 text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary }}>Top products to fix</h2>
                 <button
@@ -1035,7 +1035,7 @@ const YourProducts = () => {
                 inventory, listing quality and conversion. Click a product to see its open tasks.
               </p>
             </div>
-            <div className="p-[18px]">
+            <div className="p-[16.2px]">
               <ProductsToFixList
                 products={topProducts.slice((topPageNo - 1) * itemsPerPage, topPageNo * itemsPerPage)}
                 currency={currency}
@@ -1062,7 +1062,7 @@ const YourProducts = () => {
         ) : (
         <>
         {/* Products Table */}
-        <div className="rounded-[0.6906rem] border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
+        <div className="rounded-[10px] border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
           {/* Search + column picker, then a dashed rule, like Bid Bison's table cards */}
           <div className="p-4">
           <div className="flex flex-col md:flex-row gap-2 md:items-center">
@@ -1092,7 +1092,7 @@ const YourProducts = () => {
         <ChevronDown size={14} className={`transition-transform ${columnDropdownOpen ? 'rotate-180' : ''}`} style={{ color: COLORS.textMuted }} />
       </button>
       {columnDropdownOpen && (
-        <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[220px] rounded-xl shadow-lg py-3 px-3" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}>
+        <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[198px] rounded-xl shadow-lg py-3 px-3" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}` }}>
           <p className="text-xs mb-3" style={{ color: COLORS.textMuted }}>Choose up to 2 columns for the table.</p>
           {activeTab === 'optimization' ? (
             <div className="space-y-2">
@@ -1303,7 +1303,7 @@ const YourProducts = () => {
                         {isOpen && (
                           <tr>
                             <td colSpan={optimizationTableColCount} className="p-0" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                              <div className="pl-[70px] pr-[18px] py-4" style={{ background: COLORS.bgBase }}>
+                              <div className="pl-[63px] pr-[16.2px] py-4" style={{ background: COLORS.bgBase }}>
                                 {rec ? (
                                   <>
                                     <div className="text-[0.8125rem] leading-relaxed mb-3" style={{ color: COLORS.textSecondary }}>
@@ -1407,7 +1407,7 @@ const YourProducts = () => {
                         {isOpen && (
                           <tr>
                             <td colSpan={nonSellableTableColCount} className="p-0" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                              <div className="pl-[70px] pr-[18px] py-4" style={{ background: COLORS.bgBase }}>
+                              <div className="pl-[63px] pr-[16.2px] py-4" style={{ background: COLORS.bgBase }}>
                                 {issueCount > 0 ? (
                                   <div className="space-y-2">
                                     {product.issues.map((issue, issueIndex) => {
@@ -1519,7 +1519,7 @@ const YourProducts = () => {
                         {isOpen && (
                           <tr>
                             <td colSpan={productTableColCount} className="p-0" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                              <div className="pl-[70px] pr-[18px] py-4" style={{ background: COLORS.bgBase }}>
+                              <div className="pl-[63px] pr-[16.2px] py-4" style={{ background: COLORS.bgBase }}>
                                 {realIssues.length > 0 ? (
                                   <div className="space-y-2">
                                     {realIssues.slice(0, 4).map((issue, issueIndex) => {
@@ -1661,7 +1661,7 @@ const YourProducts = () => {
                         {isOpen && (
                           <tr>
                             <td colSpan={withoutAPlusTableColCount} className="p-0" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
-                              <div className="pl-[70px] pr-[18px] py-4" style={{ background: COLORS.bgBase }}>
+                              <div className="pl-[63px] pr-[16.2px] py-4" style={{ background: COLORS.bgBase }}>
                                 {realIssues.length > 0 ? (
                                   <div className="space-y-2">
                                     {realIssues.slice(0, 4).map((issue, issueIndex) => {

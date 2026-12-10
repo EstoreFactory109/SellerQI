@@ -248,7 +248,7 @@ const EsfUsers = () => {
 
   return (
     <div className="bb-con relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
-      <div className="relative max-w-[1600px] w-full">
+      <div className="relative max-w-[1440px] w-full">
         {/* Loading State */}
         {loading && (
           <div className="flex items-center justify-center bb-con-card py-20">
@@ -355,10 +355,10 @@ const EsfUsers = () => {
             {/* Table */}
             <div className="bb-con-card px-5 pt-2 pb-4">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[960px]">
+                <table className="w-full min-w-[864px]">
                   <thead>
                     <tr>
-                      <th className="text-left min-w-[150px]">Member</th>
+                      <th className="text-left min-w-[135px]">Member</th>
                       <th className="text-center">Role</th>
                       <th className="text-center">Page Access</th>
                       <th className="text-center whitespace-nowrap">Client Access</th>
@@ -568,7 +568,7 @@ const EsfUsers = () => {
               return createPortal(
                 <div
                   ref={dropdownRef}
-                  className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
+                  className="fixed z-[100] min-w-[144px] w-[144px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
                   style={{
                     left: dropdownPosition.left,
                     top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - DROPDOWN_MENU_HEIGHT - 8)),

@@ -201,7 +201,7 @@ const FixItPackagesModal = ({ open, onClose, onPurchase, openCount = 0, topAmoun
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[0.8125rem] font-medium" style={{ color: COLORS.textSecondary }}>{pkg.name}</span>
                   <span
-                    className="w-[18px] h-[18px] rounded-full border flex items-center justify-center flex-shrink-0"
+                    className="w-[16.2px] h-[16.2px] rounded-full border flex items-center justify-center flex-shrink-0"
                     style={{
                       borderColor: isOn ? COLORS.accent : COLORS.borderStrong,
                       background: isOn ? COLORS.accent : 'transparent',

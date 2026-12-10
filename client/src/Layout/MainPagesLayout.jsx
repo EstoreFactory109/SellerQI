@@ -180,7 +180,7 @@ const MainPagesLayout = () => {
                 {/* Hover/focus description so sellers know what this button is */}
                 <div
                     role="tooltip"
-                    className="pointer-events-none absolute bottom-full right-0 mb-3 w-[280px] rounded-xl p-3 text-xs leading-[18px] shadow-2xl opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
+                    className="pointer-events-none absolute bottom-full right-0 mb-3 w-[252px] rounded-xl p-3 text-xs leading-[16.2px] shadow-2xl opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
                     style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
                 >
                     <div className="font-semibold mb-1" style={{ color: COLORS.textPrimary }}>QMate — your AI Copilot</div>
@@ -192,14 +192,14 @@ const MainPagesLayout = () => {
                     aria-label="Ask QMate, your AI Copilot. Ask anything about your Amazon account."
                     className="flex items-center gap-2 rounded-full shadow-2xl transition-colors"
                     style={{
-                        padding: '10px 16px 10px 11px',
+                        padding: '9px 14.4px 9px 9.9px',
                         border: '1px solid rgba(229, 72, 77,.45)',
                         background: COLORS.surface,
                         color: COLORS.textPrimary,
                     }}
                 >
                     <span
-                        className="w-[22px] h-[22px] rounded-md flex items-center justify-center text-xs font-bold"
+                        className="w-[19.8px] h-[19.8px] rounded-md flex items-center justify-center text-xs font-bold"
                         style={{ background: COLORS.accent, color: '#fff' }}
                     >
                         Q

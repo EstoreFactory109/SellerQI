@@ -129,27 +129,27 @@ const Billing = () => {
 
     return (
     <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-        <div className="w-full max-w-[1170px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
+        <div className="w-full max-w-[1053px] mx-auto flex flex-col gap-7 px-8 md:px-10 py-9 md:py-11">
 
-            <header className="flex flex-col gap-[7px]">
+            <header className="flex flex-col gap-[6.3px]">
                 <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Billing</h1>
                 <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
                     Your invoices and the card we bill. Anything about your plan itself goes through your account manager.
                 </p>
             </header>
 
-            <section className="rounded-[0.6906rem] flex flex-col gap-5" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 22px' }}>
+            <section className="rounded-[10px] flex flex-col gap-5" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '21.6px 23.4px 19.8px' }}>
                 <h2 className="m-0 text-[1.0563rem] font-bold">Payment method</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-7 items-start pt-5" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-                    <div className="flex items-center gap-[14px]">
+                    <div className="flex items-center gap-[12.6px]">
                         {card ? (
                             <>
                                 {/* No brand badge: Zoho exposes no card network for this
                                     account, and guessing one on a real payment method is a
                                     claim the client cannot check. */}
                                 <span
-                                    className="flex-none w-[46px] h-[30px] rounded-[4.5px] flex items-center justify-center text-[0.5313rem] font-bold tracking-[.06em]"
+                                    className="flex-none w-[41.4px] h-[27px] rounded-[4.5px] flex items-center justify-center text-[0.5313rem] font-bold tracking-[.06em]"
                                     style={{ background: 'linear-gradient(160deg, #2E3542, #151922)', border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textTertiary, fontFamily: 'ui-monospace, Menlo, monospace' }}
                                 >
                                     CARD
@@ -172,7 +172,7 @@ const Billing = () => {
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-[5px]">
+                    <div className="flex flex-col gap-[4.5px]">
                         <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>BILLED TO</span>
                         {billedTo ? (
                             <>
@@ -190,7 +190,7 @@ const Billing = () => {
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-[5px]">
+                    <div className="flex flex-col gap-[4.5px]">
                         <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>PLAN</span>
                         {plan ? (
                             <>
@@ -199,7 +199,7 @@ const Billing = () => {
                                         <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{plan.name}</span>
                                     )}
                                     <span
-                                        className="text-[0.7188rem] font-semibold rounded-md px-[9px] py-[3px]"
+                                        className="text-[0.7188rem] font-semibold rounded-md px-[8.1px] py-[2.7px]"
                                         style={{ background: planStatusOf(plan.status).bg, color: planStatusOf(plan.status).color }}
                                     >
                                         {planStatusOf(plan.status).label}
@@ -243,8 +243,8 @@ const Billing = () => {
                 </span>
             </section>
 
-            <section className="rounded-[0.6906rem] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 26px 14px' }}>
-                <div className="flex items-baseline gap-[10px] pb-3 flex-wrap">
+            <section className="rounded-[10px] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 23.4px 12.6px' }}>
+                <div className="flex items-baseline gap-[9px] pb-3 flex-wrap">
                     <h2 className="m-0 text-[1.0563rem] font-bold">Invoice history</h2>
                     <span className="flex-1 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                         {loading ? 'Loading…' : `${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
@@ -275,8 +275,8 @@ const Billing = () => {
 
                 {invoices.length > 0 && (
                     <div className="overflow-x-auto">
-                        <div className="min-w-[660px]">
-                            <div className="grid gap-[18px] items-center px-3 py-[14px] text-[0.875rem] font-semibold rounded-t-lg" style={{ gridTemplateColumns: GRID, borderBottom: `1px solid ${PALETTE.border}`, background: PALETTE.surfaceRaised, color: PALETTE.textPrimary }}>
+                        <div className="min-w-[594px]">
+                            <div className="grid gap-[16.2px] items-center px-3 py-[12.6px] text-[0.875rem] font-semibold rounded-t-lg" style={{ gridTemplateColumns: GRID, borderBottom: `1px solid ${PALETTE.border}`, background: PALETTE.surfaceRaised, color: PALETTE.textPrimary }}>
                                 <span>Invoice</span><span>Date</span><span>Description</span><span className="text-right">Amount</span><span>Status</span><span />
                             </div>
 
@@ -287,7 +287,7 @@ const Billing = () => {
                                 const label = inv.paid ? 'Paid' : 'Due';
                                 const style = STATUS_STYLE[label];
                                 return (
-                                    <div key={inv.number} className="bb-grow grid gap-[18px] items-center px-3 py-[16px]" style={{ gridTemplateColumns: GRID, borderBottom: `1px dashed ${PALETTE.border}` }}>
+                                    <div key={inv.number} className="bb-grow grid gap-[16.2px] items-center px-3 py-[14.4px]" style={{ gridTemplateColumns: GRID, borderBottom: `1px dashed ${PALETTE.border}` }}>
                                         <span className="text-[0.8125rem] tabular-nums" style={{ color: PALETTE.textBody }}>{inv.number}</span>
                                         <span className="text-[0.8125rem]" style={{ color: PALETTE.textTertiary }}>{shortDate(inv.date)}</span>
                                         <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textInputBody }} title={inv.description || ''}>
@@ -297,7 +297,7 @@ const Billing = () => {
                                             {money(inv.total, inv.currencyCode)}
                                         </span>
                                         <span>
-                                            <span className="text-[0.75rem] font-semibold rounded-md px-[10px] py-1" style={{ background: style.bg, color: style.color }}>
+                                            <span className="text-[0.75rem] font-semibold rounded-md px-[9px] py-1" style={{ background: style.bg, color: style.color }}>
                                                 {label}
                                             </span>
                                         </span>
@@ -307,7 +307,7 @@ const Billing = () => {
                                             disabled={downloading === inv.number}
                                             title={`Download ${inv.number}`}
                                             aria-label={`Download invoice ${inv.number}`}
-                                            className="bb-icon-btn !w-[30px] !h-[30px] text-xs"
+                                            className="bb-icon-btn !w-[27px] !h-[27px] text-xs"
                                             style={{
                                                 border: `1px solid ${PALETTE.border}`,
                                                 color: PALETTE.textTertiary,

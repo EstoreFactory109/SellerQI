@@ -67,7 +67,7 @@ export default function CalendlyWidget() {
       className="w-full min-h-full"
       style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}
     >
-      <div className="mx-auto w-full max-w-[1400px] p-2 md:p-3 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-4 items-start">
+      <div className="mx-auto w-full max-w-[1260px] p-2 md:p-3 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-4 items-start">
         {/* Left: heading, what to expect, how it works. Stays in view while the (tall) calendar scrolls. */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
           {/* Header */}
@@ -114,11 +114,11 @@ export default function CalendlyWidget() {
                     className="flex-none w-10 h-10 rounded-lg flex items-center justify-center"
                     style={{ background: "rgba(229, 72, 77,.14)" }}
                   >
-                    <Icon className="w-[18px] h-[18px]" style={{ color: "#F2686C" }} />
+                    <Icon className="w-[16.2px] h-[16.2px]" style={{ color: "#F2686C" }} />
                   </span>
                   <div className="min-w-0">
                     <div className="text-[0.875rem] font-bold" style={{ color: COLORS.textPrimary }}>{title}</div>
-                    <div className="text-[0.8125rem] leading-[19px]" style={{ color: COLORS.textSecondary }}>{text}</div>
+                    <div className="text-[0.8125rem] leading-[17.1px]" style={{ color: COLORS.textSecondary }}>{text}</div>
                   </div>
                 </li>
               ))}
@@ -144,7 +144,7 @@ export default function CalendlyWidget() {
             </ol>
           </SectionBox>
 
-          <p className="m-0 flex items-start gap-2 text-[0.8125rem] leading-[18px] px-1" style={{ color: COLORS.textMuted }}>
+          <p className="m-0 flex items-start gap-2 text-[0.8125rem] leading-[16.2px] px-1" style={{ color: COLORS.textMuted }}>
             <LifeBuoy className="w-4 h-4 flex-none mt-px" />
             <span>Prefer to write to us instead? Use <b style={{ color: COLORS.textSecondary }}>Support</b> in the Account &amp; Settings menu.</span>
           </p>
@@ -153,7 +153,7 @@ export default function CalendlyWidget() {
         {/* Right: the booking calendar, starting level with the heading */}
         {/* Booking calendar */}
         <section
-          className="sqi-calendly rounded-[0.6906rem] border overflow-hidden"
+          className="sqi-calendly rounded-[10px] border overflow-hidden"
           style={{ background: COLORS.surface, borderColor: COLORS.border }}
         >
           <style>{CALENDLY_DARK_CSS}</style>
@@ -165,7 +165,7 @@ export default function CalendlyWidget() {
           <div
             className="calendly-inline-widget"
             data-url={CALENDLY_URL}
-            style={{ minWidth: "320px", height: `${calendarHeight}px` }}
+            style={{ minWidth: "288px", height: `${calendarHeight}px` }}
           />
         </section>
       </div>

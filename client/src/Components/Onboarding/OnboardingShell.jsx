@@ -33,7 +33,7 @@ const buildSteps = (trialDays) => [
  * where the sidebar is hidden.
  */
 const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
-  <div className="flex items-start" style={{ marginBottom: 34 }}>
+  <div className="flex items-start" style={{ marginBottom: 30.6 }}>
     {steps.map((s, i) => {
       const stepNo = i + 1;
       const done = doneSteps.includes(stepNo);
@@ -70,7 +70,7 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
               className="whitespace-nowrap"
               style={{
                 fontSize: '0.6875rem',
-                marginTop: 7,
+                marginTop: 6.3,
                 fontWeight: current || done ? 600 : 500,
                 transition: 'color .3s',
                 color: done ? COLORS.good : current ? '#F2686C' : COLORS.textMuted,
@@ -82,7 +82,7 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
           {i < steps.length - 1 && (
             <div
               className="flex-1"
-              style={{ height: 2, borderRadius: 1.8, background: COLORS.border, margin: '17px 6px 0', overflow: 'hidden' }}
+              style={{ height: 2, borderRadius: 1.8, background: COLORS.border, margin: '15.3px 5.4px 0', overflow: 'hidden' }}
             >
               <div
                 style={{
@@ -165,7 +165,7 @@ const OnboardingShell = ({
         .sq-onb-scroll { scrollbar-width: thin; scrollbar-color: ${COLORS.border} transparent; }
         .sq-onb-scroll::-webkit-scrollbar { width: 10px; height: 10px; display: block; }
         .sq-onb-scroll::-webkit-scrollbar-track { background: transparent; }
-        .sq-onb-scroll::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 8px; }
+        .sq-onb-scroll::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 7.2px; }
         .sq-onb-scroll::-webkit-scrollbar-thumb:hover { background: ${COLORS.borderStrong}; }
 
         /* Bid Bison's onboarding card (modules/pages/onboarding/onboarding.css): a surface card with a
@@ -189,7 +189,7 @@ const OnboardingShell = ({
       `}</style>
       <aside
         className="hidden lg:flex flex-col min-h-0 overflow-y-auto scrollbar-hide"
-        style={{ borderRight: `1px solid ${COLORS.border}`, background: SIDEBAR_BG, padding: '30px 32px', gap: '30px' }}
+        style={{ borderRight: `1px solid ${COLORS.border}`, background: SIDEBAR_BG, padding: '27px 28.8px', gap: '27px' }}
       >
         <div className="flex items-center gap-2.5">
           <div
@@ -201,9 +201,9 @@ const OnboardingShell = ({
           <div style={{ fontSize: '1.0625rem', fontWeight: 600, letterSpacing: '-0.01em' }}>SellerQI</div>
         </div>
 
-        <div className="flex flex-col" style={{ gap: '22px', flex: 1, minHeight: 0 }}>
+        <div className="flex flex-col" style={{ gap: '19.8px', flex: 1, minHeight: 0 }}>
           <div>
-            <div className="flex items-baseline justify-between" style={{ marginBottom: 9 }}>
+            <div className="flex items-baseline justify-between" style={{ marginBottom: 8.1 }}>
               <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Step {idx + 1} of {steps.length}</span>
               <span style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>{TIME_LEFT_LABELS[idx]}</span>
             </div>
@@ -230,9 +230,9 @@ const OnboardingShell = ({
                   key={s.label}
                   className="flex"
                   style={{
-                    gap: 13,
-                    padding: '11px 12px',
-                    borderRadius: 9,
+                    gap: 11.7,
+                    padding: '9.9px 10.8px',
+                    borderRadius: 10,
                     background: current ? 'rgba(229, 72, 77,.10)' : 'transparent',
                     border: `1px solid ${current ? 'rgba(229, 72, 77,.3)' : 'transparent'}`,
                   }}
@@ -251,7 +251,7 @@ const OnboardingShell = ({
                       {s.tag && !done && (
                         <span
                           style={{
-                            padding: '1px 6px',
+                            padding: '1px 5.4px',
                             borderRadius: 4.5,
                             fontSize: '0.625rem',
                             fontWeight: 700,
@@ -265,7 +265,7 @@ const OnboardingShell = ({
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.75rem', lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
+                    <div style={{ fontSize: '0.75rem', lineHeight: '15.3px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
                   </div>
                   <div className="flex-none" style={{ fontSize: '0.6875rem', color: '#4A5363', paddingTop: 2 }}>{s.time}</div>
                 </div>
@@ -273,11 +273,11 @@ const OnboardingShell = ({
             })}
           </div>
 
-          <div style={{ marginTop: 'auto', padding: '14px 15px', border: `1px solid ${COLORS.border}`, borderRadius: 9.9, background: PANEL_BG }}>
-            <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: 5 }}>
+          <div style={{ marginTop: 'auto', padding: '12.6px 13.5px', border: `1px solid ${COLORS.border}`, borderRadius: 10, background: PANEL_BG }}>
+            <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: 4.5 }}>
               <span style={{ color: COLORS.good }}>◷</span>Your progress is saved
             </div>
-            <div style={{ fontSize: '0.75rem', lineHeight: '18px', color: COLORS.textMuted }}>
+            <div style={{ fontSize: '0.75rem', lineHeight: '16.2px', color: COLORS.textMuted }}>
               Close this tab and pick up right where you left off. Nothing is lost.
             </div>
           </div>
@@ -288,7 +288,7 @@ const OnboardingShell = ({
 
       <main
         className="min-w-0 min-h-0 overflow-y-auto flex flex-col items-center sq-onb-scroll"
-        style={{ padding: '46px 40px 70px' }}
+        style={{ padding: '41.4px 36px 63px' }}
       >
         <div className="sq-onb-card" style={{ maxWidth: `calc(${maxWidth} + 90px)` }}>
           <ProgressStepper

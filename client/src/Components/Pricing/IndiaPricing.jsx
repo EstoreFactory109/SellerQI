@@ -12,8 +12,8 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
       <section className="relative overflow-hidden border-b border-[#2E3542] text-white py-24 px-4" style={{ background: 'linear-gradient(135deg, #E5484D 0%, #B92B31 100%)' }}>
         {/* Background gradient orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-36 -right-20 w-[340px] h-[340px] rounded-full bg-white/10 blur-[10px]" />
-          <div className="absolute -bottom-24 -left-14 w-[220px] h-[220px] rounded-full bg-white/10 blur-[10px]" />
+          <div className="absolute -top-36 -right-20 w-[306px] h-[306px] rounded-full bg-white/10 blur-[10px]" />
+          <div className="absolute -bottom-24 -left-14 w-[198px] h-[198px] rounded-full bg-white/10 blur-[10px]" />
         </div>
         <div className="relative max-w-6xl mx-auto text-center">
           <motion.div

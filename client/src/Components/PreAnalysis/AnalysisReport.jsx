@@ -41,7 +41,7 @@ export default function AnalysisReport({ analysisResults }) {
       id="analysis-results"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      style={{ marginTop: '10px', background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px' }}
+      style={{ marginTop: '9px', background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '10.8px' }}
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 pb-3 border-b" style={{ borderColor: '#2E3542' }}>
         <div>

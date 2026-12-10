@@ -13,7 +13,7 @@
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
-  padding: 14px 12px !important;
+  padding: 12.6px 10.8px !important;
   line-height: 1.25;
   border-bottom: 1px solid #2E3542 !important;
   white-space: nowrap;
@@ -22,7 +22,7 @@
 .bb-con table thead th:first-child { border-top-left-radius: 8px; }
 .bb-con table thead th:last-child { border-top-right-radius: 8px; }
 .bb-con table tbody td {
-  padding: 16px 12px;
+  padding: 14.4px 10.8px;
   font-size: 0.875rem;
   background: #151922;
   border-bottom: 1px dashed #2E3542;
@@ -46,7 +46,7 @@
 .bb-con-card {
   background: #151922;
   border: 1px solid #2E3542;
-  border-radius: 0.6906rem;
+  border-radius: 10px;
 }
 .bb-con-card--flat { overflow: hidden; }
 .bb-con-head { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed #3A4352; }
@@ -84,7 +84,7 @@
 /* ───────── Badges (Metronic badge-light-*): tinted fill, coloured text, 6px corners ───────── */
 .bb-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 9px; border-radius: 5.4px;
+  padding: 2.7px 8.1px; border-radius: 5.4px;
   font-size: 0.75rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
 }
 .bb-badge--success { background: rgba(18, 183, 106, 0.14); color: #12B76A; }
@@ -98,7 +98,7 @@
 /* btn-light-primary: red tint at rest, solid red on hover */
 .bb-btn-light {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 6px 12px; border-radius: 7.2px; border: 0;
+  padding: 5.4px 10.8px; border-radius: 7.2px; border: 0;
   background: rgba(229, 72, 77, 0.14); color: #F2686C;
   font-size: 0.8125rem; font-weight: 600; cursor: pointer;
   transition: background-color .18s ease, color .18s ease;
@@ -108,7 +108,7 @@
 /* primary: solid red, darker red on hover */
 .bb-btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px 16px; border-radius: 7.2px; border: 0;
+  padding: 7.2px 14.4px; border-radius: 7.2px; border: 0;
   background: #E5484D; color: #fff;
   font-size: 0.875rem; font-weight: 600; cursor: pointer;
   transition: background-color .18s ease, box-shadow .18s ease;
@@ -131,7 +131,7 @@
 }
 .bb-alert--ok { border-color: rgba(18, 183, 106, 0.4); background: rgba(18, 183, 106, 0.1); color: #12B76A; }
 .bb-spinner {
-  width: 40px; height: 40px; border-radius: 9999px;
+  width: 36px; height: 40px; border-radius: 9999px;
   border: 3px solid #2E3542; border-top-color: #E5484D;
   animation: bb-con-spin .8s linear infinite;
 }

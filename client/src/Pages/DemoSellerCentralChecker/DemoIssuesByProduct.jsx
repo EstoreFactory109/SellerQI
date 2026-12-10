@@ -590,7 +590,7 @@ const RankingIssuesTable = ({ product }) => {
                     </thead>
                     <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[54px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">
                                     <div className="flex items-center gap-1.5">
                                         <span>{error.issueHeading}</span>
@@ -716,7 +716,7 @@ const RankingIssuesTable = ({ product }) => {
                                                     <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                                                     <textarea
                                                         rows={2}
-                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
+                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[54px]"
                                                         placeholder={`Bullet point ${idx + 1}`}
                                                         value={bullet}
                                                         onChange={(e) => setFixForm(prev => ({
@@ -936,7 +936,7 @@ const ConversionIssuesTable = ({ product }) => {
                     </thead>
                     <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[54px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
                                 <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
@@ -1064,7 +1064,7 @@ const InventoryIssuesTable = ({ product }) => {
                     </thead>
                     <tbody className="divide-y divide-[#2E3542]">
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
+                            <tr key={idx} className="border-b border-[#2E3542] min-h-[54px]">
                                 <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
                                 <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
@@ -1896,7 +1896,7 @@ const IssuesByProduct = () => {
                                         </div>
                                         
                                         {/* Enhanced Tab Content */}
-                                        <div className="p-2 relative bg-[#151922]" style={{ minHeight: '200px' }}>
+                                        <div className="p-2 relative bg-[#151922]" style={{ minHeight: '180px' }}>
                                             <AnimatePresence custom={getDirection(product.asin)} mode="sync">
                                                 <motion.div
                                                     key={activeTab}

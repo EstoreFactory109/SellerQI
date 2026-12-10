@@ -511,10 +511,10 @@ const ASINAnalyzer = () => {
 
   // Search Component
   const SearchComponent = () => (
-    <div className="min-h-screen w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen w-full" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
       {/* Header Section */}
-      <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+      <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '9px' }}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" style={{ color: '#F2686C' }} />
@@ -534,7 +534,7 @@ const ASINAnalyzer = () => {
           initial={hasAnimated ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '15px', marginBottom: '10px' }}
+          style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '13.5px', marginBottom: '9px' }}
         >
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-4">
@@ -586,7 +586,7 @@ const ASINAnalyzer = () => {
                 <div className="relative" ref={marketDropdownRef}>
                   <button
                     type="button"
-                    className="relative flex items-center justify-between gap-2 px-3 py-2 border-l font-medium text-center min-w-[140px] text-xs transition-all duration-300"
+                    className="relative flex items-center justify-between gap-2 px-3 py-2 border-l font-medium text-center min-w-[126px] text-xs transition-all duration-300"
                     style={{ 
                       background: showMarketDropdown ? '#1B202A' : '#151922',
                       borderColor: '#2E3542',
@@ -850,10 +850,10 @@ const ASINAnalyzer = () => {
     const conversionScore = calculateConversionScore(analysisResult);
 
          return (
-      <div className="w-full" style={{ background: '#151922', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div className="w-full" style={{ background: '#151922', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+        <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         {/* Header with New Search Button */}
-        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '10px 15px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '9px 13.5px', marginBottom: '9px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '7.2px', flexWrap: 'wrap' }}>
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
@@ -881,7 +881,7 @@ const ASINAnalyzer = () => {
 
 
         {/* Product Summary Card */}
-        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}>
+        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '10.8px', marginBottom: '9px' }}>
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
             {/* Product Image */}
             <div className="flex-shrink-0">
@@ -965,7 +965,7 @@ const ASINAnalyzer = () => {
         </div>
         
         {/* Product Analysis */}
-        <div style={{ marginBottom: '10px' }}>
+        <div style={{ marginBottom: '9px' }}>
           <div className="font-semibold text-xs uppercase tracking-wide mb-2" style={{ color: '#F8FAFC' }}>Product Analysis</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {productAnalysis.map((item, idx) => (
@@ -985,7 +985,7 @@ const ASINAnalyzer = () => {
         </div>
         
         {/* ISSUES SECTION */}
-        <div style={{ marginTop: '10px' }}>
+        <div style={{ marginTop: '9px' }}>
           <div className="font-semibold text-xs uppercase tracking-wide mb-2" style={{ color: '#F8FAFC' }}>ISSUES</div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {/* Donut Chart Card */}
@@ -1061,7 +1061,7 @@ const ASINAnalyzer = () => {
         
         {/* ISSUES LIST SECTION */}
         {issueCategories.length > 0 && (
-          <div style={{ marginTop: '10px' }}>
+          <div style={{ marginTop: '9px' }}>
             <div className="rounded-lg p-3" style={{ background: '#151922', border: '1px solid #2E3542' }}>
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-2">

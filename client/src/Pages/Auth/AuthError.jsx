@@ -28,7 +28,7 @@ export default function AuthError() {
             We couldn’t complete the Amazon account connection
           </p>
 
-          <div className="bg-[#E5484D]/10 border border-[#E5484D]/40 rounded-[9px] p-4 mb-6 text-left">
+          <div className="bg-[#E5484D]/10 border border-[#E5484D]/40 rounded-[10px] p-4 mb-6 text-left">
             <p className="text-[#D5DAE1] text-[0.875rem] leading-relaxed">
               {errorMessage}
             </p>

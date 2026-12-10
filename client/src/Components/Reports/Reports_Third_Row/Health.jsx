@@ -50,7 +50,7 @@ const Health = () => {
   return (
     <>
       <div className="w-full h-full bg-[#151922] p-3 rounded-md">
-        <div className="relative w-64 lg:w-full min-h-[170px]">
+        <div className="relative w-64 lg:w-full min-h-[153px]">
           <Chart options={options} series={series} type="radialBar" height={200} />
           <p className="absolute text-sm font-medium bottom-9 left-1/2 transform -translate-x-1/2 text-[#1B202A]">
             {info.accountHealthPercentage.status}

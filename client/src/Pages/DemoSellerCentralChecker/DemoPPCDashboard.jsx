@@ -2138,7 +2138,7 @@ const PPCDashboard = () => {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="bg-[#151922] rounded border border-[#2E3542] transition-all duration-300 overflow-hidden mb-2"
           >
-            <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
+            <div style={{ padding: '7.2px 10.8px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-100">PPC Performance Over Time</h3>
@@ -2156,7 +2156,7 @@ const PPCDashboard = () => {
                 </div>
               </div>
             </div>
-            <div style={{ padding: '8px' }}>
+            <div style={{ padding: '7.2px' }}>
               {ppcKPISummaryLoading ? (
                 <div className="rounded-lg bg-[#1B202A] animate-pulse w-full" style={{ height: 300 }} aria-hidden />
               ) : (
@@ -2196,7 +2196,7 @@ const PPCDashboard = () => {
                         border: '1px solid #2E3542',
                         borderRadius: '5.4px',
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)',
-                        padding: '8px',
+                        padding: '7.2px',
                         color: '#F8FAFC'
                       }}
                       formatter={(value, name) => {
@@ -2322,7 +2322,7 @@ const PPCDashboard = () => {
             </div>
             
             {/* Tab Content */}
-            <div className="p-2 relative overflow-hidden" style={{ minHeight: '300px' }}>
+            <div className="p-2 relative overflow-hidden" style={{ minHeight: '270px' }}>
               {tabs.length > 0 && selectedTabIndex >= 0 ? (
                 <AnimatePresence custom={direction} mode="sync">
                   <motion.div
@@ -2560,7 +2560,7 @@ const PPCDashboard = () => {
                                           </button>
                                           {openWastedActionIndex === idx && (
                                             <div
-                                              className={`absolute right-0 z-20 min-w-[160px] py-1 rounded-md border border-[#2E3542] bg-[#151922] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}
+                                              className={`absolute right-0 z-20 min-w-[144px] py-1 rounded-md border border-[#2E3542] bg-[#151922] shadow-lg ${idx <= 1 ? 'top-full mt-0.5' : 'bottom-full mb-0.5'}`}
                                             >
                                               {keyword.keywordId != null && keyword.keywordId !== '' && (
                                                 <button
@@ -2904,7 +2904,7 @@ const PPCDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-4 right-4 z-[100] flex items-start gap-3 p-3 rounded-lg shadow-lg max-w-sm border min-w-[280px]"
+            className="fixed top-4 right-4 z-[100] flex items-start gap-3 p-3 rounded-lg shadow-lg max-w-sm border min-w-[252px]"
             style={{
               backgroundColor: 'var(--bg-card, #151922)',
               borderColor: feedbackPopup.type === 'success' ? 'rgba(18, 183, 106, 0.4)' : 'rgba(229, 72, 77, 0.4)',

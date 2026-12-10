@@ -125,17 +125,17 @@ const SuggestionList = ({
                 <div
                   key={idx}
                   className="relative overflow-hidden rounded-lg"
-                  style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '16px 20px 16px 22px' }}
+                  style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, padding: '14.4px 18px 14.4px 19.8px' }}
                 >
-                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: look.bar }} />
+                  <div className="absolute left-0 top-0 bottom-0" style={{ width: '2.7px', background: look.bar }} />
                   <div className="flex items-center gap-5 flex-wrap">
                     <div className="min-w-0 flex-1">
                       {row.lossAmount != null && (
-                        <div className="text-base font-bold" style={{ color: look.text, marginBottom: '3px' }}>
+                        <div className="text-base font-bold" style={{ color: look.text, marginBottom: '2.7px' }}>
                           Losing ${Math.abs(row.lossAmount).toFixed(2)}
                         </div>
                       )}
-                      <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '9px' }}>
+                      <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '8.1px' }}>
                         <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>{row.productName}</span>
                         {row.asin !== '—' && (
                           <span className="text-[0.625rem] font-mono px-1.5 py-0.5 rounded" style={{ color: '#F2686C', background: 'rgba(229, 72, 77,0.15)' }}>{row.asin}</span>
@@ -148,7 +148,7 @@ const SuggestionList = ({
                         type="button"
                         onClick={() => onFixNow(row.asin)}
                         className="flex-shrink-0 rounded-lg text-[0.8125rem] font-semibold transition-colors"
-                        style={{ padding: '9px 15px', background: look.bg, color: look.fg }}
+                        style={{ padding: '8.1px 13.5px', background: look.bg, color: look.fg }}
                       >
                         Fix now
                       </button>

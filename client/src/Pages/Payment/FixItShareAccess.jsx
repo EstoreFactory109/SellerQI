@@ -89,12 +89,12 @@ function Progress({ shared }) {
           {i > 0 && (
             <span
               aria-hidden="true"
-              className="absolute right-1/2 top-[15px] h-0.5 w-full -translate-y-1/2"
+              className="absolute right-1/2 top-[13.5px] h-0.5 w-full -translate-y-1/2"
               style={{ background: node.state === 'todo' ? COLORS.border : nodes[i - 1].state === 'done' ? COLORS.good : COLORS.border }}
             />
           )}
           <span
-            className={`relative z-10 flex h-[30px] w-[30px] items-center justify-center rounded-full text-xs font-bold ${node.state === 'current' ? 'motion-safe:animate-pulse' : ''}`}
+            className={`relative z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full text-xs font-bold ${node.state === 'current' ? 'motion-safe:animate-pulse' : ''}`}
             style={
               node.state === 'done'
                 ? { background: COLORS.good, color: '#fff' }
@@ -195,14 +195,14 @@ export default function FixItShareAccess() {
   return (
     <div className="relative min-h-screen overflow-x-hidden" style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}>
 
-      <div className="relative mx-auto max-w-[920px] px-4 pb-48 pt-7 sm:px-6">
+      <div className="relative mx-auto max-w-[828px] px-4 pb-48 pt-7 sm:px-6">
         {/* Brand header: SellerQI × eStore Factory */}
         <header className="mb-7 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={sellerQILogo} alt="SellerQI" className="h-6 w-auto sm:h-7" />
             <span aria-hidden="true" className="text-lg font-light" style={{ color: COLORS.textMuted }}>×</span>
             <span className="flex items-center rounded-lg bg-white px-2.5 py-1.5">
-              <img src={esfLogo} alt="eStore Factory" className="h-[18px] w-auto sm:h-5" />
+              <img src={esfLogo} alt="eStore Factory" className="h-[16.2px] w-auto sm:h-5" />
             </span>
           </div>
           <span
@@ -242,7 +242,7 @@ export default function FixItShareAccess() {
               <h1 className="m-0 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.25rem]">
                 Share your Seller Central access with <span style={{ color: '#F79009' }}>eStore Factory</span>
               </h1>
-              <p className="m-0 mt-3 max-w-[520px] text-[0.9375rem] leading-relaxed sm:text-base" style={{ color: COLORS.textSecondary }}>
+              <p className="m-0 mt-3 max-w-[468px] text-[0.9375rem] leading-relaxed sm:text-base" style={{ color: COLORS.textSecondary }}>
                 It only takes a couple of minutes. Open the page below to get started, then either follow the steps or watch the quick video.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -299,7 +299,7 @@ export default function FixItShareAccess() {
         </section>
 
         {/* Steps or video */}
-        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-[9px] border p-1" style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border }}>
+        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-[10px] border p-1" style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border }}>
           <button type="button" role="tab" aria-selected={tab === 'steps'} onClick={() => setTab('steps')}
             className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[0.875rem] font-semibold transition-colors" style={tabStyle(tab === 'steps')}>
             <ListChecks size={16} aria-hidden="true" /> Follow the steps
@@ -323,7 +323,7 @@ export default function FixItShareAccess() {
               <span aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14, 17, 22,.05) 40%, rgba(14, 17, 22,.55) 100%)' }} />
               <span
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform group-hover:scale-110"
+                className="absolute left-1/2 top-1/2 flex h-[68.4px] w-[68.4px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-transform group-hover:scale-110"
                 style={{ background: BRAND_GRADIENT, boxShadow: '0 0 0 10px rgba(229, 72, 77,.22), 0 16px 36px -8px rgba(229, 72, 77,.8)' }}
               >
                 <span className="ml-1 h-0 w-0" style={{ borderTop: '14px solid transparent', borderBottom: '14px solid transparent', borderLeft: '22px solid #fff' }} />
@@ -410,7 +410,7 @@ export default function FixItShareAccess() {
       {/* Always in reach: tell us when you're done */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-xl" style={{ background: 'rgba(14, 17, 22,.88)', borderColor: COLORS.border }}>
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(247, 144, 9,.7), transparent)' }} />
-        <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[828px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="min-w-0">
             <p className="m-0 text-sm font-semibold">
               {sharedAt ? 'Access already shared' : 'Done all the steps and clicked Authorize?'}

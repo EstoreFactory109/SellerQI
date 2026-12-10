@@ -1170,13 +1170,13 @@ const ProfitabilityDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+    <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       {/* Main Dashboard Container */}
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div className="w-full">
           {/* Header always visible */}
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '10px' }}>
-            <div style={{ background: COLORS.surface, padding: '10px 15px', borderRadius: '5.4px', border: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '9px' }}>
+            <div style={{ background: COLORS.surface, padding: '9px 13.5px', borderRadius: '5.4px', border: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '7.2px' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" style={{ color: COLORS.good }} />
                 <div>
@@ -1185,7 +1185,7 @@ const ProfitabilityDashboard = () => {
                     <div className="relative group">
                       <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: COLORS.textMuted }} />
                       <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: COLORS.surfaceElevated, color: COLORS.textPrimary, width: '256px', border: `1px solid ${COLORS.border}` }}>
+                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: COLORS.surfaceElevated, color: COLORS.textPrimary, width: '230.4px', border: `1px solid ${COLORS.border}` }}>
                           Advanced profitability analysis dashboard that tracks gross and net profit margins by product. Add COGS (Cost of Goods Sold) values to get accurate net profit calculations and identify underperforming products that need optimization.
                         </div>
                         <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: COLORS.surfaceElevated }}></div>
@@ -1219,15 +1219,15 @@ const ProfitabilityDashboard = () => {
 
             {/* COGS completeness banner — persistent, real counts, only shown while some products are missing a cost */}
             {cogsCompletion.total > 0 && cogsCompletion.missing > 0 && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ marginBottom: '10px' }}>
-                <div style={{ background: 'rgba(229, 72, 77,.05)', border: '1px solid rgba(229, 72, 77,.28)', borderRadius: '11.7px', padding: '18px 20px', display: 'flex', alignItems: 'center', gap: '22px' }} className="flex-wrap">
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ marginBottom: '9px' }}>
+                <div style={{ background: 'rgba(229, 72, 77,.05)', border: '1px solid rgba(229, 72, 77,.28)', borderRadius: '10px', padding: '16.2px 18px', display: 'flex', alignItems: 'center', gap: '19.8px' }} className="flex-wrap">
                   <div style={{ flex: 1 }}>
-                    <h3 className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '4px' }}>Add product costs to see true profit</h3>
-                    <p className="text-[0.8125rem]" style={{ color: COLORS.textSecondary, margin: '0 0 12px', maxWidth: '80ch' }}>
+                    <h3 className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '3.6px' }}>Add product costs to see true profit</h3>
+                    <p className="text-[0.8125rem]" style={{ color: COLORS.textSecondary, margin: '0 0 10.8px', maxWidth: '80ch' }}>
                       COGS is what you pay per unit before Amazon. Without it we can show revenue and fees, but not what you keep — so we show &ldquo;Set up&rdquo; rather than a misleading $0.00.
                     </p>
-                    <div className="flex items-center gap-3" style={{ maxWidth: '420px' }}>
-                      <div className="flex-1 rounded-full overflow-hidden" style={{ height: '6px', background: COLORS.border }}>
+                    <div className="flex items-center gap-3" style={{ maxWidth: '378px' }}>
+                      <div className="flex-1 rounded-full overflow-hidden" style={{ height: '5.4px', background: COLORS.border }}>
                         <div
                           className="h-full rounded-full"
                           style={{ width: `${Math.max(1.5, Math.round((cogsCompletion.withCogs / cogsCompletion.total) * 100))}%`, background: COLORS.accent }}
@@ -1246,7 +1246,7 @@ const ProfitabilityDashboard = () => {
                       tabsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
                     className="bb-btn-gray flex-shrink-0 text-[0.8125rem]"
-                    style={{ padding: '10px 16px' }}
+                    style={{ padding: '9px 14.4px' }}
                   >
                     Add costs
                   </button>
@@ -1261,15 +1261,15 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               {/* Show skeleton when loading OR when metricsData is not yet available (initial state) */}
               {(!profitabilityDates.bootstrapped || !queryDates.ready || financeDashLoading || !financeDashFetched || adWindow.waiting) ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} className="animate-pulse h-[116px]" style={{ background: COLORS.surfaceElevated, borderRadius: '7.2px', border: '1px dashed #3A4352', padding: '14px' }}>
-                        <div style={{ background: COLORS.border, height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
-                        <div style={{ background: COLORS.border, height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
+                    <div key={i} className="animate-pulse h-[104.4px]" style={{ background: COLORS.surfaceElevated, borderRadius: '7.2px', border: '1px dashed #3A4352', padding: '12.6px' }}>
+                        <div style={{ background: COLORS.border, height: '12.6px', width: '60%', borderRadius: '3.6px', marginBottom: '7.2px' }}></div>
+                        <div style={{ background: COLORS.border, height: '21.6px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                 </div>
@@ -1289,10 +1289,10 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               {/* Bid Bison's chart card: dashed header rule, bold title with a muted note, grouped columns */}
-              <div className="rounded-[0.6906rem] border overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+              <div className="rounded-[10px] border overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
                 <div className="px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
                   <div className="flex items-center gap-2">
                     <h3 className="m-0 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.0563rem', lineHeight: 1.25 }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
@@ -1302,7 +1302,7 @@ const ProfitabilityDashboard = () => {
                     <div className="relative group">
                       <HelpCircle className="w-4 h-4 cursor-help transition-colors" style={{ color: '#9AA4B2' }} onMouseEnter={(e) => e.target.style.color = '#D5DAE1'} onMouseLeave={(e) => e.target.style.color = '#9AA4B2'} />
                       <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 hidden group-hover:block z-50">
-                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '256px', border: '1px solid #2E3542' }}>
+                        <div className="text-xs rounded-lg py-2 px-3 shadow-lg max-w-xs text-left" style={{ background: '#1B202A', color: '#F8FAFC', width: '230.4px', border: '1px solid #2E3542' }}>
                           Daily comparison of your total sales with what is left of them after Amazon fees and ad spend, before product costs, overhead and reimbursements. Use it to spot profitability trends and seasonal patterns.
                         </div>
                         <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent" style={{ borderTopColor: '#1B202A' }}></div>
@@ -1338,7 +1338,7 @@ const ProfitabilityDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              style={{ marginBottom: '10px' }}
+              style={{ marginBottom: '9px' }}
             >
               <div style={{ background: COLORS.surface, borderRadius: '5.4px', border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
                 <div className="px-4 pt-4 pb-4">
@@ -1411,7 +1411,7 @@ const ProfitabilityDashboard = () => {
             </motion.div>
 
             {/* Bottom Spacer */}
-            <div style={{ width: '100%', height: '20px' }}></div>
+            <div style={{ width: '100%', height: '18px' }}></div>
           </div>
         </div>
     </div>

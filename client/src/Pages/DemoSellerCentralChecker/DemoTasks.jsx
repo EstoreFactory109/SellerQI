@@ -494,10 +494,10 @@ export default function Tasks() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
       {/* Header Section */}
-      <div className='sticky top-0 z-40 w-full' style={{ background: '#151922', borderBottom: '1px solid #2E3542', marginBottom: '10px', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542' }}>
+      <div className='sticky top-0 z-40 w-full' style={{ background: '#151922', borderBottom: '1px solid #2E3542', marginBottom: '9px', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542' }}>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full'>
           <div className='flex items-center gap-2 min-w-0'>
             <AlertTriangle className='w-4 h-4 flex-shrink-0' style={{ color: '#FDB022' }} />
@@ -569,7 +569,7 @@ export default function Tasks() {
       </div>
 
       {/* Filters and Search Section */}
-      <div className='w-full' style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px', padding: '8px 12px' }}>
+      <div className='w-full' style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '9px', padding: '7.2px 10.8px' }}>
         <div className='flex flex-col sm:flex-row gap-2 w-full'>
           {/* Search */}
           <div className='flex-1 min-w-0'>
@@ -625,7 +625,7 @@ export default function Tasks() {
       </div>
 
       {/* Table Section */}
-      <div className='w-full' style={{ marginBottom: '10px' }}>
+      <div className='w-full' style={{ marginBottom: '9px' }}>
         <div className='rounded-lg' style={{ background: '#151922', border: '1px solid #2E3542' }}>
           {/* Google Sheets-like Table */}
           <div className='w-full'>
@@ -633,7 +633,7 @@ export default function Tasks() {
               <thead style={{ background: '#1B202A', borderBottom: '1px solid #2E3542' }}>
                 <tr>
                   <th 
-                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[60px]'
+                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[54px]'
                     onClick={() => handleSort('slNo')}
                     style={{ color: '#9AA4B2' }}
                     onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
@@ -649,7 +649,7 @@ export default function Tasks() {
                     </div>
                   </th>
                   <th 
-                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[200px] max-w-[350px]'
+                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[180px] max-w-[315px]'
                     onClick={() => handleSort('product')}
                     style={{ color: '#9AA4B2' }}
                     onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
@@ -665,7 +665,7 @@ export default function Tasks() {
                     </div>
                   </th>
                   <th 
-                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[130px]'
+                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors min-w-[117px]'
                     onClick={() => handleSort('asin')}
                     style={{ color: '#9AA4B2' }}
                     onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
@@ -681,7 +681,7 @@ export default function Tasks() {
                     </div>
                   </th>
                   <th 
-                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[110px]'
+                    className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide cursor-pointer transition-colors w-[99px]'
                     onClick={() => handleSort('errorCategory')}
                     style={{ color: '#9AA4B2' }}
                     onMouseEnter={(e) => e.target.style.color = '#D5DAE1'}
@@ -715,7 +715,7 @@ export default function Tasks() {
                   <th className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide' style={{ color: '#9AA4B2' }}>
                     How To Solve
                   </th>
-                  <th className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide w-[100px]' style={{ color: '#9AA4B2' }}>
+                  <th className='px-2 py-2 text-left text-[0.625rem] font-medium uppercase tracking-wide w-[90px]' style={{ color: '#9AA4B2' }}>
                     Status
                   </th>
                 </tr>
@@ -733,15 +733,15 @@ export default function Tasks() {
                       onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'}
                       onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                     >
-                      <td className='px-2 py-2 whitespace-nowrap text-[0.6875rem] font-medium w-[60px]' style={{ color: '#F8FAFC' }}>
+                      <td className='px-2 py-2 whitespace-nowrap text-[0.6875rem] font-medium w-[54px]' style={{ color: '#F8FAFC' }}>
                         {item.slNo}
                       </td>
-                      <td className='px-2 py-2 text-[0.6875rem] min-w-[200px] max-w-[350px]' style={{ color: '#F8FAFC' }}>
+                      <td className='px-2 py-2 text-[0.6875rem] min-w-[180px] max-w-[315px]' style={{ color: '#F8FAFC' }}>
                         <div className='whitespace-normal break-words leading-relaxed' title={item.product}>
                           {item.product}
                         </div>
                       </td>
-                      <td className='px-2 py-2 text-[0.6875rem] min-w-[130px]' style={{ color: '#F8FAFC' }}>
+                      <td className='px-2 py-2 text-[0.6875rem] min-w-[117px]' style={{ color: '#F8FAFC' }}>
                         <div className='space-y-0.5'>
                           <div className='flex items-center gap-1'>
                             <span className='text-[0.625rem] font-medium' style={{ color: '#9AA4B2' }}>ASIN:</span>
@@ -755,7 +755,7 @@ export default function Tasks() {
                           )}
                         </div>
                       </td>
-                      <td className='px-2 py-2 whitespace-nowrap w-[110px]'>
+                      <td className='px-2 py-2 whitespace-nowrap w-[99px]'>
                         {(() => {
                           const categoryStyle = getCategoryColor(item.errorCategory);
                           return (
@@ -777,7 +777,7 @@ export default function Tasks() {
                           <FormattedHowToSolve text={item.howToSolve} />
                         </div>
                       </td>
-                                             <td className='px-2 py-2 whitespace-nowrap w-[100px]'>
+                                             <td className='px-2 py-2 whitespace-nowrap w-[90px]'>
                          <div className='flex items-center gap-1.5'>
                            <input
                              type="checkbox"

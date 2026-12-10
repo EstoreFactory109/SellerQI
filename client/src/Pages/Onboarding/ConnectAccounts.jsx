@@ -961,14 +961,14 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <div
           className="inline-flex items-center gap-2"
-          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: '0.75rem', fontWeight: 600, marginBottom: 16 }}
+          style={{ padding: '4.5px 9.9px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: '0.75rem', fontWeight: 600, marginBottom: 14.4 }}
         >
           {onAdsStep ? 'Step 3 of 5 · About 40 seconds' : 'Step 2 of 5 · About 60 seconds'}
         </div>
-        <h1 style={{ margin: '0 0 8px', fontSize: '1.6875rem', lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
+        <h1 style={{ margin: '0 0 7.2px', fontSize: '1.6875rem', lineHeight: '30.6px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
           {onAdsStep ? 'Connect Amazon Ads' : 'Connect your Amazon accounts'}
         </h1>
-        <p style={{ margin: '0 0 22px', fontSize: '0.875rem', lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
+        <p style={{ margin: '0 0 19.8px', fontSize: '0.875rem', lineHeight: '19.8px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
           {onAdsStep
             ? "Same one-click flow you just did, different Amazon service. Ad waste is where most sellers find their first real money — and it's the one thing we can't see through Seller Central."
             : 'Seller Central first, then Amazon Ads. Both use Amazon’s own consent screen, so you never hand us a password.'}
@@ -979,13 +979,13 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
           )}
         </p>
 
-        <div className="flex flex-col" style={{ gap: 12, marginBottom: 18 }}>
+        <div className="flex flex-col" style={{ gap: 10.8, marginBottom: 16.2 }}>
           {/* Seller Central Connection */}
-          <div style={{ border: `1px solid ${isSellerCentralConnected ? 'rgba(18, 183, 106,.28)' : COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, padding: 20 }}>
-            <div className="flex items-start gap-3.5" style={{ marginBottom: 14 }}>
+          <div style={{ border: `1px solid ${isSellerCentralConnected ? 'rgba(18, 183, 106,.28)' : COLORS.border}`, borderRadius: 10, background: COLORS.surface, padding: 18 }}>
+            <div className="flex items-start gap-3.5" style={{ marginBottom: 12.6 }}>
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 9, background: isSellerCentralConnected ? 'rgba(18, 183, 106,.14)' : 'rgba(229, 72, 77,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 10, background: isSellerCentralConnected ? 'rgba(18, 183, 106,.14)' : 'rgba(229, 72, 77,.14)' }}
               >
                 <Store className="w-5 h-5" style={{ color: isSellerCentralConnected ? COLORS.good : '#F2686C' }} />
               </div>
@@ -994,14 +994,14 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary, margin: 0 }}>Amazon Seller Central</h3>
                   <span
                     style={{
-                      padding: '1px 6px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
+                      padding: '1px 5.4px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
                       background: 'rgba(229, 72, 77,.14)', color: '#F2686C',
                     }}
                   >
                     Required
                   </span>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: '0.8125rem', lineHeight: '19px', color: COLORS.textSecondary }}>
+                <p style={{ margin: '3.6px 0 0', fontSize: '0.8125rem', lineHeight: '17.1px', color: COLORS.textSecondary }}>
                   Sales, inventory, listings, FBA fees and account health. Without it every screen stays empty.
                 </p>
               </div>
@@ -1011,9 +1011,9 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               disabled={sellerCentralLoading || !marketplaceConfig || isSellerCentralConnected}
               className="inline-flex items-center justify-center gap-2 transition-colors"
               style={{
-                padding: '11px 18px',
+                padding: '9.9px 16.2px',
                 border: 0,
-                borderRadius: 8.1,
+                borderRadius: 7.2,
                 fontSize: '0.8125rem',
                 fontWeight: 600,
                 background: isSellerCentralConnected ? 'rgba(18, 183, 106,.14)' : (sellerCentralLoading || !marketplaceConfig) ? COLORS.surfaceElevated : COLORS.accent,
@@ -1041,11 +1041,11 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
           </div>
 
           {/* Amazon Ads Connection */}
-          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, padding: 20, opacity: isSpApiConnectedState || checkingSpApi ? 1 : 0.72 }}>
-            <div className="flex items-start gap-3.5" style={{ marginBottom: 14 }}>
+          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, background: COLORS.surface, padding: 18, opacity: isSpApiConnectedState || checkingSpApi ? 1 : 0.72 }}>
+            <div className="flex items-start gap-3.5" style={{ marginBottom: 12.6 }}>
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 9, background: 'rgba(229, 72, 77,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(229, 72, 77,.14)' }}
               >
                 <TrendingUp className="w-5 h-5" style={{ color: '#F2686C' }} />
               </div>
@@ -1054,18 +1054,18 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary, margin: 0 }}>Amazon Ads</h3>
                   <span
                     style={{
-                      padding: '1px 6px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
+                      padding: '1px 5.4px', borderRadius: 4.5, fontSize: '0.625rem', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase',
                       background: 'rgba(229, 72, 77,.14)', color: '#F2686C',
                     }}
                   >
                     Recommended
                   </span>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: '0.8125rem', lineHeight: '19px', color: COLORS.textSecondary }}>
+                <p style={{ margin: '3.6px 0 0', fontSize: '0.8125rem', lineHeight: '17.1px', color: COLORS.textSecondary }}>
                   Campaigns, keywords and search terms — where wasted spend hides.
                 </p>
                 {!isSpApiConnectedState && !checkingSpApi && (
-                  <p style={{ margin: '6px 0 0', fontSize: '0.75rem', fontWeight: 500, color: COLORS.watch }}>
+                  <p style={{ margin: '5.4px 0 0', fontSize: '0.75rem', fontWeight: 500, color: COLORS.watch }}>
                     Connect Seller Central first — Amazon links the two accounts.
                   </p>
                 )}
@@ -1073,11 +1073,11 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
             </div>
 
             {/* Real features that stay unavailable until Ads is connected */}
-            <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 9, background: PANEL_BG, padding: '14px 16px', marginBottom: 14 }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textPrimary, marginBottom: 10 }}>What stays locked without it</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: '8px 20px', fontSize: '0.8125rem', lineHeight: '19px', color: COLORS.textSecondary }}>
+            <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, background: PANEL_BG, padding: '12.6px 14.4px', marginBottom: 12.6 }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textPrimary, marginBottom: 9 }}>What stays locked without it</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: '7.2px 18px', fontSize: '0.8125rem', lineHeight: '17.1px', color: COLORS.textSecondary }}>
                 {['Wasted spend keywords', 'Campaign audit and ACoS', 'Keyword opportunities', 'True net profit (ads are a cost)'].map((f) => (
-                  <div key={f} className="flex" style={{ gap: 9 }}>
+                  <div key={f} className="flex" style={{ gap: 8.1 }}>
                     <span style={{ color: '#4A5363' }}>✕</span>{f}
                   </div>
                 ))}
@@ -1090,9 +1090,9 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                 disabled={amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi}
                 className="inline-flex items-center justify-center gap-2 transition-colors"
                 style={{
-                  padding: '11px 18px',
+                  padding: '9.9px 16.2px',
                   border: 0,
-                  borderRadius: 8.1,
+                  borderRadius: 7.2,
                   fontSize: '0.8125rem',
                   fontWeight: 600,
                   background: (amazonAdsLoading || !marketplaceConfig || !isSpApiConnectedState || checkingSpApi) ? COLORS.surfaceElevated : COLORS.accent,
@@ -1129,8 +1129,8 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   disabled={waitingForAnalysis || amazonAdsLoading}
                   className="bb-btn-gray"
                   style={{
-                    padding: '11px 16px',
-                    borderRadius: 8.1,
+                    padding: '9.9px 14.4px',
+                    borderRadius: 7.2,
                     fontSize: '0.8125rem',
                     cursor: (waitingForAnalysis || amazonAdsLoading) ? 'not-allowed' : 'pointer',
                   }}
@@ -1142,7 +1142,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
           </div>
         </div>
 
-        <div style={{ fontSize: '0.75rem', lineHeight: '18px', color: COLORS.textMuted }}>
+        <div style={{ fontSize: '0.75rem', lineHeight: '16.2px', color: COLORS.textMuted }}>
           Amazon handles the sign-in on its own site — we never see or store your password, and you can revoke access from Seller Central at any time.
         </div>
 
@@ -1152,7 +1152,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center justify-center gap-2"
-            style={{ marginTop: 16, padding: 14, borderRadius: 9.9, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
+            style={{ marginTop: 14.4, padding: 12.6, borderRadius: 10, background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
           >
             <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#F2686C' }} />
             <p style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 500, color: '#F2686C' }}>Starting analysis… Please wait</p>
@@ -1166,7 +1166,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              style={{ marginTop: 16, padding: 14, borderRadius: 9.9, textAlign: 'center', background: 'rgba(18, 183, 106,.1)', border: '1px solid rgba(18, 183, 106,.4)' }}
+              style={{ marginTop: 14.4, padding: 12.6, borderRadius: 10, textAlign: 'center', background: 'rgba(18, 183, 106,.1)', border: '1px solid rgba(18, 183, 106,.4)' }}
             >
               <p style={{ margin: 0, fontSize: '0.8125rem', color: COLORS.good }}>{successMessage}</p>
             </motion.div>
@@ -1180,7 +1180,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              style={{ marginTop: 16, padding: 14, borderRadius: 9.9, textAlign: 'center', background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
+              style={{ marginTop: 14.4, padding: 12.6, borderRadius: 10, textAlign: 'center', background: 'rgba(229, 72, 77,.1)', border: '1px solid rgba(229, 72, 77,.4)' }}
             >
               <p style={{ margin: 0, fontSize: '0.8125rem', color: '#F2686C' }}>{errorMessage}</p>
             </motion.div>
@@ -1188,7 +1188,7 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
         </AnimatePresence>
 
         {/* Navigation Links */}
-        <div style={{ marginTop: 26, paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}>
+        <div style={{ marginTop: 23.4, paddingTop: 18, borderTop: `1px solid ${COLORS.border}` }}>
           <button
             type="button"
             onClick={navigateToLogin}

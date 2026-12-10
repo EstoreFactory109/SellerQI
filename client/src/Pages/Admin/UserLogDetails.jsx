@@ -262,7 +262,7 @@ const AdminUserLogDetails = () => {
 
   if (loading && !stats && !sessions.length) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center" style={{ background: '#0E1116' }}>
+      <div className="min-h-[360px] flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="text-center">
           <div className="bb-spinner mx-auto mb-3" />
           <p className="text-[0.875rem]" style={{ color: '#9AA4B2' }}>Loading user logs...</p>
@@ -273,7 +273,7 @@ const AdminUserLogDetails = () => {
 
   return (
     <div className="bb-con p-4 md:p-6" style={{ background: '#0E1116', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         {/* Header with Back Button */}
         <div className="flex items-center gap-4 mb-4">
           <button
@@ -298,7 +298,7 @@ const AdminUserLogDetails = () => {
         </div>
 
         {/* Main Header */}
-        <div className="bb-con-card" style={{ padding: '14px 18px', marginBottom: '16px' }}>
+        <div className="bb-con-card" style={{ padding: '12.6px 16.2px', marginBottom: '14.4px' }}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-2">
               <Activity className="w-5 h-5" style={{ color: '#F2686C' }} />

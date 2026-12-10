@@ -221,11 +221,11 @@ const Tile = ({ label, tooltip, value, valueColor, hint, children, note }) => (
       {tooltip && <InfoTooltip text={tooltip} position='left' />}
     </div>
     <div className='flex items-baseline gap-2 flex-wrap'>
-      <span className='text-[1.5rem] leading-[30px] font-bold tracking-tight tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : (valueColor || COLORS.textPrimary) }}>{value}</span>
+      <span className='text-[1.5rem] leading-[27px] font-bold tracking-tight tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : (valueColor || COLORS.textPrimary) }}>{value}</span>
       {hint && <span className='text-xs tabular-nums' style={{ color: COLORS.textMuted }}>{hint}</span>}
     </div>
     {children}
-    {note && <div className='text-xs leading-[17px] mt-auto' style={{ color: COLORS.textMuted }}>{note}</div>}
+    {note && <div className='text-xs leading-[15.3px] mt-auto' style={{ color: COLORS.textMuted }}>{note}</div>}
   </div>
 )
 
@@ -362,7 +362,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
           <Lightbulb className='w-4 h-4 flex-none' style={{ color: COLORS.watch }} />
           {x.topFix ? (
             <>
-              <div className='flex-1 min-w-[220px]'>
+              <div className='flex-1 min-w-[198px]'>
                 <div className='text-[0.6875rem] font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Biggest fix here</div>
                 <div className='text-sm font-medium' style={{ color: COLORS.textPrimary }}>{x.topFix.title}</div>
               </div>
@@ -403,7 +403,7 @@ const UsdTotals = ({ totals, windowsDiffer }) => {
   const note = { color: COLORS.textMuted }
   const warn = { color: COLORS.watch }
   const subLine = (field) => (
-    <div className='text-[0.6875rem] leading-[15px] mt-auto break-words' style={note}>{usdBreakdown(totals, field)}</div>
+    <div className='text-[0.6875rem] leading-[13.5px] mt-auto break-words' style={note}>{usdBreakdown(totals, field)}</div>
   )
 
   return (

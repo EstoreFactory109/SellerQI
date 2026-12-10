@@ -17,7 +17,7 @@
   display: grid;
   grid-template-rows: auto;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 9px;
   grid-template-areas: "a" "b" "b" "c" "d" "e" "f" "g";
 }
 

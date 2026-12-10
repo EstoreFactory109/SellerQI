@@ -13,7 +13,7 @@ const Dialog = ({ title, subtitle, onClose, children, footer, wide = false, labe
   return (
     <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/60" role="dialog" aria-modal="true" aria-labelledby={labelId} onClick={onClose}>
       <div
-        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-[0.6906rem] border shadow-2xl max-h-[90vh] flex flex-col`}
+        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-[10px] border shadow-2xl max-h-[90vh] flex flex-col`}
         style={{ background: COLORS.surface, borderColor: COLORS.border }}
         onClick={(e) => e.stopPropagation()}
       >

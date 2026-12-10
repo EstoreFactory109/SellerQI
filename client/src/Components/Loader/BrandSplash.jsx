@@ -16,7 +16,7 @@ const BrandSplash = ({ fullScreen = true, done = false, label = '', text = 'Sell
     role="status"
     aria-live="polite"
     aria-label={`${text} is loading`}
-    style={label ? { flexDirection: 'column', gap: 12 } : undefined}
+    style={label ? { flexDirection: 'column', gap: 10.8 } : undefined}
   >
     <svg viewBox="0 0 680 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <text x="50%" y="50%" dy=".35em" textAnchor="middle">{text}</text>

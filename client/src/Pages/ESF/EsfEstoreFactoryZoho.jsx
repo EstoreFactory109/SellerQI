@@ -11,7 +11,7 @@ import EsfZohoIntegration from '../../Components/ESF/EsfZohoIntegration.jsx';
  */
 const EsfEstoreFactoryZoho = () => (
   <div className="relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
-    <div className="relative max-w-[1600px] w-full">
+    <div className="relative max-w-[1440px] w-full">
       <EsfZohoIntegration />
     </div>
   </div>

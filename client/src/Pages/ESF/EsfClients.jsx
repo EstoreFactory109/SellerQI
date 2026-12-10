@@ -235,7 +235,7 @@ const EsfClients = () => {
 
   return (
     <div className="bb-con relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
-      <div className="relative max-w-[1600px] w-full">
+      <div className="relative max-w-[1440px] w-full">
         {/* Loading State */}
         {loading && (
           <div className="flex items-center justify-center bb-con-card py-20">
@@ -278,7 +278,7 @@ const EsfClients = () => {
         {loginLoadingId &&
           createPortal(
             <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
+              <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[216px]">
                 <div className="w-12 h-12 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
                 <p className="text-gray-200 font-medium">Logging in as client…</p>
                 <p className="text-gray-500 text-sm">Please wait</p>
@@ -328,10 +328,10 @@ const EsfClients = () => {
             {/* Table */}
             <div className="bb-con-card px-5 pt-2 pb-4">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[980px]">
+                <table className="w-full min-w-[882px]">
                   <thead>
                     <tr>
-                      <th className="text-left min-w-[150px]">Client</th>
+                      <th className="text-left min-w-[135px]">Client</th>
                       <th className="text-left">Brand</th>
                       <th className="text-left">Project</th>
                       {showBilling && (
@@ -602,7 +602,7 @@ const EsfClients = () => {
               return createPortal(
                 <div
                   ref={dropdownRef}
-                  className="fixed z-[100] min-w-[180px] w-[180px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
+                  className="fixed z-[100] min-w-[162px] w-[162px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
                   style={{
                     left: dropdownPosition.left,
                     top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - menuHeight - 8)),

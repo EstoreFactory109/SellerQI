@@ -1096,7 +1096,7 @@ const ManageAccounts = () => {
 
   return (
     <div className="bb-con relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
-      <div className="relative max-w-[1600px] w-full">
+      <div className="relative max-w-[1440px] w-full">
           {/* Loading State */}
           {loading && (
             <div className="flex items-center justify-center bb-con-card py-20">
@@ -1125,7 +1125,7 @@ const ManageAccounts = () => {
             const displayName = loggingInUser ? `${loggingInUser.firstName} ${loggingInUser.lastName}` : 'user';
             return (
               <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
+                <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[216px]">
                   <div className="w-12 h-12 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-gray-200 font-medium">Logging in as {displayName}…</p>
                   <p className="text-gray-500 text-sm">Please wait</p>
@@ -1521,7 +1521,7 @@ const ManageAccounts = () => {
             return createPortal(
               <div
                 ref={dropdownRef}
-                className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
+                className="fixed z-[100] min-w-[144px] w-[144px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
                 style={{
                   left: dropdownPosition.left,
                   top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - DROPDOWN_MENU_HEIGHT - 8)),
@@ -1843,8 +1843,8 @@ const ManageAccounts = () => {
                       },
                     };
                     return (
-                      <div className="grid grid-cols-1 md:grid-cols-[minmax(280px,1fr)_minmax(180px,0.7fr)] items-center gap-4 flex-1 min-h-[300px]">
-                        <div className="w-full h-[300px] min-w-0 flex items-center justify-center">
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(280px,1fr)_minmax(180px,0.7fr)] items-center gap-4 flex-1 min-h-[270px]">
+                        <div className="w-full h-[270px] min-w-0 flex items-center justify-center">
                           <Chart
                             options={chartOptions}
                             series={slices.map((s) => s.count)}
@@ -1853,7 +1853,7 @@ const ManageAccounts = () => {
                             height="100%"
                           />
                         </div>
-                        <div className="grid grid-cols-1 gap-1.5 max-h-[220px] sm:max-h-[220px] lg:max-h-[230px] 2xl:max-h-[240px] overflow-y-auto pr-1 min-w-0">
+                        <div className="grid grid-cols-1 gap-1.5 max-h-[198px] sm:max-h-[198px] lg:max-h-[207px] 2xl:max-h-[216px] overflow-y-auto pr-1 min-w-0">
                           {slices.map((slice, index) => {
                             const color = slice.country === 'Unknown' ? '#4A5363' : COUNTRY_PIE_COLORS[index % COUNTRY_PIE_COLORS.length];
                             return (
@@ -1879,10 +1879,10 @@ const ManageAccounts = () => {
               {/* Table */}
               <div className="bb-con-card px-5 pt-2 pb-4">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1060px]">
+                  <table className="w-full min-w-[954px]">
                     <thead>
                       <tr>
-                        <th className="text-left min-w-[150px]">User</th>
+                        <th className="text-left min-w-[135px]">User</th>
                         <th className="text-center">User Type</th>
                         <th className="text-left">Brand</th>
                         <th className="text-center">Status</th>

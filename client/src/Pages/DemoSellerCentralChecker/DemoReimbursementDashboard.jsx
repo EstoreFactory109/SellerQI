@@ -463,16 +463,16 @@ const ReimbursementDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <div className="w-full" style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="min-h-screen" style={{ background: '#0E1116', padding: '9px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <div className="w-full" style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <div>
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ marginBottom: '10px' }}
+            style={{ marginBottom: '9px' }}
           >
-            <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ background: '#151922', padding: '9px 13.5px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '7.2px' }}>
               <div className="flex items-center gap-2">
                 <DollarSign className="w-4 h-4" style={{ color: '#F2686C' }} />
                 <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>
@@ -581,7 +581,7 @@ const ReimbursementDashboard = () => {
           ) : (
           <>
           {/* Summary Boxes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" style={{ gap: '8px', marginBottom: '10px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" style={{ gap: '7.2px', marginBottom: '9px' }}>
             {summaryBoxes.map((box, index) => {
               const Icon = box.icon;
               const colorClasses = {
@@ -600,7 +600,7 @@ const ReimbursementDashboard = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   className="rounded-lg transition-all w-full flex flex-col"
-                  style={{ background: '#151922', border: '1px solid #2E3542', padding: '10px' }}
+                  style={{ background: '#151922', border: '1px solid #2E3542', padding: '9px' }}
                   onMouseEnter={(e) => e.currentTarget.style.borderColor = '#E5484D'}
                   onMouseLeave={(e) => e.currentTarget.style.borderColor = '#2E3542'}
                 >
@@ -626,7 +626,7 @@ const ReimbursementDashboard = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="rounded-lg overflow-hidden"
-              style={{ background: '#151922', border: '1px solid #2E3542', marginBottom: '10px' }}
+              style={{ background: '#151922', border: '1px solid #2E3542', marginBottom: '9px' }}
             >
             {/* Tabs Navigation */}
             <div style={{ borderBottom: '1px solid #2E3542', background: '#1B202A' }}>

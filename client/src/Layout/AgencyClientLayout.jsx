@@ -131,7 +131,7 @@ const AgencyClientLayout = () => {
               <Plus className="w-2.5 h-2.5 text-blue-400 absolute -bottom-0.5 -right-0.5" aria-hidden />
             </div>
           )}
-          <span className="text-sm font-medium text-white truncate max-w-[140px] md:max-w-[200px]" title={decodedAgencyName}>
+          <span className="text-sm font-medium text-white truncate max-w-[126px] md:max-w-[180px]" title={decodedAgencyName}>
             {decodedAgencyName || 'Agency'}
           </span>
         </div>

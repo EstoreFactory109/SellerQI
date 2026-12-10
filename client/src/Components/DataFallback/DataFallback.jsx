@@ -42,11 +42,11 @@ const DataFallback = ({
   const getSizeClasses = () => {
     switch (size) {
       case 'small':
-        return 'min-h-[200px] p-4';
+        return 'min-h-[180px] p-4';
       case 'large':
-        return 'min-h-[500px] p-8';
+        return 'min-h-[450px] p-8';
       default:
-        return 'min-h-[300px] p-6';
+        return 'min-h-[270px] p-6';
     }
   };
 

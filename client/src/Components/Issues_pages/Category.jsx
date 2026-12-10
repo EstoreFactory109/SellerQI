@@ -403,7 +403,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <TrendingUp className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -507,7 +507,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] w-full max-w-lg mx-2 p-5 shadow-xl"
+              className="bg-[#151922] border border-[#2E3542] rounded-[10px] w-full max-w-lg mx-2 p-5 shadow-xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -605,7 +605,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                           <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                           <textarea
                             rows={2}
-                            className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[60px]"
+                            className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[54px]"
                             placeholder={`Bullet point ${idx + 1}`}
                             value={bullet}
                             onChange={(e) => setFixForm(prev => ({
@@ -808,7 +808,7 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
       transition={{ duration: 0.6, delay: 0.1 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <LineChart className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -984,7 +984,7 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6, delay: 0.2 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[10px] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <Box className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
@@ -1179,7 +1179,7 @@ const OptimizationDashboard = () => {
   return (
     <div className="min-h-screen bg-[#0E1116]">
       {/* Header Section */}
-      <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] mb-3">
+      <div className="bg-[#151922] border border-[#2E3542] rounded-[10px] mb-3">
         <div className="px-5 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div className="relative z-10">
@@ -1227,7 +1227,7 @@ const OptimizationDashboard = () => {
               
               <div className="relative" ref={categoryDropdownRef}>
                 <button
-                  className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-2 text-[0.8125rem] min-w-[160px]"
+                  className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-2 text-[0.8125rem] min-w-[144px]"
                   onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
                 >
                   <div className="flex items-center gap-1.5">
@@ -1308,7 +1308,7 @@ const OptimizationDashboard = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
+                  className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
                 >
                   <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                     <Activity className="w-8 h-8 text-[#12B76A]" />
@@ -1330,7 +1330,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <TrendingUp className="w-8 h-8 text-[#12B76A]" />
@@ -1352,7 +1352,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <LineChart className="w-8 h-8 text-[#12B76A]" />
@@ -1373,7 +1373,7 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[10px] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <Box className="w-8 h-8 text-[#12B76A]" />

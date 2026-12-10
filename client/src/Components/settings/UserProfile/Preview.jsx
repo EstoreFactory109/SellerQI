@@ -53,7 +53,7 @@ const [loading, setLoading] = useState(false);
   return (
     <div className='w-full h-full flex items-center justify-center z-[99] fixed top-0 left-0 right-0 bg-black/50'>
 
-      <div className="text-center bg-[#151922] w-[40rem] h-[27rem] flex flex-col justify-center items-center rounded-[0.6906rem] border-[#2E3542] border">
+      <div className="text-center bg-[#151922] w-[40rem] h-[27rem] flex flex-col justify-center items-center rounded-[10px] border-[#2E3542] border">
         <div className="w-[50%] h-[72%] rounded-full bg-[#151922] mx-auto overflow-hidden border-2 border-[#2E3542] shadow-md relative">
           <Cropper
             image={imageSrc}

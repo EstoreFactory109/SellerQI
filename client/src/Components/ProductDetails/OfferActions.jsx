@@ -102,7 +102,7 @@ const OfferActions = ({ sku }) => {
   };
 
   return (
-    <section className="rounded-[0.6906rem] border border-dashed px-4 py-3 mb-4 flex flex-wrap items-center gap-3" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }} aria-label="Offer changes">
+    <section className="rounded-[10px] border border-dashed px-4 py-3 mb-4 flex flex-wrap items-center gap-3" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }} aria-label="Offer changes">
       {changeModal}
       <span className="text-[0.875rem] font-bold mr-auto" style={{ color: COLORS.textPrimary }}>Offer</span>
       {message && <span role="status" className="text-xs" style={{ color: COLORS.good }}>{message}</span>}

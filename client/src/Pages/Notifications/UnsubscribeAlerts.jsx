@@ -51,30 +51,30 @@ const UnsubscribeAlerts = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 16,
+        padding: 14.4,
         background: '#0E1116',
       }}
     >
       <div
         style={{
           width: '100%',
-          maxWidth: 520,
+          maxWidth: 468,
           background: '#151922',
           border: '1px solid #2E3542',
-          borderRadius: '0.6906rem',
-          padding: 24,
+          borderRadius: '10px',
+          padding: 21.6,
           color: '#F8FAFC',
         }}
       >
-        <div style={{ paddingBottom: 16, marginBottom: 18, borderBottom: '1px dashed #3A4352' }}>
-          <h2 style={{ margin: 0, marginBottom: 4, fontSize: '1.0563rem', fontWeight: 700, color: '#F8FAFC' }}>Unsubscribe from alerts</h2>
+        <div style={{ paddingBottom: 14.4, marginBottom: 16.2, borderBottom: '1px dashed #3A4352' }}>
+          <h2 style={{ margin: 0, marginBottom: 3.6, fontSize: '1.0563rem', fontWeight: 700, color: '#F8FAFC' }}>Unsubscribe from alerts</h2>
           <p style={{ margin: 0, color: '#6F7887', fontSize: '0.7719rem', lineHeight: 1.5 }}>
             Enter your account email and we’ll stop sending alerts to you.
           </p>
         </div>
 
         <form onSubmit={onSubmit}>
-          <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem', fontWeight: 600, color: '#D5DAE1' }}>
+          <label style={{ display: 'block', marginBottom: 7.2, fontSize: '0.875rem', fontWeight: 600, color: '#D5DAE1' }}>
             Email
           </label>
           <input
@@ -87,7 +87,7 @@ const UnsubscribeAlerts = () => {
             style={{
               width: '100%',
               height: 40,
-              padding: '0 12px',
+              padding: '0 10.8px',
               fontSize: '0.875rem',
               borderRadius: 7.2,
               border: '1px solid #2E3542',
@@ -105,7 +105,7 @@ const UnsubscribeAlerts = () => {
             disabled={isSubmitting}
             className="hover:!bg-[#DC3E42]"
             style={{
-              marginTop: 14,
+              marginTop: 12.6,
               width: '100%',
               height: 40,
               borderRadius: 7.2,
@@ -133,7 +133,7 @@ const UnsubscribeAlerts = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 16,
+              padding: 14.4,
               zIndex: 9999,
             }}
             onClick={() => {
@@ -143,29 +143,29 @@ const UnsubscribeAlerts = () => {
             <div
               style={{
                 width: '100%',
-                maxWidth: 520,
+                maxWidth: 468,
                 background: '#151922',
                 border: '1px solid #2E3542',
-                borderRadius: '0.6906rem',
-                padding: 20,
+                borderRadius: '10px',
+                padding: 18,
                 color: '#F8FAFC',
                 boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div style={{ fontSize: '1.0563rem', fontWeight: 700, paddingBottom: 12, borderBottom: '1px dashed #3A4352' }}>Confirm unsubscribe</div>
-              <div style={{ marginTop: 12, color: '#D5DAE1', fontSize: '0.875rem', lineHeight: 1.5 }}>
+              <div style={{ fontSize: '1.0563rem', fontWeight: 700, paddingBottom: 10.8, borderBottom: '1px dashed #3A4352' }}>Confirm unsubscribe</div>
+              <div style={{ marginTop: 10.8, color: '#D5DAE1', fontSize: '0.875rem', lineHeight: 1.5 }}>
                 Are you sure you want to unsubscribe <b>{normalizedEmail}</b> from alerts?
               </div>
 
-              <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 9, marginTop: 14.4, justifyContent: 'flex-end' }}>
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setIsConfirmOpen(false)}
                   className="bb-btn-gray"
                   style={{
-                    padding: '9px 16px',
+                    padding: '8.1px 14.4px',
                     cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     fontSize: '0.875rem',
                   }}
@@ -178,7 +178,7 @@ const UnsubscribeAlerts = () => {
                   onClick={onConfirmUnsubscribe}
                   className="hover:!bg-[#DC3E42]"
                   style={{
-                    padding: '9px 16px',
+                    padding: '8.1px 14.4px',
                     borderRadius: 7.2,
                     border: 'none',
                     background: isSubmitting ? 'rgba(229, 72, 77,0.55)' : '#E5484D',
@@ -199,8 +199,8 @@ const UnsubscribeAlerts = () => {
         {status.type !== 'idle' && (
           <div
             style={{
-              marginTop: 16,
-              padding: 12,
+              marginTop: 14.4,
+              padding: 10.8,
               borderRadius: 7.2,
               fontSize: '0.875rem',
               border: `1px dashed ${status.type === 'success' ? 'rgba(18, 183, 106,0.5)' : 'rgba(229, 72, 77,0.5)'}`,

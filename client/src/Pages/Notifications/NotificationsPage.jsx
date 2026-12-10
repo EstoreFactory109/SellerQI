@@ -165,7 +165,7 @@ const NotificationsPage = () => {
 
   return (
     <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1260px', margin: '0 auto' }}>
         <SectionBox>
           <CardHeading
             className="mb-4"
@@ -229,7 +229,7 @@ const NotificationsPage = () => {
                         >
                           <Bell className="w-5 h-5" />
                         </span>
-                        <div className="flex-1 min-w-[220px]">
+                        <div className="flex-1 min-w-[198px]">
                           <h4 className="m-0 text-[1rem] font-semibold" style={{ color: !notification.isRead ? '#F8FAFC' : '#D5DAE1' }}>
                             {getDisplayTitle(notification)}
                           </h4>

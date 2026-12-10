@@ -37,7 +37,7 @@ const AdminTicketMessages = () => {
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
   return (
-    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1440px] mx-auto w-full">
       {error && (
         <ErrorBox message={error} onRetry={fetchData} className="mb-6" />
       )}
@@ -60,13 +60,13 @@ const AdminTicketMessages = () => {
 
           <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px]">
+              <table className="w-full min-w-[540px]">
                 <thead>
                   <tr>
                     <th className="text-left">Topic</th>
                     <th className="text-left">From</th>
                     <th className="text-left">Subject</th>
-                    <th className="text-left max-w-[240px]">Message</th>
+                    <th className="text-left max-w-[216px]">Message</th>
                     <th className="text-left">Date</th>
                   </tr>
                 </thead>
@@ -85,8 +85,8 @@ const AdminTicketMessages = () => {
                         <p className="m-0 text-sm font-bold text-gray-50">{t.name}</p>
                         <p className="m-0 text-xs" style={{ color: '#9AA4B2' }}>{t.email}</p>
                       </td>
-                      <td className="text-sm text-gray-300 max-w-[180px] truncate" title={t.subject}>{t.subject}</td>
-                      <td className="text-sm text-gray-400 max-w-[240px] truncate" title={t.message}>{t.message || '—'}</td>
+                      <td className="text-sm text-gray-300 max-w-[162px] truncate" title={t.subject}>{t.subject}</td>
+                      <td className="text-sm text-gray-400 max-w-[216px] truncate" title={t.message}>{t.message || '—'}</td>
                       <td className="text-xs whitespace-nowrap" style={{ color: '#9AA4B2' }}>{formatDate(t.createdAt)}</td>
                     </tr>
                   ))}

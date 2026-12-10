@@ -71,11 +71,11 @@ const EsfLayout = () => {
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-[260px] max-w-[85vw] lg:max-w-none bb-aside flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-full w-[234px] max-w-[85vw] lg:max-w-none bb-aside flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="flex flex-col h-full w-[260px] shrink-0">
+        <div className="flex flex-col h-full w-[234px] shrink-0">
           <div className="px-5 pb-4">
             <div className="bb-logo-card flex items-center justify-center px-4 py-3.5">
               <img src={sellerQILogo} alt="SellerQI" className="h-8 w-auto object-contain" />
@@ -160,7 +160,7 @@ const EsfLayout = () => {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-[260px]">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-[234px]">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-4 md:px-6 py-4 bg-[#0E1116]/85 backdrop-blur-xl border-b border-white/10">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -178,7 +178,7 @@ const EsfLayout = () => {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className="text-sm font-medium text-gray-300 truncate max-w-[140px] md:max-w-[200px]"
+              className="text-sm font-medium text-gray-300 truncate max-w-[126px] md:max-w-[180px]"
               title={esfUser?.displayName || 'eStore Factory'}
             >
               {esfUser?.displayName || 'eStore Factory'}
