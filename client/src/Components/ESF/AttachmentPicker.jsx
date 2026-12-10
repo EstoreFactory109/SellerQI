@@ -106,7 +106,7 @@ const AttachmentPicker = ({
         <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
                 <label
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors ${styles.trigger} ${
+                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[0.75rem] font-medium transition-colors ${styles.trigger} ${
                         disabled || atLimit ? 'pointer-events-none opacity-40' : ''
                     }`}
                 >
@@ -114,7 +114,7 @@ const AttachmentPicker = ({
                     <input type="file" multiple hidden disabled={disabled || atLimit} onChange={pick} />
                 </label>
                 {/* Said plainly so the limit is known before it is hit, not after. */}
-                <span className={`text-[11.5px] ${styles.meta}`}>
+                <span className={`text-[0.7188rem] ${styles.meta}`}>
                     {files.length > 0 ? `${files.length} of ${max}` : `Up to ${max} files`}
                 </span>
             </div>
@@ -135,16 +135,16 @@ const AttachmentPicker = ({
                                     className="h-9 w-9 shrink-0 rounded object-cover"
                                 />
                             ) : (
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-black/25 text-[15px]">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-black/25 text-[0.9375rem]">
                                     {iconFor(file.type)}
                                 </span>
                             )}
 
                             <span className="flex min-w-0 flex-col">
-                                <span className={`max-w-[170px] truncate text-[12px] ${styles.name}`} title={file.name}>
+                                <span className={`max-w-[170px] truncate text-[0.75rem] ${styles.name}`} title={file.name}>
                                     {file.name}
                                 </span>
-                                <span className={`text-[10.5px] ${styles.meta}`}>{formatBytes(file.size)}</span>
+                                <span className={`text-[0.6563rem] ${styles.meta}`}>{formatBytes(file.size)}</span>
                             </span>
 
                             <button
@@ -152,7 +152,7 @@ const AttachmentPicker = ({
                                 disabled={disabled}
                                 onClick={() => removeAt(i)}
                                 title="Remove"
-                                className={`shrink-0 px-1 text-[15px] leading-none transition-colors ${styles.remove} disabled:opacity-40`}
+                                className={`shrink-0 px-1 text-[0.9375rem] leading-none transition-colors ${styles.remove} disabled:opacity-40`}
                             >
                                 ×
                             </button>

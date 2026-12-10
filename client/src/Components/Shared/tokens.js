@@ -41,7 +41,7 @@ export const getStatusConfig = (status) => STATUS_CONFIG[status] || STATUS_CONFI
 export const TYPOGRAPHY = {
   pageTitle: 'text-2xl font-semibold leading-8 tracking-tight',
   sectionTitle: 'text-lg font-semibold leading-6 tracking-tight',
-  kpiValue: 'text-[30px] leading-9 font-bold tracking-tight tabular-nums',
+  kpiValue: 'text-[1.875rem] leading-9 font-bold tracking-tight tabular-nums',
   cardLabel: 'text-xs font-semibold uppercase tracking-wide',
   body: 'text-sm leading-5',
   caption: 'text-xs leading-4',

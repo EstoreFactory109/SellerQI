@@ -143,13 +143,13 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search clients"
-                    className="w-full bg-transparent text-[13px] text-gray-200 placeholder:text-gray-600 focus:outline-none"
+                    className="w-full bg-transparent text-[0.8125rem] text-gray-200 placeholder:text-gray-600 focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelected(new Set())}
-                  className="bb-btn-gray shrink-0 px-2.5 py-1.5 text-[13px]"
+                  className="bb-btn-gray shrink-0 px-2.5 py-1.5 text-[0.8125rem]"
                 >
                   Clear
                 </button>
@@ -184,7 +184,7 @@ const EsfClientAccessModal = ({ member, onClose, onSaved }) => {
                             {labelFor(client)}
                           </span>
                           {client.brandName && client.brandName !== labelFor(client) && (
-                            <span className="block truncate text-[11px] text-gray-600">{client.brandName}</span>
+                            <span className="block truncate text-[0.6875rem] text-gray-600">{client.brandName}</span>
                           )}
                         </span>
                       </label>

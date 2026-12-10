@@ -236,7 +236,7 @@ const AgencyAnalysingAccount = () => {
           <button
             type="button"
             onClick={handleAddMoreClients}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold text-white bg-[#E5484D] border border-[#E5484D] hover:bg-[#DC3E42] hover:border-[#DC3E42] transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[0.875rem] font-semibold text-white bg-[#E5484D] border border-[#E5484D] hover:bg-[#DC3E42] hover:border-[#DC3E42] transition-colors"
           >
             <UserPlus className="w-4 h-4" />
             Add More Clients

@@ -33,7 +33,7 @@ export const Badge = ({ tone = 'muted', children, className = '', ...rest }) => 
 export const LoadingBlock = ({ label = 'Loading…' }) => (
   <div className="flex items-center justify-center py-16" role="status">
     <div className="bb-spinner" />
-    <span className="ml-3 text-[14px]" style={{ color: '#9AA4B2' }}>{label}</span>
+    <span className="ml-3 text-[0.875rem]" style={{ color: '#9AA4B2' }}>{label}</span>
   </div>
 );
 
@@ -47,7 +47,7 @@ export const ErrorBox = ({ message, onRetry, className = '' }) => (
 
 /** "Nothing here" message in a dashed box. */
 export const EmptyState = ({ children, className = '' }) => (
-  <div className={`bb-con-box text-center py-10 px-4 text-[14px] ${className}`} style={{ color: '#9AA4B2' }}>{children}</div>
+  <div className={`bb-con-box text-center py-10 px-4 text-[0.875rem] ${className}`} style={{ color: '#9AA4B2' }}>{children}</div>
 );
 
 /** Card with Bid Bison's heading: bold title, muted subtitle, dashed rule beneath. */

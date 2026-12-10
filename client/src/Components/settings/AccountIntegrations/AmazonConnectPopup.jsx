@@ -97,7 +97,7 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
           </div>
         </div>
 
-        <h2 className="text-[20px] font-bold text-center mb-1 text-[#F8FAFC]">Connect to Amazon</h2>
+        <h2 className="text-[1.25rem] font-bold text-center mb-1 text-[#F8FAFC]">Connect to Amazon</h2>
         <p className="text-center text-gray-400 text-sm mb-4">Select your country to connect</p>
 
         <form onSubmit={handleSubmit}>

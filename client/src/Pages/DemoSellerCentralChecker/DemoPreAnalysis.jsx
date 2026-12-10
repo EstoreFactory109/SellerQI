@@ -707,7 +707,7 @@ export default function PreAnalysis() {
     <div className="min-h-screen overflow-x-hidden w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         {/* Header Section */}
-        <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+        <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px' }}>
           <div className='flex items-center gap-2'>
             <FileText className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
@@ -724,17 +724,17 @@ export default function PreAnalysis() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            style={{ background: '#151922', borderLeft: '3px solid #E5484D', borderRadius: '6px', padding: '10px 12px', marginBottom: '10px', border: '1px solid #2E3542' }}
+            style={{ background: '#151922', borderLeft: '3px solid #E5484D', borderRadius: '5.4px', padding: '10px 12px', marginBottom: '10px', border: '1px solid #2E3542' }}
           >
             <div className="flex items-start gap-2">
               <Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
               <div className="flex-1">
                 <h3 className="font-semibold text-xs mb-1" style={{ color: '#F8FAFC' }}>What is Listing Analyzer?</h3>
-                <p className="text-[11px] leading-relaxed mb-2" style={{ color: '#9AA4B2' }}>
+                <p className="text-[0.6875rem] leading-relaxed mb-2" style={{ color: '#9AA4B2' }}>
                   Listing Analyzer helps you identify potential ranking issues before listing your product on Amazon. 
                   Fill in any product details below, and we'll instantly analyze them for common ranking errors and optimization opportunities.
                 </p>
-                <div className="flex items-center gap-1.5 text-[10px] font-medium" style={{ color: '#F2686C' }}>
+                <div className="flex items-center gap-1.5 text-[0.625rem] font-medium" style={{ color: '#F2686C' }}>
                   <div className="w-1 h-1 rounded-full" style={{ background: '#E5484D' }}></div>
                   <span>Fill at least one field to get started</span>
                 </div>
@@ -748,7 +748,7 @@ export default function PreAnalysis() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             onSubmit={handleSubmit}
-            style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}
+            style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}
             className="space-y-4"
           >
         {/* Product Title */}
@@ -775,11 +775,11 @@ export default function PreAnalysis() {
               onBlur={(e) => e.target.style.borderColor = errors.product_title ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
+              <p className="text-[0.625rem] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.product_title.length} characters
               </p>
               {errors.product_title && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
+                <p className="text-[0.625rem] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.product_title}
                 </p>
@@ -811,11 +811,11 @@ export default function PreAnalysis() {
               onBlur={(e) => e.target.style.borderColor = errors.backendKeywords ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
+              <p className="text-[0.625rem] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.backendKeywords.length} characters
               </p>
               {errors.backendKeywords && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
+                <p className="text-[0.625rem] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.backendKeywords}
                 </p>
@@ -825,8 +825,8 @@ export default function PreAnalysis() {
               <div className="flex items-start gap-1.5">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                 <div>
-                  <p className="text-[10px] font-semibold mb-0.5" style={{ color: '#F8FAFC' }}>Pro Tip</p>
-                  <p className="text-[10px] leading-relaxed" style={{ color: '#9AA4B2' }}>
+                  <p className="text-[0.625rem] font-semibold mb-0.5" style={{ color: '#F8FAFC' }}>Pro Tip</p>
+                  <p className="text-[0.625rem] leading-relaxed" style={{ color: '#9AA4B2' }}>
                     Include synonyms, alternate terms, and relevant keywords. Each word should be unique (no duplicates) for maximum effectiveness.
                   </p>
                 </div>
@@ -845,14 +845,14 @@ export default function PreAnalysis() {
             {form.about_product.map((bullet, index) => (
               <div key={index} className="relative group">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[11px] font-semibold" style={{ color: '#F8FAFC' }}>
+                  <label className="block text-[0.6875rem] font-semibold" style={{ color: '#F8FAFC' }}>
                     Bullet Point {index + 1}
                   </label>
                   {form.about_product.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeBulletPoint(index)}
-                      className="text-[10px] font-medium px-2 py-1 rounded transition-colors"
+                      className="text-[0.625rem] font-medium px-2 py-1 rounded transition-colors"
                       style={{ color: '#F2686C' }}
                       onMouseEnter={(e) => e.target.style.background = 'rgba(242, 104, 108, 0.2)'}
                       onMouseLeave={(e) => e.target.style.background = 'transparent'}
@@ -875,7 +875,7 @@ export default function PreAnalysis() {
                   onFocus={(e) => e.target.style.borderColor = '#E5484D'}
                   onBlur={(e) => e.target.style.borderColor = '#2E3542'}
                 />
-                <p className="text-[10px] font-medium mt-1" style={{ color: '#9AA4B2' }}>
+                <p className="text-[0.625rem] font-medium mt-1" style={{ color: '#9AA4B2' }}>
                   {bullet.length} characters
                 </p>
               </div>
@@ -929,11 +929,11 @@ export default function PreAnalysis() {
               onBlur={(e) => e.target.style.borderColor = errors.product_description ? '#F2686C' : '#2E3542'}
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium" style={{ color: '#9AA4B2' }}>
+              <p className="text-[0.625rem] font-medium" style={{ color: '#9AA4B2' }}>
                 {form.product_description.length} characters
               </p>
               {errors.product_description && (
-                <p className="text-[10px] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
+                <p className="text-[0.625rem] font-medium flex items-center gap-1" style={{ color: '#F2686C' }}>
                   <AlertCircle className="w-3 h-3" />
                   {errors.product_description}
                 </p>
@@ -954,7 +954,7 @@ export default function PreAnalysis() {
               <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
               <div>
                 <h4 className="font-semibold text-xs mb-0.5" style={{ color: '#F2686C' }}>Validation Error</h4>
-                <p className="text-[11px]" style={{ color: '#F2686C' }}>{errors.general}</p>
+                <p className="text-[0.6875rem]" style={{ color: '#F2686C' }}>{errors.general}</p>
               </div>
             </div>
           </motion.div>

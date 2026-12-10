@@ -511,8 +511,8 @@ export default function PlansAndBilling() {
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="m-0 font-bold text-[16px] text-[#F8FAFC]">Payment Failed</p>
-                  <p className="m-0 text-[13px] text-[#D5DAE1]">
+                  <p className="m-0 font-bold text-[1rem] text-[#F8FAFC]">Payment Failed</p>
+                  <p className="m-0 text-[0.8125rem] text-[#D5DAE1]">
                     Your last payment was unsuccessful. Please update your payment method to avoid losing access to Pro features.
                   </p>
                 </div>
@@ -572,7 +572,7 @@ export default function PlansAndBilling() {
           className="bbs-section"
         >
           <div className="text-center mb-5">
-            <h2 className="bbs-section-title" style={{ fontSize: 22 }}>Upgrade Your Experience</h2>
+            <h2 className="bbs-section-title" style={{ fontSize: '1.375rem' }}>Upgrade Your Experience</h2>
             <p className="bbs-section-sub" style={{ marginBottom: 0 }}>Choose the plan that fits your business needs</p>
           </div>
 
@@ -591,8 +591,8 @@ export default function PlansAndBilling() {
                       <Zap className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-1 mt-0">Try 7 days for Free</h3>
-                      <p className="m-0 text-[14px] text-[#9AA4B2]">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
+                      <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-1 mt-0">Try 7 days for Free</h3>
+                      <p className="m-0 text-[0.875rem] text-[#9AA4B2]">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
                     </div>
                   </div>
                   <button
@@ -677,7 +677,7 @@ export default function PlansAndBilling() {
                       <button
                         onClick={() => navigate('/seller-central-checker/settings?tab=support')}
                         className="bbs-btn bbs-btn-primary w-full"
-                        style={{ padding: '11px 16px', fontSize: 14 }}
+                        style={{ padding: '11px 16px', fontSize: '0.875rem' }}
                       >
                         <Mail className="w-4 h-4" />
                         <span>Let's Talk</span>
@@ -694,7 +694,7 @@ export default function PlansAndBilling() {
                             ? 'bbs-btn-primary'
                             : 'bbs-btn-gray'
                         }`}
-                        style={{ padding: '11px 16px', fontSize: 14 }}
+                        style={{ padding: '11px 16px', fontSize: '0.875rem' }}
                       >
                         {loading[planKey] ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -755,7 +755,7 @@ export default function PlansAndBilling() {
                     </button>
 
                     {/* Tooltip */}
-                    <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#242A35] border border-[#3A4352] text-[#F8FAFC] text-[12px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                    <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#242A35] border border-[#3A4352] text-[#F8FAFC] text-[0.75rem] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
                       This will immediately downgrade you to LITE plan
                     </div>
                   </div>
@@ -773,7 +773,7 @@ export default function PlansAndBilling() {
                         <span className="bbs-meta-label">
                           {isTrialingSubscription ? 'Trial Ends' : 'Next Billing Date'}
                         </span>
-                        <span className="bbs-meta-value" style={{ fontSize: 14 }}>
+                        <span className="bbs-meta-value" style={{ fontSize: '0.875rem' }}>
                           {userSubscription?.nextBillingDate 
                             ? new Date(userSubscription.nextBillingDate).toLocaleDateString('en-US', {
                                 year: 'numeric',
@@ -809,7 +809,7 @@ export default function PlansAndBilling() {
                           }`}></div>
                           <span className={`bbs-meta-value ${
                             userSubscription?.paymentStatus === 'paid' ? '!text-[#12B76A]' : '!text-[#2E90FA]'
-                          }`} style={{ fontSize: 14 }}>
+                          }`} style={{ fontSize: '0.875rem' }}>
                             {isTrialingSubscription ? 'TRIALING' : (userSubscription?.paymentStatus?.toUpperCase() || 'ACTIVE')}
                           </span>
                         </div>
@@ -824,10 +824,10 @@ export default function PlansAndBilling() {
                       </div>
                       <div>
                         <span className="bbs-meta-label">Current Plan</span>
-                        <span className="bbs-meta-value" style={{ fontSize: 14 }}>
+                        <span className="bbs-meta-value" style={{ fontSize: '0.875rem' }}>
                           {plans[billingPlanKey].displayName}
                         </span>
-                        <span className="text-[12px] text-[#9AA4B2]">
+                        <span className="text-[0.75rem] text-[#9AA4B2]">
                           ${plans[billingPlanKey].price}/month
                         </span>
                       </div>
@@ -871,7 +871,7 @@ export default function PlansAndBilling() {
             ) : paymentHistory.length === 0 ? (
               <div className="bbs-empty">
                 <History className="w-7 h-7 text-[#6F7887] mx-auto" />
-                <h4 className="bbs-empty-title" style={{ fontSize: 16 }}>No Payment History</h4>
+                <h4 className="bbs-empty-title" style={{ fontSize: '1rem' }}>No Payment History</h4>
                 <p className="bbs-empty-text">You haven't made any payments yet. Payment history will appear here once you upgrade to a paid plan.</p>
               </div>
             ) : (
@@ -896,7 +896,7 @@ export default function PlansAndBilling() {
                         {formatDate(payment.paymentDate)}
                       </div>
                       {payment.stripePaymentIntentId && (
-                        <div className="text-[12px] text-[#6F7887] mt-0.5">
+                        <div className="text-[0.75rem] text-[#6F7887] mt-0.5">
                           ID: {payment.stripePaymentIntentId.slice(-8)}
                         </div>
                       )}
@@ -904,7 +904,7 @@ export default function PlansAndBilling() {
 
                     <div className="text-right flex items-center gap-4">
                       <div>
-                        <div className="text-[16px] font-bold text-[#F8FAFC] mb-1">
+                        <div className="text-[1rem] font-bold text-[#F8FAFC] mb-1">
                           {formatAmount(payment.amount, payment.currency)}
                         </div>
                         <span className={getStatusColor(payment.status)}>
@@ -935,7 +935,7 @@ export default function PlansAndBilling() {
                       <span>Show More Payments</span>
                       <ChevronDown className="w-4 h-4" />
                     </button>
-                    <p className="text-[13px] text-[#9AA4B2] mt-2 mb-0">
+                    <p className="text-[0.8125rem] text-[#9AA4B2] mt-2 mb-0">
                       Showing {visiblePayments} of {paymentHistory.length} payments
                     </p>
                   </div>
@@ -947,7 +947,7 @@ export default function PlansAndBilling() {
                     <button
                       onClick={() => setVisiblePayments(5)}
                       className="bbs-btn-link"
-                      style={{ fontSize: 13 }}
+                      style={{ fontSize: '0.8125rem' }}
                     >
                       Show Less
                     </button>
@@ -972,7 +972,7 @@ export default function PlansAndBilling() {
                 <MessageCircle className="w-6 h-6" />
               </div>
               
-              <h3 className="bbs-section-title" style={{ fontSize: 22 }}>Need Help with Your Plan?</h3>
+              <h3 className="bbs-section-title" style={{ fontSize: '1.375rem' }}>Need Help with Your Plan?</h3>
               <p className="bbs-section-sub" style={{ maxWidth: 520, margin: '0 auto 16px' }}>
                 Our dedicated support team is here to help you choose the right plan and answer any billing questions.
               </p>
@@ -980,7 +980,7 @@ export default function PlansAndBilling() {
               <button 
                 onClick={() => navigate('/seller-central-checker/settings?tab=support')}
                 className="bbs-btn bbs-btn-primary"
-                style={{ padding: '11px 24px', fontSize: 14 }}
+                style={{ padding: '11px 24px', fontSize: '0.875rem' }}
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Contact Support</span>

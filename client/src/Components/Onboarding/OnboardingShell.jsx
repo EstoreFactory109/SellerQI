@@ -56,7 +56,7 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
                 height: 36,
                 borderRadius: '50%',
                 border: '2px solid',
-                fontSize: 13,
+                fontSize: '0.8125rem',
                 fontWeight: 600,
                 position: 'relative',
                 zIndex: 1,
@@ -69,7 +69,7 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
             <div
               className="whitespace-nowrap"
               style={{
-                fontSize: 11,
+                fontSize: '0.6875rem',
                 marginTop: 7,
                 fontWeight: current || done ? 600 : 500,
                 transition: 'color .3s',
@@ -82,12 +82,12 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
           {i < steps.length - 1 && (
             <div
               className="flex-1"
-              style={{ height: 2, borderRadius: 2, background: COLORS.border, margin: '17px 6px 0', overflow: 'hidden' }}
+              style={{ height: 2, borderRadius: 1.8, background: COLORS.border, margin: '17px 6px 0', overflow: 'hidden' }}
             >
               <div
                 style={{
                   height: '100%',
-                  borderRadius: 2,
+                  borderRadius: 1.8,
                   background: COLORS.good,
                   transform: done ? 'scaleX(1)' : 'scaleX(0)',
                   transformOrigin: 'left',
@@ -194,21 +194,21 @@ const OnboardingShell = ({
         <div className="flex items-center gap-2.5">
           <div
             className="flex items-center justify-center flex-shrink-0"
-            style={{ width: 30, height: 30, borderRadius: 8, background: COLORS.accent, fontSize: 15, fontWeight: 700, color: '#fff' }}
+            style={{ width: 30, height: 30, borderRadius: 7.2, background: COLORS.accent, fontSize: '0.9375rem', fontWeight: 700, color: '#fff' }}
           >
             Q
           </div>
-          <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em' }}>SellerQI</div>
+          <div style={{ fontSize: '1.0625rem', fontWeight: 600, letterSpacing: '-0.01em' }}>SellerQI</div>
         </div>
 
         <div className="flex flex-col" style={{ gap: '22px', flex: 1, minHeight: 0 }}>
           <div>
             <div className="flex items-baseline justify-between" style={{ marginBottom: 9 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Step {idx + 1} of {steps.length}</span>
-              <span style={{ fontSize: 12, color: COLORS.textMuted }}>{TIME_LEFT_LABELS[idx]}</span>
+              <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Step {idx + 1} of {steps.length}</span>
+              <span style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>{TIME_LEFT_LABELS[idx]}</span>
             </div>
-            <div style={{ height: 6, borderRadius: 4, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
-              <div style={{ height: '100%', borderRadius: 4, background: COLORS.accent, transition: 'width .45s ease', width: progressWidth }} />
+            <div style={{ height: 6, borderRadius: 3.6, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
+              <div style={{ height: '100%', borderRadius: 3.6, background: COLORS.accent, transition: 'width .45s ease', width: progressWidth }} />
             </div>
           </div>
 
@@ -232,28 +232,28 @@ const OnboardingShell = ({
                   style={{
                     gap: 13,
                     padding: '11px 12px',
-                    borderRadius: 10,
+                    borderRadius: 9,
                     background: current ? 'rgba(229, 72, 77,.10)' : 'transparent',
                     border: `1px solid ${current ? 'rgba(229, 72, 77,.3)' : 'transparent'}`,
                   }}
                 >
                   <div
                     className="flex-none flex items-center justify-center"
-                    style={{ width: 24, height: 24, borderRadius: 999, fontSize: 12, fontWeight: 700, ...dotStyle }}
+                    style={{ width: 24, height: 24, borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, ...dotStyle }}
                   >
                     {done ? '✓' : skipped ? '–' : stepNo}
                   </div>
                   <div className="flex-1 min-w-0" style={{ paddingTop: 1 }}>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span style={{ fontSize: 13, fontWeight: 500, color: current || done ? COLORS.textPrimary : COLORS.textSecondary }}>
+                      <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: current || done ? COLORS.textPrimary : COLORS.textSecondary }}>
                         {s.label}
                       </span>
                       {s.tag && !done && (
                         <span
                           style={{
                             padding: '1px 6px',
-                            borderRadius: 5,
-                            fontSize: 10,
+                            borderRadius: 4.5,
+                            fontSize: '0.625rem',
                             fontWeight: 700,
                             letterSpacing: '.04em',
                             textTransform: 'uppercase',
@@ -265,25 +265,25 @@ const OnboardingShell = ({
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 12, lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
+                    <div style={{ fontSize: '0.75rem', lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{s.sub}</div>
                   </div>
-                  <div className="flex-none" style={{ fontSize: 11, color: '#4A5363', paddingTop: 2 }}>{s.time}</div>
+                  <div className="flex-none" style={{ fontSize: '0.6875rem', color: '#4A5363', paddingTop: 2 }}>{s.time}</div>
                 </div>
               );
             })}
           </div>
 
-          <div style={{ marginTop: 'auto', padding: '14px 15px', border: `1px solid ${COLORS.border}`, borderRadius: 11, background: PANEL_BG }}>
-            <div className="flex items-center gap-2" style={{ fontSize: 12, fontWeight: 600, marginBottom: 5 }}>
+          <div style={{ marginTop: 'auto', padding: '14px 15px', border: `1px solid ${COLORS.border}`, borderRadius: 9.9, background: PANEL_BG }}>
+            <div className="flex items-center gap-2" style={{ fontSize: '0.75rem', fontWeight: 600, marginBottom: 5 }}>
               <span style={{ color: COLORS.good }}>◷</span>Your progress is saved
             </div>
-            <div style={{ fontSize: 12, lineHeight: '18px', color: COLORS.textMuted }}>
+            <div style={{ fontSize: '0.75rem', lineHeight: '18px', color: COLORS.textMuted }}>
               Close this tab and pick up right where you left off. Nothing is lost.
             </div>
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: '#4A5363' }}>Amazon-approved SP-API developer</div>
+        <div style={{ fontSize: '0.6875rem', color: '#4A5363' }}>Amazon-approved SP-API developer</div>
       </aside>
 
       <main

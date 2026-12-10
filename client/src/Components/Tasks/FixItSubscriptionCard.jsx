@@ -79,19 +79,19 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
     <div
       role="region"
       aria-label={`Your Fix it ${packageName} subscription${where ? ` for ${where}` : ''}`}
-      className="mb-3 rounded-[0.85rem] border px-4 py-3 flex flex-wrap items-center gap-3"
+      className="mb-3 rounded-[0.6906rem] border px-4 py-3 flex flex-wrap items-center gap-3"
       style={{ borderColor: COLORS.border, background: COLORS.surface }}
     >
       <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(229, 72, 77,.12)' }}>
         <Wrench size={16} style={{ color: COLORS.accent }} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="m-0 text-[15px] font-bold" style={{ color: COLORS.textPrimary }}>
+        <p className="m-0 text-[0.9375rem] font-bold" style={{ color: COLORS.textPrimary }}>
           Fix it {packageName}{where && ` · ${where}`}: {tasks} tasks a month, ${priceUsd}/month
           {monthsPaid > 0 && <span className="font-normal" style={{ color: COLORS.textMuted }}> · month {monthsPaid}</span>}
         </p>
-        <p className="m-0 mt-0.5 text-[13px]" style={{ color: status === 'past_due' || status === 'unpaid' ? COLORS.watch : COLORS.textSecondary }}>{line}</p>
-        {error && <p role="status" className="m-0 mt-1 text-[13px]" style={{ color: COLORS.fix }}>{error}</p>}
+        <p className="m-0 mt-0.5 text-[0.8125rem]" style={{ color: status === 'past_due' || status === 'unpaid' ? COLORS.watch : COLORS.textSecondary }}>{line}</p>
+        {error && <p role="status" className="m-0 mt-1 text-[0.8125rem]" style={{ color: COLORS.fix }}>{error}</p>}
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
@@ -99,7 +99,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
           type="button"
           onClick={() => act('card', () => stripeService.openFixItBillingPortal(id))}
           disabled={!!busy}
-          className="bb-btn-gray px-3.5 py-2 text-[13px]"
+          className="bb-btn-gray px-3.5 py-2 text-[0.8125rem]"
         >
           {busy === 'card' ? <Loader2 size={14} className="animate-spin" /> : 'Update card'}
         </button>
@@ -108,19 +108,19 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
             type="button"
             onClick={() => act('resume', () => stripeService.resumeFixItSubscription(id))}
             disabled={!!busy}
-            className="px-3.5 py-2 rounded-lg text-[13px] font-semibold disabled:opacity-50 transition-colors hover:!bg-[#DC3E42]"
+            className="px-3.5 py-2 rounded-lg text-[0.8125rem] font-semibold disabled:opacity-50 transition-colors hover:!bg-[#DC3E42]"
             style={{ background: COLORS.accent, color: '#fff' }}
           >
             {busy === 'resume' ? <Loader2 size={14} className="animate-spin" /> : 'Keep my subscription'}
           </button>
         ) : confirming ? (
           <>
-            <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>Stop after {until}?</span>
+            <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>Stop after {until}?</span>
             <button
               type="button"
               onClick={() => act('cancel', () => stripeService.cancelFixItSubscription(id))}
               disabled={!!busy}
-              className="px-3.5 py-2 rounded-lg text-[13px] font-semibold disabled:opacity-50 transition-colors hover:!bg-[#DC3E42]"
+              className="px-3.5 py-2 rounded-lg text-[0.8125rem] font-semibold disabled:opacity-50 transition-colors hover:!bg-[#DC3E42]"
               style={{ background: COLORS.fix, color: '#fff' }}
             >
               {busy === 'cancel' ? <Loader2 size={14} className="animate-spin" /> : 'Yes, cancel'}
@@ -128,7 +128,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="bb-btn-gray px-3.5 py-2 text-[13px]"
+              className="bb-btn-gray px-3.5 py-2 text-[0.8125rem]"
             >
               No
             </button>
@@ -137,7 +137,7 @@ export default function FixItSubscriptionCard({ subscription, onChange }) {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="bb-btn-gray px-3.5 py-2 text-[13px]"
+            className="bb-btn-gray px-3.5 py-2 text-[0.8125rem]"
           >
             Cancel subscription
           </button>

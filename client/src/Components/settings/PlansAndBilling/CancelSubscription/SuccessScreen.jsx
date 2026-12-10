@@ -16,7 +16,7 @@ export default function SuccessScreen({ onReturnToDashboard }) {
       <button
         type="button"
         onClick={onReturnToDashboard}
-        className="w-full py-2.5 px-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white rounded-lg text-[14px] font-semibold transition-colors mt-2"
+        className="w-full py-2.5 px-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white rounded-lg text-[0.875rem] font-semibold transition-colors mt-2"
       >
         Return to Dashboard
       </button>

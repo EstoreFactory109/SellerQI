@@ -147,7 +147,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const value = percentChange !== null && percentChange !== undefined ? percentChange : delta;
     
     if (value === null || value === undefined) {
-        return <span className="text-[10px] text-gray-500">New</span>;
+        return <span className="text-[0.625rem] text-gray-500">New</span>;
     }
     
     const isPositive = value > 0;
@@ -170,7 +170,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const prefix = isPositive ? '+' : isNegative ? '-' : '';
     
     return (
-        <span className={`inline-flex items-center gap-0.5 text-[10px] ${colorClass}`}>
+        <span className={`inline-flex items-center gap-0.5 text-[0.625rem] ${colorClass}`}>
             {isPositive && <ArrowUpRight className="w-2.5 h-2.5" />}
             {isNegative && <ArrowDownRight className="w-2.5 h-2.5" />}
             {isNeutral && <Minus className="w-2.5 h-2.5" />}
@@ -1826,7 +1826,7 @@ const Dashboard = () => {
                                                             positiveIsGood={true}
                                                         />
                                                     )}
-                                                    <span className="text-[9px] text-gray-500 mt-0.5">
+                                                    <span className="text-[0.5625rem] text-gray-500 mt-0.5">
                                                         {updatedProduct.comparison.type === 'wow' ? 'vs last week' : 'vs last month'}
                                                     </span>
                                                 </div>
@@ -1850,7 +1850,7 @@ const Dashboard = () => {
                                                             positiveIsGood={true}
                                                         />
                                                     )}
-                                                    <span className="text-[9px] text-gray-500 mt-0.5">
+                                                    <span className="text-[0.5625rem] text-gray-500 mt-0.5">
                                                         {updatedProduct.comparison.type === 'wow' ? 'vs last week' : 'vs last month'}
                                                     </span>
                                                 </div>
@@ -1914,10 +1914,10 @@ const Dashboard = () => {
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
-                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: 9 }} axisLine={{ stroke: '#2E3542' }} />
-                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: 9 }} axisLine={{ stroke: '#2E3542' }} tickFormatter={(v) => formatYAxisCurrency(v, currency)} />
+                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: '0.5625rem' }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: '0.5625rem' }} axisLine={{ stroke: '#2E3542' }} tickFormatter={(v) => formatYAxisCurrency(v, currency)} />
                                                         <Tooltip 
-                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '6px' }}
+                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '5.4px' }}
                                                             formatter={(value) => [formatCurrencyWithLocale(value ?? 0, currency), 'Sales']}
                                                         />
                                                         <Line type="monotone" dataKey="sales" stroke="#12B76A" strokeWidth={2} dot={{ fill: '#12B76A', r: 3 }} />
@@ -1937,10 +1937,10 @@ const Dashboard = () => {
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
-                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: 9 }} axisLine={{ stroke: '#2E3542' }} />
-                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: 9 }} axisLine={{ stroke: '#2E3542' }} tickFormatter={(v) => `${v}%`} />
+                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: '0.5625rem' }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: '0.5625rem' }} axisLine={{ stroke: '#2E3542' }} tickFormatter={(v) => `${v}%`} />
                                                         <Tooltip 
-                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '6px' }}
+                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '5.4px' }}
                                                             formatter={(value) => [`${value?.toFixed(1) || 0}%`, 'Conversion']}
                                                         />
                                                         <Line type="monotone" dataKey="conversionRate" stroke="#F79009" strokeWidth={2} dot={{ fill: '#F79009', r: 3 }} />
@@ -1963,10 +1963,10 @@ const Dashboard = () => {
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
-                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: 10 }} axisLine={{ stroke: '#2E3542' }} />
-                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: 10 }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: '0.625rem' }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: '0.625rem' }} axisLine={{ stroke: '#2E3542' }} />
                                                         <Tooltip 
-                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '6px' }}
+                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '5.4px' }}
                                                             formatter={(value) => [value?.toLocaleString() ?? 0, 'Sessions']}
                                                         />
                                                         <Line type="monotone" dataKey="sessions" name="Sessions" stroke="#E5484D" strokeWidth={2} dot={{ fill: '#E5484D', r: 3 }} />
@@ -1985,10 +1985,10 @@ const Dashboard = () => {
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
-                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: 10 }} axisLine={{ stroke: '#2E3542' }} />
-                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: 10 }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <XAxis dataKey="displayDate" tick={{ fill: '#9AA4B2', fontSize: '0.625rem' }} axisLine={{ stroke: '#2E3542' }} />
+                                                        <YAxis tick={{ fill: '#9AA4B2', fontSize: '0.625rem' }} axisLine={{ stroke: '#2E3542' }} />
                                                         <Tooltip 
-                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '6px' }}
+                                                            contentStyle={{ backgroundColor: '#1B202A', border: '1px solid #2E3542', borderRadius: '5.4px' }}
                                                             formatter={(value) => [value?.toLocaleString() ?? 0, 'Page Views']}
                                                         />
                                                         <Line type="monotone" dataKey="pageViews" name="Page Views" stroke="#8992d4" strokeWidth={2} dot={{ fill: '#8992d4', r: 3 }} />
@@ -2146,7 +2146,7 @@ const Dashboard = () => {
                                                         <td className="py-2 px-2 align-middle">
                                                             {row.isFixed ? (
                                                                 <div className="flex items-center justify-center">
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[0.6875rem] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                                                                     <CheckCircle className="w-3 h-3" />
                                                                     Applied
                                                                     </span>
@@ -2155,10 +2155,10 @@ const Dashboard = () => {
                                                                 <div className="flex items-center justify-center">
                                                                     <button
                                                                         type="button"
-                                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold text-white bg-blue-600 border border-blue-500/60 hover:bg-blue-500 active:bg-blue-600 active:translate-y-[0.5px] transition-[background-color,border-color,transform] focus:outline-none focus:ring-2 focus:ring-blue-400/40"
+                                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[0.6875rem] font-semibold text-white bg-blue-600 border border-blue-500/60 hover:bg-blue-500 active:bg-blue-600 active:translate-y-[0.5px] transition-[background-color,border-color,transform] focus:outline-none focus:ring-2 focus:ring-blue-400/40"
                                                                         onClick={() => setShowTryFreeTrialPopup(true)}
                                                                     >
-                                                                        <span className="text-[12px] leading-none text-white" aria-hidden>✓</span>
+                                                                        <span className="text-[0.75rem] leading-none text-white" aria-hidden>✓</span>
                                                                         Fix it
                                                                     </button>
                                                                 </div>
@@ -2336,13 +2336,13 @@ const Dashboard = () => {
                                                         />
                                                         {titleSuggestions.length > 0 && (
                                                             <div className="mt-2 space-y-1">
-                                                                <p className="text-[11px] text-gray-400">Suggestions</p>
+                                                                <p className="text-[0.6875rem] text-gray-400">Suggestions</p>
                                                                 <div className="space-y-1">
                                                                     {titleSuggestions.slice(0, 5).map((t, i) => (
                                                                         <button
                                                                             key={i}
                                                                             type="button"
-                                                                            className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#2E3542] bg-[#0E1116] hover:bg-[#151922] text-gray-200"
+                                                                            className="w-full text-left text-[0.6875rem] px-2 py-1 rounded border border-[#2E3542] bg-[#0E1116] hover:bg-[#151922] text-gray-200"
                                                                             onClick={() => setFixForm(prev => ({ ...prev, title: t }))}
                                                                         >
                                                                             {t}
@@ -2354,7 +2354,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="px-2 py-1 rounded text-[0.6875rem] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
                                                                 onClick={() => handleGenerate('title')}
                                                                 disabled={generateTitleLoading}
                                                             >
@@ -2376,7 +2376,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="px-2 py-1 rounded text-[0.6875rem] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
                                                                 onClick={() => handleGenerate('description')}
                                                                 disabled={generateTitleLoading}
                                                             >
@@ -2407,14 +2407,14 @@ const Dashboard = () => {
                                                             <div className="flex items-center gap-2">
                                                                 <button
                                                                     type="button"
-                                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-[#1B202A] text-gray-200 border border-[#2E3542] hover:bg-[#151922]"
+                                                                    className="px-2 py-1 rounded text-[0.6875rem] font-medium bg-[#1B202A] text-gray-200 border border-[#2E3542] hover:bg-[#151922]"
                                                                     onClick={() => setFixForm(prev => ({ ...prev, bulletpoints: [...(Array.isArray(prev.bulletpoints) ? prev.bulletpoints : ['']), ''] }))}
                                                                 >
                                                                     Add bullet
                                                                 </button>
                                                                 <button
                                                                     type="button"
-                                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                    className="px-2 py-1 rounded text-[0.6875rem] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
                                                                     onClick={() => handleGenerate('bulletpoints')}
                                                                     disabled={generateTitleLoading}
                                                                 >
@@ -2437,7 +2437,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="px-2 py-1 rounded text-[0.6875rem] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
                                                                 onClick={() => handleGenerate('backend')}
                                                                 disabled={generateTitleLoading}
                                                             >

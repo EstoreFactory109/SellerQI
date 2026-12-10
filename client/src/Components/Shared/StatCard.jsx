@@ -30,7 +30,7 @@ export const ChangeBadge = ({ change, goodWhen = 'up' }) => {
   const tone = changeTone(change, goodWhen);
   if (tone == null) {
     return (
-      <span className="inline-flex items-center rounded-md px-1.5 py-[2px] text-[10.5px] font-semibold" style={{ background: TONES.neutral.bg, color: COLORS.textMuted }} title="No figure for the previous period to compare with">
+      <span className="inline-flex items-center rounded-md px-1.5 py-[2px] text-[0.6563rem] font-semibold" style={{ background: TONES.neutral.bg, color: COLORS.textMuted }} title="No figure for the previous period to compare with">
         —
       </span>
     );
@@ -38,7 +38,7 @@ export const ChangeBadge = ({ change, goodWhen = 'up' }) => {
   const { fg, bg } = tone === 'good' ? TONES.good : tone === 'bad' ? TONES.bad : TONES.neutral;
   const Icon = tone === 'flat' ? Minus : change > 0 ? ArrowUp : ArrowDown;
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-[2px] text-[10.5px] font-bold tabular-nums whitespace-nowrap" style={{ background: bg, color: fg }}>
+    <span className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-[2px] text-[0.6563rem] font-bold tabular-nums whitespace-nowrap" style={{ background: bg, color: fg }}>
       <Icon className="w-2.5 h-2.5" strokeWidth={3} aria-hidden="true" />
       {tone === 'flat' ? '0%' : formatChange(change)}
       <span className="sr-only">{change > 0 ? ' up' : ' down'} from the previous period</span>
@@ -60,7 +60,7 @@ const CardLabel = ({ label, tooltip }) => {
     >
       <span className={`text-xs font-semibold truncate ${tooltip ? 'cursor-help' : ''}`} style={{ color: COLORS.textSecondary }} title={label}>{label}</span>
       {tooltip && open && (
-        <div role="tooltip" className="absolute left-0 top-5 z-40 w-60 rounded-[10px] p-2.5 text-xs leading-[18px] font-normal shadow-xl pointer-events-none" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#D5DAE1' }}>
+        <div role="tooltip" className="absolute left-0 top-5 z-40 w-60 rounded-[9px] p-2.5 text-xs leading-[18px] font-normal shadow-xl pointer-events-none" style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.borderStrong}`, color: '#D5DAE1' }}>
           {tooltip}
         </div>
       )}
@@ -122,12 +122,12 @@ const StatCard = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <CardLabel label={label} tooltip={tooltip} />
             {labelBadge && (
-              <span className="flex-none rounded-full px-2 py-px text-[10px] font-bold uppercase tracking-wide whitespace-nowrap" style={{ background: `${labelBadge.color}24`, color: labelBadge.color }}>
+              <span className="flex-none rounded-full px-2 py-px text-[0.625rem] font-bold uppercase tracking-wide whitespace-nowrap" style={{ background: `${labelBadge.color}24`, color: labelBadge.color }}>
                 {labelBadge.text}
               </span>
             )}
           </div>
-          <div className={`mt-0.5 ${dense ? 'text-[16px] leading-5' : 'text-[19px] leading-6'} font-bold tracking-tight tabular-nums truncate` } style={{ color: COLORS.textPrimary }} title={typeof value === 'string' ? value : undefined}>
+          <div className={`mt-0.5 ${dense ? 'text-[1rem] leading-5' : 'text-[1.1875rem] leading-6'} font-bold tracking-tight tabular-nums truncate` } style={{ color: COLORS.textPrimary }} title={typeof value === 'string' ? value : undefined}>
             {value}
           </div>
         </div>

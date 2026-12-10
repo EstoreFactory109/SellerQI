@@ -41,7 +41,7 @@ export default function AnalysisReport({ analysisResults }) {
       id="analysis-results"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      style={{ marginTop: '10px', background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '12px' }}
+      style={{ marginTop: '10px', background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px' }}
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 pb-3 border-b" style={{ borderColor: '#2E3542' }}>
         <div>
@@ -55,7 +55,7 @@ export default function AnalysisReport({ analysisResults }) {
               Analysis Report
             </h2>
           </div>
-          <p className="text-[11px] ml-6" style={{ color: '#9AA4B2' }}>
+          <p className="text-[0.6875rem] ml-6" style={{ color: '#9AA4B2' }}>
             {analysisResults.totalErrors === 0 
               ? '🎉 Excellent! Your product listing is fully optimized with no errors.' 
               : `⚠️ Found ${analysisResults.totalErrors} error(s) that need your attention.`}
@@ -93,7 +93,7 @@ export default function AnalysisReport({ analysisResults }) {
               <div>
                 <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Product Title</h3>
                 {titleHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -144,11 +144,11 @@ export default function AnalysisReport({ analysisResults }) {
                           {check === 'capitalization' && 'Capitalization'}
                           {check === 'spelledOutNumbers' && 'Number Formatting'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
+                        <p className="text-[0.6875rem] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
                           <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
+                            <p className="text-[0.6875rem] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[0.6875rem] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -182,7 +182,7 @@ export default function AnalysisReport({ analysisResults }) {
               <div>
                 <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Bullet Points</h3>
                 {bulletsHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -229,11 +229,11 @@ export default function AnalysisReport({ analysisResults }) {
                           {check === 'RestictedWords' && 'Restricted Words'}
                           {check === 'checkSpecialCharacters' && 'Special Characters'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
+                        <p className="text-[0.6875rem] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
                           <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
+                            <p className="text-[0.6875rem] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[0.6875rem] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -267,7 +267,7 @@ export default function AnalysisReport({ analysisResults }) {
               <div>
                 <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Product Description</h3>
                 {descriptionHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -317,11 +317,11 @@ export default function AnalysisReport({ analysisResults }) {
                             <span className="font-normal" style={{ color: '#9AA4B2' }}> (Paragraph {checkResult.PointNumber})</span>
                           )}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
+                        <p className="text-[0.6875rem] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
                           <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
+                            <p className="text-[0.6875rem] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[0.6875rem] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>
@@ -355,7 +355,7 @@ export default function AnalysisReport({ analysisResults }) {
               <div>
                 <h3 className="text-xs font-bold" style={{ color: '#F8FAFC' }}>Backend Keywords</h3>
                 {backendKeywordsHasErrors && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.625rem] font-bold mt-0.5" style={{ background: 'rgba(242, 104, 108, 0.2)', color: '#F2686C' }}>
                     <XCircle className="w-2.5 h-2.5" />
                     Has Errors
                   </span>
@@ -401,11 +401,11 @@ export default function AnalysisReport({ analysisResults }) {
                           {check === 'charLim' && 'Character Limit'}
                           {check === 'dublicateWords' && 'Duplicate Words'}
                         </h4>
-                        <p className="text-[11px] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
+                        <p className="text-[0.6875rem] mb-2 leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.Message}</p>
                         {checkResult.HowTOSolve && (
                           <div className="mt-2 pt-2 rounded-lg p-2" style={{ background: '#1B202A', borderTop: '1px solid #2E3542' }}>
-                            <p className="text-[11px] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
-                            <p className="text-[11px] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
+                            <p className="text-[0.6875rem] font-semibold mb-1" style={{ color: '#F8FAFC' }}>💡 How to Fix:</p>
+                            <p className="text-[0.6875rem] leading-relaxed" style={{ color: '#9AA4B2' }}>{checkResult.HowTOSolve}</p>
                           </div>
                         )}
                       </div>

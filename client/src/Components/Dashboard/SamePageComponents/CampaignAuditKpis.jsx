@@ -431,7 +431,7 @@ const CampaignAuditKpis = ({ kpiData, loading, groupLabels = false, variant = 'c
                 {Icon && <Icon className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} aria-hidden="true" />}
                 {kpi.label}
               </span>
-              <span className="text-[16px] font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{kpi.value}</span>
+              <span className="text-[1rem] font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{kpi.value}</span>
             </div>
           );
         })}

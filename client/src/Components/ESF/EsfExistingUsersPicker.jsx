@@ -200,11 +200,11 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                     </p>
                     <p className="text-xs text-gray-500 truncate">{u.email}</p>
                   </div>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border border-[#2E3542] bg-white/[0.035] text-gray-400 shrink-0">
+                  <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-[#2E3542] bg-white/[0.035] text-gray-400 shrink-0">
                     {u.packageType}
                   </span>
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
+                    className={`text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
                       u.hasSpApi && u.hasAdsApi
                         ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                         : 'border-white/10 bg-white/[0.035] text-gray-500'
@@ -222,7 +222,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
             )}
             {blocked.length > 0 && (
               <>
-                <p className="px-3 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 bg-[#0E1116]/60">
+                <p className="px-3 pt-3 pb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 bg-[#0E1116]/60">
                   Found but can&apos;t be added
                 </p>
                 {blocked.map((u) => (
@@ -235,7 +235,7 @@ const EsfExistingUsersPicker = ({ onCancel, onLinked }) => {
                       </p>
                       <p className="text-xs text-gray-500 truncate">{u.email}</p>
                     </div>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[200px] truncate">
+                    <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-300 shrink-0 max-w-[200px] truncate">
                       {blockedLabel(u)}
                     </span>
                   </div>

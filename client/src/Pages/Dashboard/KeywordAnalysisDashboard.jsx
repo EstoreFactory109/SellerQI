@@ -345,9 +345,9 @@ const KeywordAnalysisDashboard = () => {
     return (
       <div className="dashboard-container">
         <div className="container" style={{ padding: '10px 0' }}>
-          <div className="rounded-[0.85rem] p-8 text-center" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
+          <div className="rounded-[0.6906rem] p-8 text-center" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}` }}>
             <AlertCircle size={32} color="#F2686C" className="mx-auto mb-2" />
-            <p style={{ color: '#F2686C', fontSize: '14px' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
+            <p style={{ color: '#F2686C', fontSize: '0.875rem' }}>No ASINs with keyword recommendations found. Please ensure keyword data has been processed.</p>
           </div>
         </div>
       </div>
@@ -366,7 +366,7 @@ const KeywordAnalysisDashboard = () => {
           gap: '10px'
         }}>
           <AlertCircle size={32} color="#F2686C" />
-          <p style={{ color: '#F2686C', fontSize: '14px' }}>{reduxError}</p>
+          <p style={{ color: '#F2686C', fontSize: '0.875rem' }}>{reduxError}</p>
         </div>
       </div>
     );
@@ -393,7 +393,7 @@ const KeywordAnalysisDashboard = () => {
         .asin-filter-container {
           background: ${COLORS.surface};
           padding: 12px 16px;
-          border-radius: 0.85rem;
+          border-radius: 0.6906rem;
           border: 1px solid ${COLORS.border};
           margin-bottom: 12px;
           display: flex;
@@ -402,7 +402,7 @@ const KeywordAnalysisDashboard = () => {
         }
 
         .asin-filter-label {
-          font-size: 14px;
+          font-size: 0.875rem;
           font-weight: 600;
           color: ${COLORS.textSecondary};
           white-space: nowrap;
@@ -415,7 +415,7 @@ const KeywordAnalysisDashboard = () => {
           border: 1px solid ${COLORS.border};
           border-radius: 8px;
           background: ${COLORS.surfaceElevated};
-          font-size: 14px;
+          font-size: 0.875rem;
           font-weight: 500;
           color: ${COLORS.textPrimary};
           cursor: pointer;
@@ -462,7 +462,7 @@ const KeywordAnalysisDashboard = () => {
 
         .keyword-cell {
           font-weight: 700;
-          font-size: 14px;
+          font-size: 0.875rem;
           color: ${COLORS.textPrimary};
           overflow-wrap: break-word;
           word-break: break-word;
@@ -472,7 +472,7 @@ const KeywordAnalysisDashboard = () => {
           display: inline-block;
           padding: 3px 12px;
           border-radius: 999px;
-          font-size: 12px;
+          font-size: 0.75rem;
           font-weight: 700;
         }
 
@@ -531,7 +531,7 @@ const KeywordAnalysisDashboard = () => {
           color: ${COLORS.textPrimary};
           border: 1px solid ${COLORS.borderStrong};
           border-radius: 8px;
-          font-size: 12px;
+          font-size: 0.75rem;
           font-weight: 400;
           line-height: 1.45;
           white-space: normal;
@@ -593,7 +593,7 @@ const KeywordAnalysisDashboard = () => {
           <button
             type="button"
             onClick={exportToCSV}
-            className="bb-btn-gray flex items-center gap-2 px-3 py-2 text-[14px]"
+            className="bb-btn-gray flex items-center gap-2 px-3 py-2 text-[0.875rem]"
           >
             <Download size={14} />
             Export CSV
@@ -644,9 +644,9 @@ const KeywordAnalysisDashboard = () => {
                 justifyContent: 'space-between',
                 padding: '8px 12px',
                 border: `1px solid ${COLORS.border}`,
-                borderRadius: '8px',
+                borderRadius: '7.2px',
                 background: COLORS.surfaceElevated,
-                fontSize: '14px',
+                fontSize: '0.875rem',
                 fontWeight: '500',
                 color: selectedAsin ? COLORS.textPrimary : COLORS.textMuted,
                 cursor: (loadingAsins || asinsList.length === 0) ? 'not-allowed' : 'pointer',
@@ -690,7 +690,7 @@ const KeywordAnalysisDashboard = () => {
                 marginTop: '4px',
                 backgroundColor: COLORS.surfaceElevated,
                 border: `1px solid ${COLORS.borderStrong}`,
-                borderRadius: '8px',
+                borderRadius: '7.2px',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)',
                 zIndex: 1000,
                 maxHeight: '300px',
@@ -720,8 +720,8 @@ const KeywordAnalysisDashboard = () => {
                         width: '100%',
                         padding: '8px 10px 8px 30px',
                         border: `1px solid ${COLORS.border}`,
-                        borderRadius: '8px',
-                        fontSize: '13px',
+                        borderRadius: '7.2px',
+                        fontSize: '0.8125rem',
                         outline: 'none',
                         transition: 'border-color 0.2s',
                         backgroundColor: COLORS.surface,
@@ -747,7 +747,7 @@ const KeywordAnalysisDashboard = () => {
                       padding: '10px',
                       textAlign: 'center',
                       color: COLORS.textSecondary,
-                      fontSize: '13px'
+                      fontSize: '0.8125rem'
                     }}>
                       {isSearching ? 'Searching...' : `No ASINs found matching "${asinSearchQuery}"`}
                     </div>
@@ -770,9 +770,9 @@ const KeywordAnalysisDashboard = () => {
                             background: isSelected ? 'rgba(229, 72, 77, 0.16)' : 'transparent',
                             color: isSelected ? '#F2686C' : COLORS.textPrimary,
                             cursor: 'pointer',
-                            fontSize: '13px',
+                            fontSize: '0.8125rem',
                             transition: 'background-color 0.15s',
-                            borderRadius: '8px',
+                            borderRadius: '7.2px',
                             margin: '2px 0'
                           }}
                           onMouseEnter={(e) => {
@@ -782,7 +782,7 @@ const KeywordAnalysisDashboard = () => {
                             if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
                           }}
                         >
-                          <div style={{ fontWeight: isSelected ? '600' : '500', marginBottom: '2px', fontSize: '13px' }}>
+                          <div style={{ fontWeight: isSelected ? '600' : '500', marginBottom: '2px', fontSize: '0.8125rem' }}>
                             {productSku
                               ? `ASIN: ${asinItem.asin} | SKU: ${productSku}`
                               : `ASIN: ${asinItem.asin}`
@@ -790,7 +790,7 @@ const KeywordAnalysisDashboard = () => {
                           </div>
                           {productName && (
                             <div style={{
-                              fontSize: '12px',
+                              fontSize: '0.75rem',
                               color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -801,7 +801,7 @@ const KeywordAnalysisDashboard = () => {
                           )}
                           {asinItem.keywordCount !== undefined && (
                             <div style={{
-                              fontSize: '12px',
+                              fontSize: '0.75rem',
                               color: isSelected ? '#F2686C' : COLORS.textSecondary,
                               marginTop: '2px'
                             }}>
@@ -826,7 +826,7 @@ const KeywordAnalysisDashboard = () => {
         ) : (
         <>
         {/* Keywords: Bid Bison's page card, with the capsule tabs and a dashed rule under the header */}
-        <div className="rounded-[0.85rem] border p-4 md:p-5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+        <div className="rounded-[0.6906rem] border p-4 md:p-5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
           <CardHeading
             title="Keyword Opportunities"
             subtitle={currentCountry ? `Marketplace: ${currentCountry.toUpperCase()}` : 'Amazon Ads'}
@@ -849,7 +849,7 @@ const KeywordAnalysisDashboard = () => {
           {loadingKeywords ? (
             <div style={{ padding: '48px 40px', textAlign: 'center' }}>
               <div className="loading" style={{ margin: '0 auto' }} />
-              <p style={{ color: COLORS.textSecondary, fontSize: '14px', marginTop: '10px' }}>Loading keywords...</p>
+              <p style={{ color: COLORS.textSecondary, fontSize: '0.875rem', marginTop: '10px' }}>Loading keywords...</p>
             </div>
           ) : (
           <table className="bb-table keyword-table">
@@ -940,7 +940,7 @@ const KeywordAnalysisDashboard = () => {
                       </td>
                       <td>
                         {keyword.suggestedBid ? (
-                          <span style={{ fontSize: '14px', color: COLORS.textSecondary }}>
+                          <span style={{ fontSize: '0.875rem', color: COLORS.textSecondary }}>
                             ${(keyword.suggestedBid.rangeStart / 100).toFixed(2)} - ${(keyword.suggestedBid.rangeEnd / 100).toFixed(2)}
                             <br />
                             <span style={{ color: '#F2686C', fontWeight: 600 }}>
@@ -968,7 +968,7 @@ const KeywordAnalysisDashboard = () => {
           {/* Load More Controls */}
           {(pagination.hasMore || sortedKeywords.length > 0) && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-              <div className="text-[14px] font-semibold" style={{ color: COLORS.textSecondary }}>
+              <div className="text-[0.875rem] font-semibold" style={{ color: COLORS.textSecondary }}>
                 {pagination.hasMore
                   ? `Showing Rows 1 to ${sortedKeywords.length} of ${pagination.totalItems} keywords`
                   : `Showing all ${pagination.totalItems} keywords`}
@@ -977,7 +977,7 @@ const KeywordAnalysisDashboard = () => {
                 <button
                   onClick={handleLoadMore}
                   disabled={loadingMoreKeywords}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[0.875rem] font-semibold text-white transition-colors disabled:cursor-not-allowed"
                   style={{ background: loadingMoreKeywords ? COLORS.border : COLORS.accent }}
                   onMouseEnter={(e) => {
                     if (!loadingMoreKeywords) e.currentTarget.style.backgroundColor = '#DC3E42';

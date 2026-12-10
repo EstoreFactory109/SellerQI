@@ -93,7 +93,7 @@ const AllMarketplacesDashboard = ({ onOpenMarketplace }) => {
               buttonText="Export report"
               filename="SellerQI_All_Marketplaces"
               showIcon={false}
-              buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[13px] font-medium transition-colors"
+              buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
               prepareDataFunc={() => {
                 // DownloadReport treats null as "the page already explained", so say why here.
                 if (!data) {
@@ -949,7 +949,7 @@ const DashboardContent = () => {
                 buttonText="Export report"
                 filename="SellerQI_Dashboard_Summary"
                 showIcon={false}
-                buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[13px] font-medium transition-colors"
+                buttonClass="flex items-center gap-2 px-[14px] py-[9px] border border-[#2E3542] hover:border-[#3A4352] rounded-lg bg-[#151922] text-[#F8FAFC] text-[0.8125rem] font-medium transition-colors"
                 prepareDataFunc={prepareDashboardExportData}
               />
             </div>
@@ -1005,7 +1005,7 @@ const DashboardContent = () => {
                 )}
               </VerdictBanner>
             ) : (
-              <div className='h-[92px] rounded-[14px] animate-pulse' style={{ background: COLORS.surface }} />
+              <div className='h-[92px] rounded-[12.6px] animate-pulse' style={{ background: COLORS.surface }} />
             )}
           </div>
 
@@ -1056,7 +1056,7 @@ const DashboardContent = () => {
               ) : (
                 <>
                   <FooterNote text='None found' title='No unclaimed reimbursements for this period' />
-                  <span className='text-[12px] font-semibold whitespace-nowrap' style={{ color: COLORS.accent }}>View →</span>
+                  <span className='text-[0.75rem] font-semibold whitespace-nowrap' style={{ color: COLORS.accent }}>View →</span>
                 </>
               )}
             />
@@ -1152,12 +1152,12 @@ const DashboardContent = () => {
           <SectionHeading className='mb-3 mt-2' title="What to fix first" subtitle="The actions worth the most to your profit, in order." />
           {/* Top Things to Fix — every row reuses a value already computed above, or already
               shown elsewhere on this page (ProductChecker.jsx's category counts). */}
-          <div ref={topFixesSectionRef} className='rounded-[14px] border overflow-hidden mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <div ref={topFixesSectionRef} className='rounded-[12.6px] border overflow-hidden mb-[22px]' style={{ background: COLORS.surface, borderColor: COLORS.border }}>
             <div className='flex items-center gap-4 px-7 py-5 border-b flex-wrap' style={{ borderColor: COLORS.border }}>
               <div className='flex-1 min-w-[240px]'>
                 <div className='flex items-center gap-2'>
                   <h2 className='m-0 text-xl font-semibold' style={{ color: COLORS.textPrimary }}>Top things to fix</h2>
-                  <span className='text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border' style={{ color: COLORS.textMuted, borderColor: COLORS.border }} title='These show your account as it is now; they do not change with the date range.'>Current</span>
+                  <span className='text-[0.6875rem] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border' style={{ color: COLORS.textMuted, borderColor: COLORS.border }} title='These show your account as it is now; they do not change with the date range.'>Current</span>
                   <button
                     type='button'
                     onClick={() => askQMate?.()}
@@ -1165,7 +1165,7 @@ const DashboardContent = () => {
                     style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
                     title='Ask QMate about these fixes'
                   >
-                    <span className='w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold' style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
+                    <span className='w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold' style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
                     QMate
                   </button>
                 </div>
@@ -1273,16 +1273,16 @@ const DashboardContent = () => {
               <div className="overflow-y-auto max-h-[calc(86vh-88px)] px-6 py-5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                   <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
-                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Fees at Risk total</div>
+                    <div className="text-[0.6875rem] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Fees at Risk total</div>
                     <div className="mt-1 text-2xl font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskTotal || 0)}</div>
                   </div>
                   <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
-                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Aged surcharge</div>
+                    <div className="text-[0.6875rem] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Aged surcharge</div>
                     <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskAgedTotal)}</div>
                     <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>{feesAtRiskAgedItems.length} product{feesAtRiskAgedItems.length === 1 ? '' : 's'} listed below</div>
                   </div>
                   <div className="rounded-xl border p-3" style={{ borderColor: COLORS.border, background: 'rgba(255,255,255,.03)' }}>
-                    <div className="text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Storage utilization</div>
+                    <div className="text-[0.6875rem] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted }}>Storage utilization</div>
                     <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{formatFullCurrency(feesAtRiskStorageAmount)}</div>
                     <div className="text-xs mt-0.5" style={{ color: COLORS.textMuted }}>
                       {feesAtRisk?.storageUtilization?.ratio != null ? `${feesAtRisk.storageUtilization.ratio} weeks of stock` : 'No surcharge estimate'}
@@ -1291,7 +1291,7 @@ const DashboardContent = () => {
                 </div>
 
                 <div className="rounded-xl border overflow-hidden" style={{ borderColor: COLORS.border }}>
-                  <div className="grid grid-cols-[1fr_auto] gap-3 px-4 py-2.5 text-[11px] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted, background: 'rgba(255,255,255,.03)' }}>
+                  <div className="grid grid-cols-[1fr_auto] gap-3 px-4 py-2.5 text-[0.6875rem] uppercase tracking-wide font-semibold" style={{ color: COLORS.textMuted, background: 'rgba(255,255,255,.03)' }}>
                     <span>Fee item</span>
                     <span>Amount</span>
                   </div>

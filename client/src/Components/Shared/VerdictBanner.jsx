@@ -9,7 +9,7 @@ const VerdictBanner = ({ status, eyebrow = "Today's verdict", children, actionLa
 
   return (
     <section
-      className="relative overflow-hidden rounded-[10px] flex items-center gap-4 px-4 py-3"
+      className="relative overflow-hidden rounded-[9px] flex items-center gap-4 px-4 py-3"
       style={{
         border: `1px solid ${config.color}47`,
         background: `linear-gradient(90deg, ${config.color}1A, ${config.color}05 55%, transparent)`,
@@ -21,7 +21,7 @@ const VerdictBanner = ({ status, eyebrow = "Today's verdict", children, actionLa
           <StatusPill status={status} />
           <span className="text-xs" style={{ color: COLORS.textMuted }}>{eyebrow}</span>
         </div>
-        <p className="m-0 text-[15px] leading-6 font-medium tracking-[-0.01em]" style={{ color: COLORS.textPrimary }}>
+        <p className="m-0 text-[0.9375rem] leading-6 font-medium tracking-[-0.01em]" style={{ color: COLORS.textPrimary }}>
           {children}
         </p>
       </div>
@@ -29,7 +29,7 @@ const VerdictBanner = ({ status, eyebrow = "Today's verdict", children, actionLa
         <button
           type="button"
           onClick={onAction}
-          className="flex-none px-3.5 py-2 rounded-lg text-[13px] font-semibold"
+          className="flex-none px-3.5 py-2 rounded-lg text-[0.8125rem] font-semibold"
           style={{ background: config.color, color: status === STATUS.WATCH ? '#3F2E00' : '#fff' }}
         >
           {actionLabel}

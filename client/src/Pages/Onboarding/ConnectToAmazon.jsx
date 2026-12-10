@@ -57,7 +57,7 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full pl-10 pr-4 outline-none"
-          style={{ height: 40, background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, borderRadius: 10, fontSize: 13 }}
+          style={{ height: 40, background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, borderRadius: 9, fontSize: '0.8125rem' }}
         />
       </div>
 
@@ -69,11 +69,11 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
           return (
             <section key={regionCode}>
               <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: COLORS.textMuted }}>
+                <span style={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: COLORS.textMuted }}>
                   {REGION_NAMES[regionCode]}
                 </span>
                 {count > 0 && (
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#F2686C' }}>{count} selected</span>
+                  <span style={{ fontSize: '0.6875rem', fontWeight: 600, color: '#F2686C' }}>{count} selected</span>
                 )}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3" style={{ gap: 8 }}>
@@ -86,7 +86,7 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                       className="relative flex items-center transition-colors"
                       style={{
                         minHeight: 44,
-                        borderRadius: 10,
+                        borderRadius: 9,
                         border: `1px solid ${isMain ? COLORS.accent : on ? 'rgba(229, 72, 77,.45)' : COLORS.border}`,
                         background: isMain ? 'rgba(229, 72, 77,.16)' : on ? 'rgba(229, 72, 77,.08)' : COLORS.surface,
                         boxShadow: isMain ? '0 0 0 3px rgba(229, 72, 77,.15)' : 'none',
@@ -99,9 +99,9 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                         aria-label={country.name}
                         title={country.name}
                         className="flex flex-1 min-w-0 items-center self-stretch text-left"
-                        style={{ gap: 9, padding: '6px 6px 6px 12px', fontSize: 13, color: on ? COLORS.textPrimary : COLORS.textSecondary }}
+                        style={{ gap: 9, padding: '6px 6px 6px 12px', fontSize: '0.8125rem', color: on ? COLORS.textPrimary : COLORS.textSecondary }}
                       >
-                        <span style={{ fontSize: 18, lineHeight: 1 }}>{country.flag}</span>
+                        <span style={{ fontSize: '1.125rem', lineHeight: 1 }}>{country.flag}</span>
                         {/* Wraps rather than truncating on narrow screens. */}
                         <span style={{ fontWeight: on ? 600 : 500, lineHeight: '16px' }}>{tileName(country)}</span>
                       </button>
@@ -129,15 +129,15 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
           );
         })}
         {!visible.length && (
-          <div className="py-8 text-center" style={{ color: COLORS.textMuted, fontSize: 13, border: `1px dashed ${COLORS.border}`, borderRadius: 10 }}>
+          <div className="py-8 text-center" style={{ color: COLORS.textMuted, fontSize: '0.8125rem', border: `1px dashed ${COLORS.border}`, borderRadius: 9 }}>
             No marketplaces match &ldquo;{query}&rdquo;
           </div>
         )}
       </div>
 
-      <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 12, border: `1px solid ${COLORS.border}`, background: PANEL_BG }}>
+      <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 10.8, border: `1px solid ${COLORS.border}`, background: PANEL_BG }}>
         {selected.length === 0 ? (
-          <div style={{ fontSize: 13, color: COLORS.textMuted }}>
+          <div style={{ fontSize: '0.8125rem', color: COLORS.textMuted }}>
             Tick the marketplaces you sell in. Star the one you want to see first.
           </div>
         ) : (
@@ -154,20 +154,20 @@ const MarketplaceMultiPicker = ({ selected, main, onToggle, onMain }) => {
                       gap: 6,
                       padding: '4px 10px',
                       borderRadius: 999,
-                      fontSize: 12,
+                      fontSize: '0.75rem',
                       fontWeight: 600,
                       background: isMain ? 'rgba(229, 72, 77,.18)' : COLORS.surfaceElevated,
                       color: isMain ? '#FDA29B' : COLORS.textSecondary,
                     }}
                   >
-                    <span style={{ fontSize: 14 }}>{country?.flag}</span>
+                    <span style={{ fontSize: '0.875rem' }}>{country?.flag}</span>
                     {tileName(country)}
                     {isMain && <Star className="w-3 h-3" style={{ color: '#F2686C' }} fill="#F2686C" />}
                   </span>
                 );
               })}
             </div>
-            <div className="flex items-center flex-wrap" style={{ gap: 6, marginTop: 10, fontSize: 12, color: COLORS.textSecondary }}>
+            <div className="flex items-center flex-wrap" style={{ gap: 6, marginTop: 10, fontSize: '0.75rem', color: COLORS.textSecondary }}>
               <span>You&rsquo;ll approve</span>
               {regions.map((r, i) => (
                 <React.Fragment key={r}>
@@ -373,20 +373,20 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <div
           className="inline-flex items-center gap-2"
-          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: 12, fontWeight: 600, marginBottom: 16 }}
+          style={{ padding: '5px 11px', borderRadius: 999, background: 'rgba(229, 72, 77,.12)', color: '#F2686C', fontSize: '0.75rem', fontWeight: 600, marginBottom: 16 }}
         >
           Step 2 of 4 · About 60 seconds
         </div>
-        <h1 style={{ margin: '0 0 8px', fontSize: 27, lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: '1.6875rem', lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
           Connect Amazon Seller Central
         </h1>
-        <p style={{ margin: '0 0 22px', fontSize: 14, lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
+        <p style={{ margin: '0 0 22px', fontSize: '0.875rem', lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
           This is the one step that makes SellerQI work. Until it&rsquo;s connected we have nothing to audit — every screen in the product stays empty.
         </p>
 
         {/* What happens next — describes the real sequence: pick marketplace here, then Amazon's consent page */}
-        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 13, background: COLORS.surface, padding: 20, marginBottom: 16 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 14, color: COLORS.textPrimary }}>Exactly what happens next</div>
+        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, padding: 20, marginBottom: 16 }}>
+          <div style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: 14, color: COLORS.textPrimary }}>Exactly what happens next</div>
           <div className="flex flex-col" style={{ gap: 13 }}>
             {[
               multiMarketplace
@@ -398,11 +398,11 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
               <div key={i} className="flex" style={{ gap: 13 }}>
                 <span
                   className="flex-none flex items-center justify-center"
-                  style={{ width: 22, height: 22, borderRadius: 999, background: COLORS.surfaceElevated, color: COLORS.textSecondary, fontSize: 11, fontWeight: 700 }}
+                  style={{ width: 22, height: 22, borderRadius: 999, background: COLORS.surfaceElevated, color: COLORS.textSecondary, fontSize: '0.6875rem', fontWeight: 700 }}
                 >
                   {i + 1}
                 </span>
-                <span style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>{line}</span>
+                <span style={{ fontSize: '0.8125rem', lineHeight: '20px', color: '#D5DAE1' }}>{line}</span>
               </div>
             ))}
           </div>
@@ -411,21 +411,21 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
         {/* Access disclosure. Worded to match what the app actually does: it reads broadly, and it
             can write to ads/listings but only on an explicit click, never on its own. */}
         <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 12, marginBottom: 22 }}>
-          <div style={{ border: '1px solid rgba(18, 183, 106,.22)', borderRadius: 12, background: PANEL_BG, padding: '16px 18px' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: COLORS.good, marginBottom: 10 }}>
+          <div style={{ border: '1px solid rgba(18, 183, 106,.22)', borderRadius: 10.8, background: PANEL_BG, padding: '16px 18px' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: COLORS.good, marginBottom: 10 }}>
               What we read
             </div>
-            <div className="flex flex-col" style={{ gap: 7, fontSize: 13, lineHeight: '19px', color: '#D5DAE1' }}>
+            <div className="flex flex-col" style={{ gap: 7, fontSize: '0.8125rem', lineHeight: '19px', color: '#D5DAE1' }}>
               <div>Listings, inventory and pricing</div>
               <div>Orders, returns and FBA fees</div>
               <div>Account health metrics</div>
             </div>
           </div>
-          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 12, background: PANEL_BG, padding: '16px 18px' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: COLORS.textMuted, marginBottom: 10 }}>
+          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10.8, background: PANEL_BG, padding: '16px 18px' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: COLORS.textMuted, marginBottom: 10 }}>
               What we never do on our own
             </div>
-            <div className="flex flex-col" style={{ gap: 7, fontSize: 13, lineHeight: '19px', color: COLORS.textSecondary }}>
+            <div className="flex flex-col" style={{ gap: 7, fontSize: '0.8125rem', lineHeight: '19px', color: COLORS.textSecondary }}>
               <div>Change a price, listing or bid unless you click to apply it</div>
               <div>Contact your customers</div>
               <div>Move money or open cases for you</div>
@@ -440,10 +440,10 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
           {multiMarketplace ? (
             <div
               className="flex items-start gap-2.5"
-              style={{ padding: '13px 15px', border: '1px solid rgba(229, 72, 77,.3)', borderRadius: 11, background: 'rgba(229, 72, 77,.07)', marginBottom: 16 }}
+              style={{ padding: '13px 15px', border: '1px solid rgba(229, 72, 77,.3)', borderRadius: 9.9, background: 'rgba(229, 72, 77,.07)', marginBottom: 16 }}
             >
               <Globe className="w-4 h-4 flex-shrink-0" style={{ color: '#F2686C', marginTop: 1 }} />
-              <div style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>
+              <div style={{ fontSize: '0.8125rem', lineHeight: '20px', color: '#D5DAE1' }}>
                 <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Tick every marketplace you sell in.</span>{' '}
                 Amazon approves one region at a time, so you&rsquo;ll approve once per region — every marketplace in that
                 region comes with it. Choose a main marketplace: it&rsquo;s prepared first and opens your dashboard.
@@ -452,10 +452,10 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
           ) : (
           <div
             className="flex items-start gap-2.5"
-            style={{ padding: '13px 15px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 11, background: 'rgba(247, 144, 9,.07)', marginBottom: 16 }}
+            style={{ padding: '13px 15px', border: '1px solid rgba(247, 144, 9,.3)', borderRadius: 9.9, background: 'rgba(247, 144, 9,.07)', marginBottom: 16 }}
           >
             <AlertTriangle className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.watch, marginTop: 1 }} />
-            <div style={{ fontSize: 13, lineHeight: '20px', color: '#D5DAE1' }}>
+            <div style={{ fontSize: '0.8125rem', lineHeight: '20px', color: '#D5DAE1' }}>
               <span style={{ fontWeight: 600, color: COLORS.textPrimary }}>Pick one marketplace.</span>{' '}
               This same marketplace is used for both your Seller Central and Amazon Ads connections, and only
               one can be connected during setup. Choosing a different one later means reconnecting both accounts.
@@ -464,7 +464,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
           )}
 
           <div style={{ marginBottom: 14 }}>
-            <label className="flex items-center gap-2" style={{ fontSize: 12, fontWeight: 600, color: COLORS.textSecondary, marginBottom: 8 }}>
+            <label className="flex items-center gap-2" style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textSecondary, marginBottom: 8 }}>
               <Globe className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} />
               {multiMarketplace ? 'Which marketplaces do you sell in?' : 'Which marketplace is your account in?'}
             </label>
@@ -478,14 +478,14 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                       type="button"
                       onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                       className="w-full outline-none transition-colors text-left flex items-center justify-between"
-                      style={{ padding: '11px 14px', background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 10, fontSize: 13, color: COLORS.textPrimary }}
+                      style={{ padding: '11px 14px', background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 9, fontSize: '0.8125rem', color: COLORS.textPrimary }}
                     >
                       {selectedCountry ? (
                         <span className="flex items-center gap-2">
-                          <span style={{ fontSize: 16 }}>{selectedCountry.flag}</span>
+                          <span style={{ fontSize: '1rem' }}>{selectedCountry.flag}</span>
                           <span>{selectedCountry.name}</span>
                           <span
-                            style={{ fontSize: 11, color: COLORS.textSecondary, background: COLORS.surfaceElevated, padding: '2px 8px', borderRadius: 999, marginLeft: 4 }}
+                            style={{ fontSize: '0.6875rem', color: COLORS.textSecondary, background: COLORS.surfaceElevated, padding: '2px 8px', borderRadius: 999, marginLeft: 4 }}
                           >
                             {REGION_NAMES[selectedCountry.region]}
                           </span>
@@ -503,7 +503,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         className="absolute z-50 w-full mt-2 overflow-hidden"
-                        style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,.5)' }}
+                        style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 9, boxShadow: '0 12px 32px rgba(0,0,0,.5)' }}
                       >
                         {/* Search Input */}
                         <div className="p-2.5" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
@@ -515,7 +515,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
                               className="w-full pl-10 pr-4 py-2 outline-none"
-                              style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, borderRadius: 8, fontSize: 13 }}
+                              style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, borderRadius: 7.2, fontSize: '0.8125rem' }}
                               onFocus={(e) => e.target.style.borderColor = COLORS.accent}
                               onBlur={(e) => e.target.style.borderColor = COLORS.border}
                               autoFocus
@@ -527,7 +527,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                             wheel scrolls the whole page (dropdown included) instead of just this list. */}
                         <div>
                           {filteredCountries.length === 0 ? (
-                            <div className="px-4 py-8 text-center" style={{ color: COLORS.textMuted, fontSize: 13 }}>
+                            <div className="px-4 py-8 text-center" style={{ color: COLORS.textMuted, fontSize: '0.8125rem' }}>
                               No countries found matching &ldquo;{searchQuery}&rdquo;
                             </div>
                           ) : (
@@ -541,7 +541,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                                   <div key={regionCode}>
                                     <div
                                       className="px-4 py-2"
-                                      style={{ background: COLORS.surfaceElevated, fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', borderBottom: `1px solid ${COLORS.border}` }}
+                                      style={{ background: COLORS.surfaceElevated, fontSize: '0.6875rem', fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em', borderBottom: `1px solid ${COLORS.border}` }}
                                     >
                                       {REGION_NAMES[regionCode]}
                                     </div>
@@ -552,16 +552,16 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
                                         onClick={() => handleCountrySelect(country.code)}
                                         className="w-full px-4 py-2.5 text-left transition-colors flex items-center gap-3"
                                         style={{
-                                          fontSize: 13,
+                                          fontSize: '0.8125rem',
                                           color: marketPlace === country.code ? COLORS.textPrimary : COLORS.textSecondary,
                                           background: marketPlace === country.code ? 'rgba(229, 72, 77,.12)' : 'transparent',
                                         }}
                                         onMouseEnter={(e) => { if (marketPlace !== country.code) e.currentTarget.style.background = COLORS.surfaceElevated; }}
                                         onMouseLeave={(e) => { if (marketPlace !== country.code) e.currentTarget.style.background = 'transparent'; }}
                                       >
-                                        <span style={{ fontSize: 16 }}>{country.flag}</span>
+                                        <span style={{ fontSize: '1rem' }}>{country.flag}</span>
                                         <span className="flex-1">{country.name}</span>
-                                        <span style={{ fontSize: 11, color: COLORS.textMuted }}>{country.code}</span>
+                                        <span style={{ fontSize: '0.6875rem', color: COLORS.textMuted }}>{country.code}</span>
                                       </button>
                                     ))}
                                   </div>
@@ -583,10 +583,10 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
             style={{
               padding: '13px 22px',
               border: 0,
-              borderRadius: 10,
+              borderRadius: 9,
               background: loading || !region || !marketPlace ? COLORS.surfaceElevated : COLORS.accent,
               color: loading || !region || !marketPlace ? COLORS.textMuted : '#fff',
-              fontSize: 14,
+              fontSize: '0.875rem',
               fontWeight: 600,
               cursor: loading || !region || !marketPlace ? 'not-allowed' : 'pointer',
             }}
@@ -604,7 +604,7 @@ const AmazonConnect = ({ isAgencyContext = false, clientId = null, agencyName = 
             )}
           </button>
 
-          <div style={{ marginTop: 14, fontSize: 12, color: COLORS.textMuted }}>
+          <div style={{ marginTop: 14, fontSize: '0.75rem', color: COLORS.textMuted }}>
             Read-only to start. You can revoke access from Seller Central at any time.
           </div>
         </form>

@@ -567,15 +567,15 @@ const RankingIssuesTable = ({ product }) => {
         <div>
             <div className="w-full rounded-lg border border-[#2E3542] overflow-hidden">
                 <div className="flex items-center justify-between px-3 py-2 border-b border-dashed border-[#3A4352] bg-[#1B202A]">
-                    <p className="m-0 text-[14px] font-semibold text-[#D5DAE1]">Ranking Issues</p>
+                    <p className="m-0 text-[0.875rem] font-semibold text-[#D5DAE1]">Ranking Issues</p>
                     {allIssuesFixed ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[0.75rem] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                             <CheckCircle className="w-3 h-3" />
                             Applied
                         </span>
                     ) : (
                         <button
-                            className="inline-flex items-center px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center px-3.5 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={handleOpenFixModalForFirstIssue}
                             disabled={errors.length === 0}
                         >
@@ -598,7 +598,7 @@ const RankingIssuesTable = ({ product }) => {
                                     <div className="flex items-center gap-1.5">
                                         <span>{error.issueHeading}</span>
                                         {error.isFixed && (
-                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
+                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[0.6875rem] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                                                 <CheckCircle className="w-2.5 h-2.5" />
                                                 Fixed
                                             </span>
@@ -619,7 +619,7 @@ const RankingIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
+                        className="bb-btn-gray px-4 py-1.5 text-[0.8125rem]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -637,7 +637,7 @@ const RankingIssuesTable = ({ product }) => {
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] w-full max-w-lg mx-2 p-5 shadow-xl relative"
+                            className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] w-full max-w-lg mx-2 p-5 shadow-xl relative"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -648,7 +648,7 @@ const RankingIssuesTable = ({ product }) => {
                             >
                                 <div className="flex items-center justify-between mb-3">
                                     <div>
-                                        <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
+                                        <h2 className="m-0 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
                                         <p className="text-xs text-gray-400 mt-0.5">
                                             ASIN: <span className="font-mono">{product.asin}</span>
                                             {product.sku && (
@@ -776,7 +776,7 @@ const RankingIssuesTable = ({ product }) => {
                                 <div className="flex justify-end gap-2 pt-2">
                                     <button
                                         type="button"
-                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
+                                        className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                                         onClick={handleCloseFixModal}
                                         disabled={applyLoading || generateTitleLoading}
                                     >
@@ -784,7 +784,7 @@ const RankingIssuesTable = ({ product }) => {
                                     </button>
                                     <button
                                         type="button"
-                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
+                                        className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                                         onClick={handleGenerateAll}
                                         disabled={generateTitleLoading || applyLoading}
                                     >
@@ -792,7 +792,7 @@ const RankingIssuesTable = ({ product }) => {
                                     </button>
                                     <button
                                         type="submit"
-                                        className="px-3.5 py-1.5 text-[13px] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3.5 py-1.5 text-[0.8125rem] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         disabled={applyLoading || generateTitleLoading}
                                     >
                                         {applyLoading ? 'Applying…' : 'Apply changes'}
@@ -955,7 +955,7 @@ const ConversionIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
+                        className="bb-btn-gray px-4 py-1.5 text-[0.8125rem]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -1089,7 +1089,7 @@ const InventoryIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
+                        className="bb-btn-gray px-4 py-1.5 text-[0.8125rem]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -1112,7 +1112,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const value = percentChange !== null && percentChange !== undefined ? percentChange : delta;
     
     if (value === null || value === undefined) {
-        return <span className="text-[9px] text-gray-500">New</span>;
+        return <span className="text-[0.5625rem] text-gray-500">New</span>;
     }
     
     const isPositive = value > 0;
@@ -1135,7 +1135,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const prefix = isPositive ? '+' : isNegative ? '-' : '';
     
     return (
-        <span className={`inline-flex items-center text-[9px] ${colorClass}`}>
+        <span className={`inline-flex items-center text-[0.5625rem] ${colorClass}`}>
             {isPositive && <ArrowUpRight className="w-2 h-2" />}
             {isNegative && <ArrowDownRight className="w-2 h-2" />}
             {isNeutral && <Minus className="w-2 h-2" />}
@@ -1518,10 +1518,10 @@ const IssuesByProduct = () => {
                     <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
                         <div className='flex items-center gap-2'>
                             <div>
-                                <h1 className='m-0 text-[1.3rem] font-bold text-[#F8FAFC]'>Issues By Product</h1>
-                                <p className='m-0 text-[14px] text-[#9AA4B2] mt-0.5'>Detailed analysis of issues for individual products in your catalog</p>
+                                <h1 className='m-0 text-[1.0563rem] font-bold text-[#F8FAFC]'>Issues By Product</h1>
+                                <p className='m-0 text-[0.875rem] text-[#9AA4B2] mt-0.5'>Detailed analysis of issues for individual products in your catalog</p>
                             </div>
-                            <div className='hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[rgba(245,165,36,0.14)] text-[#F5A524] rounded-md text-[12px] font-semibold border border-[rgba(245,165,36,0.35)]'>
+                            <div className='hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[rgba(245,165,36,0.14)] text-[#F5A524] rounded-md text-[0.75rem] font-semibold border border-[rgba(245,165,36,0.35)]'>
                                 <AlertTriangle className='w-3 h-3' />
                                 Product Analysis
                             </div>
@@ -1539,7 +1539,7 @@ const IssuesByProduct = () => {
                 <IssuesByProductPageSkeleton />
             ) : !products || products.length === 0 ? (
                 <motion.div 
-                    className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-6 text-center"
+                    className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-6 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
@@ -1547,26 +1547,26 @@ const IssuesByProduct = () => {
                     <div className="w-12 h-12 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-3 mx-auto border border-[rgba(18,183,106,0.35)]">
                         <Star className="w-6 h-6 text-[#12B76A]" />
                     </div>
-                    <h1 data-keep-title className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Product Issues Found</h1>
-                    <p className="m-0 text-[0.95rem] text-[#6F7887]">Excellent! All your products are performing optimally without any detected issues.</p>
+                    <h1 data-keep-title className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Product Issues Found</h1>
+                    <p className="m-0 text-[0.7719rem] text-[#6F7887]">Excellent! All your products are performing optimally without any detected issues.</p>
                 </motion.div>
             ) : (
                 <div className="space-y-2">
                     {/* Enhanced Banner Section with margins */}
                     <div className="mx-1">
-                        <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] p-2 relative overflow-hidden">
+                        <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] p-2 relative overflow-hidden">
                             <div className="relative z-10 px-2 py-2">
                                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2 mb-1">
                                             <Box className="w-5 h-5 text-[#F2686C]" />
-                                            <h1 data-keep-title className="m-0 text-[1.3rem] font-bold text-[#F8FAFC]">
+                                            <h1 data-keep-title className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC]">
                                                 Issues by Product
                                             </h1>
                                         </div>
-                                        <p className="m-0 text-[0.95rem] text-[#6F7887]">Detailed issue analysis for individual products</p>
+                                        <p className="m-0 text-[0.7719rem] text-[#6F7887]">Detailed issue analysis for individual products</p>
                                         {stats.totalProducts > 0 && (
-                                            <div className="flex items-center gap-1 text-[13px] text-[#F5A524] mt-2">
+                                            <div className="flex items-center gap-1 text-[0.8125rem] text-[#F5A524] mt-2">
                                                 <AlertTriangle className="w-3 h-3" />
                                                 <span>{stats.totalProducts} products need attention</span>
                                             </div>
@@ -1576,13 +1576,13 @@ const IssuesByProduct = () => {
                                     {/* Stats Cards */}
                                     <div className="grid grid-cols-2 gap-2">
                                         <div className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-4 py-3 text-center">
-                                            <div className="text-[1.6rem] leading-none font-bold text-[#F8FAFC] mb-1">{stats.totalProducts}</div>
-                                            <div className="text-[14px] text-[#9AA4B2]">Products with Issues</div>
+                                            <div className="text-[1.3rem] leading-none font-bold text-[#F8FAFC] mb-1">{stats.totalProducts}</div>
+                                            <div className="text-[0.875rem] text-[#9AA4B2]">Products with Issues</div>
                                         </div>
                                         <div className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-4 py-3 text-center">
-                                            <div className="text-[1.6rem] leading-none font-bold text-[#F5A524] mb-1">{stats.totalIssues}</div>
-                                            <div className="text-[14px] text-[#9AA4B2]">Total Issues</div>
-                                            <div className="text-[13px] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
+                                            <div className="text-[1.3rem] leading-none font-bold text-[#F5A524] mb-1">{stats.totalIssues}</div>
+                                            <div className="text-[0.875rem] text-[#9AA4B2]">Total Issues</div>
+                                            <div className="text-[0.8125rem] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
                                         </div>
                                     </div>
                                 </div>
@@ -1591,8 +1591,8 @@ const IssuesByProduct = () => {
                     </div>
 
                     {/* Product count */}
-                    <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] p-2">
-                        <div className="px-2 py-1.5 text-[14px] font-semibold text-[#9AA4B2]">
+                    <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] p-2">
+                        <div className="px-2 py-1.5 text-[0.875rem] font-semibold text-[#9AA4B2]">
                             Showing <span className="font-semibold text-[#F2686C]">{products.length}</span> of <span className="font-semibold text-[#D5DAE1]">{total}</span> products
                         </div>
                     </div>
@@ -1601,7 +1601,7 @@ const IssuesByProduct = () => {
                     <div className="space-y-6">
                 {products.length === 0 ? (
                     <motion.div 
-                        className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-6 text-center"
+                        className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-6 text-center"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
@@ -1629,7 +1629,7 @@ const IssuesByProduct = () => {
                                 return (
                                     <motion.div 
                                         key={product.asin} 
-                                        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] hover:border-[#3A4352] transition-all duration-300 overflow-hidden"
+                                        className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] hover:border-[#3A4352] transition-all duration-300 overflow-hidden"
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -1647,23 +1647,23 @@ const IssuesByProduct = () => {
                                                             <LazyLoadImage
                                                                 src={product.MainImage}
                                                                 alt="Product"
-                                                                className="w-[60px] h-[60px] rounded-[0.475rem] object-cover"
+                                                                className="w-[60px] h-[60px] rounded-[0.3859rem] object-cover"
                                                                 effect="blur"
                                                             />
                                                         ) : (
-                                                            <div className="w-[60px] h-[60px] rounded-[0.475rem] bg-[#242A35] border border-[#2E3542] flex items-center justify-center text-[#6F7887]">
+                                                            <div className="w-[60px] h-[60px] rounded-[0.3859rem] bg-[#242A35] border border-[#2E3542] flex items-center justify-center text-[#6F7887]">
                                                                 <ImageOff className="w-6 h-6" />
                                                             </div>
                                                         )}
                                                         <div className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 ${priority.color} rounded-full flex items-center justify-center`}>
-                                                            <span className="text-white text-[11px] font-bold">{totalIssues}</span>
+                                                            <span className="text-white text-[0.6875rem] font-bold">{totalIssues}</span>
                                                         </div>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
-                                                        <h3 className="m-0 font-bold text-[14px] mb-1 text-[#F8FAFC] break-words">
+                                                        <h3 className="m-0 font-bold text-[0.875rem] mb-1 text-[#F8FAFC] break-words">
                                                             {product.name}
                                                         </h3>
-                                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-[#9AA4B2]">
+                                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.7813rem] text-[#9AA4B2]">
                                                             <span className="flex items-center gap-0.5">
                                                                 <b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{product.asin}</span>
                                                             </span>
@@ -1675,19 +1675,19 @@ const IssuesByProduct = () => {
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center gap-2 mt-1.5">
-                                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold ${
+                                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold ${
                                                                 priority.level === 'high' ? 'bg-[rgba(229,72,77,0.14)] text-[#F2686C] border border-[rgba(229,72,77,0.35)]' :
                                                                 priority.level === 'medium' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
                                                                 'bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border border-[rgba(46,144,250,0.35)]'
                                                             }`}>
                                                                 {priority.label} Priority
                                                             </span>
-                                                            <span className="text-[13px] text-[#6F7887]">
+                                                            <span className="text-[0.8125rem] text-[#6F7887]">
                                                                 {totalIssues} {totalIssues === 1 ? 'issue' : 'issues'} found
                                                             </span>
                                                             {/* Recommendation Badge */}
                                                             {product.primaryRecommendation && (
-                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold ${
+                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold ${
                                                                     product.primaryRecommendation.type === 'add_ppc' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
                                                                     product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
                                                                     product.primaryRecommendation.type === 'fix_listing' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
@@ -1704,7 +1704,7 @@ const IssuesByProduct = () => {
                                                 {/* Performance Metrics Strip */}
                                                 <div className="flex items-center gap-3">
                                                     {product.performance && (
-                                                        <div className="hidden lg:flex items-center gap-2 text-[13px]">
+                                                        <div className="hidden lg:flex items-center gap-2 text-[0.8125rem]">
                                                             <div className="flex flex-col items-center px-3 py-1.5 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
                                                                 <span className="text-[#9AA4B2]">Sessions</span>
                                                                 <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
@@ -1756,7 +1756,7 @@ const IssuesByProduct = () => {
                                                         </div>
                                                     )}
                                                     <button 
-                                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px] flex items-center gap-1.5"
+                                                        className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem] flex items-center gap-1.5"
                                                         onClick={() => viewProductDetails(product.asin)}
                                                     >
                                                         <Eye className="w-3.5 h-3.5" />
@@ -1772,7 +1772,7 @@ const IssuesByProduct = () => {
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="grid grid-cols-4 gap-2 flex-1 text-xs">
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
-                                                            <span className="text-gray-400 text-[10px]">Sessions</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Sessions</span>
                                                             <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
                                                                 <ChangeIndicator 
@@ -1782,7 +1782,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
-                                                            <span className="text-gray-400 text-[10px]">Conv %</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Conv %</span>
                                                             <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-[#12B76A]' : product.performance.conversionRate >= 5 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
                                                                 {product.performance.conversionRate?.toFixed(1) || 0}%
                                                             </span>
@@ -1794,7 +1794,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
-                                                            <span className="text-gray-400 text-[10px]">Sales</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Sales</span>
                                                             <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
                                                                 <ChangeIndicator 
@@ -1804,7 +1804,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
-                                                            <span className="text-gray-400 text-[10px]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
                                                             {product.performance.hasPPC ? (
                                                                 <>
                                                                     <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-[#12B76A]' : product.performance.acos <= 50 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
@@ -1825,7 +1825,7 @@ const IssuesByProduct = () => {
                                                         </div>
                                                     </div>
                                                     {product.primaryRecommendation && (
-                                                        <div className={`px-2 py-1 rounded text-[10px] font-semibold whitespace-nowrap ${
+                                                        <div className={`px-2 py-1 rounded text-[0.625rem] font-semibold whitespace-nowrap ${
                                                             product.primaryRecommendation.type === 'add_ppc' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
                                                             product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
                                                             product.primaryRecommendation.type === 'fix_listing' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
@@ -1902,14 +1902,14 @@ const IssuesByProduct = () => {
                                 }}
                             >
                                 <button
-                                    className="bb-btn-gray px-4 py-2 text-[13px] flex items-center gap-1.5 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="bb-btn-gray px-4 py-2 text-[0.8125rem] flex items-center gap-1.5 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
                                     onClick={handleLoadMore}
                                     disabled={loading}
                                 >
                                     {loading ? null : <ArrowRight className="w-3 h-3" />}
                                     {loading ? 'Loading...' : 'Load More Products'}
                                 </button>
-                                <p className="text-[13px] text-[#6F7887] mt-1.5">
+                                <p className="text-[0.8125rem] text-[#6F7887] mt-1.5">
                                     {total - products.length} more products available
                                 </p>
                             </motion.div>

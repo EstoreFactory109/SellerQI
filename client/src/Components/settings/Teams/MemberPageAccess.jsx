@@ -47,7 +47,7 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <p className="m-0 text-[13px] text-[#9AA4B2]">
+        <p className="m-0 text-[0.8125rem] text-[#9AA4B2]">
           <span className="text-[#F8FAFC] font-semibold tabular-nums">{allowed.size}</span> of{' '}
           <span className="tabular-nums">{pages.length}</span> pages allowed
         </p>
@@ -84,7 +84,7 @@ export const PageAccessPicker = ({ pages, allowed, onChange }) => {
                     onChange={() => toggle(page.key)}
                     className="w-4 h-4 rounded border-[#2E3542] bg-[#1B202A] accent-[#E5484D] cursor-pointer"
                   />
-                  <span className={`text-[14px] ${allowed.has(page.key) ? 'text-[#F8FAFC]' : 'text-[#6F7887]'}`}>{page.label}</span>
+                  <span className={`text-[0.875rem] ${allowed.has(page.key) ? 'text-[#F8FAFC]' : 'text-[#6F7887]'}`}>{page.label}</span>
                 </label>
               ))}
             </div>
@@ -131,8 +131,8 @@ export const MemberPageAccessModal = ({ member, pages, onClose, onSaved }) => {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 id="member-access-title" className="m-0 text-[18px] font-bold text-[#F8FAFC] truncate">Page access</h2>
-              <p className="m-0 text-[13px] text-[#9AA4B2] truncate">What {member.name || member.email} can open in this account</p>
+              <h2 id="member-access-title" className="m-0 text-[1.125rem] font-bold text-[#F8FAFC] truncate">Page access</h2>
+              <p className="m-0 text-[0.8125rem] text-[#9AA4B2] truncate">What {member.name || member.email} can open in this account</p>
             </div>
           </div>
           <button
@@ -154,7 +154,7 @@ export const MemberPageAccessModal = ({ member, pages, onClose, onSaved }) => {
             </div>
           )}
           <PageAccessPicker pages={pages} allowed={allowed} onChange={setAllowed} />
-          <p className="mt-4 mb-0 text-[12px] text-[#9AA4B2] border-t border-dashed border-[#3A4352] pt-4">
+          <p className="mt-4 mb-0 text-[0.75rem] text-[#9AA4B2] border-t border-dashed border-[#3A4352] pt-4">
             Blocked pages are hidden from their sidebar and their data is refused by the server.
           </p>
         </div>

@@ -82,7 +82,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-gray-600">Updates every 30 seconds</span>
+        <span className="text-[0.6875rem] text-gray-600">Updates every 30 seconds</span>
       </div>
 
       {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
@@ -95,7 +95,7 @@ const ActivityOverview = ({ overviewUrl, timelineUrlFor, subjectLabel = 'sellers
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </span>
           <h2 className="text-sm font-semibold text-gray-100">Active now</h2>
-          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">{activeNow.length}</span>
+          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-300">{activeNow.length}</span>
         </div>
         {!data ? (
           <div className="flex items-center py-6 text-sm text-gray-400"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…</div>

@@ -114,7 +114,7 @@ const EsfTaskRequests = () => {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search by brand, project or what was asked for"
-                            className="w-full !border-0 !shadow-none !bg-transparent !p-0 text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none"
+                            className="w-full !border-0 !shadow-none !bg-transparent !p-0 text-[0.875rem] text-gray-100 placeholder:text-gray-500 focus:outline-none"
                         />
                         {search && (
                             <button
@@ -127,7 +127,7 @@ const EsfTaskRequests = () => {
                             </button>
                         )}
                     </div>
-                    <p className="m-0 shrink-0 text-[14px] font-semibold text-gray-300">
+                    <p className="m-0 shrink-0 text-[0.875rem] font-semibold text-gray-300">
                         {loading
                             ? 'Loading…'
                             : search
@@ -137,7 +137,7 @@ const EsfTaskRequests = () => {
                     <button
                         type="button"
                         onClick={() => setShowDecided((v) => !v)}
-                        className="bb-btn-gray px-3 py-2 text-[13px]"
+                        className="bb-btn-gray px-3 py-2 text-[0.8125rem]"
                     >
                         {showDecided ? 'Show pending only' : 'Show decided too'}
                     </button>
@@ -188,7 +188,7 @@ const EsfTaskRequests = () => {
                         >
                             <div className="flex flex-wrap items-start gap-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="m-0 flex flex-wrap items-center gap-2 text-[16px] font-bold text-gray-50">
+                                    <p className="m-0 flex flex-wrap items-center gap-2 text-[1rem] font-bold text-gray-50">
                                         {request.title}
                                         {/*
                                             Said plainly, because it changes how carefully
@@ -198,7 +198,7 @@ const EsfTaskRequests = () => {
                                         */}
                                         {request.source === 'ai' && (
                                             <span
-                                                className="inline-flex items-center gap-1 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-300"
+                                                className="inline-flex items-center gap-1 rounded bg-violet-500/15 px-1.5 py-0.5 text-[0.6563rem] font-medium text-violet-300"
                                                 title={request.aiConfidence
                                                     ? `Read from a message, ${Math.round(request.aiConfidence * 100)}% confidence`
                                                     : 'Read from a message'}
@@ -208,18 +208,18 @@ const EsfTaskRequests = () => {
                                             </span>
                                         )}
                                     </p>
-                                    <p className="m-0 mt-1 text-[13px] text-gray-400">
+                                    <p className="m-0 mt-1 text-[0.8125rem] text-gray-400">
                                         {request.client}
                                         {request.neededBy ? ` · needed by ${dateLabel(request.neededBy)}` : ''}
                                         {request.requestedAt ? ` · asked ${dateLabel(request.requestedAt)}` : ''}
                                     </p>
                                 </div>
-                                <span className={`shrink-0 rounded-md px-2.5 py-1 text-[12px] font-semibold capitalize ${STATUS_STYLE[request.status]}`}>
+                                <span className={`shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-semibold capitalize ${STATUS_STYLE[request.status]}`}>
                                     {request.status}
                                 </span>
                             </div>
 
-                            <p className="mt-3 pt-3 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-gray-300 border-t border-dashed border-[#3A4352]">
+                            <p className="mt-3 pt-3 whitespace-pre-wrap break-words text-[0.875rem] leading-relaxed text-gray-300 border-t border-dashed border-[#3A4352]">
                                 {request.description || <span className="text-gray-500">(no description)</span>}
                             </p>
 
@@ -235,7 +235,7 @@ const EsfTaskRequests = () => {
                                             key={file.index}
                                             type="button"
                                             onClick={() => downloadFile(`/app/esf/task-requests/${request.id}/attachments/${file.index}`, file.name)}
-                                            className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[11px] text-gray-300 transition-colors hover:border-white/25 hover:text-gray-100"
+                                            className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[0.6875rem] text-gray-300 transition-colors hover:border-white/25 hover:text-gray-100"
                                         >
                                             <Paperclip className="h-3 w-3" />
                                             {file.name || 'Attachment'}
@@ -250,7 +250,7 @@ const EsfTaskRequests = () => {
                                 otherwise fail with nothing this screen can do about it.
                             */}
                             {request.status === 'pending' && !request.clientHasProject && (
-                                <p className="mt-3 flex items-start gap-1.5 text-[11.5px] text-amber-300/80">
+                                <p className="mt-3 flex items-start gap-1.5 text-[0.7188rem] text-amber-300/80">
                                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                     This client has no linked Zoho project, so there is nowhere to create
                                     the task. Link one on the Clients page first.
@@ -258,13 +258,13 @@ const EsfTaskRequests = () => {
                             )}
 
                             {request.status === 'rejected' && request.rejectionReason && (
-                                <p className="mt-3 rounded-md bg-white/[0.04] px-3 py-2 text-[12px] text-gray-400">
+                                <p className="mt-3 rounded-md bg-white/[0.04] px-3 py-2 text-[0.75rem] text-gray-400">
                                     Declined: {request.rejectionReason}
                                 </p>
                             )}
 
                             {request.status === 'accepted' && request.zohoTaskId && (
-                                <p className="mt-3 text-[11.5px] text-emerald-300/70">
+                                <p className="mt-3 text-[0.7188rem] text-emerald-300/70">
                                     Created in Zoho as task {request.zohoTaskId}
                                     {/*
                                         Which list it went into, because the choice is made by a
@@ -290,7 +290,7 @@ const EsfTaskRequests = () => {
                             */}
                             {request.status === 'pending' && request.stagedDecision && (
                                 <div className="mt-3 rounded-lg border border-violet-500/25 bg-violet-500/[0.07] p-3">
-                                    <p className="flex items-start gap-1.5 text-[12px] text-violet-200">
+                                    <p className="flex items-start gap-1.5 text-[0.75rem] text-violet-200">
                                         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                         <span>
                                             Your reply in this conversation reads as{' '}
@@ -310,7 +310,7 @@ const EsfTaskRequests = () => {
                                             onClick={() => (request.stagedDecision.intent === 'accept'
                                                 ? accept(request.id)
                                                 : (setRejectingId(request.id), setReason(request.stagedDecision.reason || '')))}
-                                            className="bb-btn-primary !px-3.5 !py-1.5 !text-[13px]"
+                                            className="bb-btn-primary !px-3.5 !py-1.5 !text-[0.8125rem]"
                                         >
                                             {request.stagedDecision.intent === 'accept'
                                                 ? 'Confirm - create the task'
@@ -320,7 +320,7 @@ const EsfTaskRequests = () => {
                                             type="button"
                                             disabled={busyId === request.id}
                                             onClick={() => dismiss(request.id)}
-                                            className="bb-btn-gray px-3 py-1.5 text-[13px]"
+                                            className="bb-btn-gray px-3 py-1.5 text-[0.8125rem]"
                                         >
                                             That&apos;s not what I meant
                                         </button>
@@ -333,7 +333,7 @@ const EsfTaskRequests = () => {
                                 answered, missingDetails is cleared by the handler.
                             */}
                             {request.status === 'pending' && request.missingDetails?.length > 0 && (
-                                <p className="mt-3 flex items-start gap-1.5 text-[11.5px] text-gray-500">
+                                <p className="mt-3 flex items-start gap-1.5 text-[0.7188rem] text-gray-500">
                                     <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                     Missing {request.missingDetails.join(' and ')}.
                                     {request.detailsRequestedAt
@@ -350,20 +350,20 @@ const EsfTaskRequests = () => {
                                         maxLength={500}
                                         onChange={(e) => setReason(e.target.value)}
                                         placeholder="Why not? The client reads this."
-                                        className="min-w-[240px] flex-1 px-3 py-2 text-[14px]"
+                                        className="min-w-[240px] flex-1 px-3 py-2 text-[0.875rem]"
                                     />
                                     <button
                                         type="button"
                                         disabled={busyId === request.id || !reason.trim()}
                                         onClick={() => reject(request.id)}
-                                        className="bb-btn-primary !text-[13px]"
+                                        className="bb-btn-primary !text-[0.8125rem]"
                                     >
                                         Send decline
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => { setRejectingId(null); setReason(''); }}
-                                        className="bb-btn-gray px-3 py-2 text-[13px]"
+                                        className="bb-btn-gray px-3 py-2 text-[0.8125rem]"
                                     >
                                         Cancel
                                     </button>
@@ -376,7 +376,7 @@ const EsfTaskRequests = () => {
                                                 type="button"
                                                 disabled={busyId === request.id}
                                                 onClick={() => accept(request.id)}
-                                                className="bb-btn-primary !px-3.5 !py-1.5 !text-[13px]"
+                                                className="bb-btn-primary !px-3.5 !py-1.5 !text-[0.8125rem]"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 {busyId === request.id ? 'Creating…' : 'Accept'}
@@ -385,7 +385,7 @@ const EsfTaskRequests = () => {
                                                 type="button"
                                                 disabled={busyId === request.id}
                                                 onClick={() => { setRejectingId(request.id); setReason(''); }}
-                                                className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-1.5 text-[13px]"
+                                                className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-1.5 text-[0.8125rem]"
                                             >
                                                 <X className="h-3.5 w-3.5" />
                                                 Decline
@@ -397,7 +397,7 @@ const EsfTaskRequests = () => {
                                         disabled={busyId === request.id}
                                         onClick={() => remove(request.id)}
                                         title="Remove from this list. The request email stays in the inbox."
-                                        className="bb-btn-gray flex items-center gap-1.5 px-3 py-1.5 text-[13px]"
+                                        className="bb-btn-gray flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem]"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                         Delete

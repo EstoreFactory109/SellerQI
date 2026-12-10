@@ -108,7 +108,7 @@ const BreakdownPopup = ({ slice, currency, rect, align = 'left' }) => {
       }}
     >
       <div className="px-3 py-2 border-b" style={{ borderColor: COLORS.border }}>
-        <p className="m-0 text-[11px] font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>
+        <p className="m-0 text-[0.6875rem] font-semibold uppercase tracking-wide" style={{ color: COLORS.textSecondary }}>
           {slice.label} — {formatCurrencyWithLocale(slice.displayAmount, currency, 2)}
         </p>
       </div>
@@ -116,8 +116,8 @@ const BreakdownPopup = ({ slice, currency, rect, align = 'left' }) => {
       <div className="p-2">
         {lines.map((item, idx) => (
           <div key={idx} className="flex items-start justify-between gap-2 px-2 py-1.5 rounded">
-            <span className="text-[11px] break-words" style={{ color: COLORS.textMuted }}>{item.label}</span>
-            <span className="text-[11px] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F2686C' : COLORS.textSecondary }}>
+            <span className="text-[0.6875rem] break-words" style={{ color: COLORS.textMuted }}>{item.label}</span>
+            <span className="text-[0.6875rem] font-medium whitespace-nowrap" style={{ color: item.amount < 0 ? '#F2686C' : COLORS.textSecondary }}>
               {item.amount < 0 ? '-' : ''}{currency}{Math.abs(item.amount).toFixed(2)}
             </span>
           </div>
@@ -490,8 +490,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
       <div className="flex items-start justify-between gap-4 flex-wrap mb-2.5">
         <div className="flex items-start gap-1.5 min-w-0">
           <div className="min-w-0">
-            <h2 className="m-0 text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>Where your money goes</h2>
-            <p className="m-0 mt-0.5 text-[13px]" style={{ color: COLORS.textSecondary }}>
+            <h2 className="m-0 text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary }}>Where your money goes</h2>
+            <p className="m-0 mt-0.5 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
               {loading
                 ? 'Loading your sales for this period…'
                 : showEmptyState
@@ -578,8 +578,8 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
                     <BreakdownPopup slice={slice} currency={currency} rect={hovered.rect} align={index % 3 === 2 ? 'right' : 'left'} />
                   )}
                   <span className="w-2.5 h-2.5 rounded-sm flex-none" style={{ background: sliceColors[index] }} />
-                  <span className="text-[13px] flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
-                  <span className="text-[13px] font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>
+                  <span className="text-[0.8125rem] flex-1 truncate" style={{ color: COLORS.textSecondary }}>{slice.label}</span>
+                  <span className="text-[0.8125rem] font-semibold tabular-nums" style={{ color: COLORS.textPrimary }}>
                     {formatCurrencyWithLocale(slice.displayAmount, currency, 2)}
                   </span>
                   <span className="text-xs w-9 text-right tabular-nums" style={{ color: COLORS.textMuted }}>{pct}%</span>
@@ -594,7 +594,7 @@ const TotalSales = ({ onGrossProfitChange } = {}) => {
             </p>
           )}
           {visibleSlices.some((slice) => slice.id === 'overhead') && (
-            <p className="m-0 mt-2 text-[11px]" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
+            <p className="m-0 mt-2 text-[0.6875rem]" style={{ color: COLORS.textMuted }} data-testid="overhead-explanation">
               {OVERHEAD_EXPLANATION}
             </p>
           )}

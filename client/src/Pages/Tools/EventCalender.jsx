@@ -20,14 +20,14 @@ const LEGEND = [
 ];
 
 // Bid Bison's raised dashed box.
-const DASHED_BOX = { border: '1px dashed #3A4352', borderRadius: 8, background: COLORS.surfaceElevated };
+const DASHED_BOX = { border: '1px dashed #3A4352', borderRadius: 7.2, background: COLORS.surfaceElevated };
 
 const Legend = ({ dot = 'w-3 h-3' }) => (
   <div className="flex flex-wrap justify-center items-center gap-6">
     {LEGEND.map(({ type, label }) => (
       <div key={type} className="flex items-center gap-2">
         <div className={`${dot} rounded-full`} style={{ background: TYPE_COLORS[type] }}></div>
-        <span className="text-[14px] font-medium text-[#D5DAE1]">{label}</span>
+        <span className="text-[0.875rem] font-medium text-[#D5DAE1]">{label}</span>
       </div>
     ))}
   </div>
@@ -45,10 +45,10 @@ const HolidayItem = memo(({ holiday, idx, isAdditional = false, monthKey }) => (
       delay: isAdditional ? idx * 0.08 : idx * 0.05,
       ease: "easeOut"
     }}
-    className="flex items-start gap-3 text-[14px] group hover:bg-[#1B202A] p-2 rounded-lg transition-colors duration-200 overflow-hidden"
+    className="flex items-start gap-3 text-[0.875rem] group hover:bg-[#1B202A] p-2 rounded-lg transition-colors duration-200 overflow-hidden"
   >
     <span
-      className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[12px] font-bold flex-shrink-0 mt-0.5 shadow-sm"
+      className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[0.75rem] font-bold flex-shrink-0 mt-0.5 shadow-sm"
       style={{ background: typeColor(holiday.type) }}
     >
       {holiday.day}
@@ -117,15 +117,15 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] shadow-2xl w-[900px] max-w-full max-h-full overflow-y-auto"
+            className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] shadow-2xl w-[900px] max-w-full max-h-full overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="px-6 py-5 flex items-start justify-between gap-4" style={{ borderBottom: '1px dashed #3A4352' }}>
               <div>
-                <h2 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC]">{month} 2025 Ecommerce Holidays</h2>
+                <h2 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC]">{month} 2025 Ecommerce Holidays</h2>
                 {data.theme && (
-                  <p className="m-0 mt-1 text-[14px] text-[#9AA4B2]">{data.theme}</p>
+                  <p className="m-0 mt-1 text-[0.875rem] text-[#9AA4B2]">{data.theme}</p>
                 )}
               </div>
               <button
@@ -144,7 +144,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                 {/* Days of Week Header */}
                 <div className="grid grid-cols-7 bg-[#1B202A] text-[#F8FAFC]">
                   {daysOfWeek.map(day => (
-                    <div key={day} className="px-4 py-3 text-center text-[14px] font-semibold">
+                    <div key={day} className="px-4 py-3 text-center text-[0.875rem] font-semibold">
                       {day.slice(0, 3)}
                     </div>
                   ))}
@@ -161,7 +161,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                     >
                       {!dayData.isEmpty && (
                         <>
-                          <div className={`text-[14px] font-medium mb-1 ${
+                          <div className={`text-[0.875rem] font-medium mb-1 ${
                             dayData.isWeekend ? 'text-[#F2686C]' : 'text-[#F8FAFC]'
                           }`}>
                             {dayData.day}
@@ -170,7 +170,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
                             <div className="space-y-1">
                               <div className="flex items-start gap-1">
                                 <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ background: typeColor(dayData.holiday.type) }}></div>
-                                <div className="text-[12.5px] text-[#D5DAE1] leading-tight">
+                                <div className="text-[0.7813rem] text-[#D5DAE1] leading-tight">
                                   {dayData.holiday.name}
                                   {dayData.holiday.flag && <span className="ml-1">{dayData.holiday.flag}</span>}
                                 </div>
@@ -186,7 +186,7 @@ const MonthlyCalendarModal = memo(({ isOpen, onClose, month, monthKey, data }) =
 
               {/* Legend */}
               <div className="mt-6 p-4" style={DASHED_BOX}>
-                <h3 className="m-0 text-[16px] font-bold text-[#F8FAFC] mb-3 text-center">Event Types</h3>
+                <h3 className="m-0 text-[1rem] font-bold text-[#F8FAFC] mb-3 text-center">Event Types</h3>
                 <Legend />
               </div>
             </div>
@@ -216,15 +216,15 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: index * 0.06 }}
-        className="bg-[#151922] rounded-[0.85rem] overflow-hidden transition-colors duration-200 hover:border-[#3A4352] border border-[#2E3542] flex flex-col h-full"
+        className="bg-[#151922] rounded-[0.6906rem] overflow-hidden transition-colors duration-200 hover:border-[#3A4352] border border-[#2E3542] flex flex-col h-full"
       >
         <div className="px-5 py-4" style={{ borderBottom: '1px dashed #3A4352' }}>
-          <h3 className="m-0 font-bold text-[1.3rem] leading-tight text-[#F8FAFC]">{month}</h3>
+          <h3 className="m-0 font-bold text-[1.0563rem] leading-tight text-[#F8FAFC]">{month}</h3>
         </div>
         <div className="p-5 flex-1 flex flex-col">
           {data.theme && (
             <div className="mb-4 px-3 py-2.5" style={{ ...DASHED_BOX, background: 'rgba(229, 72, 77, 0.08)' }}>
-              <p className="m-0 text-[14px] font-semibold text-[#F2686C] text-center">
+              <p className="m-0 text-[0.875rem] font-semibold text-[#F2686C] text-center">
                 {data.theme}
               </p>
             </div>
@@ -276,7 +276,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
               >
                 <button
                   onClick={() => onToggleExpansion(monthKey)}
-                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-[14px] font-semibold text-[#F2686C] hover:bg-[#E5484D]/10 rounded-lg transition-colors duration-200"
+                  className="flex items-center justify-center gap-2 mx-auto px-4 py-2 text-[0.875rem] font-semibold text-[#F2686C] hover:bg-[#E5484D]/10 rounded-lg transition-colors duration-200"
                 >
                   <span>{isExpanded ? 'Show Less' : `+${data.holidays.length - 5} more holidays`}</span>
                   <motion.div
@@ -292,7 +292,7 @@ const MonthCard = memo(({ month, monthKey, data, index, isExpanded, onToggleExpa
           <div className="mt-auto pt-4">
             <button
               onClick={handleMonthClick}
-              className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white text-[14px] font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+              className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white text-[0.875rem] font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
             >
               <span>View Calendar</span>
               <ChevronRight className="w-4 h-4" />
@@ -496,9 +496,9 @@ const EcommerceHolidaysCalendar = () => {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
           <div>
             <h1 className="m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em] text-[#F8FAFC]">Ecommerce Calendar</h1>
-            <p className="m-0 text-[14px] text-[#9AA4B2]">Plan your marketing campaigns around key ecommerce holidays and events</p>
+            <p className="m-0 text-[0.875rem] text-[#9AA4B2]">Plan your marketing campaigns around key ecommerce holidays and events</p>
           </div>
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[13px] font-semibold flex-shrink-0" style={{ background: 'rgba(18, 183, 106, 0.14)', color: '#12B76A' }}>
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[0.8125rem] font-semibold flex-shrink-0" style={{ background: 'rgba(18, 183, 106, 0.14)', color: '#12B76A' }}>
             <Calendar className="w-3.5 h-3.5" />
             2025 Calendar
           </div>
@@ -524,9 +524,9 @@ const EcommerceHolidaysCalendar = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.6 }}
-          className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-5 mb-6"
+          className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-5 mb-6"
         >
-          <h3 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-4 text-center">Event Types</h3>
+          <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-4 text-center">Event Types</h3>
           <Legend dot="w-3.5 h-3.5" />
         </motion.div>
       </div>

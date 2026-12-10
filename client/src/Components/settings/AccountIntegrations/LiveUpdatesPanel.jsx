@@ -41,13 +41,13 @@ const LiveUpdatesPanel = () => {
         title="Live updates from Amazon"
         subtitle="Amazon tells SellerQI as soon as these happen, instead of SellerQI finding out on its next scheduled read."
       />
-      {!state.available && <p className="m-0 px-6 py-4 text-[14px]" style={{ color: COLORS.textSecondary }}>Not set up for this region yet.</p>}
+      {!state.available && <p className="m-0 px-6 py-4 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>Not set up for this region yet.</p>}
       {state.available && (
         <ul className="bbs-rows">
           {state.types.map((t) => (
             <li key={t.type} className="bbs-row" style={{ padding: '14px 24px' }}>
-              <span className="flex-1 min-w-0 text-[14px]" style={{ color: COLORS.textPrimary }}>{t.label}</span>
-              {t.lastEventAt && <span className="text-[12px]" style={{ color: COLORS.textMuted }}>last {new Date(t.lastEventAt).toLocaleString()}</span>}
+              <span className="flex-1 min-w-0 text-[0.875rem]" style={{ color: COLORS.textPrimary }}>{t.label}</span>
+              {t.lastEventAt && <span className="text-[0.75rem]" style={{ color: COLORS.textMuted }}>last {new Date(t.lastEventAt).toLocaleString()}</span>}
               <span className={`bbs-pill ${t.on ? 'is-success' : ''}`}>{t.on ? 'On' : 'Off'}</span>
               <button type="button" onClick={() => toggle(t)} className="bbs-btn bbs-btn-gray bbs-btn-sm">
                 {t.on ? 'Turn off' : 'Turn on'}

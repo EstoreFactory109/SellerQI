@@ -70,7 +70,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                     <Icon className="w-[18px] h-[18px] flex-shrink-0" style={{ color: isActive ? COLORS.textPrimary : COLORS.textMuted }} />
                     {count != null && count > 0 && (
                         <span
-                            className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-semibold leading-4 text-center"
+                            className="absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[0.5625rem] font-semibold leading-4 text-center"
                             style={{ background: countTone === 'watch' ? COLORS.watch : COLORS.fix, color: '#fff' }}
                         >
                             {count > 99 ? '99+' : count}
@@ -90,7 +90,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
                 {tag && (
                     <span
-                        className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                        className="flex-shrink-0 text-[0.625rem] font-semibold px-1.5 py-0.5 rounded"
                         style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
@@ -99,7 +99,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Real count pill, e.g. Account Issues count */}
                 {count != null && count > 0 && (
                     <span
-                        className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
+                        className="flex-shrink-0 text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-full"
                         style={isActive ? { background: 'rgba(229, 72, 77,.22)', color: COLORS.textPrimary } : countStyle}
                     >
                         {count}
@@ -120,8 +120,8 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
 
     // Bid Bison sidebar entry: .bb-nav-item paints the solid brand-red active state.
     const itemClass = (active) => collapsed
-        ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-[14px]${active ? ' is-active' : ''}`
-        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 min-h-[40px] font-medium text-[14px]${active ? ' is-active' : ''}`;
+        ? `bb-nav-item relative flex items-center justify-center h-10 font-medium text-[0.875rem]${active ? ' is-active' : ''}`
+        : `bb-nav-item flex items-center gap-2.5 ${inSub ? 'pl-7 pr-3' : 'px-3'} py-2 min-h-[40px] font-medium text-[0.875rem]${active ? ' is-active' : ''}`;
 
     if (onClick) {
         const isActive = !!isActiveOverride;
@@ -152,7 +152,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
 
 // Category section header - matches the mock's uppercase, letter-spaced, muted label.
 const NavGroupLabel = ({ children }) => (
-    <div className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
+    <div className="text-[0.6875rem] font-semibold uppercase tracking-wider px-2.5 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
         {children}
     </div>
 );
@@ -186,7 +186,7 @@ const NavDropdown = ({ icon, label, open, onToggle, isActive, count, locked, chi
   );
 };
 
-const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[14px] font-medium transition-colors";
+const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[0.875rem] font-medium transition-colors";
 
 // The profile row at the foot of the sidebar: photo, name, email and a gear. It opens a small card
 // (My Profile, Account Settings, Sign Out). The card is drawn in a portal because the sidebar clips
@@ -244,8 +244,8 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
                 {!collapsed && (
                     <>
                         <div className="flex-1 min-w-0">
-                            <div className="text-[15px] font-bold truncate" style={{ color: COLORS.textSecondary }}>{name}</div>
-                            <div className="text-[12.5px] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                            <div className="text-[0.9375rem] font-bold truncate" style={{ color: COLORS.textSecondary }}>{name}</div>
+                            <div className="text-[0.7813rem] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
                         </div>
                         <Settings className="w-[18px] h-[18px] flex-shrink-0" style={{ color: COLORS.textMuted }} />
                     </>
@@ -256,15 +256,15 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
                     <div className="fixed inset-0 z-[998]" onClick={() => setOpen(false)} />
                     <div
                         role="menu"
-                        className="fixed z-[999] w-[275px] rounded-[10px] py-3"
+                        className="fixed z-[999] w-[275px] rounded-[9px] py-3"
                         style={{ left: pos.left, bottom: pos.bottom, background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, boxShadow: '0 0 30px rgba(0,0,0,.3)' }}
                     >
                         <div className="flex items-center gap-3 px-4 pb-3">
                             <Avatar size={50} />
                             <div className="min-w-0">
-                                <div className="text-[15px] font-bold truncate" style={{ color: COLORS.textPrimary }}>{name}</div>
-                                <div className="text-[12.5px] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
-                                {planText && <div className="text-[11.5px] mt-0.5 truncate" style={{ color: COLORS.textMuted }}>{planText}</div>}
+                                <div className="text-[0.9375rem] font-bold truncate" style={{ color: COLORS.textPrimary }}>{name}</div>
+                                <div className="text-[0.7813rem] font-semibold truncate" style={{ color: COLORS.textMuted }}>{email}</div>
+                                {planText && <div className="text-[0.7188rem] mt-0.5 truncate" style={{ color: COLORS.textMuted }}>{planText}</div>}
                             </div>
                         </div>
                         {(canManage || onSignOut) && <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />}
@@ -567,7 +567,7 @@ const LeftNavSection = () => {
                                 {isSuperAdmin && (
                                     <NavLink
                                         to="/seller-central-checker/user-logging"
-                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-[14px] transition-colors`}
+                                        className={`flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg font-medium text-[0.875rem] transition-colors`}
                                         title={collapsed ? 'User Logging' : undefined}
                                         style={({ isActive }) => ({
                                             background: isActive ? 'rgba(229, 72, 77,.14)' : 'transparent',
@@ -580,7 +580,7 @@ const LeftNavSection = () => {
                                                 {!collapsed && <span className="flex-1">User Logging</span>}
                                                 {!collapsed && (
                                                     <span
-                                                        className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
+                                                        className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[0.625rem] font-semibold"
                                                         style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.fix, border: `1px solid ${COLORS.fix}40` }}
                                                     >
                                                         ADMIN
@@ -658,7 +658,7 @@ const LeftNavSection = () => {
                         {false && (
                             <NavLink
                                 to="/seller-central-checker/ecommerce-calendar"
-                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-[14px] transition-colors"
+                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-[0.875rem] transition-colors"
                             >
                                 {({ isActive }) => (
                                     <>

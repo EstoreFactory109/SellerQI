@@ -48,7 +48,7 @@ const Pill = ({ tone = 'muted', children }) => {
     muted: { background: COLORS.surfaceElevated, color: COLORS.textSecondary, border: `1px solid ${COLORS.border}` },
   };
   return (
-    <span className="inline-flex items-center gap-1" style={{ padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 600, ...tones[tone] }}>
+    <span className="inline-flex items-center gap-1" style={{ padding: '2px 8px', borderRadius: 999, fontSize: '0.6875rem', fontWeight: 600, ...tones[tone] }}>
       {children}
     </span>
   );
@@ -64,8 +64,8 @@ const Button = ({ onClick, disabled, busy, variant = 'primary', children }) => {
       className={`${primary || disabled ? '' : 'bb-btn-gray'} inline-flex items-center justify-center gap-2 transition-colors`}
       style={{
         padding: '9px 15px',
-        borderRadius: 9,
-        fontSize: 13,
+        borderRadius: 8.1,
+        fontSize: '0.8125rem',
         fontWeight: 600,
         border: primary ? 0 : `1px solid ${COLORS.border}`,
         background: disabled ? COLORS.surfaceElevated : primary ? COLORS.accent : 'transparent',
@@ -124,7 +124,7 @@ const MarketplacePicker = ({ region, primary, onSaved, onError }) => {
 
   return (
     <div style={{ marginTop: 14 }}>
-      <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 10 }}>
+      <div style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, marginBottom: 10 }}>
         {region.discoveryFailed
           ? "Amazon didn't tell us which marketplaces you sell in. Tick the ones you do."
           : 'Amazon says this account sells in these marketplaces. Untick any you don’t want in SellerQI.'}
@@ -142,24 +142,24 @@ const MarketplacePicker = ({ region, primary, onSaved, onError }) => {
               className="flex items-center gap-2.5 text-left"
               style={{
                 padding: '10px 12px',
-                borderRadius: 10,
+                borderRadius: 9,
                 border: `1px solid ${on ? 'rgba(229, 72, 77,.45)' : COLORS.border}`,
                 background: on ? 'rgba(229, 72, 77,.08)' : PANEL_BG,
                 color: COLORS.textPrimary,
-                fontSize: 13,
+                fontSize: '0.8125rem',
                 cursor: isLocked ? 'default' : 'pointer',
               }}
             >
               <span
                 className="flex items-center justify-center flex-none"
-                style={{ width: 18, height: 18, borderRadius: 5, background: on ? COLORS.accent : 'transparent', border: `1px solid ${on ? COLORS.accent : COLORS.borderStrong}` }}
+                style={{ width: 18, height: 18, borderRadius: 4.5, background: on ? COLORS.accent : 'transparent', border: `1px solid ${on ? COLORS.accent : COLORS.borderStrong}` }}
               >
                 {on && <Check className="w-3 h-3" style={{ color: '#fff' }} />}
               </span>
-              <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
+              <span style={{ fontSize: '1rem' }}>{countryFlag(m.country)}</span>
               <span className="flex-1 min-w-0 truncate">{countryName(m.country)}</span>
               {planned.size > 0 && !planned.has(m.country) && !isLocked && (
-                <span style={{ fontSize: 11, color: COLORS.textMuted }}>Also on your account</span>
+                <span style={{ fontSize: '0.6875rem', color: COLORS.textMuted }}>Also on your account</span>
               )}
               {isLocked && <Lock className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} aria-label="Always included" />}
             </button>
@@ -167,7 +167,7 @@ const MarketplacePicker = ({ region, primary, onSaved, onError }) => {
         })}
       </div>
       {unavailable.length > 0 && (
-        <div style={{ fontSize: 12, color: COLORS.watch, marginBottom: 12 }}>
+        <div style={{ fontSize: '0.75rem', color: COLORS.watch, marginBottom: 12 }}>
           Not on this Amazon account: {unavailable.map(countryName).join(', ')}. If you sell there under a separate
           seller account, you can connect it from Settings later.
         </div>
@@ -201,21 +201,21 @@ const AdsMapping = ({ region, onSaved, onSkip, onError }) => {
 
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 10 }}>
+      <div style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, marginBottom: 10 }}>
         Which Ads profile belongs to each marketplace? We matched them where we could.
       </div>
       <div className="flex flex-col" style={{ gap: 8, marginBottom: 12 }}>
         {region.adsMapping.map((m) => (
-          <label key={m.country} className="flex items-center gap-3" style={{ fontSize: 13, color: COLORS.textPrimary }}>
+          <label key={m.country} className="flex items-center gap-3" style={{ fontSize: '0.8125rem', color: COLORS.textPrimary }}>
             <span className="flex items-center gap-2" style={{ width: 170 }}>
-              <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
+              <span style={{ fontSize: '1rem' }}>{countryFlag(m.country)}</span>
               {countryName(m.country)}
             </span>
             <select
               value={choice[m.country] || ''}
               onChange={(e) => setChoice((prev) => ({ ...prev, [m.country]: e.target.value }))}
               className="flex-1 outline-none"
-              style={{ padding: '8px 10px', borderRadius: 8, background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, fontSize: 13 }}
+              style={{ padding: '8px 10px', borderRadius: 7.2, background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, fontSize: '0.8125rem' }}
             >
               <option value="">{m.candidates.length ? 'No Ads for this marketplace' : 'No Ads profile found'}</option>
               {m.candidates.map((p) => (
@@ -255,10 +255,10 @@ const RegionCard = ({ region, checklist, adsSkipped, onSkipAds, onChecklist, onE
   };
 
   return (
-    <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 13, background: COLORS.surface, padding: 18, marginBottom: 12 }}>
+    <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11.7, background: COLORS.surface, padding: 18, marginBottom: 12 }}>
       <div className="flex items-center gap-2 flex-wrap">
         <Globe className="w-4 h-4" style={{ color: COLORS.textMuted }} />
-        <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.textPrimary }}>{REGION_NAMES[region.region]}</span>
+        <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>{REGION_NAMES[region.region]}</span>
         <span className="flex-1" />
         <Pill tone="good"><Store className="w-3 h-3" /> Seller Central</Pill>
         {adsLinked ? <Pill tone="good"><Megaphone className="w-3 h-3" /> Ads</Pill>
@@ -268,12 +268,12 @@ const RegionCard = ({ region, checklist, adsSkipped, onSkipAds, onChecklist, onE
       {marketplaces.length > 0 && (
         <div className="flex flex-col" style={{ gap: 6, marginTop: 14 }}>
           {marketplaces.map((m) => (
-            <div key={m.country} className="flex items-center gap-2.5" style={{ padding: '9px 12px', borderRadius: 10, background: PANEL_BG, fontSize: 13 }}>
-              <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
+            <div key={m.country} className="flex items-center gap-2.5" style={{ padding: '9px 12px', borderRadius: 9, background: PANEL_BG, fontSize: '0.8125rem' }}>
+              <span style={{ fontSize: '1rem' }}>{countryFlag(m.country)}</span>
               <span style={{ color: COLORS.textPrimary }}>{countryName(m.country)}</span>
               {m.primary && <Pill tone="accent">Main</Pill>}
               <span className="flex-1" />
-              {!m.ads && region.ads && <span style={{ fontSize: 11, color: COLORS.textMuted }}>no Ads</span>}
+              {!m.ads && region.ads && <span style={{ fontSize: '0.6875rem', color: COLORS.textMuted }}>no Ads</span>}
               {m.fetch.status !== 'not_started' && m.fetch.status !== 'unknown' && <Pill tone={fetchTone(m.fetch.status)}>{FETCH_LABELS[m.fetch.status] || m.fetch.status}</Pill>}
             </div>
           ))}
@@ -293,7 +293,7 @@ const RegionCard = ({ region, checklist, adsSkipped, onSkipAds, onChecklist, onE
           type="button"
           onClick={() => setAddingMore(true)}
           className="inline-flex items-center gap-1.5"
-          style={{ marginTop: 10, fontSize: 12, color: '#F2686C' }}
+          style={{ marginTop: 10, fontSize: '0.75rem', color: '#F2686C' }}
         >
           <Plus className="w-3.5 h-3.5" /> Add more marketplaces from {REGION_NAMES[region.region]}
         </button>
@@ -301,7 +301,7 @@ const RegionCard = ({ region, checklist, adsSkipped, onSkipAds, onChecklist, onE
 
       {needsAds && (
         <div className="flex items-center gap-2 flex-wrap" style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${COLORS.border}` }}>
-          <span className="flex-1" style={{ fontSize: 13, color: COLORS.textSecondary, minWidth: 200 }}>
+          <span className="flex-1" style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, minWidth: 200 }}>
             Connect Amazon Ads once for {REGION_NAMES[region.region]} to see ad spend and wasted keywords.
           </span>
           <Button variant="secondary" onClick={() => onSkipAds(region.region)}>Skip — I don’t run ads</Button>
@@ -409,18 +409,18 @@ const ConnectMarketplaces = () => {
   return (
     <OnboardingShell currentStep={primaryRegionDone ? 3 : 2} doneSteps={primaryRegionDone ? [1, 2] : [1]} maxWidth="680px">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <h1 style={{ margin: '0 0 8px', fontSize: 27, lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: '1.6875rem', lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
           Your marketplaces
         </h1>
-        <p style={{ margin: '0 0 20px', fontSize: 14, lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
+        <p style={{ margin: '0 0 20px', fontSize: '0.875rem', lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
           Amazon approves one region at a time. Every marketplace you sell in within a region comes with a single approval.
         </p>
 
         {error && (
-          <div className="flex items-start gap-2.5" role="alert" style={{ padding: '12px 14px', border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 11, background: 'rgba(229, 72, 77,.08)', marginBottom: 14, fontSize: 13, color: '#FDA29B' }}>
+          <div className="flex items-start gap-2.5" role="alert" style={{ padding: '12px 14px', border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 9.9, background: 'rgba(229, 72, 77,.08)', marginBottom: 14, fontSize: '0.8125rem', color: '#FDA29B' }}>
             <AlertTriangle className="w-4 h-4 flex-none" style={{ marginTop: 2 }} />
             <span className="flex-1">{error}</span>
-            <button type="button" onClick={() => setError('')} style={{ color: COLORS.textMuted, fontSize: 12 }}>Dismiss</button>
+            <button type="button" onClick={() => setError('')} style={{ color: COLORS.textMuted, fontSize: '0.75rem' }}>Dismiss</button>
           </div>
         )}
 
@@ -437,16 +437,16 @@ const ConnectMarketplaces = () => {
         ))}
 
         {nextRegions.map((r) => (
-          <div key={r} style={{ border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 13, background: 'rgba(229, 72, 77,.05)', padding: 18, marginBottom: 12 }}>
+          <div key={r} style={{ border: '1px solid rgba(229, 72, 77,.35)', borderRadius: 11.7, background: 'rgba(229, 72, 77,.05)', padding: 18, marginBottom: 12 }}>
             <div className="flex items-center gap-2 flex-wrap">
               <Globe className="w-4 h-4" style={{ color: '#F2686C' }} />
-              <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.textPrimary }}>{REGION_NAMES[r]}</span>
+              <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>{REGION_NAMES[r]}</span>
               <Pill tone="accent">Next to connect</Pill>
             </div>
             <div className="flex flex-wrap" style={{ gap: 6, margin: '10px 0 14px' }}>
               {plannedFor(r).map((country) => (
-                <span key={country} className="inline-flex items-center gap-1.5" style={{ padding: '4px 10px', borderRadius: 999, background: PANEL_BG, fontSize: 12, color: COLORS.textSecondary }}>
-                  <span style={{ fontSize: 14 }}>{countryFlag(country)}</span>{countryName(country)}
+                <span key={country} className="inline-flex items-center gap-1.5" style={{ padding: '4px 10px', borderRadius: 999, background: PANEL_BG, fontSize: '0.75rem', color: COLORS.textSecondary }}>
+                  <span style={{ fontSize: '0.875rem' }}>{countryFlag(country)}</span>{countryName(country)}
                 </span>
               ))}
             </div>
@@ -457,9 +457,9 @@ const ConnectMarketplaces = () => {
         ))}
 
         {otherRegions.length > 0 && (
-          <div style={{ border: `1px dashed ${COLORS.borderStrong}`, borderRadius: 13, padding: 18, marginBottom: 18 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: COLORS.textPrimary, marginBottom: 4 }}>Selling in another region?</div>
-            <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 12 }}>
+          <div style={{ border: `1px dashed ${COLORS.borderStrong}`, borderRadius: 11.7, padding: 18, marginBottom: 18 }}>
+            <div style={{ fontSize: '0.875rem', fontWeight: 600, color: COLORS.textPrimary, marginBottom: 4 }}>Selling in another region?</div>
+            <div style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, marginBottom: 12 }}>
               Add it now or later from Settings. Each region needs its own Amazon approval.
             </div>
             <div className="flex flex-wrap" style={{ gap: 8 }}>
@@ -477,7 +477,7 @@ const ConnectMarketplaces = () => {
             Continue <ArrowRight className="w-4 h-4" />
           </Button>
           {IN_PROGRESS.includes(primary?.fetch.status) && (
-            <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: COLORS.textMuted }}>
+            <span className="inline-flex items-center gap-1.5" style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>
               <CheckCircle2 className="w-3.5 h-3.5" style={{ color: COLORS.good }} />
               {countryName(primary.country)} is already being prepared
             </span>

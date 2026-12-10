@@ -100,11 +100,11 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
         <ResponsiveContainer width='100%' height='100%'>
           <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap='18%' barGap={2}>
             <CartesianGrid stroke={COLORS.border} strokeDasharray='3 3' vertical={false} />
-            <XAxis dataKey='date' tickFormatter={formatDay} interval={tickInterval(rows.length)} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={{ stroke: COLORS.border }} tickLine={false} />
-            <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
+            <XAxis dataKey='date' tickFormatter={formatDay} interval={tickInterval(rows.length)} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={{ stroke: COLORS.border }} tickLine={false} />
+            <YAxis tickFormatter={compactUsd} tick={{ fill: COLORS.textMuted, fontSize: '0.6875rem' }} axisLine={false} tickLine={false} width={56} />
             <ReferenceLine y={0} stroke={COLORS.borderStrong || '#3A4352'} />
             <Tooltip content={<ChartTooltip hidden={hidden} />} cursor={{ fill: 'rgba(255,255,255,.04)' }} />
-            <Legend onClick={toggle} wrapperStyle={{ fontSize: 12, cursor: 'pointer', paddingTop: 6 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
+            <Legend onClick={toggle} wrapperStyle={{ fontSize: '0.75rem', cursor: 'pointer', paddingTop: 6 }} formatter={(value, entry) => <span style={{ color: hidden[entry.dataKey] ? COLORS.textMuted : COLORS.textSecondary, textDecoration: hidden[entry.dataKey] ? 'line-through' : 'none' }}>{value}</span>} />
             {SERIES.filter((s) => s.kind === 'bar').map((s) => (
               <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} fillOpacity={0.85} radius={[3, 3, 0, 0]} hide={Boolean(hidden[s.key])} isAnimationActive={false} />
             ))}
@@ -115,7 +115,7 @@ const GlobalDailyChart = ({ daily, ratesAsOf, windowsDiffer }) => {
         </ResponsiveContainer>
       </div>
 
-      <div className='text-[11px] mt-2' style={{ color: COLORS.textMuted }}>
+      <div className='text-[0.6875rem] mt-2' style={{ color: COLORS.textMuted }}>
         {ratesAsOf ? `Converted at the ECB reference rate of ${ratesAsOf}. ` : ''}
         {windowsDiffer ? 'Each marketplace uses its own data window; a day with no data for a marketplace adds nothing.' : 'A day with no data for a marketplace adds nothing.'}
       </div>

@@ -57,7 +57,7 @@ const tintFor = (key = '') => {
 const Avatar = ({ label, size = 'md' }) => (
     <span
         className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${tintFor(label)} ${
-            size === 'sm' ? 'h-10 w-10 text-[12px]' : 'h-11 w-11 text-[13px]'
+            size === 'sm' ? 'h-10 w-10 text-[0.75rem]' : 'h-11 w-11 text-[0.8125rem]'
         }`}
     >
         {initialsOf(label)}
@@ -350,7 +350,7 @@ const EsfMessages = () => {
             to scroll to it.
         */
         <div className="h-[calc(100dvh-132px)] min-h-[520px] w-full bg-[#0E1116] p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-[0.85rem] border border-[#2E3542] bg-[#151922]">
+            <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-[0.6906rem] border border-[#2E3542] bg-[#151922]">
 
                 {/* ── Conversation list ── */}
                 {/*
@@ -363,11 +363,11 @@ const EsfMessages = () => {
                     className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-[#2E3542] bg-[#151922] md:w-[320px] md:max-w-[380px] md:border-r lg:w-[380px]`}
                 >
                     <div className="flex items-center gap-2 px-4 py-3.5">
-                        <h2 className="m-0 flex-1 text-[1.15rem] font-bold text-gray-50">Chats</h2>
+                        <h2 className="m-0 flex-1 text-[0.9344rem] font-bold text-gray-50">Chats</h2>
                         <button
                             type="button"
                             onClick={() => setShowResolved((v) => !v)}
-                            className="bb-btn-gray px-2.5 py-1 text-[12px]"
+                            className="bb-btn-gray px-2.5 py-1 text-[0.75rem]"
                         >
                             {showResolved ? 'Hide resolved' : 'Show resolved'}
                         </button>
@@ -380,7 +380,7 @@ const EsfMessages = () => {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search by project or subject"
-                                className="w-full bg-transparent text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none"
+                                className="w-full bg-transparent text-[0.875rem] text-gray-100 placeholder:text-gray-500 focus:outline-none"
                             />
                         </div>
                     </div>
@@ -416,10 +416,10 @@ const EsfMessages = () => {
 
                                 <span className="min-w-0 flex-1">
                                     <span className="flex items-baseline gap-2">
-                                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-gray-100" title={thread.client}>
+                                        <span className="min-w-0 flex-1 truncate text-[0.8438rem] font-medium text-gray-100" title={thread.client}>
                                             {thread.client}
                                         </span>
-                                        <span className={`shrink-0 text-[11px] ${thread.unread ? 'text-[#F2686C]' : 'text-gray-500'}`}>
+                                        <span className={`shrink-0 text-[0.6875rem] ${thread.unread ? 'text-[#F2686C]' : 'text-gray-500'}`}>
                                             {listTime(thread.lastMessageAt)}
                                         </span>
                                     </span>
@@ -428,13 +428,13 @@ const EsfMessages = () => {
                                         {/* Only when we spoke last — the row tick describes our
                                             message, exactly as the bubble tick does. */}
                                         <Receipt seen={thread.lastSeenByClient} />
-                                        <span className="min-w-0 flex-1 truncate text-[12.5px] text-gray-400" title={thread.subject}>
+                                        <span className="min-w-0 flex-1 truncate text-[0.7813rem] text-gray-400" title={thread.subject}>
                                             {thread.subject || '(no subject)'}
                                         </span>
                                         {thread.unread ? (
                                             /* The count is UNREAD, not total — a "5" here on a
                                                thread with one new message would be a lie. */
-                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[10px] font-bold text-white">
+                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[0.625rem] font-bold text-white">
                                                 {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
                                             </span>
                                         ) : thread.needsReply ? (
@@ -489,14 +489,14 @@ const EsfMessages = () => {
                                 </button>
                                 <Avatar label={open.client} size="sm" />
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-[14px] font-semibold text-gray-100">{open.client}</p>
-                                    <p className="truncate text-[11.5px] text-gray-500">{open.subject || '(no subject)'}</p>
+                                    <p className="truncate text-[0.875rem] font-semibold text-gray-100">{open.client}</p>
+                                    <p className="truncate text-[0.7188rem] text-gray-500">{open.subject || '(no subject)'}</p>
                                 </div>
-                                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[12px] font-semibold ${STATUS_STYLE[open.status] || 'bg-[#9AA4B2]/15 text-[#9AA4B2]'}`}>
+                                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[0.75rem] font-semibold ${STATUS_STYLE[open.status] || 'bg-[#9AA4B2]/15 text-[#9AA4B2]'}`}>
                                     {open.status}
                                 </span>
                                 {pollStale && !pollSessionExpired && (
-                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-gray-500">
+                                    <span className="flex shrink-0 items-center gap-1.5 text-[0.6875rem] text-gray-500">
                                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400/70" />
                                         Reconnecting…
                                     </span>
@@ -523,7 +523,7 @@ const EsfMessages = () => {
                                 {/* The slot WhatsApp gives its encryption notice, used for the
                                     same kind of statement: what the ticks can actually tell you. */}
                                 <div className="flex justify-center pb-1">
-                                    <span className="max-w-md rounded-md bg-amber-500/[0.07] px-3 py-1.5 text-center text-[10.5px] leading-relaxed text-amber-200/70">
+                                    <span className="max-w-md rounded-md bg-amber-500/[0.07] px-3 py-1.5 text-center text-[0.6563rem] leading-relaxed text-amber-200/70">
                                         <CheckCheck className="mr-1 inline h-3 w-3" />
                                         Two ticks mean the client opened this in the portal, or replied
                                         after it. Simply reading it in their own email leaves no trace,
@@ -534,7 +534,7 @@ const EsfMessages = () => {
                                 {dayGroups.map((group) => (
                                     <div key={group.key} className="space-y-1">
                                         <div className="flex justify-center py-3">
-                                            <span className="rounded-md bg-white/[0.07] px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-wide text-gray-400">
+                                            <span className="rounded-md bg-white/[0.07] px-2.5 py-1 text-[0.6563rem] font-medium uppercase tracking-wide text-gray-400">
                                                 {group.day}
                                             </span>
                                         </div>
@@ -546,7 +546,7 @@ const EsfMessages = () => {
                                                     {/* Bubbles hug their content and cap at ~68%, which is
                                                         what stops a chat reading like a document. */}
                                                     <div
-                                                        className={`relative max-w-[85%] rounded-lg px-3 py-2 text-[13.5px] leading-[1.5] sm:max-w-[68%] ${
+                                                        className={`relative max-w-[85%] rounded-lg px-3 py-2 text-[0.8438rem] leading-[1.5] sm:max-w-[68%] ${
                                                             mine
                                                                 ? 'rounded-tr-sm bg-blue-500/15 text-gray-100'
                                                                 : 'rounded-tl-sm bg-[#242A35] text-gray-100'
@@ -569,7 +569,7 @@ const EsfMessages = () => {
                                                                         key={file.id || `${file.name}-${i}`}
                                                                         type="button"
                                                                         onClick={() => downloadFile(`/app/esf/messages/${open.id}/attachments/${message.id}/${i}`, file.name)}
-                                                                        className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[11px] text-gray-300 transition-colors hover:border-white/25 hover:text-gray-100"
+                                                                        className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[0.6875rem] text-gray-300 transition-colors hover:border-white/25 hover:text-gray-100"
                                                                     >
                                                                         <Paperclip className="h-3 w-3" />
                                                                         {file.name || 'Attachment'}
@@ -581,7 +581,7 @@ const EsfMessages = () => {
                                                         {/* Time sits inside the bubble, bottom-right,
                                                             receipt after it — the WhatsApp ordering. */}
                                                         <span
-                                                            className="mt-1 flex items-center justify-end gap-1.5 text-[10.5px] text-gray-500"
+                                                            className="mt-1 flex items-center justify-end gap-1.5 text-[0.6563rem] text-gray-500"
                                                             title={mine
                                                                 ? (message.seenByClient
                                                                     ? 'Opened in the client portal'
@@ -602,7 +602,7 @@ const EsfMessages = () => {
                                 ))}
 
                                 {conversation?.messages?.some((m) => m.quotedTrimmed) && (
-                                    <p className="pt-2 text-center text-[10.5px] text-gray-600">
+                                    <p className="pt-2 text-center text-[0.6563rem] text-gray-600">
                                         Quoted history is trimmed — earlier messages appear above.
                                     </p>
                                 )}
@@ -646,7 +646,7 @@ const EsfMessages = () => {
                                             }
                                         }}
                                         placeholder="Write a reply…"
-                                        className="w-full resize-none bg-transparent py-1 text-[13.5px] leading-relaxed text-gray-100 placeholder:text-gray-500 focus:outline-none disabled:opacity-50"
+                                        className="w-full resize-none bg-transparent py-1 text-[0.8438rem] leading-relaxed text-gray-100 placeholder:text-gray-500 focus:outline-none disabled:opacity-50"
                                     />
                                     <button
                                         type="button"
@@ -663,7 +663,7 @@ const EsfMessages = () => {
                                     this reply is a real email leaving the shared inbox, and it
                                     goes out as the agency rather than as the person typing.
                                 */}
-                                <p className="mt-1.5 flex items-center gap-1.5 px-1 text-[10.5px] text-gray-600">
+                                <p className="mt-1.5 flex items-center gap-1.5 px-1 text-[0.6563rem] text-gray-600">
                                     <Lock className="h-3 w-3 shrink-0" />
                                     Sent by email from the ESF inbox, as eStore Factory — your name is not shown.
                                 </p>

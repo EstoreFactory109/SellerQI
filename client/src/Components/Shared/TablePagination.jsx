@@ -37,7 +37,7 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
   const btn = (active, disabled) => ({
     minWidth: 32,
     height: 32,
-    borderRadius: active ? '0.65rem' : 8,
+    borderRadius: active ? '0.5281rem' : 8,
     border: '1px solid ' + (active ? COLORS.accent : 'transparent'),
     background: active ? COLORS.accent : 'transparent',
     color: active ? '#fff' : COLORS.textMuted,
@@ -47,13 +47,13 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4" data-testid="table-pagination">
-      <div className="flex items-center gap-3 text-[14px] font-semibold" style={{ color: COLORS.textSecondary }}>
+      <div className="flex items-center gap-3 text-[0.875rem] font-semibold" style={{ color: COLORS.textSecondary }}>
         <select
           aria-label="Rows per page"
           value={pageSize}
           disabled={loading}
           onChange={(e) => onPageSize?.(Number(e.target.value))}
-          className="h-8 px-2 rounded-[0.65rem] text-[14px] font-medium focus:outline-none"
+          className="h-8 px-2 rounded-[0.5281rem] text-[0.875rem] font-medium focus:outline-none"
           style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, width: 75 }}
         >
           {sizes.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -67,7 +67,7 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
             <ChevronLeft size={16} />
           </button>
           {pageList(page, pages).map((n) => (typeof n === 'string' ? (
-            <span key={n} className="px-1 text-[14px]" style={{ color: COLORS.textMuted }} aria-hidden="true">…</span>
+            <span key={n} className="px-1 text-[0.875rem]" style={{ color: COLORS.textMuted }} aria-hidden="true">…</span>
           ) : (
             <button
               key={n}
@@ -76,7 +76,7 @@ const TablePagination = ({ page = 1, pageSize = 20, total = 0, shown, onPage, on
               aria-current={n === page ? 'page' : undefined}
               disabled={loading}
               onClick={() => n !== page && onPage?.(n)}
-              className={`grid place-items-center text-[14px] ${n === page ? 'font-medium' : 'hover:text-[#E5484D] hover:bg-[rgba(229,72,77,0.08)] hover:border-[#E5484D]'}`}
+              className={`grid place-items-center text-[0.875rem] ${n === page ? 'font-medium' : 'hover:text-[#E5484D] hover:bg-[rgba(229,72,77,0.08)] hover:border-[#E5484D]'}`}
               style={btn(n === page, loading)}
             >
               {n}

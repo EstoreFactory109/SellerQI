@@ -146,24 +146,24 @@ export default function EsfZohoIntegration() {
           {connected && (
             <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Portal</dt>
-                <dd className="text-[14px] text-gray-50">{status.portalName || status.portalId || '-'}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Portal</dt>
+                <dd className="text-[0.875rem] text-gray-50">{status.portalName || status.portalId || '-'}</dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Data center</dt>
-                <dd className="text-[14px] text-gray-50 break-all">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Data center</dt>
+                <dd className="text-[0.875rem] text-gray-50 break-all">
                   {status.apiDomain ? status.apiDomain.replace(/^https?:\/\//, '') : '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Connected</dt>
-                <dd className="text-[14px] text-gray-50">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Connected</dt>
+                <dd className="text-[0.875rem] text-gray-50">
                   {status.connectedAt ? new Date(status.connectedAt).toLocaleString() : '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Token last refreshed</dt>
-                <dd className="text-[14px] text-gray-50">
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Token last refreshed</dt>
+                <dd className="text-[0.875rem] text-gray-50">
                   {status.lastRefreshAt ? new Date(status.lastRefreshAt).toLocaleString() : '-'}
                 </dd>
               </div>
@@ -213,14 +213,14 @@ export default function EsfZohoIntegration() {
                         type="button"
                         onClick={handleDisconnect}
                         disabled={busy}
-                        className="bb-btn-primary !px-3 !py-1.5 !text-[13px]"
+                        className="bb-btn-primary !px-3 !py-1.5 !text-[0.8125rem]"
                       >
                         Yes, disconnect
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmingDisconnect(false)}
-                        className="bb-btn-gray px-3 py-1.5 text-[13px]"
+                        className="bb-btn-gray px-3 py-1.5 text-[0.8125rem]"
                       >
                         Cancel
                       </button>
@@ -238,14 +238,14 @@ export default function EsfZohoIntegration() {
                 )}
               </>
             ) : (
-              <p className="text-[14px] text-gray-500">
+              <p className="text-[0.875rem] text-gray-500">
                 Only the portal owner and admins can change this connection.
               </p>
             )}
           </div>
 
           {canManage && connected && (
-            <p className="mt-3 text-[13px] text-gray-500">
+            <p className="mt-3 text-[0.8125rem] text-gray-500">
               Reconnect only when necessary — Zoho allows 20 refresh tokens per account and
               silently invalidates the oldest. Disconnecting here does not revoke access on
               Zoho’s side; do that in Zoho Accounts → Connected Apps.

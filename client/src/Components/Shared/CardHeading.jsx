@@ -8,8 +8,8 @@ import { COLORS } from './tokens.js';
 const CardHeading = ({ title, subtitle, right, className = '' }) => (
   <div className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
     <div className="min-w-0">
-      <h2 className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.3rem', lineHeight: 1.25 }}>{title}</h2>
-      {subtitle && <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>{subtitle}</p>}
+      <h2 className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.0563rem', lineHeight: 1.25 }}>{title}</h2>
+      {subtitle && <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>{subtitle}</p>}
     </div>
     {right}
   </div>

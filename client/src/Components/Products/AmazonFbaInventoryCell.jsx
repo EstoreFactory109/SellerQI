@@ -11,7 +11,7 @@ function Row({ label, value, sub }) {
       <span className="text-gray-400">{label}</span>
       <span className="text-gray-100 font-semibold tabular-nums text-right">
         {fmt(value)}
-        {sub ? <span className="block text-[10px] text-gray-500 font-normal">{sub}</span> : null}
+        {sub ? <span className="block text-[0.625rem] text-gray-500 font-normal">{sub}</span> : null}
       </span>
     </div>
   );
@@ -59,7 +59,7 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
         <span className="text-xs font-semibold text-green-400 tabular-nums whitespace-nowrap">
           {fmt(inv.available)}
         </span>
-        <span className="text-[10px] text-gray-500 whitespace-nowrap">Available</span>
+        <span className="text-[0.625rem] text-gray-500 whitespace-nowrap">Available</span>
         <Info className="w-3 h-3 text-gray-500 opacity-0 group-hover:opacity-100 absolute -top-0.5 -right-0.5" />
       </button>
 
@@ -68,7 +68,7 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
           className="absolute z-50 right-0 mt-1 w-56 bg-[#151922] border border-[#2E3542] rounded-lg shadow-xl p-3 text-left"
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="text-[10px] uppercase tracking-wide text-gray-500 mb-2 font-semibold">
+          <p className="text-[0.625rem] uppercase tracking-wide text-gray-500 mb-2 font-semibold">
             Inventory (FBA)
           </p>
 
@@ -102,7 +102,7 @@ export default function AmazonFbaInventoryCell({ fbaInventory, fallbackQuantity 
           </div>
 
           {inv.fetchedAt && (
-            <p className="text-[10px] text-gray-500 mt-2 pt-2 border-t border-[#2E3542]">
+            <p className="text-[0.625rem] text-gray-500 mt-2 pt-2 border-t border-[#2E3542]">
               Synced {new Date(inv.fetchedAt).toLocaleString()}
             </p>
           )}

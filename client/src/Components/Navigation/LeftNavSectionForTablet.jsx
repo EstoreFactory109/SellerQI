@@ -56,7 +56,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Small pill tag, e.g. mock's "AI" badge beside Amazon Copilot */}
                 {tag && (
                     <span
-                        className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                        className="flex-shrink-0 text-[0.625rem] font-semibold px-1.5 py-0.5 rounded"
                         style={{ letterSpacing: '.04em', background: 'rgba(229, 72, 77,.16)', color: '#F2686C' }}
                     >
                         {tag}
@@ -65,7 +65,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
                 {/* Real count pill, e.g. Account Issues count */}
                 {count != null && count > 0 && (
                     <span
-                        className="flex-shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
+                        className="flex-shrink-0 text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-full"
                         style={countStyle}
                     >
                         {count}
@@ -105,7 +105,7 @@ const NavItem = ({ to, icon: Icon, label, isActive: isActiveOverride, locked, on
 };
 
 const NavGroupLabel = ({ children }) => (
-    <div className="text-[11px] font-semibold uppercase tracking-wider px-2 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
+    <div className="text-[0.6875rem] font-semibold uppercase tracking-wider px-2 py-1.5" style={{ color: COLORS.textMuted, letterSpacing: '0.09em' }}>
         {children}
     </div>
 );
@@ -392,7 +392,7 @@ const LeftNavSection = () => {
                                     <>
                                         <div className="flex items-center gap-2 px-3 py-1 mt-1">
                                             <div className="h-px flex-1" style={{ background: COLORS.border }}></div>
-                                            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: COLORS.accent }}>Admin</span>
+                                            <span className="text-[0.625rem] font-semibold uppercase tracking-wider" style={{ color: COLORS.accent }}>Admin</span>
                                             <div className="h-px flex-1" style={{ background: COLORS.border }}></div>
                                         </div>
                                         <NavItem to="/seller-central-checker/settings?tab=admin-user-profile" icon={User} label="Admin User Profile" isActive={isSettingsPage && currentSettingsTab === 'admin-user-profile'} onNavigate={closeMenu} />
@@ -447,8 +447,8 @@ const LeftNavSection = () => {
                     {getInitials(user?.brand) || 'SQ'}
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
-                    <div className="text-[11px]" style={{ color: COLORS.textMuted }}>
+                    <div className="text-[0.8125rem] font-medium truncate" style={{ color: COLORS.textPrimary }}>{user?.brand || 'Your Brand'}</div>
+                    <div className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                         {PLAN_LABELS[userPlan] || userPlan}
                         {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
                     </div>

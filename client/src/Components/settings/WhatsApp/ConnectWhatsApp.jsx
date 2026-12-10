@@ -63,7 +63,7 @@ export default function ConnectWhatsApp() {
       {/* Content */}
       <div className="bbs-body">
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-[14px]" style={{ color: '#D5DAE1' }}>
+          <p className="m-0 text-[0.875rem]" style={{ color: '#D5DAE1' }}>
             Tap connect to open WhatsApp with a pre-filled message. Send it to link this
             account{user?.whatsapp ? ` (WhatsApp on file: ${user.whatsapp})` : ""}. You can
             disconnect anytime by sending <span className="font-semibold" style={{ color: '#F8FAFC' }}>"unlink"</span> in the chat.

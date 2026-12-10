@@ -36,7 +36,7 @@ const CustomerRow = ({ customer, isLinked, onPick, busy, disabled }) => {
                 <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-medium text-gray-100">{customer.displayName}</p>
                     {customer.currencyCode && (
-                        <span className="shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-gray-400">
+                        <span className="shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[0.625rem] font-semibold text-gray-400">
                             {customer.currencyCode}
                         </span>
                     )}
@@ -45,7 +45,7 @@ const CustomerRow = ({ customer, isLinked, onPick, busy, disabled }) => {
                     {[customer.companyName !== customer.displayName ? customer.companyName : null, customer.email].filter(Boolean).join(' · ') || 'No email'}
                 </p>
                 {taken && (
-                    <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-amber-400">
+                    <p className="mt-1 inline-flex items-center gap-1 text-[0.6875rem] text-amber-400">
                         <AlertCircle className="h-3 w-3 shrink-0" />
                         Already linked to {customer.linkedTo.name}
                     </p>
@@ -64,7 +64,7 @@ const CustomerRow = ({ customer, isLinked, onPick, busy, disabled }) => {
                     disabled={disabled || taken}
                     title={taken ? 'Unlink it from the other account first' : undefined}
                     aria-label={`Link ${customer.displayName}`}
-                    className="bb-btn-primary shrink-0 !px-3 !py-1.5 !text-[13px]"
+                    className="bb-btn-primary shrink-0 !px-3 !py-1.5 !text-[0.8125rem]"
                 >
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Link'}
                 </button>
@@ -175,13 +175,13 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-medium text-gray-100">{linked.customerName || linked.customerId}</p>
-                                <p className="text-[11px] text-gray-500">{howLinked(linked)}</p>
+                                <p className="text-[0.6875rem] text-gray-500">{howLinked(linked)}</p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setConfirm({ kind: 'unlink' })}
                                 disabled={!!busyId}
-                                className="bb-btn-gray inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-[13px]"
+                                className="bb-btn-gray inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-[0.8125rem]"
                             >
                                 {busyId === 'unlink' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Unlink className="h-3.5 w-3.5" />}
                                 Unlink
@@ -213,7 +213,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                                 <button
                                     type="button"
                                     onClick={() => setConfirm(null)}
-                                    className="bb-btn-gray px-3 py-1.5 text-[13px]"
+                                    className="bb-btn-gray px-3 py-1.5 text-[0.8125rem]"
                                 >
                                     Cancel
                                 </button>
@@ -242,7 +242,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                     )}
 
                     {!data?.query && list.length > 0 && (
-                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Suggested for this client</p>
+                        <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">Suggested for this client</p>
                     )}
 
                     {loading && !data ? (
@@ -270,7 +270,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                 </div>
 
                 <div className="flex items-center gap-3 border-t border-[#2E3542] px-5 py-3">
-                    <p className="flex-1 text-[11px] text-gray-500">
+                    <p className="flex-1 text-[0.6875rem] text-gray-500">
                         {data?.totalCustomers ? `${data.totalCustomers} customers in Zoho Billing` : ''}
                     </p>
                     {/* Customers are cached for 5 minutes; this picks up one created moments ago. */}
@@ -278,7 +278,7 @@ export default function EsfConnectBillingModal({ client, baseUrl, onClose, onCha
                         type="button"
                         onClick={() => load({ term: search, refresh: true })}
                         disabled={loading}
-                        className="bb-btn-gray inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px]"
+                        className="bb-btn-gray inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.8125rem]"
                     >
                         <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                         Refresh

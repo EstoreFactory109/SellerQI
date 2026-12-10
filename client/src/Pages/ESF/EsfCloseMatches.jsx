@@ -29,7 +29,7 @@ export default function EsfCloseMatches() {
   const { mode, items, stats } = data;
   return (
     <div className="bb-con flex flex-col gap-4 p-4 sm:p-6">
-      <div className="bb-con-card p-5 text-[14px] text-gray-300">
+      <div className="bb-con-card p-5 text-[0.875rem] text-gray-300">
         {mode === 'on' ? (
           <p className="m-0 flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <span><strong className="text-gray-100">On.</strong> When the team closes a Zoho task, the client's matching SellerQI tasks are marked done ("Done by ESF team") and a SellerQI message is left on the Zoho task.</span></p>
@@ -39,7 +39,7 @@ export default function EsfCloseMatches() {
           <p className="m-0 flex items-start gap-2"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <span><strong className="text-gray-100">Trial run.</strong> Nothing is changed for clients yet — each row is what WOULD be marked done. Check a few; when they look right, set <code className="text-amber-300">ZOHO_CLOSE_MATCH_MODE=on</code>.</span></p>
         )}
-        <p className="m-0 mt-3 pt-3 text-[13px] text-gray-400" style={{ borderTop: '1px dashed #3A4352' }}>
+        <p className="m-0 mt-3 pt-3 text-[0.8125rem] text-gray-400" style={{ borderTop: '1px dashed #3A4352' }}>
           {stats.closedTasks} closed Zoho tasks · {stats.withMatches} matched to {stats.matched} SellerQI tasks{mode === 'on' ? ` · ${stats.undone} re-opened by clients` : ''}
         </p>
       </div>
@@ -51,8 +51,8 @@ export default function EsfCloseMatches() {
           {items.map((item) => (
             <li key={item.id} className="bb-con-card p-5 transition-colors hover:border-[#3A4352]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="m-0 text-[14px] font-bold text-gray-50">{item.zohoTaskName}</p>
-                <span className="text-[13px] text-gray-400">
+                <p className="m-0 text-[0.875rem] font-bold text-gray-50">{item.zohoTaskName}</p>
+                <span className="text-[0.8125rem] text-gray-400">
                   {item.client.name}{item.client.projectName ? ` · ${item.client.projectName}` : ''} · closed {formatDay(item.closedAt)}
                   {item.mode === 'dry_run' ? ' · trial run' : item.applied ? ' · applied' : ''}
                 </span>
@@ -62,7 +62,7 @@ export default function EsfCloseMatches() {
               ) : (
                 <ul className="m-0 mt-3 pt-3 flex list-none flex-col gap-2 p-0" style={{ borderTop: '1px dashed #3A4352' }}>
                   {item.matches.map((m) => (
-                    <li key={m.taskId} className="text-[13px] text-gray-300">
+                    <li key={m.taskId} className="text-[0.8125rem] text-gray-300">
                       <span className={m.undone ? 'line-through text-gray-500' : ''}>{m.taskTitle}</span>
                       {m.country ? <span className="text-gray-600"> · {m.country}</span> : null}
                       {m.reason ? <span className="block text-xs text-gray-500">{m.reason}</span> : null}

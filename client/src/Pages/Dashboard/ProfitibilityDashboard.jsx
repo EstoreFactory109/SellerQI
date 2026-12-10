@@ -1176,7 +1176,7 @@ const ProfitabilityDashboard = () => {
         <div className="w-full">
           {/* Header always visible */}
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '10px' }}>
-            <div style={{ background: COLORS.surface, padding: '10px 15px', borderRadius: '6px', border: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ background: COLORS.surface, padding: '10px 15px', borderRadius: '5.4px', border: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" style={{ color: COLORS.good }} />
                 <div>
@@ -1197,7 +1197,7 @@ const ProfitabilityDashboard = () => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className='relative' ref={CalenderRef}>
-                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, fontSize: '12px' }} onMouseEnter={(e) => e.target.style.borderColor = COLORS.accent} onMouseLeave={(e) => e.target.style.borderColor = COLORS.border}>
+                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary, fontSize: '0.75rem' }} onMouseEnter={(e) => e.target.style.borderColor = COLORS.accent} onMouseLeave={(e) => e.target.style.borderColor = COLORS.border}>
                     <Calendar className="w-3.5 h-3.5" />
                     <span className='font-medium'>
                       {queryDates.ready
@@ -1220,10 +1220,10 @@ const ProfitabilityDashboard = () => {
             {/* COGS completeness banner — persistent, real counts, only shown while some products are missing a cost */}
             {cogsCompletion.total > 0 && cogsCompletion.missing > 0 && (
               <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ marginBottom: '10px' }}>
-                <div style={{ background: 'rgba(229, 72, 77,.05)', border: '1px solid rgba(229, 72, 77,.28)', borderRadius: '13px', padding: '18px 20px', display: 'flex', alignItems: 'center', gap: '22px' }} className="flex-wrap">
+                <div style={{ background: 'rgba(229, 72, 77,.05)', border: '1px solid rgba(229, 72, 77,.28)', borderRadius: '11.7px', padding: '18px 20px', display: 'flex', alignItems: 'center', gap: '22px' }} className="flex-wrap">
                   <div style={{ flex: 1 }}>
-                    <h3 className="text-[15px] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '4px' }}>Add product costs to see true profit</h3>
-                    <p className="text-[13px]" style={{ color: COLORS.textSecondary, margin: '0 0 12px', maxWidth: '80ch' }}>
+                    <h3 className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary, marginBottom: '4px' }}>Add product costs to see true profit</h3>
+                    <p className="text-[0.8125rem]" style={{ color: COLORS.textSecondary, margin: '0 0 12px', maxWidth: '80ch' }}>
                       COGS is what you pay per unit before Amazon. Without it we can show revenue and fees, but not what you keep — so we show &ldquo;Set up&rdquo; rather than a misleading $0.00.
                     </p>
                     <div className="flex items-center gap-3" style={{ maxWidth: '420px' }}>
@@ -1245,7 +1245,7 @@ const ProfitabilityDashboard = () => {
                       setProfitabilityTab('table');
                       tabsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    className="bb-btn-gray flex-shrink-0 text-[13px]"
+                    className="bb-btn-gray flex-shrink-0 text-[0.8125rem]"
                     style={{ padding: '10px 16px' }}
                   >
                     Add costs
@@ -1267,9 +1267,9 @@ const ProfitabilityDashboard = () => {
               {(!profitabilityDates.bootstrapped || !queryDates.ready || financeDashLoading || !financeDashFetched || adWindow.waiting) ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} className="animate-pulse h-[116px]" style={{ background: COLORS.surfaceElevated, borderRadius: '8px', border: '1px dashed #3A4352', padding: '14px' }}>
-                        <div style={{ background: COLORS.border, height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
-                        <div style={{ background: COLORS.border, height: '24px', width: '80%', borderRadius: '4px' }}></div>
+                    <div key={i} className="animate-pulse h-[116px]" style={{ background: COLORS.surfaceElevated, borderRadius: '7.2px', border: '1px dashed #3A4352', padding: '14px' }}>
+                        <div style={{ background: COLORS.border, height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
+                        <div style={{ background: COLORS.border, height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                 </div>
@@ -1292,10 +1292,10 @@ const ProfitabilityDashboard = () => {
               style={{ marginBottom: '10px' }}
             >
               {/* Bid Bison's chart card: dashed header rule, bold title with a muted note, grouped columns */}
-              <div className="rounded-[0.85rem] border overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+              <div className="rounded-[0.6906rem] border overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
                 <div className="px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
                   <div className="flex items-center gap-2">
-                    <h3 className="m-0 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.3rem', lineHeight: 1.25 }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
+                    <h3 className="m-0 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.0563rem', lineHeight: 1.25 }}>Sales Minus Amazon Fees &amp; Ads vs Total Sales</h3>
                     {(financeDashLoading || !queryDates.ready) && (
                       <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#F2686C' }} />
                     )}
@@ -1309,21 +1309,21 @@ const ProfitabilityDashboard = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="m-0 mt-1" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>
+                  <p className="m-0 mt-1" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>
                     Sales minus fees &amp; ads is before product costs, overhead and reimbursements; the Gross Profit figure above also includes those.
                   </p>
                 </div>
                 <div className="py-2 px-2">
                   {(financeDashLoading || !queryDates.ready || !financeDashFetched) ? (
-                    <div className="animate-pulse flex items-center justify-center" style={{ height: 480, background: '#151922', borderRadius: '8px' }}>
+                    <div className="animate-pulse flex items-center justify-center" style={{ height: 480, background: '#151922', borderRadius: '7.2px' }}>
                       <div className="text-center">
                         <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" style={{ color: '#F2686C' }} />
-                        <span style={{ color: '#9AA4B2', fontSize: '12px' }}>Loading chart data...</span>
+                        <span style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>Loading chart data...</span>
                       </div>
                     </div>
                   ) : !hasFinanceData ? (
-                    <div className="flex items-center justify-center" style={{ height: 225, background: '#151922', borderRadius: '8px' }}>
-                      <span style={{ color: '#9AA4B2', fontSize: '12px' }}>No finance data available for this period yet.</span>
+                    <div className="flex items-center justify-center" style={{ height: 225, background: '#151922', borderRadius: '7.2px' }}>
+                      <span style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>No finance data available for this period yet.</span>
                     </div>
                   ) : (
                     <TrendChart categories={trendCategories} series={trendSeries} formatValue={formatTrendValue} />
@@ -1340,7 +1340,7 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: COLORS.surface, borderRadius: '6px', border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
+              <div style={{ background: COLORS.surface, borderRadius: '5.4px', border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
                 <div className="px-4 pt-4 pb-4">
                   <TabPills
                     ariaLabel="Profitability views"
@@ -1381,7 +1381,7 @@ const ProfitabilityDashboard = () => {
                   {profitabilityTab === 'products' && (
                     <div className="p-4">
                       <CardHeading title="Products to fix" />
-                      <p className="m-0 mb-3 mt-1 text-[14px]" style={{ color: COLORS.textSecondary }}>
+                      <p className="m-0 mb-3 mt-1 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
                         Ranked by the profit you would gain by fixing each product — across
                         pricing, ads, inventory, listing quality and conversion.
                         {topProductsCapital > 0 && (
@@ -1396,7 +1396,7 @@ const ProfitabilityDashboard = () => {
                         loading={topProductsLoading}
                       />
                       {topProductsUnattributed > 0 && (
-                        <p className="m-0 mt-3 text-[11px]" style={{ color: COLORS.textMuted }}>
+                        <p className="m-0 mt-3 text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                           {formatCurrencyWithLocale(topProductsUnattributed, currency)} of ad waste
                           could not be traced to a specific product. Amounts marked * include
                           advertising spend attributed by campaign rather than measured per product,

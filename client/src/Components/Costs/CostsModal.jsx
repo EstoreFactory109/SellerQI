@@ -39,13 +39,13 @@ const Row = ({ market, product, symbol, draft, onDraft, onSave, saving, error })
     <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: COLORS.border }} data-testid={`cost-row-${market.country}-${product.asin}`}>
       <Thumb src={product.image} />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] line-clamp-2 break-words" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title}</div>
+        <div className="text-[0.8125rem] line-clamp-2 break-words" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title}</div>
         <div className="mt-0.5 text-xs flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: COLORS.textMuted }}>
           <span>ASIN <span style={{ color: COLORS.textSecondary }}>{product.asin}</span></span>
           <span>SKU <span style={{ color: COLORS.textSecondary }}>{(product.skus || []).join(', ') || '—'}</span></span>
         </div>
       </div>
-      <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0" style={{ color: product.active ? COLORS.good : COLORS.textMuted, borderColor: COLORS.border }}>
+      <span className="hidden sm:inline-block text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full border shrink-0" style={{ color: product.active ? COLORS.good : COLORS.textMuted, borderColor: COLORS.border }}>
         {product.active ? 'Active' : `${product.status || 'Inactive'} · optional`}
       </span>
       <div className="shrink-0 w-28 sm:w-36">
@@ -70,7 +70,7 @@ const Row = ({ market, product, symbol, draft, onDraft, onSave, saving, error })
               : costed && !dirty ? <Check size={14} style={{ color: COLORS.good }} aria-label="Saved" /> : null}
           </span>
         </div>
-        {error && <div className="mt-1 text-[11px]" style={{ color: COLORS.fix }}>{error}</div>}
+        {error && <div className="mt-1 text-[0.6875rem]" style={{ color: COLORS.fix }}>{error}</div>}
       </div>
     </div>
   );
@@ -275,7 +275,7 @@ export default function CostsModal({ open, onClose, marketplaces, initialKey = n
                   <span aria-hidden="true">{meta?.flag}</span>
                   <span className="sm:hidden">{m.country}</span>
                   <span className="hidden sm:inline">{meta?.domain || m.country}</span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(18, 183, 106,.15)' : 'rgba(247, 144, 9,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
+                  <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-full" style={{ background: s.missing === 0 ? 'rgba(18, 183, 106,.15)' : 'rgba(247, 144, 9,.15)', color: s.missing === 0 ? COLORS.good : COLORS.watch }}>
                     {s.missing === 0 ? '✓' : `${s.costed}/${s.required}`}
                   </span>
                 </button>

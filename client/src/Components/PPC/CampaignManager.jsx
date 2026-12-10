@@ -15,7 +15,7 @@ const STATE_STYLE = {
 };
 const StateBadge = ({ state }) => {
   const s = STATE_STYLE[state] || STATE_STYLE.PAUSED;
-  return <span className="inline-flex px-2.5 py-0.5 rounded-full text-[12px] font-bold" style={{ background: s.background, color: s.color }}>{s.label}</span>;
+  return <span className="inline-flex px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold" style={{ background: s.background, color: s.color }}>{s.label}</span>;
 };
 // Bid Bison's grey action button: grey at rest and grey on hover
 const smallBtn = { borderColor: '#3A4352', color: COLORS.textPrimary, background: '#242A35' };
@@ -155,28 +155,28 @@ const CampaignManager = ({ onChanged }) => {
 
   const stateButtons = (kind, item) => (
     <div className="flex gap-1.5 justify-end">
-      {item.state === 'ENABLED' && <button type="button" onClick={() => setState(kind, item, 'PAUSED')} className="px-3 py-1 rounded-lg text-[13px] font-semibold border transition-colors" style={smallBtn}>Pause</button>}
-      {item.state === 'PAUSED' && <button type="button" onClick={() => setState(kind, item, 'ENABLED')} className="px-3 py-1 rounded-lg text-[13px] font-semibold border transition-colors" style={smallBtn}>Enable</button>}
-      {item.state !== 'ARCHIVED' && <button type="button" onClick={() => setState(kind, item, 'ARCHIVED')} className="px-3 py-1 rounded-lg text-[13px] font-semibold border transition-colors" style={{ ...smallBtn, color: '#F2686C' }}>Archive</button>}
+      {item.state === 'ENABLED' && <button type="button" onClick={() => setState(kind, item, 'PAUSED')} className="px-3 py-1 rounded-lg text-[0.8125rem] font-semibold border transition-colors" style={smallBtn}>Pause</button>}
+      {item.state === 'PAUSED' && <button type="button" onClick={() => setState(kind, item, 'ENABLED')} className="px-3 py-1 rounded-lg text-[0.8125rem] font-semibold border transition-colors" style={smallBtn}>Enable</button>}
+      {item.state !== 'ARCHIVED' && <button type="button" onClick={() => setState(kind, item, 'ARCHIVED')} className="px-3 py-1 rounded-lg text-[0.8125rem] font-semibold border transition-colors" style={{ ...smallBtn, color: '#F2686C' }}>Archive</button>}
     </div>
   );
 
   return (
-    <section className="rounded-[0.85rem] border mb-3 overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-labelledby="campaign-manager-title">
+    <section className="rounded-[0.6906rem] border mb-3 overflow-hidden" style={{ background: COLORS.surface, borderColor: COLORS.border }} aria-labelledby="campaign-manager-title">
       {changeModal}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
         <div>
-          <h2 id="campaign-manager-title" className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.3rem', lineHeight: 1.25 }}>Your campaigns</h2>
-          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>Live from Amazon Ads. Every change is shown to you for approval first.</p>
+          <h2 id="campaign-manager-title" className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.0563rem', lineHeight: 1.25 }}>Your campaigns</h2>
+          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>Live from Amazon Ads. Every change is shown to you for approval first.</p>
         </div>
         {can('ads.create_campaign') && (
-          <button type="button" onClick={() => setDialog({ kind: 'newCampaign' })} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[14px] font-semibold transition-colors hover:!bg-[#DC3E42]" style={{ background: COLORS.accent, color: '#fff' }}>
+          <button type="button" onClick={() => setDialog({ kind: 'newCampaign' })} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[0.875rem] font-semibold transition-colors hover:!bg-[#DC3E42]" style={{ background: COLORS.accent, color: '#fff' }}>
             <Plus size={14} /> New campaign
           </button>
         )}
       </div>
-      {message && <p role="status" className="m-0 px-5 pt-3 text-[14px]" style={{ color: COLORS.good }}>{message}</p>}
-      {error && <p role="alert" className="m-0 px-5 pt-3 text-[14px]" style={{ color: COLORS.fix }}>{error}</p>}
+      {message && <p role="status" className="m-0 px-5 pt-3 text-[0.875rem]" style={{ color: COLORS.good }}>{message}</p>}
+      {error && <p role="alert" className="m-0 px-5 pt-3 text-[0.875rem]" style={{ color: COLORS.fix }}>{error}</p>}
       <div className="overflow-x-auto">
         <table className="bb-table min-w-full w-full">
           <thead>
@@ -221,7 +221,7 @@ const CampaignManager = ({ onChanged }) => {
                           <td>
                             <div className="flex gap-1.5 justify-end">
                               {c.targetingType === 'MANUAL' && can('ads.add_keywords') && (
-                                <button type="button" onClick={() => setDialog({ kind: 'addKeywords', adGroup: g })} className="px-3 py-1 rounded-lg text-[13px] font-semibold border transition-colors" style={smallBtn}>Add keywords</button>
+                                <button type="button" onClick={() => setDialog({ kind: 'addKeywords', adGroup: g })} className="px-3 py-1 rounded-lg text-[0.8125rem] font-semibold border transition-colors" style={smallBtn}>Add keywords</button>
                               )}
                               {can('ads.set_ad_group_state') && stateButtons('adGroup', g)}
                             </div>
@@ -232,7 +232,7 @@ const CampaignManager = ({ onChanged }) => {
                         <tr className="[&>td]:!bg-[#1B202A]">
                           <td />
                           <td colSpan={5} style={{ paddingLeft: 28 }}>
-                            <button type="button" onClick={() => setDialog({ kind: 'addAdGroup', campaign: c })} className="inline-flex items-center gap-1 text-[13px] font-semibold" style={{ color: '#F2686C', background: 'transparent' }}>
+                            <button type="button" onClick={() => setDialog({ kind: 'addAdGroup', campaign: c })} className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold" style={{ color: '#F2686C', background: 'transparent' }}>
                               <Plus size={12} /> New ad group
                             </button>
                           </td>

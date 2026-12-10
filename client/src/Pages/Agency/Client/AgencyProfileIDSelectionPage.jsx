@@ -243,8 +243,8 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-4">
               <div className="w-12 h-12 border-4 border-[#E5484D]/20 border-t-[#E5484D] rounded-full animate-spin"></div>
               <div className="text-center">
-                <h3 className="text-[16px] font-bold text-[#F8FAFC] mb-2">Loading Profile Data</h3>
-                <p className="text-[14px] text-[#9AA4B2]">
+                <h3 className="text-[1rem] font-bold text-[#F8FAFC] mb-2">Loading Profile Data</h3>
+                <p className="text-[0.875rem] text-[#9AA4B2]">
                   {loadAttempt > 1
                     ? `Amazon is taking longer than usual — still loading (attempt ${loadAttempt} of 4)…`
                     : 'Please wait while we fetch your profile information...'}
@@ -259,8 +259,8 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <div className="flex items-center gap-3 mb-2">
                 <User className="w-5 h-5 text-[#F2686C]" />
                 <div>
-                  <h1 className="text-[1.3rem] font-bold text-[#F8FAFC] m-0">Profile ID Selection</h1>
-                  <p className="text-[0.95rem] text-[#9AA4B2] mt-1 mb-0">Select your Amazon marketplace profile ID and country</p>
+                  <h1 className="text-[1.0563rem] font-bold text-[#F8FAFC] m-0">Profile ID Selection</h1>
+                  <p className="text-[0.7719rem] text-[#9AA4B2] mt-1 mb-0">Select your Amazon marketplace profile ID and country</p>
                 </div>
               </div>
             </motion.div>
@@ -273,8 +273,8 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                   <motion.div className="w-5 h-5 border-2 border-[#F5A524] border-t-transparent rounded-full flex-shrink-0"
                     animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
                   <div className="flex-1">
-                    <h3 className="text-[14px] font-semibold text-[#F5A524] mb-1">Starting Analysis...</h3>
-                    <p className="text-[13px] text-[#F5A524]">Please wait while we start the account analysis. You will be redirected shortly.</p>
+                    <h3 className="text-[0.875rem] font-semibold text-[#F5A524] mb-1">Starting Analysis...</h3>
+                    <p className="text-[0.8125rem] text-[#F5A524]">Please wait while we start the account analysis. You will be redirected shortly.</p>
                   </div>
                 </div>
               </motion.div>
@@ -288,8 +288,8 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                   <motion.div className="w-5 h-5 border-2 border-[#F2686C] border-t-transparent rounded-full flex-shrink-0"
                     animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
                   <div className="flex-1">
-                    <h3 className="text-[14px] font-semibold text-[#F2686C] mb-1">Analysis Started</h3>
-                    <p className="text-[13px] text-[#F2686C]">Account analysis is running in the background. Redirecting...</p>
+                    <h3 className="text-[0.875rem] font-semibold text-[#F2686C] mb-1">Analysis Started</h3>
+                    <p className="text-[0.8125rem] text-[#F2686C]">Account analysis is running in the background. Redirecting...</p>
                   </div>
                 </div>
               </motion.div>
@@ -297,23 +297,23 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
             {/* Search + stats */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
-              className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-4 mb-6">
+              className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-4 mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#9AA4B2]" />
                   <input type="text" placeholder="Search by name, profile ID, or country..."
-                    className="pl-9 pr-3 py-2 border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg text-[13px] focus:outline-none focus:border-[#E5484D] w-full transition-colors placeholder-[#6F7887]"
+                    className="pl-9 pr-3 py-2 border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg text-[0.8125rem] focus:outline-none focus:border-[#E5484D] w-full transition-colors placeholder-[#6F7887]"
                     value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="text-center">
-                    <div className="text-[12.5px] text-[#9AA4B2]">Total Profiles</div>
-                    <div className="text-[20px] font-bold text-[#F8FAFC]">{profileData.length}</div>
+                    <div className="text-[0.7813rem] text-[#9AA4B2]">Total Profiles</div>
+                    <div className="text-[1.25rem] font-bold text-[#F8FAFC]">{profileData.length}</div>
                   </div>
                   <div className="w-px h-12 bg-[#2E3542]"></div>
                   <div className="text-center">
-                    <div className="text-[12.5px] text-[#9AA4B2]">Filtered Results</div>
-                    <div className="text-[20px] font-bold text-[#F2686C]">{filteredProfiles.length}</div>
+                    <div className="text-[0.7813rem] text-[#9AA4B2]">Filtered Results</div>
+                    <div className="text-[1.25rem] font-bold text-[#F2686C]">{filteredProfiles.length}</div>
                   </div>
                 </div>
               </div>
@@ -322,14 +322,14 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Empty state */}
             {profileData.length === 0 ? (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center">
+                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center">
                 <User className="w-8 h-8 text-[#9AA4B2] mx-auto mb-4" />
-                <h3 className="text-[1.3rem] font-bold text-[#F8FAFC] mb-2">
+                <h3 className="text-[1.0563rem] font-bold text-[#F8FAFC] mb-2">
                   {loadError === 'unavailable'
                     ? 'Couldn\u2019t load the profiles from Amazon'
                     : loadError === 'reconnect' ? 'Reconnect Amazon Ads' : 'No Profiles Found'}
                 </h3>
-                <p className="text-[0.95rem] text-[#9AA4B2] mb-4">
+                <p className="text-[0.7719rem] text-[#9AA4B2] mb-4">
                   {loadError === 'unavailable'
                     ? 'Amazon is slow to respond right now — this happens most with logins that hold many profiles. The profiles are still there: please try again in a moment.'
                     : loadError === 'reconnect'
@@ -345,7 +345,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <>
                 {/* Table */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                  className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                  className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
                   <div className="overflow-x-auto px-4 pt-4">
                     <table className="bb-table min-w-full w-full">
                       <thead>
@@ -368,11 +368,11 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                               <td>
                                 <div className="flex items-center gap-2">
                                   <Store className="w-4 h-4 text-[#9AA4B2] flex-shrink-0" />
-                                  <span className="text-[14px] font-semibold text-[#F8FAFC]">{String(profile.name || 'N/A')}</span>
+                                  <span className="text-[0.875rem] font-semibold text-[#F8FAFC]">{String(profile.name || 'N/A')}</span>
                                   {profile.matchesSeller && (
                                     <span
                                       title="This profile belongs to this client's Seller Central account in this marketplace."
-                                      className="ml-2 rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
+                                      className="ml-2 rounded px-1.5 py-px text-[0.625rem] font-bold uppercase tracking-wide"
                                       style={{ background: 'rgba(18, 183, 106,.16)', color: '#12B76A' }}
                                     >
                                       Matches account
@@ -384,20 +384,20 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                                 <div className="flex items-center gap-3">
                                   <Globe className="w-4 h-4 text-[#9AA4B2] flex-shrink-0" />
                                   <div>
-                                    <p className="text-[13px] font-medium text-[#F8FAFC] font-mono m-0">{String(profile.profileId || 'N/A')}</p>
-                                    <p className="text-[12px] text-[#9AA4B2] m-0">ID: {String(profile.id || 'N/A')}</p>
+                                    <p className="text-[0.8125rem] font-medium text-[#F8FAFC] font-mono m-0">{String(profile.profileId || 'N/A')}</p>
+                                    <p className="text-[0.75rem] text-[#9AA4B2] m-0">ID: {String(profile.id || 'N/A')}</p>
                                   </div>
                                 </div>
                               </td>
                               <td>
                                 <div className="flex items-center gap-2">
                                   <span className="text-lg">{getCountryFlag(String(profile.country || ''))}</span>
-                                  <span className="text-[14px] text-[#D5DAE1]">{String(profile.country || 'N/A')}</span>
+                                  <span className="text-[0.875rem] text-[#D5DAE1]">{String(profile.country || 'N/A')}</span>
                                 </div>
                               </td>
                               <td className="text-center">
                                 <button onClick={(e) => { e.stopPropagation(); handleProfileSelect(profile); }}
-                                  className={`px-4 py-2 rounded-lg text-[13px] font-semibold ${selectedProfile?.id === profile.id ? 'bg-[#E5484D] text-white' : 'bb-btn-gray'}`}>
+                                  className={`px-4 py-2 rounded-lg text-[0.8125rem] font-semibold ${selectedProfile?.id === profile.id ? 'bg-[#E5484D] text-white' : 'bb-btn-gray'}`}>
                                   {selectedProfile?.id === profile.id ? (
                                     <div className="flex items-center gap-1"><Check className="w-4 h-4" />Selected</div>
                                   ) : 'Select'}
@@ -426,10 +426,10 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                 {/* Selected profile confirm */}
                 {selectedProfile && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                    className="mt-6 bg-[#E5484D]/10 rounded-[0.85rem] border border-[#E5484D]/40 p-5">
+                    className="mt-6 bg-[#E5484D]/10 rounded-[0.6906rem] border border-[#E5484D]/40 p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-[1.3rem] font-bold text-[#F8FAFC] mb-2">Selected Profile</h3>
+                        <h3 className="text-[1.0563rem] font-bold text-[#F8FAFC] mb-2">Selected Profile</h3>
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
                           <div>
                             <span className="text-[#9AA4B2]">Brand Name:</span>

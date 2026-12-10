@@ -142,14 +142,14 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
                   <button
                     type="button"
                     onClick={() => setAll(true)}
-                    className="bb-btn-gray px-2.5 py-1 text-[13px]"
+                    className="bb-btn-gray px-2.5 py-1 text-[0.8125rem]"
                   >
                     Allow all
                   </button>
                   <button
                     type="button"
                     onClick={() => setAll(false)}
-                    className="bb-btn-gray px-2.5 py-1 text-[13px]"
+                    className="bb-btn-gray px-2.5 py-1 text-[0.8125rem]"
                   >
                     Block all
                   </button>

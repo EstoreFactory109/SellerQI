@@ -187,9 +187,9 @@ export default function AdminUserProfile() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Admin Header */}
-      <div className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.85rem] p-8 text-white">
+      <div className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.6906rem] p-8 text-white">
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.85rem] flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.6906rem] flex items-center justify-center">
             <Crown className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -212,7 +212,7 @@ export default function AdminUserProfile() {
       </div>
 
       {/* Profile Form */}
-      <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-8">
+      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] p-8">
         <div className="flex items-center gap-3 mb-8">
           <User className="w-6 h-6 text-[#F2686C]" />
           <h2 className="text-2xl font-bold text-[#F8FAFC]">Personal Information</h2>

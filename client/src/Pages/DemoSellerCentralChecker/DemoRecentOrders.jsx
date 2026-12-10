@@ -332,7 +332,7 @@ const RecentOrders = () => {
                         <td className="px-4 py-3 text-xs sm:text-sm text-gray-300">{order.itemCount ?? 0}</td>
                         <td className="px-4 py-3 text-right text-xs sm:text-sm text-gray-100">{total}</td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-medium ${
                             order.canRequestReview
                               ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/40'
                               : 'bg-zinc-700/40 text-zinc-300 border border-zinc-600/60'
@@ -341,7 +341,7 @@ const RecentOrders = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-medium ${
                             order.reviewRequestStatus === 'sent'
                               ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/40'
                               : 'bg-slate-700/40 text-slate-200 border border-slate-600/60'

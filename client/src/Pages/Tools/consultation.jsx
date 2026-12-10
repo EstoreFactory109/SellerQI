@@ -73,16 +73,16 @@ export default function CalendlyWidget() {
           {/* Header */}
           <SectionBox as="header" className="flex flex-col gap-3">
             <span
-              className="self-start inline-flex items-center gap-2 rounded-md px-3 py-1 text-[13px] font-semibold"
+              className="self-start inline-flex items-center gap-2 rounded-md px-3 py-1 text-[0.8125rem] font-semibold"
               style={{ background: "rgba(229, 72, 77,.14)", color: "#F2686C" }}
             >
               <CalendarCheck className="w-3.5 h-3.5" /> Book a call
             </span>
             <div>
-              <h1 data-keep-title className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25 }}>
+              <h1 data-keep-title className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.0563rem", lineHeight: 1.25 }}>
                 Talk to a SellerQI expert
               </h1>
-              <p className="m-0" style={{ color: COLORS.textMuted, fontSize: "0.95rem", lineHeight: 1.5 }}>
+              <p className="m-0" style={{ color: COLORS.textMuted, fontSize: "0.7719rem", lineHeight: 1.5 }}>
                 Pick a time that suits you. We&apos;ll go through your account together and show you where to focus first.
               </p>
             </div>
@@ -90,8 +90,8 @@ export default function CalendlyWidget() {
               {FACTS.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[14px] font-medium"
-                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 8, color: COLORS.textSecondary }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.875rem] font-medium"
+                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 7.2, color: COLORS.textSecondary }}
                 >
                   <Icon className="w-3.5 h-3.5" style={{ color: COLORS.accent }} /> {label}
                 </span>
@@ -100,7 +100,7 @@ export default function CalendlyWidget() {
           </SectionBox>
 
           <SectionBox>
-            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
+            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.0563rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
               What we&apos;ll cover
             </h2>
             <ul className="m-0 p-0 list-none flex flex-col gap-3">
@@ -108,7 +108,7 @@ export default function CalendlyWidget() {
                 <li
                   key={title}
                   className="flex gap-3 p-3 transition-colors hover:!border-[#E5484D]/60"
-                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 8 }}
+                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 7.2 }}
                 >
                   <span
                     className="flex-none w-10 h-10 rounded-lg flex items-center justify-center"
@@ -117,8 +117,8 @@ export default function CalendlyWidget() {
                     <Icon className="w-[18px] h-[18px]" style={{ color: "#F2686C" }} />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[14px] font-bold" style={{ color: COLORS.textPrimary }}>{title}</div>
-                    <div className="text-[13px] leading-[19px]" style={{ color: COLORS.textSecondary }}>{text}</div>
+                    <div className="text-[0.875rem] font-bold" style={{ color: COLORS.textPrimary }}>{title}</div>
+                    <div className="text-[0.8125rem] leading-[19px]" style={{ color: COLORS.textSecondary }}>{text}</div>
                   </div>
                 </li>
               ))}
@@ -126,25 +126,25 @@ export default function CalendlyWidget() {
           </SectionBox>
 
           <SectionBox>
-            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
+            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.0563rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
               How it works
             </h2>
             <ol className="m-0 p-0 list-none flex flex-col gap-3">
               {STEPS.map((step, i) => (
                 <li key={step} className="flex items-center gap-3">
                   <span
-                    className="flex-none w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-bold"
+                    className="flex-none w-7 h-7 rounded-lg flex items-center justify-center text-[0.8125rem] font-bold"
                     style={{ background: COLORS.accent, color: "#fff" }}
                   >
                     {i + 1}
                   </span>
-                  <span className="text-[14px]" style={{ color: COLORS.textSecondary }}>{step}</span>
+                  <span className="text-[0.875rem]" style={{ color: COLORS.textSecondary }}>{step}</span>
                 </li>
               ))}
             </ol>
           </SectionBox>
 
-          <p className="m-0 flex items-start gap-2 text-[13px] leading-[18px] px-1" style={{ color: COLORS.textMuted }}>
+          <p className="m-0 flex items-start gap-2 text-[0.8125rem] leading-[18px] px-1" style={{ color: COLORS.textMuted }}>
             <LifeBuoy className="w-4 h-4 flex-none mt-px" />
             <span>Prefer to write to us instead? Use <b style={{ color: COLORS.textSecondary }}>Support</b> in the Account &amp; Settings menu.</span>
           </p>
@@ -153,14 +153,14 @@ export default function CalendlyWidget() {
         {/* Right: the booking calendar, starting level with the heading */}
         {/* Booking calendar */}
         <section
-          className="sqi-calendly rounded-[0.85rem] border overflow-hidden"
+          className="sqi-calendly rounded-[0.6906rem] border overflow-hidden"
           style={{ background: COLORS.surface, borderColor: COLORS.border }}
         >
           <style>{CALENDLY_DARK_CSS}</style>
           <div className="px-5 py-4 flex flex-wrap items-center gap-2" style={{ borderBottom: "1px dashed #3A4352" }}>
             <CalendarCheck className="w-5 h-5" style={{ color: COLORS.accent }} />
-            <span className="font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25 }}>Choose a time</span>
-            <span className="ml-auto" style={{ color: COLORS.textMuted, fontSize: "0.95rem" }}>Times are shown in your local timezone</span>
+            <span className="font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.0563rem", lineHeight: 1.25 }}>Choose a time</span>
+            <span className="ml-auto" style={{ color: COLORS.textMuted, fontSize: "0.7719rem" }}>Times are shown in your local timezone</span>
           </div>
           <div
             className="calendly-inline-widget"

@@ -3,7 +3,7 @@
   width: 20rem;
   height: 4px; /* thickness of the line */
   background: #3A4352;
-  border-radius: 2px;
+  border-radius: 1.8px;
   cursor: pointer;
 }
 
@@ -11,7 +11,7 @@
 .custom-range::-webkit-slider-runnable-track {
   height: 4px;
   background: #3A4352;
-  border-radius: 2px;
+  border-radius: 1.8px;
 }
 
 /* Thumb for Chrome/Safari */
@@ -29,7 +29,7 @@
 .custom-range::-moz-range-track {
   height: 4px;
   background: #3A4352;
-  border-radius: 2px;
+  border-radius: 1.8px;
 }
 
 /* Thumb for Firefox */

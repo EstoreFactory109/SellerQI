@@ -89,13 +89,13 @@ const SuggestionList = ({
           <div className="flex items-center gap-2">
             <Lightbulb className="w-5 h-5" style={{ color: COLORS.watch }} />
             <div>
-              <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Issues &amp; suggestions</h3>
-              <p className="m-0 text-[14px]" style={{ color: COLORS.textMuted }}>Products losing money or earning thin margins, and what to do about each.</p>
+              <h3 className="m-0 text-[1.25rem] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Issues &amp; suggestions</h3>
+              <p className="m-0 text-[0.875rem]" style={{ color: COLORS.textMuted }}>Products losing money or earning thin margins, and what to do about each.</p>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[12px] font-semibold" style={{ color: COLORS.textSecondary }}>Total Issues</div>
-            <div className="text-[20px] font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
+            <div className="text-[0.75rem] font-semibold" style={{ color: COLORS.textSecondary }}>Total Issues</div>
+            <div className="text-[1.25rem] font-bold" style={{ color: totalIssuesCount > 0 ? '#F2686C' : COLORS.good }}>
               {issuesLoading ? <Loader2 className="w-4 h-4 animate-spin inline" /> : totalIssuesCount}
             </div>
           </div>
@@ -138,16 +138,16 @@ const SuggestionList = ({
                       <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: '9px' }}>
                         <span className="text-xs truncate" style={{ color: COLORS.textMuted }}>{row.productName}</span>
                         {row.asin !== '—' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ color: '#F2686C', background: 'rgba(229, 72, 77,0.15)' }}>{row.asin}</span>
+                          <span className="text-[0.625rem] font-mono px-1.5 py-0.5 rounded" style={{ color: '#F2686C', background: 'rgba(229, 72, 77,0.15)' }}>{row.asin}</span>
                         )}
                       </div>
-                      <p className="text-[13px] leading-5" style={{ color: '#D5DAE1', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
+                      <p className="text-[0.8125rem] leading-5" style={{ color: '#D5DAE1', maxWidth: '86ch' }}>{row.suggestion || row.issue}</p>
                     </div>
                     {onFixNow && (
                       <button
                         type="button"
                         onClick={() => onFixNow(row.asin)}
-                        className="flex-shrink-0 rounded-lg text-[13px] font-semibold transition-colors"
+                        className="flex-shrink-0 rounded-lg text-[0.8125rem] font-semibold transition-colors"
                         style={{ padding: '9px 15px', background: look.bg, color: look.fg }}
                       >
                         Fix now

@@ -1330,7 +1330,7 @@ const ProfitabilityDashboard = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3 }}
-              style={{ background: '#151922', borderRadius: '12px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '500px', width: '100%', margin: '0 16px', border: '1px solid #2E3542' }}
+              style={{ background: '#151922', borderRadius: '10.8px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)', maxWidth: '500px', width: '100%', margin: '0 16px', border: '1px solid #2E3542' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -1416,7 +1416,7 @@ const ProfitabilityDashboard = () => {
         <div className="w-full">
           {/* Header always visible */}
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={{ marginBottom: '10px' }}>
-            <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" style={{ color: '#32D583' }} />
                 <div>
@@ -1436,7 +1436,7 @@ const ProfitabilityDashboard = () => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className='relative' ref={CalenderRef}>
-                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC', fontSize: '12px' }} onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'} onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}>
+                  <motion.button ref={calendarAnchorRef} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className='flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-200' onClick={() => setOpenCalender(!openCalender)} style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC', fontSize: '0.75rem' }} onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'} onMouseLeave={(e) => e.target.style.borderColor = '#2E3542'}>
                     <Calendar className="w-3.5 h-3.5" />
                     <span className='font-medium'>
                       {info?.startDate && info?.endDate ? `${parseLocalDate(info.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${parseLocalDate(info.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'Select Date'}
@@ -1465,17 +1465,17 @@ const ProfitabilityDashboard = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5" style={{ gap: '8px' }}>
                     {[...Array(5)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '16px' }}>
-                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '4px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '16px' }}>
+                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
+                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4" style={{ gap: '8px' }}>
                     {[...Array(4)].map((_, i) => (
-                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '16px' }}>
-                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '4px', marginBottom: '8px' }}></div>
-                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '4px' }}></div>
+                      <div key={i} className="animate-pulse" style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '16px' }}>
+                        <div style={{ background: '#2E3542', height: '14px', width: '60%', borderRadius: '3.6px', marginBottom: '8px' }}></div>
+                        <div style={{ background: '#2E3542', height: '24px', width: '80%', borderRadius: '3.6px' }}></div>
                       </div>
                     ))}
                   </div>
@@ -1505,7 +1505,7 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+              <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
                 <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -1542,10 +1542,10 @@ const ProfitabilityDashboard = () => {
                 </div>
                 <div style={{ padding: '8px' }}>
                   {chartLoading ? (
-                    <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '8px' }}>
+                    <div className="animate-pulse flex items-center justify-center" style={{ height: 280, background: '#151922', borderRadius: '7.2px' }}>
                       <div className="text-center">
                         <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" style={{ color: '#F2686C' }} />
-                        <span style={{ color: '#9AA4B2', fontSize: '12px' }}>Loading chart data...</span>
+                        <span style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>Loading chart data...</span>
                       </div>
                     </div>
                   ) : (
@@ -1567,13 +1567,13 @@ const ProfitabilityDashboard = () => {
                       <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
                       <XAxis
                         dataKey="date"
-                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                        tick={{ fontSize: '0.75rem', fill: '#9AA4B2' }}
                         stroke="#2E3542"
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
-                        tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                        tick={{ fontSize: '0.75rem', fill: '#9AA4B2' }}
                         stroke="#2E3542"
                         tickLine={false}
                         axisLine={false}
@@ -1583,10 +1583,10 @@ const ProfitabilityDashboard = () => {
                         contentStyle={{
                           backgroundColor: '#1B202A',
                           border: '1px solid #2E3542',
-                          borderRadius: '12px',
+                          borderRadius: '10.8px',
                           padding: '12px',
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
-                          fontSize: '14px',
+                          fontSize: '0.875rem',
                           color: '#F8FAFC'
                         }}
                         formatter={(value, name) => [`${currency}${value}`, name === 'grossProfit' ? 'Gross Profit' : 'Total Sales']}
@@ -1625,7 +1625,7 @@ const ProfitabilityDashboard = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               style={{ marginBottom: '10px' }}
             >
-              <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+              <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
                 <div className="flex border-b border-[#2E3542]" style={{ background: '#1B202A' }}>
                   <button
                     type="button"

@@ -721,7 +721,7 @@ function QMateChart({ chart }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
           <XAxis
             dataKey={xField}
-            tick={{ fontSize: 10, fill: '#9AA4B2' }}
+            tick={{ fontSize: '0.625rem', fill: '#9AA4B2' }}
             stroke="#2E3542"
             tickLine={false}
             axisLine={false}
@@ -731,7 +731,7 @@ function QMateChart({ chart }) {
             }}
           />
           <YAxis
-            tick={{ fontSize: 10, fill: '#9AA4B2' }}
+            tick={{ fontSize: '0.625rem', fill: '#9AA4B2' }}
             stroke="#2E3542"
             tickLine={false}
             axisLine={false}
@@ -741,16 +741,16 @@ function QMateChart({ chart }) {
             contentStyle={{
               backgroundColor: '#1B202A',
               border: '1px solid #2E3542',
-              borderRadius: '8px',
+              borderRadius: '7.2px',
               padding: '8px 12px',
-              fontSize: '12px',
+              fontSize: '0.75rem',
               color: '#F8FAFC',
             }}
             formatter={(value) => [typeof value === 'number' ? formatTick(value) : value]}
             labelFormatter={(label) => String(label)}
           />
           <Legend
-            wrapperStyle={{ fontSize: '11px' }}
+            wrapperStyle={{ fontSize: '0.6875rem' }}
             formatter={(value) => value}
             iconType="line"
             iconSize={8}
@@ -1427,7 +1427,7 @@ const QMate = () => {
                               {chart.title || 'Chart'}
                             </p>
                             {chart.description && (
-                              <p className="text-[11px] text-gray-400 mb-2">
+                              <p className="text-[0.6875rem] text-gray-400 mb-2">
                                 {chart.description}
                               </p>
                             )}
@@ -1441,7 +1441,7 @@ const QMate = () => {
 
                     {message.role === 'assistant' && message.needsClarification && message.clarifyingQuestions && message.clarifyingQuestions.length > 0 && (
                       <div className="mt-3">
-                        <p className="text-[11px] font-semibold text-amber-400/90 mb-1">
+                        <p className="text-[0.6875rem] font-semibold text-amber-400/90 mb-1">
                           Please choose one so I can help:
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1450,7 +1450,7 @@ const QMate = () => {
                               key={idx}
                               type="button"
                               onClick={() => handleSuggestionClick(q)}
-                              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
+                              className="text-[0.6875rem] px-2 py-1 rounded-full bg-[#151922] border border-amber-500/40 hover:border-amber-400/70 text-gray-300 hover:text-white transition-colors"
                             >
                               {q}
                             </button>
@@ -1461,7 +1461,7 @@ const QMate = () => {
 
                     {message.role === 'assistant' && message.followUps && message.followUps.length > 0 && (
                       <div className="mt-3">
-                        <p className="text-[11px] font-semibold text-gray-400 mb-1">
+                        <p className="text-[0.6875rem] font-semibold text-gray-400 mb-1">
                           You can ask:
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1470,7 +1470,7 @@ const QMate = () => {
                               key={idx}
                               type="button"
                               onClick={() => handleSuggestionClick(q)}
-                              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
+                              className="text-[0.6875rem] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
                             >
                               {q}
                             </button>
@@ -1483,13 +1483,13 @@ const QMate = () => {
                     {message.role === 'assistant' && message.loadMoreAvailable?.enabled && (
                       <div className="mt-4 pt-3 border-t border-[#2E3542]">
                         <div className="flex items-center justify-between">
-                          <p className="text-[11px] text-gray-400">
+                          <p className="text-[0.6875rem] text-gray-400">
                             Showing {message.loadMoreAvailable.shown} of {message.loadMoreAvailable.total} items
                           </p>
                           <button
                             type="button"
                             onClick={() => handleSuggestionClick(message.loadMoreAvailable.next_prompt)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium rounded-lg bg-[#E5484D] hover:from-blue-500 hover:to-blue-600 text-white shadow-sm transition-all duration-200"
+                            className="flex items-center gap-2 px-3 py-1.5 text-[0.75rem] font-medium rounded-lg bg-[#E5484D] hover:from-blue-500 hover:to-blue-600 text-white shadow-sm transition-all duration-200"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

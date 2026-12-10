@@ -912,7 +912,7 @@ const YourProducts = () => {
             filename="Your_Products_Report"
             buttonText="Export"
             showIcon={true}
-            buttonClass="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border border-[#2E3542] hover:border-[#3A4352] bg-[#151922] text-[#F8FAFC] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            buttonClass="flex items-center gap-2 px-[14px] py-[9px] rounded-lg text-[0.8125rem] font-medium border border-[#2E3542] hover:border-[#3A4352] bg-[#151922] text-[#F8FAFC] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           />
           </div>
         </div>
@@ -1018,7 +1018,7 @@ const YourProducts = () => {
           <div className="rounded-2xl border" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
             <div className="px-[18px] py-3" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="m-0 text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>Top products to fix</h2>
+                <h2 className="m-0 text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary }}>Top products to fix</h2>
                 <button
                   type="button"
                   onClick={() => askQMate?.()}
@@ -1026,11 +1026,11 @@ const YourProducts = () => {
                   style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
                   title="Ask QMate about these products"
                 >
-                  <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
+                  <span className="w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold" style={{ background: COLORS.accent, color: '#fff' }}>Q</span>
                   QMate
                 </button>
               </div>
-              <p className="m-0 text-[13px]" style={{ color: COLORS.textSecondary }}>
+              <p className="m-0 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                 Ranked by the profit you would gain by fixing each product — across pricing, ads,
                 inventory, listing quality and conversion. Click a product to see its open tasks.
               </p>
@@ -1051,7 +1051,7 @@ const YourProducts = () => {
                 />
               )}
               {topProductsCapital > 0 && (
-                <p className="m-0 mt-3 text-[11px]" style={{ color: COLORS.textMuted }}>
+                <p className="m-0 mt-3 text-[0.6875rem]" style={{ color: COLORS.textMuted }}>
                   A further {formatCurrencyWithLocale(topProductsCapital, currency)} is capital locked
                   in unsellable stock — shown per product, but not counted as profit. Amounts marked *
                   include advertising spend attributed by campaign rather than measured per product.
@@ -1062,7 +1062,7 @@ const YourProducts = () => {
         ) : (
         <>
         {/* Products Table */}
-        <div className="rounded-[0.85rem] border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
+        <div className="rounded-[0.6906rem] border relative" style={{ background: COLORS.surface, borderColor: COLORS.border, overflowX: 'hidden', overflowY: 'visible', overflow: 'visible' }}>
           {/* Search + column picker, then a dashed rule, like Bid Bison's table cards */}
           <div className="p-4">
           <div className="flex flex-col md:flex-row gap-2 md:items-center">
@@ -1073,7 +1073,7 @@ const YourProducts = () => {
       placeholder="Search by ASIN, SKU, or Title..."
       value={searchQuery}
       onChange={(e) => setSearchQuery(e.target.value)}
-      className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] focus:outline-none transition-colors"
+      className="w-full pl-9 pr-3 py-2 rounded-lg text-[0.8125rem] focus:outline-none transition-colors"
       style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
       onFocus={(e) => { e.target.style.borderColor = COLORS.accent; }}
       onBlur={(e) => { e.target.style.borderColor = COLORS.border; }}
@@ -1084,7 +1084,7 @@ const YourProducts = () => {
       <button
         type="button"
         onClick={() => setColumnDropdownOpen(prev => !prev)}
-        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors"
+        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[0.8125rem] font-medium transition-colors"
         style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
       >
         <Box size={15} style={{ color: COLORS.textMuted }} />
@@ -1157,7 +1157,7 @@ const YourProducts = () => {
   )}
 </div>
           <div className="border-t border-dashed mt-4" style={{ borderColor: '#3A4352' }} />
-          <p className="m-0 mt-3 text-[13px]" style={{ color: COLORS.textSecondary }}>
+          <p className="m-0 mt-3 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
             Click a column header to re-sort. Click a row to see full detail. Click View to open a product's full details.
           </p>
           </div>
@@ -1173,48 +1173,48 @@ const YourProducts = () => {
                   {activeTab === 'optimization' ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.title, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.asin, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.sales, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedOptimizationColumns[0])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[0])?.label ?? selectedOptimizationColumns[0]} {sortConfig.key === selectedOptimizationColumns[0] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedOptimizationColumns[1])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[1])?.label ?? selectedOptimizationColumns[1]} {sortConfig.key === selectedOptimizationColumns[1] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider" style={{ width: optimizationFixedWidths.recommendation, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>Recommendation</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: optimizationFixedWidths.view, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
+                      <th className="pl-1 pr-2 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.title, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-1.5 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.asin, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: optimizationFixedWidths.sales, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedOptimizationColumns[0])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[0])?.label ?? selectedOptimizationColumns[0]} {sortConfig.key === selectedOptimizationColumns[0] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedOptimizationColumns[1])}>{OPTIMIZATION_SELECTABLE_COLUMNS.find(c => c.id === selectedOptimizationColumns[1])?.label ?? selectedOptimizationColumns[1]} {sortConfig.key === selectedOptimizationColumns[1] && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: optimizationFixedWidths.recommendation, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>Recommendation</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: optimizationFixedWidths.view, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
                     </>
                   ) : activeTab === 'nonSellable' ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '34%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>Issues</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('price')}>Price {sortConfig.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '13%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
+                      <th className="pl-1 pr-2 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '34%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-1.5 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>Issues</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '11%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('price')}>Price {sortConfig.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '13%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: '10%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
                     </>
                   ) : activeTab === 'active' ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1.5 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.title, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.asin, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.sales, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.issues, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[0])?.label ?? selectedProductColumns[0]} {sortConfig.key === (selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[1])?.label ?? selectedProductColumns[1]} {sortConfig.key === (selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: productFixedWidths.view, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
+                      <th className="pl-1.5 pr-2 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.title, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-1.5 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.asin, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.sales, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: productFixedWidths.issues, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[0])?.label ?? selectedProductColumns[0]} {sortConfig.key === (selectedProductColumns[0] === 'reviews' ? 'numRatings' : selectedProductColumns[0] === 'starRating' ? 'starRatings' : selectedProductColumns[0]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: chosenColumnWidth, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort(selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1])}>{PRODUCT_SELECTABLE_COLUMNS.find(c => c.id === selectedProductColumns[1])?.label ?? selectedProductColumns[1]} {sortConfig.key === (selectedProductColumns[1] === 'reviews' ? 'numRatings' : selectedProductColumns[1] === 'starRating' ? 'starRatings' : selectedProductColumns[1]) && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: productFixedWidths.view, color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
                     </>
                   ) : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? (
                     <>
                       <th className="py-2.5" style={{ width: CARET_COL_WIDTH, borderBottom: `1px solid ${COLORS.border}` }}></th>
-                      <th className="pl-1 pr-2 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '28%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-1.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('price')}>Price {sortConfig.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
-                      <th className="px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
+                      <th className="pl-1 pr-2 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '28%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('title')}>Product {sortConfig.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-1.5 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('asin')}>ASIN {sortConfig.key === 'asin' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('status')}>Status {sortConfig.key === 'status' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('sales')}>Sales {sortConfig.key === 'sales' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('issueCount')}>Issues {sortConfig.key === 'issueCount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('price')}>Price {sortConfig.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider cursor-pointer" style={{ width: '8%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }} onClick={() => handleSort('quantity')}>FBA Stock {sortConfig.key === 'quantity' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>{activeTab === 'withoutAPlus' ? 'A+' : 'Ads'}</th>
+                      <th className="px-2 py-2.5 text-center text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ width: '9%', color: COLORS.textMuted, borderBottom: `1px solid ${COLORS.border}` }}>View Details</th>
                     </>
                   ) : null}
                 </tr>
@@ -1246,7 +1246,7 @@ const YourProducts = () => {
                             <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
-                                <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.name || product.title}>{product.name || product.title || '—'}</div>
+                                <div className="text-[0.8125rem] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.name || product.title}>{product.name || product.title || '—'}</div>
                                 <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
@@ -1254,17 +1254,17 @@ const YourProducts = () => {
                           <td className="px-1.5 py-3 text-left align-top">
                             <code className="text-xs font-mono break-all" style={{ color: COLORS.textSecondary }}>{product.asin || '—'}</code>
                           </td>
-                          <td className="px-2 py-3 text-center align-top text-[13px] font-semibold" style={{ color: COLORS.textPrimary }}>
+                          <td className="px-2 py-3 text-center align-top text-[0.8125rem] font-semibold" style={{ color: COLORS.textPrimary }}>
                             {perf.sales != null ? formatCurrencyWithLocale(perf.sales, currency, 2) : '—'}
                           </td>
-                          <td className="px-2 py-3 text-center align-top text-[13px]" style={{ color: COLORS.textPrimary }}>
+                          <td className="px-2 py-3 text-center align-top text-[0.8125rem]" style={{ color: COLORS.textPrimary }}>
                             {selectedOptimizationColumns[0] === 'sessions' && (perf.sessions ?? 0).toLocaleString()}
                             {selectedOptimizationColumns[0] === 'pageViews' && (perf.pageViews ?? 0).toLocaleString()}
                             {selectedOptimizationColumns[0] === 'conversionRate' && `${(perf.conversionRate ?? 0).toFixed(1)}%`}
                             {selectedOptimizationColumns[0] === 'ppcSpend' && (perf.ppcSpend != null ? formatCurrencyWithLocale(perf.ppcSpend, currency, 2) : '—')}
                             {selectedOptimizationColumns[0] === 'acos' && (perf.acos != null ? `${Number(perf.acos).toFixed(1)}%` : '—')}
                           </td>
-                          <td className="px-2 py-3 text-center align-top text-[13px]" style={{ color: COLORS.textPrimary }}>
+                          <td className="px-2 py-3 text-center align-top text-[0.8125rem]" style={{ color: COLORS.textPrimary }}>
                             {selectedOptimizationColumns[1] === 'sessions' && (perf.sessions ?? 0).toLocaleString()}
                             {selectedOptimizationColumns[1] === 'pageViews' && (perf.pageViews ?? 0).toLocaleString()}
                             {selectedOptimizationColumns[1] === 'conversionRate' && `${(perf.conversionRate ?? 0).toFixed(1)}%`}
@@ -1306,7 +1306,7 @@ const YourProducts = () => {
                               <div className="pl-[70px] pr-[18px] py-4" style={{ background: COLORS.bgBase }}>
                                 {rec ? (
                                   <>
-                                    <div className="text-[13px] leading-relaxed mb-3" style={{ color: COLORS.textSecondary }}>
+                                    <div className="text-[0.8125rem] leading-relaxed mb-3" style={{ color: COLORS.textSecondary }}>
                                       <span style={{ color: COLORS.textMuted }}>Why we say &ldquo;{rec.shortLabel}&rdquo; — </span>{rec.message}
                                     </div>
                                     {product.recommendations?.length > 1 && (
@@ -1314,7 +1314,7 @@ const YourProducts = () => {
                                         {product.recommendations.slice(1).map((r, i) => (
                                           <div key={i} className="flex items-start gap-2.5 py-2" style={{ borderTop: `1px solid ${COLORS.border}` }}>
                                             <span className="flex-shrink-0 px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{r.shortLabel}</span>
-                                            <span className="flex-1 min-w-0 text-[13px]" style={{ color: COLORS.textSecondary }}>{r.message}</span>
+                                            <span className="flex-1 min-w-0 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>{r.message}</span>
                                           </div>
                                         ))}
                                       </div>
@@ -1482,7 +1482,7 @@ const YourProducts = () => {
                             <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
-                                <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
+                                <div className="text-[0.8125rem] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
                                 <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
@@ -1529,7 +1529,7 @@ const YourProducts = () => {
                                       return (
                                         <div key={issueIndex} className="flex items-center gap-2.5 py-2" style={{ borderTop: issueIndex > 0 ? `1px solid ${COLORS.border}` : 'none' }}>
                                           {category ? (
-                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
+                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[0.6875rem] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
                                           ) : (
                                             <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0" />
                                           )}
@@ -1607,7 +1607,7 @@ const YourProducts = () => {
                             <div className="bb-prod flex items-center min-w-0">
                               <ProductThumb src={product.image} />
                               <div className="min-w-0">
-                                <div className="text-[13px] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
+                                <div className="text-[0.8125rem] break-words line-clamp-2" style={{ color: COLORS.textPrimary }} title={product.title}>{product.title || '—'}</div>
                                 <div className="bb-prod-sku break-words"><b>SKU:</b> <span>{product.sku || '—'}</span></div>
                               </div>
                             </div>
@@ -1671,7 +1671,7 @@ const YourProducts = () => {
                                       return (
                                         <div key={issueIndex} className="flex items-center gap-2.5 py-2" style={{ borderTop: issueIndex > 0 ? `1px solid ${COLORS.border}` : 'none' }}>
                                           {category ? (
-                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
+                                            <span className="flex-shrink-0 px-2 py-1 rounded-md text-[0.6875rem] font-semibold whitespace-nowrap" style={{ background: 'rgba(247, 144, 9,.14)', color: '#F79009' }}>{category}</span>
                                           ) : (
                                             <AlertTriangle size={14} style={{ color: '#F79009' }} className="flex-shrink-0" />
                                           )}
@@ -1730,7 +1730,7 @@ const YourProducts = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={activeTab === 'optimization' ? optimizationTableColCount : activeTab === 'nonSellable' ? nonSellableTableColCount : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? withoutAPlusTableColCount : productTableColCount} className="px-4 py-12 text-center text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>
+                    <td colSpan={activeTab === 'optimization' ? optimizationTableColCount : activeTab === 'nonSellable' ? nonSellableTableColCount : (activeTab === 'withoutAPlus' || activeTab === 'notTargetedInAds') ? withoutAPlusTableColCount : productTableColCount} className="px-4 py-12 text-center text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary }}>
                       {activeTab === 'optimization'
                         ? (optimizationProducts.length === 0 ? 'No optimization data yet. Data loads when you open this tab.' : 'No products match your current filters.')
                         : (products.length === 0 ? 'No products found. Please ensure your account is connected and data is synced.' : 'No products match your current filters.')}

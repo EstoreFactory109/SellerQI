@@ -26,7 +26,7 @@ const Health = () => {
             show: false, // Hide the label (optional)
           },
           value: {
-            fontSize: "30px",
+            fontSize: "1.875rem",
             fontWeight: "bold",
             color: "#1B202A",
             offsetY: 0.5,

@@ -199,16 +199,16 @@ const ManageAgencyUsers = () => {
       {loading && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#2E3542] border-t-[#E5484D]" />
-          <p className="ml-3 text-[14px] text-[#9AA4B2]">Loading clients…</p>
+          <p className="ml-3 text-[0.875rem] text-[#9AA4B2]">Loading clients…</p>
         </div>
       )}
 
       {error && !loading && (
         <div className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 p-4 mb-6">
-          <p className="text-[14px] font-medium text-[#F2686C]">Error: {error}</p>
+          <p className="text-[0.875rem] font-medium text-[#F2686C]">Error: {error}</p>
           <button
             onClick={fetchClients}
-            className="mt-3 px-4 py-2 text-[14px] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
+            className="mt-3 px-4 py-2 text-[0.875rem] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
           >
             Retry
           </button>
@@ -217,8 +217,8 @@ const ManageAgencyUsers = () => {
 
       {loginError && (
         <div className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 p-4 mb-6">
-          <p className="text-[14px] font-medium text-[#F2686C]">{loginError}</p>
-          <button onClick={() => setLoginError('')} className="bb-btn-gray mt-2 px-4 py-2 text-[14px]">
+          <p className="text-[0.875rem] font-medium text-[#F2686C]">{loginError}</p>
+          <button onClick={() => setLoginError('')} className="bb-btn-gray mt-2 px-4 py-2 text-[0.875rem]">
             Dismiss
           </button>
         </div>
@@ -226,7 +226,7 @@ const ManageAgencyUsers = () => {
 
       {!loading && !error && (
         <>
-          <div className="rounded-[0.85rem] border bg-[#151922] border-[#2E3542] relative">
+          <div className="rounded-[0.6906rem] border bg-[#151922] border-[#2E3542] relative">
             {/* Search + count + Add client, then a dashed rule, like Bid Bison's table cards */}
             <div className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -237,18 +237,18 @@ const ManageAgencyUsers = () => {
                     placeholder="Search by name or email…"
                     value={searchQuery}
                     onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                    className="w-full pl-9 pr-3 py-2 text-[13px] border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg focus:outline-none focus:border-[#E5484D] transition-colors"
+                    className="w-full pl-9 pr-3 py-2 text-[0.8125rem] border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg focus:outline-none focus:border-[#E5484D] transition-colors"
                   />
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <div className="rounded-lg border border-dashed border-[#3A4352] bg-[#1B202A] px-4 py-2">
-                    <p className="text-[20px] font-bold tabular-nums text-[#F8FAFC] leading-tight">{filteredClients.length}</p>
-                    <p className="text-[12.5px] text-[#9AA4B2]">Total clients</p>
+                    <p className="text-[1.25rem] font-bold tabular-nums text-[#F8FAFC] leading-tight">{filteredClients.length}</p>
+                    <p className="text-[0.7813rem] text-[#9AA4B2]">Total clients</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAddClientModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[14px] font-semibold bg-[#E5484D] hover:bg-[#DC3E42] text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[0.875rem] font-semibold bg-[#E5484D] hover:bg-[#DC3E42] text-white transition-colors"
                   >
                     <UserPlus className="w-4 h-4" />
                     Add client
@@ -282,7 +282,7 @@ const ManageAgencyUsers = () => {
                         <td>
                           <div className="bb-prod flex items-center">
                             <div className="bb-prod-img shrink-0 flex items-center justify-center bg-[#242A35]" style={{ width: 44, height: 44 }}>
-                              <span className="text-[#D5DAE1] text-[14px] font-semibold">
+                              <span className="text-[#D5DAE1] text-[0.875rem] font-semibold">
                                 {(client.firstName?.[0] || '') + (client.lastName?.[0] || '')}
                               </span>
                             </div>
@@ -300,12 +300,12 @@ const ManageAgencyUsers = () => {
                         <td className="text-[#D5DAE1]">{client.phone || '—'}</td>
                         <td className="text-[#D5DAE1]">{client.brandName || '—'}</td>
                         <td className="text-center">
-                          <span className={`inline-flex text-[12.5px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${spApiBadge.bg} ${spApiBadge.color}`}>
+                          <span className={`inline-flex text-[0.7813rem] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${spApiBadge.bg} ${spApiBadge.color}`}>
                             {spApiBadge.label}
                           </span>
                         </td>
                         <td className="text-center">
-                          <span className={`inline-flex text-[12.5px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${adsApiBadge.bg} ${adsApiBadge.color}`}>
+                          <span className={`inline-flex text-[0.7813rem] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${adsApiBadge.bg} ${adsApiBadge.color}`}>
                             {adsApiBadge.label}
                           </span>
                         </td>
@@ -347,8 +347,8 @@ const ManageAgencyUsers = () => {
               <div className="px-4 pb-6">
                 <div className="rounded-lg border border-dashed border-[#3A4352] bg-[#1B202A] py-14 text-center">
                   <Users className="w-12 h-12 text-[#F2686C] mx-auto mb-3 block" />
-                  <h4 className="text-[16px] font-bold text-[#F8FAFC]">No clients yet</h4>
-                  <p className="text-[14px] text-[#9AA4B2] mt-1">Click &quot;Add client&quot; above to register a new client.</p>
+                  <h4 className="text-[1rem] font-bold text-[#F8FAFC]">No clients yet</h4>
+                  <p className="text-[0.875rem] text-[#9AA4B2] mt-1">Click &quot;Add client&quot; above to register a new client.</p>
                 </div>
               </div>
             )}
@@ -375,7 +375,7 @@ const ManageAgencyUsers = () => {
               >
                 <div className="flex flex-col items-center gap-4">
                   <Loader2 className="w-10 h-10 text-[#E5484D] animate-spin" aria-hidden="true" />
-                  <p className="text-[14px] font-medium text-[#D5DAE1]">Logging in as client...</p>
+                  <p className="text-[0.875rem] font-medium text-[#D5DAE1]">Logging in as client...</p>
                 </div>
               </div>,
               document.body
@@ -391,7 +391,7 @@ const ManageAgencyUsers = () => {
                 aria-labelledby="add-client-modal-title"
               >
                 <div
-                  className="bg-[#151922] rounded-[14px] border border-[#2E3542] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+                  className="bg-[#151922] rounded-[12.6px] border border-[#2E3542] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352]">
@@ -400,10 +400,10 @@ const ManageAgencyUsers = () => {
                         <UserPlus className="w-4 h-4 text-[#E5484D]" />
                       </div>
                       <div>
-                        <h2 id="add-client-modal-title" className="text-[20px] font-bold text-[#F8FAFC] m-0">
+                        <h2 id="add-client-modal-title" className="text-[1.25rem] font-bold text-[#F8FAFC] m-0">
                           Add client
                         </h2>
-                        <p className="text-[13px] text-[#9AA4B2] m-0">Create a new client under your agency</p>
+                        <p className="text-[0.8125rem] text-[#9AA4B2] m-0">Create a new client under your agency</p>
                       </div>
                     </div>
                     <button
@@ -447,7 +447,7 @@ const ManageAgencyUsers = () => {
                     const slug = encodeURIComponent(agencyName || 'agency');
                     navigate(`/agency/${slug}/client/${client._id}/connect-to-amazon`);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#D5DAE1] hover:bg-[#242A35] transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] font-medium text-[#D5DAE1] hover:bg-[#242A35] transition-colors"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   Setup / Connect
@@ -460,7 +460,7 @@ const ManageAgencyUsers = () => {
                     handleLoginAsClient(client);
                   }}
                   disabled={loginLoadingId === client._id}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#12B76A] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] font-medium text-[#12B76A] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
                 >
                   {loginLoadingId === client._id ? (
                     <div className="w-3 h-3 border-2 border-[#12B76A] border-t-transparent rounded-full animate-spin" />
@@ -477,7 +477,7 @@ const ManageAgencyUsers = () => {
                     setDeleteConfirmClient(client);
                   }}
                   disabled={deletingId === client._id}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#F2686C] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] font-medium text-[#F2686C] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Remove client
@@ -493,28 +493,28 @@ const ManageAgencyUsers = () => {
               onClick={() => !deletingId && setDeleteConfirmClient(null)}
             >
               <div
-                className="bg-[#151922] rounded-[14px] max-w-md w-full p-6 border border-[#2E3542] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+                className="bg-[#151922] rounded-[12.6px] max-w-md w-full p-6 border border-[#2E3542] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-2">Remove client</h3>
-                <p className="text-[14px] text-[#9AA4B2] mb-4">
+                <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-2">Remove client</h3>
+                <p className="text-[0.875rem] text-[#9AA4B2] mb-4">
                   Are you sure you want to remove {deleteConfirmClient.firstName} {deleteConfirmClient.lastName}? This cannot be undone.
                 </p>
                 {deleteError && (
-                  <p className="text-[13px] text-[#F2686C] mb-4">{deleteError}</p>
+                  <p className="text-[0.8125rem] text-[#F2686C] mb-4">{deleteError}</p>
                 )}
                 <div className="flex gap-2">
                   <button
                     onClick={() => setDeleteConfirmClient(null)}
                     disabled={!!deletingId}
-                    className="bb-btn-gray flex-1 px-4 py-2 text-[14px]"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-[0.875rem]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleRemoveClient(deleteConfirmClient)}
                     disabled={!!deletingId}
-                    className="flex-1 px-4 py-2 rounded-lg text-[14px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] disabled:opacity-50 transition-colors"
+                    className="flex-1 px-4 py-2 rounded-lg text-[0.875rem] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] disabled:opacity-50 transition-colors"
                   >
                     {deletingId ? 'Removing…' : 'Remove'}
                   </button>

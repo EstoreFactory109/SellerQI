@@ -169,12 +169,12 @@ const IssuesLineChart = () => {
             font-family: Inter, sans-serif;
             color: #F8FAFC;
           ">
-            <div style="font-size: 12px; color: #9AA4B2; margin-bottom: 4px;">${date}</div>
-            <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-bottom: 4px;">
+            <div style="font-size: 0.75rem; color: #9AA4B2; margin-bottom: 4px;">${date}</div>
+            <div style="font-size: 0.875rem; font-weight: 600; color: #F8FAFC; margin-bottom: 4px;">
               ${issues} Issues
             </div>
             ${dataPointIndex > 0 ? `
-              <div style="font-size: 12px; color: ${trendColor}; font-weight: 500;">
+              <div style="font-size: 0.75rem; color: ${trendColor}; font-weight: 500;">
                 ${sign}${Math.abs(diff)} from previous
               </div>
             ` : ''}
@@ -193,7 +193,7 @@ const IssuesLineChart = () => {
         rotate: -45,
         style: {
           colors: '#9AA4B2',
-          fontSize: '12px',
+          fontSize: '0.75rem',
           fontWeight: '500'
         }
       },
@@ -209,7 +209,7 @@ const IssuesLineChart = () => {
         text: 'Number of Issues',
         style: {
           color: '#9AA4B2',
-          fontSize: '12px',
+          fontSize: '0.75rem',
           fontWeight: '600'
         }
       },
@@ -217,7 +217,7 @@ const IssuesLineChart = () => {
       labels: {
         style: {
           colors: '#9AA4B2',
-          fontSize: '12px',
+          fontSize: '0.75rem',
           fontWeight: '500'
         },
         formatter: function(value) {

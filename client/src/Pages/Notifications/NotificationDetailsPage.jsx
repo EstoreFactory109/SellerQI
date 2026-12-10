@@ -101,13 +101,13 @@ export default function NotificationDetailsPage() {
           <button
             type="button"
             onClick={handleBack}
-            className="bb-btn-gray flex items-center gap-2 px-3.5 py-2 text-[13px] mb-4"
+            className="bb-btn-gray flex items-center gap-2 px-3.5 py-2 text-[0.8125rem] mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to notifications
           </button>
-          <div className="p-6 text-center" style={{ border: '1px dashed rgba(229, 72, 77, 0.5)', borderRadius: 8, background: 'rgba(229, 72, 77, 0.08)' }}>
-            <p className="m-0 text-[15px] text-[#F2686C] font-medium">{error || 'Notification not found'}</p>
+          <div className="p-6 text-center" style={{ border: '1px dashed rgba(229, 72, 77, 0.5)', borderRadius: 7.2, background: 'rgba(229, 72, 77, 0.08)' }}>
+            <p className="m-0 text-[0.9375rem] text-[#F2686C] font-medium">{error || 'Notification not found'}</p>
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function NotificationDetailsPage() {
         : [];
       if (rows.length === 0) {
         return (
-          <p className="m-0 text-[14px] text-[#9AA4B2] py-6 text-center">No conversion rate data for this alert.</p>
+          <p className="m-0 text-[0.875rem] text-[#9AA4B2] py-6 text-center">No conversion rate data for this alert.</p>
         );
       }
       return (
@@ -171,7 +171,7 @@ export default function NotificationDetailsPage() {
 
     if (products.length === 0) {
       return (
-        <p className="m-0 text-[14px] text-[#9AA4B2] py-6 text-center">No product details for this alert.</p>
+        <p className="m-0 text-[0.875rem] text-[#9AA4B2] py-6 text-center">No product details for this alert.</p>
       );
     }
 
@@ -305,11 +305,11 @@ export default function NotificationDetailsPage() {
     <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>Complete details for this alert</p>
+          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>Complete details for this alert</p>
           <button
             type="button"
             onClick={handleBack}
-            className="bb-btn-gray flex items-center gap-2 px-3.5 py-2 text-[13px]"
+            className="bb-btn-gray flex items-center gap-2 px-3.5 py-2 text-[0.8125rem]"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to notifications
@@ -322,7 +322,7 @@ export default function NotificationDetailsPage() {
             title="Notification details"
             subtitle={formatDate(alert.createdAt)}
             right={(
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[14px] font-semibold" style={{ background: tone.bg, color: tone.fg }}>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[0.875rem] font-semibold" style={{ background: tone.bg, color: tone.fg }}>
                 <Bell className="w-4 h-4" />
                 {title}
               </span>
@@ -330,9 +330,9 @@ export default function NotificationDetailsPage() {
           />
           <div className="pt-4" style={{ borderTop: '1px dashed #3A4352' }}>
             {alert.message && (
-              <p className="m-0 mb-4 px-4 py-3 text-[14px] text-[#D5DAE1]" style={{ border: '1px dashed #3A4352', borderRadius: 8, background: COLORS.surfaceElevated }}>{alert.message}</p>
+              <p className="m-0 mb-4 px-4 py-3 text-[0.875rem] text-[#D5DAE1]" style={{ border: '1px dashed #3A4352', borderRadius: 7.2, background: COLORS.surfaceElevated }}>{alert.message}</p>
             )}
-            <h2 className="m-0 mb-3 text-[16px] font-bold text-[#F8FAFC]">
+            <h2 className="m-0 mb-3 text-[1rem] font-bold text-[#F8FAFC]">
               {tableHeading}
             </h2>
             {renderTable()}

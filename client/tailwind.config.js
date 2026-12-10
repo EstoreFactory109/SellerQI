@@ -155,15 +155,16 @@ export default {
           muted: '#DC3E42',
         },
       },
-      // Cards 12px, inputs and menus about 10px, buttons 8px (rounded-md).
+      // Bid Bison draws at 90% zoom, so its radii (cards 0.85rem of a 13px root, controls 8px) render about
+      // 10px and 7px. Every box (rounded-xl, rounded-2xl) is a card, every control is rounded-md / lg.
       borderRadius: {
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '8px',
-        lg: '10px',
-        xl: '12px',
-        '2xl': '12px',
-        '3xl': '16px',
+        sm: '3px',
+        DEFAULT: '5px',
+        md: '7px',
+        lg: '8px',
+        xl: '10px',
+        '2xl': '10px',
+        '3xl': '14px',
       },
       // Cards carry no shadow (a border instead); only floating panels (menus, popovers, modals) do.
       boxShadow: {

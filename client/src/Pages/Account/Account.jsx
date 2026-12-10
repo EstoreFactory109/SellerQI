@@ -22,7 +22,7 @@ const AccountHistoryPanel = () => {
     <div className="min-h-screen" style={{ background: COLORS.bgBase, padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>
+          <p className="m-0" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>
             How many issues your account had, snapshot by snapshot{rangeText ? ` · ${rangeText}` : ''}.
           </p>
           <MarketplaceSwitcher />
@@ -37,7 +37,7 @@ const AccountHistoryPanel = () => {
               right={(
                 <div className="flex items-center gap-2 pt-1.5">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS.accent }} />
-                  <span style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>Issues Count</span>
+                  <span style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>Issues Count</span>
                 </div>
               )}
             />

@@ -123,7 +123,7 @@ const AdminTicketMessages = () => {
                 style={{ animation: 'slideInRight 0.2s ease-out' }}
               >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-dashed border-[#3A4352] bg-[#1B202A]">
-                  <h3 className="m-0 text-[1.3rem] font-bold text-gray-50">Message details</h3>
+                  <h3 className="m-0 text-[1.0563rem] font-bold text-gray-50">Message details</h3>
                   <button
                     type="button"
                     onClick={() => setSelectedTicket(null)}
@@ -135,31 +135,31 @@ const AdminTicketMessages = () => {
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   <div>
-                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Topic</p>
+                    <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">Topic</p>
                     <p className="text-sm text-gray-200">{selectedTicket.topic}</p>
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-gray-400 mb-1">From</p>
+                    <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">From</p>
                     <p className="text-sm font-medium text-gray-100">{selectedTicket.name}</p>
                     <p className="text-sm text-gray-400">{selectedTicket.email}</p>
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Subject</p>
+                    <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">Subject</p>
                     <p className="text-sm text-gray-200">{selectedTicket.subject}</p>
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Message</p>
+                    <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">Message</p>
                     <div className="bb-con-box p-3">
                       <p className="text-sm text-gray-300 whitespace-pre-wrap break-words">{selectedTicket.message || '—'}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Received</p>
+                    <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">Received</p>
                     <p className="text-sm text-gray-400">{formatDate(selectedTicket.createdAt)}</p>
                   </div>
                   {selectedTicket.updatedAt && selectedTicket.updatedAt !== selectedTicket.createdAt && (
                     <div>
-                      <p className="text-[13px] font-semibold text-gray-400 mb-1">Updated</p>
+                      <p className="text-[0.8125rem] font-semibold text-gray-400 mb-1">Updated</p>
                       <p className="text-sm text-gray-400">{formatDate(selectedTicket.updatedAt)}</p>
                     </div>
                   )}

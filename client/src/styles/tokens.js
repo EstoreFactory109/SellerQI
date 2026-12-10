@@ -65,6 +65,6 @@ export const CHART_TOOLTIP_STYLE = {
   border: `1px solid ${CHART.tooltipBorder}`,
   borderRadius: RADIUS.lg,
   color: TEXT.secondary,
-  fontSize: 12,
+  fontSize: '0.75rem',
   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
 };

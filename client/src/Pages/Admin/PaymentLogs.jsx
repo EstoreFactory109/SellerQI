@@ -47,7 +47,7 @@ const AdminPaymentLogs = () => {
           <h2 className="bb-con-title mb-3">Failed payments (last 30 days)</h2>
           <div className="flex flex-wrap gap-2">
             {data.failedPaymentsSummary.map((f, i) => (
-              <div key={i} className="bb-con-box px-3 py-2 text-[13px] text-gray-300">
+              <div key={i} className="bb-con-box px-3 py-2 text-[0.8125rem] text-gray-300">
                 {f._id?.paymentGateway} / {f._id?.errorCode}: {f.count}
               </div>
             ))}

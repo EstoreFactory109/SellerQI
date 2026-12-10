@@ -151,7 +151,7 @@ export default function CancelSubscriptionModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-subscription-title"
-          className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] shadow-2xl w-full max-w-[820px] max-h-[90vh] overflow-y-auto p-6 md:p-8 relative"
+          className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] shadow-2xl w-full max-w-[820px] max-h-[90vh] overflow-y-auto p-6 md:p-8 relative"
         >
           {step !== 'success' && step !== 'paused' && (
             <button
@@ -174,7 +174,7 @@ export default function CancelSubscriptionModal({
                 exit={{ opacity: 0, x: -12 }}
                 transition={{ duration: 0.2 }}
               >
-                <h3 id="cancel-subscription-title" className="text-[20px] font-bold text-[#F8FAFC] mb-1">
+                <h3 id="cancel-subscription-title" className="text-[1.25rem] font-bold text-[#F8FAFC] mb-1">
                   Cancel your subscription?
                 </h3>
                 <p className="text-sm text-gray-400 mb-5">

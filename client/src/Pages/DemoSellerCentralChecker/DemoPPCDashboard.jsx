@@ -2178,13 +2178,13 @@ const PPCDashboard = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
                     <XAxis 
                       dataKey="date" 
-                      tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                      tick={{ fontSize: '0.75rem', fill: '#9AA4B2' }}
                       stroke="#2E3542"
                       tickLine={false}
                       axisLine={false}
                     />
                     <YAxis 
-                      tick={{ fontSize: 12, fill: '#9AA4B2' }}
+                      tick={{ fontSize: '0.75rem', fill: '#9AA4B2' }}
                       stroke="#2E3542"
                       tickLine={false}
                       axisLine={false}
@@ -2194,7 +2194,7 @@ const PPCDashboard = () => {
                       contentStyle={{ 
                         backgroundColor: '#1B202A', 
                         border: '1px solid #2E3542',
-                        borderRadius: '6px',
+                        borderRadius: '5.4px',
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)',
                         padding: '8px',
                         color: '#F8FAFC'

@@ -35,14 +35,14 @@ const TopSalesChart = () => {
         title: {
           text: 'Date',
           style: {
-            fontSize: '14px',
+            fontSize: '0.875rem',
             fontWeight: 'bold'
           }
         },
         labels: {
           rotate: -45,
           style: {
-            fontSize: '12px'
+            fontSize: '0.75rem'
           }
         }
       },
@@ -50,7 +50,7 @@ const TopSalesChart = () => {
         title: {
           text: 'Amount ($)',
           style: {
-            fontSize: '14px',
+            fontSize: '0.875rem',
             fontWeight: 'bold'
           }
         }

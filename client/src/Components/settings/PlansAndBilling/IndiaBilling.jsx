@@ -417,8 +417,8 @@ export default function IndiaBilling() {
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="m-0 font-bold text-[16px] text-[#F8FAFC]">Payment Failed</p>
-                    <p className="m-0 text-[13px] text-[#D5DAE1]">
+                    <p className="m-0 font-bold text-[1rem] text-[#F8FAFC]">Payment Failed</p>
+                    <p className="m-0 text-[0.8125rem] text-[#D5DAE1]">
                       Your last payment was unsuccessful. Please update your payment method to avoid losing access to Pro features.
                     </p>
                   </div>
@@ -464,7 +464,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-4"
             >
-              <div className="bg-white/95 rounded-[10px] px-4 py-2 inline-block">
+              <div className="bg-white/95 rounded-[9px] px-4 py-2 inline-block">
                 <img 
                   src="https://res.cloudinary.com/ddoa960le/image/upload/v1752478546/Seller_QI_Logo___V1_1_t9s3kh.png" 
                   alt="SellerQI Logo" 
@@ -492,7 +492,7 @@ export default function IndiaBilling() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="bbs-hero-pill"
-              style={{ marginBottom: 0, padding: '6px 16px', fontSize: 14 }}
+              style={{ marginBottom: 0, padding: '6px 16px', fontSize: '0.875rem' }}
             >
               <Crown className="w-4 h-4" />
               <span className="font-semibold">
@@ -520,7 +520,7 @@ export default function IndiaBilling() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
                 className="bbs-section-title"
-                style={{ fontSize: 22 }}
+                style={{ fontSize: '1.375rem' }}
               >
                 {isTrialPeriod ? 'Upgrade Before Trial Ends' : 'Choose Your Plan'}
               </motion.h2>
@@ -554,8 +554,8 @@ export default function IndiaBilling() {
                       <Zap className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-1 mt-0">Try 7 days for Free</h3>
-                      <p className="m-0 text-[14px] text-[#9AA4B2]">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
+                      <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-1 mt-0">Try 7 days for Free</h3>
+                      <p className="m-0 text-[0.875rem] text-[#9AA4B2]">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
                     </div>
                   </div>
                   <button
@@ -595,11 +595,11 @@ export default function IndiaBilling() {
                     <p className="bbs-plan-desc">{plans.PRO.description}</p>
                     
                     <div className="mb-3">
-                      <div className="text-[16px] line-through text-[#6F7887] mb-1">$99/month</div>
-                      <div className="bbs-plan-price" style={{ fontSize: 40 }}>
+                      <div className="text-[1rem] line-through text-[#6F7887] mb-1">$99/month</div>
+                      <div className="bbs-plan-price" style={{ fontSize: '2.5rem' }}>
                         $10<span className="bbs-plan-interval">/month</span>
                       </div>
-                      <div className="text-[13px] text-[#9AA4B2] mb-2">For Indian registered sellers</div>
+                      <div className="text-[0.8125rem] text-[#9AA4B2] mb-2">For Indian registered sellers</div>
                       <div className="flex items-center justify-center gap-2 mb-2">
                         <span className="bbs-pill is-success">
                           Save 90%
@@ -632,7 +632,7 @@ export default function IndiaBilling() {
                         ? 'bbs-btn-primary'
                         : 'bbs-btn-gray'
                     }`}
-                    style={{ padding: '11px 16px', fontSize: 14 }}
+                    style={{ padding: '11px 16px', fontSize: '0.875rem' }}
                   >
                     {loading.PRO ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
@@ -695,7 +695,7 @@ export default function IndiaBilling() {
                     onClick={() => handleUpgrade('AGENCY')}
                     disabled={loading.AGENCY}
                     className="bbs-btn bbs-btn-primary w-full"
-                    style={{ padding: '11px 16px', fontSize: 14 }}
+                    style={{ padding: '11px 16px', fontSize: '0.875rem' }}
                   >
                     {loading.AGENCY ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -748,7 +748,7 @@ export default function IndiaBilling() {
                     <span className="whitespace-nowrap">{cancelling ? 'Cancelling...' : 'Cancel Subscription'}</span>
                   </button>
                   
-                  <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#242A35] border border-[#3A4352] text-[#F8FAFC] text-[12px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                  <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#242A35] border border-[#3A4352] text-[#F8FAFC] text-[0.75rem] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
                     This will immediately downgrade you to LITE plan
                   </div>
                 </div>
@@ -767,7 +767,7 @@ export default function IndiaBilling() {
                       <span className="bbs-meta-label">
                         {isTrialingSubscription ? 'Trial Ends' : 'Next Billing Date'}
                       </span>
-                      <span className="bbs-meta-value" style={{ fontSize: 14 }}>
+                      <span className="bbs-meta-value" style={{ fontSize: '0.875rem' }}>
                         {userSubscription?.nextBillingDate 
                           ? new Date(userSubscription.nextBillingDate).toLocaleDateString('en-IN', {
                               year: 'numeric',
@@ -802,7 +802,7 @@ export default function IndiaBilling() {
                         }`}></div>
                         <span className={`bbs-meta-value ${
                           userSubscription?.paymentStatus === 'paid' ? '!text-[#12B76A]' : '!text-[#2E90FA]'
-                        }`} style={{ fontSize: 14 }}>
+                        }`} style={{ fontSize: '0.875rem' }}>
                           {isTrialingSubscription ? 'TRIALING' : (userSubscription?.paymentStatus?.toUpperCase() || 'ACTIVE')}
                         </span>
                       </div>
@@ -817,10 +817,10 @@ export default function IndiaBilling() {
                     </div>
                     <div>
                       <span className="bbs-meta-label">Current Plan</span>
-                      <span className="bbs-meta-value" style={{ fontSize: 14 }}>
+                      <span className="bbs-meta-value" style={{ fontSize: '0.875rem' }}>
                         {plans[billingPlanKey]?.displayName}
                       </span>
-                      <span className="text-[12px] text-[#9AA4B2]">
+                      <span className="text-[0.75rem] text-[#9AA4B2]">
                         {plans[billingPlanKey]?.displayPrice}/month
                       </span>
                     </div>
@@ -854,7 +854,7 @@ export default function IndiaBilling() {
             ) : paymentHistory.length === 0 ? (
               <div className="bbs-empty">
                 <History className="w-7 h-7 text-[#6F7887] mx-auto" />
-                <h4 className="bbs-empty-title" style={{ fontSize: 16 }}>No Payment History</h4>
+                <h4 className="bbs-empty-title" style={{ fontSize: '1rem' }}>No Payment History</h4>
                 <p className="bbs-empty-text">You haven't made any payments yet. Payment history will appear here once you upgrade to a paid plan.</p>
               </div>
             ) : (
@@ -885,7 +885,7 @@ export default function IndiaBilling() {
                       
                       <div className="text-right flex items-center gap-4">
                         <div>
-                          <div className="text-[16px] font-bold text-[#F8FAFC] mb-1">
+                          <div className="text-[1rem] font-bold text-[#F8FAFC] mb-1">
                             {formatAmount(payment.amount, payment.currency || 'INR')}
                           </div>
                           <span className={getStatusColor(payment.status)}>
@@ -943,7 +943,7 @@ export default function IndiaBilling() {
                       <span>Show More Payments</span>
                       <ChevronDown className="w-4 h-4" />
                     </button>
-                    <p className="text-[13px] text-[#9AA4B2] mt-2 mb-0">
+                    <p className="text-[0.8125rem] text-[#9AA4B2] mt-2 mb-0">
                       Showing {visiblePayments} of {paymentHistory.length} payments
                     </p>
                   </div>
@@ -954,7 +954,7 @@ export default function IndiaBilling() {
                     <button
                       onClick={() => setVisiblePayments(5)}
                       className="bbs-btn-link"
-                      style={{ fontSize: 13 }}
+                      style={{ fontSize: '0.8125rem' }}
                     >
                       Show Less
                     </button>
@@ -982,7 +982,7 @@ export default function IndiaBilling() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
               className="bbs-section-title"
-              style={{ fontSize: 22 }}
+              style={{ fontSize: '1.375rem' }}
             >
               Need Help with Your Plan?
             </motion.h2>
@@ -1003,7 +1003,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.5, delay: 0.2 }}
               onClick={() => navigate('/seller-central-checker/settings?tab=support')}
               className="bbs-btn bbs-btn-primary"
-              style={{ padding: '11px 24px', fontSize: 14 }}
+              style={{ padding: '11px 24px', fontSize: '0.875rem' }}
             >
               <div className="flex items-center justify-center gap-2">
                 <MessageCircle className="w-4 h-4" />

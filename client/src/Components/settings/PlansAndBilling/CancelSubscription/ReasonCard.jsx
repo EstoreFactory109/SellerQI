@@ -14,7 +14,7 @@ export default function ReasonCard({ label, selected, onSelect }) {
         onChange={onSelect}
         className="accent-[#E5484D] w-4 h-4"
       />
-      <span className="text-[14px] text-[#F8FAFC]">{label}</span>
+      <span className="text-[0.875rem] text-[#F8FAFC]">{label}</span>
     </label>
   );
 }

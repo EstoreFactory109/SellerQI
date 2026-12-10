@@ -218,7 +218,7 @@ const AdminUserLogs = () => {
 
             {/* Stats */}
             <div className="mt-4 pt-4 flex items-center justify-between" style={{ borderTop: '1px dashed #3A4352' }}>
-              <p className="text-[14px] text-gray-400 m-0">
+              <p className="text-[0.875rem] text-gray-400 m-0">
                 {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''} found
               </p>
             </div>
@@ -248,7 +248,7 @@ const AdminUserLogs = () => {
                         <td>
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-[#242A35] flex items-center justify-center shrink-0">
-                              <span className="text-gray-200 text-[13px] font-semibold">
+                              <span className="text-gray-200 text-[0.8125rem] font-semibold">
                                 {(user.firstName?.[0] || '') + (user.lastName?.[0] || '')}
                               </span>
                             </div>
@@ -307,8 +307,8 @@ const AdminUserLogs = () => {
               <div className="w-12 h-12 rounded-lg bg-[#242A35] flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6 text-gray-500" />
               </div>
-              <h4 className="text-[16px] font-bold text-gray-100 m-0">No users found</h4>
-              <p className="text-[14px] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
+              <h4 className="text-[1rem] font-bold text-gray-100 m-0">No users found</h4>
+              <p className="text-[0.875rem] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
             </div>
           )}
         </>

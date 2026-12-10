@@ -514,7 +514,7 @@ const ASINAnalyzer = () => {
     <div className="min-h-screen w-full" style={{ background: '#0E1116', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
       {/* Header Section */}
-      <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+      <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', marginBottom: '10px' }}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" style={{ color: '#F2686C' }} />
@@ -534,7 +534,7 @@ const ASINAnalyzer = () => {
           initial={hasAnimated ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '15px', marginBottom: '10px' }}
+          style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '15px', marginBottom: '10px' }}
         >
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-4">
@@ -604,7 +604,7 @@ const ASINAnalyzer = () => {
                       {/* Selected market display */}
                       <div className="relative flex items-center gap-2 flex-1">
                         {/* Market flag circle */}
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
+                        <div className="w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
                           {market}
                         </div>
                         
@@ -629,7 +629,7 @@ const ASINAnalyzer = () => {
                           style={{ background: '#151922', border: '1px solid #2E3542', borderTop: 'none' }}
                         >
                         {/* Dropdown Header */}
-                        <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide" style={{ background: '#1B202A', color: '#9AA4B2' }}>
+                        <div className="px-3 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide" style={{ background: '#1B202A', color: '#9AA4B2' }}>
                           SELECT MARKETPLACE
                         </div>
                         
@@ -665,7 +665,7 @@ const ASINAnalyzer = () => {
                               <div className="relative flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                   {/* Country Flag Circle */}
-                                  <div className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
+                                  <div className="w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
                                     {option.value}
                                   </div>
                                   
@@ -853,7 +853,7 @@ const ASINAnalyzer = () => {
       <div className="w-full" style={{ background: '#151922', padding: '10px', fontFamily: 'Inter, Helvetica, sans-serif' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         {/* Header with New Search Button */}
-        <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '10px 15px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '10px 15px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4" style={{ color: '#F2686C' }} />
             <div>
@@ -881,7 +881,7 @@ const ASINAnalyzer = () => {
 
 
         {/* Product Summary Card */}
-        <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}>
+        <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', padding: '12px', marginBottom: '10px' }}>
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
             {/* Product Image */}
             <div className="flex-shrink-0">
@@ -897,15 +897,15 @@ const ASINAnalyzer = () => {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div>
                   <div className="font-semibold text-sm" style={{ color: '#F8FAFC' }}>{analysisResult?.Title || 'Product Title'}</div>
-                  <div className="text-[10px] mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
+                  <div className="text-[0.625rem] mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
                     <span>ASIN: {asin}</span>
                     <span>Category: {analysisResult?.category || 'N/A'}</span>
                   </div>
-                  <div className="text-[10px] mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
+                  <div className="text-[0.625rem] mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
                     <span>Brand: {analysisResult?.Brand || 'N/A'}</span>
                     <span>Price: ${analysisResult?.price || 0}</span>
                   </div>
-                  <div className="text-[10px] mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
+                  <div className="text-[0.625rem] mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: '#F8FAFC' }}>
                     <span>Rating: {analysisResult?.starRatting ?? 0}/5</span>
                     <span>Reviews: {analysisResult?.ReviewsCount ?? 0}</span>
                   </div>
@@ -931,7 +931,7 @@ const ASINAnalyzer = () => {
               <div className="mt-2">
                 <div className="inline-block rounded-lg px-3 py-1.5" style={{ background: '#1B202A', border: '1px solid #2E3542' }}>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Health Score</span>
+                    <span className="text-[0.625rem] uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Health Score</span>
                     <span className="font-bold text-sm px-2 py-0.5 rounded" style={{ background: '#151922', color: '#F8FAFC' }}>{Math.round(analysisResult?.score || 0)}/100</span>
                   </div>
                   <div className="w-32 h-1.5 rounded mt-1.5" style={{ background: '#1B202A' }}>
@@ -951,7 +951,7 @@ const ASINAnalyzer = () => {
                   className="rounded-lg p-2 flex flex-col items-center gap-1"
                   style={{ background: '#1B202A', border: '1px solid #2E3542' }}
                 >
-                  <div className="flex items-center gap-1 text-[10px] mb-0.5" style={{ color: '#F8FAFC' }}>
+                  <div className="flex items-center gap-1 text-[0.625rem] mb-0.5" style={{ color: '#F8FAFC' }}>
                     {metric.label}
                     <Info size={12} style={{ color: '#6F7887' }} />
                   </div>
@@ -972,13 +972,13 @@ const ASINAnalyzer = () => {
               <div key={idx} className="rounded-lg p-2 flex flex-col gap-1.5" style={{ background: '#151922', border: '1px solid #2E3542' }}>
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-xs" style={{ color: '#F8FAFC' }}>{item.label}</span>
-                  <span className="text-[10px] font-bold" style={{ color: '#F8FAFC' }}>{item.score}/{item.max}</span>
+                  <span className="text-[0.625rem] font-bold" style={{ color: '#F8FAFC' }}>{item.score}/{item.max}</span>
                 </div>
                 <div className="w-full h-1.5 rounded" style={{ background: '#1B202A' }}>
                   <div className="h-1.5 rounded" style={{ width: `${item.score}%`, background: '#12B76A' }}></div>
                 </div>
-                <div className="text-[10px]" style={{ color: '#F8FAFC' }}>Current: {item.current}</div>
-                <div className="text-[10px]" style={{ color: '#F8FAFC' }}>Recommended: {item.recommended}</div>
+                <div className="text-[0.625rem]" style={{ color: '#F8FAFC' }}>Current: {item.current}</div>
+                <div className="text-[0.625rem]" style={{ color: '#F8FAFC' }}>Recommended: {item.recommended}</div>
               </div>
             ))}
           </div>
@@ -1013,11 +1013,11 @@ const ASINAnalyzer = () => {
                   </ResponsiveContainer>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-lg font-bold" style={{ color: '#F8FAFC' }}>{totalErrors.toString().padStart(2, '0')}</span>
-                    <span className="text-[10px] font-semibold mt-0.5" style={{ color: '#F2686C' }}>ERRORS</span>
+                    <span className="text-[0.625rem] font-semibold mt-0.5" style={{ color: '#F2686C' }}>ERRORS</span>
                   </div>
                 </div>
                 {/* Legend */}
-                <div className="flex flex-col flex-wrap gap-1.5 text-[10px]">
+                <div className="flex flex-col flex-wrap gap-1.5 text-[0.625rem]">
                   {issueData.map((item, idx) => (
                     <div key={item.name} className="flex items-center gap-1.5">
                       <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: item.color }}></span>
@@ -1041,7 +1041,7 @@ const ASINAnalyzer = () => {
                 <div className="w-full h-2 rounded" style={{ background: '#1B202A' }}>
                   <div className="h-2 rounded" style={{ width: `${rankingScore.percentage}%`, background: '#FDB022' }}></div>
                 </div>
-                <div className="text-[10px]" style={{ color: '#F8FAFC' }}>{rankingScore.percentage}% optimized</div>
+                <div className="text-[0.625rem]" style={{ color: '#F8FAFC' }}>{rankingScore.percentage}% optimized</div>
               </div>
               
               {/* Conversion Score */}
@@ -1053,7 +1053,7 @@ const ASINAnalyzer = () => {
                 <div className="w-full h-2 rounded" style={{ background: '#1B202A' }}>
                   <div className="h-2 rounded" style={{ width: `${conversionScore.percentage}%`, background: '#E5484D' }}></div>
                 </div>
-                <div className="text-[10px]" style={{ color: '#F8FAFC' }}>{conversionScore.percentage}% optimized</div>
+                <div className="text-[0.625rem]" style={{ color: '#F8FAFC' }}>{conversionScore.percentage}% optimized</div>
               </div>
             </div>
           </div>

@@ -14,20 +14,20 @@ import {
 const SeverityBadge = ({ severity }) => {
     if (severity === 'critical') {
         return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold bg-[rgba(229,72,77,0.14)] text-[#F2686C] border border-[rgba(229,72,77,0.35)]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold bg-[rgba(229,72,77,0.14)] text-[#F2686C] border border-[rgba(229,72,77,0.35)]">
                 Critical
             </span>
         );
     }
     if (severity === 'warning') {
         return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]">
                 Warning
             </span>
         );
     }
     return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold bg-[rgba(154,164,178,0.14)] text-[#D5DAE1] border border-[rgba(154,164,178,0.35)]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold bg-[rgba(154,164,178,0.14)] text-[#D5DAE1] border border-[rgba(154,164,178,0.35)]">
             Info
         </span>
     );
@@ -352,10 +352,10 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 <table className="bb-table w-full table-fixed">
                     <tbody>
                         <tr>
-                            <td className="text-center py-6 text-[#9AA4B2] text-[13px]">
+                            <td className="text-center py-6 text-[#9AA4B2] text-[0.8125rem]">
                                 <div className="flex flex-col items-center space-y-2">
                                     <div>No wasted keywords found</div>
-                                    <div className="text-[13px]">No keywords with cost &gt; $0 and sales = $0</div>
+                                    <div className="text-[0.8125rem]">No keywords with cost &gt; $0 and sales = $0</div>
                                 </div>
                             </td>
                         </tr>
@@ -363,7 +363,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 </table>
             ) : (
                 <>
-                    <div className="px-3 py-2 bg-[rgba(229,72,77,0.08)] border border-[rgba(229,72,77,0.35)] text-[13px] text-[#F2686C] rounded-lg mb-2">
+                    <div className="px-3 py-2 bg-[rgba(229,72,77,0.08)] border border-[rgba(229,72,77,0.35)] text-[0.8125rem] text-[#F2686C] rounded-lg mb-2">
                         Total wasted: {formatCurrency(wastedSpend.totalWastedSpend)} across {wastedSpend.pagination?.totalItems || wastedSpend.data.length} keywords with no sales
                     </div>
                     <div className="w-full overflow-hidden">
@@ -405,7 +405,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                                         type="button"
                                                                         onClick={() => handlePauseKeyword(kw)}
                                                                         disabled={pausingId === kw.keywordId}
-                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                                                                     >
                                                                         {pausingId === kw.keywordId
                                                                             ? <Loader2 className="w-3.5 h-3.5 text-[#F5A524] shrink-0 animate-spin" />
@@ -418,7 +418,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                                         type="button"
                                                                         onClick={() => handleAddToNegative(kw)}
                                                                         disabled={addingNegId === kw.keywordId}
-                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                                                                     >
                                                                         {addingNegId === kw.keywordId
                                                                             ? <Loader2 className="w-3.5 h-3.5 text-slate-400 shrink-0 animate-spin" />
@@ -431,7 +431,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                                         type="button"
                                                                         onClick={() => handlePauseAndAddToNegative(kw)}
                                                                         disabled={pauseAndNegId === kw.keywordId}
-                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed border-t border-[#2E3542]"
+                                                                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-[#D5DAE1] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed border-t border-[#2E3542]"
                                                                     >
                                                                         {pauseAndNegId === kw.keywordId
                                                                             ? <Loader2 className="w-3.5 h-3.5 text-[#F5A524] shrink-0 animate-spin" />
@@ -443,7 +443,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                                         )}
                                                     </>
                                                 ) : (
-                                                    <span className="text-[#6F7887] text-[13px]">—</span>
+                                                    <span className="text-[#6F7887] text-[0.8125rem]">—</span>
                                                 )}
                                             </div>
                                         </td>
@@ -457,7 +457,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                         <div className="flex justify-center py-3"><Loader2 className="w-5 h-5 text-[#9AA4B2] animate-spin" /></div>
                     )}
                     {wastedSpend.pagination?.hasMore && !loading?.wastedSpendKeywords && (
-                        <div className="text-center py-2 text-[13px] text-[#6F7887]">Scroll down to load more...</div>
+                        <div className="text-center py-2 text-[0.8125rem] text-[#6F7887]">Scroll down to load more...</div>
                     )}
                 </>
             )}
@@ -472,10 +472,10 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 <table className="bb-table w-full table-fixed">
                     <tbody>
                         <tr>
-                            <td className="text-center py-6 text-[#9AA4B2] text-[13px]">
+                            <td className="text-center py-6 text-[#9AA4B2] text-[0.8125rem]">
                                 <div className="flex flex-col items-center space-y-2">
                                     <div>No top performing keywords found</div>
-                                    <div className="text-[13px]">No keywords with ACOS &lt; 30%, sales &gt; $5, and impressions &gt; 50</div>
+                                    <div className="text-[0.8125rem]">No keywords with ACOS &lt; 30%, sales &gt; $5, and impressions &gt; 50</div>
                                 </div>
                             </td>
                         </tr>
@@ -483,7 +483,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 </table>
             ) : (
                 <>
-                    <div className="mb-2 mt-1 text-[13px] text-[#9AA4B2]">Best performing keywords for this product</div>
+                    <div className="mb-2 mt-1 text-[0.8125rem] text-[#9AA4B2]">Best performing keywords for this product</div>
                     <table className="bb-table w-full table-fixed">
                         <thead>
                             <tr>
@@ -513,7 +513,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                         <div className="flex justify-center py-3"><Loader2 className="w-5 h-5 text-[#9AA4B2] animate-spin" /></div>
                     )}
                     {topPerforming.pagination?.hasMore && !loading?.topPerformingKeywords && (
-                        <div className="text-center py-2 text-[13px] text-[#6F7887]">Scroll down to load more...</div>
+                        <div className="text-center py-2 text-[0.8125rem] text-[#6F7887]">Scroll down to load more...</div>
                     )}
                 </>
             )}
@@ -528,10 +528,10 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 <table className="bb-table w-full table-fixed">
                     <tbody>
                         <tr>
-                            <td className="text-center py-6 text-[#9AA4B2] text-[13px]">
+                            <td className="text-center py-6 text-[#9AA4B2] text-[0.8125rem]">
                                 <div className="flex flex-col items-center space-y-2">
                                     <div>No search terms with zero sales</div>
-                                    <div className="text-[13px]">No terms with clicks &gt;= 5 and sales = $0</div>
+                                    <div className="text-[0.8125rem]">No terms with clicks &gt;= 5 and sales = $0</div>
                                 </div>
                             </td>
                         </tr>
@@ -539,7 +539,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                 </table>
             ) : (
                 <>
-                    <div className="px-3 py-2 bg-[rgba(245,165,36,0.08)] border border-[rgba(245,165,36,0.35)] text-[13px] text-[#F5A524] rounded-lg mb-2">
+                    <div className="px-3 py-2 bg-[rgba(245,165,36,0.08)] border border-[rgba(245,165,36,0.35)] text-[0.8125rem] text-[#F5A524] rounded-lg mb-2">
                         Total wasted: {formatCurrency(searchTermsZeroSales.totalWastedSpend)} across {searchTermsZeroSales.pagination?.totalItems || searchTermsZeroSales.data.length} search terms with no sales
                     </div>
                     <table className="bb-table w-full table-fixed">
@@ -569,7 +569,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                         <div className="flex justify-center py-3"><Loader2 className="w-5 h-5 text-[#9AA4B2] animate-spin" /></div>
                     )}
                     {searchTermsZeroSales.pagination?.hasMore && !loading?.searchTermsZeroSales && (
-                        <div className="text-center py-2 text-[13px] text-[#6F7887]">Scroll down to load more...</div>
+                        <div className="text-center py-2 text-[0.8125rem] text-[#6F7887]">Scroll down to load more...</div>
                     )}
                 </>
             )}
@@ -581,7 +581,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
             {changeModal}
             {/* Feedback popup */}
             {feedbackPopup.show && (
-                <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-lg border shadow-lg text-[14px] ${
+                <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-lg border shadow-lg text-[0.875rem] ${
                     feedbackPopup.type === 'success'
                         ? 'bg-[#151922] border-[rgba(18,183,106,0.35)] text-[#12B76A]'
                         : 'bg-[#151922] border-[rgba(229,72,77,0.35)] text-[#F2686C]'
@@ -607,7 +607,7 @@ export const ProductPPCIssuesTable = ({ data, currency = '$', asin }) => {
                                         onClick={() => handleTabClick(tab.id)}
                                     >
                                         <p
-                                            className={`text-[14px] font-medium transition-colors ${
+                                            className={`text-[0.875rem] font-medium transition-colors ${
                                                 activeTab === tab.id
                                                     ? 'text-[#F2686C] font-semibold'
                                                     : 'text-[#9AA4B2] hover:text-[#D5DAE1]'

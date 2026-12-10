@@ -204,7 +204,7 @@ const MainPagesLayout = () => {
                     >
                         Q
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>Ask QMate</span>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Ask QMate</span>
                 </button>
             </div>
         )}

@@ -69,45 +69,45 @@ export default function FbaInventorySection({ asin }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.15 }}
-      className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] overflow-hidden"
+      className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] overflow-hidden"
     >
       <div className="border-b border-dashed border-[#3A4352] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-3">
           <Warehouse className="w-5 h-5 text-[#F2686C] shrink-0" />
           <div>
-            <h2 className="m-0 mb-0.5 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">FBA inventory</h2>
-            <p className="m-0 text-[0.95rem] text-[#6F7887]">From last Amazon Inventory API sync for this marketplace</p>
+            <h2 className="m-0 mb-0.5 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">FBA inventory</h2>
+            <p className="m-0 text-[0.7719rem] text-[#6F7887]">From last Amazon Inventory API sync for this marketplace</p>
           </div>
         </div>
         {payload?.marketplaceId ? (
-          <span className="text-[12px] text-[#6F7887]">Marketplace {payload.marketplaceId}</span>
+          <span className="text-[0.75rem] text-[#6F7887]">Marketplace {payload.marketplaceId}</span>
         ) : null}
       </div>
 
       <div className="p-4">
         {loading && (
-          <div className="flex items-center justify-center gap-2 py-8 text-[#9AA4B2] text-[14px]">
+          <div className="flex items-center justify-center gap-2 py-8 text-[#9AA4B2] text-[0.875rem]">
             <Loader2 className="w-4 h-4 animate-spin" />
             Loading inventory…
           </div>
         )}
 
         {!loading && errorKind === 'not_found' && (
-          <p className="text-[13px] text-[#6F7887] py-4 text-center">
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">
             No FBA inventory snapshot for this ASIN yet. Run an inventory sync (or migration) for this marketplace, then refresh.
           </p>
         )}
 
         {!loading && errorKind === 'error' && (
-          <p className="text-[13px] text-[#F2686C] py-4 text-center">Could not load FBA inventory. Try again later.</p>
+          <p className="text-[0.8125rem] text-[#F2686C] py-4 text-center">Could not load FBA inventory. Try again later.</p>
         )}
 
         {!loading && errorKind === 'invalid' && (
-          <p className="text-[13px] text-[#6F7887] py-4 text-center">Invalid ASIN.</p>
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">Invalid ASIN.</p>
         )}
 
         {!loading && errorKind === 'empty' && (
-          <p className="text-[13px] text-[#6F7887] py-4 text-center">Unexpected empty response.</p>
+          <p className="text-[0.8125rem] text-[#6F7887] py-4 text-center">Unexpected empty response.</p>
         )}
 
         {!loading && hasSummary && (
@@ -125,9 +125,9 @@ export default function FbaInventorySection({ asin }) {
                   key={cell.label}
                   className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-3 py-2.5 text-center"
                 >
-                  <p className="m-0 text-[13px] text-[#9AA4B2] mb-0.5">{cell.label}</p>
+                  <p className="m-0 text-[0.8125rem] text-[#9AA4B2] mb-0.5">{cell.label}</p>
                   <p
-                    className={`m-0 text-[20px] leading-tight font-bold tabular-nums ${cell.highlight || ''} ${
+                    className={`m-0 text-[1.25rem] leading-tight font-bold tabular-nums ${cell.highlight || ''} ${
                       cell.warn ? 'text-[#F5A524]' : 'text-[#F8FAFC]'
                     }`}
                   >
@@ -138,7 +138,7 @@ export default function FbaInventorySection({ asin }) {
             </div>
 
             {payload.summary?.latestFetchedAt && (
-              <p className="text-[12px] text-[#6F7887] mt-3">
+              <p className="text-[0.75rem] text-[#6F7887] mt-3">
                 Last synced: {fmtDateTime(payload.summary.latestFetchedAt)}
               </p>
             )}

@@ -37,7 +37,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.15 }}
-              className="inline-flex items-center gap-2 bg-white/15 border border-white/30 px-5 py-2.5 rounded-full text-[14px] font-semibold mb-6 text-white"
+              className="inline-flex items-center gap-2 bg-white/15 border border-white/30 px-5 py-2.5 rounded-full text-[0.875rem] font-semibold mb-6 text-white"
             >
               <span className="text-lg">🇮🇳</span>
               <span>Special Pricing for Indian Sellers</span>

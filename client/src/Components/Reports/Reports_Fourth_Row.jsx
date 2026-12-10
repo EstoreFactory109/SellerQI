@@ -24,7 +24,7 @@ const Reports_Fourth_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>{info.TotalRankingerrors+info.totalErrorInConversion+info.totalErrorInAccount}</p>
-           {/* <p className='text-[10px] text-[#98cabb] bg-[#ECFDF3] w-12 h-4 px-1 rounded-full'>+2.50%</p>*/}
+           {/* <p className='text-[0.625rem] text-[#98cabb] bg-[#ECFDF3] w-12 h-4 px-1 rounded-full'>+2.50%</p>*/}
           </div>
         </div>
         <hr className='hidden md:block w-[2px] h-[9vh] bg-slate-200 my-auto mx-2'/>
@@ -38,7 +38,7 @@ const Reports_Fourth_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>${info.reimbustment.totalReimbursement}</p>
-           {/* <p className='text-[10px] text-[#ca8787] bg-[#fef2ef] w-12 h-4 px-1 rounded-full'>-15.05%</p>*/}
+           {/* <p className='text-[0.625rem] text-[#ca8787] bg-[#fef2ef] w-12 h-4 px-1 rounded-full'>-15.05%</p>*/}
           </div>
         </div>
         <hr className='hidden md:block w-[2px] h-[9vh] bg-slate-200 my-auto mx-2'/>
@@ -52,7 +52,7 @@ const Reports_Fourth_Row = () => {
           </div>
           <div className='flex items-center w-full justify-between mt-3'>
             <p className='font-bold'>{info.amazonReadyProducts.length}/{info.TotalProduct.length}</p>
-           { /*<p className='text-[10px] text-[#98cabb] bg-[#ECFDF3] w-8 h-4 px-2 rounded-full'>+2</p>*/}
+           { /*<p className='text-[0.625rem] text-[#98cabb] bg-[#ECFDF3] w-8 h-4 px-2 rounded-full'>+2</p>*/}
           </div>
         </div>
        

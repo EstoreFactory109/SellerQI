@@ -217,11 +217,11 @@ function useMarketplaceSections() {
 const Tile = ({ label, tooltip, value, valueColor, hint, children, note }) => (
   <div className='rounded-xl border p-4 flex flex-col gap-1.5 min-w-0' style={{ background: COLORS.bgBase, borderColor: COLORS.border }}>
     <div className='flex items-start gap-1.5'>
-      <span className='text-[11px] font-semibold uppercase tracking-wide flex-1' style={{ color: COLORS.textSecondary }}>{label}</span>
+      <span className='text-[0.6875rem] font-semibold uppercase tracking-wide flex-1' style={{ color: COLORS.textSecondary }}>{label}</span>
       {tooltip && <InfoTooltip text={tooltip} position='left' />}
     </div>
     <div className='flex items-baseline gap-2 flex-wrap'>
-      <span className='text-[24px] leading-[30px] font-bold tracking-tight tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : (valueColor || COLORS.textPrimary) }}>{value}</span>
+      <span className='text-[1.5rem] leading-[30px] font-bold tracking-tight tabular-nums' style={{ color: value === '—' ? COLORS.textMuted : (valueColor || COLORS.textPrimary) }}>{value}</span>
       {hint && <span className='text-xs tabular-nums' style={{ color: COLORS.textMuted }}>{hint}</span>}
     </div>
     {children}
@@ -238,7 +238,7 @@ const MiniStat = ({ label, value, tooltip }) => (
 
 const GroupTitle = ({ children, aside }) => (
   <div className='flex items-center justify-between gap-3 flex-wrap mb-2.5'>
-    <div className='text-[11px] font-semibold uppercase tracking-wider' style={{ color: COLORS.textMuted }}>{children}</div>
+    <div className='text-[0.6875rem] font-semibold uppercase tracking-wider' style={{ color: COLORS.textMuted }}>{children}</div>
     {aside}
   </div>
 )
@@ -274,11 +274,11 @@ const MarketplaceSection = ({ m, onOpen }) => {
         style={{ borderColor: COLORS.border, background: 'linear-gradient(90deg, rgba(229, 72, 77,.10), transparent 60%)' }}
       >
         <div className='flex items-center gap-3 min-w-0 flex-1'>
-          <span className='text-[28px] leading-none' aria-hidden='true'>{meta?.flag || '🌐'}</span>
+          <span className='text-[1.75rem] leading-none' aria-hidden='true'>{meta?.flag || '🌐'}</span>
           <div className='min-w-0'>
             <div className='flex items-center gap-2 flex-wrap'>
               <h2 className='m-0 text-lg font-semibold' style={{ color: COLORS.textPrimary }}>{meta?.domain || m.country}</h2>
-              <span className='px-2 py-0.5 rounded-md text-[11px] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>{cur}</span>
+              <span className='px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>{cur}</span>
             </div>
             <div className='flex items-center gap-3 flex-wrap text-xs mt-0.5' style={{ color: COLORS.textMuted }}>
               {window && <span className='inline-flex items-center gap-1'><Calendar className='w-3 h-3' />{window}</span>}
@@ -295,7 +295,7 @@ const MarketplaceSection = ({ m, onOpen }) => {
         <button
           type='button'
           onClick={() => onOpen?.(m)}
-          className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-colors hover:border-[#E5484D]'
+          className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[0.8125rem] font-semibold border transition-colors hover:border-[#E5484D]'
           style={{ background: 'rgba(229, 72, 77,.12)', borderColor: 'rgba(229, 72, 77,.35)', color: '#F2686C' }}
         >
           Open full dashboard <ArrowUpRight className='w-3.5 h-3.5' />
@@ -363,12 +363,12 @@ const MarketplaceSection = ({ m, onOpen }) => {
           {x.topFix ? (
             <>
               <div className='flex-1 min-w-[220px]'>
-                <div className='text-[11px] font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Biggest fix here</div>
+                <div className='text-[0.6875rem] font-semibold uppercase tracking-wide' style={{ color: COLORS.textMuted }}>Biggest fix here</div>
                 <div className='text-sm font-medium' style={{ color: COLORS.textPrimary }}>{x.topFix.title}</div>
               </div>
               <div className='text-right'>
                 <div className='text-base font-bold tabular-nums' style={{ color: COLORS.good }}>{formatMoney(x.topFix.amount, cur)}</div>
-                {hintFor(x.topFix.amount, m) && <div className='text-[11px] tabular-nums' style={{ color: COLORS.textMuted }}>{hintFor(x.topFix.amount, m)}</div>}
+                {hintFor(x.topFix.amount, m) && <div className='text-[0.6875rem] tabular-nums' style={{ color: COLORS.textMuted }}>{hintFor(x.topFix.amount, m)}</div>}
               </div>
             </>
           ) : (
@@ -403,14 +403,14 @@ const UsdTotals = ({ totals, windowsDiffer }) => {
   const note = { color: COLORS.textMuted }
   const warn = { color: COLORS.watch }
   const subLine = (field) => (
-    <div className='text-[11px] leading-[15px] mt-auto break-words' style={note}>{usdBreakdown(totals, field)}</div>
+    <div className='text-[0.6875rem] leading-[15px] mt-auto break-words' style={note}>{usdBreakdown(totals, field)}</div>
   )
 
   return (
     <div className='flex flex-col gap-3'>
       <div className='flex items-center gap-3 flex-wrap'>
         <h2 className='m-0 text-base font-semibold' style={{ color: COLORS.textPrimary }}>Global performance</h2>
-        <span className='px-2 py-0.5 rounded-md text-[11px] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>USD</span>
+        <span className='px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold' style={{ background: 'rgba(255,255,255,.06)', color: COLORS.textSecondary }}>USD</span>
         {totals.ratesAsOf && <span className='text-xs ml-auto' style={note}>Converted at the ECB reference rate of {totals.ratesAsOf}</span>}
       </div>
 

@@ -133,8 +133,8 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
           subtitle="Get help and support for your SellerQI account"
         />
         <div className="bbs-body">
-            <h3 className="bbs-h3" style={{ fontSize: 18 }}>Send us a Message</h3>
-            <p className="bbs-muted mb-4 text-[14px]">
+            <h3 className="bbs-h3" style={{ fontSize: '1.125rem' }}>Send us a Message</h3>
+            <p className="bbs-muted mb-4 text-[0.875rem]">
               Fill out the form below and we'll get back to you within 24 hours.
             </p>
             
@@ -150,8 +150,8 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                   <div className="w-14 h-14 bg-[#12B76A] rounded-full flex items-center justify-center mx-auto mb-3">
                     <CheckCircle className="w-7 h-7 text-white" />
                   </div>
-                  <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-1">Message Sent!</h3>
-                  <p className="bbs-muted mb-4 text-[14px]">
+                  <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-1">Message Sent!</h3>
+                  <p className="bbs-muted mb-4 text-[0.875rem]">
                     Thank you for reaching out. We've received your message and will get back to you soon.
                   </p>
                   <button
@@ -183,8 +183,8 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                     >
                       <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                       <div>
-                        <h4 className="font-semibold mb-1 mt-0 text-[14px]">Error</h4>
-                        <p className="m-0 text-[13px]">{error}</p>
+                        <h4 className="font-semibold mb-1 mt-0 text-[0.875rem]">Error</h4>
+                        <p className="m-0 text-[0.8125rem]">{error}</p>
                       </div>
                     </motion.div>
                   )}
@@ -223,7 +223,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                                 key={index}
                                 type="button"
                                 onClick={() => handleTopicSelect(topic)}
-                                className={`w-full px-3 py-2.5 text-left text-[14px] transition-colors duration-150 ${
+                                className={`w-full px-3 py-2.5 text-left text-[0.875rem] transition-colors duration-150 ${
                                   form.helpType === topic 
                                     ? 'bg-[#E5484D] text-white hover:bg-[#DC3E42]' 
                                     : 'text-[#F8FAFC] hover:bg-[#1B202A]'
@@ -311,7 +311,7 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                     type="submit"
                     disabled={isSubmitting}
                     className="bbs-btn bbs-btn-primary w-full"
-                    style={{ height: 44, fontSize: 14 }}
+                    style={{ height: 44, fontSize: '0.875rem' }}
                   >
                     {isSubmitting ? (
                       <>
@@ -335,10 +335,10 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
       <div className="bbs-card">
         <div className="bbs-body">
           <div className="text-center mb-4">
-            <h3 className="bbs-title" style={{ fontSize: 18 }}>
+            <h3 className="bbs-title" style={{ fontSize: '1.125rem' }}>
               Need Quick Answers?
             </h3>
-            <p className="bbs-muted mb-4 text-[14px]">
+            <p className="bbs-muted mb-4 text-[0.875rem]">
               Discover how SellerQI can help you optimize your Amazon business and drive growth.
             </p>
             
@@ -382,8 +382,8 @@ const Support = ({ consultationPath = '/seller-central-checker/consultation' }) 
                 className="bbs-box bbs-box-hover"
                 style={{ padding: 16 }}
               >
-                <h4 className="font-semibold text-[#F8FAFC] mb-2 mt-0 text-[16px]">{useCase.title}</h4>
-                <p className="bbs-muted m-0 text-[14px] leading-relaxed">{useCase.description}</p>
+                <h4 className="font-semibold text-[#F8FAFC] mb-2 mt-0 text-[1rem]">{useCase.title}</h4>
+                <p className="bbs-muted m-0 text-[0.875rem] leading-relaxed">{useCase.description}</p>
               </div>
             ))}
           </div>

@@ -213,7 +213,7 @@ export default function PricingPage() {
             className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-amber-500/20 border border-amber-500/40 text-amber-200 px-6 py-3 rounded-xl shadow-lg flex items-center gap-3"
           >
             <X className="w-5 h-5" />
-            <span className="text-[14px] font-medium">Payment was cancelled. You can try again anytime!</span>
+            <span className="text-[0.875rem] font-medium">Payment was cancelled. You can try again anytime!</span>
             <button onClick={() => setShowCancelledMessage(false)} className="ml-2 hover:bg-amber-500/30 rounded-full p-1">
               <X className="w-4 h-4" />
             </button>
@@ -267,7 +267,7 @@ export default function PricingPage() {
                   <span className="sq-pr-per">for 7 days</span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-[20px] font-bold" style={{ color: '#F8FAFC' }}>$10</span>
+                  <span className="text-[1.25rem] font-bold" style={{ color: '#F8FAFC' }}>$10</span>
                   <span className="sq-pr-per">/month after trial</span>
                 </div>
               </div>
@@ -395,7 +395,7 @@ export default function PricingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-6 text-[14px]"
+          className="mt-6 text-[0.875rem]"
           style={{ color: '#9AA4B2' }}
         >
           Questions? <a href="/contact-us" className="font-semibold hover:underline" style={{ color: '#F2686C' }}>Contact our sales team</a>
@@ -409,7 +409,7 @@ export default function PricingPage() {
 function PopularBadge() {
   return (
     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-      <div className="px-4 py-1 rounded-full text-[12px] font-bold shadow-lg flex items-center gap-1.5" style={{ background: '#F5A524', color: '#3F2E00' }}>
+      <div className="px-4 py-1 rounded-full text-[0.75rem] font-bold shadow-lg flex items-center gap-1.5" style={{ background: '#F5A524', color: '#3F2E00' }}>
         <Sparkles className="w-3 h-3" />
         MOST POPULAR
       </div>
@@ -439,18 +439,18 @@ const PRICING_CSS = `
 .sq-pr-hero::before { width:340px; height:340px; top:-140px; right:-80px; }
 .sq-pr-hero::after { width:220px; height:220px; bottom:-100px; left:-60px; background:rgba(255,255,255,.08); }
 .sq-pr-hero-inner { position:relative; z-index:1; max-width:700px; margin:0 auto; }
-.sq-pr-hero-title { font-size:40px; font-weight:800; line-height:1.15; margin:0 0 12px; color:#fff; }
-.sq-pr-hero-sub { font-size:16px; color:rgba(255,255,255,.88); margin:0 auto; max-width:560px; line-height:1.6; }
+.sq-pr-hero-title { font-size: 2.5rem; font-weight:800; line-height:1.15; margin:0 0 12px; color:#fff; }
+.sq-pr-hero-sub { font-size: 1rem; color:rgba(255,255,255,.88); margin:0 auto; max-width:560px; line-height:1.6; }
 .sq-pr-card { position:relative; display:flex; flex-direction:column; background:#151922; border:1px solid #2E3542; border-radius:20px; padding:32px 28px; box-shadow:0 20px 40px rgba(0,0,0,.32); transition:transform .2s, box-shadow .2s, border-color .2s; }
 .sq-pr-card:hover { transform:translateY(-4px); border-color:#3A4352; box-shadow:0 24px 48px rgba(0,0,0,.42); }
 .sq-pr-icon { width:54px; height:54px; margin-bottom:14px; border-radius:14px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
-.sq-pr-name { font-size:19px; font-weight:700; color:#F8FAFC; margin:0 0 8px; }
-.sq-pr-price { font-size:38px; font-weight:800; line-height:1.1; color:#F8FAFC; }
-.sq-pr-per { font-size:14px; font-weight:500; color:#9AA4B2; }
-.sq-pr-desc { font-size:14px; color:#9AA4B2; line-height:1.55; margin:0 0 18px; }
+.sq-pr-name { font-size: 1.1875rem; font-weight:700; color:#F8FAFC; margin:0 0 8px; }
+.sq-pr-price { font-size: 2.375rem; font-weight:800; line-height:1.1; color:#F8FAFC; }
+.sq-pr-per { font-size: 0.875rem; font-weight:500; color:#9AA4B2; }
+.sq-pr-desc { font-size: 0.875rem; color:#9AA4B2; line-height:1.55; margin:0 0 18px; }
 .sq-pr-features { list-style:none; padding:0; margin:0 0 26px; flex:1; }
-.sq-pr-features li { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size:14px; color:#D5DAE1; }
-.sq-pr-cta { display:block; width:100%; text-align:center; font-weight:700; font-size:14.5px; padding:12px 0; border-radius:12px; color:#fff; background:#E5484D; border:0; cursor:pointer; transition:background .2s, transform .15s; }
+.sq-pr-features li { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size: 0.875rem; color:#D5DAE1; }
+.sq-pr-cta { display:block; width:100%; text-align:center; font-weight:700; font-size: 0.9063rem; padding:12px 0; border-radius:12px; color:#fff; background:#E5484D; border:0; cursor:pointer; transition:background .2s, transform .15s; }
 .sq-pr-cta:hover:not(:disabled) { background:#DC3E42; transform:translateY(-1px); }
 .sq-pr-cta:disabled { background:#242A35; color:#6F7887; cursor:not-allowed; border:1px solid #2E3542; }
 .sq-pr-trust { width:100%; max-width:1080px; margin:40px auto 0; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
@@ -458,5 +458,5 @@ const PRICING_CSS = `
 @media (max-width:520px) { .sq-pr-trust { grid-template-columns:1fr; } }
 .sq-pr-trust-item { display:flex; align-items:center; gap:12px; background:#1B202A; border:1px solid #2E3542; border-radius:14px; padding:16px 18px; }
 .sq-pr-trust-icon { width:38px; height:38px; flex-shrink:0; border-radius:10px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
-.sq-pr-trust-text { font-size:14px; font-weight:600; color:#D5DAE1; }
+.sq-pr-trust-text { font-size: 0.875rem; font-weight:600; color:#D5DAE1; }
 `;

@@ -333,7 +333,7 @@ export default function AccountHealthDashboard() {
             />
 
             {/* Search + Export toolbar */}
-            <div className="rounded-[0.85rem] border border-dashed p-3 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }}>
+            <div className="rounded-[0.6906rem] border border-dashed p-3 flex items-center gap-2" style={{ background: COLORS.surface, borderColor: COLORS.borderStrong }}>
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
                     <input
@@ -341,7 +341,7 @@ export default function AccountHealthDashboard() {
                         placeholder="Search metrics..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] focus:outline-none transition-colors"
+                        className="w-full pl-9 pr-3 py-2 rounded-lg text-[0.8125rem] focus:outline-none transition-colors"
                         style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
                         onFocus={(e) => { e.target.style.borderColor = COLORS.accent; }}
                         onBlur={(e) => { e.target.style.borderColor = COLORS.border; }}
@@ -350,7 +350,7 @@ export default function AccountHealthDashboard() {
                 <div className="relative flex-shrink-0" ref={exportRef}>
                     <button
                         onClick={() => setShowExportDropdown(prev => !prev)}
-                        className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-2 text-[13px]"
+                        className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-2 text-[0.8125rem]"
                     >
                         <Download size={15} />
                         Export
@@ -369,7 +369,7 @@ export default function AccountHealthDashboard() {
                             >
                                 <button
                                     onClick={handleDownloadCSV}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-[13px] transition-colors"
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-[0.8125rem] transition-colors"
                                     style={{ color: COLORS.textSecondary }}
                                 >
                                     <Download size={14} />
@@ -397,7 +397,7 @@ export default function AccountHealthDashboard() {
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.25, delay: index * 0.03 }}
-                                    className="relative overflow-hidden rounded-[0.85rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                    className="relative overflow-hidden rounded-[0.6906rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
                                     style={{ background: COLORS.surface }}
                                 >
                                     <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: fixColor }} />
@@ -406,17 +406,17 @@ export default function AccountHealthDashboard() {
                                             <Icon size={18} style={{ color: fixColor }} className="flex-shrink-0 mt-0.5" />
                                             <div className="flex-1 min-w-[220px]">
                                                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <span data-metric-name className="text-[18px] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
+                                                    <span data-metric-name className="text-[1.125rem] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
                                                     <StatusPill status={tone} label={unstable ? 'Unstable' : 'Issue'} compact />
                                                 </div>
-                                                <div className="text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+                                                <div className="text-[0.875rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>
                                                     {metric.data?.Message || 'No details available.'}
                                                 </div>
                                                 <ReportHistoryStrip days={metric.data?.days} badDays={metric.data?.badDays} tone={tone} />
                                             </div>
                                         </div>
                                         <div className="mt-3.5 pt-3.5 flex items-center gap-4 flex-wrap" style={{ borderTop: `1px dashed ${COLORS.borderStrong}` }}>
-                                            <div className="flex-1 min-w-0 text-[14px]" style={{ color: COLORS.textPrimary }}>
+                                            <div className="flex-1 min-w-0 text-[0.875rem]" style={{ color: COLORS.textPrimary }}>
                                                 <span style={{ color: COLORS.textMuted }}>Next step — </span>
                                                 {metric.data?.HowTOSolve?.length > 0 ? metric.data.HowTOSolve : 'Contact support for assistance.'}
                                             </div>
@@ -424,7 +424,7 @@ export default function AccountHealthDashboard() {
                                                 href={SELLER_CENTRAL_HEALTH_URL}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-[filter,transform] duration-200 hover:brightness-110 hover:-translate-y-px"
+                                                className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[0.8125rem] font-semibold whitespace-nowrap transition-[filter,transform] duration-200 hover:brightness-110 hover:-translate-y-px"
                                                 // Amber for an unstable metric, red for a real issue (Bid Bison's BETA amber)
                                                 style={unstable ? { background: COLORS.watch, color: '#3F2E00' } : { background: COLORS.accent, color: '#fff' }}
                                             >
@@ -438,16 +438,16 @@ export default function AccountHealthDashboard() {
                         })}
                     </div>
                 ) : (activeTab === 'needs' || (searchQuery && healthyMetrics.length === 0)) ? (
-                    <div className="rounded-[0.85rem] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
+                    <div className="rounded-[0.6906rem] border border-dashed py-10 text-center" style={{ borderColor: COLORS.borderStrong, background: COLORS.surface }}>
                         {searchQuery ? (
                             <>
-                                <div className="text-[15px] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No metrics match your search.</div>
+                                <div className="text-[0.9375rem] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No metrics match your search.</div>
                                 <div className="text-sm" style={{ color: COLORS.textSecondary }}>Try a different search term.</div>
                             </>
                         ) : (
                             <>
                                 <div className="text-2xl mb-2" style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</div>
-                                <div className="text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>No metrics need attention — nice.</div>
+                                <div className="text-[0.9375rem] font-semibold" style={{ color: COLORS.textPrimary }}>No metrics need attention — nice.</div>
                             </>
                         )}
                     </div>
@@ -469,7 +469,7 @@ export default function AccountHealthDashboard() {
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.25, delay: (issueMetrics.length + index) * 0.03 }}
-                                className="relative overflow-hidden rounded-[0.85rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
+                                className="relative overflow-hidden rounded-[0.6906rem] border border-dashed border-[#3A4352] hover:border-[#6F7887] hover:bg-[#1B202A] transition-colors duration-200"
                                 style={{ background: COLORS.surface }}
                             >
                                 <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: toneColor }} />
@@ -477,10 +477,10 @@ export default function AccountHealthDashboard() {
                                     <Icon size={18} style={{ color: toneColor }} className="flex-shrink-0 mt-0.5" />
                                     <div className="flex-1 min-w-[220px]">
                                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                                            <span data-metric-name className="text-[18px] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
+                                            <span data-metric-name className="text-[1.125rem] leading-6 font-bold" style={{ color: COLORS.textPrimary }}>{metric.name}</span>
                                             <StatusPill status={tone} label={noData ? 'No data yet' : 'Healthy'} compact />
                                         </div>
-                                        <div className="text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+                                        <div className="text-[0.875rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>
                                             {noData
                                                 ? 'Amazon has not sent a report for this metric yet.'
                                                 : (metric.data?.Message || 'No problems reported.')}
@@ -497,11 +497,11 @@ export default function AccountHealthDashboard() {
             {activeTab === 'needs' && !showHealthyList && totalHealthy > 0 && (
                 <button
                     onClick={() => setHealthyOpen(true)}
-                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-[0.85rem] border border-dashed hover:!border-[#6F7887] transition-colors"
+                    className="w-full flex items-center gap-2.5 text-left px-5 py-3.5 rounded-[0.6906rem] border border-dashed hover:!border-[#6F7887] transition-colors"
                     style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase, color: COLORS.textSecondary }}
                 >
                     <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
-                    <span className="flex-1 text-[13px]">
+                    <span className="flex-1 text-[0.8125rem]">
                         {totalHealthy} metric{totalHealthy === 1 ? '' : 's'} {totalHealthy === 1 ? 'is' : 'are'} healthy — nothing to do there.
                     </span>
                     <span className="text-xs" style={{ color: COLORS.textMuted }}>Show ▾</span>
@@ -509,10 +509,10 @@ export default function AccountHealthDashboard() {
             )}
 
             {showHealthyList && totalHealthy > 0 && (
-                <div className="rounded-[0.85rem] border border-dashed px-5 py-4" style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase }}>
+                <div className="rounded-[0.6906rem] border border-dashed px-5 py-4" style={{ borderColor: COLORS.borderStrong, background: COLORS.bgBase }}>
                     <div className="flex items-center gap-2.5 mb-3">
                         <span style={{ color: getStatusConfig(STATUS.GOOD).color }}>✓</span>
-                        <span className="text-[13px] font-semibold" style={{ color: COLORS.textPrimary }}>
+                        <span className="text-[0.8125rem] font-semibold" style={{ color: COLORS.textPrimary }}>
                             {totalHealthy} healthy metric{totalHealthy === 1 ? '' : 's'}
                         </span>
                         {activeTab === 'needs' && (
@@ -526,13 +526,13 @@ export default function AccountHealthDashboard() {
                             {healthyMetrics.map(metric => (
                                 <div
                                     key={metric.key}
-                                    className="flex items-center gap-2.5 py-1.5 text-[13px]"
+                                    className="flex items-center gap-2.5 py-1.5 text-[0.8125rem]"
                                     style={{ borderBottom: `1px solid ${COLORS.surfaceElevated}`, color: COLORS.textSecondary }}
                                 >
                                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: hasNoData(metric) ? COLORS.textMuted : getStatusConfig(STATUS.GOOD).color }} />
                                     {metric.name}
                                     {hasNoData(metric) && (
-                                        <span className="text-[11px]" style={{ color: COLORS.textMuted }}>no data yet</span>
+                                        <span className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>no data yet</span>
                                     )}
                                 </div>
                             ))}

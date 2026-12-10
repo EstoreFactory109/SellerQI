@@ -95,8 +95,8 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
                     className="flex items-center justify-between px-2 py-1.5 rounded"
                     style={{ background: idx % 2 === 0 ? 'transparent' : 'rgba(229, 72, 77,0.06)' }}
                   >
-                    <span className="text-[10px] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
-                    <span className="text-[10px] font-medium whitespace-nowrap" style={{ color: amtColor }}>
+                    <span className="text-[0.625rem] mr-2" style={{ color: COLORS.textSecondary }}>{item.label}</span>
+                    <span className="text-[0.625rem] font-medium whitespace-nowrap" style={{ color: amtColor }}>
                       {currency}{amt.toFixed(2)}
                     </span>
                   </div>
@@ -113,12 +113,12 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
         <motion.div
           className="group transition-colors flex flex-col w-full h-[116px]"
           // Every card has the same dashed border and the same size; a tint only colours the caption.
-          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '8px', padding: '12px 14px', cursor: canExpand ? 'pointer' : 'default' }}
+          style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px', padding: '12px 14px', cursor: canExpand ? 'pointer' : 'default' }}
           onClick={handleClick}
         >
           <div className="flex items-center gap-2 mb-2">
             <IconComponent className="w-4 h-4" style={{ color: COLORS.textMuted }} />
-            <div className="text-[11px] font-medium uppercase tracking-wide flex-1" style={{ color: COLORS.textSecondary }}>
+            <div className="text-[0.6875rem] font-medium uppercase tracking-wide flex-1" style={{ color: COLORS.textSecondary }}>
               {label}
             </div>
             {canExpand && (
@@ -127,7 +127,7 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
                 : <ChevronDown className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} />
             )}
           </div>
-          <div className="text-[21px] font-bold transition-colors duration-200 truncate" style={{ color: COLORS.textPrimary }}>
+          <div className="text-[1.3125rem] font-bold transition-colors duration-200 truncate" style={{ color: COLORS.textPrimary }}>
             {value}
           </div>
           {noData ? (
@@ -135,7 +135,7 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
               <StatusPill status={STATUS.SETUP} compact />
             </div>
           ) : caption && (
-            <div className="text-[12px] mt-1.5 truncate" style={{ color: tintColor || COLORS.textMuted }}>
+            <div className="text-[0.75rem] mt-1.5 truncate" style={{ color: tintColor || COLORS.textMuted }}>
               {caption}
             </div>
           )}

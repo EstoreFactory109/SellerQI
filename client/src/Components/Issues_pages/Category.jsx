@@ -403,13 +403,13 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <TrendingUp className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="m-0 mb-1 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Ranking Optimization</h2>
-              <p className="m-0 text-[0.95rem] text-[#6F7887]">Optimization opportunities for better search rankings</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Ranking Optimization</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Optimization opportunities for better search rankings</p>
             </div>
           </div>
         </div>
@@ -435,7 +435,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   className="cursor-pointer transition-colors"
                 >
                   <td className="align-top w-48">
-                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[12.5px] text-[#9AA4B2]">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
                       <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
                         <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
@@ -443,30 +443,30 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </div>
                   </td>
                   <td className="align-top">
-                    <span className="block font-bold text-[#F8FAFC] text-[14px] leading-snug break-words">{row.title}</span>
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
                   <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                       </p>
                     </div>
                   </td>
                   <td className="align-top">
-                    <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
                       {row.solution}
                     </p>
                     {row.isFixed ? (
-                      <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
+                      <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.75rem] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                         <CheckCircle className="w-3 h-3" />
                         Applied
                       </span>
                     ) : (
                       <button
-                        className="mt-2 inline-flex items-center px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
+                        className="mt-2 inline-flex items-center px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           openFixModal(row);
@@ -485,9 +485,9 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
         
         {hasMore && (
           <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[14px] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="bb-btn-gray px-4 py-1.5 text-[13px] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -507,14 +507,14 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] w-full max-w-lg mx-2 p-5 shadow-xl"
+              className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] w-full max-w-lg mx-2 p-5 shadow-xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
             >
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
+                  <h2 className="m-0 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
                   <p className="text-xs text-gray-400 mt-0.5">
                     ASIN: <span className="font-mono">{fixContext.asin}</span>
                     {fixContext.sku && (
@@ -548,13 +548,13 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     />
                     {titleSuggestions.length > 0 && (
                       <div className="mt-2 space-y-1">
-                        <p className="text-[11px] text-gray-400">AI suggestions:</p>
+                        <p className="text-[0.6875rem] text-gray-400">AI suggestions:</p>
                         <div className="flex flex-col gap-1">
                           {titleSuggestions.map((t, idx) => (
                             <button
                               key={idx}
                               type="button"
-                              className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#2E3542] bg-[#151922] hover:border-[#E5484D] hover:bg-[#1B202A] text-gray-100"
+                              className="w-full text-left text-[0.6875rem] px-2 py-1 rounded border border-[#2E3542] bg-[#151922] hover:border-[#E5484D] hover:bg-[#1B202A] text-gray-100"
                               onClick={() => {
                                 setFixForm(prev => ({ ...prev, title: t }));
                                 setTitleSuggestions([]);
@@ -662,7 +662,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
+                    className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                     onClick={closeFixModal}
                     disabled={applyLoading}
                   >
@@ -671,7 +671,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   {(fixContext.attributeKey === 'title' || fixContext.attributeKey === 'description' || fixContext.attributeKey === 'bulletpoints' || fixContext.attributeKey === 'backend') && (
                     <button
                       type="button"
-                      className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
+                      className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]"
                       onClick={
                         fixContext.attributeKey === 'title'
                           ? handleGenerateTitle
@@ -688,7 +688,7 @@ const RankingTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   )}
                   <button
                     type="submit"
-                    className="px-3.5 py-1.5 text-[13px] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3.5 py-1.5 text-[0.8125rem] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={applyLoading}
                   >
                     {applyLoading ? 'Applying…' : 'Apply changes'}
@@ -808,13 +808,13 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
       transition={{ duration: 0.6, delay: 0.1 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <LineChart className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="m-0 mb-1 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Conversion Optimization</h2>
-              <p className="m-0 text-[0.95rem] text-[#6F7887]">Enhance product appeal and customer conversion rates</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Conversion Optimization</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Enhance product appeal and customer conversion rates</p>
             </div>
           </div>
         </div>
@@ -840,7 +840,7 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
                   className="cursor-pointer transition-colors"
                 >
                   <td className="align-top w-48">
-                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[12.5px] text-[#9AA4B2]">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
                       <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
                         <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
@@ -848,20 +848,20 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
                     </div>
                   </td>
                   <td className="align-top">
-                    <span className="block font-bold text-[#F8FAFC] text-[14px] leading-snug break-words">{row.title}</span>
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
                   <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                       </p>
                     </div>
                   </td>
                   <td className="align-top">
-                    <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
                   </td>
                 </tr>
               ))}
@@ -872,9 +872,9 @@ const ConversionTableSection = ({ data, buyBoxData, pagination, loading, onLoadM
         
         {hasMore && (
           <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[14px] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="bb-btn-gray px-4 py-1.5 text-[13px] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -984,13 +984,13 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
       transition={{ duration: 0.6, delay: 0.2 }}
       className="mb-2"
     >
-      <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+      <div className="bg-[#151922] rounded-[0.6906rem] border border-[#2E3542] overflow-hidden">
         <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
           <div className="flex items-center gap-3">
             <Box className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
             <div>
-              <h2 className="m-0 mb-1 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Inventory Management</h2>
-              <p className="m-0 text-[0.95rem] text-[#6F7887]">Manage inventory levels and warehouse operations</p>
+              <h2 className="m-0 mb-1 text-[1.0563rem] leading-tight font-bold text-[#F8FAFC]">Inventory Management</h2>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Manage inventory levels and warehouse operations</p>
             </div>
           </div>
         </div>
@@ -1016,7 +1016,7 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
                   className="cursor-pointer transition-colors"
                 >
                   <td className="align-top w-48">
-                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[12.5px] text-[#9AA4B2]">
+                    <div className="min-w-0 rounded-lg border border-dashed border-[#3A4352] p-2 text-[0.7813rem] text-[#9AA4B2]">
                       <div className="break-words" title={row.asin}><b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{row.asin}</span></div>
                       {row.sku && (
                         <div className="mt-1 break-words" title={row.sku}><b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{row.sku}</span></div>
@@ -1024,14 +1024,14 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </div>
                   </td>
                   <td className="align-top">
-                    <span className="block font-bold text-[#F8FAFC] text-[14px] leading-snug break-words">{row.title}</span>
+                    <span className="block font-bold text-[#F8FAFC] text-[0.875rem] leading-snug break-words">{row.title}</span>
                   </td>
                   <td className="align-top">
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(245,165,36,0.14)] text-[#F5A524] border-[rgba(245,165,36,0.35)]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.75rem] font-semibold border bg-[rgba(245,165,36,0.14)] text-[#F5A524] border-[rgba(245,165,36,0.35)]">
                         {row.issueHeading}
                       </span>
-                      <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
+                      <p className="m-0 text-[0.875rem] text-[#D5DAE1] leading-relaxed break-words">
                         <FormattedMessage message={row.message} />
                         {row.recommendedReplenishmentQty !== null && row.recommendedReplenishmentQty !== undefined && row.recommendedReplenishmentQty > 0 && (
                           <>
@@ -1043,7 +1043,7 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
                     </div>
                   </td>
                   <td className="align-top">
-                    <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
+                    <p className="m-0 text-[0.875rem] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
                   </td>
                 </tr>
               ))}
@@ -1054,9 +1054,9 @@ const InventoryTableSection = ({ data, pagination, loading, onLoadMore }) => {
         
         {hasMore && (
           <div className="px-5 py-3 border-t border-dashed border-[#3A4352] flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[14px] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
+            <span className="text-[0.875rem] font-semibold text-[#D5DAE1]">{`Showing Rows 1 to ${(data?.length || 0).toLocaleString()} of ${(pagination?.total || 0).toLocaleString()}`}</span>
             <button
-              className="bb-btn-gray px-4 py-1.5 text-[13px] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bb-btn-gray px-4 py-1.5 text-[0.8125rem] disabled:opacity-50 flex items-center justify-center gap-2"
               onClick={onLoadMore}
               disabled={loading}
             >
@@ -1179,19 +1179,19 @@ const OptimizationDashboard = () => {
   return (
     <div className="min-h-screen bg-[#0E1116]">
       {/* Header Section */}
-      <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] mb-3">
+      <div className="bg-[#151922] border border-[#2E3542] rounded-[0.6906rem] mb-3">
         <div className="px-5 py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-1">
                 <Layers className="w-5 h-5 text-[#F2686C]" />
-                <h1 data-keep-title className="m-0 text-[1.3rem] font-bold text-[#F8FAFC]">
+                <h1 data-keep-title className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC]">
                   Category Issues
                 </h1>
               </div>
-              <p className="m-0 text-[0.95rem] text-[#6F7887]">Detailed breakdown of issues by category</p>
+              <p className="m-0 text-[0.7719rem] text-[#6F7887]">Detailed breakdown of issues by category</p>
               {totalIssues > 0 && (
-                <div className="flex items-center gap-1 mt-1.5 text-[13px] text-[#F5A524]">
+                <div className="flex items-center gap-1 mt-1.5 text-[0.8125rem] text-[#F5A524]">
                   <AlertTriangle className="w-3 h-3" />
                   <span>Action required</span>
                 </div>
@@ -1200,11 +1200,11 @@ const OptimizationDashboard = () => {
             
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <div className="text-[1.6rem] leading-none font-bold text-[#F5A524] mb-1">
+                <div className="text-[1.3rem] leading-none font-bold text-[#F5A524] mb-1">
                   {totalIssues}
                 </div>
-                <div className="text-[14px] text-[#D5DAE1] font-semibold">Total Issues</div>
-                <div className="text-[13px] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
+                <div className="text-[0.875rem] text-[#D5DAE1] font-semibold">Total Issues</div>
+                <div className="text-[0.8125rem] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
               </div>
               <div className="w-12 h-12 rounded-lg flex items-center justify-center border border-[rgba(229,72,77,0.35)] bg-[rgba(229,72,77,0.12)]">
                 <Layers className="w-6 h-6 text-[#F2686C]" />
@@ -1221,13 +1221,13 @@ const OptimizationDashboard = () => {
           <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h3 className="m-0 mb-0.5 text-[1.1rem] font-bold text-[#F8FAFC]">Filter Issues</h3>
-                <p className="m-0 text-[14px] text-[#6F7887]">Choose a category to view specific issues</p>
+                <h3 className="m-0 mb-0.5 text-[0.8938rem] font-bold text-[#F8FAFC]">Filter Issues</h3>
+                <p className="m-0 text-[0.875rem] text-[#6F7887]">Choose a category to view specific issues</p>
               </div>
               
               <div className="relative" ref={categoryDropdownRef}>
                 <button
-                  className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-2 text-[13px] min-w-[160px]"
+                  className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-2 text-[0.8125rem] min-w-[160px]"
                   onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
                 >
                   <div className="flex items-center gap-1.5">
@@ -1247,13 +1247,13 @@ const OptimizationDashboard = () => {
                       className="absolute top-full right-0 mt-1.5 w-56 bg-[#1B202A] border border-[#2E3542] rounded-xl shadow-xl z-50 overflow-hidden"
                     >
                       <div className="py-1">
-                        <div className="px-3 py-2 text-[13px] font-semibold text-[#9AA4B2] bg-[#151922] border-b border-[#2E3542]">
+                        <div className="px-3 py-2 text-[0.8125rem] font-semibold text-[#9AA4B2] bg-[#151922] border-b border-[#2E3542]">
                           Issue Categories
                         </div>
                         {["All", "Ranking", "Conversion", "Inventory"].map((option) => (
                           <button
                             key={option}
-                            className={`w-full text-left px-3 py-2 text-[13px] hover:bg-[#242A35] transition-colors ${
+                            className={`w-full text-left px-3 py-2 text-[0.8125rem] hover:bg-[#242A35] transition-colors ${
                               issuesSelectedOption === option 
                                 ? 'bg-[rgba(229,72,77,0.12)] text-[#F2686C] font-semibold' 
                                 : 'text-[#D5DAE1] hover:text-[#F8FAFC]'
@@ -1308,13 +1308,13 @@ const OptimizationDashboard = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center"
+                  className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
                 >
                   <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                     <Activity className="w-8 h-8 text-[#12B76A]" />
                   </div>
-                  <h3 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Issues Found</h3>
-                  <p className="m-0 text-[0.95rem] text-[#6F7887]">Your products are performing excellently across all categories!</p>
+                  <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Issues Found</h3>
+                  <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products are performing excellently across all categories!</p>
                 </motion.div>
               )}
             </>
@@ -1330,13 +1330,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <TrendingUp className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Ranking Issues</h3>
-                <p className="m-0 text-[0.95rem] text-[#6F7887]">Your products have optimal ranking performance!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Ranking Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products have optimal ranking performance!</p>
               </motion.div>
             )
           ) : issuesSelectedOption === "Conversion" ? (
@@ -1352,13 +1352,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <LineChart className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Conversion Issues</h3>
-                <p className="m-0 text-[0.95rem] text-[#6F7887]">Your products have excellent conversion optimization!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Conversion Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your products have excellent conversion optimization!</p>
               </motion.div>
             )
           ) : issuesSelectedOption === "Inventory" ? (
@@ -1373,13 +1373,13 @@ const OptimizationDashboard = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center"
+                className="bg-[#151922] rounded-[0.6906rem] border border-dashed border-[#3A4352] p-8 text-center"
               >
                 <div className="w-16 h-16 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-4 mx-auto border border-[rgba(18,183,106,0.35)]">
                   <Box className="w-8 h-8 text-[#12B76A]" />
                 </div>
-                <h3 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Inventory Issues</h3>
-                <p className="m-0 text-[0.95rem] text-[#6F7887]">Your inventory management is performing perfectly!</p>
+                <h3 className="m-0 text-[1.0563rem] font-bold text-[#F8FAFC] mb-1">No Inventory Issues</h3>
+                <p className="m-0 text-[0.7719rem] text-[#6F7887]">Your inventory management is performing perfectly!</p>
               </motion.div>
             )
           ) : null}

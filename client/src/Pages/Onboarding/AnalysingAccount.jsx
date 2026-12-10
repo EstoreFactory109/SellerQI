@@ -208,7 +208,7 @@ const AnalysingAccount = () => {
       <div className="min-h-screen w-full flex items-center justify-center" style={{ background: COLORS.bgBase }}>
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="w-8 h-8 animate-spin" style={{ color: COLORS.accent }} />
-          <p style={{ fontSize: 14, color: COLORS.textSecondary }}>Verifying authentication...</p>
+          <p style={{ fontSize: '0.875rem', color: COLORS.textSecondary }}>Verifying authentication...</p>
         </div>
       </div>
     );
@@ -230,7 +230,7 @@ const AnalysingAccount = () => {
             borderRadius: 999,
             background: analysisComplete ? 'rgba(18, 183, 106,.12)' : 'rgba(229, 72, 77,.12)',
             color: analysisComplete ? COLORS.good : '#F2686C',
-            fontSize: 12,
+            fontSize: '0.75rem',
             fontWeight: 600,
             marginBottom: 16,
           }}
@@ -238,28 +238,28 @@ const AnalysingAccount = () => {
           {analysisComplete ? '✓ Setup complete' : 'Step 4 of 4 · Almost there'}
         </div>
 
-        <h1 style={{ margin: '0 0 8px', fontSize: 27, lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: '1.6875rem', lineHeight: '34px', fontWeight: 600, letterSpacing: '-0.025em', color: COLORS.textPrimary }}>
           {analysisComplete ? `You're all set, ${welcomeName}` : 'Auditing your account'}
         </h1>
-        <p style={{ margin: '0 0 24px', fontSize: 14, lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
+        <p style={{ margin: '0 0 24px', fontSize: '0.875rem', lineHeight: '22px', color: COLORS.textSecondary, maxWidth: '62ch' }}>
           {analysisComplete
             ? 'Your first audit has finished and your dashboard is unlocked. Everything below is now populated with your own data.'
             : "We're pulling your catalog, orders, fees and ad data from Amazon and checking it for issues. You can close this tab — we'll email you the moment it's ready."}
         </p>
 
         {/* Scan status card */}
-        <div style={{ border: `1px solid ${analysisComplete ? 'rgba(18, 183, 106,.25)' : COLORS.border}`, borderRadius: 14, background: COLORS.surface, padding: '22px 24px', marginBottom: 18 }}>
+        <div style={{ border: `1px solid ${analysisComplete ? 'rgba(18, 183, 106,.25)' : COLORS.border}`, borderRadius: 12.6, background: COLORS.surface, padding: '22px 24px', marginBottom: 18 }}>
           {analysisComplete ? (
             <div className="flex items-center gap-3.5">
               <div
                 className="flex-none flex items-center justify-center"
-                style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(18, 183, 106,.14)' }}
+                style={{ width: 38, height: 38, borderRadius: 9.9, background: 'rgba(18, 183, 106,.14)' }}
               >
                 <CheckCircle2 className="w-5 h-5" style={{ color: COLORS.good }} />
               </div>
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.textPrimary }}>First audit complete</div>
-                <div style={{ fontSize: 13, color: COLORS.textSecondary, marginTop: 2 }}>
+                <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>First audit complete</div>
+                <div style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, marginTop: 2 }}>
                   Your dashboard is unlocked and refreshes on its own from here.
                 </div>
               </div>
@@ -272,10 +272,10 @@ const AnalysingAccount = () => {
                   style={{ width: 26, height: 26, borderRadius: '50%', border: `3px solid ${COLORS.surfaceElevated}`, borderTopColor: COLORS.accent }}
                 />
                 <div className="flex-1 min-w-0">
-                  <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.textPrimary }}>
+                  <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: COLORS.textPrimary }}>
                     {isChecking ? 'Checking status…' : 'Scan in progress'}
                   </div>
-                  <div style={{ fontSize: 13, color: COLORS.textSecondary, marginTop: 2 }}>
+                  <div style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, marginTop: 2 }}>
                     A first full audit can take up to 24 hours on a large catalog.
                   </div>
                 </div>
@@ -283,9 +283,9 @@ const AnalysingAccount = () => {
 
               {/* Indeterminate bar — the backend reports completion as a boolean, not a
                   percentage, so we deliberately don't show a fake progress figure. */}
-              <div style={{ height: 6, borderRadius: 4, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
+              <div style={{ height: 6, borderRadius: 3.6, background: COLORS.surfaceElevated, overflow: 'hidden' }}>
                 <motion.div
-                  style={{ height: '100%', width: '38%', borderRadius: 4, background: COLORS.accent }}
+                  style={{ height: '100%', width: '38%', borderRadius: 3.6, background: COLORS.accent }}
                   animate={{ x: ['-100%', '340%'] }}
                   transition={{ duration: 1.9, repeat: Infinity, ease: 'easeInOut' }}
                 />
@@ -295,23 +295,23 @@ const AnalysingAccount = () => {
         </div>
 
         {marketplaces.length > 1 && (
-          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 14, background: COLORS.surface, padding: '16px 18px', marginBottom: 18 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.textPrimary, marginBottom: 10 }}>Your marketplaces</div>
+          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 12.6, background: COLORS.surface, padding: '16px 18px', marginBottom: 18 }}>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: COLORS.textPrimary, marginBottom: 10 }}>Your marketplaces</div>
             <div className="flex flex-col" style={{ gap: 6 }}>
               {marketplaces.map((m) => {
                 const status = MARKETPLACE_STATUS[m.fetch?.status] || MARKETPLACE_STATUS.not_started;
                 return (
-                  <div key={`${m.country}-${m.region}`} className="flex items-center gap-2.5" style={{ padding: '8px 11px', borderRadius: 9, background: PANEL_BG, fontSize: 13 }}>
-                    <span style={{ fontSize: 16 }}>{countryFlag(m.country)}</span>
+                  <div key={`${m.country}-${m.region}`} className="flex items-center gap-2.5" style={{ padding: '8px 11px', borderRadius: 8.1, background: PANEL_BG, fontSize: '0.8125rem' }}>
+                    <span style={{ fontSize: '1rem' }}>{countryFlag(m.country)}</span>
                     <span style={{ color: COLORS.textPrimary }}>{countryName(m.country)}</span>
-                    {m.primary && <span style={{ fontSize: 11, color: '#F2686C' }}>Main</span>}
+                    {m.primary && <span style={{ fontSize: '0.6875rem', color: '#F2686C' }}>Main</span>}
                     <span className="flex-1" />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: status.color }}>{status.label}</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: status.color }}>{status.label}</span>
                   </div>
                 );
               })}
             </div>
-            <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 10 }}>
+            <div style={{ fontSize: '0.75rem', color: COLORS.textMuted, marginTop: 10 }}>
               Your main marketplace is prepared first. The others follow and appear in the marketplace switcher when ready.
             </div>
           </div>
@@ -323,7 +323,7 @@ const AnalysingAccount = () => {
             <button
               onClick={handleGoToDashboard}
               className="inline-flex items-center gap-2 transition-colors"
-              style={{ padding: '14px 24px', border: 0, borderRadius: 10, background: COLORS.accent, color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+              style={{ padding: '14px 24px', border: 0, borderRadius: 9, background: COLORS.accent, color: '#fff', fontSize: '0.9375rem', fontWeight: 600, cursor: 'pointer' }}
               title="Go to your dashboard"
             >
               <Unlock className="w-4 h-4" />
@@ -334,13 +334,13 @@ const AnalysingAccount = () => {
             <>
               <span
                 className="inline-flex items-center gap-2 select-none"
-                style={{ padding: '14px 24px', borderRadius: 10, background: COLORS.surfaceElevated, color: COLORS.textMuted, fontSize: 15, fontWeight: 600, cursor: 'not-allowed' }}
+                style={{ padding: '14px 24px', borderRadius: 9, background: COLORS.surfaceElevated, color: COLORS.textMuted, fontSize: '0.9375rem', fontWeight: 600, cursor: 'not-allowed' }}
                 title="Unlocks when your analysis is ready"
               >
                 <Lock className="w-4 h-4" />
                 Open my dashboard
               </span>
-              <span style={{ fontSize: 12, color: COLORS.textMuted }}>Unlocks as soon as the first audit lands</span>
+              <span style={{ fontSize: '0.75rem', color: COLORS.textMuted }}>Unlocks as soon as the first audit lands</span>
             </>
           )}
         </div>
@@ -348,10 +348,10 @@ const AnalysingAccount = () => {
         {/* Email reassurance */}
         <div
           className="flex items-center gap-3"
-          style={{ padding: '14px 16px', border: `1px solid ${COLORS.border}`, borderRadius: 11, background: PANEL_BG, marginBottom: 26 }}
+          style={{ padding: '14px 16px', border: `1px solid ${COLORS.border}`, borderRadius: 9.9, background: PANEL_BG, marginBottom: 26 }}
         >
           <Mail className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.good }} />
-          <p style={{ margin: 0, fontSize: 13, color: COLORS.textSecondary }}>
+          <p style={{ margin: 0, fontSize: '0.8125rem', color: COLORS.textSecondary }}>
             {analysisComplete
               ? 'We emailed you a copy of the summary too.'
               : "You can safely close this tab — we'll email you when the audit is done."}
@@ -360,7 +360,7 @@ const AnalysingAccount = () => {
 
         {/* What the audit fills in */}
         <div style={{ marginBottom: 26 }}>
-          <h2 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: COLORS.textPrimary }}>
+          <h2 style={{ margin: '0 0 12px', fontSize: '0.875rem', fontWeight: 600, color: COLORS.textPrimary }}>
             {analysisComplete ? "What's waiting for you" : "What we're filling in"}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 10 }}>
@@ -368,12 +368,12 @@ const AnalysingAccount = () => {
               <div
                 key={page.title}
                 className="flex items-start gap-3"
-                style={{ border: `1px solid ${COLORS.border}`, borderRadius: 11, background: COLORS.surface, padding: '13px 15px' }}
+                style={{ border: `1px solid ${COLORS.border}`, borderRadius: 9.9, background: COLORS.surface, padding: '13px 15px' }}
               >
                 <page.icon className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted, marginTop: 2 }} />
                 <div className="min-w-0">
-                  <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.textPrimary }}>{page.title}</div>
-                  <div style={{ fontSize: 12, lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{page.desc}</div>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: COLORS.textPrimary }}>{page.title}</div>
+                  <div style={{ fontSize: '0.75rem', lineHeight: '17px', color: COLORS.textMuted, marginTop: 2 }}>{page.desc}</div>
                 </div>
               </div>
             ))}
@@ -385,7 +385,7 @@ const AnalysingAccount = () => {
           className="flex items-center justify-between gap-3 flex-wrap"
           style={{ paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}
         >
-          <p style={{ margin: 0, fontSize: 13, color: COLORS.textMuted }}>
+          <p style={{ margin: 0, fontSize: '0.8125rem', color: COLORS.textMuted }}>
             Need a hand? Visit our{' '}
             <a href="https://www.sellerqi.com" target="_blank" rel="noopener noreferrer" style={{ color: '#F2686C' }}>
               help center
@@ -396,7 +396,7 @@ const AnalysingAccount = () => {
             type="button"
             onClick={handleLogout}
             className="bb-btn-gray inline-flex items-center gap-2"
-            style={{ padding: '9px 14px', borderRadius: 9, fontSize: 13, cursor: 'pointer' }}
+            style={{ padding: '9px 14px', borderRadius: 8.1, fontSize: '0.8125rem', cursor: 'pointer' }}
           >
             <LogOut className="w-3.5 h-3.5" />
             Log out

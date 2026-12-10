@@ -59,7 +59,7 @@ const Settings = () => {
 
   return (
     <div className="w-full p-3 md:p-4" style={{ fontFamily: 'Inter, Helvetica, sans-serif' }}>
-      <h1 className="text-[22px] font-bold" style={{ color: '#F8FAFC' }}>Settings</h1>
+      <h1 className="text-[1.375rem] font-bold" style={{ color: '#F8FAFC' }}>Settings</h1>
 
       {/* Content Area */}
       <div className="w-full mt-4 max-w-[1400px] mx-auto">

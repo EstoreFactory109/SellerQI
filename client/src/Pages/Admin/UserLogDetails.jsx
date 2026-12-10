@@ -265,7 +265,7 @@ const AdminUserLogDetails = () => {
       <div className="min-h-[400px] flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="text-center">
           <div className="bb-spinner mx-auto mb-3" />
-          <p className="text-[14px]" style={{ color: '#9AA4B2' }}>Loading user logs...</p>
+          <p className="text-[0.875rem]" style={{ color: '#9AA4B2' }}>Loading user logs...</p>
         </div>
       </div>
     );
@@ -290,8 +290,8 @@ const AdminUserLogDetails = () => {
                 <User className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-[14px] font-bold text-gray-50 m-0">{userInfo.firstName} {userInfo.lastName}</p>
-                <p className="text-[13px] m-0" style={{ color: '#9AA4B2' }}>{userInfo.email}</p>
+                <p className="text-[0.875rem] font-bold text-gray-50 m-0">{userInfo.firstName} {userInfo.lastName}</p>
+                <p className="text-[0.8125rem] m-0" style={{ color: '#9AA4B2' }}>{userInfo.email}</p>
               </div>
             </div>
           )}
@@ -303,7 +303,7 @@ const AdminUserLogDetails = () => {
             <div className="flex items-center gap-2">
               <Activity className="w-5 h-5" style={{ color: '#F2686C' }} />
               <div>
-                <h1 className="text-[1.3rem] font-bold m-0" style={{ color: '#F8FAFC' }}>User Activity Logs</h1>
+                <h1 className="text-[1.0563rem] font-bold m-0" style={{ color: '#F8FAFC' }}>User Activity Logs</h1>
               </div>
             </div>
 
@@ -336,7 +336,7 @@ const AdminUserLogDetails = () => {
           <div className="bb-alert mb-4">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4" style={{ color: '#F2686C' }} />
-              <p className="text-[14px] m-0" style={{ color: '#F2686C' }}>{error}</p>
+              <p className="text-[0.875rem] m-0" style={{ color: '#F2686C' }}>{error}</p>
             </div>
           </div>
         )}
@@ -400,10 +400,10 @@ const AdminUserLogDetails = () => {
                           <tr key={index} className="cursor-pointer"
                             onClick={() => fetchSessionDetails(session.sessionId)}>
                             <td className="whitespace-nowrap">
-                              <div className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>
+                              <div className="text-[0.875rem] font-bold" style={{ color: '#F8FAFC' }}>
                                 {session.sessionId?.split('_').slice(-2).join('_') || 'Unknown'}
                               </div>
-                              <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
+                              <div className="text-[0.625rem]" style={{ color: '#9AA4B2' }}>
                                 {session.region || 'N/A'} • {session.country || 'N/A'}
                               </div>
                             </td>
@@ -434,7 +434,7 @@ const AdminUserLogDetails = () => {
                             <div className="flex flex-col items-center">
                               <Database className="w-6 h-6 mb-2" style={{ color: '#6F7887' }} />
                               <p className="text-xs" style={{ color: '#9AA4B2' }}>No sessions found</p>
-                              <p className="text-[10px]" style={{ color: '#6F7887' }}>Sessions will appear here after the user runs data analysis</p>
+                              <p className="text-[0.625rem]" style={{ color: '#6F7887' }}>Sessions will appear here after the user runs data analysis</p>
                             </div>
                           </td>
                         </tr>
@@ -457,11 +457,11 @@ const AdminUserLogDetails = () => {
                           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName || 'Unknown Function'}</p>
-                              <span className="text-[12px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
+                              <p className="text-[0.875rem] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName || 'Unknown Function'}</p>
+                              <span className="text-[0.75rem]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
                             </div>
-                            <p className="text-[13px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message || 'No error message'}</p>
-                            <div className="flex flex-wrap items-center gap-3 text-[12px]" style={{ color: '#6F7887' }}>
+                            <p className="text-[0.8125rem] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message || 'No error message'}</p>
+                            <div className="flex flex-wrap items-center gap-3 text-[0.75rem]" style={{ color: '#6F7887' }}>
                               <span>Session: {error.sessionId?.split('_').slice(-2).join('_') || 'Unknown'}</span>
                               <span>Region: {error.contextData?.region || 'N/A'}</span>
                               <span>Country: {error.contextData?.country || 'N/A'}</span>
@@ -475,7 +475,7 @@ const AdminUserLogDetails = () => {
                       <div className="flex flex-col items-center">
                         <AlertCircle className="w-6 h-6 mb-2" style={{ color: '#6F7887' }} />
                         <p className="text-xs" style={{ color: '#9AA4B2' }}>No error logs found</p>
-                        <p className="text-[10px]" style={{ color: '#6F7887' }}>Error logs will appear here when system errors occur</p>
+                        <p className="text-[0.625rem]" style={{ color: '#6F7887' }}>Error logs will appear here when system errors occur</p>
                       </div>
                     </div>
                   )}
@@ -497,14 +497,14 @@ const AdminUserLogDetails = () => {
                         placeholder="Search by session ID, region, or country..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-3 pr-3 h-10 w-full text-[14px]"
+                        className="pl-3 pr-3 h-10 w-full text-[0.875rem]"
                       />
                     </div>
                   </div>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 h-10 text-[14px]"
+                    className="px-3 h-10 text-[0.875rem]"
                   >
                     <option value="all" style={{ background: '#1B202A' }}>All Status</option>
                     <option value="completed" style={{ background: '#1B202A' }}>Completed</option>
@@ -533,13 +533,13 @@ const AdminUserLogDetails = () => {
                         <tr key={index}>
                           <td className="whitespace-nowrap">
                             <div>
-                              <div className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>
+                              <div className="text-[0.875rem] font-bold" style={{ color: '#F8FAFC' }}>
                                 {session.sessionId?.split('_').slice(-2).join('_')}
                               </div>
-                              <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
+                              <div className="text-[0.625rem]" style={{ color: '#9AA4B2' }}>
                                 {session.region} • {session.country}
                               </div>
-                              <div className="text-[10px] mt-0.5" style={{ color: '#6F7887' }}>
+                              <div className="text-[0.625rem] mt-0.5" style={{ color: '#6F7887' }}>
                                 {formatDate(session.sessionStartTime)}
                               </div>
                             </div>
@@ -555,10 +555,10 @@ const AdminUserLogDetails = () => {
                             })()}
                           </td>
                           <td className="whitespace-nowrap">
-                            <div className="text-[14px]" style={{ color: '#F8FAFC' }}>
+                            <div className="text-[0.875rem]" style={{ color: '#F8FAFC' }}>
                               {calculateSessionSuccessRate(session)}% success
                             </div>
-                            <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
+                            <div className="text-[0.625rem]" style={{ color: '#9AA4B2' }}>
                               {session.overallSummary?.successfulFunctions || 0}/{session.overallSummary?.totalFunctions || 0} functions
                             </div>
                           </td>
@@ -615,47 +615,47 @@ const AdminUserLogDetails = () => {
                       <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
                         <div className="text-center p-2 rounded-lg" style={{ background: 'rgba(229, 72, 77, 0.2)', border: '1px solid rgba(229, 72, 77, 0.3)' }}>
                           <div className="text-base font-bold" style={{ color: '#F2686C' }}>{sessionDetails.overallSummary?.totalFunctions || 0}</div>
-                          <div className="text-[10px]" style={{ color: '#F2686C' }}>Total Functions</div>
+                          <div className="text-[0.625rem]" style={{ color: '#F2686C' }}>Total Functions</div>
                         </div>
                         <div className="text-center p-2 rounded-lg" style={{ background: 'rgba(18, 183, 106, 0.2)', border: '1px solid rgba(18, 183, 106, 0.3)' }}>
                           <div className="text-base font-bold" style={{ color: '#12B76A' }}>{sessionDetails.overallSummary?.successfulFunctions || 0}</div>
-                          <div className="text-[10px]" style={{ color: '#12B76A' }}>Successful</div>
+                          <div className="text-[0.625rem]" style={{ color: '#12B76A' }}>Successful</div>
                         </div>
                         <div className="text-center p-2 rounded-lg" style={{ background: 'rgba(229, 72, 77, 0.2)', border: '1px solid rgba(229, 72, 77, 0.3)' }}>
                           <div className="text-base font-bold" style={{ color: '#F2686C' }}>{sessionDetails.overallSummary?.failedFunctions || 0}</div>
-                          <div className="text-[10px]" style={{ color: '#F2686C' }}>Failed</div>
+                          <div className="text-[0.625rem]" style={{ color: '#F2686C' }}>Failed</div>
                         </div>
                         <div className="text-center p-2 rounded-lg" style={{ background: 'rgba(253, 176, 34, 0.2)', border: '1px solid rgba(253, 176, 34, 0.3)' }}>
                           <div className="text-base font-bold" style={{ color: '#FDB022' }}>{calculateSessionSuccessRate(sessionDetails)}%</div>
-                          <div className="text-[10px]" style={{ color: '#FDB022' }}>Success Rate</div>
+                          <div className="text-[0.625rem]" style={{ color: '#FDB022' }}>Success Rate</div>
                         </div>
                         <div className="text-center p-2 rounded-lg" style={{ background: 'rgba(196, 131, 204, 0.2)', border: '1px solid rgba(196, 131, 204, 0.3)' }}>
                           <div className="text-base font-bold" style={{ color: '#c483cc' }}>{sessionDetails.sessionDurationFormatted}</div>
-                          <div className="text-[10px]" style={{ color: '#c483cc' }}>Duration</div>
+                          <div className="text-[0.625rem]" style={{ color: '#c483cc' }}>Duration</div>
                         </div>
                       </div>
 
                       {/* Logs */}
                       <div className="space-y-4">
-                        <h4 className="bb-con-title !text-[1.1rem]">Function Logs</h4>
+                        <h4 className="bb-con-title !text-[0.8938rem]">Function Logs</h4>
                         <div className="space-y-1.5 max-h-96 overflow-y-auto">
                           {sessionDetails.logs?.map((log, index) => (
                             <div key={index} className="flex items-start gap-2 p-2 rounded-lg" style={{ background: '#1B202A', border: '1px solid #2E3542' }}>
                               {getLogTypeIcon(log.logType)}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
-                                  <span className="text-[11px] font-medium" style={{ color: '#F8FAFC' }}>{log.functionName}</span>
+                                  <span className="text-[0.6875rem] font-medium" style={{ color: '#F8FAFC' }}>{log.functionName}</span>
                                   {(() => {
                                     const statusStyle = getStatusColor(log.status);
                                     return (
-                                      <span className="bb-badge !text-[11px] !py-0.5" style={{ color: statusStyle.color, background: statusStyle.background }}>
+                                      <span className="bb-badge !text-[0.6875rem] !py-0.5" style={{ color: statusStyle.color, background: statusStyle.background }}>
                                         {log.status}
                                       </span>
                                     );
                                   })()}
                                 </div>
-                                <p className="text-[11px]" style={{ color: '#9AA4B2' }}>{log.message}</p>
-                                <div className="flex flex-wrap items-center gap-3 text-[12px] mt-1" style={{ color: '#6F7887' }}>
+                                <p className="text-[0.6875rem]" style={{ color: '#9AA4B2' }}>{log.message}</p>
+                                <div className="flex flex-wrap items-center gap-3 text-[0.75rem] mt-1" style={{ color: '#6F7887' }}>
                                   <span>{formatDate(log.timestamp)}</span>
                                   {log.executionTime?.duration && (
                                     <span>Duration: {formatDuration(log.executionTime.duration)}</span>
@@ -690,12 +690,12 @@ const AdminUserLogDetails = () => {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1.5">
                               <div className="flex items-center gap-2">
-                                <p className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName}</p>
-                                <span className="text-[12px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
+                                <p className="text-[0.875rem] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName}</p>
+                                <span className="text-[0.75rem]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
                               </div>
                               <button
                                 onClick={() => toggleErrorExpansion(index)}
-                                className="flex items-center gap-1 text-[10px] transition-colors"
+                                className="flex items-center gap-1 text-[0.625rem] transition-colors"
                                 style={{ color: '#F2686C' }}
                                 onMouseEnter={(e) => e.target.style.color = '#E5484D'}
                                 onMouseLeave={(e) => e.target.style.color = '#F2686C'}
@@ -714,9 +714,9 @@ const AdminUserLogDetails = () => {
                               </button>
                             </div>
 
-                            <p className="text-[13px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message}</p>
+                            <p className="text-[0.8125rem] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message}</p>
 
-                            <div className="flex flex-wrap items-center gap-3 text-[12px] mb-1.5" style={{ color: '#6F7887' }}>
+                            <div className="flex flex-wrap items-center gap-3 text-[0.75rem] mb-1.5" style={{ color: '#6F7887' }}>
                               <span>Session: {error.sessionId?.split('_').slice(-2).join('_')}</span>
                               <span>Region: {error.contextData?.region}</span>
                               <span>Country: {error.contextData?.country}</span>
@@ -731,22 +731,22 @@ const AdminUserLogDetails = () => {
                                   <div className="space-y-1.5">
                                     {error.errorDetails.errorMessage && (
                                       <div>
-                                        <span className="text-[10px] font-medium" style={{ color: '#F8FAFC' }}>Error Message:</span>
-                                        <p className="text-[10px] mt-0.5" style={{ color: '#9AA4B2' }}>{error.errorDetails.errorMessage}</p>
+                                        <span className="text-[0.625rem] font-medium" style={{ color: '#F8FAFC' }}>Error Message:</span>
+                                        <p className="text-[0.625rem] mt-0.5" style={{ color: '#9AA4B2' }}>{error.errorDetails.errorMessage}</p>
                                       </div>
                                     )}
 
                                     {error.errorDetails.httpStatus && (
                                       <div>
-                                        <span className="text-[10px] font-medium" style={{ color: '#F8FAFC' }}>HTTP Status:</span>
-                                        <p className="text-[10px] mt-0.5" style={{ color: '#9AA4B2' }}>{error.errorDetails.httpStatus}</p>
+                                        <span className="text-[0.625rem] font-medium" style={{ color: '#F8FAFC' }}>HTTP Status:</span>
+                                        <p className="text-[0.625rem] mt-0.5" style={{ color: '#9AA4B2' }}>{error.errorDetails.httpStatus}</p>
                                       </div>
                                     )}
 
                                     {error.errorDetails.stackTrace && (
                                       <div>
-                                        <span className="text-[10px] font-medium" style={{ color: '#F8FAFC' }}>Stack Trace:</span>
-                                        <pre className="text-[10px] mt-0.5 whitespace-pre-wrap p-2 rounded border max-h-32 overflow-y-auto" style={{ background: '#151922', borderColor: '#2E3542', color: '#9AA4B2' }}>
+                                        <span className="text-[0.625rem] font-medium" style={{ color: '#F8FAFC' }}>Stack Trace:</span>
+                                        <pre className="text-[0.625rem] mt-0.5 whitespace-pre-wrap p-2 rounded border max-h-32 overflow-y-auto" style={{ background: '#151922', borderColor: '#2E3542', color: '#9AA4B2' }}>
                                           {error.errorDetails.stackTrace}
                                         </pre>
                                       </div>
@@ -764,7 +764,7 @@ const AdminUserLogDetails = () => {
                       <div className="flex flex-col items-center">
                         <AlertCircle className="w-6 h-6 mb-2" style={{ color: '#6F7887' }} />
                         <p className="text-xs" style={{ color: '#9AA4B2' }}>No error logs found</p>
-                        <p className="text-[10px]" style={{ color: '#6F7887' }}>Error logs will appear here when system errors occur</p>
+                        <p className="text-[0.625rem]" style={{ color: '#6F7887' }}>Error logs will appear here when system errors occur</p>
                       </div>
                     </div>
                   )}

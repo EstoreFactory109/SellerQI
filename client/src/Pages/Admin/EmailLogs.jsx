@@ -52,8 +52,8 @@ const AdminEmailLogs = () => {
             <div className="flex flex-wrap gap-2 mb-4">
               {data.stats.map((s) => (
                 <div key={s._id} className="bb-con-box px-3 py-2">
-                  <span className="text-[14px] font-semibold text-gray-100">{s._id}</span>
-                  <span className="text-[13px] ml-2" style={{ color: '#9AA4B2' }}>({s.totalCount})</span>
+                  <span className="text-[0.875rem] font-semibold text-gray-100">{s._id}</span>
+                  <span className="text-[0.8125rem] ml-2" style={{ color: '#9AA4B2' }}>({s.totalCount})</span>
                 </div>
               ))}
             </div>

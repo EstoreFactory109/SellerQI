@@ -16,7 +16,7 @@ const TabPills = ({ tabs, value, onChange, className = '', ariaLabel = 'Tabs' })
       role="tablist"
       aria-label={ariaLabel}
       className="inline-flex"
-      style={{ background: COLORS.surfaceElevated, borderRadius: 10, padding: 4, border: `1px solid ${COLORS.border}`, gap: 2 }}
+      style={{ background: COLORS.surfaceElevated, borderRadius: 9, padding: 4, border: `1px solid ${COLORS.border}`, gap: 2 }}
     >
       {tabs.map((tab) => {
         const active = tab.key === value;
@@ -32,9 +32,9 @@ const TabPills = ({ tabs, value, onChange, className = '', ariaLabel = 'Tabs' })
             className="inline-flex items-center gap-1.5 whitespace-nowrap hover:!text-white"
             style={{
               padding: '7px 22px',
-              borderRadius: 7,
+              borderRadius: 6.3,
               border: 'none',
-              fontSize: 13,
+              fontSize: '0.8125rem',
               fontWeight: 600,
               cursor: tab.disabled ? 'not-allowed' : 'pointer',
               opacity: tab.disabled ? 0.5 : 1,
@@ -47,7 +47,7 @@ const TabPills = ({ tabs, value, onChange, className = '', ariaLabel = 'Tabs' })
             {tab.count != null && (
               <span
                 className="rounded-full tabular-nums"
-                style={{ padding: '1px 7px', fontSize: 11, fontWeight: 700, background: active ? 'rgba(255,255,255,0.22)' : COLORS.border, color: active ? '#fff' : COLORS.textSecondary }}
+                style={{ padding: '1px 7px', fontSize: '0.6875rem', fontWeight: 700, background: active ? 'rgba(255,255,255,0.22)' : COLORS.border, color: active ? '#fff' : COLORS.textSecondary }}
               >
                 {tab.count}
               </span>

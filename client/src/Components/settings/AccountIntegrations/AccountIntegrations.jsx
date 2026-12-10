@@ -173,7 +173,7 @@ export default function AccountCards() {
                             <span className="bbs-icon-chip is-amber"><ShoppingBag className="w-4 h-4" /></span>
                             <div className="min-w-0">
                               <div className="font-semibold" style={{ color: '#F8FAFC' }}>{account?.brand || 'Not specified'}</div>
-                              <div style={{ color: '#9AA4B2', fontSize: 12 }}>Amazon</div>
+                              <div style={{ color: '#9AA4B2', fontSize: '0.75rem' }}>Amazon</div>
                             </div>
                           </div>
                         </td>
@@ -225,7 +225,7 @@ export default function AccountCards() {
             <div className="bbs-icon-chip is-grey mx-auto" style={{ width: 48, height: 48 }}>
               <Link className="w-6 h-6" />
             </div>
-            <h3 className="bbs-empty-title" style={{ fontSize: 16 }}>No accounts connected</h3>
+            <h3 className="bbs-empty-title" style={{ fontSize: '1rem' }}>No accounts connected</h3>
             <p className="bbs-empty-text" style={{ marginBottom: 16 }}>
               Connect your Amazon seller account to start analyzing your business performance and get insights.
             </p>

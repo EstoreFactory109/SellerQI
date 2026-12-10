@@ -48,7 +48,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         type="button"
         onClick={onBookedCall}
         disabled={loading}
-        className="w-full py-2.5 px-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white rounded-lg text-[14px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-2.5 px-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white rounded-lg text-[0.875rem] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
         I&apos;ve booked my call — Continue

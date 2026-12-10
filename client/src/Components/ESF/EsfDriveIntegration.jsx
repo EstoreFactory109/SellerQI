@@ -142,28 +142,28 @@ export default function EsfDriveIntegration() {
           {connected && (
             <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Google account</dt>
-                <dd className="text-[14px] text-gray-50 break-all">{status.emailAddress || '-'}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Google account</dt>
+                <dd className="text-[0.875rem] text-gray-50 break-all">{status.emailAddress || '-'}</dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Saving reports</dt>
-                <dd className="text-[14px] text-gray-50">{status.enabled ? 'On' : 'Off (GDRIVE_REPORTS_ENABLED=false on the server)'}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Saving reports</dt>
+                <dd className="text-[0.875rem] text-gray-50">{status.enabled ? 'On' : 'Off (GDRIVE_REPORTS_ENABLED=false on the server)'}</dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Last report saved</dt>
-                <dd className="text-[14px] text-gray-50">{when(status.lastSavedAt)}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Last report saved</dt>
+                <dd className="text-[0.875rem] text-gray-50">{when(status.lastSavedAt)}</dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Client folders</dt>
-                <dd className="text-[14px] text-gray-50">{status.clientFolders ?? 0}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Client folders</dt>
+                <dd className="text-[0.875rem] text-gray-50">{status.clientFolders ?? 0}</dd>
               </div>
               <div>
-                <dt className="text-[13px] font-semibold text-gray-400">Connected</dt>
-                <dd className="text-[14px] text-gray-50">{when(status.connectedAt)}</dd>
+                <dt className="text-[0.8125rem] font-semibold text-gray-400">Connected</dt>
+                <dd className="text-[0.875rem] text-gray-50">{when(status.connectedAt)}</dd>
               </div>
               {status.rootFolderUrl && (
                 <div>
-                  <dt className="text-[13px] font-semibold text-gray-400">Folder</dt>
+                  <dt className="text-[0.8125rem] font-semibold text-gray-400">Folder</dt>
                   <dd>
                     <a href={status.rootFolderUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300">
                       <FolderOpen className="w-4 h-4" /> Open in Google Drive
@@ -208,14 +208,14 @@ export default function EsfDriveIntegration() {
                         type="button"
                         onClick={handleDisconnect}
                         disabled={busy}
-                        className="bb-btn-primary !px-3 !py-1.5 !text-[13px]"
+                        className="bb-btn-primary !px-3 !py-1.5 !text-[0.8125rem]"
                       >
                         Yes, disconnect
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmingDisconnect(false)}
-                        className="bb-btn-gray px-3 py-1.5 text-[13px]"
+                        className="bb-btn-gray px-3 py-1.5 text-[0.8125rem]"
                       >
                         Cancel
                       </button>
@@ -233,12 +233,12 @@ export default function EsfDriveIntegration() {
                 )}
               </>
             ) : (
-              <p className="text-[14px] text-gray-500">Only the portal owner and admins can change this connection.</p>
+              <p className="text-[0.875rem] text-gray-500">Only the portal owner and admins can change this connection.</p>
             )}
           </div>
 
           {canManage && !connected && (
-            <p className="mt-3 text-[13px] text-gray-500">
+            <p className="mt-3 text-[0.8125rem] text-gray-500">
               Sign in with the ESF Google account that should hold the reports. SellerQI can only
               see the folders and files it creates there, nothing else in that Drive.
             </p>

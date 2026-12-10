@@ -61,20 +61,20 @@ const UnsubscribeAlerts = () => {
           maxWidth: 520,
           background: '#151922',
           border: '1px solid #2E3542',
-          borderRadius: '0.85rem',
+          borderRadius: '0.6906rem',
           padding: 24,
           color: '#F8FAFC',
         }}
       >
         <div style={{ paddingBottom: 16, marginBottom: 18, borderBottom: '1px dashed #3A4352' }}>
-          <h2 style={{ margin: 0, marginBottom: 4, fontSize: '1.3rem', fontWeight: 700, color: '#F8FAFC' }}>Unsubscribe from alerts</h2>
-          <p style={{ margin: 0, color: '#6F7887', fontSize: '0.95rem', lineHeight: 1.5 }}>
+          <h2 style={{ margin: 0, marginBottom: 4, fontSize: '1.0563rem', fontWeight: 700, color: '#F8FAFC' }}>Unsubscribe from alerts</h2>
+          <p style={{ margin: 0, color: '#6F7887', fontSize: '0.7719rem', lineHeight: 1.5 }}>
             Enter your account email and we’ll stop sending alerts to you.
           </p>
         </div>
 
         <form onSubmit={onSubmit}>
-          <label style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600, color: '#D5DAE1' }}>
+          <label style={{ display: 'block', marginBottom: 8, fontSize: '0.875rem', fontWeight: 600, color: '#D5DAE1' }}>
             Email
           </label>
           <input
@@ -88,8 +88,8 @@ const UnsubscribeAlerts = () => {
               width: '100%',
               height: 40,
               padding: '0 12px',
-              fontSize: 14,
-              borderRadius: 8,
+              fontSize: '0.875rem',
+              borderRadius: 7.2,
               border: '1px solid #2E3542',
               background: '#0E1116',
               color: '#F8FAFC',
@@ -108,13 +108,13 @@ const UnsubscribeAlerts = () => {
               marginTop: 14,
               width: '100%',
               height: 40,
-              borderRadius: 8,
+              borderRadius: 7.2,
               border: 'none',
               cursor: isSubmitting ? 'not-allowed' : 'pointer',
               background: isSubmitting ? 'rgba(229, 72, 77,0.55)' : '#E5484D',
               color: '#fff',
               fontWeight: 600,
-              fontSize: 14,
+              fontSize: '0.875rem',
               transition: 'background-color .18s',
             }}
           >
@@ -146,15 +146,15 @@ const UnsubscribeAlerts = () => {
                 maxWidth: 520,
                 background: '#151922',
                 border: '1px solid #2E3542',
-                borderRadius: '0.85rem',
+                borderRadius: '0.6906rem',
                 padding: 20,
                 color: '#F8FAFC',
                 boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div style={{ fontSize: '1.3rem', fontWeight: 700, paddingBottom: 12, borderBottom: '1px dashed #3A4352' }}>Confirm unsubscribe</div>
-              <div style={{ marginTop: 12, color: '#D5DAE1', fontSize: 14, lineHeight: 1.5 }}>
+              <div style={{ fontSize: '1.0563rem', fontWeight: 700, paddingBottom: 12, borderBottom: '1px dashed #3A4352' }}>Confirm unsubscribe</div>
+              <div style={{ marginTop: 12, color: '#D5DAE1', fontSize: '0.875rem', lineHeight: 1.5 }}>
                 Are you sure you want to unsubscribe <b>{normalizedEmail}</b> from alerts?
               </div>
 
@@ -167,7 +167,7 @@ const UnsubscribeAlerts = () => {
                   style={{
                     padding: '9px 16px',
                     cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                    fontSize: 14,
+                    fontSize: '0.875rem',
                   }}
                 >
                   Cancel
@@ -179,13 +179,13 @@ const UnsubscribeAlerts = () => {
                   className="hover:!bg-[#DC3E42]"
                   style={{
                     padding: '9px 16px',
-                    borderRadius: 8,
+                    borderRadius: 7.2,
                     border: 'none',
                     background: isSubmitting ? 'rgba(229, 72, 77,0.55)' : '#E5484D',
                     color: '#fff',
                     cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     fontWeight: 600,
-                    fontSize: 14,
+                    fontSize: '0.875rem',
                     transition: 'background-color .18s',
                   }}
                 >
@@ -201,8 +201,8 @@ const UnsubscribeAlerts = () => {
             style={{
               marginTop: 16,
               padding: 12,
-              borderRadius: 8,
-              fontSize: 14,
+              borderRadius: 7.2,
+              fontSize: '0.875rem',
               border: `1px dashed ${status.type === 'success' ? 'rgba(18, 183, 106,0.5)' : 'rgba(229, 72, 77,0.5)'}`,
               background: status.type === 'success' ? 'rgba(18, 183, 106,0.10)' : 'rgba(229, 72, 77,0.10)',
               color: status.type === 'success' ? '#32D583' : '#F2686C',

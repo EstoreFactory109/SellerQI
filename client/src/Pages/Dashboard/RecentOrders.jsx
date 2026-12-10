@@ -15,7 +15,7 @@ const orderMoney = (amount, code) => {
 };
 
 // Every box at the top of the page wears the same dashed Bid Bison border.
-const BOX = { border: '1px dashed #3A4352', borderRadius: '8px', background: COLORS.surfaceElevated, padding: '14px 16px' };
+const BOX = { border: '1px dashed #3A4352', borderRadius: '7.2px', background: COLORS.surfaceElevated, padding: '14px 16px' };
 
 const REVIEW_STATUS_CONFIG = {
   not_requested: { label: 'Not requested', bg: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary },
@@ -82,12 +82,12 @@ const OrderItemsPanel = ({ amazonOrderId }) => {
           <table className="min-w-full text-xs">
             <thead>
               <tr>
-                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>ASIN</th>
-                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>SKU</th>
-                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>Title</th>
-                <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>Qty Ordered</th>
-                <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>Qty Shipped</th>
-                <th className="px-4 py-3 text-right font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px' }}>Price</th>
+                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>ASIN</th>
+                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>SKU</th>
+                <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>Title</th>
+                <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>Qty Ordered</th>
+                <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>Qty Shipped</th>
+                <th className="px-4 py-3 text-right font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem' }}>Price</th>
               </tr>
             </thead>
             <tbody>
@@ -307,15 +307,15 @@ const RecentOrders = () => {
       <div className="mx-auto px-4 py-6" style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1280px', width: '100%' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '24px' }}>
           <div>
-            <h1 style={{ margin: '0 0 4px', fontSize: '24px', lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>Review Requests</h1>
-            <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: '14px', maxWidth: '76ch' }}>
+            <h1 style={{ margin: '0 0 4px', fontSize: '1.5rem', lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>Review Requests</h1>
+            <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: '0.875rem', maxWidth: '76ch' }}>
               Amazon lets you ask for a review between 5 and 30 days after delivery — once per order. Outside that window the button disappears.
             </p>
             <MarketplaceSwitcher className="mt-3 inline-block" />
           </div>
           <div style={{ ...BOX, flex: 'none', minWidth: '300px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '7px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 600, flex: 1, color: COLORS.textPrimary }}>Auto review requests</span>
+              <span style={{ fontSize: '0.875rem', fontWeight: 600, flex: 1, color: COLORS.textPrimary }}>Auto review requests</span>
               <button
                 onClick={handleToggleAutoSend}
                 disabled={autoSendLoading}
@@ -327,9 +327,9 @@ const RecentOrders = () => {
                   style={{ background: autoSendEnabled ? COLORS.good : COLORS.textMuted }}
                 />
               </button>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: COLORS.textSecondary, width: '22px' }}>{autoSendEnabled ? 'On' : 'Off'}</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textSecondary, width: '22px' }}>{autoSendEnabled ? 'On' : 'Off'}</span>
             </div>
-            <p style={{ margin: 0, fontSize: '12px', lineHeight: '18px', color: COLORS.textMuted }}>
+            <p style={{ margin: 0, fontSize: '0.75rem', lineHeight: '18px', color: COLORS.textMuted }}>
               We send a request on day 6 after delivery for every eligible order, and skip anything with an open return or A-to-Z claim.
             </p>
           </div>
@@ -338,19 +338,19 @@ const RecentOrders = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
           {reviewSummaryBoxes(summary).map((kpi) => (
             <div key={kpi.label} style={{ ...BOX, minHeight: '112px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: COLORS.textSecondary, marginBottom: '8px' }}>
+              <div style={{ fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: COLORS.textSecondary, marginBottom: '8px' }}>
                 {kpi.label}
               </div>
-              <div style={{ fontSize: '21px', fontWeight: 700, color: kpi.value === null ? COLORS.textMuted : COLORS.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ fontSize: '1.3125rem', fontWeight: 700, color: kpi.value === null ? COLORS.textMuted : COLORS.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value === null ? '—' : kpi.value.toLocaleString()}
               </div>
-              <div style={{ fontSize: '12px', color: COLORS.textMuted, marginTop: '6px' }}>{kpi.note}</div>
+              <div style={{ fontSize: '0.75rem', color: COLORS.textMuted, marginTop: '6px' }}>{kpi.note}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '0.85rem', background: COLORS.surface, overflow: 'hidden' }}>
-          <div style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '13px', color: COLORS.textSecondary }}>
+        <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: '0.6906rem', background: COLORS.surface, overflow: 'hidden' }}>
+          <div style={{ padding: '13px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.8125rem', color: COLORS.textSecondary }}>
             Most recent orders first. Eligibility is calculated from the delivery date, not the order date.
           </div>
           <div className="overflow-x-auto">
@@ -358,13 +358,13 @@ const RecentOrders = () => {
               <thead style={{ background: COLORS.surfaceElevated }}>
                 <tr>
                   <th className="w-8" style={{ borderBottom: `1px solid ${COLORS.border}` }} />
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Order ID</th>
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Purchase Date</th>
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Items</th>
-                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Total</th>
-                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Can Request Review</th>
-                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Review Status</th>
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '11px', borderBottom: `1px solid ${COLORS.border}` }}>Reason</th>
+                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Order ID</th>
+                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Purchase Date</th>
+                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Items</th>
+                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Total</th>
+                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Can Request Review</th>
+                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Review Status</th>
+                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wide" style={{ color: COLORS.textMuted, fontSize: '0.6875rem', borderBottom: `1px solid ${COLORS.border}` }}>Reason</th>
                 </tr>
               </thead>
               <tbody>
@@ -409,7 +409,7 @@ const RecentOrders = () => {
                         <td className="px-4 py-3.5 text-sm" style={{ color: COLORS.textPrimary }}>{order.itemCount ?? 0}</td>
                         <td className="px-4 py-3.5 text-right text-sm" style={{ color: COLORS.textPrimary, fontVariantNumeric: 'tabular-nums' }}>{total}</td>
                         <td className="px-4 py-3.5 text-center">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold" style={canRequestStyle}>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.75rem] font-semibold" style={canRequestStyle}>
                             {eligibilityLabel}
                           </span>
                         </td>

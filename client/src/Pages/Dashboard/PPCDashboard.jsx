@@ -207,13 +207,13 @@ const OptimizationTip = ({ tip, icon = "💡", tone = 'watch' }) => {
     <div className="mt-2 rounded-lg px-3 py-2.5" style={{ background: t.bg, border: `1px solid ${t.line}` }}>
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: t.chip }}>
-          <span className="text-[16px]">{icon}</span>
+          <span className="text-[1rem]">{icon}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="m-0 mb-0.5 text-[14px] font-bold" style={{ color: t.fg }}>
+          <h4 className="m-0 mb-0.5 text-[0.875rem] font-bold" style={{ color: t.fg }}>
             Optimization Tip
           </h4>
-          <p className="m-0 text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
+          <p className="m-0 text-[0.875rem] leading-relaxed" style={{ color: COLORS.textSecondary }}>
             {tip}
           </p>
         </div>
@@ -224,9 +224,9 @@ const OptimizationTip = ({ tip, icon = "💡", tone = 'watch' }) => {
 
 // The title and one-line note at the top of each Campaign Analysis tab (Bid Bison's card heading, one size down)
 const TabTitle = ({ children }) => (
-  <h2 className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '1.15rem', lineHeight: 1.3 }}>{children}</h2>
+  <h2 className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: '0.9344rem', lineHeight: 1.3 }}>{children}</h2>
 );
-const TAB_NOTE_STYLE = { color: COLORS.textMuted, fontSize: '0.95rem' };
+const TAB_NOTE_STYLE = { color: COLORS.textMuted, fontSize: '0.7719rem' };
 
 const PPCDashboard = () => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -2106,19 +2106,19 @@ const PPCDashboard = () => {
       {/* Bidbison Ads Automation Banner */}
       <div className='px-2 lg:px-3 pt-2'>
         <div
-          className='w-full rounded-[0.85rem] flex items-center justify-between gap-4 flex-wrap'
+          className='w-full rounded-[0.6906rem] flex items-center justify-between gap-4 flex-wrap'
           style={{ background: 'linear-gradient(90deg, rgba(229, 72, 77, .18), rgba(229, 72, 77, .04) 70%), #151922', border: '1px solid rgba(229, 72, 77, .3)', padding: '16px 20px' }}
         >
           <div className='flex-1 min-w-0'>
             <div className='flex items-center gap-3 mb-1'>
               <div className='text-2xl'>⚡</div>
-              <h2 className='m-0 font-bold' style={{ color: COLORS.textPrimary, fontSize: '1.3rem', lineHeight: 1.25 }}>Supercharge your ads ppc with Ai Automation</h2>
+              <h2 className='m-0 font-bold' style={{ color: COLORS.textPrimary, fontSize: '1.0563rem', lineHeight: 1.25 }}>Supercharge your ads ppc with Ai Automation</h2>
             </div>
-            <p className='m-0' style={{ color: COLORS.textSecondary, fontSize: '0.95rem' }}>For ads automation please subscribe to Bidbison — Save hours managing campaigns with intelligent automation & AI-powered insights</p>
+            <p className='m-0' style={{ color: COLORS.textSecondary, fontSize: '0.7719rem' }}>For ads automation please subscribe to Bidbison — Save hours managing campaigns with intelligent automation & AI-powered insights</p>
           </div>
           <button
             onClick={() => window.open('https://bidbison.com/', '_blank')}
-            className='px-5 py-2.5 rounded-lg font-semibold text-[14px] whitespace-nowrap transition-colors hover:!bg-[#DC3E42]'
+            className='px-5 py-2.5 rounded-lg font-semibold text-[0.875rem] whitespace-nowrap transition-colors hover:!bg-[#DC3E42]'
             style={{ background: COLORS.accent, color: '#fff' }}
           >
             Subscribe Now →
@@ -2133,9 +2133,9 @@ const PPCDashboard = () => {
             <div className='flex items-center gap-3 flex-wrap'>
               <div>
                 <h1 className='text-lg font-bold' style={{ color: COLORS.textPrimary }}>Campaign Audit</h1>
-                <p className='m-0' style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>Monitor your Amazon PPC performance and optimize campaigns</p>
+                <p className='m-0' style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>Monitor your Amazon PPC performance and optimize campaigns</p>
               </div>
-              <div className='hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold' style={{ background: 'rgba(18, 183, 106, .14)', color: COLORS.good }}>
+              <div className='hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.75rem] font-semibold' style={{ background: 'rgba(18, 183, 106, .14)', color: COLORS.good }}>
                 <div className='w-1.5 h-1.5 rounded-full' style={{ background: COLORS.good }}></div>
                 PPC campaigns active
               </div>
@@ -2147,10 +2147,10 @@ const PPCDashboard = () => {
                 <button
                   ref={calendarAnchorRef}
                   onClick={() => setOpenCalender(!openCalender)}
-                  className='bb-btn-gray flex items-center gap-2 px-3 py-2 text-[14px]'
+                  className='bb-btn-gray flex items-center gap-2 px-3 py-2 text-[0.875rem]'
                 >
                   <Calendar className='w-4 h-4' style={{ color: COLORS.textSecondary }} />
-                  <span className='text-[14px] font-medium'>
+                  <span className='text-[0.875rem] font-medium'>
                     {info?.startDate && info?.endDate
                       ? `${parseLocalDate(info.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${parseLocalDate(info.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
                       : 'Select Date Range'
@@ -2192,13 +2192,13 @@ const PPCDashboard = () => {
               className="relative overflow-hidden flex items-center gap-5 flex-wrap mb-2"
               style={{
                 border: `1px solid ${adsVerdict.coversSpend ? 'rgba(18, 183, 106,.25)' : 'rgba(229, 72, 77,.3)'}`,
-                borderRadius: '0.85rem',
+                borderRadius: '0.6906rem',
                 background: `linear-gradient(90deg, ${adsVerdict.coversSpend ? 'rgba(18, 183, 106,.09)' : 'rgba(229, 72, 77,.09)'}, transparent 58%), ${COLORS.surface}`,
                 padding: '16px 18px'
               }}
             >
               <div className="absolute left-0 top-0 bottom-0" style={{ width: '3px', background: accentColor }} />
-              <p className="flex-1 min-w-0" style={{ margin: 0, fontSize: '15px', lineHeight: '24px', fontWeight: 500, color: COLORS.textPrimary }}>
+              <p className="flex-1 min-w-0" style={{ margin: 0, fontSize: '0.9375rem', lineHeight: '24px', fontWeight: 500, color: COLORS.textPrimary }}>
                 {adsVerdict.coversSpend ? (
                   <>Every $1 of ad spend returns <span style={{ fontWeight: 600 }}>${kpiData.roas.toFixed(2)}</span> in sales <span style={{ color: COLORS.textSecondary, fontWeight: 400 }}>(before product costs)</span>.</>
                 ) : (
@@ -2215,7 +2215,7 @@ const PPCDashboard = () => {
                     setSelectedTab(1);
                     tabsContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }}
-                  className="flex-shrink-0 rounded-lg text-[14px] font-semibold transition-colors hover:!bg-[#DC3E42]"
+                  className="flex-shrink-0 rounded-lg text-[0.875rem] font-semibold transition-colors hover:!bg-[#DC3E42]"
                   style={{ padding: '10px 18px', background: COLORS.accent, color: '#fff' }}
                 >
                   Fix the waste
@@ -2236,7 +2236,7 @@ const PPCDashboard = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="rounded-[0.85rem] border overflow-hidden mb-3"
+            className="rounded-[0.6906rem] border overflow-hidden mb-3"
             style={{ background: COLORS.surface, borderColor: COLORS.border }}
           >
             <div className="px-5 py-4" style={{ borderBottom: `1px dashed ${COLORS.borderStrong}` }}>
@@ -2252,7 +2252,7 @@ const PPCDashboard = () => {
           </motion.div>
 
           {/* Campaign Analysis Tabs */}
-          <div className="rounded-[0.85rem] border p-4 md:p-5 mb-3" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+          <div className="rounded-[0.6906rem] border p-4 md:p-5 mb-3" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
             <CardHeading className="mb-4" title="Campaign Analysis" subtitle="Detailed insights across different campaign aspects" />
 
             {/* Tabs - Only show tabs with data */}
@@ -2266,7 +2266,7 @@ const PPCDashboard = () => {
                   role="tablist"
                   aria-label="Campaign analysis tabs"
                   className="flex flex-nowrap items-center overflow-x-auto scrollbar-hide min-w-0"
-                  style={{ background: COLORS.surfaceElevated, borderRadius: 10, padding: 4, border: `1px solid ${COLORS.border}`, gap: 2 }}
+                  style={{ background: COLORS.surfaceElevated, borderRadius: 9, padding: 4, border: `1px solid ${COLORS.border}`, gap: 2 }}
                 >
                   {tabs.map((tab) => {
                     const active = selectedTab === tab.id;
@@ -2280,9 +2280,9 @@ const PPCDashboard = () => {
                         className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap hover:!text-white"
                         style={{
                           padding: '7px 22px',
-                          borderRadius: 7,
+                          borderRadius: 6.3,
                           border: 'none',
-                          fontSize: 13,
+                          fontSize: '0.8125rem',
                           fontWeight: 600,
                           cursor: 'pointer',
                           transition: 'all 0.18s',
@@ -2294,7 +2294,7 @@ const PPCDashboard = () => {
                         {(tab.count ?? 0) > 0 && (
                           <span
                             className="rounded-full tabular-nums"
-                            style={{ padding: '1px 7px', fontSize: 11, fontWeight: 700, background: active ? 'rgba(255,255,255,0.22)' : COLORS.border, color: active ? '#fff' : COLORS.textSecondary }}
+                            style={{ padding: '1px 7px', fontSize: '0.6875rem', fontWeight: 700, background: active ? 'rgba(255,255,255,0.22)' : COLORS.border, color: active ? '#fff' : COLORS.textSecondary }}
                           >
                             {tab.count}
                           </span>
@@ -2325,7 +2325,7 @@ const PPCDashboard = () => {
                 </div>
               </div>
             ) : (
-              <div className="text-[14px] mb-4" style={{ color: COLORS.textSecondary }}>
+              <div className="text-[0.875rem] mb-4" style={{ color: COLORS.textSecondary }}>
                 No data available for any tabs
               </div>
             )}
@@ -2396,14 +2396,14 @@ const PPCDashboard = () => {
                                     <td className="w-[28%] py-3.5 px-3 text-sm font-semibold break-words" style={{ color: COLORS.textPrimary }}>
                                       {campaign.campaignName}
                                     </td>
-                                    <td className="w-[12%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(spend, currency)}</td>
+                                    <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(spend, currency)}</td>
                                     <td className="w-[12%] py-3.5 px-3 text-sm font-semibold text-center whitespace-nowrap" style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(sales, currency)}</td>
-                                    <td className="w-[12%] py-3.5 px-3 text-[13px] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
+                                    <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
                                       {(campaign.acos || 0).toFixed(2)}%
                                     </td>
-                                    <td className="w-[12%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{ctr.toFixed(2)}%</td>
-                                    <td className="w-[12%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(cpc, currency)}</td>
-                                    <td className="w-[12%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{roas.toFixed(2)}x</td>
+                                    <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{ctr.toFixed(2)}%</td>
+                                    <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(cpc, currency)}</td>
+                                    <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{roas.toFixed(2)}x</td>
                                   </tr>
                                   );
                                 })}
@@ -2430,7 +2430,7 @@ const PPCDashboard = () => {
                       </div>
                       {selectedWastedKeys.length > 0 && (
                         <div className="mb-3 flex flex-wrap items-center gap-2 py-2.5 px-3 rounded-lg" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352' }}>
-                          <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>
+                          <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                             {selectedWastedKeys.length}/{MAX_BULK_KEYWORDS} selected
                             {canPauseCount < selectedWastedKeys.length && (
                               <span className="ml-1" style={{ color: COLORS.textMuted }}>({canPauseCount} can pause, {canAddToNegativeCount} can add to negative)</span>
@@ -2452,7 +2452,7 @@ const PPCDashboard = () => {
                             type="button"
                             onClick={handleBulkPause}
                             disabled={bulkWastedLoading !== null || canPauseCount === 0}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             style={{ background: 'rgba(247, 144, 9,.16)', color: COLORS.watch, border: '1px solid rgba(247, 144, 9,.35)' }}
                           >
                             {bulkWastedLoading === 'pause' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Pause className="w-3.5 h-3.5" />}
@@ -2462,7 +2462,7 @@ const PPCDashboard = () => {
                             type="button"
                             onClick={handleBulkAddToNegative}
                             disabled={bulkWastedLoading !== null || canAddToNegativeCount === 0}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             style={{ background: 'rgba(154, 164, 178,.14)', color: COLORS.textSecondary, border: `1px solid ${COLORS.borderStrong}` }}
                           >
                             {bulkWastedLoading === 'addToNegative' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5" />}
@@ -2472,7 +2472,7 @@ const PPCDashboard = () => {
                             type="button"
                             onClick={handleBulkPauseAndAddToNegative}
                             disabled={bulkWastedLoading !== null || canPauseAndAddCount === 0}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             style={{ background: 'rgba(247, 144, 9,.16)', color: COLORS.watch, border: '1px solid rgba(247, 144, 9,.35)' }}
                           >
                             {bulkWastedLoading === 'pauseAndAdd' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
@@ -2567,14 +2567,14 @@ const PPCDashboard = () => {
                                   <td className="w-[18%] py-3.5 px-3 text-sm font-semibold break-words" style={{ color: COLORS.textPrimary }}>
                                     {keyword.keyword}
                                   </td>
-                                  <td className="w-[22%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[22%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {keyword.campaignName}
                                   </td>
-                                  <td className="w-[22%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[22%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {keyword.adGroupName || 'N/A'}
                                   </td>
                                   <td className="w-[14%] py-3.5 px-3 text-sm font-semibold text-center whitespace-nowrap" style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(keyword.sales, currency)}</td>
-                                  <td className="w-[14%] py-3.5 px-3 text-[13px] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
+                                  <td className="w-[14%] py-3.5 px-3 text-[0.8125rem] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
                                     {formatCurrencyWithLocale(keyword.spend, currency)}
                                   </td>
                                   <td className="w-[10%] py-3.5 px-3 relative" data-wasted-action-cell>
@@ -2602,7 +2602,7 @@ const PPCDashboard = () => {
                                                   type="button"
                                                   onClick={() => handlePauseKeyword(keyword)}
                                                   disabled={pausingKeywordId === keyword.keywordId}
-                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                                                   style={{ color: COLORS.textPrimary }}
                                                 >
                                                   {pausingKeywordId === keyword.keywordId ? (
@@ -2618,7 +2618,7 @@ const PPCDashboard = () => {
                                                   type="button"
                                                   onClick={() => handleAddToNegative(keyword)}
                                                   disabled={addingToNegativeKeywordId === keyword.keywordId}
-                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                                                   style={{ color: COLORS.textPrimary }}
                                                 >
                                                   {addingToNegativeKeywordId === keyword.keywordId ? (
@@ -2634,7 +2634,7 @@ const PPCDashboard = () => {
                                                   type="button"
                                                   onClick={() => handlePauseAndAddToNegative(keyword)}
                                                   disabled={pausingAndAddingKeywordId === keyword.keywordId}
-                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
                                                   style={{ color: COLORS.textPrimary, borderTop: `1px solid ${COLORS.border}` }}
                                                 >
                                                   {pausingAndAddingKeywordId === keyword.keywordId ? (
@@ -2704,11 +2704,11 @@ const PPCDashboard = () => {
                                   <td className="w-2/5 py-3.5 px-3 text-sm font-semibold break-words" style={{ color: COLORS.textPrimary }}>
                                     {row.campaignName}
                                   </td>
-                                  <td className="w-2/5 py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-2/5 py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {row.adGroupName}
                                   </td>
-                                  <td className="w-1/5 py-3.5 px-3 text-[13px] text-center">
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold whitespace-nowrap" style={{ background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }}>
+                                  <td className="w-1/5 py-3.5 px-3 text-[0.8125rem] text-center">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold whitespace-nowrap" style={{ background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }}>
                                       {row.negatives}
                                     </span>
                                   </td>
@@ -2766,22 +2766,22 @@ const PPCDashboard = () => {
                                   <td className="w-[18%] py-3.5 px-3 text-sm font-semibold break-words" style={{ color: COLORS.textPrimary }}>
                                     {keyword.keyword}
                                   </td>
-                                  <td className="w-[20%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[20%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {keyword.campaignName}
                                   </td>
-                                  <td className="w-[20%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[20%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {keyword.adGroupName || 'N/A'}
                                   </td>
                                   <td className="w-[12%] py-3.5 px-3 text-sm font-semibold text-center whitespace-nowrap" style={{ color: COLORS.good }}>
                                     {formatCurrencyWithLocale(keyword.sales, currency)}
                                   </td>
-                                  <td className="w-[12%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
                                     {formatCurrencyWithLocale(keyword.spend, currency)}
                                   </td>
-                                  <td className="w-[9%] py-3.5 px-3 text-[13px] text-center font-medium whitespace-nowrap" style={{ color: COLORS.good }}>
+                                  <td className="w-[9%] py-3.5 px-3 text-[0.8125rem] text-center font-medium whitespace-nowrap" style={{ color: COLORS.good }}>
                                     {(keyword.acos || 0).toFixed(2)}%
                                   </td>
-                                  <td className="w-[9%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[9%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
                                     {(keyword.impressions || 0).toLocaleString()}
                                   </td>
                                 </tr>
@@ -2835,15 +2835,15 @@ const PPCDashboard = () => {
                                   <td className="w-[22%] py-3.5 px-3 text-sm font-semibold break-words" style={{ color: COLORS.textPrimary }}>
                                     {term.searchTerm}
                                   </td>
-                                  <td className="w-[22%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[22%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {term.keyword || 'N/A'}
                                   </td>
-                                  <td className="w-[22%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[22%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {term.adGroupName || 'N/A'}
                                   </td>
-                                  <td className="w-[11%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{term.clicks}</td>
+                                  <td className="w-[11%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{term.clicks}</td>
                                   <td className="w-[11%] py-3.5 px-3 text-sm font-semibold text-center whitespace-nowrap" style={{ color: COLORS.textPrimary }}>{formatCurrencyWithLocale(term.sales, currency)}</td>
-                                  <td className="w-[12%] py-3.5 px-3 text-[13px] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
+                                  <td className="w-[12%] py-3.5 px-3 text-[0.8125rem] text-center font-medium whitespace-nowrap" style={{ color: '#F2686C' }}>
                                     {formatCurrencyWithLocale(term.spend, currency)}
                                   </td>
                                 </tr>
@@ -2917,21 +2917,21 @@ const PPCDashboard = () => {
                                       </button>
                                     )}
                                   </td>
-                                  <td className="w-[22%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[22%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {insight.campaignName}
                                   </td>
-                                  <td className="w-[18%] py-3.5 px-3 text-[13px] break-words" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[18%] py-3.5 px-3 text-[0.8125rem] break-words" style={{ color: COLORS.textSecondary }}>
                                     {insight.adGroupName || 'N/A'}
                                   </td>
                                   <td className="w-[8%] py-3.5 px-3 text-sm font-semibold text-center whitespace-nowrap" style={{ color: COLORS.good }}>
                                     {formatCurrencyWithLocale(sales, currency)}
                                   </td>
-                                  <td className="w-[8%] py-3.5 px-3 text-[13px] text-center font-medium whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
+                                  <td className="w-[8%] py-3.5 px-3 text-[0.8125rem] text-center font-medium whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
                                     {(insight.acos || 0).toFixed(2)}%
                                   </td>
-                                  <td className="w-[8%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{ctr.toFixed(2)}%</td>
-                                  <td className="w-[8%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(cpc, currency)}</td>
-                                  <td className="w-[8%] py-3.5 px-3 text-[13px] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{roas.toFixed(2)}x</td>
+                                  <td className="w-[8%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{ctr.toFixed(2)}%</td>
+                                  <td className="w-[8%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{formatCurrencyWithLocale(cpc, currency)}</td>
+                                  <td className="w-[8%] py-3.5 px-3 text-[0.8125rem] text-center whitespace-nowrap" style={{ color: COLORS.textSecondary }}>{roas.toFixed(2)}x</td>
                                 </tr>
                                   );
                                 })}
@@ -2949,8 +2949,8 @@ const PPCDashboard = () => {
               ) : (
                 <div className="flex items-center justify-center py-10" style={{ color: COLORS.textSecondary }}>
                   <div className="text-center">
-                    <p className="m-0 text-[16px] font-bold mb-1" style={{ color: COLORS.textPrimary }}>No data available</p>
-                    <p className="m-0 text-[14px]">Please sync your data to view campaign analysis</p>
+                    <p className="m-0 text-[1rem] font-bold mb-1" style={{ color: COLORS.textPrimary }}>No data available</p>
+                    <p className="m-0 text-[0.875rem]">Please sync your data to view campaign analysis</p>
                   </div>
                 </div>
               )}

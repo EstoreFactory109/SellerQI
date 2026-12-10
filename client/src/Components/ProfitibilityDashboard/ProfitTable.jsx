@@ -993,17 +993,17 @@ const ProfitTable = ({
         return (
           <React.Fragment key={`${row.asin}_${row.sku || 'x'}`}>
             <div
-              style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '14px', alignItems: 'center', background: isChild ? 'rgba(229, 72, 77, 0.05)' : 'transparent' }}
+              style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center', background: isChild ? 'rgba(229, 72, 77, 0.05)' : 'transparent' }}
               className="hover:bg-[#1B202A] transition-colors"
             >
               <div className="min-w-0 flex items-center gap-2">
                 {isChild && <div className="w-0.5 h-4 rounded flex-shrink-0" style={{ background: COLORS.accent }} />}
                 <div className="min-w-0 flex-1 rounded-lg px-3 py-2" style={{ border: `1px dashed ${COLORS.borderStrong}` }}>
                   <div className="truncate" style={{ fontWeight: 700, color: COLORS.textPrimary }} title={productName}>{productName}</div>
-                  <div className="text-[13px] truncate" style={{ color: COLORS.textSecondary }} title={row.sku || ''}><b style={{ fontWeight: 600, color: '#D5DAE1' }}>SKU:</b> <span style={{ color: COLORS.accent }}>{row.sku || '—'}</span></div>
+                  <div className="text-[0.8125rem] truncate" style={{ color: COLORS.textSecondary }} title={row.sku || ''}><b style={{ fontWeight: 600, color: '#D5DAE1' }}>SKU:</b> <span style={{ color: COLORS.accent }}>{row.sku || '—'}</span></div>
                 </div>
               </div>
-              <span className="truncate" style={{ fontSize: '13px', color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }} title={row.asin}>{row.asin || 'N/A'}</span>
+              <span className="truncate" style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }} title={row.asin}>{row.asin || 'N/A'}</span>
               <span style={{ color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }}>{row.units || 0}</span>
               <span style={{ color: COLORS.textPrimary, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                 {formatCurrencyWithLocale(row.productSales || 0, currency)}
@@ -1055,14 +1055,14 @@ const ProfitTable = ({
                     {breakdownGroups.map((group, gIdx) => (
                       <div key={gIdx} className="rounded p-2.5" style={{ background: COLORS.surface }}>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: '#F2686C' }}>{group.label}</span>
-                          <span className="text-[11px] font-semibold" style={{ color: signedMoneyColor(group.total) }}>{formatCurrencyWithLocale(group.total, currency)}</span>
+                          <span className="text-[0.6875rem] font-semibold uppercase tracking-wide" style={{ color: '#F2686C' }}>{group.label}</span>
+                          <span className="text-[0.6875rem] font-semibold" style={{ color: signedMoneyColor(group.total) }}>{formatCurrencyWithLocale(group.total, currency)}</span>
                         </div>
                         <div className="space-y-1">
                           {group.items.map((item, iIdx) => (
                             <div key={iIdx} className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] truncate" style={{ color: COLORS.textSecondary }} title={item.label}>{item.label}</span>
-                              <span className="text-[11px] whitespace-nowrap font-medium" style={{ color: signedMoneyColor(item.amount) }}>{formatCurrencyWithLocale(item.amount, currency)}</span>
+                              <span className="text-[0.6875rem] truncate" style={{ color: COLORS.textSecondary }} title={item.label}>{item.label}</span>
+                              <span className="text-[0.6875rem] whitespace-nowrap font-medium" style={{ color: signedMoneyColor(item.amount) }}>{formatCurrencyWithLocale(item.amount, currency)}</span>
                             </div>
                           ))}
                         </div>
@@ -1070,7 +1070,7 @@ const ProfitTable = ({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-[11px]" style={{ color: COLORS.textMuted }}>No expense data for this SKU</span>
+                  <span className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>No expense data for this SKU</span>
                 )}
               </div>
             )}
@@ -1079,24 +1079,24 @@ const ProfitTable = ({
       };
 
       return (
-        <div className="rounded-lg overflow-hidden" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '13px' }}>
+        <div className="rounded-lg overflow-hidden" style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '11.7px' }}>
           <div className="p-3 border-b" style={{ borderBottom: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center gap-2 mb-1.5">
               <Table className="w-4 h-4" style={{ color: COLORS.accent }} />
-              <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Product Profitability Analysis</h3>
-              <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.15)', color: '#F2686C' }}>{filteredRows.length.toLocaleString()} {filteredRows.length === 1 ? 'product' : 'products'} sold in this period</span>
+              <h3 className="m-0 text-[1.25rem] leading-7 font-bold" style={{ color: COLORS.textPrimary }}>Product Profitability Analysis</h3>
+              <span className="text-[0.6875rem] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.15)', color: '#F2686C' }}>{filteredRows.length.toLocaleString()} {filteredRows.length === 1 ? 'product' : 'products'} sold in this period</span>
               {childCount > 0 && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.1)', color: '#F2686C' }} title="Products of the same variation family are grouped under one parent row.">grouped in {parentCount} variation {parentCount === 1 ? 'family' : 'families'}</span>
+                <span className="text-[0.6875rem] px-1.5 py-0.5 rounded" style={{ background: 'rgba(229, 72, 77, 0.1)', color: '#F2686C' }} title="Products of the same variation family are grouped under one parent row.">grouped in {parentCount} variation {parentCount === 1 ? 'family' : 'families'}</span>
               )}
             </div>
-            <p className="text-[14px]" style={{ color: COLORS.textMuted }}>
+            <p className="text-[0.875rem]" style={{ color: COLORS.textMuted }}>
               Sorted by net profit, worst first — money-losers surface at the top. Gross is before your product cost; net is after.
             </p>
           </div>
 
           <div className="w-full overflow-x-auto">
             <div style={{ minWidth: 900 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '14px 18px', borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated, fontSize: '14px', letterSpacing: 0, textTransform: 'none', color: COLORS.textPrimary, fontWeight: 600 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '14px 18px', borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated, fontSize: '0.875rem', letterSpacing: 0, textTransform: 'none', color: COLORS.textPrimary, fontWeight: 600 }}>
                 <span>Product</span><span>ASIN</span><span>Units</span><span>Sales</span><span>Expenses</span><span>COGS/unit</span><span>Gross</span><span>Net</span>
               </div>
 
@@ -1121,7 +1121,7 @@ const ProfitTable = ({
                   <React.Fragment key={group.parentAsin}>
                     {/* Parent aggregated row — same ASIN, multiple SKUs grouped underneath */}
                     <div
-                      style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '14px', alignItems: 'center' }}
+                      style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: '12px', padding: '16px 18px', borderBottom: `1px solid ${COLORS.border}`, fontSize: '0.875rem', alignItems: 'center' }}
                       className="hover:bg-[#1B202A] transition-colors"
                     >
                       <div className="min-w-0 flex items-center gap-2">
@@ -1142,10 +1142,10 @@ const ProfitTable = ({
                         </button>
                         <div className="min-w-0 flex-1 rounded-lg px-3 py-2" style={{ border: `1px dashed ${COLORS.borderStrong}` }}>
                           <div className="truncate" style={{ fontWeight: 700, color: COLORS.textPrimary }} title={parentName}>{parentName}</div>
-                          <div className="text-[13px]" style={{ color: '#F2686C' }}>{group.children.length} SKUs</div>
+                          <div className="text-[0.8125rem]" style={{ color: '#F2686C' }}>{group.children.length} SKUs</div>
                         </div>
                       </div>
-                      <span className="truncate" style={{ fontSize: '13px', color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }} title={group.parentAsin}>{group.parentAsin}</span>
+                      <span className="truncate" style={{ fontSize: '0.8125rem', color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }} title={group.parentAsin}>{group.parentAsin}</span>
                       <span style={{ color: COLORS.textSecondary, fontVariantNumeric: 'tabular-nums' }}>{t.units || 0}</span>
                       <span style={{ color: COLORS.textPrimary, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                         {formatCurrencyWithLocale(t.productSales || 0, currency)}
@@ -1167,11 +1167,11 @@ const ProfitTable = ({
                           {isExpBreakdownOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                         </button>
                       </div>
-                      <span className="text-[13px] italic" style={{ color: COLORS.textMuted }}>See SKUs</span>
+                      <span className="text-[0.8125rem] italic" style={{ color: COLORS.textMuted }}>See SKUs</span>
                       <span style={{ color: grossProfit >= 0 ? COLORS.good : '#F2686C', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                         {formatCurrencyWithLocale(grossProfit, currency)}
                       </span>
-                      <span className="text-[13px] italic" style={{ color: COLORS.textMuted }}>See SKUs</span>
+                      <span className="text-[0.8125rem] italic" style={{ color: COLORS.textMuted }}>See SKUs</span>
                     </div>
                     {isExpBreakdownOpen && (
                       <div style={{ background: COLORS.surfaceElevated, borderBottom: `1px solid ${COLORS.border}` }} className="px-6 py-4">
@@ -1181,14 +1181,14 @@ const ProfitTable = ({
                             {parentBreakdown.map((group, gIdx) => (
                               <div key={gIdx} className="rounded p-2.5" style={{ background: COLORS.surface }}>
                                 <div className="flex items-center justify-between mb-1.5">
-                                  <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: '#F2686C' }}>{group.label}</span>
-                                  <span className="text-[11px] font-semibold" style={{ color: signedMoneyColor(group.total) }}>{formatCurrencyWithLocale(group.total, currency)}</span>
+                                  <span className="text-[0.6875rem] font-semibold uppercase tracking-wide" style={{ color: '#F2686C' }}>{group.label}</span>
+                                  <span className="text-[0.6875rem] font-semibold" style={{ color: signedMoneyColor(group.total) }}>{formatCurrencyWithLocale(group.total, currency)}</span>
                                 </div>
                                 <div className="space-y-1">
                                   {group.items.map((item, iIdx) => (
                                     <div key={iIdx} className="flex items-center justify-between gap-2">
-                                      <span className="text-[11px] truncate" style={{ color: COLORS.textSecondary }} title={item.label}>{item.label}</span>
-                                      <span className="text-[11px] whitespace-nowrap font-medium" style={{ color: signedMoneyColor(item.amount) }}>{formatCurrencyWithLocale(item.amount, currency)}</span>
+                                      <span className="text-[0.6875rem] truncate" style={{ color: COLORS.textSecondary }} title={item.label}>{item.label}</span>
+                                      <span className="text-[0.6875rem] whitespace-nowrap font-medium" style={{ color: signedMoneyColor(item.amount) }}>{formatCurrencyWithLocale(item.amount, currency)}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -1196,7 +1196,7 @@ const ProfitTable = ({
                             ))}
                           </div>
                         ) : (
-                          <span className="text-[11px]" style={{ color: COLORS.textMuted }}>No expense data</span>
+                          <span className="text-[0.6875rem]" style={{ color: COLORS.textMuted }}>No expense data</span>
                         )}
                       </div>
                     )}
@@ -1221,10 +1221,10 @@ const ProfitTable = ({
             {tableLoading ? (
               <>
                 <Loader2 className="w-8 h-8 animate-spin" style={{ color: COLORS.accent }} />
-                <span style={{ color: COLORS.textSecondary, fontSize: '12px' }}>Loading profitability data…</span>
+                <span style={{ color: COLORS.textSecondary, fontSize: '0.75rem' }}>Loading profitability data…</span>
               </>
             ) : (
-              <span style={{ color: COLORS.textSecondary, fontSize: '12px' }}>No profitability data for the selected date range.</span>
+              <span style={{ color: COLORS.textSecondary, fontSize: '0.75rem' }}>No profitability data for the selected date range.</span>
             )}
           </div>
         </div>
@@ -1240,9 +1240,9 @@ const ProfitTable = ({
             <div className="flex items-center gap-2">
               <Table className="w-4 h-4" style={{ color: '#E5484D' }} />
               <div>
-                <h3 className="m-0 text-[20px] leading-7 font-bold" style={{ color: '#F8FAFC' }}>Product Profitability Analysis</h3>
+                <h3 className="m-0 text-[1.25rem] leading-7 font-bold" style={{ color: '#F8FAFC' }}>Product Profitability Analysis</h3>
                 {isDateRangeSelected && (
-                  <span className="ml-0 mt-0.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
+                  <span className="ml-0 mt-0.5 inline-block px-1.5 py-0.5 rounded text-[0.625rem] font-medium" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }}>
                     <Calendar className="w-2.5 h-2.5 inline mr-1" />
                     {parseLocalDate(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {parseLocalDate(endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </span>
@@ -1287,15 +1287,15 @@ const ProfitTable = ({
                       >
                         {/* Row number */}
                         <td className="px-2 py-2 align-middle text-center">
-                          <span className="text-[14px]" style={{ color: '#6F7887' }}>#{indexOfFirstProduct + index + 1}</span>
+                          <span className="text-[0.875rem]" style={{ color: '#6F7887' }}>#{indexOfFirstProduct + index + 1}</span>
                         </td>
                         <td className="px-3 py-2 align-middle">
                           <div className="min-w-0">
-                            <div className="text-[14px] font-medium leading-relaxed break-words" style={{ color: '#F8FAFC' }} title={product.name}>
+                            <div className="text-[0.875rem] font-medium leading-relaxed break-words" style={{ color: '#F8FAFC' }} title={product.name}>
                               {product.name}
                             </div>
                             {product.isExpandable && (
-                              <div className="text-[12px] mt-0.5" style={{ color: '#F2686C' }}>
+                              <div className="text-[0.75rem] mt-0.5" style={{ color: '#F2686C' }}>
                                 {product.childrenCount} variation{product.childrenCount > 1 ? 's' : ''}
                               </div>
                             )}
@@ -1303,7 +1303,7 @@ const ProfitTable = ({
                         </td>
                         <td className="px-3 py-2 align-middle">
                           <div className="flex flex-col">
-                            <span className={`text-[14px] font-mono px-2 py-1 rounded whitespace-nowrap font-semibold ${
+                            <span className={`text-[0.875rem] font-mono px-2 py-1 rounded whitespace-nowrap font-semibold ${
                               product.isExpandable 
                                 ? '' 
                                 : ''
@@ -1311,17 +1311,17 @@ const ProfitTable = ({
                               {product.asin}
                             </span>
                             {product.isExpandable && (
-                              <span className="text-[13px] mt-0.5 font-medium" style={{ color: '#F2686C' }}>Parent</span>
+                              <span className="text-[0.8125rem] mt-0.5 font-medium" style={{ color: '#F2686C' }}>Parent</span>
                             )}
                           </div>
                         </td>
                         <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                          <div className="text-[14px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.sales, currency)}>
+                          <div className="text-[0.875rem] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.sales, currency)}>
                             {formatCurrencyWithLocale(product.sales, currency)}
                           </div>
                         </td>
                         <td className="px-2 py-2 text-center align-middle">
-                          <span className="text-[14px] font-semibold" style={{ color: '#F8FAFC' }}>{(product.units ?? product.quantity ?? 0).toLocaleString()}</span>
+                          <span className="text-[0.875rem] font-semibold" style={{ color: '#F8FAFC' }}>{(product.units ?? product.quantity ?? 0).toLocaleString()}</span>
                         </td>
                         <td className="px-2 py-2 text-center align-middle">
                           {/* For parents with children: show expand button instead of COGS */}
@@ -1335,26 +1335,26 @@ const ProfitTable = ({
                               {expandedRows.has(product.asin) ? (
                                 <>
                                   <ChevronUp className="w-4 h-4" />
-                                  <span className="text-[13px] font-medium">Collapse</span>
+                                  <span className="text-[0.8125rem] font-medium">Collapse</span>
                                 </>
                               ) : (
                                 <>
                                   <ChevronDown className="w-4 h-4" />
-                                  <span className="text-[13px] font-medium">Expand</span>
+                                  <span className="text-[0.8125rem] font-medium">Expand</span>
                                 </>
                               )}
                             </button>
                           ) : (
                             /* For standalone products: show COGS input */
                             <div className="flex items-center justify-center gap-1">
-                              <span className="text-[14px] font-medium min-w-[20px]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
+                              <span className="text-[0.875rem] font-medium min-w-[20px]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
                               <div className="relative">
                                 <input
                                   type="number"
                                   value={cogsValues[product.asin] || ''}
                                   onChange={(e) => handleCogsChange(product.asin, e.target.value)}
                                   placeholder="0"
-                                  className="w-14 px-2 py-1.5 text-[14px] text-center border rounded focus:outline-none focus:ring-1 transition-all duration-200"
+                                  className="w-14 px-2 py-1.5 text-[0.875rem] text-center border rounded focus:outline-none focus:ring-1 transition-all duration-200"
                                   style={isSaved(product.asin) ? { background: 'rgba(18, 183, 106, 0.1)', borderColor: 'rgba(18, 183, 106, 0.3)', color: '#F8FAFC' } : needsSave(product.asin) ? { background: 'rgba(253, 176, 34, 0.1)', borderColor: 'rgba(253, 176, 34, 0.3)', color: '#F8FAFC' } : { background: '#151922', borderColor: '#2E3542', color: '#F8FAFC' }}
                                   onFocus={(e) => e.target.style.borderColor = '#E5484D'}
                                   onBlur={(e) => e.target.style.borderColor = isSaved(product.asin) ? 'rgba(18, 183, 106, 0.3)' : needsSave(product.asin) ? 'rgba(253, 176, 34, 0.3)' : '#2E3542'}
@@ -1391,24 +1391,24 @@ const ProfitTable = ({
                           )}
                         </td>
                         <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                          <div className="text-[14px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.adSpend, currency)}>
+                          <div className="text-[0.875rem] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.adSpend, currency)}>
                             {formatCurrencyWithLocale(product.adSpend, currency)}
                           </div>
                         </td>
                         <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                          <div className="text-[14px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.amazonFees, currency)}>
+                          <div className="text-[0.875rem] font-semibold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(product.amazonFees, currency)}>
                             {formatCurrencyWithLocale(product.amazonFees, currency)}
                           </div>
                         </td>
                         <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                          <div className={`text-[14px] font-bold whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: product.grossProfit < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(product.grossProfit, currency)}>
+                          <div className={`text-[0.875rem] font-bold whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: product.grossProfit < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(product.grossProfit, currency)}>
                             {formatCurrencyWithLocale(product.grossProfit, currency)}
                           </div>
                         </td>
                         <td className="px-2 py-2 text-center relative align-middle min-w-0 overflow-hidden">
                           {/* For parents: show hint to expand for Net Profit */}
                           {product.isExpandable ? (
-                            <span className="text-[12px] italic" style={{ color: '#6F7887' }}>See children</span>
+                            <span className="text-[0.75rem] italic" style={{ color: '#6F7887' }}>See children</span>
                           ) : (
                             /* For standalone: show Net Profit with COGS blur */
                             <>
@@ -1417,13 +1417,13 @@ const ProfitTable = ({
                                   ? 'filter blur-sm' 
                                   : ''
                               }`}>
-                                <div className={`text-[14px] font-bold whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (!cogsValues[product.asin] || cogsValues[product.asin] === 0) ? '#6F7887' : (product.netProfit < 0 ? '#F2686C' : '#12B76A') }} title={formatCurrencyWithLocale(product.netProfit, currency)}>
+                                <div className={`text-[0.875rem] font-bold whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (!cogsValues[product.asin] || cogsValues[product.asin] === 0) ? '#6F7887' : (product.netProfit < 0 ? '#F2686C' : '#12B76A') }} title={formatCurrencyWithLocale(product.netProfit, currency)}>
                                   {formatCurrencyWithLocale(product.netProfit, currency)}
                                 </div>
                               </div>
                               {(!cogsValues[product.asin] || cogsValues[product.asin] === 0) && (
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                  <span className="text-[12px] font-medium px-1.5 py-0.5 rounded border" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C', borderColor: 'rgba(229, 72, 77, 0.3)' }}>
+                                  <span className="text-[0.75rem] font-medium px-1.5 py-0.5 rounded border" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C', borderColor: 'rgba(229, 72, 77, 0.3)' }}>
                                     +COGS
                                   </span>
                                 </div>
@@ -1446,36 +1446,36 @@ const ProfitTable = ({
                                 </td>
                                 <td className="px-3 py-2 align-middle">
                                   <div className="min-w-0 pl-2">
-                                    <div className="text-[14px] leading-relaxed break-words" style={{ color: '#F8FAFC' }}>
+                                    <div className="text-[0.875rem] leading-relaxed break-words" style={{ color: '#F8FAFC' }}>
                                       {child.name}
                                     </div>
                                   </div>
                                 </td>
                                 <td className="px-3 py-2 align-middle">
                                   <div className="flex flex-col">
-                                    <span className="text-[12px] font-mono px-1.5 py-0.5 rounded whitespace-nowrap" style={{ color: '#E5484D', background: 'rgba(229, 72, 77, 0.2)' }} title={`Child: ${child.asin}`}>
+                                    <span className="text-[0.75rem] font-mono px-1.5 py-0.5 rounded whitespace-nowrap" style={{ color: '#E5484D', background: 'rgba(229, 72, 77, 0.2)' }} title={`Child: ${child.asin}`}>
                                       {child.asin}
                                     </span>
-                                    <span className="text-[12px] mt-0.5" style={{ color: '#E5484D' }}>Child</span>
+                                    <span className="text-[0.75rem] mt-0.5" style={{ color: '#E5484D' }}>Child</span>
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                                  <div className="text-[14px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.sales || 0, currency)}>
+                                  <div className="text-[0.875rem] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.sales || 0, currency)}>
                                     {formatCurrencyWithLocale(child.sales || 0, currency)}
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle">
-                                  <span className="text-[14px]" style={{ color: '#F8FAFC' }}>{child.units?.toLocaleString() || 0}</span>
+                                  <span className="text-[0.875rem]" style={{ color: '#F8FAFC' }}>{child.units?.toLocaleString() || 0}</span>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle">
                                   <div className="flex items-center justify-center gap-1">
-                                    <span className="text-[13px]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
+                                    <span className="text-[0.8125rem]" style={{ color: '#9AA4B2' }}>{cogsCurrencySymbol}</span>
                                     <input
                                       type="number"
                                       value={cogsValues[child.asin] || ''}
                                       onChange={(e) => handleCogsChange(child.asin, e.target.value)}
                                       placeholder="0"
-                                      className="w-12 px-1.5 py-1 text-[13px] text-center border rounded focus:outline-none focus:ring-1"
+                                      className="w-12 px-1.5 py-1 text-[0.8125rem] text-center border rounded focus:outline-none focus:ring-1"
                                       style={isSaved(child.asin) ? { background: 'rgba(18, 183, 106, 0.1)', borderColor: 'rgba(18, 183, 106, 0.3)', color: '#F8FAFC' } : needsSave(child.asin) ? { background: 'rgba(253, 176, 34, 0.1)', borderColor: 'rgba(253, 176, 34, 0.3)', color: '#F8FAFC' } : { background: '#151922', borderColor: '#2E3542', color: '#F8FAFC' }}
                                       onFocus={(e) => e.target.style.borderColor = '#E5484D'}
                                       onBlur={(e) => e.target.style.borderColor = isSaved(child.asin) ? 'rgba(18, 183, 106, 0.3)' : needsSave(child.asin) ? 'rgba(253, 176, 34, 0.3)' : '#2E3542'}
@@ -1501,27 +1501,27 @@ const ProfitTable = ({
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                                  <div className="text-[14px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.adSpend || 0, currency)}>
+                                  <div className="text-[0.875rem] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.adSpend || 0, currency)}>
                                     {formatCurrencyWithLocale(child.adSpend || 0, currency)}
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                                  <div className="text-[14px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.amazonFees || 0, currency)}>
+                                  <div className="text-[0.875rem] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: '#F8FAFC' }} title={formatCurrencyWithLocale(child.amazonFees || 0, currency)}>
                                     {formatCurrencyWithLocale(child.amazonFees || 0, currency)}
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle min-w-0 overflow-hidden">
-                                  <div className={`text-[14px] font-medium whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (child.grossProfit || 0) < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(child.grossProfit || 0, currency)}>
+                                  <div className={`text-[0.875rem] font-medium whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (child.grossProfit || 0) < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(child.grossProfit || 0, currency)}>
                                     {formatCurrencyWithLocale(child.grossProfit || 0, currency)}
                                   </div>
                                 </td>
                                 <td className="px-2 py-2 text-center align-middle relative min-w-0 overflow-hidden">
                                   {cogsValues[child.asin] ? (
-                                    <div className={`text-[14px] font-medium whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (child.netProfit || 0) < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(child.netProfit || 0, currency)}>
+                                    <div className={`text-[0.875rem] font-medium whitespace-nowrap overflow-hidden text-ellipsis`} style={{ color: (child.netProfit || 0) < 0 ? '#F2686C' : '#12B76A' }} title={formatCurrencyWithLocale(child.netProfit || 0, currency)}>
                                       {formatCurrencyWithLocale(child.netProfit || 0, currency)}
                                     </div>
                                   ) : (
-                                    <span className="text-[12px] px-1.5 py-0.5 rounded border" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#E5484D', borderColor: 'rgba(229, 72, 77, 0.3)' }}>
+                                    <span className="text-[0.75rem] px-1.5 py-0.5 rounded border" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#E5484D', borderColor: 'rgba(229, 72, 77, 0.3)' }}>
                                       +COGS
                                     </span>
                                   )}
@@ -1574,8 +1574,8 @@ const ProfitTable = ({
                       <div className="flex flex-col items-center gap-2">
                         <Package className="w-6 h-6" style={{ color: '#6F7887' }} />
                         <div>
-                          <h3 className="text-[14px] font-medium" style={{ color: '#F8FAFC' }}>No profitability data available</h3>
-                          <p className="text-[13px] mt-1" style={{ color: '#9AA4B2' }}>
+                          <h3 className="text-[0.875rem] font-medium" style={{ color: '#F8FAFC' }}>No profitability data available</h3>
+                          <p className="text-[0.8125rem] mt-1" style={{ color: '#9AA4B2' }}>
                             {isDateRangeSelected 
                               ? 'No data found for the selected date range. Try a different date range.' 
                               : 'Data will appear here once products are analyzed'}
@@ -1593,7 +1593,7 @@ const ProfitTable = ({
         {(processedProducts.length > 0 || tableLoading || isLoadingAsinData || (usePhasedLoading && !hasPhasedData)) && (
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 border-t" style={{ background: 'transparent', borderTop: '1px dashed #3A4352' }}>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[14px] font-semibold truncate" style={{ color: '#D5DAE1' }}>
+              <span className="text-[0.875rem] font-semibold truncate" style={{ color: '#D5DAE1' }}>
                 {usePhasedLoading ? (
                   <>Showing Rows {Math.min((currentPage - 1) * productsPerPage + 1, serverTotalParents || serverTotalItems)} to {Math.min(currentPage * productsPerPage, serverTotalParents || serverTotalItems)} of {serverTotalParents || serverTotalItems}</>
                 ) : (
@@ -1601,11 +1601,11 @@ const ProfitTable = ({
                 )}
               </span>
               {usePhasedLoading && serverTotalChildren > 0 && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded shrink-0" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }} title={`${serverTotalChildren} children`}>
+                <span className="text-[0.625rem] px-1.5 py-0.5 rounded shrink-0" style={{ background: 'rgba(229, 72, 77, 0.2)', color: '#F2686C' }} title={`${serverTotalChildren} children`}>
                   +{serverTotalChildren}
                 </span>
               )}
-              <span className="text-[10px] shrink-0" style={{ color: '#6F7887' }}>
+              <span className="text-[0.625rem] shrink-0" style={{ color: '#6F7887' }}>
                 {productsPerPage}/page
               </span>
             </div>
@@ -1644,7 +1644,7 @@ const ProfitTable = ({
                       <button
                         key={1}
                         onClick={() => setCurrentPage(1)}
-                        className="w-8 h-8 text-[14px] font-medium rounded-lg transition-colors"
+                        className="w-8 h-8 text-[0.875rem] font-medium rounded-lg transition-colors"
                         style={{ background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
                         onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'}
                         onMouseLeave={(e) => e.target.style.borderColor = 'transparent'}
@@ -1666,8 +1666,8 @@ const ProfitTable = ({
                         key={i}
                         onClick={() => setCurrentPage(i)}
                         disabled={false}
-                        className="w-8 h-8 text-[14px] font-medium rounded-lg transition-colors"
-                        style={currentPage === i ? { background: '#E5484D', color: 'white', border: '1px solid #E5484D', borderRadius: '0.65rem' } : { background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
+                        className="w-8 h-8 text-[0.875rem] font-medium rounded-lg transition-colors"
+                        style={currentPage === i ? { background: '#E5484D', color: 'white', border: '1px solid #E5484D', borderRadius: '0.5281rem' } : { background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
                         onMouseEnter={(e) => currentPage !== i && (e.target.style.borderColor = '#E5484D')}
                         onMouseLeave={(e) => currentPage !== i && (e.target.style.borderColor = 'transparent')}
                       >
@@ -1688,7 +1688,7 @@ const ProfitTable = ({
                         key={totalPages}
                         onClick={() => setCurrentPage(totalPages)}
                         disabled={false}
-                        className="w-8 h-8 text-[14px] font-medium rounded-lg transition-colors"
+                        className="w-8 h-8 text-[0.875rem] font-medium rounded-lg transition-colors"
                         style={{ background: 'transparent', border: '1px solid transparent', color: '#9AA4B2' }}
                         onMouseEnter={(e) => e.target.style.borderColor = '#E5484D'}
                         onMouseLeave={(e) => e.target.style.borderColor = 'transparent'}

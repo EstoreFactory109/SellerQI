@@ -91,13 +91,13 @@ function StageDot({ stage, isLast }) {
                 />
             </div>
             <div className="mt-1.5 text-center px-0.5 w-full">
-                <div className="text-[10px] font-medium truncate" style={{ color: style.color }}>
+                <div className="text-[0.625rem] font-medium truncate" style={{ color: style.color }}>
                     {shortPhase(stage.phase)}
                 </div>
                 {/* Elapsed is the point — see the design note at the top of this file. */}
-                {elapsed && <div className="text-[10px] text-gray-400 tabular-nums">{elapsed}</div>}
+                {elapsed && <div className="text-[0.625rem] text-gray-400 tabular-nums">{elapsed}</div>}
                 {stage.pollCount > 0 && (
-                    <div className="text-[9px] text-gray-500">{stage.pollCount} poll{stage.pollCount === 1 ? '' : 's'}</div>
+                    <div className="text-[0.5625rem] text-gray-500">{stage.pollCount} poll{stage.pollCount === 1 ? '' : 's'}</div>
                 )}
             </div>
         </div>
@@ -135,7 +135,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
                         <h3 className="text-sm font-semibold text-gray-100">Pipeline progress</h3>
                         {overallStatus && (
                             <span
-                                className="text-[10px] px-1.5 py-0.5 rounded border"
+                                className="text-[0.625rem] px-1.5 py-0.5 rounded border"
                                 style={{
                                     color: (STATE_STYLE[overallStatus] || STATE_STYLE.pending).color,
                                     backgroundColor: (STATE_STYLE[overallStatus] || STATE_STYLE.pending).bg,
@@ -146,7 +146,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
                             </span>
                         )}
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">
+                    <div className="text-[0.6875rem] text-gray-400 mt-0.5">
                         {runStartedAt ? `started ${stampLabel(runStartedAt)}` : 'no run recorded'}
                         {dataRange?.endDate ? ` · through ${dataRange.endDate}` : ''}
                         {` · ${completedCount}/${totalCount} stages`}
@@ -155,7 +155,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
                 {onRefresh && (
                     <button
                         onClick={onRefresh}
-                        className="text-[11px] px-2 py-1 rounded border border-[#2E3542] text-gray-300 hover:border-blue-500/50 transition-colors shrink-0"
+                        className="text-[0.6875rem] px-2 py-1 rounded border border-[#2E3542] text-gray-300 hover:border-blue-500/50 transition-colors shrink-0"
                     >
                         Refresh
                     </button>
@@ -178,7 +178,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             {/* The line that answers "stuck or just slow?" without opening a database. */}
             {active && (active.state === 'running' || active.state === 'stalled') && (
                 <div
-                    className="mt-3 text-[11px] px-2.5 py-1.5 rounded border"
+                    className="mt-3 text-[0.6875rem] px-2.5 py-1.5 rounded border"
                     style={{
                         color: STATE_STYLE[active.state].color,
                         backgroundColor: STATE_STYLE[active.state].bg,
@@ -200,7 +200,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             {failed.map((f) => (
                 <div
                     key={f.phase}
-                    className="mt-2 text-[11px] px-2.5 py-1.5 rounded border break-words"
+                    className="mt-2 text-[0.6875rem] px-2.5 py-1.5 rounded border break-words"
                     style={{ color: STATE_STYLE.failed.color, backgroundColor: STATE_STYLE.failed.bg, borderColor: STATE_STYLE.failed.border }}
                 >
                     <span className="font-medium">{shortPhase(f.phase)}</span> failed
@@ -209,7 +209,7 @@ export default function PipelineProgress({ data, loading, error, onRefresh }) {
             ))}
 
             {stalled && (
-                <div className="mt-2 text-[10px] text-gray-500">
+                <div className="mt-2 text-[0.625rem] text-gray-500">
                     A stalled stage is still marked running but has stopped reporting. It is not necessarily dead —
                     check the worker before intervening.
                 </div>

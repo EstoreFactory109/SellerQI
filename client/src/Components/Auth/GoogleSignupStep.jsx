@@ -109,7 +109,7 @@ const GoogleSignupStep = ({ profile, onSubmit, onCancel, loading, error }) => {
               {loading ? 'Creating your account…' : 'Create my account'}
             </button>
 
-            <p className="text-[11px] text-[#6F7887] text-center mt-4">
+            <p className="text-[0.6875rem] text-[#6F7887] text-center mt-4">
               Running an agency?{' '}
               <Link to="/agency-sign-up" className="text-[#F2686C] hover:underline">
                 Use agency sign-up

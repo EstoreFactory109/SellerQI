@@ -20,41 +20,41 @@ const DetailRow = ({ sub }) => (
     <td colSpan={7} className="px-4 py-4" style={{ background: '#1B202A' }}>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-3 text-sm">
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Billing period</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Billing period</p>
           <p className="text-gray-300">{formatDate(sub.currentPeriodStart)} → {formatDate(sub.currentPeriodEnd)}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Payment status</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Payment status</p>
           <p className="text-gray-300">{sub.paymentStatus || '—'}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Last payment</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Last payment</p>
           <p className="text-gray-300">{formatDate(sub.lastPaymentDate)}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Next billing</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Next billing</p>
           <p className="text-gray-300">{formatDate(sub.nextBillingDate)}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Trial</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Trial</p>
           <p className="text-gray-300">{sub.hasTrial ? (sub.trialEndsAt ? `Until ${formatDate(sub.trialEndsAt)}` : 'Yes') : '—'}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Cancel at period end</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Cancel at period end</p>
           <p className="text-gray-300">{sub.cancelAtPeriodEnd ? 'Yes' : 'No'}</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Subscription ID</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Subscription ID</p>
           <p className="text-gray-400 font-mono text-xs truncate max-w-[180px]" title={sub.stripeSubscriptionId || sub.razorpaySubscriptionId || ''}>
             {sub.stripeSubscriptionId || sub.razorpaySubscriptionId || '—'}
           </p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Payment history</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Payment history</p>
           <p className="text-gray-300">{Array.isArray(sub.paymentHistory) ? sub.paymentHistory.length : 0} payments</p>
         </div>
         <div>
-          <p className="text-gray-400 text-[13px] font-semibold mb-0.5">Updated</p>
+          <p className="text-gray-400 text-[0.8125rem] font-semibold mb-0.5">Updated</p>
           <p className="text-gray-300">{formatDateTime(sub.updatedAt)}</p>
         </div>
       </div>
@@ -114,10 +114,10 @@ const AdminSubscription = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {data.summary?.map((s) => (
               <div key={s._id} className="rounded-lg px-4 py-3 transition-colors hover:border-[#4A5363]" style={{ border: '1px dashed #3A4352', background: '#1B202A' }}>
-                <p className="text-[22px] font-bold tabular-nums text-gray-50">{s.total}</p>
-                <p className="text-[13px] font-semibold text-gray-300 mt-0.5">{s._id}</p>
+                <p className="text-[1.375rem] font-bold tabular-nums text-gray-50">{s.total}</p>
+                <p className="text-[0.8125rem] font-semibold text-gray-300 mt-0.5">{s._id}</p>
                 {s.byStatus?.length > 0 && (
-                  <p className="text-[13px] text-gray-500 mt-1 pt-1 truncate" style={{ borderTop: '1px dashed #3A4352' }} title={s.byStatus.map((b) => `${formatStatusLabel(b.status)}: ${b.count}`).join(', ')}>
+                  <p className="text-[0.8125rem] text-gray-500 mt-1 pt-1 truncate" style={{ borderTop: '1px dashed #3A4352' }} title={s.byStatus.map((b) => `${formatStatusLabel(b.status)}: ${b.count}`).join(', ')}>
                     {s.byStatus.map((b) => `${formatStatusLabel(b.status)}: ${b.count}`).join(', ')}
                   </p>
                 )}
@@ -127,7 +127,7 @@ const AdminSubscription = () => {
 
           {/* Filters */}
           <div className="bb-con-filters !mb-0">
-            <span className="text-[14px] font-semibold text-gray-400 mr-1">Filters:</span>
+            <span className="text-[0.875rem] font-semibold text-gray-400 mr-1">Filters:</span>
             <select
               value={planFilter}
               onChange={(e) => { setPlanFilter(e.target.value); setPage(1); }}

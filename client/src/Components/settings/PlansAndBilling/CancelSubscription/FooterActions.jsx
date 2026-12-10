@@ -12,7 +12,7 @@ export default function FooterActions({ leftLabel, onLeft, rightLabel, onRight, 
         <button
           type="button"
           onClick={onLeft}
-          className="bbs-btn bbs-btn-gray flex-1" style={{ padding: '11px 16px', fontSize: 14 }}
+          className="bbs-btn bbs-btn-gray flex-1" style={{ padding: '11px 16px', fontSize: '0.875rem' }}
         >
           {leftLabel}
         </button>
@@ -21,7 +21,7 @@ export default function FooterActions({ leftLabel, onLeft, rightLabel, onRight, 
         type="button"
         onClick={onRight}
         disabled={rightDisabled || rightLoading}
-        className={`flex-1 py-2.5 px-4 rounded-lg text-[14px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${rightClasses}`}
+        className={`flex-1 py-2.5 px-4 rounded-lg text-[0.875rem] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${rightClasses}`}
       >
         {rightLoading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
         {rightLabel}

@@ -7,7 +7,7 @@ import { COLORS } from './tokens.js';
  */
 const SectionBox = ({ children, className = '', as: Tag = 'section', ...rest }) => (
   <Tag
-    className={`rounded-[14px] border p-4 md:p-5 ${className}`}
+    className={`rounded-[12.6px] border p-4 md:p-5 ${className}`}
     style={{ background: COLORS.surface, borderColor: COLORS.border }}
     {...rest}
   >

@@ -141,7 +141,7 @@ const Avatar = ({ subject }) => {
     const tint = tintFor(subject || '');
     return (
         <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold"
             style={{ background: tint.bg, color: tint.color }}
         >
             {initialsOf(subject)}
@@ -390,7 +390,7 @@ const Messages = () => {
                             <button
                                 type="button"
                                 onClick={() => setTicketOpen(true)}
-                                className="rounded-md px-2.5 py-1 text-[11.5px] font-semibold transition-opacity hover:opacity-90"
+                                className="rounded-md px-2.5 py-1 text-[0.7188rem] font-semibold transition-opacity hover:opacity-90"
                                 style={{ background: PALETTE.good, color: PALETTE.bg }}
                             >
                                 + Raise a ticket
@@ -403,7 +403,7 @@ const Messages = () => {
                             channel.
                         */}
                         {inboxAddress && (
-                            <p className="mt-1 text-[11px]" style={{ color: PALETTE.textTertiary }}>
+                            <p className="mt-1 text-[0.6875rem]" style={{ color: PALETTE.textTertiary }}>
                                 Or email {inboxAddress} — both arrive in the same place
                             </p>
                         )}
@@ -419,7 +419,7 @@ const Messages = () => {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search conversations"
-                                className="w-full bg-transparent text-[13px] focus:outline-none"
+                                className="w-full bg-transparent text-[0.8125rem] focus:outline-none"
                                 style={{ color: PALETTE.textPrimary }}
                             />
                         </div>
@@ -456,14 +456,14 @@ const Messages = () => {
                                     <span className="min-w-0 flex-1">
                                         <span className="flex items-baseline gap-2">
                                             <span
-                                                className="min-w-0 flex-1 truncate text-[13.5px] font-medium"
+                                                className="min-w-0 flex-1 truncate text-[0.8438rem] font-medium"
                                                 style={{ color: PALETTE.textPrimary }}
                                                 title={thread.subject}
                                             >
                                                 {thread.subject || '(no subject)'}
                                             </span>
                                             <span
-                                                className="shrink-0 text-[11px]"
+                                                className="shrink-0 text-[0.6875rem]"
                                                 style={{ color: thread.unread ? PALETTE.good : PALETTE.textTertiary }}
                                             >
                                                 {listTime(thread.lastMessageAt)}
@@ -475,7 +475,7 @@ const Messages = () => {
                                                 their own message, exactly as the bubble tick does. */}
                                             <ClientReceipt seen={thread.lastSeenByTeam} />
                                             <span
-                                                className="shrink-0 truncate rounded px-1.5 py-0.5 text-[10.5px] font-medium"
+                                                className="shrink-0 truncate rounded px-1.5 py-0.5 text-[0.6563rem] font-medium"
                                                 style={{ background: pill.bg, color: pill.color }}
                                             >
                                                 {thread.status}
@@ -484,7 +484,7 @@ const Messages = () => {
                                                 /* The count is UNREAD, not total — a "5" here on a
                                                    thread with one new message would be a lie. */
                                                 <span
-                                                    className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                                                    className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold"
                                                     style={{ background: PALETTE.good, color: PALETTE.bg }}
                                                 >
                                                     {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
@@ -529,22 +529,22 @@ const Messages = () => {
                                 <button
                                     type="button"
                                     onClick={() => { openIdRef.current = null; setOpenId(null); setConversation(null); }}
-                                    className="-ml-1 shrink-0 rounded-lg px-1.5 py-1 text-[16px] leading-none md:hidden"
+                                    className="-ml-1 shrink-0 rounded-lg px-1.5 py-1 text-[1rem] leading-none md:hidden"
                                     style={{ color: PALETTE.textTertiary }}
                                     aria-label="Back to conversations"
                                 >
                                     ←
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-[14px] font-semibold" style={{ color: PALETTE.textPrimary }}>
+                                    <p className="truncate text-[0.875rem] font-semibold" style={{ color: PALETTE.textPrimary }}>
                                         {open.subject || '(no subject)'}
                                     </p>
-                                    <p className="text-[11.5px]" style={{ color: PALETTE.textTertiary }}>
+                                    <p className="text-[0.7188rem]" style={{ color: PALETTE.textTertiary }}>
                                         {open.messageCount} message{open.messageCount === 1 ? '' : 's'}
                                     </p>
                                 </div>
                                 <span
-                                    className="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium"
+                                    className="shrink-0 rounded px-2 py-0.5 text-[0.6875rem] font-medium"
                                     style={STATUS_PILL[open.status]
                                         ? { background: STATUS_PILL[open.status].bg, color: STATUS_PILL[open.status].color }
                                         : undefined}
@@ -552,7 +552,7 @@ const Messages = () => {
                                     {open.status}
                                 </span>
                                 {pollStale && !pollSessionExpired && (
-                                    <span className="flex shrink-0 items-center gap-1.5 text-[11px]" style={{ color: PALETTE.textTertiary }}>
+                                    <span className="flex shrink-0 items-center gap-1.5 text-[0.6875rem]" style={{ color: PALETTE.textTertiary }}>
                                         <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: PALETTE.amberValue }} />
                                         Reconnecting…
                                     </span>
@@ -567,7 +567,7 @@ const Messages = () => {
                                     <div key={group.key} className="space-y-1">
                                         <div className="flex justify-center py-3">
                                             <span
-                                                className="rounded px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-wide"
+                                                className="rounded px-2.5 py-1 text-[0.6563rem] font-medium uppercase tracking-wide"
                                                 style={{ background: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary }}
                                             >
                                                 {group.day}
@@ -579,7 +579,7 @@ const Messages = () => {
                                             return (
                                                 <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                                                     <div
-                                                        className={`max-w-[85%] rounded-lg px-3 py-2 text-[13.5px] leading-[1.5] sm:max-w-[68%] ${
+                                                        className={`max-w-[85%] rounded-lg px-3 py-2 text-[0.8438rem] leading-[1.5] sm:max-w-[68%] ${
                                                             mine ? 'rounded-tr-sm' : 'rounded-tl-sm'
                                                         }`}
                                                         style={{
@@ -589,7 +589,7 @@ const Messages = () => {
                                                     >
                                                         {/* "eStore Factory", never a person. */}
                                                         {!mine && (
-                                                            <p className="mb-1 text-[10.5px] font-semibold" style={{ color: PALETTE.textTertiary }}>
+                                                            <p className="mb-1 text-[0.6563rem] font-semibold" style={{ color: PALETTE.textTertiary }}>
                                                                 {message.author}
                                                             </p>
                                                         )}
@@ -602,7 +602,7 @@ const Messages = () => {
                                                                         key={file.id || `${file.name}-${i}`}
                                                                         type="button"
                                                                         onClick={() => downloadFile(`/api/pagewise/esf/messages/${open.id}/attachments/${message.id}/${i}`, file.name)}
-                                                                        className="rounded px-2 py-1 text-[11px] underline-offset-2 hover:underline"
+                                                                        className="rounded px-2 py-1 text-[0.6875rem] underline-offset-2 hover:underline"
                                                                         style={{ background: 'rgba(0,0,0,.25)', color: PALETTE.textSecondary }}
                                                                     >
                                                                         {file.name || 'Attachment'}
@@ -612,7 +612,7 @@ const Messages = () => {
                                                         )}
 
                                                         <span
-                                                            className="mt-1 flex items-center justify-end gap-1.5 text-[10.5px]"
+                                                            className="mt-1 flex items-center justify-end gap-1.5 text-[0.6563rem]"
                                                             style={{ color: PALETTE.textTertiary }}
                                                         >
                                                             {bubbleTime(message.sentAt)}
@@ -667,7 +667,7 @@ const Messages = () => {
                                             }
                                         }}
                                         placeholder="Write a reply…"
-                                        className="w-full resize-none bg-transparent py-1 text-[13.5px] leading-relaxed focus:outline-none disabled:opacity-50"
+                                        className="w-full resize-none bg-transparent py-1 text-[0.8438rem] leading-relaxed focus:outline-none disabled:opacity-50"
                                         style={{ color: PALETTE.textPrimary }}
                                     />
                                     <button
@@ -689,7 +689,7 @@ const Messages = () => {
                                     second raw copy for the client would re-create the
                                     unredacted field this design removed on purpose.
                                 */}
-                                <p className="mt-1.5 px-1 text-[10.5px]" style={{ color: PALETTE.textTertiary }}>
+                                <p className="mt-1.5 px-1 text-[0.6563rem]" style={{ color: PALETTE.textTertiary }}>
                                     Contact details are removed from messages on both sides, so some of your
                                     own wording may appear shortened here.
                                 </p>
@@ -713,15 +713,15 @@ const Messages = () => {
                         // backdrop and closes the dialog mid-sentence.
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-[15px] font-semibold" style={{ color: PALETTE.textPrimary }}>
+                        <h3 className="text-[0.9375rem] font-semibold" style={{ color: PALETTE.textPrimary }}>
                             Raise a ticket
                         </h3>
-                        <p className="mt-1 text-[11.5px]" style={{ color: PALETTE.textTertiary }}>
+                        <p className="mt-1 text-[0.7188rem]" style={{ color: PALETTE.textTertiary }}>
                             This starts a conversation with your account team. It stays open until
                             they resolve it, and you can keep replying in the meantime.
                         </p>
 
-                        <label className="mt-4 block text-[11.5px] font-medium" style={{ color: PALETTE.textSecondary }}>
+                        <label className="mt-4 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
                             Subject
                         </label>
                         <input
@@ -730,11 +730,11 @@ const Messages = () => {
                             maxLength={150}
                             onChange={(e) => setTicketSubject(e.target.value)}
                             placeholder="Short summary of the issue"
-                            className="mt-1 w-full rounded-lg px-3 py-2 text-[13.5px] focus:outline-none disabled:opacity-50"
+                            className="mt-1 w-full rounded-lg px-3 py-2 text-[0.8438rem] focus:outline-none disabled:opacity-50"
                             style={{ background: 'rgba(255,255,255,.05)', color: PALETTE.textPrimary }}
                         />
 
-                        <label className="mt-3 block text-[11.5px] font-medium" style={{ color: PALETTE.textSecondary }}>
+                        <label className="mt-3 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
                             What is happening?
                         </label>
                         <textarea
@@ -743,11 +743,11 @@ const Messages = () => {
                             disabled={raising}
                             onChange={(e) => setTicketBody(e.target.value)}
                             placeholder="Describe the issue. Include ASINs or order IDs if they help."
-                            className="mt-1 w-full resize-none rounded-lg px-3 py-2 text-[13.5px] leading-relaxed focus:outline-none disabled:opacity-50"
+                            className="mt-1 w-full resize-none rounded-lg px-3 py-2 text-[0.8438rem] leading-relaxed focus:outline-none disabled:opacity-50"
                             style={{ background: 'rgba(255,255,255,.05)', color: PALETTE.textPrimary }}
                         />
 
-                        <label className="mt-3 block text-[11.5px] font-medium" style={{ color: PALETTE.textSecondary }}>
+                        <label className="mt-3 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
                             Attachments (optional)
                         </label>
                         <div className="mt-1">
@@ -765,7 +765,7 @@ const Messages = () => {
                             Finding that out afterwards, having waited for a call, would be
                             considerably worse.
                         */}
-                        <p className="mt-2 text-[10.5px]" style={{ color: PALETTE.textTertiary }}>
+                        <p className="mt-2 text-[0.6563rem]" style={{ color: PALETTE.textTertiary }}>
                             Contact details are removed automatically — your team will reply in this
                             conversation and by email.
                         </p>
@@ -775,7 +775,7 @@ const Messages = () => {
                                 type="button"
                                 disabled={raising}
                                 onClick={() => setTicketOpen(false)}
-                                className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium disabled:opacity-50"
+                                className="rounded-lg px-3 py-1.5 text-[0.7813rem] font-medium disabled:opacity-50"
                                 style={{ color: PALETTE.textSecondary }}
                             >
                                 Cancel
@@ -784,7 +784,7 @@ const Messages = () => {
                                 type="button"
                                 onClick={raiseTicket}
                                 disabled={raising || !ticketSubject.trim() || !ticketBody.trim()}
-                                className="rounded-lg px-4 py-1.5 text-[12.5px] font-semibold transition-opacity disabled:opacity-30"
+                                className="rounded-lg px-4 py-1.5 text-[0.7813rem] font-semibold transition-opacity disabled:opacity-30"
                                 style={{ background: PALETTE.good, color: PALETTE.bg }}
                             >
                                 {raising ? 'Sending…' : 'Raise ticket'}

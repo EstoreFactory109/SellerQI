@@ -566,13 +566,13 @@ const RankingIssuesTable = ({ product }) => {
                 <div className="flex items-center justify-between px-2 py-2 border-b border-[#2E3542] bg-[#0E1116]">
                     <p className="text-xs font-semibold text-gray-300">Ranking Issues</p>
                     {allIssuesFixed ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-[0.6875rem] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
                             <CheckCircle className="w-3 h-3" />
                             Applied
                         </span>
                     ) : (
                         <button
-                            className="inline-flex items-center px-3 py-1.5 rounded text-[11px] font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center px-3 py-1.5 rounded text-[0.6875rem] font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={handleOpenFixModalForFirstIssue}
                             disabled={errors.length === 0}
                         >
@@ -595,7 +595,7 @@ const RankingIssuesTable = ({ product }) => {
                                     <div className="flex items-center gap-1.5">
                                         <span>{error.issueHeading}</span>
                                         {error.isFixed && (
-                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[0.625rem] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
                                                 <CheckCircle className="w-2.5 h-2.5" />
                                                 Fixed
                                             </span>
@@ -1107,7 +1107,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const value = percentChange !== null && percentChange !== undefined ? percentChange : delta;
     
     if (value === null || value === undefined) {
-        return <span className="text-[9px] text-gray-500">New</span>;
+        return <span className="text-[0.5625rem] text-gray-500">New</span>;
     }
     
     const isPositive = value > 0;
@@ -1130,7 +1130,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const prefix = isPositive ? '+' : isNegative ? '-' : '';
     
     return (
-        <span className={`inline-flex items-center text-[9px] ${colorClass}`}>
+        <span className={`inline-flex items-center text-[0.5625rem] ${colorClass}`}>
             {isPositive && <ArrowUpRight className="w-2 h-2" />}
             {isNegative && <ArrowDownRight className="w-2 h-2" />}
             {isNeutral && <Minus className="w-2 h-2" />}
@@ -1767,7 +1767,7 @@ const IssuesByProduct = () => {
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="grid grid-cols-4 gap-2 flex-1 text-xs">
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                            <span className="text-gray-400 text-[10px]">Sessions</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Sessions</span>
                                                             <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
                                                                 <ChangeIndicator 
@@ -1777,7 +1777,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                            <span className="text-gray-400 text-[10px]">Conv %</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Conv %</span>
                                                             <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-green-400' : product.performance.conversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'}`}>
                                                                 {product.performance.conversionRate?.toFixed(1) || 0}%
                                                             </span>
@@ -1789,7 +1789,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                            <span className="text-gray-400 text-[10px]">Sales</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">Sales</span>
                                                             <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
                                                                 <ChangeIndicator 
@@ -1799,7 +1799,7 @@ const IssuesByProduct = () => {
                                                             )}
                                                         </div>
                                                         <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                            <span className="text-gray-400 text-[10px]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
+                                                            <span className="text-gray-400 text-[0.625rem]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
                                                             {product.performance.hasPPC ? (
                                                                 <>
                                                                     <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-green-400' : product.performance.acos <= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
@@ -1820,7 +1820,7 @@ const IssuesByProduct = () => {
                                                         </div>
                                                     </div>
                                                     {product.primaryRecommendation && (
-                                                        <div className={`px-2 py-1 rounded text-[10px] font-semibold whitespace-nowrap ${
+                                                        <div className={`px-2 py-1 rounded text-[0.625rem] font-semibold whitespace-nowrap ${
                                                             product.primaryRecommendation.type === 'add_ppc' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
                                                             product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' :
                                                             product.primaryRecommendation.type === 'fix_listing' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :

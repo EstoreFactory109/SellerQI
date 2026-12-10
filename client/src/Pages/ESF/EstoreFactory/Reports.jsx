@@ -153,7 +153,7 @@ const DeltaCaption = ({ stat }) => {
     const suffix = stat.deltaFormat === 'percent' ? '%' : stat.deltaFormat === 'points' ? ' pts' : '';
     return (
         <span
-            className="text-[10.5px] whitespace-nowrap"
+            className="text-[0.6563rem] whitespace-nowrap"
             style={{ color: unchanged ? PALETTE.textMuted : improved ? PALETTE.good : PALETTE.amberValue }}
         >
             {unchanged ? '- no change' : `${stat.delta > 0 ? '▲' : '▼'} ${Math.abs(stat.delta)}${suffix}`}
@@ -163,9 +163,9 @@ const DeltaCaption = ({ stat }) => {
 
 const Stat = ({ stat, currency }) => (
     <div className="flex flex-col gap-1 flex-none min-w-[86px]">
-        <span className="text-[10.5px] tracking-[.04em] uppercase whitespace-nowrap" style={{ color: PALETTE.textMuted }}>{stat.label}</span>
+        <span className="text-[0.6563rem] tracking-[.04em] uppercase whitespace-nowrap" style={{ color: PALETTE.textMuted }}>{stat.label}</span>
         <span
-            className="text-[18px] font-semibold tracking-[-0.02em] tabular-nums leading-none"
+            className="text-[1.125rem] font-semibold tracking-[-0.02em] tabular-nums leading-none"
             style={{ color: stat.tone ? TONE_COLOR[stat.tone] : PALETTE.textPrimary }}
         >
             {formatValue(stat.value, stat.format, currency)}
@@ -242,7 +242,7 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
         if (!report.summary?.emptyMessage) return null;
         return (
             <p
-                className="m-0 text-[13px] rounded-md"
+                className="m-0 text-[0.8125rem] rounded-md"
                 style={{ color: PALETTE.good, background: 'rgba(18, 183, 106,.08)', padding: '12px 14px' }}
             >
                 {report.summary.emptyMessage}
@@ -261,7 +261,7 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
                 className="w-full overflow-auto flex-1 min-h-0 esf-scroll"
                 style={{ opacity: loading ? 0.45 : 1, transition: 'opacity .15s ease' }}
             >
-                <table className="w-full border-collapse text-[12px] min-w-[460px]">
+                <table className="w-full border-collapse text-[0.75rem] min-w-[460px]">
                     <thead>
                         <tr>
                             {columns.map((column) => (
@@ -296,7 +296,7 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
             </div>
 
             <div className="flex items-center gap-3 flex-wrap flex-none">
-                <span className="flex-1 text-[11px]" style={{ color: PALETTE.textDim }}>
+                <span className="flex-1 text-[0.6875rem]" style={{ color: PALETTE.textDim }}>
                     {failed
                         ? 'Could not load that page.'
                         : `${from.toLocaleString()}–${to.toLocaleString()} of ${totalRows.toLocaleString()} rows`}
@@ -335,7 +335,7 @@ const PagerButton = ({ onClick, disabled, children }) => (
 /** What the top panel shows before any data has loaded — same shape as the real one. */
 const PanelSkeleton = () => (
     <section
-        className="rounded-[0.85rem] animate-pulse flex flex-col md:flex-row gap-7"
+        className="rounded-[0.6906rem] animate-pulse flex flex-col md:flex-row gap-7"
         style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
     >
         <div
@@ -443,13 +443,13 @@ const ScaledDocument = ({ children }) => {
 /** The All Marketplaces comparison, cells already formatted in each market's currency. */
 const ComparisonTable = ({ comparison }) => (
     <div className="overflow-x-auto esf-scroll flex-none">
-        <table className="w-full border-collapse text-[12px] min-w-[460px]">
+        <table className="w-full border-collapse text-[0.75rem] min-w-[460px]">
             <thead>
                 <tr>
                     {comparison.columns.map((column, i) => (
                         <th
                             key={column.key}
-                            className="text-[10.5px] font-semibold tracking-[.04em] uppercase whitespace-nowrap px-2 py-[7px]"
+                            className="text-[0.6563rem] font-semibold tracking-[.04em] uppercase whitespace-nowrap px-2 py-[7px]"
                             style={{ color: PALETTE.textMuted, borderBottom: `1px solid ${PALETTE.border}`, textAlign: i === 0 ? 'left' : 'right' }}
                         >
                             {column.label}
@@ -483,11 +483,11 @@ const ComparisonTable = ({ comparison }) => (
 const MarketplaceBlock = ({ reportKey, section }) => (
     <div className="flex flex-col gap-2 flex-none">
         <div className="flex items-baseline gap-2">
-            <span className="text-[13px] font-semibold" style={{ color: PALETTE.textPrimary }}>Amazon {section.marketplace.country}</span>
-            <span className="text-[11.5px]" style={{ color: PALETTE.textMuted }}>{section.available ? section.date : 'No data yet'}</span>
+            <span className="text-[0.8125rem] font-semibold" style={{ color: PALETTE.textPrimary }}>Amazon {section.marketplace.country}</span>
+            <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>{section.available ? section.date : 'No data yet'}</span>
         </div>
         {!section.available ? (
-            <p className="m-0 text-[12px]" style={{ color: PALETTE.textMuted }}>{section.reason}</p>
+            <p className="m-0 text-[0.75rem]" style={{ color: PALETTE.textMuted }}>{section.reason}</p>
         ) : (
             <>
                 {section.summary?.stats?.length > 0 && (
@@ -514,13 +514,13 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
     if (!report) {
         return (
             <section
-                className="rounded-[0.85rem] flex flex-col gap-2"
+                className="rounded-[0.6906rem] flex flex-col gap-2"
                 style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
             >
-                <h2 className="m-0 text-[1.3rem] font-bold" style={{ color: PALETTE.textBody }}>
+                <h2 className="m-0 text-[1.0563rem] font-bold" style={{ color: PALETTE.textBody }}>
                     {failed ? 'Reports are unavailable right now' : 'No report has data yet'}
                 </h2>
-                <p className="m-0 text-[13px] leading-[1.6] max-w-[620px]" style={{ color: PALETTE.textMuted }}>
+                <p className="m-0 text-[0.8125rem] leading-[1.6] max-w-[620px]" style={{ color: PALETTE.textMuted }}>
                     {failed
                         // The server's own words when it gave any, rather than a guess. The
                         // generic line told a client with no marketplace to refresh, which
@@ -540,7 +540,7 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
 
     return (
         <section
-            className="rounded-[0.85rem] flex flex-col md:flex-row gap-7"
+            className="rounded-[0.6906rem] flex flex-col md:flex-row gap-7"
             style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: 24 }}
         >
             {/* Left: the document as it will be sent, as a scrollable thumbnail. */}
@@ -548,7 +548,7 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
                 <ScaledDocument>
                     <ReportDocumentPreview report={report} marketplace={marketplace} currency={reportCurrency} />
                 </ScaledDocument>
-                <span className="text-[10.5px] tracking-[.04em]" style={{ color: PALETTE.textFaint, fontFamily: 'ui-monospace, Menlo, monospace' }}>
+                <span className="text-[0.6563rem] tracking-[.04em]" style={{ color: PALETTE.textFaint, fontFamily: 'ui-monospace, Menlo, monospace' }}>
                     report preview &middot; scroll to read
                 </span>
             </div>
@@ -564,21 +564,21 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
                 <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-[10px] flex-wrap">
                         <span
-                            className="text-[10px] font-bold tracking-[.05em] rounded px-1.5 py-[3px]"
+                            className="text-[0.625rem] font-bold tracking-[.05em] rounded px-1.5 py-[3px]"
                             style={{ color: PALETTE.textTertiary, border: `1px solid ${PALETTE.borderHover}` }}
                         >
                             {report.cadence}
                         </span>
-                        <span className="text-[12px]" style={{ color: PALETTE.textSecondary }}>{report.date}</span>
+                        <span className="text-[0.75rem]" style={{ color: PALETTE.textSecondary }}>{report.date}</span>
                     </div>
-                    <h2 className="m-0 text-[19px] font-bold tracking-[-0.02em] leading-tight">{report.name}</h2>
+                    <h2 className="m-0 text-[1.1875rem] font-bold tracking-[-0.02em] leading-tight">{report.name}</h2>
                     {multi ? (
-                        <span className="text-[12.5px]" style={{ color: PALETTE.textTertiary }}>
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textTertiary }}>
                             All {report.sections.length} marketplaces · led by Amazon {report.marketplace?.country}
                             {report.isPrimary ? ' (primary)' : ''}
                         </span>
                     ) : report.summary?.headline && (
-                        <span className="text-[12.5px]" style={{ color: PALETTE.textTertiary }}>{report.summary.headline}</span>
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textTertiary }}>{report.summary.headline}</span>
                     )}
                 </div>
 
@@ -620,11 +620,11 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
                             maxHeight: 74,
                         }}
                     >
-                        <span className="text-[10px] font-bold tracking-[.05em]" style={{ color: PALETTE.amberLabel }}>
+                        <span className="text-[0.625rem] font-bold tracking-[.05em]" style={{ color: PALETTE.amberLabel }}>
                             NOT INCLUDED
                         </span>
                         {report.caveats.map((caveat) => (
-                            <p key={caveat} className="m-0 text-[11.5px] leading-[1.45]" style={{ color: PALETTE.amberSub }}>
+                            <p key={caveat} className="m-0 text-[0.7188rem] leading-[1.45]" style={{ color: PALETTE.amberSub }}>
                                 {caveat}
                             </p>
                         ))}
@@ -688,7 +688,7 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
-            className="relative rounded-[0.85rem] flex flex-col gap-[14px] outline-none"
+            className="relative rounded-[0.6906rem] flex flex-col gap-[14px] outline-none"
             style={{
                 background: lifted ? PALETTE.surfaceHover : PALETTE.surface,
                 border: `1px solid ${selected ? PALETTE.accent : lifted ? PALETTE.borderHover : PALETTE.border}`,
@@ -705,7 +705,7 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
         >
             {selected && (
                 <span
-                    className="absolute top-[14px] right-[14px] text-[10px] font-bold tracking-[.05em] rounded px-1.5 py-[3px]"
+                    className="absolute top-[14px] right-[14px] text-[0.625rem] font-bold tracking-[.05em] rounded px-1.5 py-[3px]"
                     style={{ color: PALETTE.accent, background: PALETTE.accentLight }}
                 >
                     VIEWING
@@ -713,10 +713,10 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
             )}
 
             <div className="flex flex-col gap-[9px]">
-                <span className="text-[13.5px] font-semibold pr-16" style={{ color: PALETTE.textBody }}>{report.name}</span>
+                <span className="text-[0.8438rem] font-semibold pr-16" style={{ color: PALETTE.textBody }}>{report.name}</span>
                 <div className="flex items-center gap-[9px] flex-wrap">
                     <span
-                        className="text-[10.5px] tracking-[.05em] rounded px-[7px] py-[3px]"
+                        className="text-[0.6563rem] tracking-[.05em] rounded px-[7px] py-[3px]"
                         style={{ color: PALETTE.textTertiary, border: `1px solid ${PALETTE.borderHover}` }}
                     >
                         {report.cadence}
@@ -725,7 +725,7 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
                 </div>
             </div>
 
-            <p className="m-0 text-[15px] leading-[1.45] font-medium" style={{ color: TONE_COLOR[report.tone] || PALETTE.textBody }}>
+            <p className="m-0 text-[0.9375rem] leading-[1.45] font-medium" style={{ color: TONE_COLOR[report.tone] || PALETTE.textBody }}>
                 {report.available ? report.insight : report.reason}
             </p>
 
@@ -858,14 +858,14 @@ const Reports = () => {
 
                 <header className="flex items-end gap-[30px] flex-wrap">
                     <div className="flex-1 min-w-[240px] flex flex-col gap-[7px]">
-                        <h1 className="m-0 text-[29px] font-semibold tracking-[-0.02em]">Reports</h1>
-                        <p className="m-0 text-[13.5px]" style={{ color: PALETTE.textSecondary }}>
+                        <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Reports</h1>
+                        <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
                             Every recurring report we publish on your account, kept by report type.
                         </p>
                     </div>
                     {nextReport?.status === 'scheduled' ? (
                         <span
-                            className="flex-none text-[12.5px] pb-[3px]"
+                            className="flex-none text-[0.7813rem] pb-[3px]"
                             style={{ color: PALETTE.textSecondary }}
                             title={formatDueTitle(nextReport)}
                         >
@@ -873,7 +873,7 @@ const Reports = () => {
                             {' - '}{nextReport.reportNames.join(', ')}, {formatDueLabel(nextReport.at)}
                         </span>
                     ) : nextReport?.note ? (
-                        <span className="flex-none text-[12.5px] pb-[3px]" style={{ color: PALETTE.textSecondary }}>
+                        <span className="flex-none text-[0.7813rem] pb-[3px]" style={{ color: PALETTE.textSecondary }}>
                             {nextReport.note}
                         </span>
                     ) : null}
@@ -886,7 +886,7 @@ const Reports = () => {
                 <section className="flex flex-col gap-4">
                     <div className="flex items-baseline gap-[10px] flex-wrap">
                         <h2 className="m-0 text-base font-bold tracking-[-0.01em]">All reports</h2>
-                        <span className="flex-1 text-[12.5px]" style={{ color: PALETTE.textMuted }}>
+                        <span className="flex-1 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                             {loading
                                 ? 'Loading…'
                                 : `${totalCount} recurring report${totalCount === 1 ? '' : 's'} · latest edition shown`}
@@ -912,7 +912,7 @@ const Reports = () => {
 
                     {!loading && reports.length === 0 && (
                         <div
-                            className="rounded-lg text-[13px]"
+                            className="rounded-lg text-[0.8125rem]"
                             style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '28px 24px', color: PALETTE.textMuted }}
                         >
                             {failed

@@ -49,17 +49,17 @@ const FeaturedNavGroup = ({
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className={`truncate font-semibold ${compact ? 'text-[13px]' : 'text-sm'}`} style={{ color: COLORS.textPrimary }}>{label}</span>
+            <span className={`truncate font-semibold ${compact ? 'text-[0.8125rem]' : 'text-sm'}`} style={{ color: COLORS.textPrimary }}>{label}</span>
             {badge && (
               <span
-                className="flex-shrink-0 rounded px-1.5 py-px text-[9px] font-bold uppercase"
+                className="flex-shrink-0 rounded px-1.5 py-px text-[0.5625rem] font-bold uppercase"
                 style={{ letterSpacing: '.08em', background: 'rgba(247, 144, 9,.18)', color: '#FEC84B' }}
               >
                 {badge}
               </span>
             )}
           </span>
-          {caption && <span className="block truncate text-[11px] leading-4" style={{ color: COLORS.textMuted }}>{caption}</span>}
+          {caption && <span className="block truncate text-[0.6875rem] leading-4" style={{ color: COLORS.textMuted }}>{caption}</span>}
         </span>
         <motion.span
           aria-hidden="true"

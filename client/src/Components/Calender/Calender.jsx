@@ -790,7 +790,7 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
         aria-label="Date range"
         className={`ga-cal-popover ${splitLayout ? 'ga-cal-popover--split' : ''}`}
         transition={{ layout: gaCalLayoutSpring }}
-        style={{ borderRadius: 8 }}
+        style={{ borderRadius: 7.2 }}
       >
         {(
           <div className="ga-cal-menu">

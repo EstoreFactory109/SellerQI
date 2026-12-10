@@ -172,7 +172,7 @@ const NotificationsPage = () => {
             title="Notifications"
             subtitle="All your alerts in one place"
             right={!loading && !error && total > 0 ? (
-              <span className="pt-1.5" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>
+              <span className="pt-1.5" style={{ color: COLORS.textMuted, fontSize: '0.7719rem' }}>
                 {`Showing ${notifications.length.toLocaleString()} of ${total.toLocaleString()}`}
               </span>
             ) : null}
@@ -194,16 +194,16 @@ const NotificationsPage = () => {
                 </div>
               </div>
             ) : error ? (
-              <div className="p-6 text-center" style={{ border: '1px dashed rgba(229, 72, 77, 0.5)', borderRadius: 8, background: 'rgba(229, 72, 77, 0.08)' }}>
-                <p className="m-0 text-[15px] font-medium text-[#F2686C]">{error}</p>
+              <div className="p-6 text-center" style={{ border: '1px dashed rgba(229, 72, 77, 0.5)', borderRadius: 7.2, background: 'rgba(229, 72, 77, 0.08)' }}>
+                <p className="m-0 text-[0.9375rem] font-medium text-[#F2686C]">{error}</p>
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-12 text-center">
                 <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352' }}>
                   <Bell className="w-6 h-6 text-[#6F7887]" />
                 </div>
-                <h4 className="m-0 mb-1 text-[16px] font-bold text-[#D5DAE1]">No notifications yet</h4>
-                <p className="m-0 text-[14px] text-[#9AA4B2]">You're all caught up. New notifications will appear here.</p>
+                <h4 className="m-0 mb-1 text-[1rem] font-bold text-[#D5DAE1]">No notifications yet</h4>
+                <p className="m-0 text-[0.875rem] text-[#9AA4B2]">You're all caught up. New notifications will appear here.</p>
               </div>
             ) : (
               <>
@@ -230,21 +230,21 @@ const NotificationsPage = () => {
                           <Bell className="w-5 h-5" />
                         </span>
                         <div className="flex-1 min-w-[220px]">
-                          <h4 className="m-0 text-[16px] font-semibold" style={{ color: !notification.isRead ? '#F8FAFC' : '#D5DAE1' }}>
+                          <h4 className="m-0 text-[1rem] font-semibold" style={{ color: !notification.isRead ? '#F8FAFC' : '#D5DAE1' }}>
                             {getDisplayTitle(notification)}
                           </h4>
                           {getSummaryLine(notification) && (
-                            <p className="m-0 mt-1 text-[14px] text-[#9AA4B2]">{getSummaryLine(notification)}</p>
+                            <p className="m-0 mt-1 text-[0.875rem] text-[#9AA4B2]">{getSummaryLine(notification)}</p>
                           )}
                           {notification.message && notification.message !== getDisplayTitle(notification) && !getSummaryLine(notification) && (
-                            <p className="m-0 mt-1 text-[14px] text-[#9AA4B2] whitespace-pre-wrap">{notification.message}</p>
+                            <p className="m-0 mt-1 text-[0.875rem] text-[#9AA4B2] whitespace-pre-wrap">{notification.message}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-3 flex-shrink-0 ml-auto">
-                          <span className="text-[13px] text-[#9AA4B2]">
+                          <span className="text-[0.8125rem] text-[#9AA4B2]">
                             {formatTimestamp(notification.timestamp)}
                           </span>
-                          <span className="text-[13px] px-2.5 py-1 rounded-md font-semibold" style={{ background: tone.bg, color: tone.fg }}>
+                          <span className="text-[0.8125rem] px-2.5 py-1 rounded-md font-semibold" style={{ background: tone.bg, color: tone.fg }}>
                             {typeLabel(notification)}
                           </span>
                           {!notification.isRead && (
@@ -262,7 +262,7 @@ const NotificationsPage = () => {
                       type="button"
                       onClick={loadMore}
                       disabled={loadingMore}
-                      className="bb-btn-gray px-6 py-2.5 text-[14px]"
+                      className="bb-btn-gray px-6 py-2.5 text-[0.875rem]"
                     >
                       {loadingMore ? 'Loading...' : 'Load more'}
                     </button>

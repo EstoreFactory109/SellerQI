@@ -78,13 +78,13 @@ export default function ProductCostsControl({ isAll = false, autoOpen = true }) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="bb-btn-gray inline-flex items-center gap-2 px-3 py-2 text-[13px]"
+        className="bb-btn-gray inline-flex items-center gap-2 px-3 py-2 text-[0.8125rem]"
       >
         <Tags size={14} />
         Product costs
         {loaded && summary.required > 0 && (
           <span
-            className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
+            className="text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-full"
             style={{ background: summary.missing > 0 ? 'rgba(247, 144, 9,.15)' : 'rgba(18, 183, 106,.15)', color: summary.missing > 0 ? COLORS.watch : COLORS.good }}
             data-testid="costs-badge"
           >

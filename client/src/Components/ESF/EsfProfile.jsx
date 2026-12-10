@@ -99,7 +99,7 @@ export default function EsfProfile() {
               <Field label="Email" icon={Mail}>
                 <input type="email" value={form.email} className="field-input" disabled />
               </Field>
-              <p className="m-0 mt-1.5 text-[12px]" style={{ color: '#6F7887' }}>Email cannot be changed.</p>
+              <p className="m-0 mt-1.5 text-[0.75rem]" style={{ color: '#6F7887' }}>Email cannot be changed.</p>
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
               <Field label="Phone" icon={Phone}>

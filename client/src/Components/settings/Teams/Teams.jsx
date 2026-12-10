@@ -178,9 +178,9 @@ const Teams = () => {
             <div key={title} className="bbs-box bbs-box-hover">
               <div className="flex items-center gap-2 mb-1">
                 <Icon className="w-4 h-4 text-[#F2686C]" />
-                <p className="m-0 text-[14px] font-semibold text-[#F8FAFC]">{title}</p>
+                <p className="m-0 text-[0.875rem] font-semibold text-[#F8FAFC]">{title}</p>
               </div>
-              <p className="m-0 text-[13px] text-[#9AA4B2]">{text}</p>
+              <p className="m-0 text-[0.8125rem] text-[#9AA4B2]">{text}</p>
             </div>
           ))}
         </div>
@@ -232,20 +232,20 @@ const Teams = () => {
               Invite member
             </button>
           </div>
-          {fieldError && <p className="text-[#F2686C] text-[12px] mt-2 mb-0">{fieldError}</p>}
+          {fieldError && <p className="text-[#F2686C] text-[0.75rem] mt-2 mb-0">{fieldError}</p>}
 
           {/* Page access for the invitee */}
           {pages.length > 0 && (
             <div className="mt-3 rounded-lg border border-[#2E3542] bg-[#151922] px-3 py-2.5">
               {isMemberSession ? (
-                <p className="m-0 text-[13px] text-[#9AA4B2] flex items-center gap-2">
+                <p className="m-0 text-[0.8125rem] text-[#9AA4B2] flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#F2686C] shrink-0" />
                   They will get the same page access as you. Only the account owner can change it.
                 </p>
               ) : (
                 <>
                   <div className="flex items-center justify-between gap-3">
-                    <p className="m-0 text-[13px] text-[#D5DAE1] flex items-center gap-2">
+                    <p className="m-0 text-[0.8125rem] text-[#D5DAE1] flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-[#F2686C] shrink-0" />
                       Page access: <span className="font-semibold text-[#F8FAFC]">{accessLabel(pages, deniedFrom(pages, inviteAllowed))}</span>
                     </p>
@@ -267,7 +267,7 @@ const Teams = () => {
             </div>
           )}
 
-          <p className="text-[12px] text-[#9AA4B2] mt-3 mb-0">
+          <p className="text-[0.75rem] text-[#9AA4B2] mt-3 mb-0">
             The address must not already have its own SellerQI account. The invitation expires in 7 days. Next time,
             members choose &quot;Log in as a member&quot; on the sign-in page to get a sign-in link.
           </p>
@@ -322,20 +322,20 @@ const Teams = () => {
                         <td>
                           <div className="flex items-center gap-3">
                             <div className="bbs-icon-chip" style={{ width: 34, height: 34 }}>
-                              <span className="text-[12px] font-bold">
+                              <span className="text-[0.75rem] font-bold">
                                 {(member.name || member.email).slice(0, 2).toUpperCase()}
                               </span>
                             </div>
                             <div className="min-w-0">
-                              <p className="m-0 text-[14px] font-semibold text-[#F8FAFC] break-all">
+                              <p className="m-0 text-[0.875rem] font-semibold text-[#F8FAFC] break-all">
                                 {member.name || member.email}
                                 {member.isYou && (
-                                  <span className="bbs-pill is-info ml-2 align-middle" style={{ padding: '1px 8px', fontSize: 11 }}>
+                                  <span className="bbs-pill is-info ml-2 align-middle" style={{ padding: '1px 8px', fontSize: '0.6875rem' }}>
                                     You
                                   </span>
                                 )}
                               </p>
-                              {member.name && <p className="m-0 text-[12px] text-[#9AA4B2] break-all">{member.email}</p>}
+                              {member.name && <p className="m-0 text-[0.75rem] text-[#9AA4B2] break-all">{member.email}</p>}
                             </div>
                           </div>
                         </td>
@@ -451,10 +451,10 @@ const Teams = () => {
             className="bbs-modal max-w-md p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-2 mt-0">
+            <h3 className="text-[1.125rem] font-bold text-[#F8FAFC] mb-2 mt-0">
               {confirmRemove.status === 'pending' ? 'Revoke invitation' : 'Remove member'}
             </h3>
-            <p className="text-[14px] text-[#9AA4B2] mb-4">
+            <p className="text-[0.875rem] text-[#9AA4B2] mb-4">
               {confirmRemove.status === 'pending'
                 ? `The invitation link sent to ${confirmRemove.email} will stop working.`
                 : `${confirmRemove.name || confirmRemove.email} will be signed out and can no longer open this account. You can invite them again later.`}

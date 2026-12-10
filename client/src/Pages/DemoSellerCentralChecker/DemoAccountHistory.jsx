@@ -25,7 +25,7 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '5.4px', border: '1px solid #2E3542', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <History className="w-4 h-4" style={{ color: '#F2686C' }} />
             <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>
               Account History
@@ -40,7 +40,7 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6, delay: 0.1 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+          <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
             <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -66,7 +66,7 @@ const AccountHistoryPanel = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           style={{ marginBottom: '10px' }}
         >
-          <div style={{ background: '#151922', borderRadius: '6px', border: '1px solid #2E3542', overflow: 'hidden' }}>
+          <div style={{ background: '#151922', borderRadius: '5.4px', border: '1px solid #2E3542', overflow: 'hidden' }}>
             <div style={{ padding: '8px 12px', borderBottom: '1px solid #2E3542' }}>
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4" style={{ color: '#F2686C' }} />

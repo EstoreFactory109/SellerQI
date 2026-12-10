@@ -19,7 +19,7 @@ export default function FollowUpChips({ followUps, onSelect, disabled }) {
 
   return (
     <div className="mt-3">
-      <p className="text-[11px] font-semibold text-gray-400 mb-1">
+      <p className="text-[0.6875rem] font-semibold text-gray-400 mb-1">
         You can ask:
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -33,7 +33,7 @@ export default function FollowUpChips({ followUps, onSelect, disabled }) {
               type="button"
               onClick={() => onSelect(prompt)}
               disabled={disabled}
-              className="text-[11px] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
+              className="text-[0.6875rem] px-2 py-1 rounded-full bg-[#151922] border border-[#2E3542] hover:border-blue-500/60 text-gray-300 hover:text-white transition-colors"
             >
               {label}
             </button>

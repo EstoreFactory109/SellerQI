@@ -11,6 +11,7 @@ const TOOLTIP_BG = '#1B202A';
 /**
  * The same Highcharts chart Bid Bison draws on its Dashboard: dark surface, grouped columns, a "Date"
  * axis title, solid grid lines, a legend under the plot and one shared tooltip over the day.
+ * Sizes are Bid Bison's x 0.9, because Bid Bison draws its pages at 90% zoom.
  * Highcharts is loaded when the chart first appears, so it is not part of the main bundle.
  *
  * categories   x labels, one per day
@@ -18,7 +19,7 @@ const TOOLTIP_BG = '#1B202A';
  * formatValue  (number) => string, used in the tooltip
  * formatAxis   (number) => string, used on the y axis (default: plain thousands separators)
  */
-const TrendChart = ({ categories, series, formatValue, formatAxis, height = 480 }) => {
+const TrendChart = ({ categories, series, formatValue, formatAxis, height = 432 }) => {
   const hostRef = useRef(null);
 
   useEffect(() => {
@@ -34,9 +35,9 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 480 
           credits: { enabled: false },
           title: { text: '' },
           xAxis: {
-            title: { text: 'Date', style: { color: TEXT } },
+            title: { text: 'Date', style: { color: TEXT, fontSize: '10.8px' } },
             categories,
-            labels: { style: { color: TEXT } },
+            labels: { style: { color: TEXT, fontSize: '9.9px' } },
             lineColor: GRID,
             gridLineColor: GRID,
           },
@@ -44,11 +45,11 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 480 
             title: { text: '' },
             labels: {
               formatter() { return formatAxis ? formatAxis(this.value) : this.value?.toLocaleString(); },
-              style: { color: TEXT },
+              style: { color: TEXT, fontSize: '9.9px' },
             },
             gridLineColor: GRID,
           },
-          legend: { itemStyle: { color: TEXT }, itemHoverStyle: { color: TEXT } },
+          legend: { itemStyle: { color: TEXT, fontSize: '10.8px' }, itemHoverStyle: { color: TEXT } },
           series: series.map((s, i) => ({
             name: s.name,
             type: 'column',
@@ -62,7 +63,7 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 480 
             shared: true,
             backgroundColor: TOOLTIP_BG,
             borderColor: GRID,
-            style: { color: TEXT, fontSize: '14px', padding: '10px' },
+            style: { color: TEXT, fontSize: '12.6px', padding: '9px' },
             pointFormatter() {
               const value = formatValue ? formatValue(this.y) : this.y?.toLocaleString();
               return `<span style="color:${this.color}">\u25CF</span> <span>${this.series.name}</span>: <b>${value}</b><br/>`;

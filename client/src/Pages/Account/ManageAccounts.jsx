@@ -900,17 +900,17 @@ const ManageAccounts = () => {
             </div>
             <div className="min-w-0">
               {isAgencyOwner ? (
-                <p className="m-0 text-[14px] font-bold text-gray-50 break-words">{user.agencyName || `${user.firstName} ${user.lastName}`}</p>
+                <p className="m-0 text-[0.875rem] font-bold text-gray-50 break-words">{user.agencyName || `${user.firstName} ${user.lastName}`}</p>
               ) : (
-                <p className="m-0 text-[14px] font-bold text-gray-50 break-words">
+                <p className="m-0 text-[0.875rem] font-bold text-gray-50 break-words">
                   {user.firstName} {user.lastName}
                   {user.isInTrialPeriod && <span className="ml-1 text-xs text-gray-500">Trial</span>}
                 </p>
               )}
-              <p className="m-0 text-[12.5px] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>
+              <p className="m-0 text-[0.7813rem] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>
                 <Mail className="w-3 h-3 shrink-0" />{user.email}
               </p>
-              <p className="m-0 text-[12.5px]" style={{ color: '#9AA4B2' }}>{user.phone || '—'}</p>
+              <p className="m-0 text-[0.7813rem]" style={{ color: '#9AA4B2' }}>{user.phone || '—'}</p>
             </div>
           </div>
         </td>
@@ -969,7 +969,7 @@ const ManageAccounts = () => {
                 <Check className="w-4 h-4 text-green-400" aria-label="Card on file" />
               </span>
               {user.cardLast4 && (
-                <span className="text-[10px] leading-none text-gray-400 whitespace-nowrap">
+                <span className="text-[0.625rem] leading-none text-gray-400 whitespace-nowrap">
                   {user.cardBrand ? `${user.cardBrand.charAt(0).toUpperCase()}${user.cardBrand.slice(1)} ` : ''}•••• {user.cardLast4}
                 </span>
               )}
@@ -1039,9 +1039,9 @@ const ManageAccounts = () => {
           {lead}
           {avatar}
           <div className="min-w-0">
-            <p className="m-0 text-[14px] font-bold text-gray-50 break-words">{title}</p>
+            <p className="m-0 text-[0.875rem] font-bold text-gray-50 break-words">{title}</p>
             {subtitle && (
-              <p className="m-0 text-[12.5px] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>{subtitle}</p>
+              <p className="m-0 text-[0.7813rem] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>{subtitle}</p>
             )}
           </div>
         </div>
@@ -1061,13 +1061,13 @@ const ManageAccounts = () => {
 
   const emptyRow = (key, text) => (
     <tr key={key}>
-      <td colSpan={11} className="text-center text-[13px] text-gray-500" style={{ background: '#1B202A' }}>{text}</td>
+      <td colSpan={11} className="text-center text-[0.8125rem] text-gray-500" style={{ background: '#1B202A' }}>{text}</td>
     </tr>
   );
 
   const smallAvatar = (text, className = 'bg-sky-500/10 border-sky-400/20') => (
     <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${className}`}>
-      <span className="text-gray-100 text-[11px] font-semibold">{initials(text)}</span>
+      <span className="text-gray-100 text-[0.6875rem] font-semibold">{initials(text)}</span>
     </div>
   );
 
@@ -1101,14 +1101,14 @@ const ManageAccounts = () => {
           {loading && (
             <div className="flex items-center justify-center bb-con-card py-20">
               <div className="bb-spinner" />
-              <p className="ml-3 text-[14px] m-0 text-gray-400">Loading accounts…</p>
+              <p className="ml-3 text-[0.875rem] m-0 text-gray-400">Loading accounts…</p>
             </div>
           )}
 
           {/* Error State */}
           {error && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Error: {error}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Error: {error}</p>
               <button
                 onClick={fetchAccounts}
                 className="bb-btn-primary mt-3"
@@ -1137,7 +1137,7 @@ const ManageAccounts = () => {
           {/* Login Error State */}
           {loginError && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Login Error: {loginError}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Login Error: {loginError}</p>
               <button
                 onClick={() => setLoginError('')}
                 className="bb-btn-gray mt-2 px-3 py-2 text-sm"
@@ -1150,7 +1150,7 @@ const ManageAccounts = () => {
           {/* Delete Error State */}
           {deleteError && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Delete Error: {deleteError}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Delete Error: {deleteError}</p>
               <button
                 onClick={() => setDeleteError('')}
                 className="bb-btn-gray mt-2 px-3 py-2 text-sm"
@@ -1163,14 +1163,14 @@ const ManageAccounts = () => {
           {/* Delete Success State */}
           {deleteSuccess && (
             <div className="bb-alert bb-alert--ok mb-6">
-              <p className="m-0 text-[14px] font-medium">✓ {deleteSuccess}</p>
+              <p className="m-0 text-[0.875rem] font-medium">✓ {deleteSuccess}</p>
             </div>
           )}
 
           {/* Cancel Subscription Error State */}
           {cancelError && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Cancel Error: {cancelError}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Cancel Error: {cancelError}</p>
               <button
                 onClick={() => setCancelError('')}
                 className="bb-btn-gray mt-2 px-3 py-2 text-sm"
@@ -1183,14 +1183,14 @@ const ManageAccounts = () => {
           {/* Cancel Subscription Success State */}
           {cancelSuccess && (
             <div className="bb-alert bb-alert--ok mb-6">
-              <p className="m-0 text-[14px] font-medium">✓ {cancelSuccess}</p>
+              <p className="m-0 text-[0.875rem] font-medium">✓ {cancelSuccess}</p>
             </div>
           )}
 
           {/* Refund Error State */}
           {refundError && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Refund Error: {refundError}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Refund Error: {refundError}</p>
               <button
                 onClick={() => setRefundError('')}
                 className="bb-btn-gray mt-2 px-3 py-2 text-sm"
@@ -1203,14 +1203,14 @@ const ManageAccounts = () => {
           {/* Refund Success State */}
           {refundSuccess && (
             <div className="bb-alert bb-alert--ok mb-6">
-              <p className="m-0 text-[14px] font-medium">✓ {refundSuccess}</p>
+              <p className="m-0 text-[0.875rem] font-medium">✓ {refundSuccess}</p>
             </div>
           )}
 
           {/* Trial Error State */}
           {trialError && !trialUser && (
             <div className="bb-alert mb-6">
-              <p className="m-0 text-[14px] font-medium">Trial Error: {trialError}</p>
+              <p className="m-0 text-[0.875rem] font-medium">Trial Error: {trialError}</p>
               <button
                 onClick={() => setTrialError('')}
                 className="bb-btn-gray mt-2 px-3 py-2 text-sm"
@@ -1223,7 +1223,7 @@ const ManageAccounts = () => {
           {/* Trial Success State */}
           {trialSuccess && (
             <div className="bb-alert bb-alert--ok mb-6">
-              <p className="m-0 text-[14px] font-medium">✓ {trialSuccess}</p>
+              <p className="m-0 text-[0.875rem] font-medium">✓ {trialSuccess}</p>
             </div>
           )}
 
@@ -1242,7 +1242,7 @@ const ManageAccounts = () => {
                     <RefreshCw className="w-4 h-4 text-yellow-400" />
                   </div>
                   <div>
-                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Refund Payment</h3>
+                    <h3 className="m-0 text-[0.9344rem] font-bold text-gray-50">Refund Payment</h3>
                     <p className="text-xs text-gray-500">This will refund the last payment via Stripe</p>
                   </div>
                 </div>
@@ -1311,7 +1311,7 @@ const ManageAccounts = () => {
                     <Clock className="w-4 h-4 text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Change Trial Period</h3>
+                    <h3 className="m-0 text-[0.9344rem] font-bold text-gray-50">Change Trial Period</h3>
                     <p className="text-xs text-gray-500">Set new trial duration from today</p>
                   </div>
                 </div>
@@ -1388,7 +1388,7 @@ const ManageAccounts = () => {
                     <Trash2 className="w-5 h-5 text-red-400" />
                   </div>
                   <div>
-                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Delete User</h3>
+                    <h3 className="m-0 text-[0.9344rem] font-bold text-gray-50">Delete User</h3>
                     <p className="text-xs text-gray-500">This action cannot be undone</p>
                   </div>
                 </div>
@@ -1451,7 +1451,7 @@ const ManageAccounts = () => {
                     <Ban className="w-5 h-5 text-orange-400" />
                   </div>
                   <div>
-                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Cancel Subscription</h3>
+                    <h3 className="m-0 text-[0.9344rem] font-bold text-gray-50">Cancel Subscription</h3>
                     <p className="text-xs text-gray-500">This will downgrade the user to LITE plan</p>
                   </div>
                 </div>
@@ -1534,7 +1534,7 @@ const ManageAccounts = () => {
                     setDropdownPosition(null);
                     setActivityUser(user);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
                 >
                   <Radio className="w-3.5 h-3.5" />
                   View activity
@@ -1548,7 +1548,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       setBillingUser(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <Receipt className="w-3.5 h-3.5" />
                     {user.zohoBilling?.customerId ? 'Change Zoho Billing' : 'Link Zoho Billing'}
@@ -1563,7 +1563,7 @@ const ManageAccounts = () => {
                     handleLoginAsUser(user);
                   }}
                   disabled={loginLoadingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
                 >
                   {loginLoadingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
@@ -1582,7 +1582,7 @@ const ManageAccounts = () => {
                       openCancelConfirm(user);
                     }}
                     disabled={cancellingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-orange-500 hover:bg-[#1B202A] hover:text-orange-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-orange-500 hover:bg-[#1B202A] hover:text-orange-400 disabled:opacity-50"
                   >
                     {cancellingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-orange-400 border-t-transparent rounded-full animate-spin" />
@@ -1601,7 +1601,7 @@ const ManageAccounts = () => {
                       openRefundConfirm(user);
                     }}
                     disabled={refundingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-yellow-500 hover:bg-[#1B202A] hover:text-yellow-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-yellow-500 hover:bg-[#1B202A] hover:text-yellow-400 disabled:opacity-50"
                   >
                     {refundingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
@@ -1619,7 +1619,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       openTrialModal(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-blue-500 hover:bg-[#1B202A] hover:text-blue-400"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-blue-500 hover:bg-[#1B202A] hover:text-blue-400"
                   >
                     <Clock className="w-3.5 h-3.5" />
                     Change Trial
@@ -1633,7 +1633,7 @@ const ManageAccounts = () => {
                     openDeleteConfirm(user);
                   }}
                   disabled={deletingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[0.8125rem] text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
                 >
                   {deletingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
@@ -1695,7 +1695,7 @@ const ManageAccounts = () => {
                       onChange={(e) => { setStartDate(e.target.value); setCurrentPage(1); }}
                       className="min-w-0 py-2.5 px-2 text-xs"
                     />
-                    <span className="text-gray-500 text-[10px] shrink-0">to</span>
+                    <span className="text-gray-500 text-[0.625rem] shrink-0">to</span>
                     <input
                       type="date"
                       value={endDate}
@@ -1704,7 +1704,7 @@ const ManageAccounts = () => {
                     />
                   </div>
                   {(startDate || endDate) && (
-                    <button onClick={() => { clearDateFilters(); setCurrentPage(1); }} className="bb-btn-gray text-[12px] py-1.5">
+                    <button onClick={() => { clearDateFilters(); setCurrentPage(1); }} className="bb-btn-gray text-[0.75rem] py-1.5">
                       <X className="w-3 h-3 inline mr-1" /> Clear dates
                     </button>
                   )}
@@ -1731,7 +1731,7 @@ const ManageAccounts = () => {
                   {(spApiFilter !== 'all' || adsFilter !== 'all') && (
                     <button
                       onClick={() => { setSpApiFilter('all'); setAdsFilter('all'); setCurrentPage(1); }}
-                      className="bb-btn-gray text-[12px] py-1.5"
+                      className="bb-btn-gray text-[0.75rem] py-1.5"
                     >
                       Clear API
                     </button>
@@ -1742,7 +1742,7 @@ const ManageAccounts = () => {
                     {(() => {
                       const isTotalActive = filterType === 'all' && statusCardFilter === 'all';
                       const CHIP_TONE = { slate: '#F8FAFC', green: '#12B76A', blue: '#53B1FD', amber: '#F5A524', red: '#F2686C', orange: '#F5A524', violet: '#A78BFA' };
-                      const chipClass = (active) => `inline-flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-all ${
+                      const chipClass = (active) => `inline-flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-[0.8125rem] font-semibold transition-all ${
                         active
                           ? 'border border-solid border-[#E5484D] bg-[#E5484D]/15 text-white'
                           : 'border border-dashed border-[#3A4352] bg-[#1B202A] text-gray-300 hover:border-[#E5484D]/60 hover:text-white'
@@ -1770,7 +1770,7 @@ const ManageAccounts = () => {
                     })()}
                   </div>
                   {pagination.totalCount > 0 && (
-                    <div className="text-[13px] text-gray-400">
+                    <div className="text-[0.8125rem] text-gray-400">
                       {searchQuery || filterType !== 'all' || statusCardFilter !== 'all' || startDate || endDate || spApiFilter !== 'all' || adsFilter !== 'all'
                         ? `${pagination.totalCount} match filters`
                         : `Showing all ${pagination.totalCount} users`}
@@ -1781,7 +1781,7 @@ const ManageAccounts = () => {
                 {/* RIGHT: users-by-country pie chart, sourced from Stripe billing address */}
                 <div className="w-full xl:flex-1 min-w-0 bb-con-box p-3 sm:p-4 flex flex-col">
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <p className="m-0 text-[14px] font-semibold text-gray-100">Users by Country</p>
+                    <p className="m-0 text-[0.875rem] font-semibold text-gray-100">Users by Country</p>
                     {countryStats && countryStats.countries.length > 0 && (
                       <span className="bb-badge bb-badge--muted">
                         {countryStats.countries.reduce((sum, item) => sum + item.count, 0) + (countryStats.uncategorized || 0)} users
@@ -1821,13 +1821,13 @@ const ManageAccounts = () => {
                             size: '64%',
                             labels: {
                               show: true,
-                              name: { show: true, color: '#9AA4B2', fontSize: '11px', offsetY: 8 },
-                              value: { show: true, color: '#f8fafc', fontSize: '20px', fontWeight: 700, offsetY: -10 },
+                              name: { show: true, color: '#9AA4B2', fontSize: '0.6875rem', offsetY: 8 },
+                              value: { show: true, color: '#f8fafc', fontSize: '1.25rem', fontWeight: 700, offsetY: -10 },
                               total: {
                                 show: true,
                                 label: 'Total',
                                 color: '#9AA4B2',
-                                fontSize: '11px',
+                                fontSize: '0.6875rem',
                                 formatter: () => totalUsers,
                               },
                             },
@@ -1862,7 +1862,7 @@ const ManageAccounts = () => {
                                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                                   <span className="truncate">{slice.country}</span>
                                 </span>
-                                <span className="shrink-0 rounded-md bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-gray-100">
+                                <span className="shrink-0 rounded-md bg-white/[0.05] px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-gray-100">
                                   {slice.count}
                                 </span>
                               </div>
@@ -1930,8 +1930,8 @@ const ManageAccounts = () => {
                   <div className="w-12 h-12 rounded-lg bg-[#242A35] flex items-center justify-center mx-auto mb-3">
                     <Users className="w-6 h-6 text-gray-500" />
                   </div>
-                  <h4 className="text-[16px] font-bold text-gray-100 m-0">No users found</h4>
-                  <p className="text-[14px] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
+                  <h4 className="text-[1rem] font-bold text-gray-100 m-0">No users found</h4>
+                  <p className="text-[0.875rem] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
                 </div>
               )}
             </>

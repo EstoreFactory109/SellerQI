@@ -724,7 +724,7 @@ const LeftNavSection = () => {
                                                 >
                                                     <div className="flex items-center gap-2 px-3 py-1">
                                                         <div className="h-px bg-gradient-to-r from-[#E5484D]/25 to-purple-300 flex-1"></div>
-                                                        <span className="text-[10px] font-semibold text-[#F2686C] uppercase tracking-wider">Admin</span>
+                                                        <span className="text-[0.625rem] font-semibold text-[#F2686C] uppercase tracking-wider">Admin</span>
                                                         <div className="h-px bg-gradient-to-r from-purple-300 to-[#E5484D]/25 flex-1"></div>
                                                     </div>
                                                 </motion.div>
