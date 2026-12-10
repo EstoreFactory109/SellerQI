@@ -477,7 +477,7 @@ const LeftNavSection = () => {
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Logo Section: the eStore Factory logo (the mark when folded) on the plain sidebar background,
                         with the fold / unfold button beside it (under the mark while folded, where there is no room beside it). */}
-                    <div className={`w-full ${collapsed ? 'px-2 pt-4 flex-col justify-center gap-2' : 'pl-[1.4rem] pr-3 pt-5 flex-row justify-between gap-2'} pb-3 flex items-center flex-shrink-0`}>
+                    <div className={`w-full ${collapsed ? 'px-2 pt-4 flex-col justify-center gap-5' : 'pl-[1.4rem] pr-3 pt-5 flex-row justify-between gap-2'} pb-3 flex items-center flex-shrink-0`}>
                         {collapsed ? (
                             // Folded: just the eStore Factory mark.
                             <img src={esfIcon} alt="eStore Factory" className="bb-jello" style={{ width: 40, height: 40, objectFit: 'contain' }} />

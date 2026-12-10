@@ -15,6 +15,7 @@ const VARIANT_CLASSES = {
         row: 'flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-200 hover:bg-[#2E3542] cursor-pointer transition-colors',
         empty: 'px-3 py-2 text-sm text-gray-500',
         lock: 'w-3.5 h-3.5 text-amber-500 shrink-0',
+        hint: 'text-xs text-gray-500',
     },
     light: {
         wrapper: 'relative w-full px-4 pb-3',
@@ -25,6 +26,7 @@ const VARIANT_CLASSES = {
         row: 'flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-blue-50 cursor-pointer transition-colors',
         empty: 'px-3 py-2 text-sm text-gray-400',
         lock: 'w-3 h-3 text-amber-500 shrink-0',
+        hint: 'text-xs text-gray-400',
     },
 };
 
@@ -67,31 +69,46 @@ const wordScoreInText = (word, text) => {
 };
 
 // Every word in the query must match somewhere in the label or keywords (substring or typo-
-// tolerant fuzzy match) for the entry to qualify. Label matches are weighted above keyword-only
-// matches so the page name itself wins ties.
+// tolerant fuzzy match) for the entry to qualify. Each keyword is scored on its own, so a typo
+// tolerance can't stitch two unrelated keywords together now that entries carry many keywords.
+// Label matches are weighted above keyword-only matches so the entry's own name wins ties, and a
+// query that is a whole label or keyword ("sellable products") beats one that matches word by word.
+const bestScore = (word, texts) => {
+    let best = -1;
+    for (const text of texts) {
+        const sc = wordScoreInText(word, text);
+        if (sc !== -1 && (best === -1 || sc < best)) best = sc;
+    }
+    return best;
+};
+
+// Returns null when the entry does not match. (A real score can be 0 or negative: the phrase bonus
+// below can take a perfect match under zero, so -1 can't be used as the "no match" marker.)
 const entryScore = (entry, queryWords) => {
     const label = entry.label.toLowerCase();
-    const keywordText = entry.keywords.join(' ').toLowerCase();
+    const keywords = entry.keywords.map((k) => k.toLowerCase());
     let total = 0;
     for (const word of queryWords) {
         const labelScore = wordScoreInText(word, label);
-        const keywordScore = wordScoreInText(word, keywordText);
-        if (labelScore === -1 && keywordScore === -1) return -1;
+        const keywordScore = bestScore(word, keywords);
+        if (labelScore === -1 && keywordScore === -1) return null;
         const best = labelScore === -1 ? keywordScore + 0.5
             : keywordScore === -1 ? labelScore
                 : Math.min(labelScore, keywordScore + 0.5);
         total += best;
     }
+    const phrase = queryWords.join(' ');
+    if (queryWords.length > 1 && (label.includes(phrase) || keywords.some((k) => k.includes(phrase)))) total -= 1;
     return total;
 };
 
-const getMatches = (query) => {
+export const getMatches = (query) => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     return SEARCHABLE_PAGES
-        .map((entry) => ({ entry, score: entryScore(entry, words) }))
-        .filter((m) => m.score !== -1)
-        .sort((a, b) => a.score - b.score)
+        .map((entry, index) => ({ entry, index, score: entryScore(entry, words) }))
+        .filter((m) => m.score !== null)
+        .sort((x, y) => (x.score - y.score) || (x.index - y.index))
         .slice(0, MAX_RESULTS)
         .map((m) => m.entry);
 };
@@ -143,7 +160,9 @@ const NavSearch = ({ variant = 'dark', isPremiumLocked = false, onNavigate }) =>
 
     const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
-            goToEntry(matches[0]);
+            // Use what is typed right now, not the debounced copy, so typing and pressing Enter
+            // straight away still opens the best match.
+            goToEntry(getMatches(query)[0]);
         } else if (e.key === 'Escape') {
             setIsOpen(false);
         }
@@ -154,12 +173,12 @@ const NavSearch = ({ variant = 'dark', isPremiumLocked = false, onNavigate }) =>
             <div className={classes.inputWrapper}>
                 <Search
                     className={classes.icon}
-                    onClick={() => goToEntry(matches[0])}
+                    onClick={() => goToEntry(getMatches(query)[0])}
                 />
                 <input
                     type="text"
                     value={query}
-                    placeholder="Search pages..."
+                    placeholder="Search pages, tabs, settings..."
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => query.trim() && setIsOpen(true)}
                     onKeyDown={handleKeyDown}
@@ -170,15 +189,18 @@ const NavSearch = ({ variant = 'dark', isPremiumLocked = false, onNavigate }) =>
             {isOpen && debouncedQuery.trim() && (
                 <div className={classes.dropdown}>
                     {matches.length === 0 ? (
-                        <div className={classes.empty}>No matching pages</div>
+                        <div className={classes.empty}>Nothing matches that. Try another word.</div>
                     ) : (
                         matches.map((entry) => (
                             <div
-                                key={entry.path}
+                                key={`${entry.label}|${entry.path}`}
                                 className={classes.row}
                                 onClick={() => goToEntry(entry)}
                             >
-                                <span className="truncate">{entry.label}</span>
+                                <span className="min-w-0 flex-1 truncate">
+                                    {entry.label}
+                                    {entry.hint && <span className={classes.hint}> · {entry.hint}</span>}
+                                </span>
                                 {entry.lockable && isPremiumLocked && <Lock className={classes.lock} />}
                             </div>
                         ))

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   Box,
   Search,
@@ -267,6 +267,13 @@ const ProductThumb = ({ src }) => (
   </div>
 );
 
+// The lists the tab bar offers, by key — the values `?tab=` may take.
+export const PRODUCT_TAB_KEYS = ['topProductsToFix', 'active', 'optimization', 'withoutAPlus', 'notTargetedInAds', 'nonSellable'];
+export const productTabFromParams = (params) => {
+  const tab = params.get('tab');
+  return PRODUCT_TAB_KEYS.includes(tab) ? tab : null;
+};
+
 const YourProducts = () => {
   // Bumped after a bulk stock update is sent, so the history panel reloads.
   const [changesRefresh, setChangesRefresh] = useState(0);
@@ -274,8 +281,17 @@ const YourProducts = () => {
   const navigate = useNavigate();
   const { askQMate } = useQMate();
   const [searchQuery, setSearchQuery] = useState('');
-  // Opens on the ranked list — "where do I start" before the raw inventory.
-  const [activeTab, setActiveTab] = useState('topProductsToFix');
+  // Opens on the ranked list — "where do I start" before the raw inventory — unless the address names
+  // a tab (`?tab=active`), which is how the sidebar search and other links open a given list.
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState(() => productTabFromParams(searchParams) || 'topProductsToFix');
+  // The page stays mounted when a link only changes the tab, so follow the address; keyed on the
+  // navigation itself so choosing the same link again, after switching tabs by hand, still works.
+  useEffect(() => {
+    const tab = productTabFromParams(new URLSearchParams(location.search));
+    if (tab) setActiveTab(tab);
+  }, [location.key, location.search]);
   const [sortConfig, setSortConfig] = useState({ key: 'title', direction: 'asc' });
   // Pagination: rows per page and the page being shown (each tab starts on page 1).
   const [itemsPerPage, setItemsPerPage] = useState(20);

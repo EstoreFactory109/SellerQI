@@ -1057,7 +1057,6 @@ const DashboardContent = () => {
               footer={expectedReimbursement > 0 ? (
                 <>
                   <FooterNote text='Unclaimed' title={['Unclaimed FBA reimbursements', formatRelativeTime(reimbursementLastFetched) ? `updated ${formatRelativeTime(reimbursementLastFetched)}` : null].filter(Boolean).join(' · ')} />
-                  <StatusPill status={STATUS.SETUP} label='Claim' compact />
                 </>
               ) : (
                 <>

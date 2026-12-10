@@ -73,9 +73,9 @@ const makeStore = () => configureStore({
     }
 });
 
-const renderPage = () => render(
+const renderPage = (route = '/') => render(
     <Provider store={makeStore()}>
-        <MemoryRouter><YourProducts /></MemoryRouter>
+        <MemoryRouter initialEntries={[route]}><YourProducts /></MemoryRouter>
     </Provider>
 );
 
@@ -126,5 +126,17 @@ describe('Your Products — Top Products to Fix tab', () => {
         expect(screen.getByText(/Click a column header to re-sort/)).toBeInTheDocument();
         expect(screen.getByPlaceholderText(/Search by ASIN/)).toBeInTheDocument();
         expect(screen.queryByText(/Corner Protectors/)).not.toBeInTheDocument();
+    });
+
+    // The sidebar search (and links) open a given list through `?tab=`.
+    it('opens on the tab named in the address, e.g. ?tab=active for sellable products', () => {
+        renderPage('/?tab=active');
+        expect(screen.getByText(/Click a column header to re-sort/)).toBeInTheDocument();
+        expect(screen.queryByText(/Corner Protectors/)).not.toBeInTheDocument();
+    });
+
+    it('ignores a tab name it does not have and opens on Top Products to Fix', () => {
+        renderPage('/?tab=nonsense');
+        expect(screen.getByText(/Corner Protectors/)).toBeInTheDocument();
     });
 });
