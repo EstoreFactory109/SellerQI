@@ -77,14 +77,13 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
   const accountAtRisk = hasRisk && !amazonSaysHealthy;
   const hasOpen = urgency.openCount > 0;
   const severe = hasMoney || hasRisk;
-  const tone = severe ? RED : AMBER;
 
   if (totalTasks === 0 || !hasOpen) {
     return (
       <div className="rounded-[10px] border px-5 py-[16.2px] mb-3 flex items-center justify-between gap-4"
         style={{ background: COLORS.surface, borderColor: COLORS.border }}>
         <div>
-          <div className="text-[1.125rem] font-bold" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
+          <div className="text-[1rem] font-semibold" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
             {totalTasks === 0 ? 'No tasks yet' : 'Every task is done — nice work.'}
           </div>
           <div className="mt-1 text-[0.875rem]" style={{ color: COLORS.textMuted }}>
@@ -117,21 +116,13 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
     <section
       aria-label="Potential profit impact from open tasks"
       className="relative rounded-[10px] overflow-hidden mb-3 border"
-      style={{
-        borderColor: severe ? 'rgba(229, 72, 77,.45)' : 'rgba(247, 144, 9,.4)',
-        background: severe
-          ? 'linear-gradient(135deg, rgba(229, 72, 77,.16) 0%, rgba(21, 25, 34,1) 45%, rgba(21, 25, 34,1) 100%)'
-          : 'linear-gradient(135deg, rgba(247, 144, 9,.14) 0%, rgba(21, 25, 34,1) 50%)',
-        boxShadow: 'none',
-      }}
+      style={{ borderColor: COLORS.border, background: COLORS.surface }}
     >
-      <div className="absolute top-0 left-0 right-0 h-1" style={{ background: tone }} />
-
-      <div className="px-5 sm:px-6 pt-6 pb-5 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
+      <div className="px-5 pt-4 pb-4 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5">
         {/* Left: the account-level impact */}
         <div className="min-w-0">
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.75rem] font-bold uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[0.75rem] font-medium"
             style={{ background: severe ? 'rgba(229, 72, 77,.18)' : 'rgba(247, 144, 9,.18)', color: severe ? '#FDA29B' : '#FEC84B' }}
           >
             <AlertTriangle size={12} />
@@ -140,18 +131,18 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 
           {hasMoney ? (
             <>
-              <div className="mt-3 text-[0.875rem] font-medium" style={{ color: COLORS.textSecondary }}>
+              <div className="mt-2.5 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                 Potential Profit Impact
               </div>
               <div className="flex items-baseline gap-2 flex-wrap" data-testid="urgency-headline">
-                <span className="text-[2.75rem] sm:text-[3.25rem] font-extrabold leading-none tracking-tight tabular-nums" style={{ color: '#F2686C' }}>
+                <span className="text-[1.75rem] font-semibold leading-none tabular-nums" style={{ color: '#F2686C' }}>
                   {fmt(urgency.monthlyRecoverable, currency)}
                 </span>
-                <span className="text-[1.125rem] font-semibold" style={{ color: COLORS.textPrimary }}>
+                <span className="text-[0.875rem] font-medium" style={{ color: COLORS.textPrimary }}>
                   estimate{urgency.estimatedShare > 0.5 ? ' (est.)' : ''}
                 </span>
               </div>
-              <div className="mt-1.5 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
+              <div className="mt-1.5 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                 a month in recurring profit across <strong style={{ color: COLORS.textPrimary }}>{pricedCount === urgency.openCount || pricedCount === 0 ? urgency.openCount : pricedCount}</strong>
                 {pricedCount === urgency.openCount || pricedCount === 0
                   ? <> open {urgency.openCount === 1 ? 'task' : 'tasks'}</>
@@ -167,7 +158,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 
               {(urgency.lostSalesAtRisk > 0 || urgency.oneTimeRecoverable > 0 || urgency.capitalTiedUp > 0) && (
                 <div className="mt-3 flex flex-col gap-1 text-[0.875rem]" style={{ color: COLORS.textSecondary }} data-testid="urgency-separate-figures">
-                  <div className="text-[0.75rem] font-bold uppercase tracking-wider" style={{ color: COLORS.textMuted }}>Not included above</div>
+                  <div className="text-[0.75rem] font-medium" style={{ color: COLORS.textMuted }}>Not included above</div>
                   {urgency.lostSalesAtRisk > 0 && (
                     <div>
                       <strong style={{ color: COLORS.textPrimary }}>{fmt(urgency.lostSalesAtRisk, currency)}</strong> of sales at risk
@@ -190,7 +181,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
             </>
           ) : (
             <>
-              <div className="mt-3 text-[1.75rem] font-extrabold leading-tight" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
+              <div className="mt-2.5 text-[1.25rem] font-semibold leading-tight" style={{ color: COLORS.textPrimary }} data-testid="urgency-headline">
                 <span className="tabular-nums">{urgency.openCount}</span> open {urgency.openCount === 1 ? 'task needs' : 'tasks need'} your attention
               </div>
               <div className="mt-1.5 text-[0.875rem]" style={{ color: COLORS.textSecondary }}>
@@ -207,7 +198,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
         <div className="min-w-0 flex flex-col gap-4">
           {leaks.length > 0 && (
             <div>
-              <div className="flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-wider mb-2" style={{ color: COLORS.textMuted }}>
+              <div className="flex items-center gap-1.5 text-[0.75rem] font-medium mb-2" style={{ color: COLORS.textMuted }}>
                 <TrendingDown size={13} /> Individual task impact
               </div>
               <ul className="m-0 p-0 list-none flex flex-col gap-2.5">
@@ -239,7 +230,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
               className="px-3.5 py-3"
               style={{ background: 'rgba(229, 72, 77,.10)', border: '1px dashed rgba(229, 72, 77,.5)', borderRadius: 7.2 }}
             >
-              <div className="flex items-center gap-2 text-[0.875rem] font-semibold" style={{ color: '#FEE4E2' }}>
+              <div className="flex items-center gap-2 text-[0.8125rem] font-medium" style={{ color: '#FEE4E2' }}>
                 <ShieldAlert size={16} style={{ color: '#F2686C' }} />
                 {accountAtRisk
                   ? <>{risks.length} {risks.length === 1 ? 'issue puts' : 'issues put'} your selling account at risk</>
@@ -267,7 +258,7 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 
       {/* CTA strip */}
       <div
-        className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t"
+        className="px-5 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t"
         style={{ borderColor: 'rgba(255,255,255,.06)', background: 'rgba(0,0,0,.18)' }}
       >
         {onFix ? (
@@ -290,22 +281,22 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
           <button
             type="button"
             onClick={() => onFix(hasRisk ? 'card_risk' : 'hero')}
-            className="group flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[0.9375rem] font-bold transition-colors hover:!bg-[#DC3E42]"
+            className="group flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[0.8125rem] font-medium transition-colors hover:!bg-[#DC3E42]"
             style={{
               background: '#E5484D',
               color: '#fff',
             }}
           >
-            <Wrench size={17} />
+            <Wrench size={15} />
             Fix it now
-            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
           </button>
           )}
         </div>
       </div>
 
       {hasMoney && (
-        <div className="px-5 sm:px-6 pb-3 text-[0.7813rem]" style={{ color: COLORS.textMuted, background: 'rgba(0,0,0,.18)' }}>
+        <div className="px-5 pb-3 text-[0.75rem]" style={{ color: COLORS.textMuted, background: 'rgba(0,0,0,.18)' }}>
           Based on the last 30 days of your data. The headline is recurring profit only: duplicate impact is removed when several tasks affect the same product or the same ad spend. Lost sales and one-time claims are shown separately. Individual task amounts may overlap and may not add up to the headline.
         </div>
       )}
@@ -316,10 +307,10 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, currency 
 function Stat({ label, value, strong }) {
   return (
     <div className="px-3 py-2" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: 7.2 }}>
-      <div className={`tabular-nums font-bold ${strong ? 'text-[1.0625rem]' : 'text-[0.9375rem]'}`} style={{ color: strong ? '#F2686C' : COLORS.textPrimary }}>
+      <div className={`tabular-nums font-semibold ${strong ? 'text-[1rem]' : 'text-[0.9375rem]'}`} style={{ color: strong ? '#F2686C' : COLORS.textPrimary }}>
         {value}
       </div>
-      <div className="text-[0.6875rem] uppercase tracking-wide mt-0.5" style={{ color: COLORS.textMuted }}>{label}</div>
+      <div className="text-[0.75rem] mt-0.5" style={{ color: COLORS.textMuted }}>{label}</div>
     </div>
   );
 }
@@ -327,7 +318,7 @@ function Stat({ label, value, strong }) {
 function TotalTasks({ totalTasks }) {
   return (
     <div className="text-right">
-      <div className="text-xl font-bold tabular-nums leading-7" style={{ color: COLORS.textPrimary }} data-testid="total-tasks">
+      <div className="text-[1.125rem] font-semibold tabular-nums leading-6" style={{ color: COLORS.textPrimary }} data-testid="total-tasks">
         {totalTasks}
       </div>
       <div className="text-[0.7813rem] whitespace-nowrap" style={{ color: COLORS.textMuted }}>

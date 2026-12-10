@@ -57,6 +57,12 @@ const escapeRegex = (str) => {
 };
 
 // Category pills, in this order.
+// Category names as the seller reads them: "Ranking", "Sponsored Ads". The data carries them as
+// keys or lower-case words ('sponsoredAds', 'account health'); `account` is the Account Health tasks.
+const CATEGORY_LABELS = { account: 'Account Health', sponsoredAds: 'Sponsored Ads' };
+const categoryLabel = (category) => CATEGORY_LABELS[category]
+  || String(category || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b\w/g, (c) => c.toUpperCase());
+
 const CATEGORY_ORDER = ['ranking', 'conversion', 'inventory', 'profitability', 'sponsoredAds', 'account'];
 
 // Tasks are grouped by what's worth doing, not by which category they came from.
@@ -985,7 +991,7 @@ export default function Tasks() {
         ariaLabel="Task categories"
         value={filterCategory}
         onChange={(category) => { setFilterCategory(category); setFilterType(null); setFilterAsin(null); }}
-        tabs={categories.map(category => ({ key: category, label: category === 'all' ? 'All categories' : category }))}
+        tabs={categories.map(category => ({ key: category, label: category === 'all' ? 'All categories' : categoryLabel(category) }))}
       />
 
       {/* Search + status toggle */}
@@ -1060,8 +1066,8 @@ export default function Tasks() {
                   className="flex items-center gap-3 flex-1 min-w-0 text-left"
                 >
                   <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: sc.color }} />
-                  <span className="text-[1.125rem] leading-tight font-bold" style={{ color: COLORS.textPrimary }}>{BUCKET_LABELS[groupId]}</span>
-                  <span className="px-2.5 py-0.5 rounded-md text-[0.75rem] font-bold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{total.toLocaleString()}</span>
+                  <span className="text-[1rem] leading-tight font-semibold" style={{ color: COLORS.textPrimary }}>{BUCKET_LABELS[groupId]}</span>
+                  <span className="px-2.5 py-0.5 rounded-md text-[0.75rem] font-semibold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{total.toLocaleString()}</span>
                   {subtitle && (
                     <span className="text-[0.875rem] flex-shrink-0" style={{ color: COLORS.textMuted }}>{subtitle}</span>
                   )}
@@ -1147,13 +1153,13 @@ export default function Tasks() {
                           {(() => {
                             const categoryStyle = getCategoryColor(item.errorCategory);
                             return (
-                              <span className="px-2.5 py-1 rounded-md text-[0.75rem] font-semibold" style={{ background: categoryStyle.background, color: categoryStyle.color }}>
-                                {item.errorCategory}
+                              <span className="px-2.5 py-1 rounded-md text-[0.75rem] font-medium" style={{ background: categoryStyle.background, color: categoryStyle.color }}>
+                                {categoryLabel(item.errorCategory)}
                               </span>
                             );
                           })()}
                           <span className="inline-flex items-center gap-2 min-w-0 max-w-full px-2.5 py-1" style={DASHED_BOX}>
-                            <span className="text-[0.8125rem] font-semibold truncate" style={{ color: COLORS.textPrimary }} title={item.product}>{item.product}</span>
+                            <span className="text-[0.8125rem] font-medium truncate" style={{ color: COLORS.textPrimary }} title={item.product}>{item.product}</span>
                             <span className="text-[0.7813rem] tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
                           </span>
                           {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (
@@ -1164,7 +1170,7 @@ export default function Tasks() {
                             </span>
                           )}
                         </div>
-                        <div className="text-[0.9375rem] font-semibold mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
+                        <div className="text-[0.875rem] font-medium mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
                           <FormattedMessage message={item.error} errorCategory={item.errorCategory} currency={currency} />
                         </div>
                         <div className="text-[0.875rem] leading-[19.8px]" style={{ color: COLORS.textSecondary }}>
