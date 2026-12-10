@@ -170,6 +170,9 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
             quantityShipped: item.quantityShipped || 0,
             quantityReceived: item.quantityReceived || 0,
             discrepancyUnits: item.discrepancy || 0,
+            // Short units Amazon already paid for, and received units counted from another SKU of the same product
+            unitsReimbursed: item.unitsReimbursed || 0,
+            unitsOnOtherSku: item.unitsOnOtherSku || 0,
             expectedAmount: item.reimbursementAmount || 0
         });
 
