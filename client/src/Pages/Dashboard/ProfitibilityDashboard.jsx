@@ -54,6 +54,9 @@ const createEmptyProfitabilityData = (startDate, endDate) => {
       grossProfit: 0,
     totalSales: 0,
     spend: 0,
+    ppcSales: 0,
+    acos: 0,
+    roas: 0,
   }));
 };
 
@@ -70,6 +73,9 @@ const buildConstrainedChartSeries = (queryDates, dailyMap) => {
       grossProfit: parseFloat((row?.grossProfit ?? 0).toFixed(2)),
       totalSales: parseFloat((row?.totalSales ?? 0).toFixed(2)),
       spend: parseFloat((row?.spend ?? 0).toFixed(2)),
+      ppcSales: parseFloat((row?.ppcSales ?? 0).toFixed(2)),
+      acos: parseFloat((row?.acos ?? 0).toFixed(2)),
+      roas: parseFloat((row?.roas ?? 0).toFixed(2)),
     };
   });
 };
@@ -266,7 +272,15 @@ const ProfitabilityDashboard = () => {
         if (!key) return;
         const ymd = String(key).slice(0, 10);
         if (!isYmdInRange(ymd, rangeStart, rangeEnd)) return;
-        ppcByDate.set(ymd, Number(item?.spend || 0));
+        const adSpend = Number(item?.spend || 0);
+        const adSales = Number(item?.ppcSales ?? item?.sales ?? 0);
+        // ACoS = spend / ad sales (%), RoAS = ad sales / spend; worked out here so a day with no ad sales is 0.
+        ppcByDate.set(ymd, {
+          spend: adSpend,
+          sales: adSales,
+          acos: adSales > 0 ? (adSpend / adSales) * 100 : 0,
+          roas: adSpend > 0 ? adSales / adSpend : 0,
+        });
       });
     }
 
@@ -276,11 +290,15 @@ const ProfitabilityDashboard = () => {
         if (!isYmdInRange(ymd, rangeStart, rangeEnd)) return;
         const sales = Number(item.productSales || 0);
         const expenses = Math.abs(Number(item.totalExpenses || 0));
-        const ppcSpend = Number(ppcByDate.get(ymd) || 0);
+        const ppcDay = ppcByDate.get(ymd) || {};
+        const ppcSpend = Number(ppcDay.spend || 0);
         dailyMap.set(ymd, {
           grossProfit: sales - expenses - ppcSpend,
           totalSales: sales,
           spend: expenses + ppcSpend,
+          ppcSales: Number(ppcDay.sales || 0),
+          acos: Number(ppcDay.acos || 0),
+          roas: Number(ppcDay.roas || 0),
         });
       });
       return buildConstrainedChartSeries(queryDates, dailyMap);
@@ -291,9 +309,21 @@ const ProfitabilityDashboard = () => {
 
   // The chart's inputs, kept stable so it is only redrawn when the data (or currency) really changes.
   const trendCategories = useMemo(() => chartData.map((d) => d.date), [chartData]);
+  // Bid Bison's Daily Performance Trend: columns for the money, ACoS on the % axis and RoAS as the line.
+  // Total Sales carries its two parts (Organic and PPC), which the tooltip lists under it.
   const trendSeries = useMemo(() => ([
-    { name: 'Total Sales', data: chartData.map((d) => d.totalSales) },
-    { name: 'Sales minus fees & ads', data: chartData.map((d) => d.grossProfit) },
+    {
+      name: 'Total Sales',
+      kind: 'currency',
+      data: chartData.map((d) => d.totalSales),
+      breakdown: [
+        { name: 'Organic Sales', data: chartData.map((d) => parseFloat(Math.max(0, d.totalSales - d.ppcSales).toFixed(2))) },
+        { name: 'PPC Sales', data: chartData.map((d) => d.ppcSales) },
+      ],
+    },
+    { name: 'Sales minus fees & ads', kind: 'currency', data: chartData.map((d) => d.grossProfit) },
+    { name: 'ACoS', kind: 'percent', data: chartData.map((d) => d.acos) },
+    { name: 'RoAS', kind: 'number', type: 'line', data: chartData.map((d) => d.roas) },
   ]), [chartData]);
   const formatTrendValue = useCallback((v) => formatCurrencyWithLocale(v, currency, 2), [currency]);
 
@@ -1274,10 +1304,10 @@ const ProfitabilityDashboard = () => {
                     ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
+                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full items-start">
                   {[...metrics.row1, ...metrics.row2].map((metric) => (
                     <div key={metric.label} className="min-w-0 overflow-visible">
-                      <MetricCard label={metric.label} value={metric.value} icon={metric.icon} breakdown={metric.breakdown} isExpandable={metric.isExpandable} currency={currency} caption={metric.caption} tintColor={metric.tintColor} noData={metric.noData} />
+                      <MetricCard label={metric.label} value={metric.value} icon={metric.icon} breakdown={metric.breakdown} isExpandable={metric.isExpandable} currency={currency} caption={metric.caption} tintColor={metric.tintColor} noData={metric.noData} inlineBreakdown={metric.label === 'Total Sales'} />
                     </div>
                   ))}
                 </div>

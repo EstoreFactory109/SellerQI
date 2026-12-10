@@ -15,7 +15,12 @@ const TOOLTIP_BG = '#1B202A';
  * Highcharts is loaded when the chart first appears, so it is not part of the main bundle.
  *
  * categories   x labels, one per day
- * series       [{ name, data }]
+ * series       [{ name, data, kind?, type?, breakdown? }]
+ *                kind: 'currency' | 'percent' | 'number'. Give any series a kind and the chart uses Bid Bison's
+ *                three y axes (numbers on the left, currency and percentages on the right, as its Dashboard does
+ *                for Spend / ACoS / RoAS); without kinds there is one axis, as before.
+ *                type: overrides 'column' (Bid Bison draws its fourth series as a line).
+ *                breakdown: [{ name, data }] parts of this series' value; the tooltip lists them under it.
  * formatValue  (number) => string, used in the tooltip
  * formatAxis   (number) => string, used on the y axis (default: plain thousands separators)
  */
@@ -25,6 +30,29 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 432 
   useEffect(() => {
     let chart = null;
     let cancelled = false;
+
+    const multiAxis = series.some((s) => s.kind);
+    const axisOf = (kind) => (kind === 'currency' ? 1 : kind === 'percent' ? 2 : 0);
+    const formatOf = (kind, v) => {
+      if (kind === 'percent') return `${Number(v ?? 0).toLocaleString()}%`;
+      if (kind === 'number') return Number(v ?? 0).toLocaleString();
+      return formatValue ? formatValue(v) : v?.toLocaleString();
+    };
+    const labelStyle = { color: TEXT, fontSize: '9.9px' };
+    const yAxis = multiAxis
+      ? [
+        { title: { text: '' }, labels: { formatter() { return this.value?.toLocaleString(); }, style: labelStyle }, gridLineColor: GRID },
+        { title: { text: '' }, opposite: true, labels: { formatter() { return formatAxis ? formatAxis(this.value) : this.value?.toLocaleString(); }, style: labelStyle }, gridLineColor: GRID },
+        { title: { text: '' }, opposite: true, labels: { formatter() { return `${this.value?.toLocaleString()}%`; }, style: labelStyle }, gridLineColor: GRID },
+      ]
+      : {
+        title: { text: '' },
+        labels: {
+          formatter() { return formatAxis ? formatAxis(this.value) : this.value?.toLocaleString(); },
+          style: labelStyle,
+        },
+        gridLineColor: GRID,
+      };
 
     import('highcharts').then((mod) => {
       const Highcharts = mod.default || mod;
@@ -41,18 +69,14 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 432 
             lineColor: GRID,
             gridLineColor: GRID,
           },
-          yAxis: {
-            title: { text: '' },
-            labels: {
-              formatter() { return formatAxis ? formatAxis(this.value) : this.value?.toLocaleString(); },
-              style: { color: TEXT, fontSize: '9.9px' },
-            },
-            gridLineColor: GRID,
-          },
+          yAxis,
           legend: { itemStyle: { color: TEXT, fontSize: '10.8px' }, itemHoverStyle: { color: TEXT } },
           series: series.map((s, i) => ({
             name: s.name,
-            type: 'column',
+            type: s.type || 'column',
+            ...(multiAxis ? { yAxis: axisOf(s.kind) } : {}),
+            kind: s.kind,
+            breakdown: s.breakdown,
             color: TREND_COLORS[i] || '#A52A2A',
             data: s.data,
             borderColor: BG,
@@ -65,8 +89,13 @@ const TrendChart = ({ categories, series, formatValue, formatAxis, height = 432 
             borderColor: GRID,
             style: { color: TEXT, fontSize: '12.6px', padding: '9px' },
             pointFormatter() {
-              const value = formatValue ? formatValue(this.y) : this.y?.toLocaleString();
-              return `<span style="color:${this.color}">\u25CF</span> <span>${this.series.name}</span>: <b>${value}</b><br/>`;
+              const opts = this.series.userOptions || {};
+              const value = formatOf(opts.kind, this.y);
+              // A series made of parts (Total Sales = Organic + PPC): the parts sit indented under it.
+              const parts = (opts.breakdown || []).map((b) => (
+                `<span style="padding-left:14px;color:${TEXT}">\u2514 ${b.name}: <b>${formatOf(opts.kind, b.data?.[this.index])}</b></span><br/>`
+              )).join('');
+              return `<span style="color:${this.color}">\u25CF</span> <span>${this.series.name}</span>: <b>${value}</b><br/>${parts}`;
             },
           },
         });
