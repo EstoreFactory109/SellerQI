@@ -61,7 +61,7 @@ const Button = ({ onClick, disabled, busy, variant = 'primary', children }) => {
       type="button"
       onClick={onClick}
       disabled={disabled || busy}
-      className="inline-flex items-center justify-center gap-2 transition-colors"
+      className={`${primary || disabled ? '' : 'bb-btn-gray'} inline-flex items-center justify-center gap-2 transition-colors`}
       style={{
         padding: '9px 15px',
         borderRadius: 9,

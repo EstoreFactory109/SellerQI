@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X as XIcon, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import '../../Pages/Admin/bbConsole.css';
 
 /**
  * Owner/admin control over which pages a team member may open inside an ESF
@@ -83,19 +84,19 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="bb-con fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="esf-permissions-title"
     >
       <div
-        className="bg-[#151922] rounded-2xl border border-white/10 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
+        className="bb-con-card shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-4 md:p-5 border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+            <div className="rounded-lg bg-[#E5484D]/15 w-9 h-9 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4 text-blue-400" />
             </div>
             <div className="min-w-0">
@@ -141,14 +142,14 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
                   <button
                     type="button"
                     onClick={() => setAll(true)}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium border border-white/10 text-gray-300 hover:bg-white/[0.05]"
+                    className="bb-btn-gray px-2.5 py-1 text-[13px]"
                   >
                     Allow all
                   </button>
                   <button
                     type="button"
                     onClick={() => setAll(false)}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium border border-white/10 text-gray-300 hover:bg-white/[0.05]"
+                    className="bb-btn-gray px-2.5 py-1 text-[13px]"
                   >
                     Block all
                   </button>
@@ -157,7 +158,7 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
 
               <div className="space-y-4">
                 {groups.map(([group, items]) => (
-                  <div key={group} className="rounded-xl border border-white/10 bg-[#0E1116]/70 p-3">
+                  <div key={group} className="bb-con-box p-3">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{group}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                       {items.map((page) => (
@@ -181,7 +182,7 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
                 ))}
               </div>
 
-              <p className="mt-4 text-xs text-gray-500 border-t border-white/10 pt-4">
+              <p className="mt-4 text-xs text-gray-500 border-t border-[#2E3542] pt-4">
                 Applies to ESF clients only — agency clients and self-serve sellers are unaffected.
                 Blocked pages are hidden from the sidebar and their data is refused by the server.
               </p>
@@ -189,11 +190,11 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 p-4 border-t border-white/10 shrink-0">
+        <div className="flex items-center justify-end gap-2 p-4 border-t border-[#2E3542] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 border border-white/10 hover:bg-white/[0.05] hover:text-gray-200 transition-colors"
+            className="bb-btn-gray px-4 py-2.5 text-sm"
           >
             Cancel
           </button>
@@ -201,7 +202,7 @@ const EsfPagePermissionsModal = ({ member, onClose, onSaved }) => {
             type="button"
             onClick={handleSave}
             disabled={saving || loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-lg shadow-blue-950/30 disabled:opacity-50"
+            className="bb-btn-primary inline-flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save access

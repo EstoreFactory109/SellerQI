@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FlaskConical, Undo2, Loader2 } from 'lucide-react';
+import { CheckCircle2, FlaskConical, Undo2 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { ErrorBox, LoadingBlock, EmptyState } from '../Admin/bbConsole.jsx';
 
 /**
  * Zoho tasks the team closed, and the clients' SellerQI tasks they were matched to (AI).
@@ -22,13 +23,13 @@ export default function EsfCloseMatches() {
       .catch((err) => setError(err.response?.data?.message || 'Could not load closed tasks'));
   }, []);
 
-  if (error) return <p className="p-6 text-sm text-red-400">{error}</p>;
-  if (!data) return <div className="flex items-center gap-2 p-6 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>;
+  if (error) return <div className="bb-con p-4 sm:p-6"><ErrorBox message={error} /></div>;
+  if (!data) return <div className="bb-con p-4 sm:p-6"><LoadingBlock /></div>;
 
   const { mode, items, stats } = data;
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-6">
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-gray-300">
+    <div className="bb-con flex flex-col gap-4 p-4 sm:p-6">
+      <div className="bb-con-card p-5 text-[14px] text-gray-300">
         {mode === 'on' ? (
           <p className="m-0 flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <span><strong className="text-gray-100">On.</strong> When the team closes a Zoho task, the client's matching SellerQI tasks are marked done ("Done by ESF team") and a SellerQI message is left on the Zoho task.</span></p>
@@ -38,20 +39,20 @@ export default function EsfCloseMatches() {
           <p className="m-0 flex items-start gap-2"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <span><strong className="text-gray-100">Trial run.</strong> Nothing is changed for clients yet — each row is what WOULD be marked done. Check a few; when they look right, set <code className="text-amber-300">ZOHO_CLOSE_MATCH_MODE=on</code>.</span></p>
         )}
-        <p className="m-0 mt-2 text-xs text-gray-500">
+        <p className="m-0 mt-3 pt-3 text-[13px] text-gray-400" style={{ borderTop: '1px dashed #3A4352' }}>
           {stats.closedTasks} closed Zoho tasks · {stats.withMatches} matched to {stats.matched} SellerQI tasks{mode === 'on' ? ` · ${stats.undone} re-opened by clients` : ''}
         </p>
       </div>
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-gray-500">No Zoho tasks closed since this started. Rows appear after the nightly Zoho sync.</p>
+        <EmptyState>No Zoho tasks closed since this started. Rows appear after the nightly Zoho sync.</EmptyState>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {items.map((item) => (
-            <li key={item.id} className="rounded-xl border border-white/10 bg-[#151922] p-4">
+            <li key={item.id} className="bb-con-card p-5 transition-colors hover:border-[#3A4352]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="m-0 text-sm font-semibold text-gray-100">{item.zohoTaskName}</p>
-                <span className="text-xs text-gray-500">
+                <p className="m-0 text-[14px] font-bold text-gray-50">{item.zohoTaskName}</p>
+                <span className="text-[13px] text-gray-400">
                   {item.client.name}{item.client.projectName ? ` · ${item.client.projectName}` : ''} · closed {formatDay(item.closedAt)}
                   {item.mode === 'dry_run' ? ' · trial run' : item.applied ? ' · applied' : ''}
                 </span>
@@ -59,7 +60,7 @@ export default function EsfCloseMatches() {
               {item.matches.length === 0 ? (
                 <p className="m-0 mt-2 text-xs text-gray-500">No SellerQI task matched{item.considered ? ` (${item.considered} looked at)` : ''}.</p>
               ) : (
-                <ul className="m-0 mt-2 flex list-none flex-col gap-1.5 p-0">
+                <ul className="m-0 mt-3 pt-3 flex list-none flex-col gap-2 p-0" style={{ borderTop: '1px dashed #3A4352' }}>
                   {item.matches.map((m) => (
                     <li key={m.taskId} className="text-[13px] text-gray-300">
                       <span className={m.undone ? 'line-through text-gray-500' : ''}>{m.taskTitle}</span>

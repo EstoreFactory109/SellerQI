@@ -335,7 +335,7 @@ const PagerButton = ({ onClick, disabled, children }) => (
 /** What the top panel shows before any data has loaded — same shape as the real one. */
 const PanelSkeleton = () => (
     <section
-        className="rounded-lg animate-pulse flex flex-col md:flex-row gap-7"
+        className="rounded-[0.85rem] animate-pulse flex flex-col md:flex-row gap-7"
         style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
     >
         <div
@@ -514,10 +514,10 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
     if (!report) {
         return (
             <section
-                className="rounded-lg flex flex-col gap-2"
+                className="rounded-[0.85rem] flex flex-col gap-2"
                 style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
             >
-                <h2 className="m-0 text-[17px] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textBody }}>
+                <h2 className="m-0 text-[1.3rem] font-bold" style={{ color: PALETTE.textBody }}>
                     {failed ? 'Reports are unavailable right now' : 'No report has data yet'}
                 </h2>
                 <p className="m-0 text-[13px] leading-[1.6] max-w-[620px]" style={{ color: PALETTE.textMuted }}>
@@ -540,7 +540,7 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
 
     return (
         <section
-            className="rounded-lg flex flex-col md:flex-row gap-7"
+            className="rounded-[0.85rem] flex flex-col md:flex-row gap-7"
             style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: 24 }}
         >
             {/* Left: the document as it will be sent, as a scrollable thumbnail. */}
@@ -688,7 +688,7 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
-            className="relative rounded-lg flex flex-col gap-[14px] outline-none"
+            className="relative rounded-[0.85rem] flex flex-col gap-[14px] outline-none"
             style={{
                 background: lifted ? PALETTE.surfaceHover : PALETTE.surface,
                 border: `1px solid ${selected ? PALETTE.accent : lifted ? PALETTE.borderHover : PALETTE.border}`,

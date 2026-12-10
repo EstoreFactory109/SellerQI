@@ -395,8 +395,8 @@ const AnalysingAccount = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-2 transition-colors"
-            style={{ padding: '9px 14px', borderRadius: 9, border: `1px solid ${COLORS.border}`, background: 'transparent', color: COLORS.textSecondary, fontSize: 13, cursor: 'pointer' }}
+            className="bb-btn-gray inline-flex items-center gap-2"
+            style={{ padding: '9px 14px', borderRadius: 9, fontSize: 13, cursor: 'pointer' }}
           >
             <LogOut className="w-3.5 h-3.5" />
             Log out

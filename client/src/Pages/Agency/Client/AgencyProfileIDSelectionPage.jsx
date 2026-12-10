@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Globe, ChevronLeft, ChevronRight, User, Check, Store } from 'lucide-react';
+import { Search, Globe, User, Check, Store } from 'lucide-react';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import axiosInstance from '../../../config/axios.config.js';
 import { loadAdsProfiles } from '../../../utils/adsProfiles.js';
+import { TablePagination } from '../../../Components/Shared/index.js';
 
-const ITEMS_PER_PAGE = 10;
 
 const BASE_URIS = {
   'NA': 'https://advertising-api.amazon.com',
@@ -39,6 +39,7 @@ const getCountryFlag = (country) => FLAG_MAP[country] || '\u{1F30D}';
 const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-account' }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [searchParams] = useSearchParams();
   const [profileId, setProfileId] = useState('');
   const [selectedProfile, setSelectedProfile] = useState(null);
@@ -225,40 +226,25 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
     );
   }, [searchQuery, profileData]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProfiles.length / ITEMS_PER_PAGE));
   const paginatedProfiles = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProfiles.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, filteredProfiles]);
+    const start = (currentPage - 1) * pageSize;
+    return filteredProfiles.slice(start, start + pageSize);
+  }, [currentPage, pageSize, filteredProfiles]);
 
   useEffect(() => { setCurrentPage(1); }, [searchQuery]);
-
-  const getPaginationGroup = () => {
-    const group = [];
-    const maxButtons = 5;
-    if (totalPages <= maxButtons) {
-      for (let i = 1; i <= totalPages; i++) group.push(i);
-    } else {
-      let startPage = Math.max(1, currentPage - 2);
-      let endPage = Math.min(totalPages, currentPage + 2);
-      if (currentPage <= 3) { startPage = 1; endPage = 5; }
-      else if (currentPage >= totalPages - 2) { startPage = totalPages - 4; endPage = totalPages; }
-      for (let i = startPage; i <= endPage; i++) group.push(i);
-    }
-    return group;
-  };
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#0E1116] w-full p-6 overflow-y-auto">
+      <style>{'.bb-table tbody tr[data-selected] > td, .bb-table tbody tr[data-selected]:hover > td { background: rgba(229, 72, 77, 0.10); }'}</style>
       <div className="max-w-[1600px] mx-auto">
         {dataLoading ? (
           <div className="flex items-center justify-center min-h-[60vh]">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-4">
-              <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
+              <div className="w-12 h-12 border-4 border-[#E5484D]/20 border-t-[#E5484D] rounded-full animate-spin"></div>
               <div className="text-center">
-                <h3 className="text-lg font-semibold text-gray-100 mb-2">Loading Profile Data</h3>
-                <p className="text-sm text-gray-400">
+                <h3 className="text-[16px] font-bold text-[#F8FAFC] mb-2">Loading Profile Data</h3>
+                <p className="text-[14px] text-[#9AA4B2]">
                   {loadAttempt > 1
                     ? `Amazon is taking longer than usual — still loading (attempt ${loadAttempt} of 4)…`
                     : 'Please wait while we fetch your profile information...'}
@@ -271,10 +257,10 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Header */}
             <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-8">
               <div className="flex items-center gap-3 mb-2">
-                <User className="w-5 h-5 text-blue-400" />
+                <User className="w-5 h-5 text-[#F2686C]" />
                 <div>
-                  <h1 className="text-2xl lg:text-3xl font-bold text-gray-100">Profile ID Selection</h1>
-                  <p className="text-sm text-gray-400 mt-1">Select your Amazon marketplace profile ID and country</p>
+                  <h1 className="text-[1.3rem] font-bold text-[#F8FAFC] m-0">Profile ID Selection</h1>
+                  <p className="text-[0.95rem] text-[#9AA4B2] mt-1 mb-0">Select your Amazon marketplace profile ID and country</p>
                 </div>
               </div>
             </motion.div>
@@ -282,13 +268,13 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Waiting banner */}
             {waitingForAnalysis && (
               <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-                className="mb-6 bg-yellow-500/10 border border-yellow-500/40 rounded-xl p-4 shadow-sm">
+                className="mb-6 bg-[#F5A524]/10 border border-[#F5A524]/40 rounded-lg p-4">
                 <div className="flex items-center gap-3">
-                  <motion.div className="w-5 h-5 border-2 border-yellow-400 border-t-transparent rounded-full flex-shrink-0"
+                  <motion.div className="w-5 h-5 border-2 border-[#F5A524] border-t-transparent rounded-full flex-shrink-0"
                     animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
                   <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-yellow-300 mb-1">Starting Analysis...</h3>
-                    <p className="text-xs text-yellow-400">Please wait while we start the account analysis. You will be redirected shortly.</p>
+                    <h3 className="text-[14px] font-semibold text-[#F5A524] mb-1">Starting Analysis...</h3>
+                    <p className="text-[13px] text-[#F5A524]">Please wait while we start the account analysis. You will be redirected shortly.</p>
                   </div>
                 </div>
               </motion.div>
@@ -297,13 +283,13 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Analysis started banner */}
             {analysisStarted && !waitingForAnalysis && (
               <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-                className="mb-6 bg-blue-500/10 border border-blue-500/40 rounded-xl p-4 shadow-sm">
+                className="mb-6 bg-[#E5484D]/10 border border-[#E5484D]/40 rounded-lg p-4">
                 <div className="flex items-center gap-3">
-                  <motion.div className="w-5 h-5 border-2 border-blue-400 border-t-transparent rounded-full flex-shrink-0"
+                  <motion.div className="w-5 h-5 border-2 border-[#F2686C] border-t-transparent rounded-full flex-shrink-0"
                     animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
                   <div className="flex-1">
-                    <h3 className="text-sm font-semibold text-blue-300 mb-1">Analysis Started</h3>
-                    <p className="text-xs text-blue-400">Account analysis is running in the background. Redirecting...</p>
+                    <h3 className="text-[14px] font-semibold text-[#F2686C] mb-1">Analysis Started</h3>
+                    <p className="text-[13px] text-[#F2686C]">Account analysis is running in the background. Redirecting...</p>
                   </div>
                 </div>
               </motion.div>
@@ -311,23 +297,23 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
 
             {/* Search + stats */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
-              className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm p-6 mb-6">
+              className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-4 mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#9AA4B2]" />
                   <input type="text" placeholder="Search by name, profile ID, or country..."
-                    className="pl-11 pr-4 py-2.5 border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full transition-all duration-200 shadow-sm hover:shadow-md placeholder-gray-500"
+                    className="pl-9 pr-3 py-2 border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg text-[13px] focus:outline-none focus:border-[#E5484D] w-full transition-colors placeholder-[#6F7887]"
                     value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="text-center">
-                    <div className="text-sm text-gray-400">Total Profiles</div>
-                    <div className="text-xl font-bold text-gray-100">{profileData.length}</div>
+                    <div className="text-[12.5px] text-[#9AA4B2]">Total Profiles</div>
+                    <div className="text-[20px] font-bold text-[#F8FAFC]">{profileData.length}</div>
                   </div>
                   <div className="w-px h-12 bg-[#2E3542]"></div>
                   <div className="text-center">
-                    <div className="text-sm text-gray-400">Filtered Results</div>
-                    <div className="text-xl font-bold text-blue-400">{filteredProfiles.length}</div>
+                    <div className="text-[12.5px] text-[#9AA4B2]">Filtered Results</div>
+                    <div className="text-[20px] font-bold text-[#F2686C]">{filteredProfiles.length}</div>
                   </div>
                 </div>
               </div>
@@ -336,14 +322,14 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
             {/* Empty state */}
             {profileData.length === 0 ? (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm p-8 text-center">
-                <User className="w-8 h-8 text-gray-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-100 mb-2">
+                className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-8 text-center">
+                <User className="w-8 h-8 text-[#9AA4B2] mx-auto mb-4" />
+                <h3 className="text-[1.3rem] font-bold text-[#F8FAFC] mb-2">
                   {loadError === 'unavailable'
                     ? 'Couldn\u2019t load the profiles from Amazon'
                     : loadError === 'reconnect' ? 'Reconnect Amazon Ads' : 'No Profiles Found'}
                 </h3>
-                <p className="text-gray-400 mb-4">
+                <p className="text-[0.95rem] text-[#9AA4B2] mb-4">
                   {loadError === 'unavailable'
                     ? 'Amazon is slow to respond right now — this happens most with logins that hold many profiles. The profiles are still there: please try again in a moment.'
                     : loadError === 'reconnect'
@@ -351,7 +337,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                       : 'Amazon returned no advertising profiles for this login and marketplace.'}
                 </p>
                 <button onClick={() => setReloadKey((k) => k + 1)}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition-colors duration-200 font-medium shadow-lg shadow-blue-500/25">
+                  className="px-6 py-2 bg-[#E5484D] text-white rounded-lg hover:bg-[#DC3E42] transition-colors duration-200 font-semibold">
                   {loadError === 'unavailable' ? 'Try again' : 'Retry'}
                 </button>
               </motion.div>
@@ -359,29 +345,30 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
               <>
                 {/* Table */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-                  className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full">
+                  className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                  <div className="overflow-x-auto px-4 pt-4">
+                    <table className="bb-table min-w-full w-full">
                       <thead>
-                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
-                          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Brand Name</th>
-                          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Profile ID</th>
-                          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Country</th>
-                          <th className="px-6 py-4 text-center text-xs font-semibold text-gray-300 uppercase tracking-wider">Action</th>
+                        <tr>
+                          <th className="text-left">Brand Name</th>
+                          <th className="text-left">Profile ID</th>
+                          <th className="text-left">Country</th>
+                          <th className="text-center">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="bg-[#151922] divide-y divide-[#2E3542]">
+                      <tbody>
                         <AnimatePresence>
                           {paginatedProfiles.map((profile, index) => (
                             <motion.tr key={profile.id}
                               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                               transition={{ duration: 0.3, delay: index * 0.05 }}
-                              className={`hover:bg-[#1B202A] transition-colors duration-200 cursor-pointer ${selectedProfile?.id === profile.id ? 'bg-blue-500/10 border-l-4 border-blue-500' : ''}`}
+                              className="transition-colors duration-200 cursor-pointer"
+                              data-selected={selectedProfile?.id === profile.id ? 'true' : undefined}
                               onClick={() => handleProfileSelect(profile)}>
-                              <td className="px-6 py-4">
+                              <td>
                                 <div className="flex items-center gap-2">
-                                  <Store className="w-4 h-4 text-green-400 flex-shrink-0" />
-                                  <span className="text-sm font-medium text-gray-100">{String(profile.name || 'N/A')}</span>
+                                  <Store className="w-4 h-4 text-[#9AA4B2] flex-shrink-0" />
+                                  <span className="text-[14px] font-semibold text-[#F8FAFC]">{String(profile.name || 'N/A')}</span>
                                   {profile.matchesSeller && (
                                     <span
                                       title="This profile belongs to this client's Seller Central account in this marketplace."
@@ -393,24 +380,24 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                                   )}
                                 </div>
                               </td>
-                              <td className="px-6 py-4">
+                              <td>
                                 <div className="flex items-center gap-3">
-                                  <Globe className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                                  <Globe className="w-4 h-4 text-[#9AA4B2] flex-shrink-0" />
                                   <div>
-                                    <p className="text-sm font-medium text-gray-100 font-mono">{String(profile.profileId || 'N/A')}</p>
-                                    <p className="text-xs text-gray-500">ID: {String(profile.id || 'N/A')}</p>
+                                    <p className="text-[13px] font-medium text-[#F8FAFC] font-mono m-0">{String(profile.profileId || 'N/A')}</p>
+                                    <p className="text-[12px] text-[#9AA4B2] m-0">ID: {String(profile.id || 'N/A')}</p>
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-6 py-4">
+                              <td>
                                 <div className="flex items-center gap-2">
                                   <span className="text-lg">{getCountryFlag(String(profile.country || ''))}</span>
-                                  <span className="text-sm font-medium text-gray-100">{String(profile.country || 'N/A')}</span>
+                                  <span className="text-[14px] text-[#D5DAE1]">{String(profile.country || 'N/A')}</span>
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="text-center">
                                 <button onClick={(e) => { e.stopPropagation(); handleProfileSelect(profile); }}
-                                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${selectedProfile?.id === profile.id ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'bg-[#1B202A] text-gray-300 hover:bg-blue-500/10 hover:text-blue-400 border border-[#2E3542]'}`}>
+                                  className={`px-4 py-2 rounded-lg text-[13px] font-semibold ${selectedProfile?.id === profile.id ? 'bg-[#E5484D] text-white' : 'bb-btn-gray'}`}>
                                   {selectedProfile?.id === profile.id ? (
                                     <div className="flex items-center gap-1"><Check className="w-4 h-4" />Selected</div>
                                   ) : 'Select'}
@@ -423,59 +410,44 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                     </table>
                   </div>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="px-6 py-4 border-t border-[#2E3542] bg-[#1B202A]">
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm text-gray-400">
-                          Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, filteredProfiles.length)} of {filteredProfiles.length} results
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1}
-                            className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-                          {getPaginationGroup().map(page => (
-                            <button key={page} onClick={() => setCurrentPage(page)}
-                              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${currentPage === page ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'text-gray-300 hover:bg-[#151922]'}`}>
-                              {page}
-                            </button>
-                          ))}
-                          <button onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages}
-                            className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  {/* Pagination, as Bid Bison's table footer */}
+                  <div className="px-4 pb-4">
+                    <TablePagination
+                      page={currentPage}
+                      pageSize={pageSize}
+                      total={filteredProfiles.length}
+                      shown={paginatedProfiles.length}
+                      onPage={setCurrentPage}
+                      onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+                    />
+                  </div>
                 </motion.div>
 
                 {/* Selected profile confirm */}
                 {selectedProfile && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                    className="mt-6 bg-blue-500/10 rounded-2xl border border-blue-500/40 p-6">
+                    className="mt-6 bg-[#E5484D]/10 rounded-[0.85rem] border border-[#E5484D]/40 p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-100 mb-2">Selected Profile</h3>
+                        <h3 className="text-[1.3rem] font-bold text-[#F8FAFC] mb-2">Selected Profile</h3>
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
                           <div>
-                            <span className="text-gray-400">Brand Name:</span>
-                            <p className="font-medium text-gray-100">{String(selectedProfile.name || 'N/A')}</p>
+                            <span className="text-[#9AA4B2]">Brand Name:</span>
+                            <p className="font-medium text-[#F8FAFC]">{String(selectedProfile.name || 'N/A')}</p>
                           </div>
                           <div>
-                            <span className="text-gray-400">Profile ID:</span>
-                            <p className="font-medium text-gray-100 font-mono">{String(selectedProfile.profileId || 'N/A')}</p>
+                            <span className="text-[#9AA4B2]">Profile ID:</span>
+                            <p className="font-medium text-[#F8FAFC] font-mono">{String(selectedProfile.profileId || 'N/A')}</p>
                           </div>
                           <div>
-                            <span className="text-gray-400">Country:</span>
-                            <p className="font-medium text-gray-100">{getCountryFlag(String(selectedProfile.country || ''))} {String(selectedProfile.country || 'N/A')}</p>
+                            <span className="text-[#9AA4B2]">Country:</span>
+                            <p className="font-medium text-[#F8FAFC]">{getCountryFlag(String(selectedProfile.country || ''))} {String(selectedProfile.country || 'N/A')}</p>
                           </div>
                         </div>
                       </div>
                       <div className="flex gap-3">
                         <button onClick={handleConfirm} disabled={loading}
-                          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition-colors duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-blue-500/25">
+                          className="px-6 py-2 bg-[#E5484D] text-white rounded-lg hover:bg-[#DC3E42] transition-colors duration-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                           {loading ? (
                             <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>Saving...</>
                           ) : (
@@ -483,7 +455,7 @@ const AgencyProfileIDSelectionPage = ({ analysingPath = '/agency-analysing-accou
                           )}
                         </button>
                         <button onClick={() => { setSelectedProfile(null); setProfileId(''); setCurrencyCode(''); }}
-                          className="px-6 py-2 bg-[#1B202A] text-gray-300 rounded-lg hover:bg-[#1B202A] transition-colors duration-200 font-medium border border-[#2E3542]">
+                          className="bb-btn-gray px-6 py-2 font-semibold">
                           Clear
                         </button>
                       </div>

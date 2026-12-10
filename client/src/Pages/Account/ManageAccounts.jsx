@@ -3,8 +3,6 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Chart from 'react-apexcharts';
 import {
-  ChevronLeft,
-  ChevronRight,
   ChevronDown,
   Users,
   Search, 
@@ -30,6 +28,8 @@ import axiosInstance from '../../config/axios.config.js';
 import LastActiveBadge from '../../Components/Activity/LastActiveBadge.jsx';
 import UserActivityDrawer from '../../Components/Activity/UserActivityDrawer.jsx';
 import EsfConnectBillingModal from '../../Components/ESF/EsfConnectBillingModal.jsx';
+import { TablePagination } from '../../Components/Shared/index.js';
+import { Badge, toneFromTextClass } from '../Admin/bbConsole.jsx';
 
 // Left padding of the User cell per nesting level: top-level, an agency client or
 // a member, and a member of an agency client.
@@ -40,7 +40,7 @@ const ExpandButton = ({ expanded, loading, onClick, label }) => (
   <button
     type="button"
     onClick={onClick}
-    className="p-1 rounded-md text-gray-400 hover:bg-white/[0.06] hover:text-gray-200 shrink-0"
+    className="bb-icon-btn !w-7 !h-7 shrink-0"
     aria-label={`${expanded ? 'Collapse' : 'Expand'} ${label}`}
     aria-expanded={expanded}
     title={label}
@@ -165,6 +165,7 @@ const ManageAccounts = () => {
   const [countryStatsLoading, setCountryStatsLoading] = useState(true);
   const [statusCardFilter, setStatusCardFilter] = useState(getInitialFilterValue('statusCardFilter', 'all')); // 'all' | 'paid' | 'trial' | 'expired' | 'cancelled' - driven by stat cards
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1, totalCount: 0, limit: ITEMS_PER_PAGE });
+  const [pageSize, setPageSize] = useState(ITEMS_PER_PAGE);
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const isFirstFilterRun = useRef(true);
   const [expandedAgencyIds, setExpandedAgencyIds] = useState(new Set());
@@ -310,7 +311,7 @@ const ManageAccounts = () => {
       const response = await axiosInstance.get('/app/auth/admin/accounts', {
         params: {
           page: currentPage,
-          limit: ITEMS_PER_PAGE,
+          limit: pageSize,
           search: debouncedSearchQuery || undefined,
           packageType: filterType !== 'all' ? filterType : undefined,
           statusFilter: statusCardFilter !== 'all' ? statusCardFilter : undefined,
@@ -389,7 +390,7 @@ const ManageAccounts = () => {
       return;
     }
     fetchAccounts({ quiet: true });
-  }, [currentPage, debouncedSearchQuery, filterType, statusCardFilter, startDate, endDate, spApiFilter, adsFilter]);
+  }, [currentPage, pageSize, debouncedSearchQuery, filterType, statusCardFilter, startDate, endDate, spApiFilter, adsFilter]);
 
   // Fetch (or re-fetch) the client list for one agency and store it in the cache
   const fetchAgencyClients = async (agencyId) => {
@@ -843,31 +844,6 @@ const ManageAccounts = () => {
     return hasActivePackage && hasActiveStatus;
   };
 
-  const getPaginationGroup = () => {
-    const group = [];
-    const maxButtons = 5;
-    const totalPages = pagination.totalPages;
-
-    if (totalPages <= maxButtons) {
-      for (let i = 1; i <= totalPages; i++) group.push(i);
-    } else {
-      let startPage = Math.max(1, currentPage - 2);
-      let endPage = Math.min(totalPages, currentPage + 2);
-
-      if (currentPage <= 3) {
-        startPage = 1;
-        endPage = 5;
-      } else if (currentPage >= totalPages - 2) {
-        startPage = totalPages - 4;
-        endPage = totalPages;
-      }
-
-      for (let i = startPage; i <= endPage; i++) group.push(i);
-    }
-
-    return group;
-  };
-
   // While any search/filter is active, behave like a normal flat table (agency clients included
   // directly in results) instead of nesting them under a collapsed agency row - matches the
   // backend's hideAgencyClients decision in getAllAccounts. The "Agency" type filter is excluded
@@ -897,8 +873,8 @@ const ManageAccounts = () => {
     const membersExpanded = hasMembers && expandedMemberIds.has(user._id);
 
     return (
-      <tr key={user._id} className={`group transition-colors hover:bg-white/[0.035] ${depth > 0 ? 'bg-blue-500/[0.035]' : 'bg-transparent'}`}>
-        <td className={`px-3 py-2.5 ${INDENT[depth] || ''}`}>
+      <tr key={user._id} className={`group ${depth > 0 ? 'bb-nested' : ''}`}>
+        <td className={INDENT[depth] || ''}>
           <div className="flex items-center gap-2">
             {hasMembers && (
               <ExpandButton
@@ -911,7 +887,7 @@ const ManageAccounts = () => {
             {isAgencyOwner && (
               <ExpandButton expanded={isExpanded} loading={isExpandLoading} onClick={() => toggleAgencyExpand(user)} label="agency clients" />
             )}
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm border ${
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
               user.packageType === 'AGENCY'
                 ? 'bg-violet-500/15 border-violet-400/20'
                 : user.packageType === 'PRO'
@@ -924,44 +900,40 @@ const ManageAccounts = () => {
             </div>
             <div className="min-w-0">
               {isAgencyOwner ? (
-                <p className="text-sm font-medium text-gray-100 break-words">{user.agencyName || `${user.firstName} ${user.lastName}`}</p>
+                <p className="m-0 text-[14px] font-bold text-gray-50 break-words">{user.agencyName || `${user.firstName} ${user.lastName}`}</p>
               ) : (
-                <p className="text-sm font-medium text-gray-100 break-words">
+                <p className="m-0 text-[14px] font-bold text-gray-50 break-words">
                   {user.firstName} {user.lastName}
                   {user.isInTrialPeriod && <span className="ml-1 text-xs text-gray-500">Trial</span>}
                 </p>
               )}
-              <p className="text-xs text-gray-500 break-all flex items-center gap-1 mt-0.5">
+              <p className="m-0 text-[12.5px] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>
                 <Mail className="w-3 h-3 shrink-0" />{user.email}
               </p>
-              <p className="text-xs text-gray-500">{user.phone || '—'}</p>
+              <p className="m-0 text-[12.5px]" style={{ color: '#9AA4B2' }}>{user.phone || '—'}</p>
             </div>
           </div>
         </td>
-        <td className="px-2 py-2.5 text-center">
+        <td className="text-center">
           {user.packageType === 'AGENCY' ? (
-            <span className={`inline-flex items-center justify-center gap-1 rounded-full border border-white/10 bg-white/[0.035] px-2 py-1 text-xs font-medium ${packageInfo.color} max-w-[9rem] mx-auto text-center`}>
+            <Badge tone={toneFromTextClass(packageInfo.color)} className="max-w-[9rem] mx-auto text-center">
               <PackageIcon className="w-3 h-3 shrink-0" />{typeColumnLabel(packageInfo.label)}
-            </span>
+            </Badge>
           ) : (
-            <span className={`inline-flex items-center justify-center rounded-full border px-2 py-1 text-xs font-medium ${
-              getUserTypeLabel(user) === 'Seller'
-                ? 'border-yellow-500/20 bg-yellow-500/10 text-yellow-400'
-                : 'border-white/10 bg-white/[0.025] text-gray-500'
-            }`}>
+            <Badge tone={getUserTypeLabel(user) === 'Seller' ? 'warning' : 'muted'}>
               {getUserTypeLabel(user)}
-            </span>
+            </Badge>
           )}
         </td>
-        <td className="px-2 py-2.5 text-xs text-gray-400">
+        <td className="text-xs text-gray-400">
           <span className="line-clamp-2">{user.brand || '—'}</span>
         </td>
-        <td className="px-2 py-2.5 text-center">
-          <span className={`inline-flex items-center justify-center rounded-full border border-white/10 bg-white/[0.035] px-2 py-1 text-xs font-medium ${statusInfo.color}`}>
+        <td className="text-center">
+          <Badge tone={toneFromTextClass(statusInfo.color)}>
             {statusInfo.label}
-          </span>
+          </Badge>
         </td>
-        <td className="px-2 py-2.5 text-center text-xs">
+        <td className="text-center text-xs">
           {hasNoAmazonConnection ? (
             <span className="text-gray-500">—</span>
           ) : getSpApiConnectionStatus(user).connected ? (
@@ -974,7 +946,7 @@ const ManageAccounts = () => {
             </span>
           )}
         </td>
-        <td className="px-2 py-2.5 text-center text-xs">
+        <td className="text-center text-xs">
           {hasNoAmazonConnection ? (
             <span className="text-gray-500">—</span>
           ) : getAdsApiConnectionStatus(user).connected ? (
@@ -987,7 +959,7 @@ const ManageAccounts = () => {
             </span>
           )}
         </td>
-        <td className="px-2 py-2.5 text-center text-xs">
+        <td className="text-center text-xs">
           {user.cardConnected === true || user.cardAddedAt ? (
             <span
               className="inline-flex flex-col items-center gap-0.5"
@@ -1010,16 +982,16 @@ const ManageAccounts = () => {
             <span className="text-gray-500">—</span>
           )}
         </td>
-        <td className="px-2 py-2.5 text-center">
+        <td className="text-center">
           <LastActiveBadge lastActiveAt={user.lastActiveAt} isActiveNow={user.isActiveNow} />
         </td>
-        <td className="px-2 py-2.5 text-center text-xs text-gray-500 whitespace-nowrap">
+        <td className="text-center text-xs text-gray-500 whitespace-nowrap">
           {user.createdAt ? formatDate(user.createdAt) : '—'}
         </td>
-        <td className="px-2 py-2.5 text-center text-xs text-gray-500 whitespace-nowrap">
+        <td className="text-center text-xs text-gray-500 whitespace-nowrap">
           {user.renewalDate ? formatDate(user.renewalDate) : '—'}
         </td>
-        <td className="px-2 py-2.5">
+        <td>
           <div className="flex items-center justify-center">
             <button
               type="button"
@@ -1040,7 +1012,7 @@ const ManageAccounts = () => {
                   setOpenDropdownId(user._id);
                 }
               }}
-              className="p-1.5 rounded-lg text-gray-400 hover:bg-white/[0.06] hover:text-gray-200 disabled:opacity-50"
+              className="bb-icon-btn"
               aria-label="Actions"
               aria-expanded={isDropdownOpen}
             >
@@ -1060,36 +1032,36 @@ const ManageAccounts = () => {
    * A row that is not an account: a member someone added with "Add member". Same 10 columns as renderAccountRow; everything past the User
    * cell is a dash unless given, and there is never an actions menu.
    */
-  const renderPlainRow = ({ key, depth, lead, avatar, title, subtitle, type, joined, tone = 'bg-blue-500/[0.035]' }) => (
-    <tr key={key} className={`transition-colors hover:bg-white/[0.035] ${tone}`}>
-      <td className={`px-3 py-2.5 ${INDENT[depth] || ''}`}>
+  const renderPlainRow = ({ key, depth, lead, avatar, title, subtitle, type, joined }) => (
+    <tr key={key} className="bb-nested">
+      <td className={INDENT[depth] || ''}>
         <div className="flex items-center gap-2">
           {lead}
           {avatar}
           <div className="min-w-0">
-            <p className="text-sm font-medium text-gray-100 break-words">{title}</p>
+            <p className="m-0 text-[14px] font-bold text-gray-50 break-words">{title}</p>
             {subtitle && (
-              <p className="text-xs text-gray-500 break-all flex items-center gap-1 mt-0.5">{subtitle}</p>
+              <p className="m-0 text-[12.5px] break-all flex items-center gap-1 mt-0.5" style={{ color: '#9AA4B2' }}>{subtitle}</p>
             )}
           </div>
         </div>
       </td>
-      <td className="px-2 py-2.5 text-center">{type || DASH}</td>
-      <td className="px-2 py-2.5 text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs text-gray-500 whitespace-nowrap">{joined ? formatDate(joined) : DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
-      <td className="px-2 py-2.5 text-center text-xs">{DASH}</td>
+      <td className="text-center">{type || DASH}</td>
+      <td className="text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs text-gray-500 whitespace-nowrap">{joined ? formatDate(joined) : DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
+      <td className="text-center text-xs">{DASH}</td>
     </tr>
   );
 
   const emptyRow = (key, text) => (
     <tr key={key}>
-      <td colSpan={11} className="px-3 py-3 text-center text-xs text-gray-500 bg-blue-500/[0.035]">{text}</td>
+      <td colSpan={11} className="text-center text-[13px] text-gray-500" style={{ background: '#1B202A' }}>{text}</td>
     </tr>
   );
 
@@ -1123,23 +1095,23 @@ const ManageAccounts = () => {
 
 
   return (
-    <div className="relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
+    <div className="bb-con relative min-h-full w-full overflow-hidden bg-[#0E1116] p-4 md:p-6">
       <div className="relative max-w-[1600px] w-full">
           {/* Loading State */}
           {loading && (
-            <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#151922]/80 py-20 shadow-2xl shadow-black/20">
-              <div className="animate-spin rounded-full h-10 w-10 border-2 border-white/10 border-t-blue-500" />
-              <p className="ml-3 text-sm text-gray-400">Loading accounts…</p>
+            <div className="flex items-center justify-center bb-con-card py-20">
+              <div className="bb-spinner" />
+              <p className="ml-3 text-[14px] m-0 text-gray-400">Loading accounts…</p>
             </div>
           )}
 
           {/* Error State */}
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Error: {error}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Error: {error}</p>
               <button
                 onClick={fetchAccounts}
-                className="mt-3 px-3 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-500 transition-colors"
+                className="bb-btn-primary mt-3"
               >
                 Retry
               </button>
@@ -1153,7 +1125,7 @@ const ManageAccounts = () => {
             const displayName = loggingInUser ? `${loggingInUser.firstName} ${loggingInUser.lastName}` : 'user';
             return (
               <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                <div className="bg-[#151922] rounded-2xl border border-white/10 shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
+                <div className="bb-con-card shadow-2xl px-8 py-6 flex flex-col items-center gap-4 min-w-[240px]">
                   <div className="w-12 h-12 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-gray-200 font-medium">Logging in as {displayName}…</p>
                   <p className="text-gray-500 text-sm">Please wait</p>
@@ -1164,11 +1136,11 @@ const ManageAccounts = () => {
 
           {/* Login Error State */}
           {loginError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Login Error: {loginError}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Login Error: {loginError}</p>
               <button
                 onClick={() => setLoginError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
+                className="bb-btn-gray mt-2 px-3 py-2 text-sm"
               >
                 Dismiss
               </button>
@@ -1177,11 +1149,11 @@ const ManageAccounts = () => {
 
           {/* Delete Error State */}
           {deleteError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Delete Error: {deleteError}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Delete Error: {deleteError}</p>
               <button
                 onClick={() => setDeleteError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
+                className="bb-btn-gray mt-2 px-3 py-2 text-sm"
               >
                 Dismiss
               </button>
@@ -1190,18 +1162,18 @@ const ManageAccounts = () => {
 
           {/* Delete Success State */}
           {deleteSuccess && (
-            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 mb-6 shadow-lg shadow-green-950/10">
-              <p className="text-sm font-medium text-gray-300">✓ {deleteSuccess}</p>
+            <div className="bb-alert bb-alert--ok mb-6">
+              <p className="m-0 text-[14px] font-medium">✓ {deleteSuccess}</p>
             </div>
           )}
 
           {/* Cancel Subscription Error State */}
           {cancelError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Cancel Error: {cancelError}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Cancel Error: {cancelError}</p>
               <button
                 onClick={() => setCancelError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
+                className="bb-btn-gray mt-2 px-3 py-2 text-sm"
               >
                 Dismiss
               </button>
@@ -1210,18 +1182,18 @@ const ManageAccounts = () => {
 
           {/* Cancel Subscription Success State */}
           {cancelSuccess && (
-            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 mb-6 shadow-lg shadow-green-950/10">
-              <p className="text-sm font-medium text-gray-300">✓ {cancelSuccess}</p>
+            <div className="bb-alert bb-alert--ok mb-6">
+              <p className="m-0 text-[14px] font-medium">✓ {cancelSuccess}</p>
             </div>
           )}
 
           {/* Refund Error State */}
           {refundError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Refund Error: {refundError}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Refund Error: {refundError}</p>
               <button
                 onClick={() => setRefundError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
+                className="bb-btn-gray mt-2 px-3 py-2 text-sm"
               >
                 Dismiss
               </button>
@@ -1230,18 +1202,18 @@ const ManageAccounts = () => {
 
           {/* Refund Success State */}
           {refundSuccess && (
-            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 mb-6 shadow-lg shadow-green-950/10">
-              <p className="text-sm font-medium text-gray-300">✓ {refundSuccess}</p>
+            <div className="bb-alert bb-alert--ok mb-6">
+              <p className="m-0 text-[14px] font-medium">✓ {refundSuccess}</p>
             </div>
           )}
 
           {/* Trial Error State */}
           {trialError && !trialUser && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 mb-6 shadow-lg shadow-red-950/10">
-              <p className="text-sm font-medium text-red-300">Trial Error: {trialError}</p>
+            <div className="bb-alert mb-6">
+              <p className="m-0 text-[14px] font-medium">Trial Error: {trialError}</p>
               <button
                 onClick={() => setTrialError('')}
-                className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300 hover:bg-[#333] transition-colors"
+                className="bb-btn-gray mt-2 px-3 py-2 text-sm"
               >
                 Dismiss
               </button>
@@ -1250,8 +1222,8 @@ const ManageAccounts = () => {
 
           {/* Trial Success State */}
           {trialSuccess && (
-            <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 mb-6 shadow-lg shadow-green-950/10">
-              <p className="text-sm font-medium text-gray-300">✓ {trialSuccess}</p>
+            <div className="bb-alert bb-alert--ok mb-6">
+              <p className="m-0 text-[14px] font-medium">✓ {trialSuccess}</p>
             </div>
           )}
 
@@ -1262,7 +1234,7 @@ const ManageAccounts = () => {
               onClick={closeRefundConfirm}
             >
               <div
-                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
+                className="bb-con-card shadow-2xl max-w-md w-full p-6"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1270,13 +1242,13 @@ const ManageAccounts = () => {
                     <RefreshCw className="w-4 h-4 text-yellow-400" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-gray-100">Refund Payment</h3>
+                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Refund Payment</h3>
                     <p className="text-xs text-gray-500">This will refund the last payment via Stripe</p>
                   </div>
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to refund the last payment for this user?</p>
-                  <div className="bg-[#0E1116] rounded-lg p-3 border border-[#2E3542]">
+                  <div className="bb-con-box p-3">
                     <p className="text-sm font-medium text-gray-200">{refundConfirmUser.firstName} {refundConfirmUser.lastName}</p>
                     <p className="text-xs text-gray-500">{refundConfirmUser.email}</p>
                   </div>
@@ -1285,18 +1257,14 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeRefundConfirm}
                     disabled={refundingUsers.has(refundConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-sm"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleRefund(refundConfirmUser)}
                     disabled={refundingUsers.has(refundConfirmUser._id)}
-                    className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      refundingUsers.has(refundConfirmUser._id)
-                        ? 'bg-[#333] text-gray-500 cursor-not-allowed'
-                        : 'bg-yellow-600 text-white hover:bg-yellow-500'
-                    }`}
+                    className="bb-btn-primary flex-1"
                   >
                     {refundingUsers.has(refundConfirmUser._id) ? (
                       <span className="flex items-center justify-center gap-2">
@@ -1335,7 +1303,7 @@ const ManageAccounts = () => {
               onClick={closeTrialModal}
             >
               <div
-                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
+                className="bb-con-card shadow-2xl max-w-md w-full p-6"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1343,12 +1311,12 @@ const ManageAccounts = () => {
                     <Clock className="w-4 h-4 text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-gray-100">Change Trial Period</h3>
+                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Change Trial Period</h3>
                     <p className="text-xs text-gray-500">Set new trial duration from today</p>
                   </div>
                 </div>
                 <div className="mb-4">
-                  <div className="bg-[#0E1116] rounded-lg p-3 border border-[#2E3542] mb-4">
+                  <div className="bb-con-box p-3 mb-4">
                     <p className="text-sm font-medium text-gray-200">{trialUser.firstName} {trialUser.lastName}</p>
                     <p className="text-xs text-gray-500">{trialUser.email}</p>
                   </div>
@@ -1360,12 +1328,12 @@ const ManageAccounts = () => {
                       max={trialUnit === 'months' ? 12 : 365}
                       value={trialDays}
                       onChange={(e) => setTrialDays(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="flex-1 px-3 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
+                      className="flex-1 px-3 py-2 text-sm"
                     />
                     <select
                       value={trialUnit}
                       onChange={(e) => setTrialUnit(e.target.value)}
-                      className="px-3 py-2 rounded-lg bg-[#0E1116] border border-[#2E3542] text-gray-200 text-sm focus:outline-none focus:border-blue-500"
+                      className="px-3 py-2 text-sm"
                     >
                       <option value="days">Days</option>
                       <option value="months">Months</option>
@@ -1382,18 +1350,14 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeTrialModal}
                     disabled={trialLoading}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-sm"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleUpdateTrial(trialUser)}
                     disabled={trialLoading}
-                    className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      trialLoading
-                        ? 'bg-[#333] text-gray-500 cursor-not-allowed'
-                        : 'bg-blue-600 text-white hover:bg-blue-500'
-                    }`}
+                    className="bb-btn-primary flex-1"
                   >
                     {trialLoading ? (
                       <span className="flex items-center justify-center gap-2">
@@ -1416,7 +1380,7 @@ const ManageAccounts = () => {
               onClick={closeDeleteConfirm}
             >
               <div
-                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
+                className="bb-con-card shadow-2xl max-w-md w-full p-6"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1424,13 +1388,13 @@ const ManageAccounts = () => {
                     <Trash2 className="w-5 h-5 text-red-400" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-gray-100">Delete User</h3>
+                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Delete User</h3>
                     <p className="text-xs text-gray-500">This action cannot be undone</p>
                   </div>
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to delete this user?</p>
-                  <div className="rounded-lg p-3 bg-[#1B202A] border border-[#2E3542]">
+                  <div className="bb-con-box p-3">
                     <p className="font-medium text-gray-100">
                       {deleteConfirmUser.firstName} {deleteConfirmUser.lastName}
                     </p>
@@ -1449,18 +1413,14 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeDeleteConfirm}
                     disabled={deletingUsers.has(deleteConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-sm"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleDeleteUser(deleteConfirmUser)}
                     disabled={deletingUsers.has(deleteConfirmUser._id)}
-                    className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      deletingUsers.has(deleteConfirmUser._id)
-                        ? 'bg-[#333] text-gray-500 cursor-not-allowed'
-                        : 'bg-red-600 text-white hover:bg-red-500'
-                    }`}
+                    className="bb-btn-primary flex-1"
                   >
                     {deletingUsers.has(deleteConfirmUser._id) ? (
                       <span className="flex items-center justify-center gap-2">
@@ -1483,7 +1443,7 @@ const ManageAccounts = () => {
               onClick={closeCancelConfirm}
             >
               <div
-                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
+                className="bb-con-card shadow-2xl max-w-md w-full p-6"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center gap-3 mb-4">
@@ -1491,13 +1451,13 @@ const ManageAccounts = () => {
                     <Ban className="w-5 h-5 text-orange-400" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-gray-100">Cancel Subscription</h3>
+                    <h3 className="m-0 text-[1.15rem] font-bold text-gray-50">Cancel Subscription</h3>
                     <p className="text-xs text-gray-500">This will downgrade the user to LITE plan</p>
                   </div>
                 </div>
                 <div className="mb-5">
                   <p className="text-sm text-gray-400 mb-2">Are you sure you want to cancel subscription for this user?</p>
-                  <div className="rounded-lg p-3 bg-[#1B202A] border border-[#2E3542]">
+                  <div className="bb-con-box p-3">
                     <p className="font-medium text-gray-100">
                       {cancelConfirmUser.firstName} {cancelConfirmUser.lastName}
                     </p>
@@ -1526,18 +1486,14 @@ const ManageAccounts = () => {
                   <button
                     onClick={closeCancelConfirm}
                     disabled={cancellingUsers.has(cancelConfirmUser._id)}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] transition-colors disabled:opacity-50"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-sm"
                   >
                     Keep Subscription
                   </button>
                   <button
                     onClick={() => handleCancelSubscription(cancelConfirmUser)}
                     disabled={cancellingUsers.has(cancelConfirmUser._id)}
-                    className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      cancellingUsers.has(cancelConfirmUser._id)
-                        ? 'bg-[#333] text-gray-500 cursor-not-allowed'
-                        : 'bg-orange-600 text-white hover:bg-orange-500'
-                    }`}
+                    className="bb-btn-primary flex-1"
                   >
                     {cancellingUsers.has(cancelConfirmUser._id) ? (
                       <span className="flex items-center justify-center gap-2">
@@ -1565,7 +1521,7 @@ const ManageAccounts = () => {
             return createPortal(
               <div
                 ref={dropdownRef}
-                className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#1B202A] shadow-lg"
+                className="fixed z-[100] min-w-[160px] w-[160px] py-1 rounded-lg bg-[#151922] border border-[#2E3542] shadow-2xl"
                 style={{
                   left: dropdownPosition.left,
                   top: Math.max(8, Math.min(dropdownPosition.top, window.innerHeight - DROPDOWN_MENU_HEIGHT - 8)),
@@ -1578,7 +1534,7 @@ const ManageAccounts = () => {
                     setDropdownPosition(null);
                     setActivityUser(user);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-blue-300 hover:bg-[#1B202A] hover:text-blue-200"
                 >
                   <Radio className="w-3.5 h-3.5" />
                   View activity
@@ -1592,7 +1548,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       setBillingUser(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-gray-300 hover:bg-[#1B202A] hover:text-gray-100"
                   >
                     <Receipt className="w-3.5 h-3.5" />
                     {user.zohoBilling?.customerId ? 'Change Zoho Billing' : 'Link Zoho Billing'}
@@ -1607,7 +1563,7 @@ const ManageAccounts = () => {
                     handleLoginAsUser(user);
                   }}
                   disabled={loginLoadingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-green-500 hover:bg-[#1B202A] hover:text-green-400 disabled:opacity-50"
                 >
                   {loginLoadingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
@@ -1626,7 +1582,7 @@ const ManageAccounts = () => {
                       openCancelConfirm(user);
                     }}
                     disabled={cancellingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-orange-500 hover:bg-[#1B202A] hover:text-orange-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-orange-500 hover:bg-[#1B202A] hover:text-orange-400 disabled:opacity-50"
                   >
                     {cancellingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-orange-400 border-t-transparent rounded-full animate-spin" />
@@ -1645,7 +1601,7 @@ const ManageAccounts = () => {
                       openRefundConfirm(user);
                     }}
                     disabled={refundingUsers.has(user._id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-yellow-500 hover:bg-[#1B202A] hover:text-yellow-400 disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-yellow-500 hover:bg-[#1B202A] hover:text-yellow-400 disabled:opacity-50"
                   >
                     {refundingUsers.has(user._id) ? (
                       <div className="w-3 h-3 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
@@ -1663,7 +1619,7 @@ const ManageAccounts = () => {
                       setDropdownPosition(null);
                       openTrialModal(user);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-500 hover:bg-[#1B202A] hover:text-blue-400"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-blue-500 hover:bg-[#1B202A] hover:text-blue-400"
                   >
                     <Clock className="w-3.5 h-3.5" />
                     Change Trial
@@ -1677,7 +1633,7 @@ const ManageAccounts = () => {
                     openDeleteConfirm(user);
                   }}
                   disabled={deletingUsers.has(user._id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] text-red-500 hover:bg-[#1B202A] hover:text-red-400 disabled:opacity-50"
                 >
                   {deletingUsers.has(user._id) ? (
                     <div className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
@@ -1694,10 +1650,10 @@ const ManageAccounts = () => {
           {/* Search, Filters, and Actions */}
           {!loading && !error && (
             <>
-              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 p-4 md:p-5 mb-6 shadow-2xl shadow-black/20 backdrop-blur">
+              <div className="bb-con-card p-4 md:p-5 mb-5">
                 <div className="flex flex-col xl:flex-row gap-5 items-stretch">
                 {/* LEFT: unified search, export, filters, then chips */}
-                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] rounded-xl border border-white/10 bg-[#0E1116]/70 p-4">
+                <div className="flex flex-col gap-3 w-full xl:w-[52%] 2xl:w-[50%] bb-con-box p-4">
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
                       <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
@@ -1706,7 +1662,7 @@ const ManageAccounts = () => {
                         placeholder="Search name, email, brand…"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-2.5 text-sm border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10 placeholder-gray-500 transition"
+                        className="w-full pl-8 pr-3 py-2.5 text-sm"
                       />
                     </div>
                     <button
@@ -1714,7 +1670,7 @@ const ManageAccounts = () => {
                       onClick={handleExportCsv}
                       title="Export CSV"
                       aria-label="Export CSV"
-                      className="inline-flex items-center justify-center p-2.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors shrink-0 shadow-lg shadow-blue-950/30"
+                      className="bb-btn-gray inline-flex items-center justify-center p-2.5 text-xs shrink-0"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </button>
@@ -1724,7 +1680,7 @@ const ManageAccounts = () => {
                     <select
                       value={filterType}
                       onChange={(e) => { setFilterType(e.target.value); setStatusCardFilter('all'); setCurrentPage(1); }}
-                      className="w-full pl-8 pr-8 py-2.5 text-sm border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10 appearance-none transition"
+                      className="w-full pl-8 pr-8 py-2.5 text-sm appearance-none"
                     >
                       <option value="all">All types</option>
                       <option value="LITE">Lite</option>
@@ -1737,18 +1693,18 @@ const ManageAccounts = () => {
                       type="date"
                       value={startDate}
                       onChange={(e) => { setStartDate(e.target.value); setCurrentPage(1); }}
-                      className="min-w-0 py-2.5 px-2 text-xs border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10"
+                      className="min-w-0 py-2.5 px-2 text-xs"
                     />
                     <span className="text-gray-500 text-[10px] shrink-0">to</span>
                     <input
                       type="date"
                       value={endDate}
                       onChange={(e) => { setEndDate(e.target.value); setCurrentPage(1); }}
-                      className="min-w-0 py-2.5 px-2 text-xs border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10"
+                      className="min-w-0 py-2.5 px-2 text-xs"
                     />
                   </div>
                   {(startDate || endDate) && (
-                    <button onClick={() => { clearDateFilters(); setCurrentPage(1); }} className="text-[11px] text-gray-400 hover:text-gray-200 rounded-lg border border-white/10 hover:bg-white/[0.05] py-1.5 transition">
+                    <button onClick={() => { clearDateFilters(); setCurrentPage(1); }} className="bb-btn-gray text-[12px] py-1.5">
                       <X className="w-3 h-3 inline mr-1" /> Clear dates
                     </button>
                   )}
@@ -1756,7 +1712,7 @@ const ManageAccounts = () => {
                     <select
                       value={spApiFilter}
                       onChange={(e) => { setSpApiFilter(e.target.value); setCurrentPage(1); }}
-                      className="min-w-0 py-2.5 px-2 text-xs border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10"
+                      className="min-w-0 py-2.5 px-2 text-xs"
                     >
                       <option value="all">All SP-API</option>
                       <option value="connected">SP-API connected</option>
@@ -1765,7 +1721,7 @@ const ManageAccounts = () => {
                     <select
                       value={adsFilter}
                       onChange={(e) => { setAdsFilter(e.target.value); setCurrentPage(1); }}
-                      className="min-w-0 py-2.5 px-2 text-xs border border-white/10 bg-white/[0.04] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/10"
+                      className="min-w-0 py-2.5 px-2 text-xs"
                     >
                       <option value="all">All Ads API</option>
                       <option value="connected">Ads connected</option>
@@ -1775,43 +1731,22 @@ const ManageAccounts = () => {
                   {(spApiFilter !== 'all' || adsFilter !== 'all') && (
                     <button
                       onClick={() => { setSpApiFilter('all'); setAdsFilter('all'); setCurrentPage(1); }}
-                      className="text-[11px] text-gray-400 hover:text-gray-200 rounded-lg border border-white/10 hover:bg-white/[0.05] py-1.5 transition"
+                      className="bb-btn-gray text-[12px] py-1.5"
                     >
                       Clear API
                     </button>
                   )}
 
                   {/* Chips - stacked under the filters, same column */}
-                  <div className="mt-1 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                  <div className="mt-1 pt-4 border-t border-dashed border-[#3A4352] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                     {(() => {
                       const isTotalActive = filterType === 'all' && statusCardFilter === 'all';
-                      const chipClass = (active, tone = 'slate') => {
-                        const tones = {
-                          slate: active
-                            ? 'border-slate-400/45 bg-slate-400/15 text-slate-100 shadow-lg shadow-black/20'
-                            : 'border-slate-400/15 bg-slate-400/[0.06] text-slate-400 hover:border-slate-400/30 hover:bg-slate-400/10 hover:text-slate-200',
-                          green: active
-                            ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200 shadow-lg shadow-emerald-950/20'
-                            : 'border-emerald-500/15 bg-emerald-500/[0.06] text-emerald-400 hover:border-emerald-400/30 hover:bg-emerald-500/10 hover:text-emerald-200',
-                          blue: active
-                            ? 'border-blue-400/45 bg-blue-500/15 text-blue-200 shadow-lg shadow-blue-950/20'
-                            : 'border-blue-500/15 bg-blue-500/[0.06] text-blue-400 hover:border-blue-400/30 hover:bg-blue-500/10 hover:text-blue-200',
-                          amber: active
-                            ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 shadow-lg shadow-amber-950/20'
-                            : 'border-amber-500/15 bg-amber-500/[0.06] text-amber-400 hover:border-amber-400/30 hover:bg-amber-500/10 hover:text-amber-200',
-                          red: active
-                            ? 'border-red-400/45 bg-red-500/15 text-red-200 shadow-lg shadow-red-950/20'
-                            : 'border-red-500/15 bg-red-500/[0.06] text-red-400 hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-200',
-                          orange: active
-                            ? 'border-orange-400/45 bg-orange-500/15 text-orange-200 shadow-lg shadow-orange-950/20'
-                            : 'border-orange-500/15 bg-orange-500/[0.06] text-orange-400 hover:border-orange-400/30 hover:bg-orange-500/10 hover:text-orange-200',
-                          violet: active
-                            ? 'border-violet-400/45 bg-violet-500/15 text-violet-200 shadow-lg shadow-violet-950/20'
-                            : 'border-violet-500/15 bg-violet-500/[0.06] text-violet-400 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200',
-                        };
-
-                        return `inline-flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all ${tones[tone] || tones.slate}`;
-                      };
+                      const CHIP_TONE = { slate: '#F8FAFC', green: '#12B76A', blue: '#53B1FD', amber: '#F5A524', red: '#F2686C', orange: '#F5A524', violet: '#A78BFA' };
+                      const chipClass = (active) => `inline-flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-all ${
+                        active
+                          ? 'border border-solid border-[#E5484D] bg-[#E5484D]/15 text-white'
+                          : 'border border-dashed border-[#3A4352] bg-[#1B202A] text-gray-300 hover:border-[#E5484D]/60 hover:text-white'
+                      }`;
                       const chips = [
                         { label: 'Total', tone: 'slate', count: stats?.total ?? 0, active: isTotalActive, onClick: () => { setFilterType('all'); setStatusCardFilter('all'); setCurrentPage(1); } },
                         { label: 'Paid', tone: 'green', count: stats?.activeSubscriptions ?? 0, active: statusCardFilter === 'paid', onClick: () => { setStatusCardFilter('paid'); setFilterType('all'); setCurrentPage(1); } },
@@ -1826,16 +1761,16 @@ const ManageAccounts = () => {
                           key={chip.label}
                           type="button"
                           onClick={chip.onClick}
-                          className={chipClass(chip.active, chip.tone)}
+                          className={chipClass(chip.active)}
                         >
                           <span>{chip.label}</span>
-                          <span className="tabular-nums font-semibold text-current">{chip.count}</span>
+                          <span className="tabular-nums font-bold" style={{ color: CHIP_TONE[chip.tone] }}>{chip.count}</span>
                         </button>
                       ));
                     })()}
                   </div>
                   {pagination.totalCount > 0 && (
-                    <div className="text-xs text-gray-500">
+                    <div className="text-[13px] text-gray-400">
                       {searchQuery || filterType !== 'all' || statusCardFilter !== 'all' || startDate || endDate || spApiFilter !== 'all' || adsFilter !== 'all'
                         ? `${pagination.totalCount} match filters`
                         : `Showing all ${pagination.totalCount} users`}
@@ -1844,18 +1779,18 @@ const ManageAccounts = () => {
                 </div>
 
                 {/* RIGHT: users-by-country pie chart, sourced from Stripe billing address */}
-                <div className="w-full xl:flex-1 min-w-0 rounded-xl border border-white/10 bg-[#0E1116]/70 p-3 sm:p-4 flex flex-col">
+                <div className="w-full xl:flex-1 min-w-0 bb-con-box p-3 sm:p-4 flex flex-col">
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Users by Country</p>
+                    <p className="m-0 text-[14px] font-semibold text-gray-100">Users by Country</p>
                     {countryStats && countryStats.countries.length > 0 && (
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] text-gray-400">
+                      <span className="bb-badge bb-badge--muted">
                         {countryStats.countries.reduce((sum, item) => sum + item.count, 0) + (countryStats.uncategorized || 0)} users
                       </span>
                     )}
                   </div>
                   {countryStatsLoading ? (
                     <div className="w-full flex items-center justify-center py-10">
-                      <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#333] border-t-blue-500" />
+                      <div className="bb-spinner !w-6 !h-6" />
                     </div>
                   ) : !countryStats || countryStats.countries.length === 0 ? (
                     <div className="w-full flex items-center justify-center py-10">
@@ -1922,7 +1857,7 @@ const ManageAccounts = () => {
                           {slices.map((slice, index) => {
                             const color = slice.country === 'Unknown' ? '#4A5363' : COUNTRY_PIE_COLORS[index % COUNTRY_PIE_COLORS.length];
                             return (
-                              <div key={slice.country} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.025] px-2.5 py-2">
+                              <div key={slice.country} className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-[#3A4352] bg-[#151922] px-2.5 py-2">
                                 <span className="flex min-w-0 items-center gap-2 text-xs text-gray-300">
                                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                                   <span className="truncate">{slice.country}</span>
@@ -1942,25 +1877,25 @@ const ManageAccounts = () => {
               </div>
 
               {/* Table */}
-              <div className="rounded-2xl border border-white/10 bg-[#151922]/90 overflow-hidden shadow-2xl shadow-black/20 backdrop-blur">
+              <div className="bb-con-card px-5 pt-2 pb-4">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1060px]">
                     <thead>
-                      <tr className="border-b border-white/10 bg-[#0E1116]/90">
-                        <th className="px-3 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider min-w-[150px]">User</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">User Type</th>
-                        <th className="px-2 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Brand</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Status</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">SpAPI</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Ads</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Card</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Last active</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Joining Date</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">Renewal Date</th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Actions</th>
+                      <tr>
+                        <th className="text-left min-w-[150px]">User</th>
+                        <th className="text-center">User Type</th>
+                        <th className="text-left">Brand</th>
+                        <th className="text-center">Status</th>
+                        <th className="text-center">SpAPI</th>
+                        <th className="text-center">Ads</th>
+                        <th className="text-center">Card</th>
+                        <th className="text-center whitespace-nowrap">Last active</th>
+                        <th className="text-center whitespace-nowrap">Joining Date</th>
+                        <th className="text-center whitespace-nowrap">Renewal Date</th>
+                        <th className="text-center">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/10">
+                    <tbody>
                       {users.map((user) => {
                         const isAgencyOwner = user.packageType === 'AGENCY';
                         const isExpanded = isAgencyOwner && !hasActiveFilters && expandedAgencyIds.has(user._id);
@@ -1980,49 +1915,23 @@ const ManageAccounts = () => {
                   </table>
                 </div>
 
-                {pagination.totalPages > 1 && (
-                  <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-white/10 bg-[#0E1116]/90">
-                    <p className="text-xs text-gray-500">
-                      {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination.totalCount)} of {pagination.totalCount}
-                    </p>
-                    <div className="flex items-center gap-1 justify-center">
-                      <button
-                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                        disabled={currentPage === 1}
-                        className="p-2 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      {getPaginationGroup().map((page) => (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          className={`min-w-[32px] py-2 px-2 rounded-lg text-sm font-medium transition ${
-                            currentPage === page ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/30' : 'border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200'
-                          }`}
-                        >
-                          {page}
-                        </button>
-                      ))}
-                      <button
-                        onClick={() => setCurrentPage(p => Math.min(pagination.totalPages, p + 1))}
-                        disabled={currentPage === pagination.totalPages}
-                        className="p-2 rounded-lg border border-white/10 text-gray-400 hover:bg-white/[0.05] hover:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
+                <TablePagination
+                  page={currentPage}
+                  pageSize={pageSize}
+                  total={pagination.totalCount}
+                  shown={users.length}
+                  onPage={setCurrentPage}
+                  onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+                />
               </div>
 
               {users.length === 0 && (
-                <div className="rounded-2xl border border-white/10 bg-[#151922]/90 py-16 text-center shadow-2xl shadow-black/20">
-                  <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
+                <div className="bb-con-card py-16 text-center mt-5">
+                  <div className="w-12 h-12 rounded-lg bg-[#242A35] flex items-center justify-center mx-auto mb-3">
                     <Users className="w-6 h-6 text-gray-500" />
                   </div>
-                  <h4 className="text-sm font-medium text-gray-300">No users found</h4>
-                  <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
+                  <h4 className="text-[16px] font-bold text-gray-100 m-0">No users found</h4>
+                  <p className="text-[14px] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
                 </div>
               )}
             </>

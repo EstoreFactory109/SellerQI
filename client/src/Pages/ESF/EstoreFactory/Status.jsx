@@ -795,7 +795,7 @@ const Status = () => {
                     empty amber "Waiting on you" banner reads as a warning about
                     nothing. */}
                 {waitingOnYou.length > 0 && !board?.readOnly && (
-                    <section className="rounded-lg" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '20px 24px 8px' }}>
+                    <section className="rounded-[0.85rem]" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '20px 24px 8px' }}>
                         <div className="flex items-center gap-2.5 pb-1.5 flex-wrap">
                             <span className="w-[7px] h-[7px] rounded-full" style={{ background: PALETTE.amberValue }} />
                             <h2 className="m-0 text-[15px] font-bold tracking-[-0.01em]" style={{ color: '#FEC84B' }}>Waiting on you</h2>
@@ -844,7 +844,7 @@ const Status = () => {
                     </div>
 
                     {formOpen && (
-                        <div className="rounded-lg flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '20px 24px' }}>
+                        <div className="rounded-[0.85rem] flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '20px 24px' }}>
                             <div className="flex flex-col gap-1">
                                 <span className="text-sm font-semibold">Request a task</span>
                                 <span className="text-[12.5px]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
@@ -920,7 +920,7 @@ const Status = () => {
                     )}
 
                     {requests.length > 0 && (
-                        <div className="rounded-lg" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                        <div className="rounded-[0.85rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
                             {/* GRID_COLS needs ~700px; without this it overflows a phone
                                 silently, the same reason the task table below scrolls. */}
                             <div className="overflow-x-auto">
@@ -960,7 +960,7 @@ const Status = () => {
                         </div>
                     )}
 
-                    <div className="rounded-lg" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[0.85rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
                         <div className="overflow-x-auto">
                             <div className="min-w-[760px]">
                                 <TableHeader />
@@ -1053,7 +1053,7 @@ const Status = () => {
                 </div>
 
                 {doneOpen && (
-                    <div className="rounded-lg -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
+                    <div className="rounded-[0.85rem] -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '4px 24px 6px' }}>
                         {completed.length === 0 ? (
                             <SectionEmpty>Nothing was completed in the last 30 days.</SectionEmpty>
                         ) : (

@@ -141,13 +141,13 @@ export default function SubscriptionSuccess() {
     const getIcon = () => {
         if (status === 'error') {
             return (
-                <svg className="h-6 w-6 text-[#F2686C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-9 w-9 text-[#F2686C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             );
         }
         return (
-            <svg className="h-6 w-6 text-[#32D583]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-9 w-9 text-[#12B76A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
             </svg>
         );
@@ -155,23 +155,23 @@ export default function SubscriptionSuccess() {
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#0E1116]">
-            <div className="max-w-md w-full bg-[#151922] shadow-lg rounded-lg p-8 text-center">
+            <div className="max-w-[520px] w-full bg-[#151922] border border-[#2E3542] shadow-[0_25px_50px_rgba(0,0,0,0.4)] rounded-[20px] px-8 py-10 text-center">
                 <div className="mb-6">
-                    <div className={`mx-auto flex items-center justify-center h-12 w-12 rounded-full ${getIconColor()}`}>
+                    <div className={`mx-auto flex items-center justify-center h-20 w-20 rounded-full ${getIconColor()}`}>
                         {getIcon()}
                     </div>
                 </div>
                 
-                <h1 className="text-2xl font-bold text-[#F8FAFC] mb-4">
+                <h1 className="text-[26px] font-bold text-[#F8FAFC] mb-3">
                     {status === 'error' ? 'Payment Issue' : 'Welcome to SellerQI!'}
                 </h1>
                 
-                <p className="text-[#9AA4B2] mb-6">
+                <p className="text-[16px] text-[#D5DAE1] mb-6">
                     {getStatusMessage()}
                 </p>
                 
                 {status !== 'error' && (
-                    <p className="text-sm text-[#9AA4B2] mb-4">
+                    <p className="text-[14px] text-[#9AA4B2] mb-4">
                         {getRedirectMessage()}
                     </p>
                 )}
@@ -180,7 +180,7 @@ export default function SubscriptionSuccess() {
                 
                 {(loading || status !== 'error') && (
                     <div className="flex justify-center mt-4">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#E5484D]"></div>
                     </div>
                 )}
             </div>

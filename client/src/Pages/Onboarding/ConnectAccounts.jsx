@@ -1127,13 +1127,10 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
                   type="button"
                   onClick={handleSkip}
                   disabled={waitingForAnalysis || amazonAdsLoading}
-                  className="transition-colors"
+                  className="bb-btn-gray"
                   style={{
                     padding: '11px 16px',
-                    border: `1px solid ${COLORS.border}`,
                     borderRadius: 9,
-                    background: 'transparent',
-                    color: COLORS.textMuted,
                     fontSize: 13,
                     cursor: (waitingForAnalysis || amazonAdsLoading) ? 'not-allowed' : 'pointer',
                   }}

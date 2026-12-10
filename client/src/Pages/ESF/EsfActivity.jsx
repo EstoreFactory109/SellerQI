@@ -1,5 +1,6 @@
 import React from 'react';
 import ActivityOverview from '../../Components/Activity/ActivityOverview.jsx';
+import '../Admin/bbConsole.css';
 import { useEsfUser } from '../../contexts/EsfUserContext.js';
 import { canViewClientActivity } from '../../utils/esfActivityAccess.js';
 
@@ -8,7 +9,7 @@ const EsfActivity = () => {
   const esfUser = useEsfUser();
   if (!canViewClientActivity(esfUser)) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#151922]/90 p-8 text-center text-sm text-gray-400">
+      <div className="bb-con-card m-4 md:m-6 p-8 text-center text-[14px] text-gray-400">
         Only the portal owner and admins can see client activity.
       </div>
     );

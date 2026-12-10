@@ -9,9 +9,11 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
   return (
     <div className="w-full bg-[#0E1116]">
       {/* Hero Section - gradient and glow */}
-      <section className="relative overflow-hidden border-b border-[#2E3542] text-gray-100 py-24 px-4">
+      <section className="relative overflow-hidden border-b border-[#2E3542] text-white py-24 px-4" style={{ background: 'linear-gradient(135deg, #E5484D 0%, #B92B31 100%)' }}>
         {/* Background gradient orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-36 -right-20 w-[340px] h-[340px] rounded-full bg-white/10 blur-[10px]" />
+          <div className="absolute -bottom-24 -left-14 w-[220px] h-[220px] rounded-full bg-white/10 blur-[10px]" />
         </div>
         <div className="relative max-w-6xl mx-auto text-center">
           <motion.div
@@ -35,7 +37,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.15 }}
-              className="inline-flex items-center gap-2 bg-[#E5484D]/20 border border-[#E5484D]/50 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 text-[#F2686C] shadow-lg shadow-blue-500/10"
+              className="inline-flex items-center gap-2 bg-white/15 border border-white/30 px-5 py-2.5 rounded-full text-[14px] font-semibold mb-6 text-white"
             >
               <span className="text-lg">🇮🇳</span>
               <span>Special Pricing for Indian Sellers</span>
@@ -43,9 +45,9 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             </motion.div>
             <h1 className="text-4xl md:text-6xl font-extrabold mb-4 text-white tracking-tight">
               Built for India,<br />
-              <span className="text-[#F2686C]">Priced for Indian Sellers</span>
+              <span className="text-[#FFE8B0]">Priced for Indian Sellers</span>
             </h1>
-            <p className="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+            <p className="text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-12 leading-relaxed">
               World-class Amazon selling tools at prices that work for Indian entrepreneurs
             </p>
             
@@ -58,7 +60,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             >
               <div className="relative bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] text-gray-100 p-10 rounded-2xl shadow-2xl">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center gap-1.5 bg-amber-500 text-gray-900 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
+                  <span className="inline-flex items-center gap-1.5 bg-[#F5A524] text-[#3F2E00] px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
                     <Zap className="w-3.5 h-3.5" />
                     Most Popular
                   </span>
@@ -75,7 +77,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                       Save 90%
                     </span>
-                    <span className="inline-flex items-center gap-1.5 bg-blue-600/25 text-blue-300 border border-blue-500/50 px-4 py-2 rounded-xl font-semibold text-sm">
+                    <span className="inline-flex items-center gap-1.5 bg-[#E5484D]/15 text-[#F2686C] border border-[#E5484D]/40 px-4 py-2 rounded-xl font-semibold text-sm">
                       <Sparkles className="w-4 h-4" />
                       7-Day Free Trial
                     </span>
@@ -87,7 +89,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                   className={`w-full py-4 px-8 rounded-xl text-lg font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
                     loading.freeTrial
                       ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
-                      : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5'
+                      : 'bg-[#E5484D] text-white hover:bg-[#DC3E42] shadow-lg shadow-[#E5484D]/25 hover:shadow-[#E5484D]/40 hover:-translate-y-0.5'
                   }`}
                 >
                   {loading.freeTrial ? (
@@ -122,7 +124,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-center text-blue-400 font-semibold mb-12 text-lg"
+            className="text-center text-[#F2686C] font-semibold mb-12 text-lg"
           >
             Our mission is to empower Indian sellers
           </motion.p>
@@ -133,7 +135,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             transition={{ duration: 0.6, delay: 0.1 }}
             className="space-y-6 text-lg leading-relaxed text-gray-300"
           >
-            <p className="bg-[#1B202A]/50 border-l-4 border-blue-500 pl-6 py-4 rounded-r-xl">
+            <p className="bg-[#1B202A]/50 border-l-4 border-[#E5484D] pl-6 py-4 rounded-r-xl">
               SellerQI is built in India, by Indians who understand the challenges of selling on Amazon.
               We've been there — dealing with inventory headaches, PPC budgets that disappear, and reimbursements that take forever.
             </p>
@@ -189,10 +191,10 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
                   whileHover={{ y: -4 }}
-                  className="group bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] p-6 rounded-2xl border-l-4 border-l-blue-500 hover:border-l-blue-400 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300"
+                  className="group bg-gradient-to-br from-[#151922] to-[#1B202A] border border-[#2E3542] p-6 rounded-2xl border-l-4 border-l-[#E5484D] hover:border-l-[#F2686C] hover:shadow-xl hover:shadow-[#E5484D]/10 transition-all duration-300"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-4 group-hover:bg-blue-600/30 transition-colors">
-                    <Icon className="w-6 h-6 text-blue-400" />
+                  <div className="w-12 h-12 rounded-xl bg-[#E5484D]/15 border border-[#E5484D]/40 flex items-center justify-center mb-4 group-hover:bg-[#E5484D]/25 transition-colors">
+                    <Icon className="w-6 h-6 text-[#F2686C]" />
                   </div>
                   <h3 className="text-xl font-bold mb-2 text-white">{feature.title}</h3>
                   <p className="text-gray-400 text-sm leading-relaxed">{feature.description}</p>
@@ -218,7 +220,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
           <div className="flex justify-center items-center gap-16 flex-wrap">
             {[
               { label: 'Atmanirbhar Bharat', icon: '🇮🇳', color: 'from-amber-500/20 to-orange-500/20 border-amber-500/40' },
-              { label: 'Make in India', icon: '🏭', color: 'from-blue-500/20 to-indigo-500/20 border-blue-500/40' },
+              { label: 'Make in India', icon: '🏭', color: 'from-[#E5484D]/20 to-[#B92B31]/20 border-[#E5484D]/40' },
               { label: 'Vocal for Local', icon: '🗣️', color: 'from-emerald-500/20 to-green-500/20 border-emerald-500/40' }
             ].map((initiative, i) => (
               <motion.div
@@ -319,7 +321,7 @@ export default function IndiaPricing({ loading, handleFreeTrial, handleSubscribe
             className={`max-w-md mx-auto w-full py-5 px-8 rounded-xl text-lg font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
               loading.freeTrial
                 ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
-                : 'bg-[#E5484D] text-white hover:from-blue-500 hover:to-blue-600 shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-1'
+                : 'bg-[#E5484D] text-white hover:bg-[#DC3E42] shadow-xl shadow-[#E5484D]/25 hover:shadow-[#E5484D]/40 hover:-translate-y-1'
             }`}
           >
             {loading.freeTrial ? (

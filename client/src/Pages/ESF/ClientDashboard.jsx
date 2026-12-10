@@ -49,7 +49,7 @@ const StatCard = ({ label, value, valueColor, sub, subColor, tone, href, title }
     <Link
         to={href}
         title={title || undefined}
-        className="flex flex-col gap-3 rounded-lg p-5 pb-[18px] transition-colors"
+        className="flex flex-col gap-3 rounded-[0.85rem] p-5 pb-[18px] transition-colors"
         style={{
             background: tone === 'alert' ? PALETTE.amberBg : PALETTE.surface,
             border: `1px solid ${tone === 'alert' ? PALETTE.amberBorder : PALETTE.border}`,
@@ -343,7 +343,7 @@ const ClientDashboard = () => {
                 {/* What we're working on | Your team */}
                 <section className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5 items-start">
 
-                    <div className="rounded-lg flex flex-col gap-1" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 16px' }}>
+                    <div className="rounded-[0.85rem] flex flex-col gap-1" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 16px' }}>
                         <h2 className="m-0 mb-3 text-[15px] font-semibold tracking-[-0.01em]">What we&rsquo;re working on</h2>
 
                         {loading && <EmptyLine>Loading…</EmptyLine>}
@@ -373,8 +373,8 @@ const ClientDashboard = () => {
                         are never identified to a client, so this shows which teams are
                         actually engaged on the account instead — real, and useful in a way
                         a single name was not. */}
-                    <div className="rounded-lg flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 24px' }}>
-                        <h2 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">Your team</h2>
+                    <div className="rounded-[0.85rem] flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 24px' }}>
+                        <h2 className="m-0 text-[1.3rem] font-bold">Your team</h2>
 
                         {teams.length === 0 ? (
                             <span className="text-[13px]" style={{ color: PALETTE.textMuted }}>
@@ -419,7 +419,7 @@ const ClientDashboard = () => {
                 </section>
 
                 {/* Recent activity */}
-                <section className="rounded-lg flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 12px' }}>
+                <section className="rounded-[0.85rem] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 24px 12px' }}>
                     <h2 className="m-0 mb-2 text-[15px] font-semibold tracking-[-0.01em]">Recent activity</h2>
 
                     {/* Real completions from the nightly sync. The mock's version quoted
@@ -444,8 +444,8 @@ const ClientDashboard = () => {
                     the figure the Dashboard already reports. Hidden entirely when the team
                     has everything covered, rather than padded with a filler suggestion. */}
                 {topFinding && (
-                    <section className="rounded-lg flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 26px' }}>
-                        <h2 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">One thing worth looking at</h2>
+                    <section className="rounded-[0.85rem] flex flex-col gap-[18px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 26px' }}>
+                        <h2 className="m-0 text-[1.3rem] font-bold">One thing worth looking at</h2>
                         <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
                             <div className="flex-1 flex flex-col gap-2.5 max-w-[640px]">
                                 <span className="text-[10.5px]" style={{ color: PALETTE.textFaint }}>

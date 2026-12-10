@@ -187,7 +187,7 @@ export default function FixItShareAccess() {
   };
 
   const tabStyle = (on) => (on
-    ? { background: COLORS.surfaceElevated, color: COLORS.textPrimary, boxShadow: '0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06)' }
+    ? { background: COLORS.accent, color: '#fff', boxShadow: '0 1px 4px rgba(0,0,0,.35)' }
     : { background: 'transparent', color: COLORS.textSecondary });
 
   const doneCount = doneSteps.size;
@@ -299,13 +299,13 @@ export default function FixItShareAccess() {
         </section>
 
         {/* Steps or video */}
-        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-xl border p-1" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+        <div role="tablist" aria-label="How to share access" className="mb-6 inline-flex gap-1 rounded-[10px] border p-1" style={{ background: COLORS.surfaceElevated, borderColor: COLORS.border }}>
           <button type="button" role="tab" aria-selected={tab === 'steps'} onClick={() => setTab('steps')}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors" style={tabStyle(tab === 'steps')}>
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors" style={tabStyle(tab === 'steps')}>
             <ListChecks size={16} aria-hidden="true" /> Follow the steps
           </button>
           <button type="button" role="tab" aria-selected={tab === 'video'} onClick={() => setTab('video')}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors" style={tabStyle(tab === 'video')}>
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-semibold transition-colors" style={tabStyle(tab === 'video')}>
             <PlayCircle size={16} aria-hidden="true" /> Watch the video
           </button>
         </div>

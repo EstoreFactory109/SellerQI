@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
   Users,
   Search,
   Filter,
@@ -15,12 +13,16 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { TablePagination } from '../../Components/Shared/index.js';
+import { Badge, LoadingBlock, ErrorBox } from './bbConsole.jsx';
 
-const ITEMS_PER_PAGE = 10;
+// Badge tone for the text colours the helpers below return.
+const toneOf = (color) => (/yellow/.test(color) ? 'warning' : /green/.test(color) ? 'success' : /red/.test(color) ? 'danger' : /blue/.test(color) ? 'info' : 'muted');
 
 const AdminUserLogs = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [users, setUsers] = useState([]);
@@ -89,12 +91,12 @@ const AdminUserLogs = () => {
     return filtered;
   }, [users, searchQuery, filterType, loading]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
 
   const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredUsers.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, filteredUsers]);
+    const start = (currentPage - 1) * pageSize;
+    return filteredUsers.slice(start, start + pageSize);
+  }, [currentPage, pageSize, filteredUsers]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -169,57 +171,18 @@ const AdminUserLogs = () => {
     navigate(`/manage-accounts/logs/user/${user._id}`);
   };
 
-  const getPaginationGroup = () => {
-    const group = [];
-    const maxButtons = 5;
-
-    if (totalPages <= maxButtons) {
-      for (let i = 1; i <= totalPages; i++) group.push(i);
-    } else {
-      let startPage = Math.max(1, currentPage - 2);
-      let endPage = Math.min(totalPages, currentPage + 2);
-
-      if (currentPage <= 3) {
-        startPage = 1;
-        endPage = 5;
-      } else if (currentPage >= totalPages - 2) {
-        startPage = totalPages - 4;
-        endPage = totalPages;
-      }
-
-      for (let i = startPage; i <= endPage; i++) group.push(i);
-    }
-
-    return group;
-  };
-
   return (
-    <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
       {/* Loading State */}
-      {loading && (
-        <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#333] border-t-blue-500" />
-          <p className="ml-3 text-sm text-gray-500">Loading users...</p>
-        </div>
-      )}
+      {loading && <LoadingBlock label="Loading users..." />}
 
       {/* Error State */}
-      {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-4 mb-6">
-          <p className="text-sm font-medium text-red-300">Error: {error}</p>
-          <button
-            onClick={fetchAccounts}
-            className="mt-3 px-3 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-500 transition-colors"
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      {error && <ErrorBox message={`Error: ${error}`} onRetry={fetchAccounts} className="mb-6" />}
 
       {/* Search and Filter Bar */}
       {!loading && !error && (
         <>
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] p-4 md:p-5 mb-6">
+          <div className="bb-con-card p-4 md:p-5 mb-5">
             <div className="flex flex-col lg:flex-row gap-3">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
@@ -228,7 +191,7 @@ const AdminUserLogs = () => {
                   placeholder="Search by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 placeholder-gray-500"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm"
                 />
               </div>
               <div className="lg:w-44 relative">
@@ -236,7 +199,7 @@ const AdminUserLogs = () => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500 appearance-none"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm appearance-none"
                 >
                   <option value="all">All types</option>
                   <option value="LITE">Lite</option>
@@ -246,7 +209,7 @@ const AdminUserLogs = () => {
               </div>
               <button
                 onClick={fetchAccounts}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1B202A] text-gray-300 border border-[#2E3542] hover:bg-[#2E3542] transition-colors"
+                className="bb-btn-gray flex items-center gap-2 px-4 py-2.5 text-sm"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -254,68 +217,68 @@ const AdminUserLogs = () => {
             </div>
 
             {/* Stats */}
-            <div className="mt-4 pt-4 border-t border-[#1B202A] flex items-center justify-between">
-              <p className="text-sm text-gray-400">
+            <div className="mt-4 pt-4 flex items-center justify-between" style={{ borderTop: '1px dashed #3A4352' }}>
+              <p className="text-[14px] text-gray-400 m-0">
                 {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''} found
               </p>
             </div>
           </div>
 
           {/* Table */}
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
+          <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
               <table className="w-full table-fixed min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
-                    <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[28%]">User</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Type</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Brand</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Status</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">Created</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[24%]">Actions</th>
+                  <tr>
+                    <th className="text-left w-[28%]">User</th>
+                    <th className="text-center w-[12%]">Type</th>
+                    <th className="text-left w-[12%]">Brand</th>
+                    <th className="text-center w-[12%]">Status</th>
+                    <th className="text-center w-[12%]">Created</th>
+                    <th className="text-center w-[24%]">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1B202A]">
+                <tbody>
                   {paginatedData.map((user) => {
                     const packageInfo = getPackageTypeInfo(user);
                     const statusInfo = getSubscriptionStatus(user);
                     const PackageIcon = packageInfo.icon;
                     return (
-                      <tr key={user._id} className="hover:bg-[#151922] transition-colors">
-                        <td className="px-3 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-9 h-9 rounded-lg bg-[#1B202A] flex items-center justify-center shrink-0">
-                              <span className="text-gray-300 text-xs font-medium">
+                      <tr key={user._id}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-[#242A35] flex items-center justify-center shrink-0">
+                              <span className="text-gray-200 text-[13px] font-semibold">
                                 {(user.firstName?.[0] || '') + (user.lastName?.[0] || '')}
                               </span>
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-gray-100 break-words">
+                              <p className="m-0 text-sm font-bold text-gray-50 break-words">
                                 {user.firstName} {user.lastName}
                               </p>
-                              <p className="text-xs text-gray-500 break-all flex items-center gap-1">
+                              <p className="m-0 text-xs break-all flex items-center gap-1" style={{ color: '#9AA4B2' }}>
                                 <Mail className="w-3 h-3 shrink-0" />{user.email}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-2 py-3 text-center">
-                          <span className={`inline-flex items-center gap-1 text-xs font-medium ${packageInfo.color}`}>
+                        <td className="text-center">
+                          <Badge tone={toneOf(packageInfo.color)}>
                             <PackageIcon className="w-3 h-3" />{packageInfo.label.split(' ')[0]}
-                          </span>
+                          </Badge>
                         </td>
-                        <td className="px-2 py-3 text-xs text-gray-400">{user.brand || '—'}</td>
-                        <td className="px-2 py-3 text-center">
-                          <span className={`text-xs font-medium ${statusInfo.color}`}>
+                        <td className="text-sm text-gray-400">{user.brand || '—'}</td>
+                        <td className="text-center">
+                          <Badge tone={toneOf(statusInfo.color)}>
                             {statusInfo.label.split(' ')[0]}
-                          </span>
+                          </Badge>
                         </td>
-                        <td className="px-2 py-3 text-center text-xs text-gray-500">{formatDate(user.createdAt)}</td>
-                        <td className="px-2 py-3">
+                        <td className="text-center text-xs whitespace-nowrap" style={{ color: '#9AA4B2' }}>{formatDate(user.createdAt)}</td>
+                        <td>
                           <div className="flex items-center justify-center">
                             <button
                               onClick={() => handleCheckLogs(user)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors"
+                              className="bb-btn-light"
                             >
                               <Activity className="w-3.5 h-3.5" />
                               Check Logs
@@ -329,45 +292,23 @@ const AdminUserLogs = () => {
               </table>
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-4 px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
-                <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <div className="flex items-center gap-1">
-                  {getPaginationGroup().map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`min-w-[32px] py-2 px-2 rounded-lg text-sm font-medium ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-[#2E3542] text-gray-400 hover:bg-[#151922]'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+            <TablePagination
+              page={currentPage}
+              pageSize={pageSize}
+              total={filteredUsers.length}
+              shown={paginatedData.length}
+              onPage={setCurrentPage}
+              onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+            />
           </div>
 
           {filteredUsers.length === 0 && (
-            <div className="rounded-lg border border-[#1B202A] bg-[#151922] py-16 text-center">
-              <div className="w-12 h-12 rounded-lg bg-[#1B202A] flex items-center justify-center mx-auto mb-3">
+            <div className="bb-con-card py-16 text-center mt-5">
+              <div className="w-12 h-12 rounded-lg bg-[#242A35] flex items-center justify-center mx-auto mb-3">
                 <Users className="w-6 h-6 text-gray-500" />
               </div>
-              <h4 className="text-sm font-medium text-gray-300">No users found</h4>
-              <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
+              <h4 className="text-[16px] font-bold text-gray-100 m-0">No users found</h4>
+              <p className="text-[14px] text-gray-400 mt-1 max-w-sm mx-auto">Adjust search or filters to see results.</p>
             </div>
           )}
         </>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PALETTE } from '../../../Components/ESF/estoreFactoryTheme.js';
 import axiosInstance from '../../../config/axios.config.js';
+import '../../Admin/bbConsole.css';
 
 /**
  * Estore Factory > Billing — the client's real invoices and the card we bill.
@@ -24,7 +25,7 @@ import axiosInstance from '../../../config/axios.config.js';
  * via ?accept=pdf, so each row downloads the real document.
  */
 const STATUS_STYLE = {
-    Paid: { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
+    Paid: { bg: 'rgba(18,183,106,.14)', color: PALETTE.good },
     Due: { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
 };
 
@@ -137,8 +138,8 @@ const Billing = () => {
                 </p>
             </header>
 
-            <section className="rounded-lg flex flex-col gap-5" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 22px' }}>
-                <h2 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">Payment method</h2>
+            <section className="rounded-[0.85rem] flex flex-col gap-5" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '24px 26px 22px' }}>
+                <h2 className="m-0 text-[1.3rem] font-bold">Payment method</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-7 items-start pt-5" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
                     <div className="flex items-center gap-[14px]">
@@ -242,9 +243,9 @@ const Billing = () => {
                 </span>
             </section>
 
-            <section className="rounded-lg flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 26px 14px' }}>
+            <section className="rounded-[0.85rem] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '22px 26px 14px' }}>
                 <div className="flex items-baseline gap-[10px] pb-3 flex-wrap">
-                    <h2 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">Invoice history</h2>
+                    <h2 className="m-0 text-[1.3rem] font-bold">Invoice history</h2>
                     <span className="flex-1 text-[12.5px]" style={{ color: PALETTE.textMuted }}>
                         {loading ? 'Loading…' : `${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
                     </span>
@@ -275,8 +276,8 @@ const Billing = () => {
                 {invoices.length > 0 && (
                     <div className="overflow-x-auto">
                         <div className="min-w-[660px]">
-                            <div className="grid gap-[18px] items-center pb-[11px] text-[11px] tracking-[.05em]" style={{ gridTemplateColumns: GRID, borderBottom: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textMuted }}>
-                                <span>INVOICE</span><span>DATE</span><span>DESCRIPTION</span><span className="text-right">AMOUNT</span><span>STATUS</span><span />
+                            <div className="grid gap-[18px] items-center px-3 py-[14px] text-[14px] font-semibold rounded-t-lg" style={{ gridTemplateColumns: GRID, borderBottom: `1px solid ${PALETTE.border}`, background: PALETTE.surfaceRaised, color: PALETTE.textPrimary }}>
+                                <span>Invoice</span><span>Date</span><span>Description</span><span className="text-right">Amount</span><span>Status</span><span />
                             </div>
 
                             {invoices.map((inv) => {
@@ -286,7 +287,7 @@ const Billing = () => {
                                 const label = inv.paid ? 'Paid' : 'Due';
                                 const style = STATUS_STYLE[label];
                                 return (
-                                    <div key={inv.number} className="grid gap-[18px] items-center py-[15px]" style={{ gridTemplateColumns: GRID, borderBottom: `1px solid ${PALETTE.divider}` }}>
+                                    <div key={inv.number} className="bb-grow grid gap-[18px] items-center px-3 py-[16px]" style={{ gridTemplateColumns: GRID, borderBottom: `1px dashed ${PALETTE.border}` }}>
                                         <span className="text-[13px] tabular-nums" style={{ color: PALETTE.textBody }}>{inv.number}</span>
                                         <span className="text-[13px]" style={{ color: PALETTE.textTertiary }}>{shortDate(inv.date)}</span>
                                         <span className="text-[13px] min-w-0 truncate" style={{ color: PALETTE.textInputBody }} title={inv.description || ''}>
@@ -296,7 +297,7 @@ const Billing = () => {
                                             {money(inv.total, inv.currencyCode)}
                                         </span>
                                         <span>
-                                            <span className="text-[11.5px] font-semibold rounded-md px-[10px] py-1" style={{ background: style.bg, color: style.color }}>
+                                            <span className="text-[12px] font-semibold rounded-md px-[10px] py-1" style={{ background: style.bg, color: style.color }}>
                                                 {label}
                                             </span>
                                         </span>
@@ -306,7 +307,7 @@ const Billing = () => {
                                             disabled={downloading === inv.number}
                                             title={`Download ${inv.number}`}
                                             aria-label={`Download invoice ${inv.number}`}
-                                            className="w-[28px] h-[28px] rounded-md flex items-center justify-center text-xs transition-colors"
+                                            className="bb-icon-btn !w-[30px] !h-[30px] text-xs"
                                             style={{
                                                 border: `1px solid ${PALETTE.border}`,
                                                 color: PALETTE.textTertiary,

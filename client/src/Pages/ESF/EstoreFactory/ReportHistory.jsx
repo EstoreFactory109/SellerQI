@@ -45,7 +45,7 @@ const StatCard = ({ stat }) => {
 
     return (
         <div
-            className="rounded-lg flex flex-col gap-[11px] p-5"
+            className="rounded-[0.85rem] flex flex-col gap-[11px] p-5"
             style={{
                 background: alert ? PALETTE.amberBg : PALETTE.surface,
                 border: `1px solid ${alert ? PALETTE.amberBorder : PALETTE.border}`,
@@ -195,10 +195,10 @@ const ReportHistory = () => {
 
                 {!loading && (failed || !history?.available) && (
                     <section
-                        className="rounded-lg flex flex-col gap-2"
+                        className="rounded-[0.85rem] flex flex-col gap-2"
                         style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 24 }}
                     >
-                        <h2 className="m-0 text-[17px] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textBody }}>
+                        <h2 className="m-0 text-[1.3rem] font-bold" style={{ color: PALETTE.textBody }}>
                             {failed ? 'History is unavailable right now' : 'No editions yet'}
                         </h2>
                         <p className="m-0 text-[13px] leading-[1.6] max-w-[640px]" style={{ color: PALETTE.textMuted }}>
@@ -227,11 +227,11 @@ const ReportHistory = () => {
 
                         {latest && (
                             <section
-                                className="rounded-lg flex flex-col gap-2"
+                                className="rounded-[0.85rem] flex flex-col gap-2"
                                 style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: '20px 24px' }}
                             >
                                 <div className="flex items-baseline gap-[10px] flex-wrap">
-                                    <h2 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">Latest edition, {latest.date}</h2>
+                                    <h2 className="m-0 text-[1.3rem] font-bold">Latest edition, {latest.date}</h2>
                                     <span className="flex-1 text-xs" style={{ color: PALETTE.textMuted }}>
                                         {latest.showCapturedTime
                                             ? `Captured ${new Date(latest.capturedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`

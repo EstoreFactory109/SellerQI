@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Globe, ChevronLeft, ChevronRight, User, Check, Store, AlertTriangle } from 'lucide-react';
+import { Search, Globe, User, Check, Store, AlertTriangle } from 'lucide-react';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
@@ -9,11 +9,8 @@ import { detectCountry } from '../../utils/countryDetection.js';
 import { hasPremiumAccess } from '../../utils/subscriptionCheck.js';
 import stripeService from '../../services/stripeService.js';
 import OnboardingShell from '../../Components/Onboarding/OnboardingShell.jsx';
-import { COLORS } from '../../Components/Shared/index.js';
+import { COLORS, TablePagination } from '../../Components/Shared/index.js';
 import { loadAdsProfiles } from '../../utils/adsProfiles.js';
-
-// Matches the onboarding shell's inset panel shade.
-const PANEL_BG = '#151922';
 
 
 const ProfileIDSelection = () => {
@@ -44,7 +41,7 @@ const ProfileIDSelection = () => {
   // Check if profile data was passed via navigation state (pre-fetched)
   const prefetchedProfileData = location.state?.profileData;
   
-  const ITEMS_PER_PAGE = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   const BASE_URIS = {
     'NA': 'https://advertising-api.amazon.com',
@@ -440,11 +437,10 @@ const ProfileIDSelection = () => {
   }, [searchQuery, profileData]);
 
   // Pagination logic
-  const totalPages = Math.max(1, Math.ceil(filteredProfiles.length / ITEMS_PER_PAGE));
   const paginatedProfiles = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProfiles.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, filteredProfiles]);
+    const start = (currentPage - 1) * pageSize;
+    return filteredProfiles.slice(start, start + pageSize);
+  }, [currentPage, pageSize, filteredProfiles]);
 
   // Reset to first page when search changes
   useEffect(() => {
@@ -464,30 +460,6 @@ const ProfileIDSelection = () => {
       }
     };
   }, []);
-
-  const getPaginationGroup = () => {
-    const group = [];
-    const maxButtons = 5;
-
-    if (totalPages <= maxButtons) {
-      for (let i = 1; i <= totalPages; i++) group.push(i);
-    } else {
-      let startPage = Math.max(1, currentPage - 2);
-      let endPage = Math.min(totalPages, currentPage + 2);
-
-      if (currentPage <= 3) {
-        startPage = 1;
-        endPage = 5;
-      } else if (currentPage >= totalPages - 2) {
-        startPage = totalPages - 4;
-        endPage = totalPages;
-      }
-
-      for (let i = startPage; i <= endPage; i++) group.push(i);
-    }
-
-    return group;
-  };
 
   const getCountryFlag = (country) => {
     const flagMap = {
@@ -671,10 +643,10 @@ const ProfileIDSelection = () => {
                   <button
                     onClick={() => setReloadKey((k) => k + 1)}
                     disabled={loading || waitingForAnalysis}
-                    className="transition-colors"
+                    className="bb-btn-gray"
                     style={{
-                      padding: '11px 18px', border: `1px solid ${COLORS.border}`, borderRadius: 9, background: PANEL_BG,
-                      color: COLORS.textPrimary, fontSize: 13, fontWeight: 500,
+                      padding: '11px 18px', borderRadius: 9,
+                      fontSize: 13, fontWeight: 600,
                       cursor: (loading || waitingForAnalysis) ? 'not-allowed' : 'pointer',
                       opacity: (loading || waitingForAnalysis) ? 0.5 : 1,
                     }}
@@ -709,19 +681,19 @@ const ProfileIDSelection = () => {
                 {/* Table Section */}
                 <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 13, background: COLORS.surface, overflow: 'hidden' }}>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full">
+                    <table className="bb-table min-w-full w-full">
                       <thead>
-                        <tr style={{ background: COLORS.surfaceElevated, borderBottom: `1px solid ${COLORS.border}` }}>
-                          <th className="px-5 py-3 text-left" style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                        <tr>
+                          <th className="text-left">
                             Brand Name
                           </th>
-                          <th className="px-5 py-3 text-left" style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                          <th className="text-left">
                             Profile ID
                           </th>
-                          <th className="px-5 py-3 text-left" style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                          <th className="text-left">
                             Country
                           </th>
-                          <th className="px-5 py-3 text-center" style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                          <th className="text-center">
                             Action
                           </th>
                         </tr>
@@ -738,15 +710,10 @@ const ProfileIDSelection = () => {
                                 exit={{ opacity: 0, y: -10 }}
                                 transition={{ duration: 0.3, delay: index * 0.05 }}
                                 className="transition-colors cursor-pointer"
-                                style={{
-                                  borderBottom: `1px solid ${COLORS.border}`,
-                                  background: isSelected ? 'rgba(229, 72, 77,.10)' : 'transparent',
-                                }}
-                                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#1B202A'; }}
-                                onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
+                                data-selected={isSelected ? 'true' : undefined}
                                 onClick={() => handleProfileSelect(profile)}
                               >
-                                <td className="px-5 py-4">
+                                <td>
                                   <div className="flex items-center gap-2">
                                     <Store className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted }} />
                                     <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.textPrimary }}>
@@ -767,7 +734,7 @@ const ProfileIDSelection = () => {
                                   </div>
                                 </td>
 
-                                <td className="px-5 py-4">
+                                <td>
                                   <div className="flex items-center gap-2.5">
                                     <Globe className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted }} />
                                     <div>
@@ -781,7 +748,7 @@ const ProfileIDSelection = () => {
                                   </div>
                                 </td>
 
-                                <td className="px-5 py-4">
+                                <td>
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span style={{ fontSize: 16 }}>{getCountryFlag(String(profile.country || ''))}</span>
                                     <span style={{ fontSize: 13, color: COLORS.textSecondary }}>
@@ -803,21 +770,19 @@ const ProfileIDSelection = () => {
                                   </div>
                                 </td>
 
-                                <td className="px-5 py-4 text-center">
+                                <td className="text-center">
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleProfileSelect(profile);
                                     }}
-                                    className="inline-flex items-center justify-center gap-1.5 transition-colors"
+                                    className={`${isSelected ? '' : 'bb-btn-gray'} inline-flex items-center justify-center gap-1.5 transition-colors`}
                                     style={{
                                       padding: '7px 14px',
                                       borderRadius: 8,
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       fontWeight: 600,
-                                      background: isSelected ? COLORS.accent : 'transparent',
-                                      color: isSelected ? '#fff' : COLORS.textSecondary,
-                                      border: `1px solid ${isSelected ? COLORS.accent : COLORS.border}`,
+                                      ...(isSelected ? { background: COLORS.accent, color: '#fff', border: `1px solid ${COLORS.accent}` } : {}),
                                     }}
                                   >
                                     {isSelected ? (
@@ -838,60 +803,17 @@ const ProfileIDSelection = () => {
                     </table>
                   </div>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="px-5 py-3" style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.surfaceElevated }}>
-                      <div className="flex items-center justify-between flex-wrap gap-3">
-                        <div style={{ fontSize: 12, color: COLORS.textSecondary }}>
-                          Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredProfiles.length)} of {filteredProfiles.length}
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                            disabled={currentPage === 1}
-                            className="transition-colors"
-                            style={{
-                              padding: 7, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: 'transparent',
-                              color: COLORS.textSecondary, opacity: currentPage === 1 ? 0.4 : 1,
-                              cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-
-                          {getPaginationGroup().map(page => (
-                            <button
-                              key={page}
-                              onClick={() => setCurrentPage(page)}
-                              className="transition-colors"
-                              style={{
-                                padding: '6px 11px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                                background: currentPage === page ? COLORS.accent : 'transparent',
-                                color: currentPage === page ? '#fff' : COLORS.textSecondary,
-                                border: `1px solid ${currentPage === page ? COLORS.accent : 'transparent'}`,
-                              }}
-                            >
-                              {page}
-                            </button>
-                          ))}
-
-                          <button
-                            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                            disabled={currentPage === totalPages}
-                            className="transition-colors"
-                            style={{
-                              padding: 7, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: 'transparent',
-                              color: COLORS.textSecondary, opacity: currentPage === totalPages ? 0.4 : 1,
-                              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  {/* Pagination, as Bid Bison's table footer */}
+                  <div className="px-5 pb-4">
+                    <TablePagination
+                      page={currentPage}
+                      pageSize={pageSize}
+                      total={filteredProfiles.length}
+                      shown={paginatedProfiles.length}
+                      onPage={setCurrentPage}
+                      onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+                    />
+                  </div>
                 </div>
 
                 {/* Selected Profile & Confirm Section */}
@@ -964,10 +886,10 @@ const ProfileIDSelection = () => {
                             setProfileId('');
                             setCurrencyCode('');
                           }}
-                          className="transition-colors"
+                          className="bb-btn-gray"
                           style={{
-                            padding: '11px 16px', border: `1px solid ${COLORS.border}`, borderRadius: 9,
-                            background: 'transparent', color: COLORS.textSecondary, fontSize: 13, cursor: 'pointer',
+                            padding: '11px 16px', borderRadius: 9,
+                            fontSize: 13, cursor: 'pointer',
                           }}
                         >
                           Clear

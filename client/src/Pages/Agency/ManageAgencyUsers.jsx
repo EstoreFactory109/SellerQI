@@ -16,8 +16,9 @@ import {
 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import AddClientForm from '../../Components/Agency/AddClientForm.jsx';
+import { TablePagination } from '../../Components/Shared/index.js';
 
-const ITEMS_PER_PAGE = 10;
+const DEFAULT_PAGE_SIZE = 10;
 
 const ManageAgencyUsers = () => {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ const ManageAgencyUsers = () => {
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [loginLoadingId, setLoginLoadingId] = useState(null);
   const [loginError, setLoginError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
@@ -110,10 +112,9 @@ const ManageAgencyUsers = () => {
     return !q || name.includes(q) || email.includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredClients.length / ITEMS_PER_PAGE));
   const paginatedClients = filteredClients.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
   );
 
   const formatDate = (dateString) => {
@@ -189,25 +190,25 @@ const ManageAgencyUsers = () => {
   };
 
   const getConnectionBadge = (connected) => {
-    if (connected) return { label: 'Connected', color: 'text-green-500', bg: 'bg-green-500/10' };
-    return { label: 'Not Connected', color: 'text-red-400', bg: 'bg-red-500/10' };
+    if (connected) return { label: 'Connected', color: 'text-[#12B76A]', bg: 'bg-[#12B76A]/15' };
+    return { label: 'Not Connected', color: 'text-[#F2686C]', bg: 'bg-[#E5484D]/15' };
   };
 
   return (
     <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#333] border-t-blue-500" />
-          <p className="ml-3 text-sm text-gray-500">Loading clients…</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#2E3542] border-t-[#E5484D]" />
+          <p className="ml-3 text-[14px] text-[#9AA4B2]">Loading clients…</p>
         </div>
       )}
 
       {error && !loading && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-4 mb-6">
-          <p className="text-sm font-medium text-red-300">Error: {error}</p>
+        <div className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 p-4 mb-6">
+          <p className="text-[14px] font-medium text-[#F2686C]">Error: {error}</p>
           <button
             onClick={fetchClients}
-            className="mt-3 px-3 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-500"
+            className="mt-3 px-4 py-2 text-[14px] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors"
           >
             Retry
           </button>
@@ -215,9 +216,9 @@ const ManageAgencyUsers = () => {
       )}
 
       {loginError && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-4 mb-6">
-          <p className="text-sm font-medium text-red-300">{loginError}</p>
-          <button onClick={() => setLoginError('')} className="mt-2 px-3 py-2 text-sm rounded-lg bg-[#1B202A] text-gray-300">
+        <div className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 p-4 mb-6">
+          <p className="text-[14px] font-medium text-[#F2686C]">{loginError}</p>
+          <button onClick={() => setLoginError('')} className="bb-btn-gray mt-2 px-4 py-2 text-[14px]">
             Dismiss
           </button>
         </div>
@@ -225,86 +226,91 @@ const ManageAgencyUsers = () => {
 
       {!loading && !error && (
         <>
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] p-4 md:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="relative w-full min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-              <input
-                type="text"
-                placeholder="Search by name or email…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="rounded-lg border border-[#1B202A] bg-[#0E1116] px-4 py-3">
-                <p className="text-xl font-semibold tabular-nums text-gray-100">{filteredClients.length}</p>
-                <p className="text-xs text-gray-500">Total clients</p>
+          <div className="rounded-[0.85rem] border bg-[#151922] border-[#2E3542] relative">
+            {/* Search + count + Add client, then a dashed rule, like Bid Bison's table cards */}
+            <div className="p-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="relative w-full min-w-[200px] max-w-sm">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA4B2]" size={15} />
+                  <input
+                    type="text"
+                    placeholder="Search by name or email…"
+                    value={searchQuery}
+                    onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                    className="w-full pl-9 pr-3 py-2 text-[13px] border border-[#2E3542] bg-[#0E1116] text-[#F8FAFC] rounded-lg focus:outline-none focus:border-[#E5484D] transition-colors"
+                  />
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="rounded-lg border border-dashed border-[#3A4352] bg-[#1B202A] px-4 py-2">
+                    <p className="text-[20px] font-bold tabular-nums text-[#F8FAFC] leading-tight">{filteredClients.length}</p>
+                    <p className="text-[12.5px] text-[#9AA4B2]">Total clients</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddClientModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[14px] font-semibold bg-[#E5484D] hover:bg-[#DC3E42] text-white transition-colors"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Add client
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAddClientModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-              >
-                <UserPlus className="w-4 h-4" />
-                Add client
-              </button>
+              <div className="border-t border-dashed mt-4" style={{ borderColor: '#3A4352' }} />
             </div>
-          </div>
 
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px]">
+            {paginatedClients.length > 0 && (
+            <div className="px-4 pb-2 overflow-x-auto">
+              <table className="bb-table w-full min-w-[760px]">
                 <thead>
-                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
-                    <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[200px]">Client</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Brand name</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Seller account</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Ads account</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
-                    <th className="px-2 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <tr>
+                    <th className="text-left min-w-[240px]">Client</th>
+                    <th className="text-left">Phone</th>
+                    <th className="text-left">Brand name</th>
+                    <th className="text-center">Seller account</th>
+                    <th className="text-center">Ads account</th>
+                    <th className="text-center">Created</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1B202A]">
+                <tbody>
                   {paginatedClients.map((client) => {
                     const spApiBadge = getConnectionBadge(client.hasSpApi === true);
                     const adsApiBadge = getConnectionBadge(client.hasAdsApi === true);
                     const isDropdownOpen = openDropdownId === client._id;
                     return (
-                      <tr key={client._id} className="hover:bg-[#151922] transition-colors">
-                        <td className="px-3 py-2.5">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-[#1B202A] flex items-center justify-center shrink-0">
-                              <span className="text-gray-300 text-xs font-medium">
+                      <tr key={client._id}>
+                        <td>
+                          <div className="bb-prod flex items-center">
+                            <div className="bb-prod-img shrink-0 flex items-center justify-center bg-[#242A35]" style={{ width: 44, height: 44 }}>
+                              <span className="text-[#D5DAE1] text-[14px] font-semibold">
                                 {(client.firstName?.[0] || '') + (client.lastName?.[0] || '')}
                               </span>
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-gray-100">
+                              <div>
                                 {client.firstName} {client.lastName}
-                              </p>
-                              <p className="text-xs text-gray-500 flex items-center gap-1">
-                                <Mail className="w-3 h-3 shrink-0 text-blue-400" />
+                              </div>
+                              <div className="bb-prod-sku flex items-center gap-1">
+                                <Mail className="w-3 h-3 shrink-0 text-[#F2686C]" />
                                 {client.email}
-                              </p>
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-2 py-2.5 text-sm text-gray-400">{client.phone || '—'}</td>
-                        <td className="px-2 py-2.5 text-sm text-gray-300">{client.brandName || '—'}</td>
-                        <td className="px-2 py-2.5 text-center">
-                          <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded ${spApiBadge.bg} ${spApiBadge.color}`}>
+                        <td className="text-[#D5DAE1]">{client.phone || '—'}</td>
+                        <td className="text-[#D5DAE1]">{client.brandName || '—'}</td>
+                        <td className="text-center">
+                          <span className={`inline-flex text-[12.5px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${spApiBadge.bg} ${spApiBadge.color}`}>
                             {spApiBadge.label}
                           </span>
                         </td>
-                        <td className="px-2 py-2.5 text-center">
-                          <span className={`inline-flex text-xs font-medium px-2 py-0.5 rounded ${adsApiBadge.bg} ${adsApiBadge.color}`}>
+                        <td className="text-center">
+                          <span className={`inline-flex text-[12.5px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${adsApiBadge.bg} ${adsApiBadge.color}`}>
                             {adsApiBadge.label}
                           </span>
                         </td>
-                        <td className="px-2 py-2.5 text-center text-xs text-gray-500">{formatDate(client.createdAt)}</td>
-                        <td className="px-2 py-2.5">
+                        <td className="text-center text-[#9AA4B2] whitespace-nowrap">{formatDate(client.createdAt)}</td>
+                        <td>
                           <div className="flex items-center justify-center">
                             <button
                               ref={isDropdownOpen ? triggerRef : undefined}
@@ -322,7 +328,7 @@ const ManageAgencyUsers = () => {
                                   setOpenDropdownId(client._id);
                                 }
                               }}
-                              className="p-1.5 rounded-lg text-gray-400 hover:bg-[#1B202A] hover:text-gray-300"
+                              className="p-1.5 rounded-lg text-[#9AA4B2] hover:bg-[#242A35] hover:text-[#F8FAFC] transition-colors"
                               aria-label="Actions"
                             >
                               <MoreVertical className="w-4 h-4" />
@@ -335,42 +341,29 @@ const ManageAgencyUsers = () => {
                 </tbody>
               </table>
             </div>
+            )}
 
-            {totalPages > 1 && (
-              <div className="flex flex-col items-center gap-2 px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
-                <p className="text-xs text-gray-500">
-                  {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredClients.length)} of {filteredClients.length}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    ←
-                  </button>
-                  <span className="px-3 text-sm text-gray-400">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  <button
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    →
-                  </button>
+            {filteredClients.length === 0 && (
+              <div className="px-4 pb-6">
+                <div className="rounded-lg border border-dashed border-[#3A4352] bg-[#1B202A] py-14 text-center">
+                  <Users className="w-12 h-12 text-[#F2686C] mx-auto mb-3 block" />
+                  <h4 className="text-[16px] font-bold text-[#F8FAFC]">No clients yet</h4>
+                  <p className="text-[14px] text-[#9AA4B2] mt-1">Click &quot;Add client&quot; above to register a new client.</p>
                 </div>
               </div>
             )}
-          </div>
 
-          {filteredClients.length === 0 && (
-            <div className="rounded-lg border border-[#1B202A] bg-[#151922] py-16 text-center">
-              <Users className="w-12 h-12 text-blue-400 mx-auto mb-3 block" />
-              <h4 className="text-sm font-medium text-gray-300">No clients yet</h4>
-              <p className="text-xs text-gray-500 mt-1">Click &quot;Add client&quot; above to register a new client.</p>
+            <div className="px-4 pb-4">
+              <TablePagination
+                page={currentPage}
+                pageSize={pageSize}
+                total={filteredClients.length}
+                shown={paginatedClients.length}
+                onPage={setCurrentPage}
+                onPageSize={(n) => { setPageSize(n); setCurrentPage(1); }}
+              />
             </div>
-          )}
+          </div>
 
           {loginLoadingId &&
             createPortal(
@@ -381,8 +374,8 @@ const ManageAgencyUsers = () => {
                 aria-label="Logging in as client"
               >
                 <div className="flex flex-col items-center gap-4">
-                  <Loader2 className="w-10 h-10 text-blue-400 animate-spin" aria-hidden="true" />
-                  <p className="text-sm font-medium text-gray-300">Logging in as client...</p>
+                  <Loader2 className="w-10 h-10 text-[#E5484D] animate-spin" aria-hidden="true" />
+                  <p className="text-[14px] font-medium text-[#D5DAE1]">Logging in as client...</p>
                 </div>
               </div>,
               document.body
@@ -398,25 +391,25 @@ const ManageAgencyUsers = () => {
                 aria-labelledby="add-client-modal-title"
               >
                 <div
-                  className="bg-[#151922] rounded-xl border border-[#1B202A] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-xl"
+                  className="bg-[#151922] rounded-[14px] border border-[#2E3542] w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between p-4 md:p-5 border-b border-[#1B202A]">
+                  <div className="flex items-center justify-between p-4 md:p-5 border-b border-dashed border-[#3A4352]">
                     <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-lg bg-[#151922] flex items-center justify-center">
-                        <UserPlus className="w-4 h-4 text-blue-400" />
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(229,72,77,0.12)' }}>
+                        <UserPlus className="w-4 h-4 text-[#E5484D]" />
                       </div>
                       <div>
-                        <h2 id="add-client-modal-title" className="text-lg font-semibold text-gray-100">
+                        <h2 id="add-client-modal-title" className="text-[20px] font-bold text-[#F8FAFC] m-0">
                           Add client
                         </h2>
-                        <p className="text-xs text-gray-500">Create a new client under your agency</p>
+                        <p className="text-[13px] text-[#9AA4B2] m-0">Create a new client under your agency</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowAddClientModal(false)}
-                      className="p-2 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-[#1B202A] transition-colors"
+                      className="p-2 rounded-lg text-[#9AA4B2] hover:text-[#F2686C] hover:bg-[#242A35] transition-colors"
                       aria-label="Close"
                     >
                       <XIcon className="w-5 h-5" />
@@ -440,7 +433,7 @@ const ManageAgencyUsers = () => {
             return createPortal(
               <div
                 ref={dropdownRef}
-                className="fixed z-[100] min-w-[140px] py-1 rounded-lg bg-[#151922] border border-[#1B202A] shadow-lg"
+                className="fixed z-[100] min-w-[160px] py-1 rounded-lg bg-[#1B202A] border border-[#2E3542] shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
                 style={{
                   left: dropdownPosition.left,
                   top: Math.min(dropdownPosition.top, window.innerHeight - 120),
@@ -454,7 +447,7 @@ const ManageAgencyUsers = () => {
                     const slug = encodeURIComponent(agencyName || 'agency');
                     navigate(`/agency/${slug}/client/${client._id}/connect-to-amazon`);
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-blue-400 hover:bg-[#1B202A]"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#D5DAE1] hover:bg-[#242A35] transition-colors"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   Setup / Connect
@@ -467,10 +460,10 @@ const ManageAgencyUsers = () => {
                     handleLoginAsClient(client);
                   }}
                   disabled={loginLoadingId === client._id}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-green-500 hover:bg-[#1B202A] disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#12B76A] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
                 >
                   {loginLoadingId === client._id ? (
-                    <div className="w-3 h-3 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-3 h-3 border-2 border-[#12B76A] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <LogIn className="w-3.5 h-3.5" />
                   )}
@@ -484,7 +477,7 @@ const ManageAgencyUsers = () => {
                     setDeleteConfirmClient(client);
                   }}
                   disabled={deletingId === client._id}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-red-500 hover:bg-[#1B202A] disabled:opacity-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-[#F2686C] hover:bg-[#242A35] disabled:opacity-50 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Remove client
@@ -500,28 +493,28 @@ const ManageAgencyUsers = () => {
               onClick={() => !deletingId && setDeleteConfirmClient(null)}
             >
               <div
-                className="bg-[#151922] rounded-lg max-w-md w-full p-6 border border-[#2E3542]"
+                className="bg-[#151922] rounded-[14px] max-w-md w-full p-6 border border-[#2E3542] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h3 className="text-base font-semibold text-gray-100 mb-2">Remove client</h3>
-                <p className="text-sm text-gray-400 mb-4">
+                <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-2">Remove client</h3>
+                <p className="text-[14px] text-[#9AA4B2] mb-4">
                   Are you sure you want to remove {deleteConfirmClient.firstName} {deleteConfirmClient.lastName}? This cannot be undone.
                 </p>
                 {deleteError && (
-                  <p className="text-xs text-red-400 mb-4">{deleteError}</p>
+                  <p className="text-[13px] text-[#F2686C] mb-4">{deleteError}</p>
                 )}
                 <div className="flex gap-2">
                   <button
                     onClick={() => setDeleteConfirmClient(null)}
                     disabled={!!deletingId}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-[#2E3542] text-gray-300 hover:bg-[#1B202A]"
+                    className="bb-btn-gray flex-1 px-4 py-2 text-[14px]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleRemoveClient(deleteConfirmClient)}
                     disabled={!!deletingId}
-                    className="flex-1 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-500 disabled:opacity-50"
+                    className="flex-1 px-4 py-2 rounded-lg text-[14px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] disabled:opacity-50 transition-colors"
                   >
                     {deletingId ? 'Removing…' : 'Remove'}
                   </button>

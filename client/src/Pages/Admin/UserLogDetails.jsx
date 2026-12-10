@@ -10,7 +10,6 @@ import {
   ChevronDown,
   ChevronRight,
   Timer,
-  BarChart3,
   AlertTriangle,
   Info,
   ArrowLeft,
@@ -19,6 +18,8 @@ import {
   EyeOff,
 } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { StatCard as SharedStatCard, TabPills } from '../../Components/Shared/index.js';
+import './bbConsole.css';
 
 const AdminUserLogDetails = () => {
   const { userId } = useParams();
@@ -249,54 +250,35 @@ const AdminUserLogDetails = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const StatCard = ({ title, value, subtitle, icon: Icon, color = "blue" }) => {
-    const colorMap = {
-      blue: { bg: 'rgba(229, 72, 77, 0.2)', text: '#F2686C' },
-      green: { bg: 'rgba(18, 183, 106, 0.2)', text: '#12B76A' },
-      purple: { bg: 'rgba(196, 131, 204, 0.2)', text: '#c483cc' },
-      red: { bg: 'rgba(229, 72, 77, 0.2)', text: '#F2686C' }
-    };
-    const colors = colorMap[color] || colorMap.blue;
-
-    return (
-      <div
-        className="rounded-lg p-3 transition-shadow"
-        style={{ background: '#151922', border: '1px solid #2E3542' }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-medium" style={{ color: '#9AA4B2' }}>{title}</p>
-            <p className="text-[18px] font-bold mt-0.5" style={{ color: '#F8FAFC' }}>{value}</p>
-            {subtitle && <p className="text-[10px] mt-0.5" style={{ color: '#9AA4B2' }}>{subtitle}</p>}
-          </div>
-          <Icon className="w-4 h-4" style={{ color: colors.text }} />
-        </div>
-      </div>
-    );
-  };
+  const StatCard = ({ title, value, subtitle, icon, color = "blue" }) => (
+    <SharedStatCard
+      label={title}
+      value={value}
+      icon={icon}
+      tone={color === 'green' ? 'good' : color === 'red' ? 'bad' : 'neutral'}
+      footer={<span className="text-xs truncate" style={{ color: '#6F7887' }}>{subtitle}</span>}
+    />
+  );
 
   if (loading && !stats && !sessions.length) {
     return (
       <div className="min-h-[400px] flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="text-center">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" style={{ color: '#E5484D' }} />
-          <p className="text-xs" style={{ color: '#9AA4B2' }}>Loading user logs...</p>
+          <div className="bb-spinner mx-auto mb-3" />
+          <p className="text-[14px]" style={{ color: '#9AA4B2' }}>Loading user logs...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-4 md:p-6" style={{ background: '#0E1116', fontFamily: 'Inter, Helvetica, sans-serif' }}>
+    <div className="bb-con p-4 md:p-6" style={{ background: '#0E1116', fontFamily: 'Inter, Helvetica, sans-serif' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         {/* Header with Back Button */}
         <div className="flex items-center gap-4 mb-4">
           <button
             onClick={() => navigate('/manage-accounts/logs/user')}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-            style={{ background: '#1B202A', border: '1px solid #2E3542', color: '#9AA4B2' }}
-            onMouseEnter={(e) => { e.target.style.background = '#2E3542'; e.target.style.color = '#F8FAFC'; }}
-            onMouseLeave={(e) => { e.target.style.background = '#1B202A'; e.target.style.color = '#9AA4B2'; }}
+            className="bb-btn-gray flex items-center gap-2 px-3 py-2 text-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Users
@@ -304,33 +286,30 @@ const AdminUserLogDetails = () => {
 
           {userInfo && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-[#E5484D] flex items-center justify-center">
                 <User className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-100">{userInfo.firstName} {userInfo.lastName}</p>
-                <p className="text-xs text-gray-500">{userInfo.email}</p>
+                <p className="text-[14px] font-bold text-gray-50 m-0">{userInfo.firstName} {userInfo.lastName}</p>
+                <p className="text-[13px] m-0" style={{ color: '#9AA4B2' }}>{userInfo.email}</p>
               </div>
             </div>
           )}
         </div>
 
         {/* Main Header */}
-        <div style={{ background: '#151922', padding: '10px 15px', borderRadius: '6px', border: '1px solid #2E3542', marginBottom: '10px' }}>
+        <div className="bb-con-card" style={{ padding: '14px 18px', marginBottom: '16px' }}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4" style={{ color: '#F2686C' }} />
+              <Activity className="w-5 h-5" style={{ color: '#F2686C' }} />
               <div>
-                <h1 className="text-base font-bold" style={{ color: '#F8FAFC' }}>User Activity Logs</h1>
+                <h1 className="text-[1.3rem] font-bold m-0" style={{ color: '#F8FAFC' }}>User Activity Logs</h1>
               </div>
             </div>
 
             <button
               onClick={fetchData}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-              style={{ background: '#E5484D', color: 'white' }}
-              onMouseEnter={(e) => e.target.style.background = '#DC3E42'}
-              onMouseLeave={(e) => e.target.style.background = '#E5484D'}
+              className="bb-btn-primary"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Refresh
@@ -338,42 +317,26 @@ const AdminUserLogDetails = () => {
           </div>
 
           {/* Tab Navigation */}
-          <div className="mt-3 border-t pt-2" style={{ borderColor: '#2E3542' }}>
-            <nav className="flex space-x-4 overflow-x-auto">
-              {[
-                { id: 'overview', label: 'Overview', icon: BarChart3 },
-                { id: 'sessions', label: 'Sessions', icon: Database },
-                { id: 'errors', label: 'Error Logs', icon: AlertCircle }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center gap-1.5 py-2 px-2 border-b-2 font-medium text-xs transition-colors"
-                  style={{
-                    borderBottomColor: activeTab === tab.id ? '#E5484D' : 'transparent',
-                    color: activeTab === tab.id ? '#F2686C' : '#9AA4B2'
-                  }}
-                  onMouseEnter={(e) => {
-                    if (activeTab !== tab.id) e.target.style.color = '#D5DAE1';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (activeTab !== tab.id) e.target.style.color = '#9AA4B2';
-                  }}
-                >
-                  <tab.icon className="w-3.5 h-3.5" />
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
+          <div className="mt-4 pt-4" style={{ borderTop: '1px dashed #3A4352' }}>
+            <TabPills
+              ariaLabel="User log sections"
+              value={activeTab}
+              onChange={setActiveTab}
+              tabs={[
+                { key: 'overview', label: 'Overview' },
+                { key: 'sessions', label: 'Sessions' },
+                { key: 'errors', label: 'Error Logs' },
+              ]}
+            />
           </div>
         </div>
 
         {/* Error Display */}
         {error && (
-          <div className="mb-2 rounded-lg p-2" style={{ background: 'rgba(229, 72, 77, 0.2)', border: '1px solid rgba(229, 72, 77, 0.3)' }}>
+          <div className="bb-alert mb-4">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4" style={{ color: '#F2686C' }} />
-              <p className="text-xs" style={{ color: '#F2686C' }}>{error}</p>
+              <p className="text-[14px] m-0" style={{ color: '#F2686C' }}>{error}</p>
             </div>
           </div>
         )}
@@ -382,9 +345,9 @@ const AdminUserLogDetails = () => {
         <div>
           {/* Overview Tab */}
           {activeTab === 'overview' && (
-            <div className="space-y-2">
+            <div className="space-y-4">
               {/* Statistics Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 <StatCard
                   title="Total Sessions"
                   value={stats?.totalSessions || 0}
@@ -416,53 +379,51 @@ const AdminUserLogDetails = () => {
               </div>
 
               {/* Recent Sessions */}
-              <div className="rounded-lg" style={{ background: '#151922', border: '1px solid #2E3542' }}>
-                <div className="p-3 border-b" style={{ borderColor: '#2E3542' }}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Recent Sessions</h3>
+              <div className="bb-con-card">
+                <div className="px-5 pt-4 pb-3" style={{ borderBottom: '1px dashed #3A4352' }}>
+                  <h3 className="bb-con-title !mb-0">Recent Sessions</h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead style={{ background: '#1B202A' }}>
+                    <thead>
                       <tr>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Session</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Status</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Duration</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Success Rate</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Started</th>
+                        <th className="text-left">Session</th>
+                        <th className="text-left">Status</th>
+                        <th className="text-left">Duration</th>
+                        <th className="text-left">Success Rate</th>
+                        <th className="text-left">Started</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y" style={{ borderColor: '#2E3542' }}>
+                    <tbody>
                       {sessions && sessions.length > 0 ? (
                         sessions.slice(0, 5).map((session, index) => (
-                          <tr key={index} className="transition-colors cursor-pointer" style={{ borderColor: '#2E3542' }}
-                            onClick={() => fetchSessionDetails(session.sessionId)}
-                            onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'}
-                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                            <td className="px-2 py-2 whitespace-nowrap">
-                              <div className="text-[11px] font-medium" style={{ color: '#F8FAFC' }}>
+                          <tr key={index} className="cursor-pointer"
+                            onClick={() => fetchSessionDetails(session.sessionId)}>
+                            <td className="whitespace-nowrap">
+                              <div className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>
                                 {session.sessionId?.split('_').slice(-2).join('_') || 'Unknown'}
                               </div>
                               <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
                                 {session.region || 'N/A'} • {session.country || 'N/A'}
                               </div>
                             </td>
-                            <td className="px-2 py-2 whitespace-nowrap">
+                            <td className="whitespace-nowrap">
                               {(() => {
                                 const statusStyle = getStatusColor(session.sessionStatus);
                                 return (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border" style={statusStyle}>
+                                  <span className="bb-badge" style={{ color: statusStyle.color, background: statusStyle.background }}>
                                     {session.sessionStatus || 'unknown'}
                                   </span>
                                 );
                               })()}
                             </td>
-                            <td className="px-2 py-2 whitespace-nowrap text-[11px]" style={{ color: '#F8FAFC' }}>
+                            <td className="whitespace-nowrap" style={{ color: '#F8FAFC' }}>
                               {formatDuration(session.sessionEndTime ? new Date(session.sessionEndTime) - new Date(session.sessionStartTime) : null)}
                             </td>
-                            <td className="px-2 py-2 whitespace-nowrap text-[11px]" style={{ color: '#F8FAFC' }}>
+                            <td className="whitespace-nowrap" style={{ color: '#F8FAFC' }}>
                               {calculateSessionSuccessRate(session)}%
                             </td>
-                            <td className="px-2 py-2 whitespace-nowrap text-[11px]" style={{ color: '#9AA4B2' }}>
+                            <td className="whitespace-nowrap" style={{ color: '#9AA4B2' }}>
                               {formatDate(session.sessionStartTime)}
                             </td>
                           </tr>
@@ -484,23 +445,23 @@ const AdminUserLogDetails = () => {
               </div>
 
               {/* Recent Errors */}
-              <div className="rounded-lg" style={{ background: '#151922', border: '1px solid #2E3542' }}>
-                <div className="p-3 border-b" style={{ borderColor: '#2E3542' }}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Recent Errors</h3>
+              <div className="bb-con-card">
+                <div className="px-5 pt-4 pb-3" style={{ borderBottom: '1px dashed #3A4352' }}>
+                  <h3 className="bb-con-title !mb-0">Recent Errors</h3>
                 </div>
-                <div className="divide-y" style={{ borderColor: '#2E3542' }}>
+                <div className="divide-y divide-dashed divide-[#3A4352]">
                   {errorLogs && errorLogs.length > 0 ? (
                     errorLogs.slice(0, 5).map((error, index) => (
-                      <div key={index} className="p-3">
+                      <div key={index} className="px-5 py-4">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="text-[11px] font-medium" style={{ color: '#F8FAFC' }}>{error.functionName || 'Unknown Function'}</p>
-                              <span className="text-[10px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
+                              <p className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName || 'Unknown Function'}</p>
+                              <span className="text-[12px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
                             </div>
-                            <p className="text-[11px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message || 'No error message'}</p>
-                            <div className="flex items-center gap-3 text-[10px]" style={{ color: '#6F7887' }}>
+                            <p className="text-[13px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message || 'No error message'}</p>
+                            <div className="flex flex-wrap items-center gap-3 text-[12px]" style={{ color: '#6F7887' }}>
                               <span>Session: {error.sessionId?.split('_').slice(-2).join('_') || 'Unknown'}</span>
                               <span>Region: {error.contextData?.region || 'N/A'}</span>
                               <span>Country: {error.contextData?.country || 'N/A'}</span>
@@ -525,9 +486,9 @@ const AdminUserLogDetails = () => {
 
           {/* Sessions Tab */}
           {activeTab === 'sessions' && (
-            <div className="space-y-2">
+            <div className="space-y-4">
               {/* Filters */}
-              <div className="rounded-lg p-3" style={{ background: '#151922', border: '1px solid #2E3542' }}>
+              <div className="bb-con-card p-4">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="flex-1">
                     <div className="relative">
@@ -536,20 +497,14 @@ const AdminUserLogDetails = () => {
                         placeholder="Search by session ID, region, or country..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-3 pr-3 py-1.5 w-full rounded-lg text-xs transition-all"
-                        style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
-                        onFocus={(e) => e.target.style.borderColor = '#E5484D'}
-                        onBlur={(e) => e.target.style.borderColor = '#2E3542'}
+                        className="pl-3 pr-3 h-10 w-full text-[14px]"
                       />
                     </div>
                   </div>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg text-xs transition-all"
-                    style={{ background: '#151922', border: '1px solid #2E3542', color: '#F8FAFC' }}
-                    onFocus={(e) => e.target.style.borderColor = '#E5484D'}
-                    onBlur={(e) => e.target.style.borderColor = '#2E3542'}
+                    className="px-3 h-10 text-[14px]"
                   >
                     <option value="all" style={{ background: '#1B202A' }}>All Status</option>
                     <option value="completed" style={{ background: '#1B202A' }}>Completed</option>
@@ -561,26 +516,24 @@ const AdminUserLogDetails = () => {
               </div>
 
               {/* Sessions List */}
-              <div className="rounded-lg" style={{ background: '#151922', border: '1px solid #2E3542' }}>
+              <div className="bb-con-card">
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead style={{ background: '#1B202A' }}>
+                    <thead>
                       <tr>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Session Details</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Status</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Performance</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Duration</th>
-                        <th className="px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wide" style={{ color: '#9AA4B2' }}>Actions</th>
+                        <th className="text-left">Session Details</th>
+                        <th className="text-left">Status</th>
+                        <th className="text-left">Performance</th>
+                        <th className="text-left">Duration</th>
+                        <th className="text-left">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y" style={{ borderColor: '#2E3542' }}>
+                    <tbody>
                       {filteredSessions.map((session, index) => (
-                        <tr key={index} className="transition-colors" style={{ borderColor: '#2E3542' }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = '#1B202A'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                          <td className="px-2 py-2 whitespace-nowrap">
+                        <tr key={index}>
+                          <td className="whitespace-nowrap">
                             <div>
-                              <div className="text-[11px] font-medium" style={{ color: '#F8FAFC' }}>
+                              <div className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>
                                 {session.sessionId?.split('_').slice(-2).join('_')}
                               </div>
                               <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
@@ -591,28 +544,28 @@ const AdminUserLogDetails = () => {
                               </div>
                             </div>
                           </td>
-                          <td className="px-2 py-2 whitespace-nowrap">
+                          <td className="whitespace-nowrap">
                             {(() => {
                               const statusStyle = getStatusColor(session.sessionStatus);
                               return (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border" style={statusStyle}>
+                                <span className="bb-badge" style={{ color: statusStyle.color, background: statusStyle.background }}>
                                   {session.sessionStatus}
                                 </span>
                               );
                             })()}
                           </td>
-                          <td className="px-2 py-2 whitespace-nowrap">
-                            <div className="text-[11px]" style={{ color: '#F8FAFC' }}>
+                          <td className="whitespace-nowrap">
+                            <div className="text-[14px]" style={{ color: '#F8FAFC' }}>
                               {calculateSessionSuccessRate(session)}% success
                             </div>
                             <div className="text-[10px]" style={{ color: '#9AA4B2' }}>
                               {session.overallSummary?.successfulFunctions || 0}/{session.overallSummary?.totalFunctions || 0} functions
                             </div>
                           </td>
-                          <td className="px-2 py-2 whitespace-nowrap text-[11px]" style={{ color: '#F8FAFC' }}>
+                          <td className="whitespace-nowrap" style={{ color: '#F8FAFC' }}>
                             {formatDuration(session.sessionEndTime ? new Date(session.sessionEndTime) - new Date(session.sessionStartTime) : null)}
                           </td>
-                          <td className="px-2 py-2 whitespace-nowrap text-[11px] font-medium">
+                          <td className="whitespace-nowrap font-medium">
                             <button
                               onClick={() => fetchSessionDetails(session.sessionId)}
                               className="flex items-center gap-1 transition-colors"
@@ -643,9 +596,9 @@ const AdminUserLogDetails = () => {
                     style={{ background: '#151922', border: '1px solid #2E3542' }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="p-3 border-b" style={{ borderColor: '#2E3542' }}>
+                    <div className="px-5 pt-4 pb-3" style={{ borderBottom: '1px dashed #3A4352' }}>
                       <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Session Details</h3>
+                        <h3 className="bb-con-title !mb-0">Session Details</h3>
                         <button
                           onClick={() => setSelectedSession(null)}
                           style={{ color: '#9AA4B2' }}
@@ -683,8 +636,8 @@ const AdminUserLogDetails = () => {
                       </div>
 
                       {/* Logs */}
-                      <div className="space-y-2">
-                        <h4 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Function Logs</h4>
+                      <div className="space-y-4">
+                        <h4 className="bb-con-title !text-[1.1rem]">Function Logs</h4>
                         <div className="space-y-1.5 max-h-96 overflow-y-auto">
                           {sessionDetails.logs?.map((log, index) => (
                             <div key={index} className="flex items-start gap-2 p-2 rounded-lg" style={{ background: '#1B202A', border: '1px solid #2E3542' }}>
@@ -695,14 +648,14 @@ const AdminUserLogDetails = () => {
                                   {(() => {
                                     const statusStyle = getStatusColor(log.status);
                                     return (
-                                      <span className="px-1.5 py-0.5 rounded text-[10px] border" style={statusStyle}>
+                                      <span className="bb-badge !text-[11px] !py-0.5" style={{ color: statusStyle.color, background: statusStyle.background }}>
                                         {log.status}
                                       </span>
                                     );
                                   })()}
                                 </div>
                                 <p className="text-[11px]" style={{ color: '#9AA4B2' }}>{log.message}</p>
-                                <div className="flex items-center gap-3 text-[10px] mt-1" style={{ color: '#6F7887' }}>
+                                <div className="flex flex-wrap items-center gap-3 text-[12px] mt-1" style={{ color: '#6F7887' }}>
                                   <span>{formatDate(log.timestamp)}</span>
                                   {log.executionTime?.duration && (
                                     <span>Duration: {formatDuration(log.executionTime.duration)}</span>
@@ -722,23 +675,23 @@ const AdminUserLogDetails = () => {
 
           {/* Errors Tab */}
           {activeTab === 'errors' && (
-            <div className="space-y-2">
-              <div className="rounded-lg" style={{ background: '#151922', border: '1px solid #2E3542' }}>
-                <div className="p-3 border-b" style={{ borderColor: '#2E3542' }}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#F8FAFC' }}>Error Logs</h3>
+            <div className="space-y-4">
+              <div className="bb-con-card">
+                <div className="px-5 pt-4 pb-3" style={{ borderBottom: '1px dashed #3A4352' }}>
+                  <h3 className="bb-con-title !mb-0">Error Logs</h3>
                 </div>
 
-                <div className="divide-y" style={{ borderColor: '#2E3542' }}>
+                <div className="divide-y divide-dashed divide-[#3A4352]">
                   {errorLogs.length > 0 ? (
                     errorLogs.map((error, index) => (
-                      <div key={index} className="p-3">
+                      <div key={index} className="px-5 py-4">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: '#F2686C' }} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1.5">
                               <div className="flex items-center gap-2">
-                                <p className="text-[11px] font-medium" style={{ color: '#F8FAFC' }}>{error.functionName}</p>
-                                <span className="text-[10px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
+                                <p className="text-[14px] font-bold" style={{ color: '#F8FAFC' }}>{error.functionName}</p>
+                                <span className="text-[12px]" style={{ color: '#9AA4B2' }}>{formatDate(error.timestamp)}</span>
                               </div>
                               <button
                                 onClick={() => toggleErrorExpansion(index)}
@@ -761,9 +714,9 @@ const AdminUserLogDetails = () => {
                               </button>
                             </div>
 
-                            <p className="text-[11px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message}</p>
+                            <p className="text-[13px] mb-1.5" style={{ color: '#9AA4B2' }}>{error.message}</p>
 
-                            <div className="flex items-center gap-3 text-[10px] mb-1.5" style={{ color: '#6F7887' }}>
+                            <div className="flex flex-wrap items-center gap-3 text-[12px] mb-1.5" style={{ color: '#6F7887' }}>
                               <span>Session: {error.sessionId?.split('_').slice(-2).join('_')}</span>
                               <span>Region: {error.contextData?.region}</span>
                               <span>Country: {error.contextData?.country}</span>

@@ -98,7 +98,7 @@ const SectionEmpty = ({ children }) => (
 
 const CardShell = ({ children, background, borderColor }) => (
     <div
-        className="rounded-lg flex flex-col gap-4 transition-all"
+        className="rounded-[0.85rem] flex flex-col gap-4 transition-all"
         style={{ background, border: `1px solid ${borderColor}`, padding: '22px 22px 18px' }}
         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,.35)'; e.currentTarget.style.borderColor = PALETTE.borderHover; }}
         onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = borderColor; }}
@@ -279,7 +279,7 @@ const Untapped = () => {
                 {/* Hidden until there is something true to put in it. */}
                 {!loading && !loadError && total > 0 && (
                     <section
-                        className="rounded-lg flex flex-col md:flex-row md:items-end gap-[52px]"
+                        className="rounded-[0.85rem] flex flex-col md:flex-row md:items-end gap-[52px]"
                         style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(229, 72, 77,.08) 0%, rgba(14, 17, 22,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '26px 28px 24px' }}
                     >
                         <div className="flex-none flex flex-col gap-[7px]">

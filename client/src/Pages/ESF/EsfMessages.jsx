@@ -30,9 +30,9 @@ import useConversationScroll from '../../Components/ESF/useConversationScroll.js
  */
 
 const STATUS_STYLE = {
-    'Needs a reply': 'bg-amber-500/15 text-amber-300',
-    'Waiting on client': 'bg-white/10 text-gray-400',
-    Resolved: 'bg-emerald-500/15 text-emerald-300',
+    'Needs a reply': 'bg-[#F5A524]/15 text-[#F5A524]',
+    'Waiting on client': 'bg-[#9AA4B2]/15 text-[#9AA4B2]',
+    Resolved: 'bg-[#12B76A]/15 text-[#12B76A]',
 };
 
 /** Initials of the LABEL, never of a person. */
@@ -350,7 +350,7 @@ const EsfMessages = () => {
             to scroll to it.
         */
         <div className="h-[calc(100dvh-132px)] min-h-[520px] w-full bg-[#0E1116] p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-xl border border-white/10">
+            <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden rounded-[0.85rem] border border-[#2E3542] bg-[#151922]">
 
                 {/* ── Conversation list ── */}
                 {/*
@@ -360,27 +360,27 @@ const EsfMessages = () => {
                     exactly as every mail client does.
                 */}
                 <aside
-                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-white/10 bg-white/[0.02] md:w-[320px] md:max-w-[380px] md:border-r lg:w-[380px]`}
+                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-[#2E3542] bg-[#151922] md:w-[320px] md:max-w-[380px] md:border-r lg:w-[380px]`}
                 >
-                    <div className="flex items-center gap-2 px-4 py-3">
-                        <h2 className="flex-1 text-sm font-semibold text-gray-200">Chats</h2>
+                    <div className="flex items-center gap-2 px-4 py-3.5">
+                        <h2 className="m-0 flex-1 text-[1.15rem] font-bold text-gray-50">Chats</h2>
                         <button
                             type="button"
                             onClick={() => setShowResolved((v) => !v)}
-                            className="rounded-md px-2 py-1 text-[11px] font-medium text-gray-400 transition-colors hover:bg-white/5 hover:text-gray-200"
+                            className="bb-btn-gray px-2.5 py-1 text-[12px]"
                         >
                             {showResolved ? 'Hide resolved' : 'Show resolved'}
                         </button>
                     </div>
 
                     <div className="px-3 pb-3">
-                        <div className="flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-2">
+                        <div className="flex items-center gap-2 rounded-lg border border-[#2E3542] bg-[#1B202A] px-3 py-2 transition-colors focus-within:border-[#E5484D] focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.12)]">
                             <Search className="h-4 w-4 shrink-0 text-gray-500" />
                             <input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search by project or subject"
-                                className="w-full bg-transparent text-[13px] text-gray-200 placeholder:text-gray-600 focus:outline-none"
+                                className="w-full bg-transparent text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none"
                             />
                         </div>
                     </div>
@@ -408,8 +408,8 @@ const EsfMessages = () => {
                                 key={thread.id}
                                 type="button"
                                 onClick={() => openThread(thread.id)}
-                                className={`flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-white/[0.04] ${
-                                    openId === thread.id ? 'bg-white/[0.07]' : ''
+                                className={`flex w-full items-center gap-3 border-b border-dashed border-[#2E3542] px-3 py-3 text-left transition-colors hover:bg-[#1B202A] ${
+                                    openId === thread.id ? 'bg-[#1B202A] shadow-[inset_3px_0_0_#E5484D]' : ''
                                 }`}
                             >
                                 <Avatar label={thread.client} />
@@ -419,7 +419,7 @@ const EsfMessages = () => {
                                         <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-gray-100" title={thread.client}>
                                             {thread.client}
                                         </span>
-                                        <span className={`shrink-0 text-[11px] ${thread.unread ? 'text-emerald-300' : 'text-gray-500'}`}>
+                                        <span className={`shrink-0 text-[11px] ${thread.unread ? 'text-[#F2686C]' : 'text-gray-500'}`}>
                                             {listTime(thread.lastMessageAt)}
                                         </span>
                                     </span>
@@ -434,7 +434,7 @@ const EsfMessages = () => {
                                         {thread.unread ? (
                                             /* The count is UNREAD, not total — a "5" here on a
                                                thread with one new message would be a lie. */
-                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-emerald-500/80 px-1 text-[10px] font-bold text-white">
+                                            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E5484D] px-1 text-[10px] font-bold text-white">
                                                 {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
                                             </span>
                                         ) : thread.needsReply ? (
@@ -448,16 +448,16 @@ const EsfMessages = () => {
                 </aside>
 
                 {/* ── Conversation ── */}
-                <section className={`${openId ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col bg-white/[0.01]`}>
+                <section className={`${openId ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col bg-[#0E1116]`}>
                     {error && (
-                        <p className="border-b border-white/10 bg-amber-500/5 px-5 py-2.5 text-sm text-amber-300">{error}</p>
+                        <p className="border-b border-[#F5A524]/40 bg-[#F5A524]/10 px-5 py-2.5 text-sm text-[#F5A524]">{error}</p>
                     )}
 
                     {pollSessionExpired && (
                         /* A revoked session reads identically to a dead network from here —
                            the chip below would just pulse forever with no way out. This is
                            the one poll failure actionable enough to name outright. */
-                        <p className="border-b border-white/10 bg-red-500/5 px-5 py-2.5 text-sm text-red-300">
+                        <p className="border-b border-[#E5484D]/40 bg-[#E5484D]/10 px-5 py-2.5 text-sm text-[#F2686C]">
                             Your session has expired — reload the page to carry on.
                         </p>
                     )}
@@ -478,7 +478,7 @@ const EsfMessages = () => {
                     {open && (
                         <>
                             {/* Header */}
-                            <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-3 py-2.5 md:px-4">
+                            <div className="flex items-center gap-3 border-b border-[#2E3542] bg-[#1B202A] px-3 py-3 md:px-4">
                                 <button
                                     type="button"
                                     onClick={() => { openIdRef.current = null; setOpenId(null); setConversation(null); }}
@@ -492,7 +492,7 @@ const EsfMessages = () => {
                                     <p className="truncate text-[14px] font-semibold text-gray-100">{open.client}</p>
                                     <p className="truncate text-[11.5px] text-gray-500">{open.subject || '(no subject)'}</p>
                                 </div>
-                                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[open.status] || 'bg-white/10 text-gray-400'}`}>
+                                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[12px] font-semibold ${STATUS_STYLE[open.status] || 'bg-[#9AA4B2]/15 text-[#9AA4B2]'}`}>
                                     {open.status}
                                 </span>
                                 {pollStale && !pollSessionExpired && (
@@ -506,7 +506,7 @@ const EsfMessages = () => {
                                     disabled={busy}
                                     onClick={() => toggleResolved(open.id, !open.resolved)}
                                     title={open.resolved ? 'Reopen this conversation' : 'Mark resolved'}
-                                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/5 disabled:opacity-50"
+                                    className="bb-btn-gray flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs"
                                 >
                                     {open.resolved
                                         ? <><RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Reopen</span></>
@@ -549,7 +549,7 @@ const EsfMessages = () => {
                                                         className={`relative max-w-[85%] rounded-lg px-3 py-2 text-[13.5px] leading-[1.5] sm:max-w-[68%] ${
                                                             mine
                                                                 ? 'rounded-tr-sm bg-blue-500/15 text-gray-100'
-                                                                : 'rounded-tl-sm bg-white/[0.07] text-gray-100'
+                                                                : 'rounded-tl-sm bg-[#242A35] text-gray-100'
                                                         }`}
                                                     >
                                                         <p className="whitespace-pre-wrap break-words">
@@ -624,12 +624,12 @@ const EsfMessages = () => {
                             </div>
 
                             {/* Composer */}
-                            <div className="border-t border-white/10 bg-white/[0.03] px-4 py-3">
+                            <div className="border-t border-[#2E3542] bg-[#1B202A] px-4 py-3">
                                 <div className="mb-2">
                                     <AttachmentPicker files={files} onChange={setFiles} disabled={sending} />
                                 </div>
 
-                                <div className="flex items-end gap-2 rounded-lg bg-white/[0.05] px-3 py-2">
+                                <div className="flex items-end gap-2 rounded-lg border border-[#2E3542] bg-[#151922] px-3 py-2 transition-colors focus-within:border-[#E5484D] focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.12)]">
                                     <textarea
                                         ref={composerRef}
                                         rows={1}
@@ -653,7 +653,7 @@ const EsfMessages = () => {
                                         onClick={sendReply}
                                         disabled={sending || !draft.trim()}
                                         title="Send"
-                                        className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/80 text-white transition-opacity hover:bg-emerald-500 disabled:opacity-30"
+                                        className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5484D] text-white transition-colors hover:bg-[#DC3E42] disabled:opacity-30"
                                     >
                                         <Send className="h-4 w-4" />
                                     </button>

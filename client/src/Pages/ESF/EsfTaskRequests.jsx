@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardList, Check, X, Trash2, Paperclip, AlertTriangle, Sparkles, MessageSquare, Search } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import downloadFile from '../../utils/downloadFile.js';
+import '../Admin/bbConsole.css';
 
 /**
  * Task Requests — work clients have asked for, awaiting a decision.
@@ -21,9 +22,9 @@ import downloadFile from '../../utils/downloadFile.js';
  */
 
 const STATUS_STYLE = {
-    pending: 'bg-amber-500/15 text-amber-300',
-    accepted: 'bg-emerald-500/15 text-emerald-300',
-    rejected: 'bg-white/10 text-gray-400',
+    pending: 'bg-[#F5A524]/15 text-[#F5A524]',
+    accepted: 'bg-[#12B76A]/15 text-[#12B76A]',
+    rejected: 'bg-[#9AA4B2]/15 text-[#9AA4B2]',
 };
 
 const dateLabel = (value) => (value
@@ -103,17 +104,17 @@ const EsfTaskRequests = () => {
             percentage height does not always resolve, and without the floor an empty
             queue drew a short card against a tall expanse of background.
         */
-        <div className="flex min-h-full w-full flex-col p-4 md:p-6">
+        <div className="bb-con flex min-h-full w-full flex-col p-4 md:p-6">
             <div className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col">
 
                 <div className="mb-4 flex flex-wrap items-center gap-3">
-                    <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-2">
+                    <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#2E3542] bg-[#1B202A] px-3 py-2.5 transition-colors focus-within:border-[#E5484D] focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.12)]">
                         <Search className="h-4 w-4 shrink-0 text-gray-500" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search by brand, project or what was asked for"
-                            className="w-full bg-transparent text-[13px] text-gray-200 placeholder:text-gray-600 focus:outline-none"
+                            className="w-full !border-0 !shadow-none !bg-transparent !p-0 text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none"
                         />
                         {search && (
                             <button
@@ -126,7 +127,7 @@ const EsfTaskRequests = () => {
                             </button>
                         )}
                     </div>
-                    <p className="shrink-0 text-sm text-gray-400">
+                    <p className="m-0 shrink-0 text-[14px] font-semibold text-gray-300">
                         {loading
                             ? 'Loading…'
                             : search
@@ -136,20 +137,20 @@ const EsfTaskRequests = () => {
                     <button
                         type="button"
                         onClick={() => setShowDecided((v) => !v)}
-                        className="rounded-md px-2.5 py-1.5 text-[11.5px] font-medium text-gray-400 transition-colors hover:bg-white/5 hover:text-gray-200"
+                        className="bb-btn-gray px-3 py-2 text-[13px]"
                     >
                         {showDecided ? 'Show pending only' : 'Show decided too'}
                     </button>
                 </div>
 
                 {error && (
-                    <p className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 text-sm text-amber-300">
+                    <p className="mb-4 rounded-lg border border-[#F5A524]/40 bg-[#F5A524]/10 px-4 py-2.5 text-sm text-[#F5A524]">
                         {error}
                     </p>
                 )}
 
                 {!loading && visible.length === 0 && search && (
-                    <div className="flex min-h-[40vh] flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.02] px-6 text-center">
+                    <div className="bb-con-card flex min-h-[40vh] flex-1 items-center justify-center px-6 text-center">
                         <p className="text-sm text-gray-500">
                             Nothing matches “{search}”.
                         </p>
@@ -157,7 +158,7 @@ const EsfTaskRequests = () => {
                 )}
 
                 {!loading && requests.length === 0 && (
-                    <div className="flex min-h-[55vh] flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.02] px-6 py-10 text-center">
+                    <div className="bb-con-card flex min-h-[55vh] flex-1 items-center justify-center px-6 py-10 text-center">
                         <div>
                             <ClipboardList className="mx-auto mb-3 h-8 w-8 text-gray-700" />
                             <p className="text-sm text-gray-400">
@@ -174,7 +175,7 @@ const EsfTaskRequests = () => {
                 )}
 
                 {loading && (
-                    <div className="flex min-h-[55vh] flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.02]">
+                    <div className="bb-con-card flex min-h-[55vh] flex-1 items-center justify-center">
                         <p className="text-sm text-gray-500">Loading…</p>
                     </div>
                 )}
@@ -183,11 +184,11 @@ const EsfTaskRequests = () => {
                     {visible.map((request) => (
                         <div
                             key={request.id}
-                            className="rounded-xl border border-white/10 bg-white/[0.03] p-4"
+                            className="bb-con-card p-5 transition-colors hover:border-[#3A4352]"
                         >
                             <div className="flex flex-wrap items-start gap-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="flex flex-wrap items-center gap-2 text-[14.5px] font-semibold text-gray-100">
+                                    <p className="m-0 flex flex-wrap items-center gap-2 text-[16px] font-bold text-gray-50">
                                         {request.title}
                                         {/*
                                             Said plainly, because it changes how carefully
@@ -207,18 +208,18 @@ const EsfTaskRequests = () => {
                                             </span>
                                         )}
                                     </p>
-                                    <p className="mt-0.5 text-[12px] text-gray-500">
+                                    <p className="m-0 mt-1 text-[13px] text-gray-400">
                                         {request.client}
                                         {request.neededBy ? ` · needed by ${dateLabel(request.neededBy)}` : ''}
                                         {request.requestedAt ? ` · asked ${dateLabel(request.requestedAt)}` : ''}
                                     </p>
                                 </div>
-                                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[request.status]}`}>
+                                <span className={`shrink-0 rounded-md px-2.5 py-1 text-[12px] font-semibold capitalize ${STATUS_STYLE[request.status]}`}>
                                     {request.status}
                                 </span>
                             </div>
 
-                            <p className="mt-3 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-gray-300">
+                            <p className="mt-3 pt-3 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-gray-300 border-t border-dashed border-[#3A4352]">
                                 {request.description || <span className="text-gray-500">(no description)</span>}
                             </p>
 
@@ -309,7 +310,7 @@ const EsfTaskRequests = () => {
                                             onClick={() => (request.stagedDecision.intent === 'accept'
                                                 ? accept(request.id)
                                                 : (setRejectingId(request.id), setReason(request.stagedDecision.reason || '')))}
-                                            className="rounded-lg bg-violet-500/80 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:bg-violet-500 disabled:opacity-40"
+                                            className="bb-btn-primary !px-3.5 !py-1.5 !text-[13px]"
                                         >
                                             {request.stagedDecision.intent === 'accept'
                                                 ? 'Confirm - create the task'
@@ -319,7 +320,7 @@ const EsfTaskRequests = () => {
                                             type="button"
                                             disabled={busyId === request.id}
                                             onClick={() => dismiss(request.id)}
-                                            className="rounded-lg px-2.5 py-1.5 text-xs text-gray-400 transition-colors hover:bg-white/5 hover:text-gray-200 disabled:opacity-40"
+                                            className="bb-btn-gray px-3 py-1.5 text-[13px]"
                                         >
                                             That&apos;s not what I meant
                                         </button>
@@ -349,20 +350,20 @@ const EsfTaskRequests = () => {
                                         maxLength={500}
                                         onChange={(e) => setReason(e.target.value)}
                                         placeholder="Why not? The client reads this."
-                                        className="min-w-[240px] flex-1 rounded-lg bg-white/[0.06] px-3 py-2 text-[13px] text-gray-100 placeholder:text-gray-600 focus:outline-none"
+                                        className="min-w-[240px] flex-1 px-3 py-2 text-[14px]"
                                     />
                                     <button
                                         type="button"
                                         disabled={busyId === request.id || !reason.trim()}
                                         onClick={() => reject(request.id)}
-                                        className="rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-gray-200 transition-colors hover:bg-white/5 disabled:opacity-40"
+                                        className="bb-btn-primary !text-[13px]"
                                     >
                                         Send decline
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => { setRejectingId(null); setReason(''); }}
-                                        className="px-2 py-2 text-xs text-gray-500 hover:text-gray-300"
+                                        className="bb-btn-gray px-3 py-2 text-[13px]"
                                     >
                                         Cancel
                                     </button>
@@ -375,7 +376,7 @@ const EsfTaskRequests = () => {
                                                 type="button"
                                                 disabled={busyId === request.id}
                                                 onClick={() => accept(request.id)}
-                                                className="flex items-center gap-1.5 rounded-lg bg-emerald-500/80 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:bg-emerald-500 disabled:opacity-40"
+                                                className="bb-btn-primary !px-3.5 !py-1.5 !text-[13px]"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 {busyId === request.id ? 'Creating…' : 'Accept'}
@@ -384,7 +385,7 @@ const EsfTaskRequests = () => {
                                                 type="button"
                                                 disabled={busyId === request.id}
                                                 onClick={() => { setRejectingId(request.id); setReason(''); }}
-                                                className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/5 disabled:opacity-40"
+                                                className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-1.5 text-[13px]"
                                             >
                                                 <X className="h-3.5 w-3.5" />
                                                 Decline
@@ -396,7 +397,7 @@ const EsfTaskRequests = () => {
                                         disabled={busyId === request.id}
                                         onClick={() => remove(request.id)}
                                         title="Remove from this list. The request email stays in the inbox."
-                                        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-gray-500 transition-colors hover:bg-white/5 hover:text-gray-300 disabled:opacity-40"
+                                        className="bb-btn-gray flex items-center gap-1.5 px-3 py-1.5 text-[13px]"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                         Delete

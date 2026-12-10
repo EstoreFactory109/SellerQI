@@ -209,7 +209,7 @@ const AgencyAnalysingAccount = () => {
     return (
       <div className="min-h-screen w-full bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-[#2E90FA] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#E5484D] animate-spin" />
           <p className="text-[#9AA4B2] text-sm">Verifying authentication...</p>
         </div>
       </div>
@@ -236,7 +236,7 @@ const AgencyAnalysingAccount = () => {
           <button
             type="button"
             onClick={handleAddMoreClients}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 border border-blue-600 hover:bg-blue-700 hover:border-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[14px] font-semibold text-white bg-[#E5484D] border border-[#E5484D] hover:bg-[#DC3E42] hover:border-[#DC3E42] transition-colors"
           >
             <UserPlus className="w-4 h-4" />
             Add More Clients
@@ -275,7 +275,7 @@ const AgencyAnalysingAccount = () => {
                 <>
                   <button
                     onClick={handleGoToDashboard}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E90FA] text-[#151922] border border-[#2E90FA] text-sm font-medium cursor-pointer select-none relative overflow-hidden hover:bg-[#2E90FA] transition-colors duration-200"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E5484D] text-white border border-[#E5484D] text-sm font-semibold cursor-pointer select-none relative overflow-hidden hover:bg-[#DC3E42] hover:border-[#DC3E42] transition-colors duration-200"
                     title="Go to your dashboard"
                   >
                     <Unlock className="w-4 h-4" />
@@ -290,7 +290,7 @@ const AgencyAnalysingAccount = () => {
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B202A] text-[#6F7887] border border-[#2E3542] text-sm font-medium cursor-not-allowed select-none relative overflow-hidden"
                     title="Unlocks when your analysis is ready"
                   >
-                    <span className="absolute inset-0 bg-[#2E90FA]/10 -translate-x-full animate-shimmer" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
+                    <span className="absolute inset-0 bg-[#E5484D]/10 -translate-x-full animate-shimmer" style={{ animation: "shimmer 2.5s ease-in-out infinite" }} />
                     <Lock className="w-4 h-4 relative z-10" />
                     <span className="relative z-10">Go to Dashboard</span>
                     <LayoutDashboard className="w-4 h-4 opacity-60 relative z-10" />
@@ -385,7 +385,7 @@ const AgencyAnalysingAccount = () => {
           transition={{ delay: 0.3 }}
         >
           <h2 className="text-[#F8FAFC] text-sm font-semibold mb-3 flex items-center gap-2">
-            <span className="w-1 h-4 rounded-full bg-[#8992d4]" />
+            <span className="w-1 h-4 rounded-full bg-[#F2686C]" />
             What you get with SellerQI
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

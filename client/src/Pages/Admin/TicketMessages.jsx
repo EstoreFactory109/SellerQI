@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { TablePagination } from '../../Components/Shared/index.js';
+import { LoadingBlock, ErrorBox, EmptyState } from './bbConsole.jsx';
 
 const AdminTicketMessages = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const [topicFilter, setTopicFilter] = useState('');
   const [selectedTicket, setSelectedTicket] = useState(null);
 
@@ -14,7 +17,7 @@ const AdminTicketMessages = () => {
     try {
       setLoading(true);
       setError('');
-      const params = new URLSearchParams({ page: String(page), limit: '20' });
+      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
       if (topicFilter) params.set('topic', topicFilter);
       const res = await axiosInstance.get(`/app/auth/admin/ticket-messages?${params}`);
       if (res.data?.statusCode === 200) setData(res.data.data);
@@ -29,51 +32,45 @@ const AdminTicketMessages = () => {
 
   useEffect(() => {
     fetchData();
-  }, [page, topicFilter]);
+  }, [page, limit, topicFilter]);
 
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
   return (
-    <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
       {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-4 mb-6">
-          <p className="text-sm text-red-300">{error}</p>
-          <button onClick={fetchData} className="mt-2 px-3 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-500">Retry</button>
-        </div>
+        <ErrorBox message={error} onRetry={fetchData} className="mb-6" />
       )}
 
       {loading && !data && (
-        <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#333] border-t-blue-500" />
-          <span className="ml-3 text-sm text-gray-500">Loading…</span>
-        </div>
+        <LoadingBlock />
       )}
 
       {data && (
         <>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="bb-con-filters">
             <input
               type="text"
               placeholder="Filter by topic…"
               value={topicFilter}
               onChange={(e) => { setTopicFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg w-48"
+              className="text-sm w-64"
             />
           </div>
 
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
+          <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px]">
                 <thead>
-                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
-                    <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Topic</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">From</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase max-w-[240px]">Message</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                  <tr>
+                    <th className="text-left">Topic</th>
+                    <th className="text-left">From</th>
+                    <th className="text-left">Subject</th>
+                    <th className="text-left max-w-[240px]">Message</th>
+                    <th className="text-left">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1B202A]">
+                <tbody>
                   {data.tickets?.map((t) => (
                     <tr
                       key={t._id}
@@ -81,48 +78,35 @@ const AdminTicketMessages = () => {
                       tabIndex={0}
                       onClick={() => setSelectedTicket(t)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedTicket(t); } }}
-                      className="hover:bg-[#151922] cursor-pointer transition-colors"
+                      className="cursor-pointer"
                     >
-                      <td className="px-3 py-2.5 text-sm text-gray-300">{t.topic}</td>
-                      <td className="px-2 py-2.5">
-                        <p className="text-sm font-medium text-gray-100">{t.name}</p>
-                        <p className="text-xs text-gray-500">{t.email}</p>
+                      <td className="text-sm text-gray-300">{t.topic}</td>
+                      <td>
+                        <p className="m-0 text-sm font-bold text-gray-50">{t.name}</p>
+                        <p className="m-0 text-xs" style={{ color: '#9AA4B2' }}>{t.email}</p>
                       </td>
-                      <td className="px-2 py-2.5 text-sm text-gray-300 max-w-[180px] truncate" title={t.subject}>{t.subject}</td>
-                      <td className="px-2 py-2.5 text-sm text-gray-400 max-w-[240px] truncate" title={t.message}>{t.message || '—'}</td>
-                      <td className="px-2 py-2.5 text-xs text-gray-500">{formatDate(t.createdAt)}</td>
+                      <td className="text-sm text-gray-300 max-w-[180px] truncate" title={t.subject}>{t.subject}</td>
+                      <td className="text-sm text-gray-400 max-w-[240px] truncate" title={t.message}>{t.message || '—'}</td>
+                      <td className="text-xs whitespace-nowrap" style={{ color: '#9AA4B2' }}>{formatDate(t.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {data.pagination && data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
-                <p className="text-xs text-gray-500">
-                  {((data.pagination.currentPage - 1) * data.pagination.limit) + 1}–{Math.min(data.pagination.currentPage * data.pagination.limit, data.pagination.totalCount)} of {data.pagination.totalCount}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="px-2 text-sm text-gray-400">{page} / {data.pagination.totalPages}</span>
-                  <button
-                    onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
-                    disabled={page >= data.pagination.totalPages}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+            {data.pagination && (
+              <TablePagination
+                page={page}
+                pageSize={limit}
+                total={data.pagination.totalCount || 0}
+                shown={data.tickets?.length}
+                loading={loading}
+                onPage={setPage}
+                onPageSize={(n) => { setLimit(n); setPage(1); }}
+              />
             )}
           </div>
           {data.tickets?.length === 0 && (
-            <p className="text-center py-8 text-sm text-gray-500">No ticket messages found.</p>
+            <EmptyState className="mt-4">No ticket messages found.</EmptyState>
           )}
 
           {/* Right-side slider: message details */}
@@ -134,12 +118,12 @@ const AdminTicketMessages = () => {
                 onClick={() => setSelectedTicket(null)}
               />
               <aside
-                className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#151922] border-l border-[#1B202A] shadow-xl z-50 flex flex-col"
+                className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#151922] border-l border-[#2E3542] shadow-2xl z-50 flex flex-col"
                 aria-label="Message details"
                 style={{ animation: 'slideInRight 0.2s ease-out' }}
               >
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[#1B202A] bg-[#0E1116]">
-                  <h3 className="text-sm font-semibold text-gray-100">Message details</h3>
+                <div className="flex items-center justify-between px-5 py-4 border-b border-dashed border-[#3A4352] bg-[#1B202A]">
+                  <h3 className="m-0 text-[1.3rem] font-bold text-gray-50">Message details</h3>
                   <button
                     type="button"
                     onClick={() => setSelectedTicket(null)}
@@ -151,31 +135,31 @@ const AdminTicketMessages = () => {
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Topic</p>
+                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Topic</p>
                     <p className="text-sm text-gray-200">{selectedTicket.topic}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">From</p>
+                    <p className="text-[13px] font-semibold text-gray-400 mb-1">From</p>
                     <p className="text-sm font-medium text-gray-100">{selectedTicket.name}</p>
                     <p className="text-sm text-gray-400">{selectedTicket.email}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Subject</p>
+                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Subject</p>
                     <p className="text-sm text-gray-200">{selectedTicket.subject}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Message</p>
-                    <div className="rounded-lg border border-[#1B202A] bg-[#0E1116] p-3">
+                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Message</p>
+                    <div className="bb-con-box p-3">
                       <p className="text-sm text-gray-300 whitespace-pre-wrap break-words">{selectedTicket.message || '—'}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Received</p>
+                    <p className="text-[13px] font-semibold text-gray-400 mb-1">Received</p>
                     <p className="text-sm text-gray-400">{formatDate(selectedTicket.createdAt)}</p>
                   </div>
                   {selectedTicket.updatedAt && selectedTicket.updatedAt !== selectedTicket.createdAt && (
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Updated</p>
+                      <p className="text-[13px] font-semibold text-gray-400 mb-1">Updated</p>
                       <p className="text-sm text-gray-400">{formatDate(selectedTicket.updatedAt)}</p>
                     </div>
                   )}

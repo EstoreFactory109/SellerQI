@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, X, Loader2, Zap, Users, Crown, Sparkles } from 'lucide-react';
+import { Check, X, Loader2, Users, Crown, Sparkles, Tag, RefreshCw, ShieldCheck, BadgeCheck } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSelector } from 'react-redux';
@@ -200,13 +200,8 @@ export default function PricingPage() {
 
   // Default pricing page for other countries
   return (
-    <div className="min-h-screen w-full bg-[#151922] flex flex-col overflow-y-auto">
-      {/* Decorative Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-3xl" />
-      </div>
+    <div className="min-h-screen w-full flex flex-col overflow-y-auto" style={{ background: '#0E1116', color: '#F8FAFC' }}>
+      <style>{PRICING_CSS}</style>
 
       {/* Cancelled Payment Notification */}
       <AnimatePresence>
@@ -215,10 +210,10 @@ export default function PricingPage() {
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-amber-500/20 border border-amber-500/40 text-amber-200 px-6 py-3 rounded-xl shadow-lg flex items-center gap-3"
+            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-amber-500/20 border border-amber-500/40 text-amber-200 px-6 py-3 rounded-xl shadow-lg flex items-center gap-3"
           >
             <X className="w-5 h-5" />
-            <span className="text-sm font-medium">Payment was cancelled. You can try again anytime!</span>
+            <span className="text-[14px] font-medium">Payment was cancelled. You can try again anytime!</span>
             <button onClick={() => setShowCancelledMessage(false)} className="ml-2 hover:bg-amber-500/30 rounded-full p-1">
               <X className="w-4 h-4" />
             </button>
@@ -226,96 +221,71 @@ export default function PricingPage() {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
-      <div className="relative flex-1 flex flex-col items-center justify-center px-4 py-6">
-        {/* Header Section */}
+      {/* Top bar, like Bid Bison's pricing nav */}
+      <div className="sq-pr-nav">
+        <img src={sellerQILogo} alt="SellerQI Logo" style={{ height: 30, display: 'block' }} />
+      </div>
+
+      {/* Hero band */}
+      <div className="sq-pr-hero">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-8"
+          className="sq-pr-hero-inner"
         >
-          {/* Logo */}
-          <img 
-            src={sellerQILogo} 
-            alt="SellerQI Logo" 
-            className="h-10 mx-auto mb-6"
-          />
-          
-          <h1 className="text-3xl lg:text-4xl font-bold text-gray-100 mb-3">
-            Choose Your Plan
-          </h1>
-          <p className="text-gray-400 text-base max-w-lg mx-auto">
-            Select the plan that best fits your business needs
-          </p>
+          <h1 className="sq-pr-hero-title">Choose Your Plan</h1>
+          <p className="sq-pr-hero-sub">Select the plan that best fits your business needs</p>
         </motion.div>
+      </div>
 
+      {/* Main Content */}
+      <div className="relative flex-1 flex flex-col items-center px-4 pb-14" style={{ marginTop: -48 }}>
         {/* Pricing Cards */}
         {isDetectingCountry ? (
           <div className="w-full max-w-5xl mx-auto flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+            <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#E5484D' }} />
           </div>
         ) : (
-        <div className="w-full max-w-6xl mx-auto">
+        <div className="w-full max-w-[1080px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-            
+
             {/* Free Trial Card - Now with PRO content */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="relative bg-[#151922] border border-[#2E3542] rounded-2xl p-6 shadow-2xl flex flex-col"
+              className="sq-pr-card"
             >
-              {/* Popular Badge */}
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <div className="bg-amber-500 text-gray-900 px-4 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3" />
-                  MOST POPULAR
-                </div>
-              </div>
+              <PopularBadge />
+              <div className="sq-pr-icon"><Crown className="w-6 h-6" /></div>
 
-              {/* Icon */}
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4 mt-2">
-                <Crown className="w-6 h-6 text-white" />
-              </div>
-
-              <h3 className="text-xl font-bold text-gray-100 mb-1">7-Day Free Trial</h3>
+              <h3 className="sq-pr-name">7-Day Free Trial</h3>
               <div className="mb-4">
                 <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-gray-100">$0</span>
-                  <span className="text-gray-400 text-sm">for 7 days</span>
+                  <span className="sq-pr-price">$0</span>
+                  <span className="sq-pr-per">for 7 days</span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-xl font-bold text-gray-100">$10</span>
-                  <span className="text-gray-400 text-sm">/month after trial</span>
+                  <span className="text-[20px] font-bold" style={{ color: '#F8FAFC' }}>$10</span>
+                  <span className="sq-pr-per">/month after trial</span>
                 </div>
               </div>
-              <p className="text-gray-400 text-sm mb-5">Everything you need to scale your Amazon business. Card required, charged after trial ends.</p>
-              
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {[
-                  'Unlimited product analyses',
-                  'Download detailed reports',
-                  'AI-powered fix recommendations',
-                  'Track unlimited products',
-                  'Priority support',
-                  'Advanced analytics'
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-300 text-sm">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              
-              <button 
+              <p className="sq-pr-desc">Everything you need to scale your Amazon business. Card required, charged after trial ends.</p>
+
+              <FeatureList items={[
+                'Unlimited product analyses',
+                'Download detailed reports',
+                'AI-powered fix recommendations',
+                'Track unlimited products',
+                'Priority support',
+                'Advanced analytics'
+              ]} />
+
+              <button
                 onClick={handleFreeTrial}
                 disabled={loading.freeTrial}
-                className={`w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${
-                  loading.freeTrial
-                    ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
-                    : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg'
-                }`}
+                className="sq-pr-cta"
               >
                 {loading.freeTrial ? (
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
@@ -330,52 +300,31 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="relative bg-[#151922] border border-[#2E3542] rounded-2xl p-6 shadow-2xl flex flex-col"
+              className="sq-pr-card"
             >
-              {/* Popular Badge */}
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <div className="bg-amber-500 text-gray-900 px-4 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3" />
-                  MOST POPULAR
-                </div>
-              </div>
+              <PopularBadge />
+              <div className="sq-pr-icon"><Crown className="w-6 h-6" /></div>
 
-              {/* Icon */}
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4 mt-2">
-                <Crown className="w-6 h-6 text-white" />
-              </div>
-
-              <h3 className="text-xl font-bold text-gray-100 mb-1">Pro Plan</h3>
+              <h3 className="sq-pr-name">Pro Plan</h3>
               <div className="mb-4">
-                <span className="text-3xl font-bold text-gray-100">$10</span>
-                <span className="text-gray-400 text-sm ml-1">/month</span>
+                <span className="sq-pr-price">$10</span>
+                <span className="sq-pr-per ml-1">/month</span>
               </div>
-              <p className="text-gray-400 text-sm mb-5">Everything you need to scale your Amazon business.</p>
-              
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {[
-                  'Unlimited product analyses',
-                  'Download detailed reports',
-                  'AI-powered fix recommendations',
-                  'Track unlimited products',
-                  'Priority support',
-                  'Advanced analytics'
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-300 text-sm">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              
-              <button 
+              <p className="sq-pr-desc">Everything you need to scale your Amazon business.</p>
+
+              <FeatureList items={[
+                'Unlimited product analyses',
+                'Download detailed reports',
+                'AI-powered fix recommendations',
+                'Track unlimited products',
+                'Priority support',
+                'Advanced analytics'
+              ]} />
+
+              <button
                 onClick={() => handleSubscribe('PRO')}
                 disabled={loading.PRO}
-                className={`w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${
-                  loading.PRO
-                    ? 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
-                    : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg'
-                }`}
+                className="sq-pr-cta"
               >
                 {loading.PRO ? (
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
@@ -390,39 +339,29 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="relative bg-[#151922] rounded-2xl border border-[#2E3542] p-6 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col"
+              className="sq-pr-card"
             >
-              {/* Icon */}
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4">
-                <Users className="w-6 h-6 text-white" />
-              </div>
+              <div className="sq-pr-icon"><Users className="w-6 h-6" /></div>
 
-              <h3 className="text-xl font-bold text-gray-100 mb-1">Agency</h3>
+              <h3 className="sq-pr-name">Agency</h3>
               <div className="mb-4">
-                <span className="text-3xl font-bold text-gray-100">$49</span>
-                <span className="text-gray-400 text-sm ml-1">/user/month</span>
+                <span className="sq-pr-price">$49</span>
+                <span className="sq-pr-per ml-1">/user/month</span>
               </div>
-              <p className="text-gray-400 text-sm mb-5">For agencies and consultants managing multiple clients.</p>
-              
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {[
-                  'Everything in Pro',
-                  'Client management dashboard',
-                  'White-label reports',
-                  'Bulk operations',
-                  'Dedicated support',
-                  'Custom integrations'
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-300 text-sm">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              
+              <p className="sq-pr-desc">For agencies and consultants managing multiple clients.</p>
+
+              <FeatureList items={[
+                'Everything in Pro',
+                'Client management dashboard',
+                'White-label reports',
+                'Bulk operations',
+                'Dedicated support',
+                'Custom integrations'
+              ]} />
+
               <button
                 onClick={() => handleContactUs('AGENCY')}
-                className="w-full py-3 px-4 rounded-xl font-semibold transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 shadow-lg"
+                className="sq-pr-cta"
               >
                 Let's Talk
               </button>
@@ -431,29 +370,24 @@ export default function PricingPage() {
         </div>
         )}
 
-        {/* Trust Indicators */}
+        {/* Trust Indicators, as Bid Bison's four trust tiles */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.5 }}
-          className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-gray-400"
+          className="sq-pr-trust"
         >
-          <span className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400" />
-            No setup fees
-          </span>
-          <span className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400" />
-            Cancel anytime
-          </span>
-          <span className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400" />
-            Secure payment
-          </span>
-          <span className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-400" />
-            30-day money back
-          </span>
+          {[
+            { icon: Tag, label: 'No setup fees' },
+            { icon: RefreshCw, label: 'Cancel anytime' },
+            { icon: ShieldCheck, label: 'Secure payment' },
+            { icon: BadgeCheck, label: '30-day money back' },
+          ].map(({ icon: Icon, label }) => (
+            <div key={label} className="sq-pr-trust-item">
+              <div className="sq-pr-trust-icon"><Icon className="w-[18px] h-[18px]" /></div>
+              <div className="sq-pr-trust-text">{label}</div>
+            </div>
+          ))}
         </motion.div>
 
         {/* Help Link */}
@@ -461,11 +395,68 @@ export default function PricingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.6 }}
-          className="mt-4 text-sm text-gray-400"
+          className="mt-6 text-[14px]"
+          style={{ color: '#9AA4B2' }}
         >
-          Questions? <a href="/contact-us" className="text-blue-400 hover:underline font-medium">Contact our sales team</a>
+          Questions? <a href="/contact-us" className="font-semibold hover:underline" style={{ color: '#F2686C' }}>Contact our sales team</a>
         </motion.p>
       </div>
     </div>
   );
 }
+
+// Bid Bison's amber tag (its "BETA" colour): amber fill, dark brown text.
+function PopularBadge() {
+  return (
+    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+      <div className="px-4 py-1 rounded-full text-[12px] font-bold shadow-lg flex items-center gap-1.5" style={{ background: '#F5A524', color: '#3F2E00' }}>
+        <Sparkles className="w-3 h-3" />
+        MOST POPULAR
+      </div>
+    </div>
+  );
+}
+
+function FeatureList({ items }) {
+  return (
+    <ul className="sq-pr-features">
+      {items.map((feature) => (
+        <li key={feature}>
+          <Check className="w-4 h-4 flex-shrink-0 mt-[3px]" style={{ color: '#12B76A' }} />
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Bid Bison's pricing page (modules/pages/pricing/style.tsx), dark: a red hero band, plan cards that
+// lift on hover, a soft red icon box, a red call-to-action and a row of trust tiles.
+const PRICING_CSS = `
+.sq-pr-nav { display:flex; align-items:center; gap:18px; padding:14px 24px; background:#151922; border-bottom:1px solid #2E3542; }
+.sq-pr-hero { position:relative; overflow:hidden; background:linear-gradient(135deg,#E5484D 0%,#B92B31 100%); padding:56px 24px 104px; text-align:center; color:#fff; }
+.sq-pr-hero::before, .sq-pr-hero::after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.12); filter:blur(10px); pointer-events:none; }
+.sq-pr-hero::before { width:340px; height:340px; top:-140px; right:-80px; }
+.sq-pr-hero::after { width:220px; height:220px; bottom:-100px; left:-60px; background:rgba(255,255,255,.08); }
+.sq-pr-hero-inner { position:relative; z-index:1; max-width:700px; margin:0 auto; }
+.sq-pr-hero-title { font-size:40px; font-weight:800; line-height:1.15; margin:0 0 12px; color:#fff; }
+.sq-pr-hero-sub { font-size:16px; color:rgba(255,255,255,.88); margin:0 auto; max-width:560px; line-height:1.6; }
+.sq-pr-card { position:relative; display:flex; flex-direction:column; background:#151922; border:1px solid #2E3542; border-radius:20px; padding:32px 28px; box-shadow:0 20px 40px rgba(0,0,0,.32); transition:transform .2s, box-shadow .2s, border-color .2s; }
+.sq-pr-card:hover { transform:translateY(-4px); border-color:#3A4352; box-shadow:0 24px 48px rgba(0,0,0,.42); }
+.sq-pr-icon { width:54px; height:54px; margin-bottom:14px; border-radius:14px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
+.sq-pr-name { font-size:19px; font-weight:700; color:#F8FAFC; margin:0 0 8px; }
+.sq-pr-price { font-size:38px; font-weight:800; line-height:1.1; color:#F8FAFC; }
+.sq-pr-per { font-size:14px; font-weight:500; color:#9AA4B2; }
+.sq-pr-desc { font-size:14px; color:#9AA4B2; line-height:1.55; margin:0 0 18px; }
+.sq-pr-features { list-style:none; padding:0; margin:0 0 26px; flex:1; }
+.sq-pr-features li { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size:14px; color:#D5DAE1; }
+.sq-pr-cta { display:block; width:100%; text-align:center; font-weight:700; font-size:14.5px; padding:12px 0; border-radius:12px; color:#fff; background:#E5484D; border:0; cursor:pointer; transition:background .2s, transform .15s; }
+.sq-pr-cta:hover:not(:disabled) { background:#DC3E42; transform:translateY(-1px); }
+.sq-pr-cta:disabled { background:#242A35; color:#6F7887; cursor:not-allowed; border:1px solid #2E3542; }
+.sq-pr-trust { width:100%; max-width:1080px; margin:40px auto 0; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+@media (max-width:900px) { .sq-pr-trust { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px) { .sq-pr-trust { grid-template-columns:1fr; } }
+.sq-pr-trust-item { display:flex; align-items:center; gap:12px; background:#1B202A; border:1px solid #2E3542; border-radius:14px; padding:16px 18px; }
+.sq-pr-trust-icon { width:38px; height:38px; flex-shrink:0; border-radius:10px; background:rgba(229,72,77,.12); color:#E5484D; display:flex; align-items:center; justify-content:center; }
+.sq-pr-trust-text { font-size:14px; font-weight:600; color:#D5DAE1; }
+`;

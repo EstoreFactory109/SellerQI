@@ -50,15 +50,17 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
         <React.Fragment key={s.label}>
           <div className="flex flex-col items-center flex-shrink-0">
             <div
-              className="flex items-center justify-center"
+              className={`flex items-center justify-center ${current && !done ? 'sq-onb-pulse' : ''} ${done ? 'sq-onb-pop' : ''}`}
               style={{
-                width: 32,
-                height: 32,
+                width: 36,
+                height: 36,
                 borderRadius: '50%',
                 border: '2px solid',
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: 600,
-                transition: 'background .3s, border-color .3s, color .3s',
+                position: 'relative',
+                zIndex: 1,
+                transition: 'background .3s, border-color .3s, color .3s, box-shadow .3s',
                 ...circleStyle,
               }}
             >
@@ -67,10 +69,11 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
             <div
               className="whitespace-nowrap"
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 marginTop: 7,
                 fontWeight: current || done ? 600 : 500,
-                color: done ? COLORS.good : current ? COLORS.textPrimary : COLORS.textMuted,
+                transition: 'color .3s',
+                color: done ? COLORS.good : current ? '#F2686C' : COLORS.textMuted,
               }}
             >
               {s.short}
@@ -79,7 +82,7 @@ const ProgressStepper = ({ steps, currentStep, doneSteps, skippedSteps }) => (
           {i < steps.length - 1 && (
             <div
               className="flex-1"
-              style={{ height: 2, borderRadius: 2, background: COLORS.border, margin: '15px 6px 0', overflow: 'hidden' }}
+              style={{ height: 2, borderRadius: 2, background: COLORS.border, margin: '17px 6px 0', overflow: 'hidden' }}
             >
               <div
                 style={{
@@ -164,6 +167,25 @@ const OnboardingShell = ({
         .sq-onb-scroll::-webkit-scrollbar-track { background: transparent; }
         .sq-onb-scroll::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 8px; }
         .sq-onb-scroll::-webkit-scrollbar-thumb:hover { background: ${COLORS.borderStrong}; }
+
+        /* Bid Bison's onboarding card (modules/pages/onboarding/onboarding.css): a surface card with a
+           hairline border and a 16px radius; the step content fades in from the right. */
+        .sq-onb-card { width: 100%; margin: 0 auto; background: ${COLORS.surface}; border: 1px solid ${COLORS.border}; border-radius: 16px; padding: 36px 44px 40px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
+        .sq-onb-content { animation: sqOnbFadeIn .28s ease-out both; }
+        .sq-onb-card h1 { font-weight: 700 !important; }
+        .sq-onb-pulse { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.18); animation: sqOnbPulse 2s infinite; }
+        .sq-onb-pop { animation: sqOnbCheckPop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+        /* Tiles and cards lift and turn red on hover, like Bid Bison's marketplace / profile cards */
+        .sq-onb-card button[aria-pressed], .sq-onb-card [role="radio"], .sq-onb-card [role="option"] { transition: border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+        .sq-onb-card button[aria-pressed]:hover:not(:disabled), .sq-onb-card [role="radio"]:hover, .sq-onb-card [role="option"]:hover { border-color: ${COLORS.accent} !important; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(229, 72, 77, 0.10); }
+        .sq-onb-card button:not(:disabled) { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+        .sq-onb-card button[style*="rgb(229, 72, 77)"]:hover:not(:disabled) { background-color: #DC3E42 !important; }
+        .sq-onb-card .bb-table tbody tr[data-selected] > td, .sq-onb-card .bb-table tbody tr[data-selected]:hover > td { background: rgba(229, 72, 77, 0.10); }
+        @keyframes sqOnbFadeIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes sqOnbCheckPop { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.2) rotate(5deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        @keyframes sqOnbPulse { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.35); } 70% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); } }
+        @media (max-width: 768px) { .sq-onb-card { padding: 24px 18px 28px; } }
+        @media (prefers-reduced-motion: reduce) { .sq-onb-content, .sq-onb-pulse, .sq-onb-pop { animation: none; } }
       `}</style>
       <aside
         className="hidden lg:flex flex-col min-h-0 overflow-y-auto scrollbar-hide"
@@ -268,14 +290,14 @@ const OnboardingShell = ({
         className="min-w-0 min-h-0 overflow-y-auto flex flex-col items-center sq-onb-scroll"
         style={{ padding: '46px 40px 70px' }}
       >
-        <div style={{ width: '100%', maxWidth }}>
+        <div className="sq-onb-card" style={{ maxWidth: `calc(${maxWidth} + 90px)` }}>
           <ProgressStepper
             steps={steps}
             currentStep={idx + 1}
             doneSteps={doneSteps}
             skippedSteps={skippedSteps}
           />
-          {children}
+          <div className="sq-onb-content">{children}</div>
         </div>
       </main>
     </div>

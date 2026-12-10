@@ -57,27 +57,27 @@ export default function FixItSuccess() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: COLORS.bgBase }}>
-      <div className="w-full max-w-md rounded-2xl border p-8 text-center" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
+      <div className="w-full max-w-[520px] rounded-[20px] border px-8 py-10 text-center shadow-[0_25px_50px_rgba(0,0,0,0.4)]" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
         {status === 'confirming' && (
           <>
             <Loader2 className="mx-auto h-10 w-10 animate-spin" style={{ color: COLORS.accent }} />
-            <h1 className="mt-4 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>Confirming your payment…</h1>
+            <h1 className="mt-4 text-[22px] font-bold" style={{ color: COLORS.textPrimary }}>Confirming your payment…</h1>
           </>
         )}
 
         {status === 'paid' && (
           <>
             <CheckCircle2 className="mx-auto h-12 w-12" style={{ color: COLORS.good }} />
-            <h1 className="mt-4 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>Payment received — thank you!</h1>
+            <h1 className="mt-4 text-[22px] font-bold" style={{ color: COLORS.textPrimary }}>Payment received — thank you!</h1>
             {purchase?.billing === 'monthly' ? (
-              <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
+              <p className="mt-3 text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
                 You're subscribed to <strong style={{ color: COLORS.textPrimary }}>Fix it {purchase.packageName}</strong>: {purchase.tasks} tasks
                 a month. Our team will contact you within 1 business day to start.
                 {purchase.renewsAt ? ` It renews on ${new Date(purchase.renewsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : ' It renews monthly'}
                 {' '}— you can cancel any time from the Tasks page. A receipt is on its way to your email.
               </p>
             ) : (
-              <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
+              <p className="mt-3 text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
                 You bought the <strong style={{ color: COLORS.textPrimary }}>{purchase?.packageName}</strong> package
                 {purchase?.tasks ? ` (${purchase.tasks} tasks)` : ''}. Our team will contact you within 1 business day
                 to start fixing your tasks. A receipt is on its way to your email.
@@ -89,8 +89,8 @@ export default function FixItSuccess() {
         {status === 'processing' && (
           <>
             <Loader2 className="mx-auto h-10 w-10" style={{ color: COLORS.watch }} />
-            <h1 className="mt-4 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>Your payment is still processing</h1>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
+            <h1 className="mt-4 text-[22px] font-bold" style={{ color: COLORS.textPrimary }}>Your payment is still processing</h1>
+            <p className="mt-3 text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
               Stripe has not confirmed it yet. You don&rsquo;t need to pay again — our team is told as soon as it goes
               through, and will contact you within 1 business day.
             </p>
@@ -100,8 +100,8 @@ export default function FixItSuccess() {
         {status === 'error' && (
           <>
             <AlertCircle className="mx-auto h-12 w-12" style={{ color: COLORS.fix }} />
-            <h1 className="mt-4 text-xl font-semibold" style={{ color: COLORS.textPrimary }}>We couldn&rsquo;t confirm your payment</h1>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.textSecondary }}>
+            <h1 className="mt-4 text-[22px] font-bold" style={{ color: COLORS.textPrimary }}>We couldn&rsquo;t confirm your payment</h1>
+            <p className="mt-3 text-[14px] leading-relaxed" style={{ color: COLORS.textSecondary }}>
               {error} If you were charged, don&rsquo;t pay again — contact support and we&rsquo;ll sort it out.
             </p>
           </>
@@ -112,8 +112,7 @@ export default function FixItSuccess() {
             <button
               type="button"
               onClick={backToTasks}
-              className="px-5 py-2.5 rounded-lg text-sm font-semibold"
-              style={{ background: COLORS.accent, color: '#fff' }}
+              className="px-6 py-2.5 rounded-full text-[14px] font-bold text-white bg-[#E5484D] hover:bg-[#DC3E42] hover:-translate-y-px transition"
             >
               Back to Tasks
             </button>
@@ -121,8 +120,8 @@ export default function FixItSuccess() {
               <button
                 type="button"
                 onClick={toDashboard}
-                className="px-5 py-2.5 rounded-lg text-sm font-semibold border"
-                style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}
+                className="bb-btn-gray px-6 py-2.5 text-[14px] font-bold"
+                style={{ borderRadius: 50 }}
               >
                 Go to Dashboard
               </button>

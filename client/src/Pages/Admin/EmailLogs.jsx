@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
+import { TablePagination } from '../../Components/Shared/index.js';
+import { Badge, LoadingBlock, ErrorBox, EmptyState } from './bbConsole.jsx';
 
 const AdminEmailLogs = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(50);
   const [typeFilter, setTypeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
@@ -14,7 +16,7 @@ const AdminEmailLogs = () => {
     try {
       setLoading(true);
       setError('');
-      const params = new URLSearchParams({ page: String(page), limit: '50' });
+      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
       if (typeFilter) params.set('type', typeFilter);
       if (statusFilter) params.set('status', statusFilter);
       const res = await axiosInstance.get(`/app/auth/admin/email-logs?${params}`);
@@ -30,24 +32,18 @@ const AdminEmailLogs = () => {
 
   useEffect(() => {
     fetchData();
-  }, [page, typeFilter, statusFilter]);
+  }, [page, limit, typeFilter, statusFilter]);
 
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
   return (
-    <div className="p-4 md:p-6 max-w-[1600px] mx-auto w-full">
+    <div className="bb-con p-4 md:p-6 max-w-[1600px] mx-auto w-full">
       {error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-4 mb-6">
-          <p className="text-sm text-red-300">{error}</p>
-          <button onClick={fetchData} className="mt-2 px-3 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-500">Retry</button>
-        </div>
+        <ErrorBox message={error} onRetry={fetchData} className="mb-6" />
       )}
 
       {loading && !data && (
-        <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#333] border-t-blue-500" />
-          <span className="ml-3 text-sm text-gray-500">Loading…</span>
-        </div>
+        <LoadingBlock />
       )}
 
       {data && (
@@ -55,19 +51,19 @@ const AdminEmailLogs = () => {
           {data.stats?.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-4">
               {data.stats.map((s) => (
-                <div key={s._id} className="rounded-lg border border-[#1B202A] bg-[#0E1116] px-3 py-2">
-                  <span className="text-sm font-medium text-gray-200">{s._id}</span>
-                  <span className="text-xs text-gray-500 ml-2">({s.totalCount})</span>
+                <div key={s._id} className="bb-con-box px-3 py-2">
+                  <span className="text-[14px] font-semibold text-gray-100">{s._id}</span>
+                  <span className="text-[13px] ml-2" style={{ color: '#9AA4B2' }}>({s.totalCount})</span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="bb-con-filters">
             <select
               value={typeFilter}
               onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg"
+              className="text-sm"
             >
               <option value="">All types</option>
               <option value="OTP">OTP</option>
@@ -82,7 +78,7 @@ const AdminEmailLogs = () => {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="py-2 px-3 text-sm border border-[#2E3542] bg-[#1B202A] text-gray-100 rounded-lg"
+              className="text-sm"
             >
               <option value="">All statuses</option>
               <option value="SENT">Sent</option>
@@ -92,65 +88,52 @@ const AdminEmailLogs = () => {
             </select>
           </div>
 
-          <div className="rounded-lg border border-[#1B202A] bg-[#151922] overflow-hidden">
+          <div className="bb-con-card px-5 pt-2 pb-4">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-[#1B202A] bg-[#0E1116]">
-                    <th className="px-3 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">To</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
-                    <th className="px-2 py-2.5 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                  <tr>
+                    <th className="text-left">Type</th>
+                    <th className="text-left">To</th>
+                    <th className="text-left">Status</th>
+                    <th className="text-left">Subject</th>
+                    <th className="text-left">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1B202A]">
+                <tbody>
                   {data.emailLogs?.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#151922]">
-                      <td className="px-3 py-2.5 text-sm text-gray-300">{log.emailType}</td>
-                      <td className="px-2 py-2.5">
-                        <p className="text-sm text-gray-200">{log.receiverEmail}</p>
-                        {log.receiverName && log.receiverName !== '—' && <p className="text-xs text-gray-500">{log.receiverName}</p>}
+                    <tr key={log.id}>
+                      <td className="text-sm text-gray-300">{log.emailType}</td>
+                      <td>
+                        <p className="m-0 text-sm font-bold text-gray-50">{log.receiverEmail}</p>
+                        {log.receiverName && log.receiverName !== '—' && <p className="m-0 text-xs" style={{ color: '#9AA4B2' }}>{log.receiverName}</p>}
                       </td>
-                      <td className="px-2 py-2.5">
-                        <span className={`text-sm ${log.status === 'SENT' || log.status === 'DELIVERED' ? 'text-emerald-400' : log.status === 'FAILED' ? 'text-red-400' : 'text-gray-400'}`}>
+                      <td>
+                        <Badge tone={log.status === 'SENT' || log.status === 'DELIVERED' ? 'success' : log.status === 'FAILED' ? 'danger' : 'muted'}>
                           {log.status}
-                        </span>
+                        </Badge>
                       </td>
-                      <td className="px-2 py-2.5 text-sm text-gray-400 max-w-[200px] truncate" title={log.subject}>{log.subject || '—'}</td>
-                      <td className="px-2 py-2.5 text-xs text-gray-500">{formatDate(log.createdAt)}</td>
+                      <td className="text-sm text-gray-400 max-w-[200px] truncate" title={log.subject}>{log.subject || '—'}</td>
+                      <td className="text-xs whitespace-nowrap" style={{ color: '#9AA4B2' }}>{formatDate(log.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {data.pagination && data.pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-[#1B202A] bg-[#0E1116]">
-                <p className="text-xs text-gray-500">
-                  {((data.pagination.currentPage - 1) * data.pagination.limit) + 1}–{Math.min(data.pagination.currentPage * data.pagination.limit, data.pagination.totalCount)} of {data.pagination.totalCount}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="px-2 text-sm text-gray-400">{page} / {data.pagination.totalPages}</span>
-                  <button
-                    onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
-                    disabled={page >= data.pagination.totalPages}
-                    className="p-2 rounded-lg border border-[#2E3542] text-gray-400 hover:bg-[#151922] disabled:opacity-40"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+            {data.pagination && (
+              <TablePagination
+                page={page}
+                pageSize={limit}
+                total={data.pagination.totalCount || 0}
+                shown={data.emailLogs?.length}
+                loading={loading}
+                onPage={setPage}
+                onPageSize={(n) => { setLimit(n); setPage(1); }}
+              />
             )}
           </div>
           {data.emailLogs?.length === 0 && (
-            <p className="text-center py-8 text-sm text-gray-500">No email logs found.</p>
+            <EmptyState className="mt-4">No email logs found.</EmptyState>
           )}
         </>
       )}
