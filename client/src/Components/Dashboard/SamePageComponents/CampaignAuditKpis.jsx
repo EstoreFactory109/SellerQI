@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { TrendingUp, DollarSign, Gauge, Package, Target, Eye, MousePointerClick, Percent, Coins, ShoppingCart, Ban } from 'lucide-react';
-import { COLORS, InfoTooltip, StatCard, SectionHeading, SectionBox } from '../../Shared/index.js';
-import { SkeletonBar } from '../../Skeleton/Skeleton.jsx';
+import { COLORS, InfoTooltip, StatCard, STAT_GRID, SectionHeading, SectionBox } from '../../Shared/index.js';
 import { formatCurrencyWithLocale } from '../../../utils/currencyUtils.js';
 import { computeTacos, formatPercentOrNA } from '../../../utils/ppcKpis.js';
 import { pctChange } from '../../../utils/previousPeriod.js';
@@ -394,72 +392,52 @@ const DashboardLayout = ({ kpiData, loading, groupLabels, previous = null, previ
  */
 const CampaignAuditKpis = ({ kpiData, loading, groupLabels = false, variant = 'compact', previous = null, previousLoading = false }) => {
   if (variant === 'dashboard') return <DashboardLayout kpiData={kpiData} loading={loading} groupLabels={groupLabels} previous={previous} previousLoading={previousLoading} />;
+  // The Campaign Audit page: Bid Bison's small dashed cards (StatCard), the six main figures with their
+  // plain-words caption underneath, then the four reach figures as slim dashed boxes in a row of their own.
+  const toneOf = (c) => (c === '#F2686C' ? 'bad' : c === COLORS.watch ? 'watch' : c === COLORS.good ? 'good' : 'neutral');
   return (
-  <>
-    <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '10px' }}>
+  <div className="flex flex-col gap-3 mb-3">
+    <div className={STAT_GRID}>
       {loading ? (
-        Array.from({ length: 6 }).map((_, index) => (
-          <motion.div
-            key={`skeleton-${index}`}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: index * 0.05 }}
-            className="transition-all duration-300 h-full flex flex-col"
-            style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '12px', padding: '14px 16px' }}
-            aria-hidden
-          >
-            <div className="mb-2 flex-shrink-0">
-              <SkeletonBar height="0.75rem" width="70%" className="bg-[#1B202A]" />
-            </div>
-            <div className="mt-auto">
-              <SkeletonBar height="1.25rem" width="55%" className="bg-[#1B202A]" />
-            </div>
-          </motion.div>
-        ))
+        Array.from({ length: 6 }).map((_, index) => <StatCard key={`skeleton-${index}`} loading />)
       ) : (
-        kpiData.primary.map((kpi, index) => {
-          const Icon = kpi.icon;
-          return (
-            <motion.div
-              key={kpi.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="transition-all duration-300 h-full flex flex-col"
-              style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '12px', padding: '14px 16px' }}
-            >
-              <div className="flex items-center gap-1.5 mb-2 flex-shrink-0">
-                {Icon && <Icon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: COLORS.textMuted }} />}
-                <span className="text-[11px] font-semibold uppercase tracking-wide truncate flex-1" style={{ color: COLORS.textSecondary }}>{kpi.label}</span>
-                {kpi.tooltip && <InfoTooltip text={kpi.tooltip} />}
-              </div>
-              <div className="mt-auto">
-                <div className="text-[22px] font-bold leading-tight truncate" style={{ color: kpi.valueColor || COLORS.textPrimary }}>{kpi.value}</div>
-                {kpi.caption && (
-                  <div className="text-xs mt-1.5 truncate" style={{ color: kpi.captionColor || COLORS.textMuted }}>{kpi.caption}</div>
-                )}
-              </div>
-            </motion.div>
-          );
-        })
+        kpiData.primary.map((kpi) => (
+          <StatCard
+            key={kpi.label}
+            label={kpi.label}
+            tooltip={kpi.tooltip}
+            value={kpi.value}
+            icon={kpi.icon}
+            tone={toneOf(kpi.valueColor)}
+            footer={kpi.caption ? (
+              <span className="text-xs truncate" style={{ color: kpi.captionColor || COLORS.textMuted }} title={kpi.caption}>{kpi.caption}</span>
+            ) : <span />}
+          />
+        ))
       )}
     </div>
 
     {!loading && (
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px', marginBottom: '10px' }}>
-        {kpiData.mini.map((kpi) => (
-          <div
-            key={kpi.label}
-            className="flex items-baseline justify-between"
-            style={{ border: `1px solid ${COLORS.border}`, borderRadius: '10px', background: COLORS.bgBase, padding: '11px 14px' }}
-          >
-            <span className="text-xs" style={{ color: COLORS.textSecondary }}>{kpi.label}</span>
-            <span className="text-[15px] font-semibold" style={{ color: COLORS.textPrimary }}>{kpi.value}</span>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 min-[1000px]:grid-cols-4 gap-3">
+        {kpiData.mini.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.label}
+              className="flex items-center justify-between gap-2 rounded-lg px-3 py-2.5"
+              style={{ border: '1px dashed #3A4352', background: COLORS.surfaceElevated }}
+            >
+              <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: COLORS.textSecondary }}>
+                {Icon && <Icon className="w-3.5 h-3.5" style={{ color: COLORS.textMuted }} aria-hidden="true" />}
+                {kpi.label}
+              </span>
+              <span className="text-[16px] font-bold tabular-nums" style={{ color: COLORS.textPrimary }}>{kpi.value}</span>
+            </div>
+          );
+        })}
       </div>
     )}
-  </>
+  </div>
   );
 };
 
