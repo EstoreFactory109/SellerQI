@@ -1,8 +1,8 @@
 /**
- * The Total Sales card on Profitability: a click opens Organic Sales and PPC Sales right under the card
- * (in the page, not floating), and a second click closes them again.
+ * The Total Sales card on Profitability: Organic Sales and PPC Sales are always shown inside the card,
+ * under the number, with no click needed.
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import MetricCard from '../../Components/ProfitibilityDashboard/MetricCard.jsx';
 
@@ -12,21 +12,20 @@ const breakdown = [
 ];
 
 describe('MetricCard inline breakdown', () => {
-  it('shows the parts under the card after a click, and hides them on the next', async () => {
+  it('shows the parts inside the card under the value', () => {
     const { container } = render(
       <MetricCard label="Total Sales" value="$30,100.00" icon="dollar-sign" currency="$" isExpandable inlineBreakdown breakdown={breakdown} />
     );
-    expect(screen.queryByText('Organic Sales')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('$30,100.00'));
-    const panel = await screen.findByTestId('metric-breakdown');
+    const panel = screen.getByTestId('metric-breakdown');
     expect(container.contains(panel)).toBe(true);
     expect(panel).toHaveTextContent('Organic Sales');
     expect(panel).toHaveTextContent('$21,000.00');
     expect(panel).toHaveTextContent('PPC Sales');
     expect(panel).toHaveTextContent('$9,100.00');
+  });
 
-    fireEvent.click(screen.getByText('$30,100.00'));
-    expect(screen.getByText('$30,100.00')).toBeInTheDocument();
+  it('shows no parts when there is no finance data behind the card', () => {
+    render(<MetricCard label="Total Sales" value="—" icon="dollar-sign" noData inlineBreakdown breakdown={breakdown} />);
+    expect(screen.queryByTestId('metric-breakdown')).not.toBeInTheDocument();
   });
 });

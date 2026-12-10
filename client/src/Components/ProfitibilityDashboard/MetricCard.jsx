@@ -28,10 +28,10 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
 
     const IconComponent = getIconComponent(icon);
     const hasBreakdown = Array.isArray(breakdown) && breakdown.length > 0;
-    const canExpand = !noData && isExpandable && hasBreakdown;
-    // inlineBreakdown: the parts open right under the card, in the page (Total Sales: Organic and PPC),
-    // instead of floating over it like the long Expenses list.
-    const inline = inlineBreakdown && canExpand;
+    const canExpand = !noData && isExpandable && hasBreakdown && !inlineBreakdown;
+    // inlineBreakdown: the parts are always shown inside the card, under the number (Total Sales: Organic and
+    // PPC), instead of opening on a click over the page like the long Expenses list.
+    const inline = inlineBreakdown && !noData && hasBreakdown;
 
     const updateDropdownPosition = useCallback(() => {
       if (!cardRef.current) return;
@@ -112,9 +112,9 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
     );
 
     return (
-      <div ref={cardRef} className="relative">
+      <div ref={cardRef} className="relative h-full">
         <motion.div
-          className="group transition-colors flex flex-col w-full h-[104.4px]"
+          className="group transition-colors flex flex-col w-full h-full min-h-[104.4px]"
           // Every card has the same dashed border and the same size; a tint only colours the caption.
           style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px', padding: '10.8px 12.6px', cursor: canExpand ? 'pointer' : 'default' }}
           onClick={handleClick}
@@ -137,38 +137,23 @@ const MetricCard = ({ label, value, icon, breakdown, isExpandable, currency = '$
             <div className="mt-1.5">
               <StatusPill status={STATUS.SETUP} compact />
             </div>
+          ) : inline ? (
+            <div className="mt-1.5 flex flex-col gap-0.5" data-testid="metric-breakdown">
+              {breakdown.map((item, idx) => (
+                <div key={`${item.label}-${idx}`} className="flex items-center justify-between gap-2">
+                  <span className="text-[0.75rem]" style={{ color: COLORS.textMuted }}>{item.label}</span>
+                  <span className="text-[0.75rem] font-medium whitespace-nowrap" style={{ color: COLORS.textSecondary }}>
+                    {currency}{Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+              ))}
+            </div>
           ) : caption && (
             <div className="text-[0.75rem] mt-1.5 truncate" style={{ color: tintColor || COLORS.textMuted }}>
               {caption}
             </div>
           )}
         </motion.div>
-
-        {inline && (
-          <AnimatePresence initial={false}>
-            {isOpen && (
-              <motion.div
-                data-testid="metric-breakdown"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.18 }}
-                className="overflow-hidden"
-              >
-                <div className="mt-1.5 px-[12.6px] py-2" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352', borderRadius: '7.2px' }}>
-                  {breakdown.map((item, idx) => (
-                    <div key={`${item.label}-${idx}`} className="flex items-center justify-between gap-2 py-1">
-                      <span className="text-[0.75rem]" style={{ color: COLORS.textMuted }}>{item.label}</span>
-                      <span className="text-[0.8125rem] font-medium whitespace-nowrap" style={{ color: COLORS.textPrimary }}>
-                        {currency}{Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
 
         {!inline && typeof document !== 'undefined' && createPortal(dropdownPanel, document.body)}
       </div>

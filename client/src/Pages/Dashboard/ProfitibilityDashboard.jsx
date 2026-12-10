@@ -1304,9 +1304,9 @@ const ProfitabilityDashboard = () => {
                     ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full items-start">
+                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1320px]:grid-cols-6 gap-3 w-full">
                   {[...metrics.row1, ...metrics.row2].map((metric) => (
-                    <div key={metric.label} className="min-w-0 overflow-visible">
+                    <div key={metric.label} className="min-w-0 overflow-visible h-full">
                       <MetricCard label={metric.label} value={metric.value} icon={metric.icon} breakdown={metric.breakdown} isExpandable={metric.isExpandable} currency={currency} caption={metric.caption} tintColor={metric.tintColor} noData={metric.noData} inlineBreakdown={metric.label === 'Total Sales'} />
                     </div>
                   ))}
