@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { Download, FileText, FileArchive, FileImage, FileVideo, FileSpreadsheet, Link2, X as XIcon, Eye, EyeOff, RotateCcw, Loader2, Package } from 'lucide-react';
 import axiosInstance from '../../config/axios.config.js';
 import downloadFile from '../../utils/downloadFile.js';
-import { Badge } from '../../Pages/Admin/bbConsole.jsx';
 
 /**
  * The work the Estore Factory team delivered on a task — files and links from Zoho — on the
@@ -66,11 +65,11 @@ const Thumb = ({ item, onOpen, canManage, onVisibility, busy }) => {
         type="button"
         onClick={() => onOpen(item)}
         title={item.name}
-        className="h-full w-full overflow-hidden rounded-[7.2px] border border-[#2E3542] bg-[#1B202A] transition-colors hover:border-[#E5484D]"
+        className="h-full w-full overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] hover:border-blue-400/50"
       >
         {src ? <img src={src} alt={item.name} className="h-full w-full object-cover" />
-          : failed ? <FileImage className="m-auto h-6 w-6 text-[#6F7887]" />
-            : <Loader2 className="m-auto h-4 w-4 animate-spin text-[#6F7887]" />}
+          : failed ? <FileImage className="m-auto h-6 w-6 text-gray-500" />
+            : <Loader2 className="m-auto h-4 w-4 animate-spin text-gray-500" />}
       </button>
       {/* Staff only: take back an image the AI showed. */}
       {canManage && (
@@ -80,7 +79,7 @@ const Thumb = ({ item, onOpen, canManage, onVisibility, busy }) => {
           disabled={busy}
           title="Hide from client"
           aria-label={`Hide ${item.name} from client`}
-          className="absolute right-1 top-1 rounded-[5.4px] bg-black/70 p-1 text-[#D5DAE1] hover:bg-black/90 disabled:opacity-50"
+          className="absolute right-1 top-1 rounded-md bg-black/70 p-1 text-gray-200 hover:bg-black/90 disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <EyeOff className="h-3 w-3" />}
         </button>
@@ -103,16 +102,16 @@ const Lightbox = ({ item, onClose, onDownload }) => {
   return createPortal(
     <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-6" role="dialog" aria-modal="true" aria-label={item.name} onClick={onClose}>
       <div className="relative max-h-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-2 flex items-center gap-3 text-sm text-[#D5DAE1]">
+        <div className="mb-2 flex items-center gap-3 text-sm text-gray-200">
           <span className="truncate">{item.name}</span>
-          <button type="button" onClick={() => onDownload(item)} className="bb-btn-gray ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem]">
+          <button type="button" onClick={() => onDownload(item)} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-xs hover:bg-white/20">
             <Download className="h-3.5 w-3.5" /> Download
           </button>
-          <button type="button" onClick={onClose} aria-label="Close" className="bb-icon-btn"><XIcon className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 hover:bg-white/10"><XIcon className="h-4 w-4" /></button>
         </div>
-        {src ? <img src={src} alt={item.name} className="max-h-[80vh] rounded-[10px] object-contain" />
-          : error ? <div className="rounded-[10px] border border-[#2E3542] bg-[#151922] p-8 text-sm text-[#D5DAE1]">{error}</div>
-            : <Loader2 className="m-8 h-6 w-6 animate-spin text-[#9AA4B2]" />}
+        {src ? <img src={src} alt={item.name} className="max-h-[80vh] rounded-lg object-contain" />
+          : error ? <div className="rounded-lg bg-white/5 p-8 text-sm text-gray-300">{error}</div>
+            : <Loader2 className="m-8 h-6 w-6 animate-spin text-gray-400" />}
       </div>
     </div>,
     document.body
@@ -128,26 +127,26 @@ const Chip = ({ item, canManage, onDownload, onVisibility, busy }) => {
     <>
       <Icon className="h-4 w-4 flex-none" />
       <span className="min-w-0 truncate">{item.name}</span>
-      {meta && <span className="flex-none text-[0.75rem] text-[#6F7887]">{meta}</span>}
+      {meta && <span className="flex-none text-[0.6875rem] text-gray-500">{meta}</span>}
     </>
   );
   return (
-    <div className={`flex max-w-full items-center gap-2 rounded-[7.2px] border px-3 py-1.5 text-[0.8125rem] ${hidden ? 'border-dashed border-[#3A4352] text-[#6F7887]' : 'border-[#2E3542] bg-[#1B202A] text-[#D5DAE1]'}`}>
+    <div className={`flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[0.7813rem] ${hidden ? 'border-dashed border-white/10 text-gray-500' : 'border-white/10 bg-white/[0.03] text-gray-200'}`}>
       {item.kind === 'link'
-        ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-2 hover:text-[#F2686C]">{body}</a>
-        : <button type="button" onClick={() => onDownload(item)} className="flex min-w-0 items-center gap-2 text-left hover:text-[#F2686C]">{body}<Download className="h-3.5 w-3.5 flex-none opacity-60" /></button>}
+        ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-2 hover:text-blue-300">{body}</a>
+        : <button type="button" onClick={() => onDownload(item)} className="flex min-w-0 items-center gap-2 text-left hover:text-blue-300">{body}<Download className="h-3.5 w-3.5 flex-none opacity-60" /></button>}
       {canManage && (
-        <span className="ml-1 flex flex-none items-center gap-1 border-l border-[#2E3542] pl-2">
-          {hidden && item.aiReason && <span className="max-w-[162px] truncate text-[0.75rem] italic text-[#6F7887]" title={item.aiReason}>{item.aiReason}</span>}
+        <span className="ml-1 flex flex-none items-center gap-1 border-l border-white/10 pl-2">
+          {hidden && item.aiReason && <span className="max-w-[162px] truncate text-[0.6875rem] italic text-gray-500" title={item.aiReason}>{item.aiReason}</span>}
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (
             <>
               <button type="button" title={hidden ? 'Show to client' : 'Hide from client'} aria-label={hidden ? `Show ${item.name} to client` : `Hide ${item.name} from client`}
                 onClick={() => onVisibility(item, hidden ? 'show' : 'hide')} className="rounded p-0.5 hover:bg-white/10">
-                {hidden ? <Eye className="h-3.5 w-3.5 text-[#F2686C]" /> : <EyeOff className="h-3.5 w-3.5 text-[#9AA4B2]" />}
+                {hidden ? <Eye className="h-3.5 w-3.5 text-blue-300" /> : <EyeOff className="h-3.5 w-3.5 text-gray-400" />}
               </button>
               {item.override && (
                 <button type="button" title="Let the AI decide" aria-label={`Let the AI decide for ${item.name}`} onClick={() => onVisibility(item, 'auto')} className="rounded p-0.5 hover:bg-white/10">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#9AA4B2]" />
+                  <RotateCcw className="h-3.5 w-3.5 text-gray-400" />
                 </button>
               )}
             </>
@@ -222,16 +221,16 @@ export const DeliverablesBar = ({ task, items, actions }) => {
   };
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-[#F8FAFC]">
-        <Package className="h-4 w-4 text-[#9AA4B2]" /> Delivered
+      <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-wider text-gray-400">
+        <Package className="h-3.5 w-3.5" /> Delivered
       </span>
       {files.length > 1 && (
-        <button type="button" onClick={downloadAll} disabled={zipping} className="bb-btn-gray inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.8125rem]">
+        <button type="button" onClick={downloadAll} disabled={zipping} className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1 text-xs text-gray-200 hover:bg-white/[0.06] disabled:opacity-50">
           {zipping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
           Download all ({files.length})
         </button>
       )}
-      {actions.error && <span className="text-[0.8125rem] text-[#F5A524]">{actions.error}</span>}
+      {actions.error && <span className="text-xs text-amber-300">{actions.error}</span>}
     </div>
   );
 };
@@ -241,8 +240,8 @@ export const DeliverableCount = ({ items }) => {
   const shown = items.filter((i) => i.shown !== false).length;
   if (!shown) return null;
   return (
-    <Badge tone="info" className="flex-none !gap-1 !px-1.5 !py-0.5" title={`${shown} delivered file${shown === 1 ? '' : 's'}`}>
+    <span className="inline-flex flex-none items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-blue-300" title={`${shown} delivered file${shown === 1 ? '' : 's'}`}>
       <Package className="h-3 w-3" /> {shown}
-    </Badge>
+    </span>
   );
 };

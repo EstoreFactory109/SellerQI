@@ -9,7 +9,7 @@ import { COLORS } from '../../Components/Shared/index.js';
 import stripeService from '../../services/stripeService.js';
 import { esfAccessShared } from '../../redux/slices/authSlice.js';
 import sellerQILogo from '../../assets/Logo/sellerQILogo.png';
-import esfLogo from '../../assets/Logo/esf-logo.png';
+import esfLogo from '../../assets/Logo/esf-logo-white.svg';
 import videoThumbnail from '../../assets/esf-access/video-thumbnail.jpg';
 import step1 from '../../assets/esf-access/step-1-settings.png';
 import step2 from '../../assets/esf-access/step-2-inventory.png';
@@ -201,9 +201,7 @@ export default function FixItShareAccess() {
           <div className="flex items-center gap-3">
             <img src={sellerQILogo} alt="SellerQI" className="h-6 w-auto sm:h-7" />
             <span aria-hidden="true" className="text-lg font-light" style={{ color: COLORS.textMuted }}>×</span>
-            <span className="flex items-center rounded-lg bg-white px-2.5 py-1.5">
-              <img src={esfLogo} alt="eStore Factory" className="h-[16.2px] w-auto sm:h-5" />
-            </span>
+            <img src={esfLogo} alt="eStore Factory" className="h-[14.4px] w-auto sm:h-[18px]" />
           </div>
           <span
             className="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider sm:inline-flex"

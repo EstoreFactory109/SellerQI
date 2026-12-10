@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { Download } from 'lucide-react';
 import { PALETTE } from '../../../Components/ESF/estoreFactoryTheme.js';
 import axiosInstance from '../../../config/axios.config.js';
 import useNextReport, { formatDueLabel, formatDueTitle } from '../../../hooks/useNextReport.js';
 import ReportDocumentPreview, { reportNeedsLandscape, POPPINS_HREF } from '../../../Components/ESF/ReportDocumentPreview.jsx';
-import { TablePagination } from '../../../Components/Shared/index.js';
-import { Badge, ConCard, LoadingBlock, EmptyState } from '../../Admin/bbConsole.jsx';
-import './reportsBb.css';
 
 /**
  * Estore Factory > Reports.
@@ -157,7 +153,7 @@ const DeltaCaption = ({ stat }) => {
     const suffix = stat.deltaFormat === 'percent' ? '%' : stat.deltaFormat === 'points' ? ' pts' : '';
     return (
         <span
-            className="text-[0.75rem] whitespace-nowrap"
+            className="text-[0.6563rem] whitespace-nowrap"
             style={{ color: unchanged ? PALETTE.textMuted : improved ? PALETTE.good : PALETTE.amberValue }}
         >
             {unchanged ? '- no change' : `${stat.delta > 0 ? '▲' : '▼'} ${Math.abs(stat.delta)}${suffix}`}
@@ -166,11 +162,11 @@ const DeltaCaption = ({ stat }) => {
 };
 
 const Stat = ({ stat, currency }) => (
-    <div className="esf-rep-stat">
-        <span className="esf-rep-stat-label">{stat.label}</span>
+    <div className="flex flex-col gap-1 flex-none min-w-[77.4px]">
+        <span className="text-[0.6563rem] tracking-[.04em] uppercase whitespace-nowrap" style={{ color: PALETTE.textMuted }}>{stat.label}</span>
         <span
-            className="esf-rep-stat-value"
-            style={stat.tone ? { color: TONE_COLOR[stat.tone] } : undefined}
+            className="text-[1.125rem] font-semibold tracking-[-0.02em] tabular-nums leading-none"
+            style={{ color: stat.tone ? TONE_COLOR[stat.tone] : PALETTE.textPrimary }}
         >
             {formatValue(stat.value, stat.format, currency)}
         </span>
@@ -244,25 +240,37 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
     // rather than left as blank space under the stats.
     if (!firstPage.length) {
         if (!report.summary?.emptyMessage) return null;
-        return <p className="bb-alert bb-alert--ok m-0">{report.summary.emptyMessage}</p>;
+        return (
+            <p
+                className="m-0 text-[0.8125rem] rounded-md"
+                style={{ color: PALETTE.good, background: 'rgba(18, 183, 106,.08)', padding: '10.8px 12.6px' }}
+            >
+                {report.summary.emptyMessage}
+            </p>
+        );
     }
 
+    const from = (page - 1) * pageSize + 1;
+    const to = Math.min(from + rows.length - 1, totalRows);
+
     return (
-        <div className="flex flex-col min-h-0">
-            {/* Only the rows scroll; the pager below stays put, so Next is always
+        <div className="flex flex-col gap-2 min-h-0 h-full">
+            {/* Only the rows scroll. The pager below stays put, so Next is always
                 one click away rather than something you scroll down to find. */}
             <div
-                className="w-full overflow-auto min-h-0 max-h-[440px] esf-scroll"
+                className="w-full overflow-auto flex-1 min-h-0 esf-scroll"
                 style={{ opacity: loading ? 0.45 : 1, transition: 'opacity .15s ease' }}
             >
-                <table className="w-full min-w-[414px]">
+                <table className="w-full border-collapse text-[0.75rem] min-w-[414px]">
                     <thead>
                         <tr>
                             {columns.map((column) => (
                                 <th
                                     key={column.key}
-                                    // Sticky so the headers survive scrolling the rows.
-                                    className="text-left sticky top-0 z-[1]"
+                                    className="text-left font-medium py-1.5 pr-4 whitespace-nowrap sticky top-0"
+                                    // Sticky so the headers survive scrolling the rows;
+                                    // needs its own background or rows show through.
+                                    style={{ color: PALETTE.textMuted, borderBottom: `1px solid ${PALETTE.border}`, background: PALETTE.surface }}
                                 >
                                     {column.label}
                                 </th>
@@ -273,7 +281,11 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
                         {rows.map((row, index) => (
                             <tr key={`${page}-${index}`}>
                                 {columns.map((column) => (
-                                    <td key={column.key} className="align-top" style={{ color: PALETTE.textInputBody }}>
+                                    <td
+                                        key={column.key}
+                                        className="py-[6.3px] pr-4 align-top"
+                                        style={{ color: PALETTE.textInputBody, borderBottom: `1px solid ${PALETTE.dividerFaint}` }}
+                                    >
                                         {formatValue(row[column.key], column.format, currency)}
                                     </td>
                                 ))}
@@ -283,28 +295,76 @@ const PagedTable = ({ report, currency, marketplace = null }) => {
                 </table>
             </div>
 
-            {failed && (
-                <p className="m-0 pt-3 text-[0.875rem]" style={{ color: '#F2686C' }}>Could not load that page.</p>
-            )}
-            {/* The API fixes the page size, so the size picker is hidden (see reportsBb.css). */}
-            <TablePagination
-                page={page}
-                pageSize={pageSize}
-                total={totalRows}
-                shown={rows.length}
-                loading={loading}
-                onPage={goTo}
-                sizes={[pageSize]}
-            />
+            <div className="flex items-center gap-3 flex-wrap flex-none">
+                <span className="flex-1 text-[0.6875rem]" style={{ color: PALETTE.textDim }}>
+                    {failed
+                        ? 'Could not load that page.'
+                        : `${from.toLocaleString()}–${to.toLocaleString()} of ${totalRows.toLocaleString()} rows`}
+                </span>
+                {totalPages > 1 && (
+                    <div className="flex items-center gap-2">
+                        <PagerButton onClick={() => goTo(page - 1)} disabled={page <= 1 || loading}>Previous</PagerButton>
+                        <span className="text-xs tabular-nums" style={{ color: PALETTE.textSecondary }}>
+                            Page {page} of {totalPages}
+                        </span>
+                        <PagerButton onClick={() => goTo(page + 1)} disabled={page >= totalPages || loading}>Next</PagerButton>
+                    </div>
+                )}
+            </div>
         </div>
     );
 };
 
+const PagerButton = ({ onClick, disabled, children }) => (
+    <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        className="text-xs px-3 py-[5.4px] rounded-md"
+        style={{
+            border: `1px solid ${PALETTE.border}`,
+            color: disabled ? PALETTE.textDim : PALETTE.textBody,
+            cursor: disabled ? 'default' : 'pointer',
+            opacity: disabled ? 0.5 : 1,
+        }}
+    >
+        {children}
+    </button>
+);
+
+/** What the top panel shows before any data has loaded — same shape as the real one. */
+const PanelSkeleton = () => (
+    <section
+        className="rounded-[10px] animate-pulse flex flex-col md:flex-row gap-7"
+        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 21.6 }}
+    >
+        <div
+            className="flex-none rounded-md"
+            style={{ width: DOC_TILE_WIDTH, height: DOC_TILE_HEIGHT, background: PALETTE.border }}
+        />
+        <div className="flex-1 flex flex-col gap-4">
+            <div className="h-4 w-32 rounded" style={{ background: PALETTE.border }} />
+            <div className="h-6 w-64 rounded" style={{ background: PALETTE.border }} />
+            <div className="flex gap-7">
+                {[0, 1, 2, 3].map((index) => (
+                    <div key={index} className="flex flex-col gap-2">
+                        <div className="h-3 w-16 rounded" style={{ background: PALETTE.border }} />
+                        <div className="h-5 w-12 rounded" style={{ background: PALETTE.border }} />
+                    </div>
+                ))}
+            </div>
+            <div className="h-24 w-full rounded" style={{ background: PALETTE.border }} />
+        </div>
+    </section>
+);
+
 /**
  * The document thumbnail's box, matching the mock's preview tile.
+ * DOC_TILE_HEIGHT is mirrored by the `md:max-h-[270px]` on the detail column —
+ * change both together, or the two halves stop lining up.
  */
-const DOC_TILE_WIDTH = 260;
-const DOC_TILE_HEIGHT = 360;
+const DOC_TILE_WIDTH = 236;
+const DOC_TILE_HEIGHT = 300;
 /** Width the document is laid out at before being scaled down into the tile. */
 const DOC_NATURAL_WIDTH = 640;
 /** The same document laid out for a landscape page, in the same proportion. */
@@ -342,8 +402,13 @@ const ScaledDocument = ({ children }) => {
 
     return (
         <div
-            className="esf-rep-doc overflow-y-auto overflow-x-hidden esf-scroll esf-scroll--light"
-            style={{ width: DOC_TILE_WIDTH, height: DOC_TILE_HEIGHT }}
+            className="overflow-y-auto overflow-x-hidden rounded-md esf-scroll esf-scroll--light"
+            style={{
+                width: DOC_TILE_WIDTH,
+                height: DOC_TILE_HEIGHT,
+                border: `1px solid ${PALETTE.border}`,
+                background: '#fff',
+            }}
         >
             <div style={{ position: 'relative', height: height * DOC_SCALE }}>
                 <div
@@ -364,14 +429,29 @@ const ScaledDocument = ({ children }) => {
     );
 };
 
+/**
+ * The selected report, expanded.
+ *
+ * Keeps the mock's proportions: a small document thumbnail on the left, the
+ * report's details and data to its right, and the whole panel short enough that
+ * the report cards below stay above the fold. Anything taller than its box
+ * scrolls inside that box rather than growing the panel.
+ *
+ * Both halves read from one payload, so the preview can never show a figure the
+ * table disagrees with.
+ */
 /** The All Marketplaces comparison, cells already formatted in each market's currency. */
 const ComparisonTable = ({ comparison }) => (
     <div className="overflow-x-auto esf-scroll flex-none">
-        <table className="w-full min-w-[414px]">
+        <table className="w-full border-collapse text-[0.75rem] min-w-[414px]">
             <thead>
                 <tr>
                     {comparison.columns.map((column, i) => (
-                        <th key={column.key} style={{ textAlign: i === 0 ? 'left' : 'right' }}>
+                        <th
+                            key={column.key}
+                            className="text-[0.6563rem] font-semibold tracking-[.04em] uppercase whitespace-nowrap px-2 py-[6.3px]"
+                            style={{ color: PALETTE.textMuted, borderBottom: `1px solid ${PALETTE.border}`, textAlign: i === 0 ? 'left' : 'right' }}
+                        >
                             {column.label}
                         </th>
                     ))}
@@ -383,8 +463,8 @@ const ComparisonTable = ({ comparison }) => (
                         {comparison.columns.map((column, i) => (
                             <td
                                 key={column.key}
-                                className="whitespace-nowrap tabular-nums"
-                                style={{ color: i === 0 ? PALETTE.textPrimary : PALETTE.textBody, fontWeight: i === 0 ? 600 : 400, textAlign: i === 0 ? 'left' : 'right' }}
+                                className="px-2 py-[6.3px] whitespace-nowrap tabular-nums"
+                                style={{ color: i === 0 ? PALETTE.textPrimary : PALETTE.textBody, fontWeight: i === 0 ? 600 : 400, borderBottom: `1px solid ${PALETTE.divider}`, textAlign: i === 0 ? 'left' : 'right' }}
                             >
                                 {row[column.key]}
                             </td>
@@ -401,17 +481,17 @@ const ComparisonTable = ({ comparison }) => (
  * table, paged against that marketplace, in its own currency.
  */
 const MarketplaceBlock = ({ reportKey, section }) => (
-    <div className="flex flex-col gap-3 flex-none">
-        <div className="flex items-center gap-2">
-            <span className="text-[0.9375rem] font-semibold" style={{ color: PALETTE.textPrimary }}>Amazon {section.marketplace.country}</span>
-            <span className="text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>{section.available ? section.date : 'No data yet'}</span>
+    <div className="flex flex-col gap-2 flex-none">
+        <div className="flex items-baseline gap-2">
+            <span className="text-[0.8125rem] font-semibold" style={{ color: PALETTE.textPrimary }}>Amazon {section.marketplace.country}</span>
+            <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>{section.available ? section.date : 'No data yet'}</span>
         </div>
         {!section.available ? (
-            <p className="m-0 text-[0.875rem]" style={{ color: PALETTE.textMuted }}>{section.reason}</p>
+            <p className="m-0 text-[0.75rem]" style={{ color: PALETTE.textMuted }}>{section.reason}</p>
         ) : (
             <>
                 {section.summary?.stats?.length > 0 && (
-                    <div className="flex gap-3 overflow-x-auto pb-1 flex-none esf-scroll">
+                    <div className="flex gap-x-7 overflow-x-auto pb-1 flex-none esf-scroll">
                         {section.summary.stats.map((stat) => (
                             <Stat key={stat.label} stat={stat} currency={section.marketplace.currency} />
                         ))}
@@ -427,24 +507,20 @@ const MarketplaceBlock = ({ reportKey, section }) => (
     </div>
 );
 
-/**
- * The selected report, expanded, in one card.
- *
- * A small document thumbnail on the left, the report's details and data to its
- * right. Both halves read from one payload, so the preview can never show a
- * figure the table disagrees with.
- */
 const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => {
     // Nothing selectable: every report is still waiting on data, or the fetch
     // failed. Say so here rather than leaving the top of the page blank, which
     // reads as a broken panel.
     if (!report) {
         return (
-            <ConCard
-                title={failed ? 'Reports are unavailable right now' : 'No report has data yet'}
-                bodyClassName="px-5 py-4"
+            <section
+                className="rounded-[10px] flex flex-col gap-2"
+                style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: 21.6 }}
             >
-                <p className="m-0 text-[0.875rem] leading-[1.6]" style={{ color: PALETTE.textMuted }}>
+                <h2 className="m-0 text-[1.0563rem] font-bold" style={{ color: PALETTE.textBody }}>
+                    {failed ? 'Reports are unavailable right now' : 'No report has data yet'}
+                </h2>
+                <p className="m-0 text-[0.8125rem] leading-[1.6] max-w-[558px]" style={{ color: PALETTE.textMuted }}>
                     {failed
                         // The server's own words when it gave any, rather than a guess. The
                         // generic line told a client with no marketplace to refresh, which
@@ -452,7 +528,7 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
                         ? (failReason || 'We could not reach your report data. Refresh the page to try again.')
                         : 'Every report we run on your account is listed below, each with what it is waiting on. They fill in as your marketplace data syncs.'}
                 </p>
-            </ConCard>
+            </section>
         );
     }
 
@@ -462,41 +538,54 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
     const multi = Boolean(report.multi && report.sections?.length > 1);
     const panelStats = multi ? (report.overview?.stats || []) : (report.summary?.stats || []);
 
-    const subtitle = multi ? (
-        <>
-            All {report.sections.length} marketplaces · led by Amazon {report.marketplace?.country}
-            {report.isPrimary ? ' (primary)' : ''}
-        </>
-    ) : report.summary?.headline;
-
     return (
-        <ConCard
-            title={report.name}
-            subtitle={subtitle}
-            right={(
-                <div className="flex items-center gap-3 flex-none">
-                    <Badge tone="muted">{report.cadence}</Badge>
-                    <span className="text-[0.875rem]" style={{ color: PALETTE.textSecondary }}>{report.date}</span>
-                </div>
-            )}
-            bodyClassName="p-5 flex flex-col lg:flex-row gap-6"
+        <section
+            className="rounded-[10px] flex flex-col md:flex-row gap-7"
+            style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.borderHover}`, padding: 21.6 }}
         >
             {/* Left: the document as it will be sent, as a scrollable thumbnail. */}
             <div className="flex-none flex flex-col gap-2">
                 <ScaledDocument>
                     <ReportDocumentPreview report={report} marketplace={marketplace} currency={reportCurrency} />
                 </ScaledDocument>
-                <span className="text-[0.75rem]" style={{ color: PALETTE.textMuted }}>
+                <span className="text-[0.6563rem] tracking-[.04em]" style={{ color: PALETTE.textFaint, fontFamily: 'ui-monospace, Menlo, monospace' }}>
                     report preview &middot; scroll to read
                 </span>
             </div>
 
-            {/* Right: the same data, worked through. */}
-            <div className="flex-1 min-w-0 flex flex-col gap-4">
+            {/* Right: the same data, worked through. Capped to the thumbnail's
+                height so the panel stays short and the cards below stay in view;
+                the table scrolls within it rather than stretching the page. */}
+            {/* max-h matches DOC_TILE_HEIGHT, but only from md up: stacked on a
+                phone the column sits under the thumbnail with the page to grow
+                into, and capping it there would squeeze the table for no reason.
+                Written as a literal because Tailwind cannot read a JS constant. */}
+            <div className="flex-1 min-w-0 flex flex-col gap-3 md:max-h-[270px]">
+                <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-[9px] flex-wrap">
+                        <span
+                            className="text-[0.625rem] font-bold tracking-[.05em] rounded px-1.5 py-[2.7px]"
+                            style={{ color: PALETTE.textTertiary, border: `1px solid ${PALETTE.borderHover}` }}
+                        >
+                            {report.cadence}
+                        </span>
+                        <span className="text-[0.75rem]" style={{ color: PALETTE.textSecondary }}>{report.date}</span>
+                    </div>
+                    <h2 className="m-0 text-[1.1875rem] font-bold tracking-[-0.02em] leading-tight">{report.name}</h2>
+                    {multi ? (
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textTertiary }}>
+                            All {report.sections.length} marketplaces · led by Amazon {report.marketplace?.country}
+                            {report.isPrimary ? ' (primary)' : ''}
+                        </span>
+                    ) : report.summary?.headline && (
+                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textTertiary }}>{report.summary.headline}</span>
+                    )}
+                </div>
+
                 {panelStats.length > 0 && (
                     // One row, scrolled sideways when there are more stats than fit,
-                    // so a nine-stat report cannot push the table off the card.
-                    <div className="flex gap-3 overflow-x-auto pb-1 flex-none esf-scroll">
+                    // so a six-stat report cannot push the table off the panel.
+                    <div className="flex gap-x-7 overflow-x-auto pb-1 flex-none esf-scroll">
                         {panelStats.map((stat) => (
                             <Stat key={stat.label} stat={stat} currency={reportCurrency} />
                         ))}
@@ -506,31 +595,43 @@ const SummaryPanel = ({ report, currency, failed, failReason, marketplace }) => 
                 {multi ? (
                     // Every marketplace, in the order the report puts them:
                     // the comparison first, then each one's own data.
-                    <div className="flex flex-col gap-6">
+                    <div className="flex-1 min-h-0 overflow-y-auto esf-scroll flex flex-col gap-5 pr-1">
                         <ComparisonTable comparison={report.comparison} />
                         {report.sections.map((section) => (
                             <MarketplaceBlock key={`${section.marketplace.country}-${section.marketplace.region}`} reportKey={report.key} section={section} />
                         ))}
                     </div>
                 ) : (
-                    <PagedTable report={report} currency={reportCurrency} />
+                    <div className="flex-1 min-h-0">
+                        <PagedTable report={report} currency={reportCurrency} />
+                    </div>
                 )}
 
                 {/* Rendered verbatim from the API: what this report cannot show, and
-                    why. Capped and scrollable so a long caveat cannot push the
-                    table out of view. */}
+                    why. Capped and scrollable so a long caveat cannot squeeze the
+                    table out of the panel. */}
                 {report.caveats?.length > 0 && (
-                    <div className="esf-rep-note flex-none flex flex-col gap-1 overflow-y-auto esf-scroll" style={{ maxHeight: 132 }}>
-                        <span className="text-[0.8125rem] font-semibold" style={{ color: PALETTE.amberLabel }}>
-                            Not included
+                    <div
+                        className="flex-none flex flex-col gap-1 rounded-md overflow-y-auto esf-scroll"
+                        style={{
+                            background: PALETTE.amberBg,
+                            border: `1px solid ${PALETTE.amberBorder}`,
+                            padding: '7.2px 9.9px',
+                            maxHeight: 66.6,
+                        }}
+                    >
+                        <span className="text-[0.625rem] font-bold tracking-[.05em]" style={{ color: PALETTE.amberLabel }}>
+                            NOT INCLUDED
                         </span>
                         {report.caveats.map((caveat) => (
-                            <p key={caveat}>{caveat}</p>
+                            <p key={caveat} className="m-0 text-[0.7188rem] leading-[1.45]" style={{ color: PALETTE.amberSub }}>
+                                {caveat}
+                            </p>
                         ))}
                     </div>
                 )}
             </div>
-        </ConCard>
+        </section>
     );
 };
 
@@ -560,12 +661,14 @@ export const withDownloadRows = async (report, fetchDocument) => {
 };
 
 /**
- * One report card. Hovering raises it; selecting it fills the panel above. An
- * unavailable report cannot be selected — it carries no data to show — so it is
- * dimmed and does not respond to hover either.
+ * One report card. Hovering lifts and outlines it; selecting it fills the panel
+ * above. An unavailable report cannot be selected — it carries no data to show —
+ * so it is dimmed and does not respond to hover either.
  */
 const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) => {
+    const [hovered, setHovered] = useState(false);
     const interactive = report.available;
+    const lifted = interactive && (hovered || selected);
 
     return (
         <div
@@ -581,34 +684,60 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
                     onSelect(report.key);
                 }
             }}
-            className={`bb-con-card esf-rep-tile ${interactive ? 'is-live' : 'is-off'} ${selected ? 'is-selected' : ''}`}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setHovered(true)}
+            onBlur={() => setHovered(false)}
+            className="relative rounded-[10px] flex flex-col gap-[12.6px] outline-none"
+            style={{
+                background: lifted ? PALETTE.surfaceHover : PALETTE.surface,
+                border: `1px solid ${selected ? PALETTE.accent : lifted ? PALETTE.borderHover : PALETTE.border}`,
+                padding: '18px 18px 12.6px',
+                cursor: interactive ? 'pointer' : 'default',
+                opacity: interactive ? 1 : 0.55,
+                // Scale rather than size changes so neighbouring cards never reflow.
+                transform: lifted ? 'scale(1.025)' : 'scale(1)',
+                boxShadow: lifted ? '0 10px 28px rgba(0,0,0,.35)' : 'none',
+                transition: 'transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease',
+                // Keeps a lifted card above its neighbours mid-animation.
+                zIndex: lifted ? 1 : 0,
+            }}
         >
-            <div className="esf-rep-head">
-                <div className="min-w-0">
-                    <h3 className="bb-con-title">{report.name}</h3>
-                    <p className="bb-con-sub">{report.date || 'No edition yet'}</p>
-                </div>
-                <div className="flex items-center gap-2 flex-none">
-                    {selected && <Badge tone="primary">Viewing</Badge>}
-                    <Badge tone="muted">{report.cadence}</Badge>
+            {selected && (
+                <span
+                    className="absolute top-[12.6px] right-[12.6px] text-[0.625rem] font-bold tracking-[.05em] rounded px-1.5 py-[2.7px]"
+                    style={{ color: PALETTE.accent, background: PALETTE.accentLight }}
+                >
+                    VIEWING
+                </span>
+            )}
+
+            <div className="flex flex-col gap-[8.1px]">
+                <span className="text-[0.8438rem] font-semibold pr-16" style={{ color: PALETTE.textBody }}>{report.name}</span>
+                <div className="flex items-center gap-[8.1px] flex-wrap">
+                    <span
+                        className="text-[0.6563rem] tracking-[.05em] rounded px-[6.3px] py-[2.7px]"
+                        style={{ color: PALETTE.textTertiary, border: `1px solid ${PALETTE.borderHover}` }}
+                    >
+                        {report.cadence}
+                    </span>
+                    <span className="text-xs" style={{ color: PALETTE.textMuted }}>{report.date || 'No edition yet'}</span>
                 </div>
             </div>
 
-            <p
-                className="m-0 px-5 py-4 text-[0.875rem] leading-[1.5] font-medium"
-                style={{ color: TONE_COLOR[report.tone] || PALETTE.textBody }}
-            >
+            <p className="m-0 text-[0.9375rem] leading-[1.45] font-medium" style={{ color: TONE_COLOR[report.tone] || PALETTE.textBody }}>
                 {report.available ? report.insight : report.reason}
             </p>
 
-            <div className="esf-rep-tile-foot">
-                <span className="flex-1 text-[0.8125rem] truncate" style={{ color: PALETTE.textMuted }}>
+            <div className="mt-auto flex items-center gap-2 pt-3" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
+                <span className="flex-1 text-xs truncate" style={{ color: PALETTE.textDim }}>
                     {report.available ? (selected ? 'Shown above' : 'Click to view summary') : 'Waiting on data'}
                 </span>
                 <button
                     type="button"
                     onClick={(event) => { event.stopPropagation(); onViewHistory(); }}
-                    className="bb-btn-light flex-none"
+                    className="flex-none text-xs"
+                    style={{ color: PALETTE.textSecondary }}
                 >
                     View history
                 </button>
@@ -621,9 +750,15 @@ const ReportCard = ({ report, selected, onSelect, onViewHistory, onDownload }) =
                     aria-label={`Download ${report.name} as PDF`}
                     disabled={!interactive}
                     onClick={(event) => { event.stopPropagation(); onDownload(report); }}
-                    className="bb-icon-btn flex-none"
+                    className="flex-none w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center text-xs"
+                    style={{
+                        border: `1px solid ${PALETTE.border}`,
+                        color: interactive ? PALETTE.textTertiary : PALETTE.textDim,
+                        cursor: interactive ? 'pointer' : 'default',
+                        opacity: interactive ? 1 : 0.4,
+                    }}
                 >
-                    <Download size={16} />
+                    ↓
                 </button>
             </div>
         </div>
@@ -715,50 +850,79 @@ const Reports = () => {
     const totalCount = data?.counts?.total ?? 0;
 
     return (
-        <div className="bb-con esf-rep flex w-full flex-1 flex-col bg-[#0E1116]">
-            <div className="w-full flex flex-col gap-5 p-3">
+        <div
+            className="flex w-full flex-1 flex-col"
+            style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}
+        >
+            <div className="w-full flex flex-col gap-[27px] p-3">
 
-                <div className="esf-rep-intro flex items-center gap-x-6 gap-y-1 flex-wrap">
-                    <p className="m-0 flex-1 min-w-[216px]">
-                        Every recurring report we publish on your account, kept by report type.
-                    </p>
+                <header className="flex items-end gap-[27px] flex-wrap">
+                    <div className="flex-1 min-w-[216px] flex flex-col gap-[6.3px]">
+                        <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Reports</h1>
+                        <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
+                            Every recurring report we publish on your account, kept by report type.
+                        </p>
+                    </div>
                     {nextReport?.status === 'scheduled' ? (
-                        <span className="flex-none" title={formatDueTitle(nextReport)}>
-                            Next: <b>{nextReport.cadenceLabel} reports</b>
+                        <span
+                            className="flex-none text-[0.7813rem] pb-[2.7px]"
+                            style={{ color: PALETTE.textSecondary }}
+                            title={formatDueTitle(nextReport)}
+                        >
+                            Next: <span style={{ color: PALETTE.textBody }}>{nextReport.cadenceLabel} reports</span>
                             {' - '}{nextReport.reportNames.join(', ')}, {formatDueLabel(nextReport.at)}
                         </span>
                     ) : nextReport?.note ? (
-                        <span className="flex-none">{nextReport.note}</span>
+                        <span className="flex-none text-[0.7813rem] pb-[2.7px]" style={{ color: PALETTE.textSecondary }}>
+                            {nextReport.note}
+                        </span>
                     ) : null}
-                </div>
+                </header>
 
                 {loading
-                    ? <LoadingBlock label="Loading reports…" />
+                    ? <PanelSkeleton />
                     : <SummaryPanel report={selected} currency={currency} failed={failed} failReason={failReason} marketplace={data?.marketplace} />}
 
                 <section className="flex flex-col gap-4">
-                    <div className="flex items-center gap-3 flex-wrap">
-                        <h2 className="m-0 text-[1.0563rem] font-bold" style={{ color: PALETTE.textPrimary }}>All reports</h2>
-                        <span className="flex-1 text-[0.875rem]" style={{ color: PALETTE.textMuted }}>
+                    <div className="flex items-baseline gap-[9px] flex-wrap">
+                        <h2 className="m-0 text-base font-bold tracking-[-0.01em]">All reports</h2>
+                        <span className="flex-1 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
                             {loading
                                 ? 'Loading…'
                                 : `${totalCount} recurring report${totalCount === 1 ? '' : 's'} · latest edition shown`}
                         </span>
                         {!loading && totalCount > 0 && (
-                            <Badge tone="success" className="flex-none">{availableCount} with data available</Badge>
+                            <span className="flex-none text-xs" style={{ color: PALETTE.textDim }}>
+                                {availableCount} with data available
+                            </span>
                         )}
                     </div>
 
+                    {loading && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16.2px]">
+                            {[0, 1, 2, 3, 4, 5].map((index) => (
+                                <div
+                                    key={index}
+                                    className="rounded-lg animate-pulse"
+                                    style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, height: 168 }}
+                                />
+                            ))}
+                        </div>
+                    )}
+
                     {!loading && reports.length === 0 && (
-                        <EmptyState>
+                        <div
+                            className="rounded-lg text-[0.8125rem]"
+                            style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '25.2px 21.6px', color: PALETTE.textMuted }}
+                        >
                             {failed
                                 ? (failReason || 'Reports could not be loaded just now. Refresh the page to try again.')
                                 : 'No reports are available for your account yet.'}
-                        </EmptyState>
+                        </div>
                     )}
 
                     {!loading && reports.length > 0 && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16.2px]">
                             {reports.map((report) => (
                                 <ReportCard
                                     key={report.key}
