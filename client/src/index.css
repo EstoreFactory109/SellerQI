@@ -493,6 +493,89 @@ table {
   opacity: 1;
 }
 
+/* ---- Main sidebar menu (.bb-menu) ----------------------------------------------------------------
+   Bid Bison's antd Menu, measured at its 90% zoom (px x 0.9, in rem of the 14.4px root): a row is 36px
+   high with a 3.6px margin and 7.2px left padding, a 21px Keenicons glyph (#636674), a 9px gap, then 14px
+   (12.6) weight-500 text in #9AA4B2. Hover = a faint white wash. The selected page = red 12% tint, a 3px
+   red bar on the left, square left corners, near-white text and glyph. A group row whose page is open =
+   red 8% tint, rounded all round, no bar. Scoped to .bb-menu so the other layouts' rows keep their look. */
+.bb-menu .bb-nav-item {
+  box-sizing: border-box;
+  margin: 0.25rem;
+  min-height: 2.5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  border-left-width: 0;
+  border-radius: 0.75rem;
+  color: #9AA4B2;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+}
+.bb-menu .bb-nav-item > span { line-height: normal; }
+.bb-menu .bb-nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #9AA4B2; }
+.bb-menu .bb-nav-item .bb-ki { color: #636674; }
+.bb-ki {
+  flex-shrink: 0;
+  width: 1.4625rem;
+  height: 1.4625rem;
+  font-size: 1.4625rem;
+  line-height: 1;
+}
+.bb-menu .bb-nav-item.is-active,
+.bb-menu .bb-nav-item[aria-current="page"] {
+  background: var(--color-primary-soft);
+  border-left: 0.1875rem solid var(--color-primary);
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: #F8FAFC;
+}
+.bb-menu .bb-nav-item.is-active .bb-ki,
+.bb-menu .bb-nav-item[aria-current="page"] .bb-ki,
+.bb-menu .bb-nav-item.is-active svg,
+.bb-menu .bb-nav-item[aria-current="page"] svg {
+  color: #F8FAFC !important;
+}
+.bb-menu .bb-nav-item.is-group.is-active {
+  background: rgba(229, 72, 77, 0.08);
+  border-left-width: 0;
+  border-radius: 0.75rem;
+}
+.bb-menu .bb-nav-item.is-sub { padding-left: 2.1875rem; }
+/* Pages inside a group: Bid Bison's menu-bullet - a 4px round dot in a 14px slot, then a 10px gap. */
+.bb-menu .bb-bullet {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0;
+  background: none;
+  opacity: 1;
+}
+.bb-menu .bb-nav-item.is-active .bb-bullet,
+.bb-menu .bb-nav-item[aria-current="page"] .bb-bullet { background: none; opacity: 1; }
+.bb-menu .bb-bullet::before {
+  content: '';
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: #464852;
+}
+/* "Need Help?" is Bid Bison's "Book a Call": a 1px red outline, red semibold text and glyph, no fill. */
+.bb-menu .bb-nav-item.bb-call,
+.bb-menu .bb-nav-item.bb-call .bb-ki,
+.bb-menu .bb-nav-item.bb-call:hover {
+  color: #E5484D !important;
+  font-weight: 600;
+}
+.bb-menu .bb-nav-item.bb-call {
+  border: 1px solid #E5484D;
+  border-radius: 0.375rem;
+  margin-top: 0.5rem;
+}
+.bb-menu .bb-nav-item.bb-call:hover,
+.bb-menu .bb-nav-item.bb-call[aria-current="page"] { background: transparent; border-left-width: 1px; }
+
 /* Cards: surface, hairline, 12px corners (Bid Bison .card). */
 .bb-card {
   background: var(--color-surface);

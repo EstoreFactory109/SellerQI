@@ -1,6 +1,6 @@
 /**
- * The highlighted "Your Growth Team" group in the sidebar. Pinned: it shows its label and
- * caption, opens and closes its pages from one button that reports aria-expanded, and keeps the
+ * The "Your Growth Team" group in the sidebar, drawn as an ordinary group row. Pinned: it shows its
+ * label (the caption is its tooltip), opens and closes its pages from one button that reports aria-expanded, and keeps the
  * pages out of the page while closed.
  */
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -19,10 +19,10 @@ const Harness = (props) => {
 };
 
 describe('FeaturedNavGroup', () => {
-  it('shows its label and caption, with the pages hidden until opened', () => {
+  it('shows its label (caption as the tooltip), with the pages hidden until opened', () => {
     render(<Harness />);
     expect(screen.getByText('Your Growth Team')).toBeInTheDocument();
-    expect(screen.getByText('eStore Factory team')).toBeInTheDocument();
+    expect(screen.getByTitle('eStore Factory team')).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: /Your Growth Team/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: 'Status' })).not.toBeInTheDocument();
