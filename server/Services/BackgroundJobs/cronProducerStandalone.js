@@ -215,6 +215,16 @@ async function start() {
         logger.error('[CronProducerStandalone] Fix it Zoho sweep init failed', { error: error?.message });
     }
 
+    // Large-export sweeper (every 10 min): deletes finished export files after their one hour and
+    // clears builds that never finished. Hosted here like the other small crons.
+    try {
+        const { setupCron: setupExportSweeperCron } = require('../Exports/exportSweeper.js');
+        setupExportSweeperCron();
+        logger.info('[CronProducerStandalone] Export sweeper cron initialized');
+    } catch (error) {
+        logger.error('[CronProducerStandalone] Export sweeper init failed', { error: error?.message });
+    }
+
     // Estore Factory report emails: four cadences, ESF clients only. Hosted here
     // for the same reason as the Zoho sync above — the ecosystem memory budget
     // has no room for another PM2 app (12.75 GB committed against a 13 GB

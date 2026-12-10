@@ -5,6 +5,7 @@ import TopNav from '../Components/Navigation/TopNav'
 import LeftNavSection from '../Components/Navigation/LeftNavSection'
 import LeftNavSectionForTablet from '../Components/Navigation/LeftNavSectionForTablet'
 import TrialBanner from '../Components/TrialBanner/TrialBanner'
+import ExportTray from '../Components/Exports/ExportTray.jsx'
 import ErrorBoundary from '../Components/ErrorBoundary/ErrorBoundary'
 import QMatePanel from '../Components/QMate/QMatePanel.jsx'
 import { QMateContext } from '../contexts/QMateContext.js'
@@ -131,6 +132,8 @@ const MainPagesLayout = () => {
         <section className='relative flex-1 min-w-0 h-[100vh] flex flex-col overflow-x-hidden'>
             <TopNav/>
             <TrialBanner/>
+            {/* Large exports being built in the background / ready to download; fixed-position, survives page changes */}
+            <ExportTray/>
             <div
               ref={scrollContainerRef}
               className={`relative flex-1 min-h-0 overflow-x-hidden scrollbar-hide ${ownsItsScrolling ? 'overflow-hidden flex flex-col' : 'overflow-y-auto'}`}

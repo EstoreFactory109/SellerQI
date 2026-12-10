@@ -119,11 +119,14 @@ const buildProfitabilityMapFromFinance = (asinPpcSales) => {
  */
 const getOptimizationProducts = async (userId, region, country, options = {}) => {
     const startTime = Date.now();
-    const page = Math.max(1, parseInt(options.page) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(options.limit) || 20));
+    // options.all: one pass returning every row (the background export). The paged calls recompute the whole
+    // enrichment for each page and keep 100 rows, which is what made a full export take ~35 minutes.
+    const all = options.all === true;
+    const page = all ? 1 : Math.max(1, parseInt(options.page) || 1);
+    const limit = all ? Number.MAX_SAFE_INTEGER : Math.min(100, Math.max(1, parseInt(options.limit) || 20));
     const rawSearch = (options.search || '').toString().trim();
     
-    logger.info(`[OptimizationService] Starting for user ${userId}, page ${page}, limit ${limit}`);
+    logger.info(`[OptimizationService] Starting for user ${userId}, ${all ? 'all rows' : `page ${page}, limit ${limit}`}`);
     
     const userObjectId = mongoose.Types.ObjectId.createFromHexString(userId);
     const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -295,7 +298,7 @@ const getOptimizationProducts = async (userId, region, country, options = {}) =>
         products: paginatedProducts,
         pagination: {
             page,
-            limit,
+            limit: all ? totalItems : limit,
             totalItems,
             totalPages,
             hasMore: page < totalPages

@@ -39,6 +39,8 @@ import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { trackEvent } from '../../utils/analytics.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
+import useBackgroundExport from '../../hooks/useBackgroundExport.js';
+import BackgroundExportDialog from '../../Components/Exports/BackgroundExportDialog.jsx';
 import { displayProductName, isPlaceholderName } from '../../utils/productName.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
@@ -754,7 +756,24 @@ export default function Tasks() {
 
   // Every task matching the filters, streamed by the server (only the loaded rows are here).
   const [exporting, setExporting] = useState(false);
+  // A big account's file is built by the server in the background (kept 1 hour, even if the tab is closed).
+  const [backgroundDialog, setBackgroundDialog] = useState({ open: false, starting: false, error: '' });
+  const getTasksExportParams = useCallback(() => ({ filters: taskFilterParams(filters) }), [filters]);
+  const backgroundExport = useBackgroundExport({
+    kind: 'tasks',
+    getParams: getTasksExportParams,
+    estimatedRows: overview?.counts?.total || 0,
+  });
+  const confirmBackgroundTasksExport = async () => {
+    setBackgroundDialog((d) => ({ ...d, starting: true, error: '' }));
+    const result = await backgroundExport.start('csv');
+    setBackgroundDialog(result.ok ? { open: false, starting: false, error: '' } : { open: true, starting: false, error: result.error });
+  };
   const exportToCSV = async () => {
+    if (backgroundExport && backgroundExport.estimatedRows >= backgroundExport.threshold) {
+      setBackgroundDialog({ open: true, starting: false, error: '' });
+      return;
+    }
     setExporting(true);
     try {
       const res = await axiosInstance.get('/api/pagewise/tasks/export.csv', {
@@ -877,6 +896,14 @@ export default function Tasks() {
             <Download size={15} />
             {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
+          <BackgroundExportDialog
+            format={backgroundDialog.open ? 'csv' : null}
+            estimatedRows={backgroundExport ? backgroundExport.estimatedRows : 0}
+            starting={backgroundDialog.starting}
+            error={backgroundDialog.error}
+            onConfirm={confirmBackgroundTasksExport}
+            onCancel={() => setBackgroundDialog({ open: false, starting: false, error: '' })}
+          />
 
           {/* Refresh Button */}
           <button

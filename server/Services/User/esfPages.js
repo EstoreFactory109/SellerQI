@@ -124,6 +124,10 @@ const API_PATH_TO_PAGE = [
     ['/api/pagewise/account-history', 'account-history'],
     ['/api/pagewise/tasks', 'tasks'],
 
+    // Large exports: starting one needs the page it is built from (reading/downloading your own is ungated).
+    ['/api/exports/your-products', 'your-products'],
+    ['/api/exports/tasks', 'tasks'],
+
     ['/api/qmate', 'qmate'],
 
     // Changes on Amazon (api/app.js mounts both behind the guards). Preparing a change
