@@ -13,7 +13,6 @@ const fees = (list = []) => {
 };
 const cost = (c) => (c ? `${c.code || ''} ${Number(c.amount).toFixed(2)}`.trim() : 'No Amazon charge');
 const card = { background: COLORS.surface, borderColor: COLORS.border };
-const btn = { borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' };
 
 /** Asks Amazon to prepare options, then waits for it (nothing is committed). */
 async function prepare(planId, body) {
@@ -29,9 +28,9 @@ async function prepare(planId, body) {
 }
 
 const Step = ({ n, title, done, children }) => (
-  <section className="rounded-xl border p-4" style={card}>
-    <h3 className="m-0 mb-3 text-sm font-semibold flex items-center gap-2" style={{ color: COLORS.textPrimary }}>
-      <span className="inline-flex w-6 h-6 rounded-full items-center justify-center text-xs" style={{ background: done ? 'rgba(18, 183, 106,.15)' : COLORS.surfaceElevated, color: done ? COLORS.good : COLORS.textSecondary }}>{done ? '✓' : n}</span>
+  <section className="rounded-[0.85rem] border p-5 transition-colors hover:border-[#3A4352]" style={card}>
+    <h3 className="m-0 mb-4 pb-3 text-[1.1rem] font-bold flex items-center gap-3 border-b border-dashed border-[#3A4352]" style={{ color: COLORS.textPrimary }}>
+      <span className="inline-flex w-7 h-7 rounded-full items-center justify-center text-[13px]" style={{ background: done ? 'rgba(18, 183, 106,.15)' : COLORS.accent, color: done ? COLORS.good : '#fff' }}>{done ? '✓' : n}</span>
       {title}
     </h3>
     {children}
@@ -53,23 +52,23 @@ const CreatePlanDialog = ({ onClose, onReview }) => {
     try { localStorage.setItem('sqi.inbound.address', JSON.stringify(address)); } catch (_) { /* fine */ }
     return onReview({ name, items, sourceAddress: address, labelOwner, prepOwner });
   };
-  const f = (k, label, extra = {}) => <Field label={label} htmlFor={`cp-${k}`}><input id={`cp-${k}`} value={address[k] || ''} onChange={setA(k)} className="rounded-lg border px-2.5 py-2 text-sm" style={fieldStyle} {...extra} /></Field>;
+  const f = (k, label, extra = {}) => <Field label={label} htmlFor={`cp-${k}`}><input id={`cp-${k}`} value={address[k] || ''} onChange={setA(k)} className="rounded-lg border px-2.5 py-2 text-[14px]" style={fieldStyle} {...extra} /></Field>;
   return (
     <Dialog title="New shipment to Amazon" subtitle="Creating the plan is free; you approve packing, placement and shipping next." onClose={onClose} wide labelId="create-plan-title"
       footer={<><SecondaryButton onClick={onClose}>Cancel</SecondaryButton><PrimaryButton onClick={review}>Review</PrimaryButton></>}>
       <div className="flex flex-col gap-4">
-        <Field label="Plan name (optional)" htmlFor="cp-name"><input id="cp-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="rounded-lg border px-2.5 py-2 text-sm" style={fieldStyle} /></Field>
-        <Field label="SKUs to send: SKU, quantity (one per line)" htmlFor="cp-lines"><textarea id="cp-lines" rows={6} value={lines} onChange={(e) => setLines(e.target.value)} placeholder={'SKU-1 FBA, 48\nSKU-2 FBA, 24'} className="w-full rounded-lg border p-2.5 text-sm font-mono" style={fieldStyle} /></Field>
+        <Field label="Plan name (optional)" htmlFor="cp-name"><input id="cp-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className="rounded-lg border px-2.5 py-2 text-[14px]" style={fieldStyle} /></Field>
+        <Field label="SKUs to send: SKU, quantity (one per line)" htmlFor="cp-lines"><textarea id="cp-lines" rows={6} value={lines} onChange={(e) => setLines(e.target.value)} placeholder={'SKU-1 FBA, 48\nSKU-2 FBA, 24'} className="w-full rounded-lg border p-2.5 text-[14px] font-mono" style={fieldStyle} /></Field>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {f('name', 'Ship from: name')}{f('addressLine1', 'Street')}{f('addressLine2', 'Street, line 2 (optional)')}{f('city', 'City')}
           {f('stateOrProvinceCode', 'State or province')}{f('postalCode', 'Postcode')}{f('countryCode', 'Country (2 letters)', { maxLength: 2 })}{f('phoneNumber', 'Phone')}
         </div>
         <div className="flex flex-wrap gap-4">
-          <Field label="Who labels the units" htmlFor="cp-label"><select id="cp-label" value={labelOwner} onChange={(e) => setLabelOwner(e.target.value)} className="rounded-lg border px-2.5 py-2 text-sm" style={fieldStyle}><option value="SELLER">I do</option><option value="AMAZON">Amazon (fee)</option><option value="NONE">No labels needed</option></select></Field>
-          <Field label="Who preps the units" htmlFor="cp-prep"><select id="cp-prep" value={prepOwner} onChange={(e) => setPrepOwner(e.target.value)} className="rounded-lg border px-2.5 py-2 text-sm" style={fieldStyle}><option value="NONE">No prep needed</option><option value="SELLER">I do</option><option value="AMAZON">Amazon (fee)</option></select></Field>
+          <Field label="Who labels the units" htmlFor="cp-label"><select id="cp-label" value={labelOwner} onChange={(e) => setLabelOwner(e.target.value)} className="rounded-lg border px-2.5 py-2 text-[14px]" style={fieldStyle}><option value="SELLER">I do</option><option value="AMAZON">Amazon (fee)</option><option value="NONE">No labels needed</option></select></Field>
+          <Field label="Who preps the units" htmlFor="cp-prep"><select id="cp-prep" value={prepOwner} onChange={(e) => setPrepOwner(e.target.value)} className="rounded-lg border px-2.5 py-2 text-[14px]" style={fieldStyle}><option value="NONE">No prep needed</option><option value="SELLER">I do</option><option value="AMAZON">Amazon (fee)</option></select></Field>
         </div>
       </div>
-      {error && <p role="alert" className="m-0 mt-3 text-sm" style={{ color: COLORS.fix }}>{error}</p>}
+      {error && <p role="alert" className="m-0 mt-3 text-[14px]" style={{ color: COLORS.fix }}>{error}</p>}
     </Dialog>
   );
 };
@@ -108,9 +107,9 @@ const PlanView = ({ planId, run, can }) => {
   };
   const approve = async (actionType, input) => { const ok = await run(actionType, input); if (ok) load(); };
 
-  if (error && !d) return <p role="alert" className="m-0 text-sm" style={{ color: COLORS.fix }}>{error}</p>;
-  if (!d) return <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Reading the plan from Amazon…</p>;
-  if (d.awd) return <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>This is an Amazon Warehousing and Distribution plan; manage it in Seller Central.</p>;
+  if (error && !d) return <p role="alert" className="m-0 text-[14px]" style={{ color: COLORS.fix }}>{error}</p>;
+  if (!d) return <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Reading the plan from Amazon…</p>;
+  if (d.awd) return <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>This is an Amazon Warehousing and Distribution plan; manage it in Seller Central.</p>;
 
   const packedOption = d.packingOptions.find((o) => o.status === 'ACCEPTED');
   const offeredPacking = d.packingOptions.filter((o) => o.status === 'OFFERED');
@@ -122,22 +121,22 @@ const PlanView = ({ planId, run, can }) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="m-0 text-lg font-semibold" style={{ color: COLORS.textPrimary }}>{d.plan.name || planId}</h2>
-        <span className="text-xs" style={{ color: COLORS.textSecondary }}>{d.plan.status} · {d.items.length} SKUs · {d.items.reduce((s, i) => s + i.quantity, 0)} units</span>
+        <h2 className="m-0 text-[1.3rem] font-bold" style={{ color: COLORS.textPrimary }}>{d.plan.name || planId}</h2>
+        <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>{d.plan.status} · {d.items.length} SKUs · {d.items.reduce((s, i) => s + i.quantity, 0)} units</span>
         <span className="flex-1" />
-        {active && can('inbound.cancel_plan') && <button type="button" onClick={() => approve('inbound.cancel_plan', { inboundPlanId: planId })} className="px-3 py-1.5 rounded-lg text-xs border" style={{ ...btn, color: COLORS.fix }}>Cancel plan</button>}
+        {active && can('inbound.cancel_plan') && <button type="button" onClick={() => approve('inbound.cancel_plan', { inboundPlanId: planId })} className="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold border transition-colors hover:bg-[rgba(229,72,77,0.12)]" style={{ borderColor: 'rgba(229,72,77,0.45)', color: '#F2686C', background: 'transparent' }}>Cancel plan</button>}
       </div>
-      {error && <p role="alert" className="m-0 text-sm" style={{ color: COLORS.fix }}>{error}</p>}
+      {error && <p role="alert" className="m-0 text-[14px]" style={{ color: COLORS.fix }}>{error}</p>}
 
       <Step n={1} title="Packing and box contents" done={!!packedOption}>
-        {packedOption && <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Confirmed. Fees {fees(packedOption.fees)}.</p>}
+        {packedOption && <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Confirmed. Fees {fees(packedOption.fees)}.</p>}
         {!packedOption && offeredPacking.length === 0 && active && (
-          <button type="button" disabled={!!busy} onClick={() => doPrepare('packing', { what: 'packing' })} className="px-3 py-1.5 rounded-lg text-xs border" style={btn}>{busy === 'packing' ? 'Asking Amazon…' : 'Get packing options'}</button>
+          <button type="button" disabled={!!busy} onClick={() => doPrepare('packing', { what: 'packing' })} className="bb-btn-gray px-3.5 py-1.5 text-[13px]">{busy === 'packing' ? 'Asking Amazon…' : 'Get packing options'}</button>
         )}
         {!packedOption && offeredPacking.length > 0 && (
           <div className="flex flex-col gap-3">
             {offeredPacking.map((o) => (
-              <label key={o.packingOptionId} className="flex items-center gap-2 text-sm" style={{ color: COLORS.textPrimary }}>
+              <label key={o.packingOptionId} className="flex items-center gap-2 text-[14px]" style={{ color: COLORS.textPrimary }}>
                 <input type="radio" name={`po-${planId}`} checked={packingChoice === o.packingOptionId} onChange={() => setPackingChoice(o.packingOptionId)} />
                 {o.packingGroups.length} packing group{o.packingGroups.length === 1 ? '' : 's'} · fees {fees(o.fees)}
               </label>
@@ -147,11 +146,11 @@ const PlanView = ({ planId, run, can }) => {
               const set = (k) => (e) => setBoxes((x) => ({ ...x, [g]: { ...(x[g] || {}), [k]: e.target.value } }));
               return (
                 <div key={g} className="flex flex-wrap items-end gap-3">
-                  <span className="text-xs font-semibold w-full" style={{ color: COLORS.textSecondary }}>Group {i + 1}: identical boxes</span>
+                  <span className="text-[13px] font-semibold w-full" style={{ color: COLORS.textSecondary }}>Group {i + 1}: identical boxes</span>
                   {[['boxCount', 'Boxes'], ['length', 'Length'], ['width', 'Width'], ['height', 'Height'], ['weight', 'Weight per box']].map(([k, l]) => (
-                    <Field key={k} label={l} htmlFor={`bx-${g}-${k}`}><input id={`bx-${g}-${k}`} type="number" min="0" step="0.1" value={b[k] || ''} onChange={set(k)} className="w-24 rounded-lg border px-2 py-1.5 text-sm" style={fieldStyle} /></Field>
+                    <Field key={k} label={l} htmlFor={`bx-${g}-${k}`}><input id={`bx-${g}-${k}`} type="number" min="0" step="0.1" value={b[k] || ''} onChange={set(k)} className="w-24 rounded-lg border px-2 py-1.5 text-[14px]" style={fieldStyle} /></Field>
                   ))}
-                  <Field label="Units" htmlFor={`bx-${g}-units`}><select id={`bx-${g}-units`} value={b.units || 'IN_LB'} onChange={set('units')} className="rounded-lg border px-2 py-1.5 text-sm" style={fieldStyle}><option value="IN_LB">in / lb</option><option value="CM_KG">cm / kg</option></select></Field>
+                  <Field label="Units" htmlFor={`bx-${g}-units`}><select id={`bx-${g}-units`} value={b.units || 'IN_LB'} onChange={set('units')} className="rounded-lg border px-2 py-1.5 text-[14px]" style={fieldStyle}><option value="IN_LB">in / lb</option><option value="CM_KG">cm / kg</option></select></Field>
                 </div>
               );
             })}
@@ -166,14 +165,14 @@ const PlanView = ({ planId, run, can }) => {
       </Step>
 
       <Step n={2} title="Placement (where Amazon receives it)" done={!!placed}>
-        {placed && <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Confirmed: {placed.shipmentIds.length} shipments, fee {fees(placed.fees)}.</p>}
+        {placed && <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Confirmed: {placed.shipmentIds.length} shipments, fee {fees(placed.fees)}.</p>}
         {!placed && packedOption && offeredPlacement.length === 0 && active && (
-          <button type="button" disabled={!!busy} onClick={() => doPrepare('placement', { what: 'placement' })} className="px-3 py-1.5 rounded-lg text-xs border" style={btn}>{busy === 'placement' ? 'Asking Amazon…' : 'Get placement options'}</button>
+          <button type="button" disabled={!!busy} onClick={() => doPrepare('placement', { what: 'placement' })} className="bb-btn-gray px-3.5 py-1.5 text-[13px]">{busy === 'placement' ? 'Asking Amazon…' : 'Get placement options'}</button>
         )}
         {!placed && offeredPlacement.length > 0 && (
           <div className="flex flex-col gap-2">
             {offeredPlacement.map((o) => (
-              <label key={o.placementOptionId} className="flex items-center gap-2 text-sm" style={{ color: COLORS.textPrimary }}>
+              <label key={o.placementOptionId} className="flex items-center gap-2 text-[14px]" style={{ color: COLORS.textPrimary }}>
                 <input type="radio" name={`pl-${planId}`} checked={placementChoice === o.placementOptionId} onChange={() => setPlacementChoice(o.placementOptionId)} />
                 {o.shipmentIds.length} shipment{o.shipmentIds.length === 1 ? '' : 's'} · fee {fees(o.fees)}
               </label>
@@ -181,40 +180,40 @@ const PlanView = ({ planId, run, can }) => {
             {placementChoice && can('inbound.confirm_placement') && <div><PrimaryButton onClick={() => approve('inbound.confirm_placement', { inboundPlanId: planId, placementOptionId: placementChoice })}>Review placement</PrimaryButton></div>}
           </div>
         )}
-        {!placed && !packedOption && <p className="m-0 text-sm" style={{ color: COLORS.textMuted }}>After packing.</p>}
+        {!placed && !packedOption && <p className="m-0 text-[14px]" style={{ color: COLORS.textMuted }}>After packing.</p>}
       </Step>
 
       <Step n={3} title="Shipping, delivery windows, labels and tracking" done={d.shipments.length > 0 && d.shipments.every((s) => s.selectedTransportationOptionId)}>
-        {!placed && <p className="m-0 text-sm" style={{ color: COLORS.textMuted }}>After placement.</p>}
+        {!placed && <p className="m-0 text-[14px]" style={{ color: COLORS.textMuted }}>After placement.</p>}
         {placed && (
           <div className="flex flex-col gap-4">
             {d.shipments.some((s) => !s.selectedTransportationOptionId) && active && (
               <div className="flex flex-wrap items-end gap-3">
-                <Field label="Ready to ship on" htmlFor={`rd-${planId}`}><input id={`rd-${planId}`} type="date" value={readyDate} onChange={(e) => setReadyDate(e.target.value)} className="rounded-lg border px-2.5 py-1.5 text-sm" style={fieldStyle} /></Field>
-                <button type="button" disabled={!!busy} onClick={() => doPrepare('transport', { what: 'transport', placementOptionId: placed.placementOptionId, readyToShipDate: readyDate })} className="px-3 py-1.5 rounded-lg text-xs border" style={btn}>{busy === 'transport' ? 'Asking Amazon…' : 'Get shipping options'}</button>
+                <Field label="Ready to ship on" htmlFor={`rd-${planId}`}><input id={`rd-${planId}`} type="date" value={readyDate} onChange={(e) => setReadyDate(e.target.value)} className="rounded-lg border px-2.5 py-1.5 text-[14px]" style={fieldStyle} /></Field>
+                <button type="button" disabled={!!busy} onClick={() => doPrepare('transport', { what: 'transport', placementOptionId: placed.placementOptionId, readyToShipDate: readyDate })} className="bb-btn-gray px-3.5 py-1.5 text-[13px]">{busy === 'transport' ? 'Asking Amazon…' : 'Get shipping options'}</button>
               </div>
             )}
             {d.shipments.map((s) => {
               const o = shipOptions[s.shipmentId] || {};
               const needsWindow = (o.transportationOptions || []).some((t) => t.transportationOptionId === transport[s.shipmentId] && t.preconditions.includes('CONFIRMED_DELIVERY_WINDOW'));
               return (
-                <div key={s.shipmentId} className="rounded-lg border p-3 flex flex-col gap-2" style={{ borderColor: COLORS.border }}>
-                  <div className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>{s.name || s.shipmentId} <span className="text-xs font-normal" style={{ color: COLORS.textSecondary }}>{s.warehouseId ? `to ${s.warehouseId}` : ''} · {s.status}</span></div>
+                <div key={s.shipmentId} className="rounded-lg border border-dashed p-3 flex flex-col gap-2" style={{ borderColor: COLORS.borderStrong, background: COLORS.surfaceElevated }}>
+                  <div className="text-[14px] font-semibold" style={{ color: COLORS.textPrimary }}>{s.name || s.shipmentId} <span className="text-[13px] font-normal" style={{ color: COLORS.textSecondary }}>{s.warehouseId ? `to ${s.warehouseId}` : ''} · {s.status}</span></div>
                   {s.selectedTransportationOptionId
-                    ? <span className="text-xs" style={{ color: COLORS.good }}>Shipping confirmed{s.selectedDeliveryWindow ? `, arriving ${String(s.selectedDeliveryWindow.startDate).slice(0, 10)} to ${String(s.selectedDeliveryWindow.endDate).slice(0, 10)}` : ''}.</span>
+                    ? <span className="text-[13px]" style={{ color: COLORS.good }}>Shipping confirmed{s.selectedDeliveryWindow ? `, arriving ${String(s.selectedDeliveryWindow.startDate).slice(0, 10)} to ${String(s.selectedDeliveryWindow.endDate).slice(0, 10)}` : ''}.</span>
                     : (o.transportationOptions || []).length > 0 && (
-                      <select aria-label={`Shipping for ${s.name || s.shipmentId}`} value={transport[s.shipmentId] || ''} onChange={(e) => setTransport((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="rounded-lg border px-2.5 py-1.5 text-sm" style={fieldStyle}>
+                      <select aria-label={`Shipping for ${s.name || s.shipmentId}`} value={transport[s.shipmentId] || ''} onChange={(e) => setTransport((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="rounded-lg border px-2.5 py-1.5 text-[14px]" style={fieldStyle}>
                         <option value="">Choose shipping…</option>
                         {o.transportationOptions.map((t) => <option key={t.transportationOptionId} value={t.transportationOptionId}>{t.carrier} · {String(t.shippingMode).replace(/_/g, ' ').toLowerCase()} · {cost(t.cost)}</option>)}
                       </select>
                     )}
                   {needsWindow && !s.selectedDeliveryWindow && (
                     (o.deliveryWindowOptions || []).length === 0
-                      ? <button type="button" onClick={() => doPrepare('delivery', { what: 'delivery', shipmentId: s.shipmentId }).then(() => loadShipmentOptions(d.shipments))} className="self-start px-3 py-1.5 rounded-lg text-xs border" style={btn}>Get delivery windows</button>
+                      ? <button type="button" onClick={() => doPrepare('delivery', { what: 'delivery', shipmentId: s.shipmentId }).then(() => loadShipmentOptions(d.shipments))} className="bb-btn-gray self-start px-3.5 py-1.5 text-[13px]">Get delivery windows</button>
                       : (
                         <div className="flex flex-wrap gap-2">
                           {o.deliveryWindowOptions.slice(0, 6).map((w) => (
-                            <button key={w.deliveryWindowOptionId} type="button" onClick={() => approve('inbound.confirm_delivery_window', { inboundPlanId: planId, shipmentId: s.shipmentId, deliveryWindowOptionId: w.deliveryWindowOptionId })} className="px-2.5 py-1 rounded-lg text-xs border" style={btn}>
+                            <button key={w.deliveryWindowOptionId} type="button" onClick={() => approve('inbound.confirm_delivery_window', { inboundPlanId: planId, shipmentId: s.shipmentId, deliveryWindowOptionId: w.deliveryWindowOptionId })} className="bb-btn-gray px-2.5 py-1 text-[13px]">
                               {String(w.startDate).slice(0, 10)} – {String(w.endDate).slice(0, 10)}
                             </button>
                           ))}
@@ -223,12 +222,12 @@ const PlanView = ({ planId, run, can }) => {
                   )}
                   {s.shipmentConfirmationId && (
                     <div className="flex flex-wrap items-end gap-3">
-                      <button type="button" onClick={async () => { const r = await axiosInstance.get(`${API}/plans/${planId}/shipments/${s.shipmentId}/labels`).catch((e) => ({ error: e })); const url = r?.data?.data?.url; if (url) window.open(url, '_blank', 'noopener'); else setError(r?.error?.response?.data?.message || 'Labels are not ready yet.'); }} className="px-3 py-1.5 rounded-lg text-xs border" style={btn}>Box labels</button>
+                      <button type="button" onClick={async () => { const r = await axiosInstance.get(`${API}/plans/${planId}/shipments/${s.shipmentId}/labels`).catch((e) => ({ error: e })); const url = r?.data?.data?.url; if (url) window.open(url, '_blank', 'noopener'); else setError(r?.error?.response?.data?.message || 'Labels are not ready yet.'); }} className="bb-btn-gray px-3.5 py-1.5 text-[13px]">Box labels</button>
                       {can('inbound.update_tracking') && (
                         <>
                           <label className="sr-only" htmlFor={`trk-${s.shipmentId}`}>Tracking numbers</label>
-                          <input id={`trk-${s.shipmentId}`} placeholder="Tracking numbers, one per box" value={tracking[s.shipmentId] || ''} onChange={(e) => setTracking((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="flex-1 min-w-[200px] rounded-lg border px-2.5 py-1.5 text-sm" style={fieldStyle} />
-                          <button type="button" onClick={() => approve('inbound.update_tracking', { inboundPlanId: planId, shipmentId: s.shipmentId, mode: 'SPD', trackingIds: tracking[s.shipmentId] || '' })} className="px-3 py-1.5 rounded-lg text-xs border" style={btn}>Review tracking</button>
+                          <input id={`trk-${s.shipmentId}`} placeholder="Tracking numbers, one per box" value={tracking[s.shipmentId] || ''} onChange={(e) => setTracking((t) => ({ ...t, [s.shipmentId]: e.target.value }))} className="flex-1 min-w-[200px] rounded-lg border px-2.5 py-1.5 text-[14px]" style={fieldStyle} />
+                          <button type="button" onClick={() => approve('inbound.update_tracking', { inboundPlanId: planId, shipmentId: s.shipmentId, mode: 'SPD', trackingIds: tracking[s.shipmentId] || '' })} className="bb-btn-gray px-3.5 py-1.5 text-[13px]">Review tracking</button>
                         </>
                       )}
                     </div>
@@ -276,29 +275,29 @@ const Shipments = () => {
       <div className="mx-auto px-4 py-6 flex flex-col gap-5" style={{ maxWidth: '1280px' }}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 mb-1 text-2xl font-semibold" style={{ color: COLORS.textPrimary }}>Shipments to Amazon</h1>
-            <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Send stock to Amazon's warehouses. You approve each step and see its fees first.</p>
+            <h1 className="m-0 mb-1 text-[1.3rem] font-bold" style={{ color: COLORS.textPrimary }}>Shipments to Amazon</h1>
+            <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Send stock to Amazon's warehouses. You approve each step and see its fees first.</p>
             <MarketplaceSwitcher className="mt-3 inline-block" />
           </div>
           {enabled && <PrimaryButton onClick={() => setCreating(true)}>New shipment</PrimaryButton>}
         </div>
-        {loaded && !enabled && <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>This page is not switched on for your account yet.</p>}
-        {error && <p role="alert" className="m-0 text-sm" style={{ color: COLORS.fix }}>{error}</p>}
+        {loaded && !enabled && <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>This page is not switched on for your account yet.</p>}
+        {error && <p role="alert" className="m-0 text-[14px]" style={{ color: COLORS.fix }}>{error}</p>}
         {enabled && (
           <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
-            <ul className="m-0 p-0 list-none rounded-xl border self-start" style={card} aria-label="Shipment plans">
-              {plans === null && <li className="px-4 py-3 text-sm" style={{ color: COLORS.textSecondary }}>Reading your plans…</li>}
-              {plans && plans.length === 0 && <li className="px-4 py-3 text-sm" style={{ color: COLORS.textSecondary }}>No shipment plans yet.</li>}
+            <ul className="m-0 p-0 list-none rounded-[0.85rem] border self-start overflow-hidden" style={card} aria-label="Shipment plans">
+              {plans === null && <li className="px-4 py-3 text-[14px]" style={{ color: COLORS.textSecondary }}>Reading your plans…</li>}
+              {plans && plans.length === 0 && <li className="px-4 py-3 text-[14px]" style={{ color: COLORS.textSecondary }}>No shipment plans yet.</li>}
               {(plans || []).map((p) => (
                 <li key={p.inboundPlanId} style={{ borderTop: `1px solid ${COLORS.border}` }}>
-                  <button type="button" onClick={() => setOpen(p.inboundPlanId)} className="w-full text-left px-4 py-3" style={{ background: open === p.inboundPlanId ? COLORS.surfaceElevated : 'transparent' }}>
-                    <span className="block text-sm truncate" style={{ color: COLORS.textPrimary }}>{p.name || p.inboundPlanId}</span>
-                    <span className="block text-xs" style={{ color: COLORS.textMuted }}>{p.status} · {new Date(p.createdAt).toLocaleDateString()}</span>
+                  <button type="button" onClick={() => setOpen(p.inboundPlanId)} className="w-full text-left px-4 py-3 transition-colors hover:bg-[#1B202A]" style={{ background: open === p.inboundPlanId ? COLORS.surfaceElevated : 'transparent', boxShadow: open === p.inboundPlanId ? `inset 3px 0 0 ${COLORS.accent}` : 'none' }}>
+                    <span className="block text-[14px] font-semibold truncate" style={{ color: COLORS.textPrimary }}>{p.name || p.inboundPlanId}</span>
+                    <span className="block text-[13px]" style={{ color: COLORS.textMuted }}>{p.status} · {new Date(p.createdAt).toLocaleDateString()}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <div className="min-w-0">{open ? <PlanView key={open} planId={open} run={run} can={can} /> : <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Choose a plan, or start a new shipment.</p>}</div>
+            <div className="min-w-0">{open ? <PlanView key={open} planId={open} run={run} can={can} /> : <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Choose a plan, or start a new shipment.</p>}</div>
           </div>
         )}
       </div>

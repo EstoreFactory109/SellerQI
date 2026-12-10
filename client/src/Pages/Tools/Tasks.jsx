@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { fetchTaskOverview, fetchTaskRows, updateTaskStatus, toggleTaskStatusLocal, taskFilterParams, PAGE_SIZE } from '../../redux/slices/TasksSlice.js';
 import { TasksPageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
-import { COLORS } from '../../Components/Shared/index.js';
+import { COLORS, TabPills } from '../../Components/Shared/index.js';
 
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js';
 import {
@@ -41,6 +41,9 @@ import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
 
 // tasks-logics.xlsx priority labels. Word + colour, never colour alone.
+// Bid Bison's raised dashed box (info notes, product line, filters).
+const DASHED_BOX = { border: '1px dashed #3A4352', borderRadius: 8, background: COLORS.surfaceElevated };
+
 const PRIORITY_BADGE = {
   P1: { label: 'Urgent', fg: COLORS.fix, bg: 'rgba(229, 72, 77,.14)', title: 'Fix now: account, money with a deadline, or sales stopped' },
   P2: { label: 'High', fg: COLORS.watch, bg: 'rgba(247, 144, 9,.14)', title: 'Fix this week: losing sales or at risk' },
@@ -840,10 +843,10 @@ export default function Tasks() {
       <div className="min-h-screen overflow-x-hidden w-full flex items-center justify-center" style={{ background: '#0E1116' }}>
         <div className="flex flex-col items-center gap-2">
           <AlertTriangle className="w-6 h-6" style={{ color: '#F2686C' }} />
-          <p className="text-xs" style={{ color: '#F2686C' }}>{error}</p>
+          <p className="text-[14px]" style={{ color: '#F2686C' }}>{error}</p>
           <button 
             onClick={refreshTasks}
-            className="px-3 py-1.5 rounded-lg transition-all text-xs"
+            className="px-4 py-2 rounded-lg transition-all text-[14px] font-semibold"
             style={{ background: '#E5484D', color: 'white' }}
             onMouseEnter={(e) => e.target.style.background = '#DC3E42'}
             onMouseLeave={(e) => e.target.style.background = '#E5484D'}
@@ -862,7 +865,7 @@ export default function Tasks() {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
         <div>
           <h1 className="m-0 mb-1 text-2xl leading-8 font-semibold tracking-[-0.02em]" style={{ color: COLORS.textPrimary }}>Tasks</h1>
-          <p className="m-0 text-sm" style={{ color: COLORS.textSecondary }}>Every issue we found, turned into something you can actually do. Start at the top.</p>
+          <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>Every issue we found, turned into something you can actually do. Start at the top.</p>
         </div>
         <div className='flex items-center gap-2 flex-shrink-0'>
           <MarketplaceSwitcher />
@@ -870,8 +873,7 @@ export default function Tasks() {
           <button
             onClick={exportToCSV}
             disabled={exporting}
-            className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border transition-colors disabled:opacity-50"
-            style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
+            className="bb-btn-gray flex items-center gap-1.5 px-[14px] py-[9px] text-[13px]"
           >
             <Download size={15} />
             {exporting ? 'Exporting…' : 'Export CSV'}
@@ -881,8 +883,7 @@ export default function Tasks() {
           <button
             onClick={refreshTasks}
             disabled={page.loading}
-            className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-lg text-[13px] font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.textPrimary }}
+            className="bb-btn-gray flex items-center gap-1.5 px-[14px] py-[9px] text-[13px]"
           >
             <RefreshCw size={15} className={page.loading ? 'animate-spin' : ''} />
             Refresh
@@ -900,11 +901,11 @@ export default function Tasks() {
       {fixItCancelled && (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 mb-2 px-3 py-2 rounded-lg border text-[13px]"
-          style={{ borderColor: COLORS.border, background: COLORS.surface, color: COLORS.textSecondary }}
+          className="flex items-center justify-between gap-3 mb-3 px-4 py-3 text-[14px]"
+          style={{ ...DASHED_BOX, color: COLORS.textSecondary }}
         >
           <span>Payment cancelled — nothing was charged. You can pick a package again any time.</span>
-          <button type="button" onClick={dismissFixItCancelled} className="text-xs underline" style={{ color: COLORS.textMuted }}>
+          <button type="button" onClick={dismissFixItCancelled} className="text-[13px] underline hover:text-[#F8FAFC] transition-colors" style={{ color: COLORS.textMuted }}>
             Dismiss
           </button>
         </div>
@@ -922,12 +923,12 @@ export default function Tasks() {
       )}
 
       {/* Renew date tip - always visible (same style as Your Products page) */}
-      <div className="bg-blue-500/10 border-l-4 border-blue-500/40 p-2 mb-2 rounded-r space-y-3">
-        <div className="flex items-start gap-2">
-          <Info className="text-blue-400 flex-shrink-0 mt-0.5" size={16} />
+      <div className="px-4 py-3 mb-3" style={DASHED_BOX}>
+        <div className="flex items-start gap-2.5">
+          <Info className="flex-shrink-0 mt-0.5" size={16} style={{ color: '#2E90FA' }} />
           <div>
-            <h3 className="text-xs font-semibold text-blue-300 mb-0.5">{lastReconciledAt ? 'Task updates' : 'Tasks renewal'}</h3>
-            <p className="text-xs text-blue-400">
+            <h3 className="m-0 text-[14px] font-semibold mb-0.5" style={{ color: COLORS.textPrimary }}>{lastReconciledAt ? 'Task updates' : 'Tasks renewal'}</h3>
+            <p className="m-0 text-[13px]" style={{ color: COLORS.textSecondary }}>
               {lastReconciledAt
                 ? <>Tasks are checked against your latest data every day, and tasks you complete stay completed. Last checked <strong>{new Date(lastReconciledAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</strong>.</>
                 : taskRenewalDate
@@ -942,8 +943,8 @@ export default function Tasks() {
           make the narrowing visible and undoable. */}
       {(linkedTypeMatched || linkedAsinMatched || feeHighlightActive) && (
         <div
-          className="flex items-center gap-2 flex-wrap mb-3 px-3.5 py-2.5 rounded-xl border text-[13px]"
-          style={{ borderColor: COLORS.border, background: 'rgba(229, 72, 77,.07)', color: COLORS.textSecondary }}
+          className="flex items-center gap-2 flex-wrap mb-3 px-4 py-3 text-[14px]"
+          style={{ ...DASHED_BOX, background: 'rgba(229, 72, 77,.07)', color: COLORS.textSecondary }}
         >
           <span>
             {feeHighlightActive ? (
@@ -971,47 +972,33 @@ export default function Tasks() {
           <button
             type="button"
             onClick={clearDeepLink}
-            className="px-2.5 py-1 rounded-lg text-xs border transition-colors"
-            style={{ borderColor: COLORS.borderStrong, color: COLORS.textSecondary, background: 'transparent' }}
+            className="bb-btn-gray px-3 py-1.5 text-[13px]"
           >
             Show all tasks
           </button>
         </div>
       )}
 
-      {/* Category filter - pill tabs, categories derived from real task data */}
-      <div className="flex gap-1.5 flex-wrap mb-3">
-        {categories.map(category => {
-          const isOn = filterCategory === category;
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => { setFilterCategory(category); setFilterType(null); setFilterAsin(null); }}
-              className="px-[13px] py-[7px] rounded-full text-xs font-medium border transition-colors"
-              style={{
-                borderColor: isOn ? COLORS.accent : COLORS.border,
-                background: isOn ? 'rgba(229, 72, 77,.12)' : 'transparent',
-                color: isOn ? COLORS.textPrimary : COLORS.textSecondary,
-              }}
-            >
-              {category === 'all' ? 'All categories' : category}
-            </button>
-          );
-        })}
-      </div>
+      {/* Category filter - Bid Bison's capsule tabs, categories derived from real task data */}
+      <TabPills
+        className="mb-3"
+        ariaLabel="Task categories"
+        value={filterCategory}
+        onChange={(category) => { setFilterCategory(category); setFilterType(null); setFilterAsin(null); }}
+        tabs={categories.map(category => ({ key: category, label: category === 'all' ? 'All categories' : category }))}
+      />
 
       {/* Search + status toggle */}
-      <div className="flex items-center gap-2.5 flex-wrap mb-3">
-        <div className="relative flex-1 min-w-[240px] max-w-[360px]">
+      <div className="flex items-center gap-3 flex-wrap mb-3">
+        <div className="relative flex-1 min-w-[240px] max-w-[380px]">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2" size={15} style={{ color: COLORS.textMuted }} />
           <input
             type="text"
             placeholder="Search a product, ASIN or problem…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-[13px] focus:outline-none transition-colors"
-            style={{ background: COLORS.bgBase, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
+            className="w-full pl-9 pr-3 h-10 rounded-lg text-[14px] focus:outline-none transition-colors"
+            style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textPrimary }}
             onFocus={(e) => { e.target.style.borderColor = COLORS.accent; }}
             onBlur={(e) => { e.target.style.borderColor = COLORS.border; }}
           />
@@ -1020,40 +1007,26 @@ export default function Tasks() {
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="px-3 py-2 rounded-lg text-xs border transition-colors"
-            style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}
+            className="bb-btn-gray px-3.5 h-10 text-[13px]"
           >
             Clear
           </button>
         )}
         <div className="flex-1" />
-        <div className="flex gap-0.5 p-0.5 rounded-lg border" style={{ borderColor: COLORS.border, background: COLORS.bgBase }}>
-          {[
-            { id: 'all', label: 'All' },
-            { id: 'pending', label: 'Pending' },
-            { id: 'completed', label: 'Completed' },
-          ].map(s => {
-            const isOn = filterStatus === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setFilterStatus(s.id)}
-                className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                style={{
-                  background: isOn ? 'rgba(229, 72, 77,.16)' : 'transparent',
-                  color: isOn ? COLORS.textPrimary : COLORS.textMuted,
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
+        <TabPills
+          ariaLabel="Task status"
+          value={filterStatus}
+          onChange={setFilterStatus}
+          tabs={[
+            { key: 'all', label: 'All' },
+            { key: 'pending', label: 'Pending' },
+            { key: 'completed', label: 'Completed' },
+          ]}
+        />
       </div>
 
       {/* Selection legend */}
-      <div className="flex items-center gap-4 text-xs mb-3" style={{ color: COLORS.textMuted }}>
+      <div className="flex items-center gap-4 text-[13px] mb-3" style={{ color: COLORS.textMuted }}>
         <span className="flex items-center gap-1.5">
           <span className="w-3.5 h-3.5 rounded-full border inline-block" style={{ borderColor: COLORS.borderStrong }} />
           Select for a batch action
@@ -1079,34 +1052,34 @@ export default function Tasks() {
           const subtitle = BUCKET_SUBTITLES[groupId];
 
           return (
-            <div key={groupId} className="rounded-2xl border overflow-hidden" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
-              <div className="flex items-center gap-3 px-5 py-[15px]">
+            <div key={groupId} className="rounded-[0.85rem] border overflow-hidden" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
+              <div className="flex items-center gap-3 px-5 py-4" style={isOpen ? { borderBottom: `1px dashed ${COLORS.borderStrong}` } : undefined}>
                 <button
                   type="button"
                   onClick={() => toggleGroup(groupId)}
                   className="flex items-center gap-3 flex-1 min-w-0 text-left"
                 >
-                  <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: sc.color }} />
-                  <span className="text-base font-semibold" style={{ color: COLORS.textPrimary }}>{BUCKET_LABELS[groupId]}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{total.toLocaleString()}</span>
+                  <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: sc.color }} />
+                  <span className="text-[18px] leading-tight font-bold" style={{ color: COLORS.textPrimary }}>{BUCKET_LABELS[groupId]}</span>
+                  <span className="px-2.5 py-0.5 rounded-md text-[12px] font-bold flex-shrink-0" style={{ background: sc.background, color: sc.color }}>{total.toLocaleString()}</span>
                   {subtitle && (
-                    <span className="text-[12px] flex-shrink-0" style={{ color: COLORS.textMuted }}>{subtitle}</span>
+                    <span className="text-[14px] flex-shrink-0" style={{ color: COLORS.textMuted }}>{subtitle}</span>
                   )}
                   <span className="flex-1" />
                   {taskImpactInGroup > 0 && (
-                    <span className="text-[13px] font-semibold flex-shrink-0" style={{ color: COLORS.good }}>
+                    <span className="text-[14px] font-semibold flex-shrink-0" style={{ color: COLORS.good }}>
                       {formatCurrencyWithLocale(taskImpactInGroup, currency)} {feeHighlightActive ? 'in highlighted rows' : 'task impact'}
                     </span>
                   )}
-                  <span className="text-[13px] flex-shrink-0" style={{ color: COLORS.textSecondary }}>{pendingInGroup} pending</span>
+                  <span className="text-[14px] flex-shrink-0" style={{ color: COLORS.textSecondary }}>{pendingInGroup} pending</span>
                   <ChevronRight size={16} style={{ color: COLORS.textMuted, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform .15s', flexShrink: 0 }} />
                 </button>
                 {FIX_IT_PACKAGES && groupId === BUCKET.HIGH_IMPACT && pendingInGroup > 0 && (
                   <button
                     type="button"
                     onClick={() => openFixIt('bucket')}
-                    className="flex-none px-[11px] py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap"
-                    style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.accent }}
+                    className="flex-none px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors whitespace-nowrap hover:!bg-[#E5484D] hover:!text-white"
+                    style={{ background: 'rgba(229, 72, 77,.14)', color: '#F2686C' }}
                   >
                     Have us fix these
                   </button>
@@ -1117,8 +1090,7 @@ export default function Tasks() {
                     // The rows loaded so far (Everything else loads a page at a time).
                     title={items.length < total ? `Selects the ${items.length} loaded rows` : undefined}
                     onClick={() => selectGroup(items)}
-                    className="flex-none px-[11px] py-1.5 rounded-lg text-xs border transition-colors whitespace-nowrap"
-                    style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}
+                    className="bb-btn-gray flex-none px-3 py-2 text-[13px] whitespace-nowrap"
                   >
                     Select group
                   </button>
@@ -1133,11 +1105,11 @@ export default function Tasks() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.03 }}
-                      className="flex gap-3.5 px-5 py-4"
+                      className="flex gap-4 px-5 py-4 transition-colors hover:bg-[#1B202A] [&:last-child]:!border-b-0"
                       style={{
-                        borderTop: `1px solid ${COLORS.border}`,
+                        borderBottom: `1px solid ${COLORS.border}`,
                         opacity: completedTasks.has(item.taskId) ? 0.55 : 1,
-                        background: selectedTaskIds.has(item.taskId) ? 'rgba(229, 72, 77,.07)' : (feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? 'rgba(247, 144, 9,.07)' : 'transparent'),
+                        ...(selectedTaskIds.has(item.taskId) ? { background: 'rgba(229, 72, 77,.07)' } : (feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { background: 'rgba(247, 144, 9,.07)' } : {})),
                         ...(feeHighlightActive && feeBreakdown.matches.has(item.taskId) ? { boxShadow: 'inset 3px 0 0 #F79009' } : {}),
                       }}
                     >
@@ -1171,29 +1143,31 @@ export default function Tasks() {
                         </button>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                        <div className="flex items-center gap-2 flex-wrap mb-2">
                           {(() => {
                             const categoryStyle = getCategoryColor(item.errorCategory);
                             return (
-                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold" style={{ background: categoryStyle.background, color: categoryStyle.color }}>
+                              <span className="px-2.5 py-1 rounded-md text-[12px] font-semibold" style={{ background: categoryStyle.background, color: categoryStyle.color }}>
                                 {item.errorCategory}
                               </span>
                             );
                           })()}
-                          <span className="text-[13px] truncate" style={{ color: COLORS.textSecondary }} title={item.product}>{item.product}</span>
-                          <span className="text-xs tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
+                          <span className="inline-flex items-center gap-2 min-w-0 max-w-full px-2.5 py-1" style={DASHED_BOX}>
+                            <span className="text-[13px] font-semibold truncate" style={{ color: COLORS.textPrimary }} title={item.product}>{item.product}</span>
+                            <span className="text-[12.5px] tabular-nums flex-shrink-0" style={{ color: COLORS.textMuted }}>{item.asin}</span>
+                          </span>
                           {feeHighlightActive && feeBreakdown.matches.has(item.taskId) && (
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0" style={{ background: 'rgba(247, 144, 9,.16)', color: '#F79009' }}>
+                            <span className="px-2.5 py-1 rounded-md text-[12px] font-semibold flex-shrink-0" style={{ background: 'rgba(247, 144, 9,.16)', color: '#F5A524' }}>
                               {feeBreakdown.matches.get(item.taskId).amount > 0
                                 ? `Fees at Risk · ${formatCurrencyWithLocale(feeBreakdown.matches.get(item.taskId).amount, currency, 2)}`
                                 : 'Fees at Risk'}
                             </span>
                           )}
                         </div>
-                        <div className="text-sm font-medium mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
+                        <div className="text-[15px] font-semibold mb-1.5 whitespace-normal break-words" style={{ color: COLORS.textPrimary }}>
                           <FormattedMessage message={item.error} errorCategory={item.errorCategory} currency={currency} />
                         </div>
-                        <div className="text-[13px] leading-5" style={{ color: COLORS.textSecondary }}>
+                        <div className="text-[14px] leading-[22px]" style={{ color: COLORS.textSecondary }}>
                           <span style={{ color: COLORS.textMuted }}>How to fix — </span>
                           <FormattedHowToSolve text={item.howToSolve} />
                         </div>
@@ -1204,8 +1178,7 @@ export default function Tasks() {
                                 type="button"
                                 onClick={() => markAuthorisedResellers(item)}
                                 disabled={resellerSaving === item.taskId}
-                                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold border disabled:opacity-50"
-                                style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}
+                                className="bb-btn-gray px-3.5 py-2 text-[13px]"
                               >
                                 {resellerSaving === item.taskId
                                   ? 'Saving…'
@@ -1213,14 +1186,14 @@ export default function Tasks() {
                               </button>
                             )}
                             {resellerNotes[item.taskId] && (
-                              <span role="status" className="text-xs" style={{ color: resellerNotes[item.taskId].ok ? COLORS.good : COLORS.watch }}>
+                              <span role="status" className="text-[13px]" style={{ color: resellerNotes[item.taskId].ok ? COLORS.good : COLORS.watch }}>
                                 {resellerNotes[item.taskId].text}
                               </span>
                             )}
                           </div>
                         )}
                         {String(item.errorType || '').startsWith('replenishment_needed') && leadTime && (
-                          <div className="mt-2 text-xs flex flex-wrap items-center gap-2" style={{ color: COLORS.textSecondary }}>
+                          <div className="mt-2 text-[13px] flex flex-wrap items-center gap-2" style={{ color: COLORS.textSecondary }}>
                             {leadTimeEditing ? (
                               <>
                                 <label htmlFor={`lead-time-${item.taskId}`}>Your lead time (days):</label>
@@ -1232,16 +1205,16 @@ export default function Tasks() {
                                   value={leadTimeInput}
                                   onChange={(e) => setLeadTimeInput(e.target.value)}
                                   placeholder={String(leadTime.defaultDays)}
-                                  className="w-20 rounded border px-2 py-0.5"
+                                  className="w-20 rounded-lg border px-2 py-1 text-[13px] focus:outline-none focus:border-[#E5484D]"
                                   style={{ borderColor: COLORS.border, background: COLORS.surfaceElevated, color: COLORS.textPrimary }}
                                 />
-                                <button type="button" onClick={saveLeadTime} className="px-2 py-0.5 rounded text-xs font-semibold" style={{ background: COLORS.accent, color: '#fff' }}>Save</button>
-                                <button type="button" onClick={() => setLeadTimeEditing(false)} className="px-2 py-0.5 rounded text-xs border" style={{ borderColor: COLORS.border, color: COLORS.textSecondary, background: 'transparent' }}>Cancel</button>
+                                <button type="button" onClick={saveLeadTime} className="px-3 py-1 rounded-lg text-[13px] font-semibold transition-colors hover:!bg-[#DC3E42]" style={{ background: COLORS.accent, color: '#fff' }}>Save</button>
+                                <button type="button" onClick={() => setLeadTimeEditing(false)} className="bb-btn-gray px-3 py-1 text-[13px]">Cancel</button>
                               </>
                             ) : (
                               <>
                                 <span>Judged on a {leadTime.days || leadTime.defaultDays}-day lead time{leadTime.days ? '' : ' (default)'} plus 14 days.</span>
-                                <button type="button" onClick={() => { setLeadTimeInput(leadTime.days ? String(leadTime.days) : ''); setLeadTimeEditing(true); setLeadTimeNote(null); }} className="underline" style={{ color: COLORS.accent, background: 'transparent' }}>
+                                <button type="button" onClick={() => { setLeadTimeInput(leadTime.days ? String(leadTime.days) : ''); setLeadTimeEditing(true); setLeadTimeNote(null); }} className="underline hover:!text-[#F2686C]" style={{ color: COLORS.accent, background: 'transparent' }}>
                                   Set your lead time
                                 </button>
                               </>
@@ -1254,40 +1227,39 @@ export default function Tasks() {
                             type="button"
                             onClick={() => markChangeAsMine(item)}
                             disabled={mineSaving === item.taskId}
-                            className="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border"
-                            style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: 'transparent' }}
+                            className="bb-btn-gray mt-2.5 px-3.5 py-2 text-[13px]"
                           >
                             {mineSaving === item.taskId ? 'Saving…' : 'I made this change'}
                           </button>
                         )}
                         {item.errorType === 'detail_page_changed' && resellerNotes[item.taskId] && (
-                          <span role="status" className="block mt-1 text-xs" style={{ color: COLORS.watch }}>{resellerNotes[item.taskId].text}</span>
+                          <span role="status" className="block mt-1 text-[13px]" style={{ color: COLORS.watch }}>{resellerNotes[item.taskId].text}</span>
                         )}
                         {item.proposedAction && !item.proposedAction.done && !completedTasks.has(item.taskId) && (
                           <button
                             type="button"
                             onClick={() => { setApproveTask(item); trackEvent('task_action_open', { type: item.proposedAction.type }); }}
-                            className="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold"
+                            className="mt-2.5 px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors hover:!bg-[#DC3E42]"
                             style={{ background: COLORS.accent, color: '#fff' }}
                           >
                             {item.proposedAction.label}…
                           </button>
                         )}
                         {item.proposedAction?.done && (
-                          <span className="mt-2.5 inline-block text-xs" style={{ color: COLORS.good }}>Changed on Amazon after your approval.</span>
+                          <span className="mt-2.5 inline-block text-[13px]" style={{ color: COLORS.good }}>Changed on Amazon after your approval.</span>
                         )}
                         {item.errorType === 'removal_confirm_receipt' && !completedTasks.has(item.taskId) && (
                           <button
                             type="button"
                             onClick={() => { setReceiptTaskId(item.taskId); trackEvent('removal_receipts_open'); }}
-                            className="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold"
+                            className="mt-2.5 px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors hover:!bg-[#DC3E42]"
                             style={{ background: COLORS.accent, color: '#fff' }}
                           >
                             Confirm what arrived
                           </button>
                         )}
                         {groupId !== BUCKET.EVERYTHING_ELSE && getGroupContext(item) && (
-                          <div className="text-[11px] mt-1.5" style={{ color: COLORS.textMuted }}>
+                          <div className="text-[12.5px] mt-1.5" style={{ color: COLORS.textMuted }}>
                             {getGroupContext(item)}
                           </div>
                         )}
@@ -1295,7 +1267,7 @@ export default function Tasks() {
                       <div className="flex-none text-right flex flex-col items-end gap-1.5">
                         {PRIORITY_BADGE[item.priorityLevel] && (
                           <span
-                            className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
+                            className="inline-block text-[12px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap"
                             title={PRIORITY_BADGE[item.priorityLevel].title}
                             style={{ background: PRIORITY_BADGE[item.priorityLevel].bg, color: PRIORITY_BADGE[item.priorityLevel].fg }}
                           >
@@ -1304,22 +1276,22 @@ export default function Tasks() {
                         )}
                         {item.amount > 0 && (
                           <div className="text-right">
-                            <span className="block text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: COLORS.good }}>
+                            <span className="block text-[15px] font-bold tabular-nums whitespace-nowrap" style={{ color: COLORS.good }}>
                               {formatCurrencyWithLocale(item.amount, currency)}{item.amountIsEstimated ? '*' : ''}
                             </span>
-                            <span className="block text-[10px] uppercase tracking-wide whitespace-nowrap" style={{ color: COLORS.textMuted }}>
+                            <span className="block text-[11px] uppercase tracking-wide whitespace-nowrap" style={{ color: COLORS.textMuted }}>
                               {moneyKindLabel(item)}
                             </span>
                           </div>
                         )}
                         {formatEffort(item.effortMinutes) && (
-                          <span className="text-[11px] whitespace-nowrap" style={{ color: COLORS.textMuted }}>
+                          <span className="text-[12.5px] whitespace-nowrap" style={{ color: COLORS.textMuted }}>
                             {formatEffort(item.effortMinutes)}
                           </span>
                         )}
                         {item.fixIt?.state === 'with_team' && !completedTasks.has(item.taskId) && (
                           <span
-                            className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
+                            className="inline-block text-[12px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap"
                             title="Part of your Fix it package: the eStore Factory team is working on this."
                             style={{ background: 'rgba(229, 72, 77,.14)', color: COLORS.accent }}
                           >
@@ -1328,7 +1300,7 @@ export default function Tasks() {
                         )}
                         {item.fixIt?.state === 'done_by_team' && completedTasks.has(item.taskId) && (
                           <span
-                            className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
+                            className="inline-block text-[12px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap"
                             title="Fixed by the eStore Factory team as part of your Fix it package."
                             style={{ background: 'rgba(18, 183, 106,.14)', color: COLORS.good }}
                           >
@@ -1336,7 +1308,7 @@ export default function Tasks() {
                           </span>
                         )}
                         <span
-                          className="inline-block text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap"
+                          className="inline-block text-[12px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap"
                           title={statusTitle(item)}
                           style={completedTasks.has(item.taskId)
                             ? { background: 'rgba(18, 183, 106,.14)', color: COLORS.good }
@@ -1349,28 +1321,27 @@ export default function Tasks() {
                   ))}
 
                   {items.length === 0 && total === 0 && (
-                    <div className="px-5 py-[22px] text-[13px]" style={{ borderTop: `1px solid ${COLORS.border}`, color: COLORS.textMuted }}>
+                    <div className="px-5 py-6 text-[14px] text-center" style={{ color: COLORS.textMuted }}>
                       Nothing in this group matches the current filters.
                     </div>
                   )}
                   {items.length < Math.min(total, displayLimit) && page.rowsLoading && (
-                    <div className="px-5 py-[14px] text-[13px]" style={{ borderTop: `1px solid ${COLORS.border}`, color: COLORS.textMuted }}>
-                      Loading tasks…
+                    <div className="px-5 py-4 text-[14px] flex items-center gap-2" style={{ color: COLORS.textMuted }}>
+                      <RefreshCw size={14} className="animate-spin" /> Loading tasks…
                     </div>
                   )}
 
                   {remaining > 0 && (
-                    <div className="flex items-center gap-3.5 px-5 py-[13px]" style={{ borderTop: `1px solid ${COLORS.border}` }}>
+                    <div className="flex items-center gap-3.5 px-5 py-4">
                       <button
                         type="button"
                         disabled={page.rowsLoading}
                         onClick={() => showMoreInGroup(groupId)}
-                        className="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors"
-                        style={{ borderColor: COLORS.border, color: COLORS.textPrimary, background: COLORS.bgBase }}
+                        className="bb-btn-gray px-4 py-2 text-[13px]"
                       >
                         Show {Math.min(GROUP_PAGE_SIZE, remaining)} more
                       </button>
-                      <span className="text-xs" style={{ color: COLORS.textMuted }}>{remaining.toLocaleString()} more not shown.</span>
+                      <span className="text-[13px]" style={{ color: COLORS.textMuted }}>{remaining.toLocaleString()} more not shown.</span>
                     </div>
                   )}
                 </div>
@@ -1380,10 +1351,10 @@ export default function Tasks() {
         })}
 
         {matchedCount === 0 && (
-          <div className="rounded-2xl border py-12 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
+          <div className="rounded-[0.85rem] border py-12 text-center" style={{ borderColor: COLORS.border, background: COLORS.surface }}>
             <AlertTriangle className="w-6 h-6 mx-auto mb-2" style={{ color: COLORS.textMuted }} />
-            <h3 className="text-[15px] font-semibold mb-1" style={{ color: COLORS.textPrimary }}>No tasks found</h3>
-            <p className="text-sm" style={{ color: COLORS.textSecondary }}>
+            <h3 className="text-[18px] font-bold mb-1" style={{ color: COLORS.textPrimary }}>No tasks found</h3>
+            <p className="m-0 text-[14px]" style={{ color: COLORS.textSecondary }}>
               {searchQuery || filterCategory !== 'all'
                 ? 'Try adjusting your search or filter criteria.'
                 : 'No issues detected in your account.'}
@@ -1395,24 +1366,22 @@ export default function Tasks() {
       {/* Sticky batch-action bar */}
       {selectedTaskIds.size > 0 && (
         <div
-          className="sticky bottom-[18px] z-20 mt-3 flex items-center gap-4 px-[18px] py-[13px] rounded-xl border shadow-2xl"
+          className="sticky bottom-[18px] z-20 mt-3 flex items-center gap-3 px-[18px] py-[13px] rounded-[0.85rem] border shadow-2xl"
           style={{ borderColor: COLORS.borderStrong, background: COLORS.surfaceElevated }}
         >
-          <span className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>{selectedTaskIds.size} selected</span>
+          <span className="text-[14px] font-semibold" style={{ color: COLORS.textPrimary }}>{selectedTaskIds.size} selected</span>
           <span className="flex-1" />
           <button
             type="button"
             onClick={clearSelection}
-            className="px-3 py-2 rounded-lg text-[13px] border transition-colors"
-            style={{ borderColor: COLORS.borderStrong, color: COLORS.textSecondary, background: 'transparent' }}
+            className="bb-btn-gray px-3.5 py-2 text-[13px]"
           >
             Clear
           </button>
           <button
             type="button"
             onClick={exportSelectedToCSV}
-            className="px-3 py-2 rounded-lg text-[13px] border transition-colors"
-            style={{ borderColor: COLORS.borderStrong, color: COLORS.textPrimary, background: 'transparent' }}
+            className="bb-btn-gray px-3.5 py-2 text-[13px]"
           >
             Export selected
           </button>
@@ -1423,8 +1392,8 @@ export default function Tasks() {
               <button
                 type="button"
                 onClick={() => { setBulkApproveTasks(approvable); trackEvent('task_action_bulk_open', { count: approvable.length }); }}
-                className="px-3 py-2 rounded-lg text-[13px] border transition-colors"
-                style={{ borderColor: COLORS.accent, color: COLORS.textPrimary, background: 'transparent' }}
+                className="px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-colors hover:!bg-[rgba(229,72,77,0.14)]"
+                style={{ borderColor: COLORS.accent, color: '#F2686C', background: 'transparent' }}
               >
                 Approve {approvable.length} change{approvable.length === 1 ? '' : 's'}…
               </button>
@@ -1433,7 +1402,7 @@ export default function Tasks() {
           <button
             type="button"
             onClick={markSelectedComplete}
-            className="px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors"
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors hover:!bg-[#DC3E42]"
             style={{ background: COLORS.accent, color: '#fff' }}
           >
             Mark complete

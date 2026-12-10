@@ -11,6 +11,7 @@ import axiosInstance from '../../config/axios.config.js';
 import { fetchProductsWithIssues, fetchIssuesSummary } from '../../redux/slices/PageDataSlice.js';
 import { classifyBuyBoxIssue } from '../../utils/buyBoxIssue.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
+import { TabPills } from '../../Components/Shared/index.js';
 
 // Helper function to format messages with important details highlighted on separate line
 const formatMessageWithHighlight = (message) => {
@@ -70,7 +71,7 @@ const FormattedMessage = ({ message }) => {
       {highlightedText && (
         <>
           <br />
-          <strong className="text-gray-100 mt-1 block">{highlightedText}</strong>
+          <strong className="text-[#F8FAFC] mt-1 block">{highlightedText}</strong>
         </>
       )}
     </>
@@ -553,8 +554,8 @@ const RankingIssuesTable = ({ product }) => {
     if (errors.length === 0) {
         return (
             <div className="text-center py-6">
-                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mb-3 mx-auto border border-green-500/30">
-                    <Star className="w-6 h-6 text-green-400" />
+                <div className="w-12 h-12 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-3 mx-auto border border-[rgba(18,183,106,0.35)]">
+                    <Star className="w-6 h-6 text-[#12B76A]" />
                 </div>
                 <p className="text-sm font-semibold text-gray-100 mb-1">No ranking issues found</p>
                 <p className="text-xs text-gray-400">This product's ranking optimization is on track!</p>
@@ -564,17 +565,17 @@ const RankingIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#2E3542]">
-                <div className="flex items-center justify-between px-2 py-2 border-b border-[#2E3542] bg-[#0E1116]">
-                    <p className="text-xs font-semibold text-gray-300">Ranking Issues</p>
+            <div className="w-full rounded-lg border border-[#2E3542] overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-dashed border-[#3A4352] bg-[#1B202A]">
+                    <p className="m-0 text-[14px] font-semibold text-[#D5DAE1]">Ranking Issues</p>
                     {allIssuesFixed ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-[11px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                             <CheckCircle className="w-3 h-3" />
                             Applied
                         </span>
                     ) : (
                         <button
-                            className="inline-flex items-center px-3 py-1.5 rounded text-[11px] font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={handleOpenFixModalForFirstIssue}
                             disabled={errors.length === 0}
                         >
@@ -582,32 +583,32 @@ const RankingIssuesTable = ({ product }) => {
                         </button>
                     )}
                 </div>
-                <table className="w-full table-fixed bg-[#151922]">
+                <table className="bb-table w-full table-fixed">
                     <thead>
-                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
+                        <tr>
+                            <th className="text-left w-1/4">Issue Type</th>
+                            <th className="text-left w-2/5">Description</th>
+                            <th className="text-left w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2E3542]">
+                    <tbody>
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
-                                <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">
+                            <tr key={idx}>
+                                <td className="font-semibold text-[#F8FAFC] align-top break-words leading-relaxed">
                                     <div className="flex items-center gap-1.5">
                                         <span>{error.issueHeading}</span>
                                         {error.isFixed && (
-                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-[rgba(18,183,106,0.14)] text-[#12B76A] border border-[rgba(18,183,106,0.35)]">
                                                 <CheckCircle className="w-2.5 h-2.5" />
                                                 Fixed
                                             </span>
                                         )}
                                     </div>
                                 </td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
                                 </td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">
                                     {error.solution}
                                 </td>
                             </tr>
@@ -618,7 +619,7 @@ const RankingIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bg-blue-500 text-white px-4 py-1.5 rounded text-xs hover:bg-blue-600 transition-all"
+                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -636,7 +637,7 @@ const RankingIssuesTable = ({ product }) => {
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="bg-[#0E1116] border border-[#2E3542] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl relative"
+                            className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] w-full max-w-lg mx-2 p-5 shadow-xl relative"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -647,7 +648,7 @@ const RankingIssuesTable = ({ product }) => {
                             >
                                 <div className="flex items-center justify-between mb-3">
                                     <div>
-                                        <h2 className="text-sm font-bold text-gray-100">Fix Ranking Issues</h2>
+                                        <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
                                         <p className="text-xs text-gray-400 mt-0.5">
                                             ASIN: <span className="font-mono">{product.asin}</span>
                                             {product.sku && (
@@ -674,7 +675,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <input
                                             type="text"
-                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D]"
                                             placeholder="Enter optimized product title"
                                             value={fixForm.title}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, title: e.target.value }))}
@@ -694,7 +695,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <textarea
                                             rows={4}
-                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y"
                                             placeholder="Enter optimized product description"
                                             value={fixForm.description}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -718,7 +719,7 @@ const RankingIssuesTable = ({ product }) => {
                                                     <span className="text-gray-500 text-xs mt-2 shrink-0">{idx + 1}.</span>
                                                     <textarea
                                                         rows={2}
-                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y min-h-[60px]"
+                                                        className="flex-1 px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y min-h-[60px]"
                                                         placeholder={`Bullet point ${idx + 1}`}
                                                         value={bullet}
                                                         onChange={(e) => setFixForm(prev => ({
@@ -730,7 +731,7 @@ const RankingIssuesTable = ({ product }) => {
                                             ))}
                                             <button
                                                 type="button"
-                                                className="text-xs text-blue-400 hover:text-blue-300 font-medium"
+                                                className="text-xs text-[#F2686C] hover:text-[#E5484D] font-medium"
                                                 onClick={() => setFixForm(prev => ({
                                                     ...prev,
                                                     bulletpoints: [...(Array.isArray(prev.bulletpoints) ? prev.bulletpoints : [prev.bulletpoints || '']), '']
@@ -754,7 +755,7 @@ const RankingIssuesTable = ({ product }) => {
                                         </label>
                                         <textarea
                                             rows={4}
-                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] resize-y"
                                             placeholder="Enter backend search keywords (comma or newline separated)"
                                             value={fixForm.backendKeywords ?? ''}
                                             onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}
@@ -775,7 +776,7 @@ const RankingIssuesTable = ({ product }) => {
                                 <div className="flex justify-end gap-2 pt-2">
                                     <button
                                         type="button"
-                                        className="px-3 py-1.5 text-xs rounded border border-[#2E3542] text-gray-300 hover:bg-[#1B202A] disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
                                         onClick={handleCloseFixModal}
                                         disabled={applyLoading || generateTitleLoading}
                                     >
@@ -783,7 +784,7 @@ const RankingIssuesTable = ({ product }) => {
                                     </button>
                                     <button
                                         type="button"
-                                        className="px-3 py-1.5 text-xs rounded bg-purple-500 text-white hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
                                         onClick={handleGenerateAll}
                                         disabled={generateTitleLoading || applyLoading}
                                     >
@@ -791,7 +792,7 @@ const RankingIssuesTable = ({ product }) => {
                                     </button>
                                     <button
                                         type="submit"
-                                        className="px-3 py-1.5 text-xs rounded bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3.5 py-1.5 text-[13px] font-semibold rounded-lg bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         disabled={applyLoading || generateTitleLoading}
                                     >
                                         {applyLoading ? 'Applying…' : 'Apply changes'}
@@ -844,10 +845,10 @@ const RankingIssuesTable = ({ product }) => {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-green-500/30 bg-[#151922]"
+                        className="fixed top-4 right-4 z-[60] p-3 rounded-lg shadow-lg max-w-sm border border-[rgba(18,183,106,0.35)] bg-[#151922]"
                     >
                         <div className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 shrink-0 text-green-400" />
+                            <CheckCircle className="w-5 h-5 shrink-0 text-[#12B76A]" />
                             <p className="text-sm text-gray-100">
                                 {applySuccessMessage}
                             </p>
@@ -918,8 +919,8 @@ const ConversionIssuesTable = ({ product }) => {
     if (errors.length === 0) {
         return (
             <div className="text-center py-6">
-                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mb-3 mx-auto border border-green-500/30">
-                    <Star className="w-6 h-6 text-green-400" />
+                <div className="w-12 h-12 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-3 mx-auto border border-[rgba(18,183,106,0.35)]">
+                    <Star className="w-6 h-6 text-[#12B76A]" />
                 </div>
                 <p className="text-sm font-semibold text-gray-100 mb-1">No conversion issues found</p>
                 <p className="text-xs text-gray-400">This product's conversion optimization looks great!</p>
@@ -929,23 +930,23 @@ const ConversionIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#2E3542]">
-                <table className="w-full table-fixed bg-[#151922]">
+            <div className="w-full rounded-lg border border-[#2E3542] overflow-hidden">
+                <table className="bb-table w-full table-fixed">
                     <thead>
-                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
+                        <tr>
+                            <th className="text-left w-1/4">Issue Type</th>
+                            <th className="text-left w-2/5">Description</th>
+                            <th className="text-left w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2E3542]">
+                    <tbody>
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
-                                <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
+                            <tr key={idx}>
+                                <td className="font-semibold text-[#F8FAFC] align-top break-words leading-relaxed">{error.issueHeading}</td>
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
                                 </td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">{error.solution}</td>
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">{error.solution}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -954,7 +955,7 @@ const ConversionIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bg-blue-500 text-white px-4 py-1.5 rounded text-xs hover:bg-blue-600 transition-all"
+                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -1046,8 +1047,8 @@ const InventoryIssuesTable = ({ product }) => {
     if (errors.length === 0) {
         return (
             <div className="text-center py-6">
-                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mb-3 mx-auto border border-green-500/30">
-                    <Star className="w-6 h-6 text-green-400" />
+                <div className="w-12 h-12 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-3 mx-auto border border-[rgba(18,183,106,0.35)]">
+                    <Star className="w-6 h-6 text-[#12B76A]" />
                 </div>
                 <p className="text-sm font-semibold text-gray-100 mb-1">No inventory issues found</p>
                 <p className="text-xs text-gray-400">Your inventory management is working perfectly!</p>
@@ -1057,29 +1058,29 @@ const InventoryIssuesTable = ({ product }) => {
     
     return (
         <div>
-            <div className="w-full rounded border border-[#2E3542]">
-                <table className="w-full table-fixed bg-[#151922]">
+            <div className="w-full rounded-lg border border-[#2E3542] overflow-hidden">
+                <table className="bb-table w-full table-fixed">
                     <thead>
-                        <tr className="bg-[#1B202A] border-b border-[#2E3542]">
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Type</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/5">Description</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/3">How to Solve</th>
+                        <tr>
+                            <th className="text-left w-1/4">Issue Type</th>
+                            <th className="text-left w-2/5">Description</th>
+                            <th className="text-left w-1/3">How to Solve</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2E3542]">
+                    <tbody>
                         {displayedErrors.map((error, idx) => (
-                            <tr key={idx} className="border-b border-[#2E3542] min-h-[60px]">
-                                <td className="px-2 py-2 text-xs font-medium text-gray-100 align-top break-words leading-relaxed">{error.issueHeading}</td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">
+                            <tr key={idx}>
+                                <td className="font-semibold text-[#F8FAFC] align-top break-words leading-relaxed">{error.issueHeading}</td>
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">
                                     <FormattedMessage message={error.message} />
                                     {error.recommendedReplenishmentQty !== null && error.recommendedReplenishmentQty !== undefined && error.recommendedReplenishmentQty > 0 && (
                                         <>
                                             <br />
-                                            <strong className="text-gray-100 mt-1 block">Recommended Restock Quantity: {error.recommendedReplenishmentQty} units</strong>
+                                            <strong className="text-[#F8FAFC] mt-1 block">Recommended Restock Quantity: {error.recommendedReplenishmentQty} units</strong>
                                         </>
                                     )}
                                 </td>
-                                <td className="px-2 py-2 text-xs text-gray-300 align-top break-words leading-relaxed">{error.solution}</td>
+                                <td className="text-[#D5DAE1] align-top break-words leading-relaxed">{error.solution}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -1088,7 +1089,7 @@ const InventoryIssuesTable = ({ product }) => {
             {hasMore && (
                 <div className="mt-2 text-center">
                     <button
-                        className="bg-blue-500 text-white px-4 py-1.5 rounded text-xs hover:bg-blue-600 transition-all"
+                        className="bb-btn-gray px-4 py-1.5 text-[13px]"
                         onClick={() => setPage((prev) => prev + 1)}
                     >
                         View More Issues
@@ -1122,9 +1123,9 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     let colorClass = 'text-gray-400';
     if (!isNeutral) {
         if (positiveIsGood) {
-            colorClass = isPositive ? 'text-green-400' : 'text-red-400';
+            colorClass = isPositive ? 'text-[#12B76A]' : 'text-[#F2686C]';
         } else {
-            colorClass = isPositive ? 'text-red-400' : 'text-green-400';
+            colorClass = isPositive ? 'text-[#F2686C]' : 'text-[#12B76A]';
         }
     }
     
@@ -1517,10 +1518,10 @@ const IssuesByProduct = () => {
                     <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
                         <div className='flex items-center gap-2'>
                             <div>
-                                <h1 className='text-lg font-bold text-gray-100'>Issues By Product</h1>
-                                <p className='text-xs text-gray-400 mt-0.5'>Detailed analysis of issues for individual products in your catalog</p>
+                                <h1 className='m-0 text-[1.3rem] font-bold text-[#F8FAFC]'>Issues By Product</h1>
+                                <p className='m-0 text-[14px] text-[#9AA4B2] mt-0.5'>Detailed analysis of issues for individual products in your catalog</p>
                             </div>
-                            <div className='hidden sm:flex items-center gap-1 px-2 py-0.5 bg-orange-500/20 text-orange-400 rounded text-xs font-medium border border-orange-500/30'>
+                            <div className='hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[rgba(245,165,36,0.14)] text-[#F5A524] rounded-md text-[12px] font-semibold border border-[rgba(245,165,36,0.35)]'>
                                 <AlertTriangle className='w-3 h-3' />
                                 Product Analysis
                             </div>
@@ -1538,34 +1539,34 @@ const IssuesByProduct = () => {
                 <IssuesByProductPageSkeleton />
             ) : !products || products.length === 0 ? (
                 <motion.div 
-                    className="bg-[#151922] rounded border border-[#2E3542] p-4 text-center"
+                    className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-6 text-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                 >
-                    <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mb-3 mx-auto border border-green-500/30">
-                        <Star className="w-6 h-6 text-green-400" />
+                    <div className="w-12 h-12 bg-[rgba(18,183,106,0.14)] rounded-full flex items-center justify-center mb-3 mx-auto border border-[rgba(18,183,106,0.35)]">
+                        <Star className="w-6 h-6 text-[#12B76A]" />
                     </div>
-                    <h1 data-keep-title className="text-lg font-bold text-gray-100 mb-1">No Product Issues Found</h1>
-                    <p className="text-xs text-gray-400">Excellent! All your products are performing optimally without any detected issues.</p>
+                    <h1 data-keep-title className="m-0 text-[1.3rem] font-bold text-[#F8FAFC] mb-1">No Product Issues Found</h1>
+                    <p className="m-0 text-[0.95rem] text-[#6F7887]">Excellent! All your products are performing optimally without any detected issues.</p>
                 </motion.div>
             ) : (
                 <div className="space-y-2">
                     {/* Enhanced Banner Section with margins */}
                     <div className="mx-1">
-                        <div className="bg-[#151922] border border-[#2E3542] rounded p-2 relative overflow-hidden">
+                        <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] p-2 relative overflow-hidden">
                             <div className="relative z-10 px-2 py-2">
                                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2 mb-1">
-                                            <Box className="w-4 h-4 text-blue-400" />
-                                            <h1 data-keep-title className="text-lg font-bold text-gray-100">
+                                            <Box className="w-5 h-5 text-[#F2686C]" />
+                                            <h1 data-keep-title className="m-0 text-[1.3rem] font-bold text-[#F8FAFC]">
                                                 Issues by Product
                                             </h1>
                                         </div>
-                                        <p className="text-xs text-gray-400">Detailed issue analysis for individual products</p>
+                                        <p className="m-0 text-[0.95rem] text-[#6F7887]">Detailed issue analysis for individual products</p>
                                         {stats.totalProducts > 0 && (
-                                            <div className="flex items-center gap-1 text-xs text-orange-400 mt-2">
+                                            <div className="flex items-center gap-1 text-[13px] text-[#F5A524] mt-2">
                                                 <AlertTriangle className="w-3 h-3" />
                                                 <span>{stats.totalProducts} products need attention</span>
                                             </div>
@@ -1574,14 +1575,14 @@ const IssuesByProduct = () => {
                                     
                                     {/* Stats Cards */}
                                     <div className="grid grid-cols-2 gap-2">
-                                        <div className="bg-[#1B202A] border border-[#2E3542] rounded p-2 text-center">
-                                            <div className="text-lg font-bold text-gray-100 mb-0.5">{stats.totalProducts}</div>
-                                            <div className="text-xs text-gray-400">Products with Issues</div>
+                                        <div className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-4 py-3 text-center">
+                                            <div className="text-[1.6rem] leading-none font-bold text-[#F8FAFC] mb-1">{stats.totalProducts}</div>
+                                            <div className="text-[14px] text-[#9AA4B2]">Products with Issues</div>
                                         </div>
-                                        <div className="bg-[#1B202A] border border-[#2E3542] rounded p-2 text-center">
-                                            <div className="text-lg font-bold text-orange-400 mb-0.5">{stats.totalIssues}</div>
-                                            <div className="text-xs text-gray-400">Total Issues</div>
-                                            <div className="text-xs text-gray-500 mt-0.5">(Ranking + Conversion + Inventory)</div>
+                                        <div className="bg-[#1B202A] border border-dashed border-[#3A4352] rounded-lg px-4 py-3 text-center">
+                                            <div className="text-[1.6rem] leading-none font-bold text-[#F5A524] mb-1">{stats.totalIssues}</div>
+                                            <div className="text-[14px] text-[#9AA4B2]">Total Issues</div>
+                                            <div className="text-[13px] text-[#6F7887] mt-0.5">(Ranking + Conversion + Inventory)</div>
                                         </div>
                                     </div>
                                 </div>
@@ -1590,9 +1591,9 @@ const IssuesByProduct = () => {
                     </div>
 
                     {/* Product count */}
-                    <div className="bg-[#151922] border border-[#2E3542] rounded p-2">
-                        <div className="px-2 py-1.5 text-xs text-gray-400">
-                            Showing <span className="font-semibold text-blue-400">{products.length}</span> of <span className="font-semibold text-gray-300">{total}</span> products
+                    <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] p-2">
+                        <div className="px-2 py-1.5 text-[14px] font-semibold text-[#9AA4B2]">
+                            Showing <span className="font-semibold text-[#F2686C]">{products.length}</span> of <span className="font-semibold text-[#D5DAE1]">{total}</span> products
                         </div>
                     </div>
 
@@ -1600,7 +1601,7 @@ const IssuesByProduct = () => {
                     <div className="space-y-6">
                 {products.length === 0 ? (
                     <motion.div 
-                        className="bg-[#151922] rounded border border-[#2E3542] p-4 text-center"
+                        className="bg-[#151922] rounded-[0.85rem] border border-dashed border-[#3A4352] p-6 text-center"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
@@ -1628,7 +1629,7 @@ const IssuesByProduct = () => {
                                 return (
                                     <motion.div 
                                         key={product.asin} 
-                                        className="bg-[#151922] rounded border border-[#2E3542] transition-all duration-300"
+                                        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] hover:border-[#3A4352] transition-all duration-300 overflow-hidden"
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{
@@ -1638,59 +1639,59 @@ const IssuesByProduct = () => {
                                         }}
                                     >
                                         {/* Enhanced Product Header */}
-                                        <div className="p-2 border-b border-[#2E3542]">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center space-x-2">
+                                        <div className="p-4 border-b border-dashed border-[#3A4352]">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div className="bb-prod flex items-center min-w-0 flex-1 !bg-[#1B202A]">
                                                     <div className="relative">
                                                         {product.MainImage ? (
                                                             <LazyLoadImage
                                                                 src={product.MainImage}
                                                                 alt="Product"
-                                                                className="w-12 h-12 rounded object-cover"
+                                                                className="w-[60px] h-[60px] rounded-[0.475rem] object-cover"
                                                                 effect="blur"
                                                             />
                                                         ) : (
-                                                            <div className="w-12 h-12 rounded bg-[#1B202A] border border-[#2E3542] flex items-center justify-center text-gray-500">
+                                                            <div className="w-[60px] h-[60px] rounded-[0.475rem] bg-[#242A35] border border-[#2E3542] flex items-center justify-center text-[#6F7887]">
                                                                 <ImageOff className="w-6 h-6" />
                                                             </div>
                                                         )}
-                                                        <div className={`absolute -top-1 -right-1 w-4 h-4 ${priority.color} rounded-full flex items-center justify-center`}>
-                                                            <span className="text-white text-xs font-bold">{totalIssues}</span>
+                                                        <div className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 ${priority.color} rounded-full flex items-center justify-center`}>
+                                                            <span className="text-white text-[11px] font-bold">{totalIssues}</span>
                                                         </div>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
-                                                        <h3 className="font-bold text-sm mb-1 text-gray-100 break-words">
+                                                        <h3 className="m-0 font-bold text-[14px] mb-1 text-[#F8FAFC] break-words">
                                                             {product.name}
                                                         </h3>
-                                                        <div className="flex flex-wrap gap-2 text-xs text-gray-400">
+                                                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-[#9AA4B2]">
                                                             <span className="flex items-center gap-0.5">
-                                                                <span className="font-medium">ASIN:</span> {product.asin}
+                                                                <b className="font-semibold text-[#D5DAE1]">ASIN:</b> <span className="text-[#E5484D]">{product.asin}</span>
                                                             </span>
                                                             <span className="flex items-center gap-0.5">
-                                                                <span className="font-medium">SKU:</span> {product.sku}
+                                                                <b className="font-semibold text-[#D5DAE1]">SKU:</b> <span className="text-[#E5484D]">{product.sku}</span>
                                                             </span>
                                                             <span className="flex items-center gap-0.5">
-                                                                <span className="font-medium">Price:</span> {formatCurrencyWithLocale(product.price || 0, currency)}
+                                                                <b className="font-semibold text-[#D5DAE1]">Price:</b> {formatCurrencyWithLocale(product.price || 0, currency)}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center gap-2 mt-1.5">
-                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold ${
-                                                                priority.level === 'high' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                                                                priority.level === 'medium' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
-                                                                'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold ${
+                                                                priority.level === 'high' ? 'bg-[rgba(229,72,77,0.14)] text-[#F2686C] border border-[rgba(229,72,77,0.35)]' :
+                                                                priority.level === 'medium' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
+                                                                'bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border border-[rgba(46,144,250,0.35)]'
                                                             }`}>
                                                                 {priority.label} Priority
                                                             </span>
-                                                            <span className="text-xs text-gray-500">
+                                                            <span className="text-[13px] text-[#6F7887]">
                                                                 {totalIssues} {totalIssues === 1 ? 'issue' : 'issues'} found
                                                             </span>
                                                             {/* Recommendation Badge */}
                                                             {product.primaryRecommendation && (
-                                                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold ${
+                                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold ${
                                                                     product.primaryRecommendation.type === 'add_ppc' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
-                                                                    product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' :
-                                                                    product.primaryRecommendation.type === 'fix_listing' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
-                                                                    product.primaryRecommendation.type === 'optimize_keywords' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                                                                    product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
+                                                                    product.primaryRecommendation.type === 'fix_listing' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
+                                                                    product.primaryRecommendation.type === 'optimize_keywords' ? 'bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border border-[rgba(46,144,250,0.35)]' :
                                                                     'bg-gray-500/20 text-gray-400 border border-gray-500/30'
                                                                 }`}>
                                                                     {product.primaryRecommendation.shortLabel}
@@ -1703,9 +1704,9 @@ const IssuesByProduct = () => {
                                                 {/* Performance Metrics Strip */}
                                                 <div className="flex items-center gap-3">
                                                     {product.performance && (
-                                                        <div className="hidden lg:flex items-center gap-2 text-xs">
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                                <span className="text-gray-400">Sessions</span>
+                                                        <div className="hidden lg:flex items-center gap-2 text-[13px]">
+                                                            <div className="flex flex-col items-center px-3 py-1.5 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
+                                                                <span className="text-[#9AA4B2]">Sessions</span>
                                                                 <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                                 {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
                                                                     <ChangeIndicator 
@@ -1714,9 +1715,9 @@ const IssuesByProduct = () => {
                                                                     />
                                                                 )}
                                                             </div>
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                                <span className="text-gray-400">Conv %</span>
-                                                                <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-green-400' : product.performance.conversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                            <div className="flex flex-col items-center px-3 py-1.5 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
+                                                                <span className="text-[#9AA4B2]">Conv %</span>
+                                                                <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-[#12B76A]' : product.performance.conversionRate >= 5 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
                                                                     {product.performance.conversionRate?.toFixed(1) || 0}%
                                                                 </span>
                                                                 {product.comparison?.hasComparison && product.comparison?.changes?.conversionRate && (
@@ -1726,8 +1727,8 @@ const IssuesByProduct = () => {
                                                                     />
                                                                 )}
                                                             </div>
-                                                            <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                                <span className="text-gray-400">Sales</span>
+                                                            <div className="flex flex-col items-center px-3 py-1.5 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
+                                                                <span className="text-[#9AA4B2]">Sales</span>
                                                                 <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                                 {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
                                                                     <ChangeIndicator 
@@ -1737,9 +1738,9 @@ const IssuesByProduct = () => {
                                                                 )}
                                                             </div>
                                                             {product.performance.hasPPC && (
-                                                                <div className="flex flex-col items-center px-2 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
-                                                                    <span className="text-gray-400">ACOS</span>
-                                                                    <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-green-400' : product.performance.acos <= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                                <div className="flex flex-col items-center px-3 py-1.5 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
+                                                                    <span className="text-[#9AA4B2]">ACOS</span>
+                                                                    <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-[#12B76A]' : product.performance.acos <= 50 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
                                                                         {product.performance.acos?.toFixed(1) || 0}%
                                                                     </span>
                                                                     {product.comparison?.hasComparison && product.comparison?.changes?.acos && (
@@ -1755,10 +1756,10 @@ const IssuesByProduct = () => {
                                                         </div>
                                                     )}
                                                     <button 
-                                                        className="px-3 py-1.5 bg-blue-500 text-white rounded text-xs hover:bg-blue-600 transition-all flex items-center gap-1"
+                                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px] flex items-center gap-1.5"
                                                         onClick={() => viewProductDetails(product.asin)}
                                                     >
-                                                        <Eye className="w-3 h-3" />
+                                                        <Eye className="w-3.5 h-3.5" />
                                                         View Details
                                                     </button>
                                                 </div>
@@ -1770,7 +1771,7 @@ const IssuesByProduct = () => {
                                             <div className="lg:hidden border-b border-[#2E3542] p-2 bg-[#151922]">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="grid grid-cols-4 gap-2 flex-1 text-xs">
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
                                                             <span className="text-gray-400 text-[10px]">Sessions</span>
                                                             <span className="font-semibold text-gray-100">{product.performance.sessions?.toLocaleString() || 0}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sessions && (
@@ -1780,9 +1781,9 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
                                                             <span className="text-gray-400 text-[10px]">Conv %</span>
-                                                            <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-green-400' : product.performance.conversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                            <span className={`font-semibold ${product.performance.conversionRate >= 10 ? 'text-[#12B76A]' : product.performance.conversionRate >= 5 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
                                                                 {product.performance.conversionRate?.toFixed(1) || 0}%
                                                             </span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.conversionRate && (
@@ -1792,7 +1793,7 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
                                                             <span className="text-gray-400 text-[10px]">Sales</span>
                                                             <span className="font-semibold text-gray-100">{formatCurrencyWithLocale(product.performance.sales || 0, currency)}</span>
                                                             {product.comparison?.hasComparison && product.comparison?.changes?.sales && (
@@ -1802,11 +1803,11 @@ const IssuesByProduct = () => {
                                                                 />
                                                             )}
                                                         </div>
-                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded border border-[#2E3542]">
+                                                        <div className="flex flex-col items-center px-1.5 py-1 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352]">
                                                             <span className="text-gray-400 text-[10px]">{product.performance.hasPPC ? 'ACOS' : 'PPC'}</span>
                                                             {product.performance.hasPPC ? (
                                                                 <>
-                                                                    <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-green-400' : product.performance.acos <= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                                    <span className={`font-semibold ${product.performance.acos <= 30 ? 'text-[#12B76A]' : product.performance.acos <= 50 ? 'text-[#F5A524]' : 'text-[#F2686C]'}`}>
                                                                         {product.performance.acos?.toFixed(1) || 0}%
                                                                     </span>
                                                                     {product.comparison?.hasComparison && product.comparison?.changes?.acos && (
@@ -1826,9 +1827,9 @@ const IssuesByProduct = () => {
                                                     {product.primaryRecommendation && (
                                                         <div className={`px-2 py-1 rounded text-[10px] font-semibold whitespace-nowrap ${
                                                             product.primaryRecommendation.type === 'add_ppc' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
-                                                            product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' :
-                                                            product.primaryRecommendation.type === 'fix_listing' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
-                                                            product.primaryRecommendation.type === 'optimize_keywords' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                                                            product.primaryRecommendation.type === 'reduce_ppc' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
+                                                            product.primaryRecommendation.type === 'fix_listing' ? 'bg-[rgba(245,165,36,0.14)] text-[#F5A524] border border-[rgba(245,165,36,0.35)]' :
+                                                            product.primaryRecommendation.type === 'optimize_keywords' ? 'bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border border-[rgba(46,144,250,0.35)]' :
                                                             'bg-gray-500/20 text-gray-400 border border-gray-500/30'
                                                         }`}>
                                                             {product.primaryRecommendation.shortLabel}
@@ -1838,69 +1839,22 @@ const IssuesByProduct = () => {
                                             </div>
                                         )}
                                         
-                                        {/* Enhanced Product Tabs */}
-                                        <div className="flex border-b border-[#2E3542]">
-                                            <button
-                                                className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
-                                                    activeTab === 'ranking'
-                                                        ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
-                                                }`}
-                                                onClick={() => setActiveTab(product.asin, 'ranking')}
-                                            >
-                                                <div className="flex items-center justify-center gap-1">
-                                                    <TrendingUp className="w-3 h-3" />
-                                                    <span className="hidden sm:inline">Ranking Issues</span>
-                                                    <span className="sm:hidden">Ranking</span>
-                                                    <span className={`px-1 py-0.5 rounded text-xs font-semibold ${
-                                                        rankingCount > 0 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-green-500/20 text-green-400 border border-green-500/30'
-                                                    }`}>
-                                                        {rankingCount}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                            <button
-                                                className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
-                                                    activeTab === 'conversion'
-                                                        ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
-                                                }`}
-                                                onClick={() => setActiveTab(product.asin, 'conversion')}
-                                            >
-                                                <div className="flex items-center justify-center gap-1">
-                                                    <LineChart className="w-3 h-3" />
-                                                    <span className="hidden sm:inline">Conversion (incl. Buy Box)</span>
-                                                    <span className="sm:hidden">Conversion</span>
-                                                    <span className={`px-1 py-0.5 rounded text-xs font-semibold ${
-                                                        conversionCount > 0 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-green-500/20 text-green-400 border border-green-500/30'
-                                                    }`}>
-                                                        {conversionCount}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                            <button
-                                                className={`flex-1 px-2 py-2 font-medium transition-all duration-200 text-xs ${
-                                                    activeTab === 'inventory'
-                                                        ? 'border-b-2 border-blue-500 text-blue-400 bg-blue-500/10'
-                                                        : 'text-gray-400 hover:text-gray-300 hover:bg-[#1B202A]'
-                                                }`}
-                                                onClick={() => setActiveTab(product.asin, 'inventory')}
-                                            >
-                                                <div className="flex items-center justify-center gap-1">
-                                                    <Box className="w-3 h-3" />
-                                                    <span className="hidden sm:inline">Inventory Issues</span>
-                                                    <span className="sm:hidden">Inventory</span>
-                                                    <span className={`px-1 py-0.5 rounded text-xs font-semibold ${
-                                                        inventoryCount > 0 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-green-500/20 text-green-400 border border-green-500/30'
-                                                    }`}>
-                                                        {inventoryCount}
-                                                    </span>
-                                                </div>
-                                            </button>
+                                        {/* Product tabs (Bid Bison capsule switch) */}
+                                        <div className="px-4 pt-3">
+                                            <TabPills
+                                                ariaLabel={`Issue types for ${product.name || product.asin}`}
+                                                value={activeTab}
+                                                onChange={(key) => setActiveTab(product.asin, key)}
+                                                tabs={[
+                                                    { key: 'ranking', label: (<><TrendingUp className="w-3.5 h-3.5" /><span className="hidden sm:inline">Ranking Issues</span><span className="sm:hidden">Ranking</span></>), count: rankingCount },
+                                                    { key: 'conversion', label: (<><LineChart className="w-3.5 h-3.5" /><span className="hidden sm:inline">Conversion (incl. Buy Box)</span><span className="sm:hidden">Conversion</span></>), count: conversionCount },
+                                                    { key: 'inventory', label: (<><Box className="w-3.5 h-3.5" /><span className="hidden sm:inline">Inventory Issues</span><span className="sm:hidden">Inventory</span></>), count: inventoryCount },
+                                                ]}
+                                            />
                                         </div>
                                         
                                         {/* Enhanced Tab Content */}
-                                        <div className="p-2 relative bg-[#151922]" style={{ minHeight: '200px' }}>
+                                        <div className="p-4 relative bg-[#151922]" style={{ minHeight: '200px' }}>
                                             <AnimatePresence custom={getDirection(product.asin)} mode="sync">
                                                 <motion.div
                                                     key={activeTab}
@@ -1948,14 +1902,14 @@ const IssuesByProduct = () => {
                                 }}
                             >
                                 <button
-                                    className="px-4 py-2 bg-blue-500 text-white rounded text-xs font-medium hover:bg-blue-600 transition-all flex items-center gap-1 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="bb-btn-gray px-4 py-2 text-[13px] flex items-center gap-1.5 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
                                     onClick={handleLoadMore}
                                     disabled={loading}
                                 >
                                     {loading ? null : <ArrowRight className="w-3 h-3" />}
                                     {loading ? 'Loading...' : 'Load More Products'}
                                 </button>
-                                <p className="text-xs text-gray-500 mt-1.5">
+                                <p className="text-[13px] text-[#6F7887] mt-1.5">
                                     {total - products.length} more products available
                                 </p>
                             </motion.div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import '../settings.css';
 import { motion } from 'framer-motion';
 import { Users, Link2, ShoppingCart, Settings, Search, Filter, Plus, Eye, Trash2 } from 'lucide-react';
 import axios from 'axios';
@@ -62,21 +63,21 @@ const AdminAccountIntegrations = () => {
         return {
           color: 'text-[#32D583]',
           bgColor: 'bg-[#12B76A]/15',
-          dotColor: 'bg-green-500',
+          dotColor: 'bg-[#12B76A]',
           icon: '✓'
         };
       case 'Seller Central':
         return {
           color: 'text-[#F2686C]',
           bgColor: 'bg-[#E5484D]/15',
-          dotColor: 'bg-blue-500',
+          dotColor: 'bg-[#2E90FA]',
           icon: '📊'
         };
       case 'Amazon Ads':
         return {
           color: 'text-[#FDB022]',
           bgColor: 'bg-[#F79009]/15',
-          dotColor: 'bg-yellow-500',
+          dotColor: 'bg-[#F5A524]',
           icon: '📢'
         };
       default: // Not Connected
@@ -121,10 +122,10 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-[#E5484D] rounded-3xl p-8 text-white"
+        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.85rem] p-8 text-white"
       >
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.85rem] flex items-center justify-center">
             <Link2 className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -141,7 +142,7 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-6"
+        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-6"
       >
         <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
           <div className="flex-1 max-w-md">
@@ -152,7 +153,7 @@ const AdminAccountIntegrations = () => {
                 placeholder="Search clients..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
               />
             </div>
           </div>
@@ -163,7 +164,7 @@ const AdminAccountIntegrations = () => {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="pl-10 pr-8 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-[#151922]"
+                className="pl-10 pr-8 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
               >
                 <option value="all">All Clients</option>
                 <option value="connected">Any Connected</option>
@@ -173,7 +174,7 @@ const AdminAccountIntegrations = () => {
 
             <button 
               onClick={handleAddClient}
-              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 bg-[#E5484D] hover:bg-[#DC3E42] text-white px-6 py-3 rounded-lg font-medium transition-colors"
             >
               <Plus className="w-5 h-5" />
               Add Client
@@ -187,16 +188,18 @@ const AdminAccountIntegrations = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] overflow-hidden"
+        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden"
       >
-        <div className="p-6 border-b border-[#2E3542]">
-          <h2 className="text-xl font-bold text-[#F8FAFC]">Client Amazon Integrations</h2>
-          <p className="text-[#9AA4B2] mt-1">{filteredClients.length} clients found</p>
+        <div className="bbs-head">
+          <div>
+            <h2 className="bbs-title">Client Amazon Integrations</h2>
+            <p className="bbs-sub">{filteredClients.length} clients found</p>
+          </div>
         </div>
 
         {loading ? (
           <div className="p-12 text-center">
-            <div className="animate-spin w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <div className="animate-spin w-8 h-8 border-2 border-[#E5484D] border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-[#9AA4B2]">Loading clients...</p>
           </div>
         ) : error ? (
@@ -204,14 +207,14 @@ const AdminAccountIntegrations = () => {
             <p className="text-[#F2686C] mb-4">{error}</p>
             <button 
               onClick={fetchClients}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg"
+              className="bg-[#E5484D] hover:bg-[#DC3E42] text-white px-4 py-2 rounded-lg"
             >
               Retry
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="bb-table w-full">
             <thead className="bg-[#1B202A]">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">
@@ -252,7 +255,7 @@ const AdminAccountIntegrations = () => {
                               {client.amazonStatus || 'Not Connected'}
                             </span>
                             {client.amazonConnected && (
-                              <ShoppingCart className="w-4 h-4 text-orange-500" />
+                              <ShoppingCart className="w-4 h-4 text-[#F5A524]" />
                             )}
                           </>
                         );

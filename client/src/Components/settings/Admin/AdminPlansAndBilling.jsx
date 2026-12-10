@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import '../settings.css';
 import { motion } from 'framer-motion';
-import { CreditCard, Crown, Users, BarChart3, Receipt, Download, Calendar, DollarSign } from 'lucide-react';
+import { CreditCard, Crown, Users, BarChart3, Download, Calendar, DollarSign } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 
@@ -49,7 +50,7 @@ const AdminPlansAndBilling = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-8">
+        <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-8">
           <div className="animate-pulse space-y-4">
             <div className="h-8 bg-[#2E3542] rounded w-1/3"></div>
             <div className="h-4 bg-[#2E3542] rounded w-2/3"></div>
@@ -66,11 +67,11 @@ const AdminPlansAndBilling = () => {
   if (error) {
     return (
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#E5484D]/30 p-8">
+        <div className="bg-[#151922] rounded-[0.85rem] border border-[#E5484D]/30 p-8">
           <p className="text-[#F2686C]">{error}</p>
           <button 
             onClick={fetchBillingInfo}
-            className="mt-4 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg"
+            className="mt-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white px-4 py-2 rounded-lg"
           >
             Retry
           </button>
@@ -89,10 +90,10 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-[#E5484D] rounded-3xl p-8 text-white"
+        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.85rem] p-8 text-white"
       >
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.85rem] flex items-center justify-center">
             <CreditCard className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -109,7 +110,7 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-8"
+        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-8"
       >
         <div className="flex items-center gap-3 mb-6">
           <Crown className="w-6 h-6 text-[#F2686C]" />
@@ -159,7 +160,7 @@ const AdminPlansAndBilling = () => {
               <div className="space-y-3">
                 {clientLimits.AGENCY.features.map((feature, index) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <div className="w-2 h-2 bg-[#E5484D] rounded-full"></div>
                     <span className="text-[#D5DAE1]">{feature}</span>
                   </div>
                 ))}
@@ -182,7 +183,7 @@ const AdminPlansAndBilling = () => {
                     <span className="text-[#F2686C] font-bold">10 / Unlimited</span>
                   </div>
                   <div className="w-full bg-[#E5484D]/25 rounded-full h-2">
-                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: '25%' }}></div>
+                    <div className="bg-[#E5484D] h-2 rounded-full" style={{ width: '25%' }}></div>
                   </div>
                 </div>
 
@@ -204,7 +205,7 @@ const AdminPlansAndBilling = () => {
 
             {/* Quick Actions */}
             <div className="space-y-3">
-              <button className="w-full bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-xl font-medium transition-colors">
+              <button className="w-full bg-[#E5484D] hover:bg-[#DC3E42] text-white p-4 rounded-xl font-medium transition-colors">
                 Update Payment Method
               </button>
               <button className="w-full border border-[#2E3542] hover:bg-[#1B202A] text-[#D5DAE1] p-4 rounded-xl font-medium transition-colors">
@@ -223,26 +224,21 @@ const AdminPlansAndBilling = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] overflow-hidden"
+        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden"
       >
-        <div className="p-6 border-b border-[#2E3542]">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-[#F2686C]" />
-                Payment History
-              </h2>
-              <p className="text-[#9AA4B2] mt-1">View and download your payment history</p>
-            </div>
-            <button className="flex items-center gap-2 bg-[#242A35] hover:bg-[#2E3542] text-[#D5DAE1] px-4 py-2 rounded-lg font-medium transition-colors">
-              <Download className="w-4 h-4" />
-              Export All
-            </button>
+        <div className="bbs-head">
+          <div>
+            <h2 className="bbs-title">Payment History</h2>
+            <p className="bbs-sub">View and download your payment history</p>
           </div>
+          <button className="bbs-btn bbs-btn-gray">
+            <Download className="w-4 h-4" />
+            Export All
+          </button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="bb-table w-full">
             <thead className="bg-[#1B202A]">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-medium text-[#9AA4B2] uppercase tracking-wider">

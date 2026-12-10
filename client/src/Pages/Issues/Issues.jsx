@@ -30,10 +30,10 @@ export default function Dashboard() {
           <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
             <div className='flex items-center gap-2'>
               <div>
-                <h1 className='m-0 text-2xl leading-8 font-semibold tracking-[-0.02em]' style={{ color: COLORS.textPrimary }}>
+                <h1 className='m-0 text-[1.3rem] leading-8 font-bold tracking-[-0.02em]' style={{ color: COLORS.textPrimary }}>
                   {currentTab === 'account' ? 'Account Issues' : 'Issues'}
                 </h1>
-                <p className='m-0 mt-1 text-sm' style={{ color: COLORS.textSecondary }}>
+                <p className='m-0 mt-1 text-[14px]' style={{ color: COLORS.textSecondary }}>
                   {currentTab === 'account'
                     ? 'Monitor and resolve account health issues and policy violations'
                     : 'Monitor and resolve product issues across your Amazon catalog'}

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Bell } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { COLORS, SectionBox, CardHeading } from '../../Components/Shared/index.js';
 import axiosInstance from '../../config/axios.config.js';
 import { markAsRead } from '../../redux/slices/notificationsSlice.js';
 
@@ -48,22 +49,22 @@ function typeLabel(notification) {
   return 'Alert';
 }
 
-function typeBadgeClass(notification) {
-  if (notification.type !== 'alert') return 'bg-[#242A35] text-[#D5DAE1] border-[#2E3542]';
-  if (notification.alertType === 'ProductContentChange') return 'bg-[#F79009]/15 text-[#FDB022] border-[#F79009]/30';
-  if (notification.alertType === 'BuyBoxMissing') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
-  if (notification.alertType === 'NegativeReviews') return 'bg-[#E5484D]/15 text-[#F2686C] border-[#E5484D]/30';
-  if (notification.alertType === 'APlusMissing') return 'bg-[#12B76A]/15 text-[#32D583] border-[#12B76A]/30';
-  return 'bg-[#242A35] text-[#D5DAE1] border-[#2E3542]';
-}
+// Bid Bison's tinted tag (antd Tag, no border) and the tinted icon square next to each row.
+const TONES = {
+  amber: { fg: '#F5A524', bg: 'rgba(245, 165, 36, 0.14)' },
+  red: { fg: '#F2686C', bg: 'rgba(229, 72, 77, 0.14)' },
+  blue: { fg: '#2E90FA', bg: 'rgba(46, 144, 250, 0.14)' },
+  green: { fg: '#12B76A', bg: 'rgba(18, 183, 106, 0.14)' },
+  gray: { fg: '#D5DAE1', bg: '#242A35' },
+};
 
-function typeIconClass(notification) {
-  if (notification.type !== 'alert') return 'bg-gray-500';
-  if (notification.alertType === 'ProductContentChange') return 'bg-amber-500';
-  if (notification.alertType === 'BuyBoxMissing') return 'bg-blue-500';
-  if (notification.alertType === 'NegativeReviews') return 'bg-red-500';
-  if (notification.alertType === 'APlusMissing') return 'bg-emerald-500';
-  return 'bg-gray-500';
+function typeTone(notification) {
+  if (notification.type !== 'alert') return TONES.gray;
+  if (notification.alertType === 'ProductContentChange') return TONES.amber;
+  if (notification.alertType === 'BuyBoxMissing') return TONES.blue;
+  if (notification.alertType === 'NegativeReviews') return TONES.red;
+  if (notification.alertType === 'APlusMissing') return TONES.green;
+  return TONES.gray;
 }
 
 // Short title for compact display
@@ -163,97 +164,115 @@ const NotificationsPage = () => {
   const hasMore = notifications.length < total;
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-[#E5484D] rounded-xl flex items-center justify-center">
-          <Bell className="w-5 h-5 text-white" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-[#F8FAFC]">Notifications</h1>
-          <p className="text-sm text-[#9AA4B2]">All your alerts in one place</p>
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="flex flex-col items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-blue-500 border-t-transparent mb-4" />
-          <p className="text-[#9AA4B2]">Loading notifications...</p>
-        </div>
-      ) : error ? (
-        <div className="rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 p-6 text-center">
-          <p className="text-[#F2686C] font-medium">{error}</p>
-        </div>
-      ) : notifications.length === 0 ? (
-        <div className="rounded-2xl border border-[#2E3542] bg-[#151922] p-12 text-center">
-          <div className="w-16 h-16 bg-[#242A35] rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Bell className="w-8 h-8 text-gray-400" />
-          </div>
-          <h4 className="font-semibold text-[#D5DAE1] mb-2">No notifications yet</h4>
-          <p className="text-sm text-[#9AA4B2]">You're all caught up. New notifications will appear here.</p>
-        </div>
-      ) : (
-        <>
-          <div className="space-y-3">
-            {notifications.map((notification, index) => (
-              <motion.div
-                key={notification.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.3) }}
-                onClick={() => handleItemClick(notification)}
-                className={`w-full rounded-xl border p-4 sm:p-5 cursor-pointer transition-all hover:shadow-md ${
-                  !notification.isRead
-                    ? 'bg-[#E5484D]/10 border-[#E5484D]/30 hover:border-[#E5484D]/30'
-                    : 'bg-[#1B202A]/70 border-[#2E3542] hover:bg-[#242A35]/80 hover:border-[#2E3542]'
-                }`}
-              >
-                <div className="flex gap-3 sm:gap-4 w-full">
-                  <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${typeIconClass(notification)}`}>
-                    <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                  </div>
-                  <div className="flex-1 min-w-0 w-full">
-                    <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 mb-1">
-                      <h4 className={`text-sm sm:text-base font-semibold ${!notification.isRead ? 'text-[#F8FAFC]' : 'text-[#D5DAE1]'}`}>
-                        {getDisplayTitle(notification)}
-                      </h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400 font-medium">
-                          {formatTimestamp(notification.timestamp)}
-                        </span>
-                        <span className={`text-xs px-2.5 py-1 rounded-full font-medium border ${typeBadgeClass(notification)}`}>
-                          {typeLabel(notification)}
-                        </span>
-                        {!notification.isRead && (
-                          <div className="w-2.5 h-2.5 bg-blue-500 rounded-full flex-shrink-0" />
-                        )}
+    <div className="min-h-screen w-full p-2 md:p-3 font-sans" style={{ background: COLORS.bgBase }}>
+      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+        <SectionBox>
+          <CardHeading
+            className="mb-4"
+            title="Notifications"
+            subtitle="All your alerts in one place"
+            right={!loading && !error && total > 0 ? (
+              <span className="pt-1.5" style={{ color: COLORS.textMuted, fontSize: '0.95rem' }}>
+                {`Showing ${notifications.length.toLocaleString()} of ${total.toLocaleString()}`}
+              </span>
+            ) : null}
+          />
+          <div className="pt-4" style={{ borderTop: '1px dashed #3A4352' }}>
+            {loading ? (
+              <div role="status" aria-label="Loading notifications">
+                <span className="sr-only">Loading notifications...</span>
+                <div className="rounded-lg border overflow-hidden" style={{ borderColor: COLORS.border }}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-4 px-4 py-4 animate-pulse" style={i < 4 ? { borderBottom: `1px solid ${COLORS.border}` } : undefined}>
+                      <div className="w-11 h-11 rounded-lg flex-shrink-0" style={{ background: COLORS.surfaceElevated }} />
+                      <div className="flex-1 min-w-0">
+                        <div className="h-4 rounded w-1/3 mb-2" style={{ background: COLORS.surfaceElevated }} />
+                        <div className="h-3 rounded w-1/5" style={{ background: COLORS.surfaceElevated }} />
                       </div>
                     </div>
-                    {getSummaryLine(notification) && (
-                      <p className="text-sm text-[#9AA4B2]">{getSummaryLine(notification)}</p>
-                    )}
-                    {notification.message && notification.message !== getDisplayTitle(notification) && !getSummaryLine(notification) && (
-                      <p className="text-sm text-[#9AA4B2] whitespace-pre-wrap">{notification.message}</p>
-                    )}
-                  </div>
+                  ))}
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+            ) : error ? (
+              <div className="p-6 text-center" style={{ border: '1px dashed rgba(229, 72, 77, 0.5)', borderRadius: 8, background: 'rgba(229, 72, 77, 0.08)' }}>
+                <p className="m-0 text-[15px] font-medium text-[#F2686C]">{error}</p>
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="py-12 text-center">
+                <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: COLORS.surfaceElevated, border: '1px dashed #3A4352' }}>
+                  <Bell className="w-6 h-6 text-[#6F7887]" />
+                </div>
+                <h4 className="m-0 mb-1 text-[16px] font-bold text-[#D5DAE1]">No notifications yet</h4>
+                <p className="m-0 text-[14px] text-[#9AA4B2]">You're all caught up. New notifications will appear here.</p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-lg border overflow-hidden" style={{ borderColor: COLORS.border }}>
+                  {notifications.map((notification, index) => {
+                    const tone = typeTone(notification);
+                    return (
+                      <motion.div
+                        key={notification.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.3) }}
+                        onClick={() => handleItemClick(notification)}
+                        className="flex flex-wrap items-center gap-4 px-4 py-4 cursor-pointer transition-colors hover:!bg-[#1B202A] [&:not(:last-child)]:border-b"
+                        style={{
+                          borderColor: COLORS.border,
+                          background: !notification.isRead ? 'rgba(229, 72, 77, 0.06)' : 'transparent',
+                        }}
+                      >
+                        <span
+                          className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
+                          style={{ background: tone.bg, color: tone.fg }}
+                        >
+                          <Bell className="w-5 h-5" />
+                        </span>
+                        <div className="flex-1 min-w-[220px]">
+                          <h4 className="m-0 text-[16px] font-semibold" style={{ color: !notification.isRead ? '#F8FAFC' : '#D5DAE1' }}>
+                            {getDisplayTitle(notification)}
+                          </h4>
+                          {getSummaryLine(notification) && (
+                            <p className="m-0 mt-1 text-[14px] text-[#9AA4B2]">{getSummaryLine(notification)}</p>
+                          )}
+                          {notification.message && notification.message !== getDisplayTitle(notification) && !getSummaryLine(notification) && (
+                            <p className="m-0 mt-1 text-[14px] text-[#9AA4B2] whitespace-pre-wrap">{notification.message}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 flex-shrink-0 ml-auto">
+                          <span className="text-[13px] text-[#9AA4B2]">
+                            {formatTimestamp(notification.timestamp)}
+                          </span>
+                          <span className="text-[13px] px-2.5 py-1 rounded-md font-semibold" style={{ background: tone.bg, color: tone.fg }}>
+                            {typeLabel(notification)}
+                          </span>
+                          {!notification.isRead && (
+                            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: COLORS.accent }} aria-label="Unread" />
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
 
-          {hasMore && (
-            <div className="mt-8 flex justify-center">
-              <button
-                type="button"
-                onClick={loadMore}
-                disabled={loadingMore}
-                className="px-6 py-3 rounded-xl font-medium text-white bg-[#E5484D] hover:from-blue-600 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm"
-              >
-                {loadingMore ? 'Loading...' : 'Load more'}
-              </button>
-            </div>
-          )}
-        </>
-      )}
+                {hasMore && (
+                  <div className="mt-5 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={loadMore}
+                      disabled={loadingMore}
+                      className="bb-btn-gray px-6 py-2.5 text-[14px]"
+                    >
+                      {loadingMore ? 'Loading...' : 'Load more'}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </SectionBox>
+      </div>
     </div>
   );
 };

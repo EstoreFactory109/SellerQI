@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../settings.css';
 import { Clock } from 'lucide-react';
 
 // Shown after the retention flow (Hard to Use / Couldn't Set Up) - this is NOT a cancellation
@@ -6,8 +7,8 @@ import { Clock } from 'lucide-react';
 export default function PausedScreen({ onClose }) {
   return (
     <div className="flex flex-col items-center text-center gap-4 py-4">
-      <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center">
-        <Clock className="w-9 h-9 text-blue-400" />
+      <div className="w-16 h-16 rounded-full bg-[#E5484D]/10 flex items-center justify-center">
+        <Clock className="w-9 h-9 text-[#F2686C]" />
       </div>
       <div>
         <h3 className="text-xl font-bold text-gray-100 mb-2">We&apos;ll contact you soon.</h3>
@@ -20,7 +21,7 @@ export default function PausedScreen({ onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className="w-full py-2.5 px-4 bg-[#1B202A] hover:bg-[#2E3542] text-gray-200 rounded-xl font-semibold border border-[#2E3542] transition-colors mt-2"
+        className="bbs-btn bbs-btn-gray w-full mt-2" style={{ padding: '11px 16px', fontSize: 14 }}
       >
         Close
       </button>

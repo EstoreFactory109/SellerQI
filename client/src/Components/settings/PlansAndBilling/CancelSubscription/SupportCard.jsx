@@ -27,7 +27,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         </p>
       </div>
 
-      <div className="bg-[#0E1116] border border-[#2E3542] rounded-lg p-4 flex flex-col gap-2">
+      <div className="bbs-box flex flex-col gap-2">
         {checklist.map((item) => (
           <div key={item.label} className="flex items-center gap-2 text-sm">
             {item.done ? (
@@ -40,7 +40,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         ))}
       </div>
 
-      <div className="rounded-lg overflow-hidden border border-[#2E3542]">
+      <div className="rounded-lg overflow-hidden border border-dashed border-[#3A4352]">
         <CalendlyWidget />
       </div>
 
@@ -48,7 +48,7 @@ export default function SupportCard({ user, onBookedCall, loading }) {
         type="button"
         onClick={onBookedCall}
         disabled={loading}
-        className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-2.5 px-4 bg-[#E5484D] hover:bg-[#DC3E42] text-white rounded-lg text-[14px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
         I&apos;ve booked my call — Continue

@@ -66,10 +66,10 @@ const AdminSupport = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-[#E5484D] rounded-3xl p-8 text-white"
+        className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.85rem] p-8 text-white"
       >
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.85rem] flex items-center justify-center">
             <MessageCircle className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -88,7 +88,7 @@ const AdminSupport = () => {
         transition={{ duration: 0.6, delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-6"
       >
-        <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-6">
+        <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-6">
           <div className="w-12 h-12 bg-[#12B76A]/15 rounded-xl flex items-center justify-center mb-4">
             <MessageCircle className="w-6 h-6 text-[#32D583]" />
           </div>
@@ -102,7 +102,7 @@ const AdminSupport = () => {
           </div>
         </div>
 
-        <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-6">
+        <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-6">
           <div className="w-12 h-12 bg-[#E5484D]/15 rounded-xl flex items-center justify-center mb-4">
             <Phone className="w-6 h-6 text-[#F2686C]" />
           </div>
@@ -116,7 +116,7 @@ const AdminSupport = () => {
           </div>
         </div>
 
-        <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-6">
+        <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-6">
           <div className="w-12 h-12 bg-[#E5484D]/15 rounded-xl flex items-center justify-center mb-4">
             <Mail className="w-6 h-6 text-[#F2686C]" />
           </div>
@@ -136,7 +136,7 @@ const AdminSupport = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-8"
+        className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-8"
       >
         <div className="flex items-center gap-3 mb-6">
           <FileText className="w-6 h-6 text-[#F2686C]" />
@@ -155,7 +155,7 @@ const AdminSupport = () => {
                 value={ticketForm.subject}
                 onChange={handleInputChange}
                 required
-                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
                 placeholder="Brief description of the issue"
               />
             </div>
@@ -169,7 +169,7 @@ const AdminSupport = () => {
                 value={ticketForm.category}
                 onChange={handleInputChange}
                 required
-                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
               >
                 {categories.map(cat => (
                   <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -186,7 +186,7 @@ const AdminSupport = () => {
                 value={ticketForm.priority}
                 onChange={handleInputChange}
                 required
-                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
               >
                 {priorities.map(priority => (
                   <option key={priority.value} value={priority.value}>{priority.label}</option>
@@ -203,7 +203,7 @@ const AdminSupport = () => {
                 name="clientAffected"
                 value={ticketForm.clientAffected}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
                 placeholder="Which client is affected by this issue?"
               />
             </div>
@@ -219,7 +219,7 @@ const AdminSupport = () => {
               onChange={handleInputChange}
               required
               rows={6}
-              className="w-full px-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D]"
               placeholder="Please provide detailed information about the issue, including steps to reproduce, error messages, and any relevant client information..."
             />
           </div>
@@ -246,7 +246,7 @@ const AdminSupport = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 bg-[#E5484D] hover:bg-[#DC3E42] disabled:opacity-60 text-white px-8 py-3 rounded-lg font-medium transition-colors"
             >
               {loading ? (
                 <>
@@ -269,7 +269,7 @@ const AdminSupport = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.3 }}
-        className="bg-[#E5484D]/10 rounded-2xl p-8"
+        className="bg-[#E5484D]/10 rounded-[0.85rem] p-8"
       >
         <div className="text-center mb-8">
           <h3 className="text-2xl font-bold text-[#F8FAFC] mb-2">Agency Support Benefits</h3>
@@ -278,7 +278,7 @@ const AdminSupport = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="text-center">
-            <div className="w-16 h-16 bg-[#E5484D]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-[#E5484D]/15 rounded-[0.85rem] flex items-center justify-center mx-auto mb-4">
               <Clock className="w-8 h-8 text-[#F2686C]" />
             </div>
             <h4 className="font-bold text-[#F8FAFC] mb-2">Priority Response</h4>
@@ -286,7 +286,7 @@ const AdminSupport = () => {
           </div>
 
           <div className="text-center">
-            <div className="w-16 h-16 bg-[#E5484D]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-[#E5484D]/15 rounded-[0.85rem] flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8 text-[#F2686C]" />
             </div>
             <h4 className="font-bold text-[#F8FAFC] mb-2">Dedicated Team</h4>
@@ -294,7 +294,7 @@ const AdminSupport = () => {
           </div>
 
           <div className="text-center">
-            <div className="w-16 h-16 bg-[#12B76A]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-[#12B76A]/15 rounded-[0.85rem] flex items-center justify-center mx-auto mb-4">
               <Phone className="w-8 h-8 text-[#32D583]" />
             </div>
             <h4 className="font-bold text-[#F8FAFC] mb-2">Phone Support</h4>
@@ -302,7 +302,7 @@ const AdminSupport = () => {
           </div>
 
           <div className="text-center">
-            <div className="w-16 h-16 bg-[#F79009]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-[#F79009]/15 rounded-[0.85rem] flex items-center justify-center mx-auto mb-4">
               <FileText className="w-8 h-8 text-[#FDB022]" />
             </div>
             <h4 className="font-bold text-[#F8FAFC] mb-2">Account Manager</h4>

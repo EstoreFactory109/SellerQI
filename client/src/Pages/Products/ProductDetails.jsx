@@ -105,7 +105,7 @@ const FormattedMessageComponent = ({ message }) => {
             {highlightedText && (
                 <>
                     <br />
-                    <strong className="text-gray-100 mt-1 block">{highlightedText}</strong>
+                    <strong className="text-[#F8FAFC] mt-1 block">{highlightedText}</strong>
                 </>
             )}
         </>
@@ -115,33 +115,33 @@ const FormattedMessageComponent = ({ message }) => {
 // Open tasks of one category as a table (profitability, ads and account issues). Same look as the
 // ranking / conversion / inventory tables.
 const TaskIssuesTable = ({ title, subtitle, rows }) => (
-    <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-        <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
+    <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+        <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
             <div>
-                <h3 className="text-sm font-bold text-gray-100">{title}</h3>
-                <p className="text-xs text-gray-400">{subtitle}</p>
+                <h3 className="m-0 mb-0.5 text-[1.1rem] leading-tight font-bold text-[#F8FAFC]">{title}</h3>
+                <p className="m-0 text-[0.95rem] text-[#6F7887]">{subtitle}</p>
             </div>
         </div>
-        <div className="w-full">
-            <table className="w-full table-fixed">
+        <div className="w-full px-4 pt-3 pb-2">
+            <table className="bb-table w-full table-fixed">
                 <thead>
-                    <tr className="bg-[#1B202A]">
-                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue</th>
-                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Details</th>
-                        <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/4">How to Solve</th>
+                    <tr>
+                        <th className="text-left w-1/4">Issue</th>
+                        <th className="text-left w-1/4">Issue Details</th>
+                        <th className="text-left w-2/4">How to Solve</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-[#2E3542]">
+                <tbody>
                     {rows.map((row, idx) => (
-                        <tr key={row.taskId || idx} className="text-sm text-gray-200 border-b border-[#2E3542]">
-                            <td className="py-2 px-2 align-top">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">{row.issueHeading}</span>
+                        <tr key={row.taskId || idx}>
+                            <td className="align-top">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">{row.issueHeading}</span>
                             </td>
-                            <td className="py-2 px-2 align-top">
-                                <p className="text-xs text-gray-300 leading-relaxed break-words"><FormattedMessageComponent message={row.message} /></p>
+                            <td className="align-top">
+                                <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words"><FormattedMessageComponent message={row.message} /></p>
                             </td>
-                            <td className="py-2 px-2 align-top">
-                                <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">{row.solution}</p>
+                            <td className="align-top">
+                                <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">{row.solution}</p>
                             </td>
                         </tr>
                     ))}
@@ -170,16 +170,16 @@ const IssueItem = ({ label, message, solutionKey, solutionContent, stateValue, t
                 {recommendedQty !== null && recommendedQty !== undefined && recommendedQty > 0 && (
                     <>
                         <br />
-                        <strong className="text-gray-100 mt-1 block">Recommended Restock Quantity: {recommendedQty} units</strong>
+                        <strong className="text-[#F8FAFC] mt-1 block">Recommended Restock Quantity: {recommendedQty} units</strong>
                     </>
                 )}
             </p>
             <button
-                className="px-2 py-1 bg-[#1B202A] border border-[#2E3542] rounded text-xs flex items-center justify-center gap-1 text-gray-300 hover:bg-[#151922] transition-all"
+                className="px-2 py-1 bg-[#1B202A] border border-[#2E3542] rounded text-[13px] flex items-center justify-center gap-1 text-[#D5DAE1] hover:bg-[#151922] transition-all"
                 onClick={() => toggleFunc(solutionKey)}
             >
                 How to solve
-                <ChevronDown className="w-[7px] h-[7px] text-gray-400" />
+                <ChevronDown className="w-[7px] h-[7px] text-[#9AA4B2]" />
             </button>
         </div>
         <div
@@ -208,7 +208,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const value = percentChange !== null && percentChange !== undefined ? percentChange : delta;
     
     if (value === null || value === undefined) {
-        return <span className="text-[10px] text-gray-500">New</span>;
+        return <span className="text-[10px] text-[#6F7887]">New</span>;
     }
     
     const isPositive = value > 0;
@@ -216,12 +216,12 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
     const isNeutral = Math.abs(value) < 0.5;
     
     // Determine color based on direction and whether positive is good
-    let colorClass = 'text-gray-400';
+    let colorClass = 'text-[#9AA4B2]';
     if (!isNeutral) {
         if (positiveIsGood) {
-            colorClass = isPositive ? 'text-green-400' : 'text-red-400';
+            colorClass = isPositive ? 'text-[#12B76A]' : 'text-[#F2686C]';
         } else {
-            colorClass = isPositive ? 'text-red-400' : 'text-green-400';
+            colorClass = isPositive ? 'text-[#F2686C]' : 'text-[#12B76A]';
         }
     }
     
@@ -236,7 +236,7 @@ const ChangeIndicator = ({ percentChange, delta, positiveIsGood = true, isPercen
             {isNegative && <ArrowDownRight className="w-2.5 h-2.5" />}
             {isNeutral && <Minus className="w-2.5 h-2.5" />}
             <span>{prefix}{formattedValue}{suffix}</span>
-            {comparisonLabel && <span className="text-gray-500 ml-0.5">{comparisonLabel}</span>}
+            {comparisonLabel && <span className="text-[#6F7887] ml-0.5">{comparisonLabel}</span>}
         </span>
     );
 };
@@ -1105,8 +1105,8 @@ const Dashboard = () => {
         return (
             <div className="flex items-center justify-center h-screen">
                 <div className="text-center p-6">
-                    <h2 className="text-lg font-semibold text-gray-100 mb-1">No Product Data Available</h2>
-                    <p className="text-xs text-gray-400">No product analysis data has been loaded yet.</p>
+                    <h2 className="text-[1.3rem] font-semibold text-[#F8FAFC] mb-1">No Product Data Available</h2>
+                    <p className="text-[13px] text-[#9AA4B2]">No product analysis data has been loaded yet.</p>
                 </div>
             </div>
         );
@@ -1116,9 +1116,9 @@ const Dashboard = () => {
         return (
             <div className="flex items-center justify-center h-screen">
                 <div className="text-center p-6">
-                    <h2 className="text-lg font-semibold text-gray-100 mb-1">Product Not Found</h2>
-                    <p className="text-xs text-gray-400">No product data found for ASIN: {asin}</p>
-                    <p className="text-xs text-gray-500 mt-1">Please check the ASIN and try again.</p>
+                    <h2 className="text-[1.3rem] font-semibold text-[#F8FAFC] mb-1">Product Not Found</h2>
+                    <p className="text-[13px] text-[#9AA4B2]">No product data found for ASIN: {asin}</p>
+                    <p className="text-[13px] text-[#6F7887] mt-1">Please check the ASIN and try again.</p>
                 </div>
             </div>
         );
@@ -1546,18 +1546,18 @@ const Dashboard = () => {
         <div className="product-details-page bg-[#151922] lg:mt-0 mt-[10vh] h-screen overflow-y-auto">
             <div className="p-2">
                 {/* Page Header */}
-                <div className="bg-[#151922] border border-[#2E3542] rounded mb-2">
-                    <div className="px-2 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] mb-3">
+                    <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <Box className="w-4 h-4 text-blue-400 shrink-0" />
+                            <Box className="w-5 h-5 text-[#F2686C] shrink-0" />
                             <div>
-                                <h1 className="text-lg font-bold text-gray-100">Product Details</h1>
-                                <p className="text-xs text-gray-400">Complete product overview, performance & issues</p>
+                                <h1 className="m-0 text-[1.3rem] font-bold text-[#F8FAFC]">Product Details</h1>
+                                <p className="m-0 text-[0.95rem] text-[#6F7887]">Complete product overview, performance & issues</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-400 font-medium uppercase">ASIN</span>
-                            <span className="font-mono text-sm font-bold text-blue-400 bg-[#1B202A] border border-[#2E3542] px-2 py-1 rounded">{updatedProduct.asin}</span>
+                            <span className="text-[13px] text-[#9AA4B2] font-semibold">ASIN</span>
+                            <span className="text-[14px] font-bold text-[#E5484D] bg-[#1B202A] border border-dashed border-[#3A4352] px-2.5 py-1 rounded-lg">{updatedProduct.asin}</span>
                         </div>
                     </div>
                 </div>
@@ -1568,17 +1568,17 @@ const Dashboard = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-[#151922] border border-[#2E3542] rounded transition-all duration-300"
+                    className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] hover:border-[#3A4352] transition-all duration-300 overflow-visible"
                 >
-                    <div className="bg-[#1B202A] border-b border-[#2E3542] px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="px-5 py-3 border-b border-dashed border-[#3A4352] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <Box className="w-4 h-4 text-blue-400 shrink-0" />
-                            <h2 className="text-sm font-bold text-gray-100">Product Details</h2>
+                            <Box className="w-5 h-5 text-[#F2686C] shrink-0" />
+                            <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Product Details</h2>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="relative" ref={downloadRef}>
                                 <button
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs transition-all font-medium"
+                                    className="bb-btn-gray flex items-center gap-1.5 px-3.5 py-1.5 text-[13px]"
                                     onClick={() => setShowDownloadOptions(!showDownloadOptions)}
                                 >
                                     <Download className="w-3 h-3" />
@@ -1592,21 +1592,21 @@ const Dashboard = () => {
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="absolute top-full right-0 mt-1 z-50 bg-[#1B202A] shadow-xl rounded border border-[#2E3542] overflow-hidden min-w-[160px]"
+                                            className="absolute top-full right-0 mt-1.5 z-50 bg-[#1B202A] shadow-xl rounded-xl border border-[#2E3542] overflow-hidden min-w-[180px]"
                                         >
                                             <div className="py-1">
                                                 <button
-                                                    className="w-full flex items-center gap-2 px-2 py-1.5 text-gray-300 hover:bg-[#151922] transition-colors duration-200 text-xs"
+                                                    className="w-full flex items-center gap-2 px-3 py-2 text-[#D5DAE1] hover:bg-[#242A35] transition-colors duration-200 text-[13px]"
                                                     onClick={() => { downloadCSV(); setShowDownloadOptions(false); }}
                                                 >
-                                                    <FileText className="w-3 h-3 text-green-400" />
+                                                    <FileText className="w-3 h-3 text-[#12B76A]" />
                                                     <span className="font-medium">Download as CSV</span>
                                                 </button>
                                                 <button
-                                                    className="w-full flex items-center gap-2 px-2 py-1.5 text-gray-300 hover:bg-[#151922] transition-colors duration-200 text-xs"
+                                                    className="w-full flex items-center gap-2 px-3 py-2 text-[#D5DAE1] hover:bg-[#242A35] transition-colors duration-200 text-[13px]"
                                                     onClick={() => { downloadExcel(); setShowDownloadOptions(false); }}
                                                 >
-                                                    <FileSpreadsheet className="w-3 h-3 text-blue-400" />
+                                                    <FileSpreadsheet className="w-3 h-3 text-[#F2686C]" />
                                                     <span className="font-medium">Download as Excel</span>
                                                 </button>
                                             </div>
@@ -1616,7 +1616,7 @@ const Dashboard = () => {
                             </div>
                             <div className="relative" ref={dropdownRef}>
                                 <button
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 bg-[#1B202A] border border-[#2E3542] rounded text-xs hover:bg-[#2E3542] focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-300 min-w-[120px]"
+                                    className="bb-btn-gray flex items-center justify-between gap-2 px-3.5 py-1.5 text-[13px] min-w-[130px]"
                                     onClick={() => setOpenSelector(!openSelector)}
                                 >
                                     <span>Switch Product</span>
@@ -1629,13 +1629,13 @@ const Dashboard = () => {
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
-                                            className="absolute top-full right-0 mt-1 w-80 max-h-64 overflow-y-auto bg-[#1B202A] border border-[#2E3542] rounded shadow-xl z-50"
+                                            className="absolute top-full right-0 mt-1.5 w-80 max-h-64 overflow-y-auto bg-[#1B202A] border border-[#2E3542] rounded-xl shadow-xl z-50"
                                         >
                                             <div className="py-1">
                                                 {(info?.productWiseError || []).map((item, index) => (
                                                     <button
                                                         key={index}
-                                                        className="w-full px-2 py-1.5 text-left text-xs hover:bg-[#151922] text-gray-300 hover:text-blue-400 border-b border-[#2E3542] last:border-b-0"
+                                                        className="w-full px-3 py-2 text-left text-[13px] hover:bg-[#242A35] text-[#D5DAE1] hover:text-[#F2686C] border-b border-[#2E3542] last:border-b-0"
                                                         onMouseDown={(e) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
@@ -1644,7 +1644,7 @@ const Dashboard = () => {
                                                             setOpenSelector(false);
                                                         }}
                                                     >
-                                                        <div className="font-mono text-xs text-blue-400 mb-0.5">{item.asin}</div>
+                                                        <div className="text-[13px] font-semibold text-[#E5484D] mb-0.5">{item.asin}</div>
                                                         <div className="truncate">{item.name}</div>
                                                     </button>
                                                 ))}
@@ -1657,7 +1657,7 @@ const Dashboard = () => {
                     </div>
                     <div className="p-3">
                         <div className="flex flex-col md:flex-row md:items-start gap-4">
-                            <div className="w-20 h-20 bg-[#1B202A] border border-[#2E3542] rounded overflow-hidden shrink-0">
+                            <div className="w-[84px] h-[84px] bg-[#1B202A] border border-[#2E3542] rounded-[0.475rem] shadow-[0_1px_3px_rgba(0,0,0,0.4)] overflow-hidden shrink-0">
                                 {updatedProduct.MainImage ? (
                                     <LazyLoadImage
                                         src={updatedProduct.MainImage}
@@ -1668,7 +1668,7 @@ const Dashboard = () => {
                                         wrapperClassName="w-full h-full"
                                     />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                    <div className="w-full h-full flex items-center justify-center text-[#6F7887]">
                                         <ImageOff className="w-10 h-10" />
                                     </div>
                                 )}
@@ -1676,34 +1676,34 @@ const Dashboard = () => {
                             <div className="flex-1 min-w-0 overflow-visible">
                                 {/* Product name: full-width block so complete title is always visible */}
                                 <div className="w-full mb-3 pr-0">
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">Name</p>
-                                    <p className="text-sm font-semibold text-gray-100 leading-relaxed break-words overflow-visible" style={{ wordBreak: 'break-word' }}>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">Name</p>
+                                    <p className="text-[14px] font-semibold text-[#F8FAFC] leading-relaxed break-words overflow-visible" style={{ wordBreak: 'break-word' }}>
                                         {updatedProduct.name || updatedProduct.itemName || updatedProduct.title || '—'}
                                     </p>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">ASIN</p>
-                                    <span className="font-mono text-sm bg-[#1B202A] border border-[#2E3542] px-2 py-1 rounded text-gray-300">{updatedProduct.asin}</span>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">ASIN</p>
+                                    <span className="text-[14px] bg-[#1B202A] border border-dashed border-[#3A4352] px-2.5 py-1 rounded-lg text-[#E5484D] font-semibold">{updatedProduct.asin}</span>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">SKU</p>
-                                    <span className="font-mono text-sm bg-[#1B202A] border border-[#2E3542] px-2 py-1 rounded text-gray-300">{updatedProduct.sku}</span>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">SKU</p>
+                                    <span className="text-[14px] bg-[#1B202A] border border-dashed border-[#3A4352] px-2.5 py-1 rounded-lg text-[#E5484D] font-semibold break-all">{updatedProduct.sku}</span>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">Price</p>
-                                    <p className="text-sm font-bold text-white">{formatCurrencyWithLocale(Number(updatedProduct.price || 0), currency)}</p>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">Price</p>
+                                    <p className="text-[14px] font-bold text-white">{formatCurrencyWithLocale(Number(updatedProduct.price || 0), currency)}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">Units Sold</p>
-                                    <p className="text-sm font-bold text-gray-100">{Number(updatedProduct.quantity || 0).toLocaleString()}</p>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">Units Sold</p>
+                                    <p className="text-[14px] font-bold text-[#F8FAFC]">{Number(updatedProduct.quantity || 0).toLocaleString()}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">Total Sales</p>
-                                    <p className="text-sm font-bold text-gray-100">{formatCurrencyWithLocale(updatedProduct.sales || 0, currency)}</p>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">Total Sales</p>
+                                    <p className="text-[14px] font-bold text-[#F8FAFC]">{formatCurrencyWithLocale(updatedProduct.sales || 0, currency)}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-400 font-medium mb-0.5">Gross Profit / Loss</p>
+                                    <p className="text-[13px] text-[#9AA4B2] font-medium mb-0.5">Gross Profit / Loss</p>
                                     {(() => {
                                         // Use profitibilityData as primary source (more accurate, includes fees calculation)
                                         // Fall back to performance.grossProfit from EconomicsMetrics
@@ -1711,7 +1711,7 @@ const Dashboard = () => {
                                         const value = Number(grossProfit);
                                         const isLoss = value < 0;
                                         return (
-                                            <p className={`text-sm font-bold ${isLoss ? 'text-red-400' : 'text-green-400'}`}>
+                                            <p className={`text-[14px] font-bold ${isLoss ? 'text-[#F2686C]' : 'text-[#12B76A]'}`}>
                                                 {isLoss ? '-' : ''}{formatCurrencyWithLocale(Math.abs(value), currency)}
                                             </p>
                                         );
@@ -1734,13 +1734,13 @@ const Dashboard = () => {
                     transition={{ duration: 0.5, delay: 0.2 }}
                     className="mb-2"
                 >
-                    <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
+                    <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
                         {/* Performance section header with WoW/MoM filter */}
-                        <div className="bg-[#1B202A] border-b border-[#2E3542] px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div className="px-5 py-3 border-b border-dashed border-[#3A4352] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <TrendingUp className="w-4 h-4 text-green-400 shrink-0" />
-                                <h2 className="text-sm font-bold text-gray-100">Performance</h2>
-                                <span className="text-xs text-gray-400 hidden sm:inline">Metrics, recommendations & trends</span>
+                                <TrendingUp className="w-5 h-5 text-[#F2686C] shrink-0" />
+                                <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Performance</h2>
+                                <span className="text-[13px] text-[#9AA4B2] hidden sm:inline">Metrics, recommendations & trends</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 {/* Comparison dropdown removed */}
@@ -1750,14 +1750,14 @@ const Dashboard = () => {
                         {/* Performance metrics subsection - always visible (boxes above graphs) */}
                         <div className="border-b border-[#2E3542]">
                             <div className="px-3 py-2 border-b border-[#2E3542]">
-                                <h3 className="text-xs font-semibold text-gray-300">Performance Metrics</h3>
+                                <h3 className="m-0 text-[14px] font-bold text-[#F8FAFC]">Performance Metrics</h3>
                             </div>
                             
                             <div className="p-3">
                                 {/* Comparison Period Badge */}
                                 {updatedProduct.comparison?.hasComparison && (
                                     <div className="mb-3 flex items-center gap-2">
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-500/10 border border-blue-500/30 rounded text-xs text-blue-400">
+                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 border rounded-md text-[12px] font-semibold bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
                                             <Calendar className="w-3 h-3" />
                                             {updatedProduct.comparison.type === 'wow' ? 'Week Over Week Comparison' : 
                                              updatedProduct.comparison.type === 'mom' ? 'Month Over Month Comparison' : 'Comparison'}
@@ -1767,9 +1767,9 @@ const Dashboard = () => {
                                 
                                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3 mb-4">
                                     {/* Sessions */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">Sessions</p>
-                                        <p className="text-lg font-bold text-gray-100">{(updatedProduct.performance?.sessions ?? 0).toLocaleString()}</p>
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">Sessions</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">{(updatedProduct.performance?.sessions ?? 0).toLocaleString()}</p>
                                         {updatedProduct.comparison?.hasComparison && updatedProduct.comparison?.changes?.sessions && (
                                             <ChangeIndicator 
                                                 percentChange={updatedProduct.comparison.changes.sessions.percentChange} 
@@ -1779,9 +1779,9 @@ const Dashboard = () => {
                                     </div>
                                     
                                     {/* Page Views */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">Page Views</p>
-                                        <p className="text-lg font-bold text-gray-100">{(updatedProduct.performance?.pageViews ?? 0).toLocaleString()}</p>
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">Page Views</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">{(updatedProduct.performance?.pageViews ?? 0).toLocaleString()}</p>
                                         {updatedProduct.comparison?.hasComparison && updatedProduct.comparison?.changes?.pageViews && (
                                             <ChangeIndicator 
                                                 percentChange={updatedProduct.comparison.changes.pageViews.percentChange} 
@@ -1791,11 +1791,11 @@ const Dashboard = () => {
                                     </div>
                                     
                                     {/* Conversion Rate */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">Conversion Rate</p>
-                                        <p className={`text-lg font-bold ${
-                                            displayConversionRate >= 10 ? 'text-green-400' : 
-                                            displayConversionRate >= 5 ? 'text-yellow-400' : 'text-red-400'
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">Conversion Rate</p>
+                                        <p className={`text-[22px] leading-tight font-bold ${
+                                            displayConversionRate >= 10 ? 'text-[#12B76A]' : 
+                                            displayConversionRate >= 5 ? 'text-[#F5A524]' : 'text-[#F2686C]'
                                         }`}>
                                             {displayConversionRate.toFixed(1)}%
                                         </p>
@@ -1808,17 +1808,17 @@ const Dashboard = () => {
                                     </div>
                                     
                                     {/* Buy Box % */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">Buy Box %</p>
-                                        <p className="text-lg font-bold text-gray-100">
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">Buy Box %</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                             {(updatedProduct.performance?.buyBoxPercentage ?? 0).toFixed(0)}%
                                         </p>
                                     </div>
                                     
                                     {/* PPC Spend */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">PPC Spend</p>
-                                        <p className="text-lg font-bold text-gray-100">
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">PPC Spend</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                             {formatCurrencyWithLocale(updatedProduct.performance?.ppcSpend ?? 0, currency)}
                                         </p>
                                         {updatedProduct.comparison?.hasComparison && updatedProduct.comparison?.changes?.ppcSpend && (
@@ -1830,17 +1830,17 @@ const Dashboard = () => {
                                     </div>
 
                                     {/* PPC Sales */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker; sales, units and profit above follow it.">PPC Sales (last 30 days)</p>
-                                        <p className="text-lg font-bold text-gray-100">
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker; sales, units and profit above follow it.">PPC Sales (last 30 days)</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                             {formatCurrencyWithLocale(updatedProduct.performance?.ppcSales ?? 0, currency)}
                                         </p>
                                     </div>
                                     
                                     {/* ACOS */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1">ACOS</p>
-                                        <p className="text-lg font-bold text-gray-100">
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1">ACOS</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                             {updatedProduct.performance?.hasPPC ? `${(updatedProduct.performance?.acos ?? 0).toFixed(1)}%` : 'N/A'}
                                         </p>
                                         {updatedProduct.performance?.hasPPC && updatedProduct.comparison?.hasComparison && updatedProduct.comparison?.changes?.acos && (
@@ -1854,9 +1854,9 @@ const Dashboard = () => {
                                     </div>
 
                                     {/* PPC Clicks / Impressions */}
-                                    <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                        <p className="text-xs text-gray-400 mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker.">PPC Clicks / Impressions (last 30 days)</p>
-                                        <p className="text-lg font-bold text-gray-100">
+                                    <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                        <p className="text-[13px] text-[#9AA4B2] mb-1" title="Ads figures for this product use a fixed 30-day window and do not follow the date picker.">PPC Clicks / Impressions (last 30 days)</p>
+                                        <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                             {perAsinCachedData?.ppcIssues?.ppcMetrics
                                                 ? `${(perAsinCachedData.ppcIssues.ppcMetrics.clicks ?? 0).toLocaleString()} / ${(perAsinCachedData.ppcIssues.ppcMetrics.impressions ?? 0).toLocaleString()}`
                                                 : 'N/A'}
@@ -1868,11 +1868,11 @@ const Dashboard = () => {
                                 {updatedProduct.comparison?.hasComparison && (
                                     <div className="grid grid-cols-2 gap-3 mb-4">
                                         {/* Sales Change */}
-                                        <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                        <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5">
                                             <div className="flex items-center justify-between">
                                                 <div>
-                                                    <p className="text-xs text-gray-400 mb-1">Sales Change</p>
-                                                    <p className="text-lg font-bold text-gray-100">
+                                                    <p className="text-[13px] text-[#9AA4B2] mb-1">Sales Change</p>
+                                                    <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                                         {updatedProduct.comparison.changes?.sales?.delta >= 0 ? '+' : ''}
                                                         {formatCurrencyWithLocale(updatedProduct.comparison.changes?.sales?.delta ?? 0, currency)}
                                                     </p>
@@ -1884,7 +1884,7 @@ const Dashboard = () => {
                                                             positiveIsGood={true}
                                                         />
                                                     )}
-                                                    <span className="text-[9px] text-gray-500 mt-0.5">
+                                                    <span className="text-[9px] text-[#6F7887] mt-0.5">
                                                         {updatedProduct.comparison.type === 'wow' ? 'vs last week' : 'vs last month'}
                                                     </span>
                                                 </div>
@@ -1892,11 +1892,11 @@ const Dashboard = () => {
                                         </div>
                                         
                                         {/* Units Change */}
-                                        <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                        <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5">
                                             <div className="flex items-center justify-between">
                                                 <div>
-                                                    <p className="text-xs text-gray-400 mb-1">Units Change</p>
-                                                    <p className="text-lg font-bold text-gray-100">
+                                                    <p className="text-[13px] text-[#9AA4B2] mb-1">Units Change</p>
+                                                    <p className="text-[22px] leading-tight font-bold text-[#F8FAFC]">
                                                         {updatedProduct.comparison.changes?.unitsSold?.delta >= 0 ? '+' : ''}
                                                         {updatedProduct.comparison.changes?.unitsSold?.delta || 0}
                                                     </p>
@@ -1908,7 +1908,7 @@ const Dashboard = () => {
                                                             positiveIsGood={true}
                                                         />
                                                     )}
-                                                    <span className="text-[9px] text-gray-500 mt-0.5">
+                                                    <span className="text-[9px] text-[#6F7887] mt-0.5">
                                                         {updatedProduct.comparison.type === 'wow' ? 'vs last week' : 'vs last month'}
                                                     </span>
                                                 </div>
@@ -1925,20 +1925,20 @@ const Dashboard = () => {
                             <div className="p-3">
                             {isLoadingHistory ? (
                                 <div className="flex items-center justify-center py-8">
-                                    <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-2" />
-                                    <span className="text-sm text-gray-400">Loading performance history...</span>
+                                    <div className="w-6 h-6 border-2 border-[#E5484D] border-t-transparent rounded-full animate-spin mr-2" />
+                                    <span className="text-[14px] text-[#9AA4B2]">Loading performance history...</span>
                                 </div>
                             ) : historyError ? (
                                 <div className="text-center py-6">
-                                    <p className="text-sm text-amber-400">{historyError}</p>
-                                    <p className="text-xs text-gray-500 mt-1">Trend graphs require historical data from multiple analysis runs.</p>
+                                    <p className="text-[14px] text-[#F5A524]">{historyError}</p>
+                                    <p className="text-[13px] text-[#6F7887] mt-1">Trend graphs require historical data from multiple analysis runs.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
                                     {/* Granularity indicator */}
                                     {historyData?.granularity && historyData.granularity !== 'daily' && (
-                                        <div className="flex items-center gap-2 text-xs text-gray-400">
-                                            <span className="px-2 py-0.5 bg-blue-500/10 border border-blue-500/30 rounded text-blue-400">
+                                        <div className="flex items-center gap-2 text-[13px] text-[#9AA4B2]">
+                                            <span className="px-2 py-0.5 border rounded-md text-[12px] font-semibold bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
                                                 {historyData.granularity === 'weekly' ? 'Weekly View' : 'Monthly View'}
                                             </span>
                                             <span>{historyData.dataPoints || 0} data points</span>
@@ -1948,8 +1948,8 @@ const Dashboard = () => {
                                     {/* No data message (shown inside charts area) */}
                                     {(!historyData || !historyData.history || historyData.history.length === 0) && (
                                         <div className="text-center py-4">
-                                            <p className="text-sm text-gray-400">No historical data available</p>
-                                            <p className="text-xs text-gray-500 mt-1">
+                                            <p className="text-[14px] text-[#9AA4B2]">No historical data available</p>
+                                            <p className="text-[13px] text-[#6F7887] mt-1">
                                                 {comparisonType === 'wow' 
                                                     ? 'Weekly data will appear after multiple analysis runs over different weeks.'
                                                     : comparisonType === 'mom'
@@ -1962,11 +1962,11 @@ const Dashboard = () => {
                                     {/* Sales & Expenses Chart (from DailySkuFinance) */}
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                         <div>
-                                            <h4 className="text-xs font-semibold text-gray-300 mb-2 flex items-center gap-1">
-                                                <DollarSign className="w-3 h-3 text-green-400" />
+                                            <h4 className="m-0 text-[14px] font-bold text-[#F8FAFC] mb-2 flex items-center gap-1.5">
+                                                <DollarSign className="w-3 h-3 text-[#12B76A]" />
                                                 Sales (Daily)
                                             </h4>
-                                            <div className="h-36 bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                            <div className="h-44 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] p-2">
                                                 {financeChartData.length > 0 ? (
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={financeChartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
@@ -1982,7 +1982,7 @@ const Dashboard = () => {
                                                     </LineChart>
                                                 </ResponsiveContainer>
                                                 ) : (
-                                                    <div className="flex items-center justify-center h-full text-gray-500 text-xs">
+                                                    <div className="flex items-center justify-center h-full text-[#6F7887] text-[13px]">
                                                         No finance data available for this period
                                                     </div>
                                                 )}
@@ -1990,13 +1990,13 @@ const Dashboard = () => {
                                         </div>
                                         
                                         <div>
-                                            <h4 className="text-xs font-semibold text-gray-300 mb-2 flex items-center gap-1">
-                                                <ShoppingCart className="w-3 h-3 text-orange-400" />
+                                            <h4 className="m-0 text-[14px] font-bold text-[#F8FAFC] mb-2 flex items-center gap-1.5">
+                                                <ShoppingCart className="w-3 h-3 text-[#F5A524]" />
                                                 Conversion Rate %
-                                                {historyData?.granularity === 'weekly' && <span className="text-gray-500 ml-1">(by week)</span>}
-                                                {historyData?.granularity === 'monthly' && <span className="text-gray-500 ml-1">(by month)</span>}
+                                                {historyData?.granularity === 'weekly' && <span className="text-[#6F7887] ml-1">(by week)</span>}
+                                                {historyData?.granularity === 'monthly' && <span className="text-[#6F7887] ml-1">(by month)</span>}
                                             </h4>
-                                            <div className="h-36 bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                            <div className="h-44 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] p-2">
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
@@ -2016,13 +2016,13 @@ const Dashboard = () => {
                                     {/* Sessions & Page Views - separate charts side by side */}
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                         <div>
-                                            <h4 className="text-xs font-semibold text-gray-300 mb-2 flex items-center gap-1">
-                                                <Eye className="w-3 h-3 text-blue-400" />
+                                            <h4 className="m-0 text-[14px] font-bold text-[#F8FAFC] mb-2 flex items-center gap-1.5">
+                                                <Eye className="w-3 h-3 text-[#F2686C]" />
                                                 Sessions
-                                                {historyData?.granularity === 'weekly' && <span className="text-gray-500 ml-1">(by week)</span>}
-                                                {historyData?.granularity === 'monthly' && <span className="text-gray-500 ml-1">(by month)</span>}
+                                                {historyData?.granularity === 'weekly' && <span className="text-[#6F7887] ml-1">(by week)</span>}
+                                                {historyData?.granularity === 'monthly' && <span className="text-[#6F7887] ml-1">(by month)</span>}
                                             </h4>
-                                            <div className="h-48 bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                            <div className="h-48 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5">
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
@@ -2038,13 +2038,13 @@ const Dashboard = () => {
                                             </div>
                                         </div>
                                         <div>
-                                            <h4 className="text-xs font-semibold text-gray-300 mb-2 flex items-center gap-1">
+                                            <h4 className="m-0 text-[14px] font-bold text-[#F8FAFC] mb-2 flex items-center gap-1.5">
                                                 <Eye className="w-3 h-3 text-violet-400" />
                                                 Page Views
-                                                {historyData?.granularity === 'weekly' && <span className="text-gray-500 ml-1">(by week)</span>}
-                                                {historyData?.granularity === 'monthly' && <span className="text-gray-500 ml-1">(by month)</span>}
+                                                {historyData?.granularity === 'weekly' && <span className="text-[#6F7887] ml-1">(by week)</span>}
+                                                {historyData?.granularity === 'monthly' && <span className="text-[#6F7887] ml-1">(by month)</span>}
                                             </h4>
-                                            <div className="h-48 bg-[#1B202A] rounded border border-[#2E3542] p-2">
+                                            <div className="h-48 bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5">
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <LineChart data={historyData?.history || []} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                                                         <CartesianGrid strokeDasharray="3 3" stroke="#2E3542" />
@@ -2064,33 +2064,33 @@ const Dashboard = () => {
                                     {/* Expense breakdown (DailySkuFinance snapshot) */}
                                     {financeExpenseSummary && (
                                         <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-2">
-                                            <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                                <p className="text-xs text-gray-400">Total Expenses</p>
-                                                <p className="text-sm font-bold text-red-400">
+                                            <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                                <p className="text-[13px] text-[#9AA4B2]">Total Expenses</p>
+                                                <p className="text-[14px] font-bold text-[#F2686C]">
                                                     {formatCurrencyWithLocale(financeExpenseSummary.totalExpenses, currency)}
                                                 </p>
                                             </div>
-                                            <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                                <p className="text-xs text-gray-400">Amazon Fees</p>
-                                                <p className="text-sm font-bold text-gray-100">
+                                            <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                                <p className="text-[13px] text-[#9AA4B2]">Amazon Fees</p>
+                                                <p className="text-[14px] font-bold text-[#F8FAFC]">
                                                     {formatCurrencyWithLocale(financeExpenseSummary.amazonFees, currency)}
                                                 </p>
                                             </div>
-                                            <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                                <p className="text-xs text-gray-400">Refunds</p>
-                                                <p className="text-sm font-bold text-gray-100">
+                                            <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                                <p className="text-[13px] text-[#9AA4B2]">Refunds</p>
+                                                <p className="text-[14px] font-bold text-[#F8FAFC]">
                                                     {formatCurrencyWithLocale(financeExpenseSummary.refunds, currency)}
                                                 </p>
                                             </div>
-                                            <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                                <p className="text-xs text-gray-400">PPC Spend</p>
-                                                <p className="text-sm font-bold text-yellow-400">
+                                            <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                                <p className="text-[13px] text-[#9AA4B2]">PPC Spend</p>
+                                                <p className="text-[14px] font-bold text-[#F5A524]">
                                                     {formatCurrencyWithLocale(financeExpenseSummary.adsSpend, currency)}
                                                 </p>
                                             </div>
-                                            <div className="bg-[#1B202A] rounded border border-[#2E3542] p-2 text-center">
-                                                <p className="text-xs text-gray-400">Promotions</p>
-                                                <p className="text-sm font-bold text-gray-100">
+                                            <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2.5 text-center">
+                                                <p className="text-[13px] text-[#9AA4B2]">Promotions</p>
+                                                <p className="text-[14px] font-bold text-[#F8FAFC]">
                                                     {formatCurrencyWithLocale(financeExpenseSummary.promotions, currency)}
                                                 </p>
                                             </div>
@@ -2101,12 +2101,12 @@ const Dashboard = () => {
                                             {financeExpenseSummary.breakdown.map((item, idx) => (
                                                 <div
                                                     key={`${item.category}-${idx}`}
-                                                    className="bg-[#1B202A] rounded border border-[#2E3542] px-2 py-1.5 flex items-center justify-between"
+                                                    className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] px-3 py-2 flex items-center justify-between"
                                                 >
-                                                    <span className="text-xs text-gray-300 truncate pr-2">
+                                                    <span className="text-[13px] text-[#D5DAE1] truncate pr-2">
                                                         {formatExpenseCategoryLabel(item.category)}
                                                     </span>
-                                                    <span className="text-xs font-semibold text-gray-100">
+                                                    <span className="text-[13px] font-semibold text-[#F8FAFC]">
                                                         {formatCurrencyWithLocale(item.amount, currency)}
                                                     </span>
                                                 </div>
@@ -2120,39 +2120,39 @@ const Dashboard = () => {
 
                         {/* Recommendations subsection (after graphs) - same UI as Ranking/Conversion issues */}
                         {/* Uses client-generated recommendations based on accurate profitabilityProduct data */}
-                        <div className="bg-[#1B202A] rounded border border-[#2E3542] overflow-hidden mt-2">
-                            <div className="px-2 py-1.5 border-b border-[#2E3542] flex items-center gap-2">
-                                <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
-                                <h3 className="text-xs font-semibold text-gray-300">Performance suggestions</h3>
+                        <div className="bg-[#1B202A] rounded-lg border border-dashed border-[#3A4352] overflow-hidden mt-3">
+                            <div className="px-3 py-2.5 border-b border-dashed border-[#3A4352] flex items-center gap-2">
+                                <AlertTriangle className="w-4 h-4 text-[#F5A524] shrink-0" />
+                                <h3 className="m-0 text-[14px] font-bold text-[#F8FAFC]">Performance suggestions</h3>
                             </div>
                             <div className="p-2">
                                 {clientRecommendations && clientRecommendations.length > 0 ? (
                                     <div className="overflow-x-auto">
-                                        <table className="w-full text-xs text-gray-300 table-fixed">
+                                        <table className="bb-table w-full table-fixed">
                                             <thead>
-                                                <tr className="bg-[#151922] border-b border-[#2E3542]">
-                                                    <th className="px-2 py-1 text-left font-semibold text-gray-300 w-1/4 uppercase tracking-wider">Problems In Performance</th>
-                                                    <th className="px-2 py-1 text-left font-semibold text-gray-300 w-1/5 uppercase tracking-wider">Recommendation</th>
-                                                    <th className="px-2 py-1 text-left font-semibold text-gray-300 w-[55%] uppercase tracking-wider">Details</th>
+                                                <tr>
+                                                    <th className="text-left w-1/4">Problems In Performance</th>
+                                                    <th className="text-left w-1/5">Recommendation</th>
+                                                    <th className="text-left w-[55%]">Details</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {clientRecommendations.map((rec, idx) => (
-                                                    <tr key={idx} className="border-b border-[#2E3542] last:border-b-0 text-gray-200">
-                                                        <td className="px-2 py-2 align-top">
-                                                            <p className="text-xs text-amber-300 bg-amber-500/10 p-2 rounded border border-amber-500/30 leading-relaxed break-words">
+                                                    <tr key={idx}>
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#F5A524] bg-[rgba(245,165,36,0.10)] px-3 py-2 rounded-lg border border-[rgba(245,165,36,0.35)] leading-relaxed break-words">
                                                                 {rec.reason || 'No specific guidance — monitor performance and keep optimizing.'}
                                                             </p>
                                                         </td>
-                                                        <td className="px-2 py-2 align-middle text-center">
+                                                        <td className="align-middle text-center">
                                                             <div className="flex items-center justify-center">
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-500/40">
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(46,144,250,0.14)] text-[#2E90FA] border-[rgba(46,144,250,0.35)]">
                                                                 {rec.shortLabel}
                                                             </span>
                                                             </div>
                                                         </td>
-                                                        <td className="px-2 py-2 align-top">
-                                                            <p className="text-xs text-gray-300 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
                                                                 {rec.message}
                                                             </p>
                                                         </td>
@@ -2162,9 +2162,9 @@ const Dashboard = () => {
                                         </table>
                                     </div>
                                 ) : (
-                                    <div className="py-3 flex items-center gap-2 text-gray-400">
-                                        <Star className="w-4 h-4 text-green-400 shrink-0" />
-                                        <p className="text-xs">No recommendations — this product is performing well.</p>
+                                    <div className="py-3 flex items-center gap-2 text-[#9AA4B2]">
+                                        <Star className="w-4 h-4 text-[#12B76A] shrink-0" />
+                                        <p className="text-[13px]">No recommendations — this product is performing well.</p>
                                     </div>
                                 )}
                             </div>
@@ -2179,61 +2179,61 @@ const Dashboard = () => {
                     transition={{ duration: 0.5, delay: 0.3 }}
                     className="mb-2"
                 >
-                    <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-                        <div className="bg-[#1B202A] border-b border-[#2E3542] px-3 py-2">
+                    <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                        <div className="px-5 py-3 border-b border-dashed border-[#3A4352]">
                             <div className="flex items-center gap-2">
-                                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                                <AlertTriangle className="w-5 h-5 text-[#F5A524] shrink-0" />
                                 <div>
-                                    <h2 className="text-sm font-bold text-gray-100">Issues</h2>
-                                    <p className="text-xs text-gray-400">{productOpenTasks.length} open {productOpenTasks.length === 1 ? 'issue' : 'issues'} for this product (the same list as the Tasks page)</p>
+                                    <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Issues</h2>
+                                    <p className="m-0 text-[0.95rem] text-[#6F7887]">{productOpenTasks.length} open {productOpenTasks.length === 1 ? 'issue' : 'issues'} for this product (the same list as the Tasks page)</p>
                                 </div>
                             </div>
                         </div>
-                        <div className="p-2 space-y-3">
+                        <div className="p-4 space-y-4">
                             {/* Issues summary tables (same format as Issues by Category) */}
                             {rankingTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-                                    <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
+                                <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                                    <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
-                                            <TrendingUp className="w-4 h-4 text-red-400" />
+                                            <TrendingUp className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
                                             <div>
-                                                <h3 className="text-sm font-bold text-gray-100">Ranking Issues</h3>
-                                                <p className="text-xs text-gray-400">Title, bullets, description & backend keywords</p>
+                                                <h3 className="m-0 mb-0.5 text-[1.1rem] leading-tight font-bold text-[#F8FAFC]">Ranking Issues</h3>
+                                                <p className="m-0 text-[0.95rem] text-[#6F7887]">Title, bullets, description & backend keywords</p>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="w-full">
-                                        <table className="w-full table-fixed">
+                                    <div className="w-full px-4 pt-3 pb-2">
+                                        <table className="bb-table w-full table-fixed">
                                             <thead>
-                                                <tr className="bg-[#1B202A]">
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Details</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/4">How to Solve</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-24">Action</th>
+                                                <tr>
+                                                    <th className="text-left w-1/4">Issue</th>
+                                                    <th className="text-left w-1/4">Issue Details</th>
+                                                    <th className="text-left w-2/4">How to Solve</th>
+                                                    <th className="text-left w-32">Action</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-[#2E3542]">
+                                            <tbody>
                                                 {rankingTableRows.map((row, idx) => (
-                                                    <tr key={idx} className="text-sm text-gray-200 border-b border-[#2E3542]">
-                                                        <td className="py-2 px-2 align-top">
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                                                    <tr key={idx}>
+                                                        <td className="align-top">
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
                                                                 {row.issueHeading}
                                                             </span>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-gray-300 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
                                                                 <FormattedMessageComponent message={row.message} />
                                                             </p>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
                                                                 {row.solution}
                                                             </p>
                                                         </td>
-                                                        <td className="py-2 px-2 align-middle">
+                                                        <td className="align-middle">
                                                             {row.isFixed ? (
                                                                 <div className="flex items-center justify-center">
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-semibold border bg-[rgba(18,183,106,0.14)] text-[#12B76A] border-[rgba(18,183,106,0.35)]">
                                                                     <CheckCircle className="w-3 h-3" />
                                                                     Applied
                                                                     </span>
@@ -2242,7 +2242,7 @@ const Dashboard = () => {
                                                                 <div className="flex items-center justify-center">
                                                                     <button
                                                                         type="button"
-                                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold text-white bg-blue-600 border border-blue-500/60 hover:bg-blue-500 active:bg-blue-600 active:translate-y-[0.5px] transition-[background-color,border-color,transform] focus:outline-none focus:ring-2 focus:ring-blue-400/40"
+                                                                        className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold text-white bg-[#E5484D] hover:bg-[#DC3E42] active:translate-y-[0.5px] transition-[background-color,transform] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/40"
                                                                         onClick={() => openFixModal(row)}
                                                                     >
                                                                         <span className="text-[12px] leading-none text-white" aria-hidden>✓</span>
@@ -2260,40 +2260,40 @@ const Dashboard = () => {
                             )}
 
                             {conversionTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-                                    <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
+                                <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                                    <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
-                                            <LineChart className="w-4 h-4 text-blue-400" />
+                                            <LineChart className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
                                             <div>
-                                                <h3 className="text-sm font-bold text-gray-100">Conversion Issues</h3>
-                                                <p className="text-xs text-gray-400">Images, videos, rating, buy box, A+ & brand story</p>
+                                                <h3 className="m-0 mb-0.5 text-[1.1rem] leading-tight font-bold text-[#F8FAFC]">Conversion Issues</h3>
+                                                <p className="m-0 text-[0.95rem] text-[#6F7887]">Images, videos, rating, buy box, A+ & brand story</p>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="w-full">
-                                        <table className="w-full table-fixed">
+                                    <div className="w-full px-4 pt-3 pb-2">
+                                        <table className="bb-table w-full table-fixed">
                                             <thead>
-                                                <tr className="bg-[#1B202A]">
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Details</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/4">How to Solve</th>
+                                                <tr>
+                                                    <th className="text-left w-1/4">Issue</th>
+                                                    <th className="text-left w-1/4">Issue Details</th>
+                                                    <th className="text-left w-2/4">How to Solve</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-[#2E3542]">
+                                            <tbody>
                                                 {conversionTableRows.map((row, idx) => (
-                                                    <tr key={idx} className="text-sm text-gray-200 border-b border-[#2E3542]">
-                                                        <td className="py-2 px-2 align-top">
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                                                    <tr key={idx}>
+                                                        <td className="align-top">
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
                                                                 {row.issueHeading}
                                                             </span>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-gray-300 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
                                                                 <FormattedMessageComponent message={row.message} />
                                                             </p>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
                                                                 {row.solution}
                                                             </p>
                                                         </td>
@@ -2306,40 +2306,40 @@ const Dashboard = () => {
                             )}
 
                             {inventoryTableRows.length > 0 && (
-                                <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-                                    <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
+                                <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                                    <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
-                                            <PackageOpen className="w-4 h-4 text-yellow-400" />
+                                            <PackageOpen className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
                                             <div>
-                                                <h3 className="text-sm font-bold text-gray-100">Inventory Issues</h3>
-                                                <p className="text-xs text-gray-400">Planning, stranded, inbound & replenishment risks</p>
+                                                <h3 className="m-0 mb-0.5 text-[1.1rem] leading-tight font-bold text-[#F8FAFC]">Inventory Issues</h3>
+                                                <p className="m-0 text-[0.95rem] text-[#6F7887]">Planning, stranded, inbound & replenishment risks</p>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="w-full">
-                                        <table className="w-full table-fixed">
+                                    <div className="w-full px-4 pt-3 pb-2">
+                                        <table className="bb-table w-full table-fixed">
                                             <thead>
-                                                <tr className="bg-[#1B202A]">
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-1/4">Issue Details</th>
-                                                    <th className="text-left py-2 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider w-2/4">How to Solve</th>
+                                                <tr>
+                                                    <th className="text-left w-1/4">Issue</th>
+                                                    <th className="text-left w-1/4">Issue Details</th>
+                                                    <th className="text-left w-2/4">How to Solve</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-[#2E3542]">
+                                            <tbody>
                                                 {inventoryTableRows.map((row, idx) => (
-                                                    <tr key={idx} className="text-sm text-gray-200 border-b border-[#2E3542]">
-                                                        <td className="py-2 px-2 align-top">
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                                                    <tr key={idx}>
+                                                        <td className="align-top">
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12px] font-semibold border bg-[rgba(229,72,77,0.14)] text-[#F2686C] border-[rgba(229,72,77,0.35)]">
                                                                 {row.issueHeading}
                                                             </span>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-gray-300 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#D5DAE1] leading-relaxed break-words">
                                                                 <FormattedMessageComponent message={row.message} />
                                                             </p>
                                                         </td>
-                                                        <td className="py-2 px-2 align-top">
-                                                            <p className="text-xs text-green-400 bg-green-500/10 p-2 rounded border border-green-500/30 leading-relaxed break-words">
+                                                        <td className="align-top">
+                                                            <p className="m-0 text-[14px] text-[#12B76A] bg-[rgba(18,183,106,0.10)] px-3 py-2 rounded-lg border border-[rgba(18,183,106,0.35)] leading-relaxed break-words">
                                                                 {row.solution}
                                                             </p>
                                                         </td>
@@ -2363,13 +2363,13 @@ const Dashboard = () => {
 
                             {/* Keywords Optimization (per-ASIN, backend-calculated and accurate) - placed after Inventory issues */}
                             {perAsinCachedData?.ppcIssues && (
-                                <div className="bg-[#151922] rounded border border-[#2E3542] overflow-hidden">
-                                    <div className="bg-[#1B202A] px-2 py-2 border-b border-[#2E3542]">
+                                <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] overflow-hidden">
+                                    <div className="px-5 pt-4 pb-3 border-b border-dashed border-[#3A4352]">
                                         <div className="flex items-center gap-2">
-                                            <LineChartIcon className="w-4 h-4 text-blue-400" />
+                                            <LineChartIcon className="w-5 h-5 text-[#F2686C] flex-shrink-0" />
                                             <div>
-                                                <h3 className="text-sm font-bold text-gray-100">Keywords Optimization</h3>
-                                                <p className="text-xs text-gray-400">Ad spend, ACOS, low impressions & wasted keywords</p>
+                                                <h3 className="m-0 mb-0.5 text-[1.1rem] leading-tight font-bold text-[#F8FAFC]">Keywords Optimization</h3>
+                                                <p className="m-0 text-[0.95rem] text-[#6F7887]">Ad spend, ACOS, low impressions & wasted keywords</p>
                                             </div>
                                         </div>
                                     </div>
@@ -2393,15 +2393,15 @@ const Dashboard = () => {
                                         exit={{ opacity: 0 }}
                                     >
                                         <motion.div
-                                            className="bg-[#0E1116] border border-[#2E3542] rounded-lg w-full max-w-lg mx-2 p-4 shadow-xl"
+                                            className="bg-[#151922] border border-[#2E3542] rounded-[0.85rem] w-full max-w-lg mx-2 p-5 shadow-xl"
                                             initial={{ scale: 0.9, opacity: 0 }}
                                             animate={{ scale: 1, opacity: 1 }}
                                             exit={{ scale: 0.9, opacity: 0 }}
                                         >
                                             <div className="flex items-center justify-between mb-3">
                                                 <div>
-                                                    <h2 className="text-sm font-bold text-gray-100">Fix Ranking Issues</h2>
-                                                    <p className="text-xs text-gray-400 mt-0.5">
+                                                    <h2 className="m-0 text-[1.3rem] leading-tight font-bold text-[#F8FAFC]">Fix Ranking Issues</h2>
+                                                    <p className="text-[13px] text-[#9AA4B2] mt-0.5">
                                                         ASIN: <span className="font-mono">{fixContext.asin}</span>
                                                         {fixContext.sku && (
                                                             <>
@@ -2413,7 +2413,7 @@ const Dashboard = () => {
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    className="text-gray-400 hover:text-gray-200 text-xs"
+                                                    className="text-[#9AA4B2] hover:text-[#D5DAE1] text-[13px]"
                                                     onClick={closeFixModal}
                                                 >
                                                     Close
@@ -2423,23 +2423,23 @@ const Dashboard = () => {
                                             <form className="space-y-3" onSubmit={handleFixSubmit}>
                                                 {fixContext.attributeKey === 'title' && (
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-300 mb-1">New Title</label>
+                                                        <label className="block text-[13px] font-medium text-[#D5DAE1] mb-1">New Title</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[13px] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D]"
                                                             placeholder="Enter optimized product title"
                                                             value={fixForm.title}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, title: e.target.value }))}
                                                         />
                                                         {titleSuggestions.length > 0 && (
                                                             <div className="mt-2 space-y-1">
-                                                                <p className="text-[11px] text-gray-400">Suggestions</p>
+                                                                <p className="text-[11px] text-[#9AA4B2]">Suggestions</p>
                                                                 <div className="space-y-1">
                                                                     {titleSuggestions.slice(0, 5).map((t, i) => (
                                                                         <button
                                                                             key={i}
                                                                             type="button"
-                                                                            className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#2E3542] bg-[#0E1116] hover:bg-[#151922] text-gray-200"
+                                                                            className="w-full text-left text-[11px] px-2 py-1 rounded border border-[#2E3542] bg-[#0E1116] hover:bg-[#151922] text-[#D5DAE1]"
                                                                             onClick={() => setFixForm(prev => ({ ...prev, title: t }))}
                                                                         >
                                                                             {t}
@@ -2451,7 +2451,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="bb-btn-gray px-2.5 py-1 text-[12px] disabled:opacity-50"
                                                                 onClick={() => handleGenerate('title')}
                                                                 disabled={generateTitleLoading}
                                                             >
@@ -2463,9 +2463,9 @@ const Dashboard = () => {
 
                                                 {fixContext.attributeKey === 'description' && (
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-300 mb-1">New Description</label>
+                                                        <label className="block text-[13px] font-medium text-[#D5DAE1] mb-1">New Description</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[13px] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[100px]"
                                                             placeholder="Enter optimized product description"
                                                             value={fixForm.description}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, description: e.target.value }))}
@@ -2473,7 +2473,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="bb-btn-gray px-2.5 py-1 text-[12px] disabled:opacity-50"
                                                                 onClick={() => handleGenerate('description')}
                                                                 disabled={generateTitleLoading}
                                                             >
@@ -2485,13 +2485,13 @@ const Dashboard = () => {
 
                                                 {fixContext.attributeKey === 'bulletpoints' && (
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-300 mb-1">New Bullet Points</label>
+                                                        <label className="block text-[13px] font-medium text-[#D5DAE1] mb-1">New Bullet Points</label>
                                                         <div className="space-y-2">
                                                             {(fixForm.bulletpoints || ['']).map((b, i) => (
                                                                 <input
                                                                     key={i}
                                                                     type="text"
-                                                                    className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                                    className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[13px] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D]"
                                                                     placeholder={`Bullet ${i + 1}`}
                                                                     value={b}
                                                                     onChange={(e) => setFixForm(prev => {
@@ -2504,14 +2504,14 @@ const Dashboard = () => {
                                                             <div className="flex items-center gap-2">
                                                                 <button
                                                                     type="button"
-                                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-[#1B202A] text-gray-200 border border-[#2E3542] hover:bg-[#151922]"
+                                                                    className="bb-btn-gray px-2.5 py-1 text-[12px]"
                                                                     onClick={() => setFixForm(prev => ({ ...prev, bulletpoints: [...(Array.isArray(prev.bulletpoints) ? prev.bulletpoints : ['']), ''] }))}
                                                                 >
                                                                     Add bullet
                                                                 </button>
                                                                 <button
                                                                     type="button"
-                                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                    className="bb-btn-gray px-2.5 py-1 text-[12px] disabled:opacity-50"
                                                                     onClick={() => handleGenerate('bulletpoints')}
                                                                     disabled={generateTitleLoading}
                                                                 >
@@ -2524,9 +2524,9 @@ const Dashboard = () => {
 
                                                 {fixContext.attributeKey === 'backend' && (
                                                     <div>
-                                                        <label className="block text-xs font-medium text-gray-300 mb-1">Backend Keywords</label>
+                                                        <label className="block text-[13px] font-medium text-[#D5DAE1] mb-1">Backend Keywords</label>
                                                         <textarea
-                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-xs text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                                                            className="w-full px-2 py-1.5 rounded border border-[#2E3542] bg-[#151922] text-[13px] text-[#F8FAFC] focus:outline-none focus:border-[#E5484D] focus:ring-1 focus:ring-[#E5484D] min-h-[80px]"
                                                             placeholder="Enter backend keywords"
                                                             value={fixForm.backendKeywords}
                                                             onChange={(e) => setFixForm(prev => ({ ...prev, backendKeywords: e.target.value }))}
@@ -2534,7 +2534,7 @@ const Dashboard = () => {
                                                         <div className="mt-2">
                                                             <button
                                                                 type="button"
-                                                                className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 disabled:opacity-50"
+                                                                className="bb-btn-gray px-2.5 py-1 text-[12px] disabled:opacity-50"
                                                                 onClick={() => handleGenerate('backend')}
                                                                 disabled={generateTitleLoading}
                                                             >
@@ -2545,12 +2545,12 @@ const Dashboard = () => {
                                                 )}
 
                                                 {generateTitleError && (
-                                                    <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded px-2 py-1">
+                                                    <div className="text-[13px] text-[#F2686C] bg-[rgba(229,72,77,0.10)] border border-[rgba(229,72,77,0.35)] rounded-lg px-2.5 py-1.5">
                                                         {generateTitleError}
                                                     </div>
                                                 )}
                                                 {applyError && (
-                                                    <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded px-2 py-1">
+                                                    <div className="text-[13px] text-[#F2686C] bg-[rgba(229,72,77,0.10)] border border-[rgba(229,72,77,0.35)] rounded-lg px-2.5 py-1.5">
                                                         {applyError}
                                                     </div>
                                                 )}
@@ -2558,7 +2558,7 @@ const Dashboard = () => {
                                                 <div className="flex items-center justify-end gap-2 pt-1">
                                                     <button
                                                         type="button"
-                                                        className="px-3 py-1.5 rounded text-xs font-medium bg-[#1B202A] text-gray-200 border border-[#2E3542] hover:bg-[#151922]"
+                                                        className="bb-btn-gray px-3.5 py-1.5 text-[13px]"
                                                         onClick={closeFixModal}
                                                         disabled={applyLoading}
                                                     >
@@ -2566,7 +2566,7 @@ const Dashboard = () => {
                                                     </button>
                                                     <button
                                                         type="submit"
-                                                        className="px-3 py-1.5 rounded text-xs font-medium bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50"
+                                                        className="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-[#E5484D] text-white hover:bg-[#DC3E42] transition-colors disabled:opacity-50"
                                                         disabled={applyLoading}
                                                     >
                                                         {applyLoading ? 'Applying…' : 'Apply'}
@@ -2589,9 +2589,9 @@ const Dashboard = () => {
             {isGeneratingPDF && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100]">
                     <div className="bg-[#151922] border border-[#2E3542] rounded p-4 flex flex-col items-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
-                        <p className="text-xs text-gray-300">Generating PDF...</p>
-                        <p className="text-xs text-gray-400 mt-1">Please wait, this may take a moment</p>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#E5484D] mb-2"></div>
+                        <p className="text-[13px] text-[#D5DAE1]">Generating PDF...</p>
+                        <p className="text-[13px] text-[#9AA4B2] mt-1">Please wait, this may take a moment</p>
                     </div>
                 </div>
             )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CalendarCheck, Clock, Video, LineChart, Wrench, Megaphone, MessageCircleQuestion, LifeBuoy } from "lucide-react";
-import { COLORS } from "../../Components/Shared/index.js";
+import { COLORS, SectionBox } from "../../Components/Shared/index.js";
 
 // The calendar itself is Calendly's. Setting its colours through the URL needs a paid Calendly plan
 // (those settings were ignored here), so the page darkens the frame itself with a CSS colour filter:
@@ -67,77 +67,84 @@ export default function CalendlyWidget() {
       className="w-full min-h-full"
       style={{ background: COLORS.bgBase, color: COLORS.textPrimary }}
     >
-      <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-7 py-7 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-7 items-start">
+      <div className="mx-auto w-full max-w-[1400px] p-2 md:p-3 grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] gap-4 items-start">
         {/* Left: heading, what to expect, how it works. Stays in view while the (tall) calendar scrolls. */}
-        <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
           {/* Header */}
-          <header className="flex flex-col gap-3">
+          <SectionBox as="header" className="flex flex-col gap-3">
             <span
-              className="self-start inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
-              style={{ background: "rgba(229, 72, 77,.14)", color: "#F2686C", border: "1px solid rgba(229, 72, 77,.3)" }}
+              className="self-start inline-flex items-center gap-2 rounded-md px-3 py-1 text-[13px] font-semibold"
+              style={{ background: "rgba(229, 72, 77,.14)", color: "#F2686C" }}
             >
               <CalendarCheck className="w-3.5 h-3.5" /> Book a call
             </span>
-            <h1 className="m-0 text-[30px] leading-[38px] sm:text-[36px] sm:leading-[44px] font-bold tracking-[-0.02em]">
-              Talk to a SellerQI expert
-            </h1>
-            <p className="m-0 text-[15px] leading-6" style={{ color: COLORS.textSecondary }}>
-              Pick a time that suits you. We&apos;ll go through your account together and show you where to focus first.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div>
+              <h1 data-keep-title className="m-0 mb-1 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25 }}>
+                Talk to a SellerQI expert
+              </h1>
+              <p className="m-0" style={{ color: COLORS.textMuted, fontSize: "0.95rem", lineHeight: 1.5 }}>
+                Pick a time that suits you. We&apos;ll go through your account together and show you where to focus first.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-3" style={{ borderTop: "1px dashed #3A4352" }}>
               {FACTS.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium"
-                  style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[14px] font-medium"
+                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 8, color: COLORS.textSecondary }}
                 >
                   <Icon className="w-3.5 h-3.5" style={{ color: COLORS.accent }} /> {label}
                 </span>
               ))}
             </div>
-          </header>
-            <section className="rounded-2xl border p-5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-              <h2 className="m-0 mb-4 text-[11px] font-semibold uppercase tracking-wider" style={{ color: COLORS.textMuted }}>
-                What we&apos;ll cover
-              </h2>
-              <ul className="m-0 p-0 list-none flex flex-col gap-4">
-                {AGENDA.map(({ icon: Icon, title, text }) => (
-                  <li key={title} className="flex gap-3">
-                    <span
-                      className="flex-none w-9 h-9 rounded-lg flex items-center justify-center"
-                      style={{ background: "rgba(229, 72, 77,.14)", border: "1px solid rgba(229, 72, 77,.25)" }}
-                    >
-                      <Icon className="w-4 h-4" style={{ color: "#F2686C" }} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>{title}</div>
-                      <div className="text-[13px] leading-[19px]" style={{ color: COLORS.textSecondary }}>{text}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          </SectionBox>
 
-            <section className="rounded-2xl border p-5" style={{ background: COLORS.surface, borderColor: COLORS.border }}>
-              <h2 className="m-0 mb-4 text-[11px] font-semibold uppercase tracking-wider" style={{ color: COLORS.textMuted }}>
-                How it works
-              </h2>
-              <ol className="m-0 p-0 list-none flex flex-col gap-3">
-                {STEPS.map((step, i) => (
-                  <li key={step} className="flex items-center gap-3">
-                    <span
-                      className="flex-none w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
-                      style={{ background: COLORS.accent, color: "#fff" }}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="text-[13px]" style={{ color: COLORS.textSecondary }}>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
+          <SectionBox>
+            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
+              What we&apos;ll cover
+            </h2>
+            <ul className="m-0 p-0 list-none flex flex-col gap-3">
+              {AGENDA.map(({ icon: Icon, title, text }) => (
+                <li
+                  key={title}
+                  className="flex gap-3 p-3 transition-colors hover:!border-[#E5484D]/60"
+                  style={{ background: COLORS.surfaceElevated, border: "1px dashed #3A4352", borderRadius: 8 }}
+                >
+                  <span
+                    className="flex-none w-10 h-10 rounded-lg flex items-center justify-center"
+                    style={{ background: "rgba(229, 72, 77,.14)" }}
+                  >
+                    <Icon className="w-[18px] h-[18px]" style={{ color: "#F2686C" }} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-bold" style={{ color: COLORS.textPrimary }}>{title}</div>
+                    <div className="text-[13px] leading-[19px]" style={{ color: COLORS.textSecondary }}>{text}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </SectionBox>
 
-          <p className="m-0 flex items-start gap-2 text-xs leading-[18px] px-1" style={{ color: COLORS.textMuted }}>
+          <SectionBox>
+            <h2 className="m-0 mb-4 pb-3 font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25, borderBottom: "1px dashed #3A4352" }}>
+              How it works
+            </h2>
+            <ol className="m-0 p-0 list-none flex flex-col gap-3">
+              {STEPS.map((step, i) => (
+                <li key={step} className="flex items-center gap-3">
+                  <span
+                    className="flex-none w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-bold"
+                    style={{ background: COLORS.accent, color: "#fff" }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-[14px]" style={{ color: COLORS.textSecondary }}>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </SectionBox>
+
+          <p className="m-0 flex items-start gap-2 text-[13px] leading-[18px] px-1" style={{ color: COLORS.textMuted }}>
             <LifeBuoy className="w-4 h-4 flex-none mt-px" />
             <span>Prefer to write to us instead? Use <b style={{ color: COLORS.textSecondary }}>Support</b> in the Account &amp; Settings menu.</span>
           </p>
@@ -146,14 +153,14 @@ export default function CalendlyWidget() {
         {/* Right: the booking calendar, starting level with the heading */}
         {/* Booking calendar */}
         <section
-          className="sqi-calendly rounded-2xl border overflow-hidden"
-          style={{ background: COLORS.surface, borderColor: COLORS.border, boxShadow: "0 18px 50px rgba(0,0,0,.35)" }}
+          className="sqi-calendly rounded-[0.85rem] border overflow-hidden"
+          style={{ background: COLORS.surface, borderColor: COLORS.border }}
         >
           <style>{CALENDLY_DARK_CSS}</style>
-          <div className="px-5 py-3.5 border-b flex items-center gap-2" style={{ borderColor: COLORS.border }}>
-            <CalendarCheck className="w-4 h-4" style={{ color: COLORS.accent }} />
-            <span className="text-sm font-semibold">Choose a time</span>
-            <span className="ml-auto text-xs" style={{ color: COLORS.textMuted }}>Times are shown in your local timezone</span>
+          <div className="px-5 py-4 flex flex-wrap items-center gap-2" style={{ borderBottom: "1px dashed #3A4352" }}>
+            <CalendarCheck className="w-5 h-5" style={{ color: COLORS.accent }} />
+            <span className="font-bold" style={{ color: COLORS.textPrimary, fontSize: "1.3rem", lineHeight: 1.25 }}>Choose a time</span>
+            <span className="ml-auto" style={{ color: COLORS.textMuted, fontSize: "0.95rem" }}>Times are shown in your local timezone</span>
           </div>
           <div
             className="calendly-inline-widget"

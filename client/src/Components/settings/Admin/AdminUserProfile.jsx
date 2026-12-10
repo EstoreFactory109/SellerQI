@@ -187,9 +187,9 @@ export default function AdminUserProfile() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Admin Header */}
-      <div className="bg-[#E5484D] rounded-3xl p-8 text-white">
+      <div className="bg-gradient-to-br from-[#E5484D] to-[#B92B31] rounded-[0.85rem] p-8 text-white">
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+          <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-[0.85rem] flex items-center justify-center">
             <Crown className="w-10 h-10 text-white" />
           </div>
           <div>
@@ -212,7 +212,7 @@ export default function AdminUserProfile() {
       </div>
 
       {/* Profile Form */}
-      <div className="bg-[#151922] rounded-2xl shadow-lg border border-[#2E3542] p-8">
+      <div className="bg-[#151922] rounded-[0.85rem] border border-[#2E3542] p-8">
         <div className="flex items-center gap-3 mb-8">
           <User className="w-6 h-6 text-[#F2686C]" />
           <h2 className="text-2xl font-bold text-[#F8FAFC]">Personal Information</h2>
@@ -274,7 +274,7 @@ export default function AdminUserProfile() {
                       type="text"
                       value={firstname}
                       onChange={handleFirstNameChange}
-                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: firstNameColor }}
                       placeholder="Enter your first name"
                       required
@@ -295,7 +295,7 @@ export default function AdminUserProfile() {
                       type="text"
                       value={lastname}
                       onChange={handleLastNameChange}
-                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: lastNameColor }}
                       placeholder="Enter your last name"
                       required
@@ -319,7 +319,7 @@ export default function AdminUserProfile() {
                       type="tel"
                       value={phone}
                       onChange={handlePhoneChange}
-                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: phoneColor }}
                       placeholder="Enter 10-digit phone number"
                       required
@@ -340,7 +340,7 @@ export default function AdminUserProfile() {
                       type="tel"
                       value={whatsapp}
                       onChange={handleWhatsappChange}
-                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                       style={{ borderColor: whatsappColor }}
                       placeholder="Enter WhatsApp number"
                       required
@@ -363,7 +363,7 @@ export default function AdminUserProfile() {
                     type="email"
                     value={email}
                     onChange={handleEmailChange}
-                    className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                    className="w-full pl-10 pr-4 py-3 border border-[#2E3542] rounded-lg bg-[#1B202A] text-[#F8FAFC] placeholder-[#6F7887] focus:outline-none focus:ring-2 focus:ring-[#E5484D]/20 focus:border-[#E5484D] transition-all duration-300"
                     style={{ borderColor: emailColor }}
                     placeholder="Enter your email address"
                     required
@@ -380,7 +380,7 @@ export default function AdminUserProfile() {
                   ref={submitBtn}
                   type="submit"
                   disabled={loading}
-                  className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+                  className="flex items-center gap-2 bg-[#E5484D] hover:bg-[#DC3E42] disabled:opacity-60 text-white px-8 py-3 rounded-lg font-medium transition-colors"
                 >
                   {loading ? (
                     <>

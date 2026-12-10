@@ -29,6 +29,7 @@ import {
 import stripeService from '../../../services/stripeService';
 import axiosInstance from '../../../config/axios.config';
 import CancelSubscriptionModal from './CancelSubscription/CancelSubscriptionModal';
+import { SetHead } from '../SettingsUi.jsx';
 
 export default function IndiaBilling() {
   const [currentPlan, setCurrentPlan] = useState('LITE');
@@ -347,13 +348,13 @@ export default function IndiaBilling() {
     switch (status?.toLowerCase()) {
       case 'succeeded':
       case 'paid':
-        return 'text-green-400 bg-green-500/10 border border-green-500/40';
+        return 'bbs-pill is-success';
       case 'pending':
-        return 'text-yellow-400 bg-yellow-500/10 border border-yellow-500/40';
+        return 'bbs-pill is-amber';
       case 'failed':
-        return 'text-red-400 bg-red-500/10 border border-red-500/40';
+        return 'bbs-pill is-error';
       default:
-        return 'text-gray-400 bg-[#1B202A] border border-[#2E3542]';
+        return 'bbs-pill';
     }
   };
 
@@ -368,7 +369,7 @@ export default function IndiaBilling() {
   const billingPlanKey = isTrialingSubscription ? 'PRO' : currentPlan;
 
   return (
-    <div className="min-h-screen bg-[#0E1116]">
+    <div>
       {/* Cancel Success/Error Message */}
       <AnimatePresence>
         {cancelMessage && (
@@ -378,8 +379,8 @@ export default function IndiaBilling() {
             exit={{ opacity: 0, y: -50 }}
             className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4 p-4 rounded-xl shadow-xl ${
               cancelMessage.includes('successfully') 
-                ? 'bg-green-500 text-white' 
-                : 'bg-red-500 text-white'
+                ? 'bg-[#12B76A] text-white' 
+                : 'bg-[#E5484D] text-white'
             }`}
           >
             <div className="flex items-center space-x-3">
@@ -407,24 +408,24 @@ export default function IndiaBilling() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white"
+            className="max-w-6xl mx-auto px-3 pt-4"
           >
-            <div className="max-w-6xl mx-auto px-4 py-3">
+            <div className="bbs-banner is-red">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-white/20 rounded-full">
+                  <div className="bbs-icon-chip">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-bold text-base">Payment Failed</p>
-                    <p className="text-xs opacity-90">
+                    <p className="m-0 font-bold text-[16px] text-[#F8FAFC]">Payment Failed</p>
+                    <p className="m-0 text-[13px] text-[#D5DAE1]">
                       Your last payment was unsuccessful. Please update your payment method to avoid losing access to Pro features.
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => handleUpgrade('PRO')}
-                  className="flex-shrink-0 px-4 py-2 bg-white text-orange-600 font-bold rounded-xl hover:bg-gray-100 transition-all duration-300 flex items-center space-x-2 shadow-lg text-sm"
+                  className="bbs-btn bbs-btn-primary flex-shrink-0"
                 >
                   <CreditCard className="w-4 h-4" />
                   <span>Update Payment</span>
@@ -449,8 +450,8 @@ export default function IndiaBilling() {
       />
 
       {/* Hero Section - Matching IndiaPricing Style */}
-      <section className="bg-blue-600 text-white py-12 px-4">
-        <div className="max-w-6xl mx-auto text-center">
+      <section className="px-3 pt-4">
+        <div className="bbs-hero max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -463,7 +464,7 @@ export default function IndiaBilling() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-4"
             >
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 inline-block border border-white/20">
+              <div className="bg-white/95 rounded-[10px] px-4 py-2 inline-block">
                 <img 
                   src="https://res.cloudinary.com/ddoa960le/image/upload/v1752478546/Seller_QI_Logo___V1_1_t9s3kh.png" 
                   alt="SellerQI Logo" 
@@ -472,13 +473,13 @@ export default function IndiaBilling() {
               </div>
             </motion.div>
             
-            <div className="inline-block bg-white/10 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-semibold mb-3 border border-white/20">
+            <div className="bbs-hero-pill">
               🇮🇳 Plans & Billing - India
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-3">
+            <h1 data-keep-title className="bbs-hero-title">
               Manage Your Plan & Billing
             </h1>
-            <p className="text-base mb-6 opacity-90 max-w-2xl mx-auto">
+            <p className="bbs-hero-sub" style={{ marginBottom: 16 }}>
               {isTrialPeriod 
                 ? 'Your free trial is active. Upgrade to continue enjoying all features after the trial ends.'
                 : `Current Plan: ${plans[currentPlan]?.displayName || currentPlan} - Manage your subscription and view payment history`
@@ -490,10 +491,11 @@ export default function IndiaBilling() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20"
+              className="bbs-hero-pill"
+              style={{ marginBottom: 0, padding: '6px 16px', fontSize: 14 }}
             >
               <Crown className="w-4 h-4" />
-              <span className="font-semibold text-base">
+              <span className="font-semibold">
                 {plans[currentPlan]?.displayName || currentPlan}
                 {isTrialPeriod && ' (Free Trial)'}
               </span>
@@ -503,13 +505,13 @@ export default function IndiaBilling() {
       </section>
 
       {/* Plans Section */}
-      <section className="bg-[#151922] py-12 px-4">
+      <section className="px-3 pt-8">
         <div className="max-w-6xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="mb-16"
+            className="mb-8"
           >
             <div className="text-center mb-8">
               <motion.h2
@@ -517,7 +519,8 @@ export default function IndiaBilling() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
-                className="text-3xl font-bold mb-3 text-gray-100"
+                className="bbs-section-title"
+                style={{ fontSize: 22 }}
               >
                 {isTrialPeriod ? 'Upgrade Before Trial Ends' : 'Choose Your Plan'}
               </motion.h2>
@@ -526,7 +529,8 @@ export default function IndiaBilling() {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-base text-gray-400"
+                className="bbs-section-sub"
+                style={{ marginBottom: 0 }}
               >
                 {isTrialPeriod 
                   ? 'Upgrade now to continue enjoying all features after your trial ends'
@@ -543,21 +547,21 @@ export default function IndiaBilling() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="mb-8 max-w-5xl mx-auto"
             >
-              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-amber-500/40 transition-all duration-300 hover:shadow-xl hover:border-amber-500/60">
-                <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bbs-banner is-amber">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3 flex-1">
-                    <div className="w-12 h-12 bg-amber-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                      <Zap className="w-6 h-6 text-white" />
+                    <div className="bbs-icon-chip is-amber" style={{ width: 44, height: 44 }}>
+                      <Zap className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-100 mb-1">Try 7 days for Free</h3>
-                      <p className="text-gray-400 text-sm">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
+                      <h3 className="text-[18px] font-bold text-[#F8FAFC] mb-1 mt-0">Try 7 days for Free</h3>
+                      <p className="m-0 text-[14px] text-[#9AA4B2]">Start your PRO trial. No charge until trial ends. Cancel anytime.</p>
                     </div>
                   </div>
                   <button
                     onClick={handleStartFreeTrial}
                     disabled={freeTrialLoading}
-                    className="w-full sm:w-auto py-2.5 px-6 rounded-xl font-bold text-base transition-all duration-300 flex items-center justify-center space-x-2 bg-amber-600 text-white hover:bg-amber-700 hover:shadow-xl transform hover:scale-105 hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex-shrink-0"
+                    className="bbs-btn bbs-btn-amber w-full sm:w-auto flex-shrink-0"
                   >
                     {freeTrialLoading ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -573,35 +577,34 @@ export default function IndiaBilling() {
             </motion.div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
             {/* PRO Plan Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="relative group lg:scale-105 z-10"
+              className="h-full"
             >
-              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-blue-500/40 transition-all duration-300 group-hover:shadow-xl group-hover:border-blue-500/60">
-                <div className="p-4">
+              <div className="bbs-plan is-featured h-full flex flex-col">
                   <div className="text-center mb-4">
-                    <div className={`w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md`}>
-                      <Crown className="w-6 h-6 text-white" />
+                    <div className="bbs-plan-icon">
+                      <Crown className="w-6 h-6" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-gray-100 mb-1">{plans.PRO.displayName}</h3>
-                    <p className="text-gray-400 mb-3 text-sm">{plans.PRO.description}</p>
+                    <h3 className="bbs-plan-name">{plans.PRO.displayName}</h3>
+                    <p className="bbs-plan-desc">{plans.PRO.description}</p>
                     
                     <div className="mb-3">
-                      <div className="text-lg line-through text-gray-500 mb-2">$99/month</div>
-                      <div className="text-4xl md:text-5xl font-bold text-blue-400 mb-1">
-                        $10<span className="text-xl font-normal">/month</span>
+                      <div className="text-[16px] line-through text-[#6F7887] mb-1">$99/month</div>
+                      <div className="bbs-plan-price" style={{ fontSize: 40 }}>
+                        $10<span className="bbs-plan-interval">/month</span>
                       </div>
-                      <div className="text-sm text-gray-400 mb-2">For Indian registered sellers</div>
+                      <div className="text-[13px] text-[#9AA4B2] mb-2">For Indian registered sellers</div>
                       <div className="flex items-center justify-center gap-2 mb-2">
-                        <span className="inline-block bg-emerald-500 text-white px-3 py-1 rounded-md font-semibold text-xs">
+                        <span className="bbs-pill is-success">
                           Save 90%
                         </span>
-                        <span className="inline-block bg-blue-600/20 text-blue-400 px-3 py-1 rounded-md font-semibold text-xs border border-blue-500/40">
+                        <span className="bbs-pill is-error">
                           7-Day Free Trial
                         </span>
                       </div>
@@ -609,13 +612,11 @@ export default function IndiaBilling() {
                   </div>
 
                   {/* Features List */}
-                  <div className="space-y-2 mb-4">
+                  <div className="mb-4 flex-1">
                     {plans.PRO.features.map((feature, index) => (
-                      <div key={index} className="flex items-center space-x-2">
-                        <div className="w-4 h-4 bg-green-500/20 rounded-full flex items-center justify-center flex-shrink-0 border border-green-500/40">
-                          <Check className="w-2.5 h-2.5 text-green-400" />
-                        </div>
-                        <span className="text-gray-300 text-sm">{feature}</span>
+                      <div key={index} className="bbs-plan-feature">
+                        <Check className="w-4 h-4 bbs-plan-check" />
+                        <span>{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -624,13 +625,14 @@ export default function IndiaBilling() {
                   <button
                     onClick={() => handleUpgrade('PRO')}
                     disabled={isCurrentPlan('PRO') || loading.PRO}
-                    className={`w-full py-2.5 px-4 rounded-xl font-bold text-base transition-all duration-300 flex items-center justify-center space-x-2 ${
+                    className={`bbs-btn w-full ${
                       isCurrentPlan('PRO')
-                        ? 'bg-green-500/10 text-green-400 cursor-not-allowed border border-green-500/40'
+                        ? 'bg-[#12B76A]/10 text-[#12B76A] border-[#12B76A]/40 !opacity-100'
                         : canUpgrade('PRO')
-                        ? `bg-blue-600 text-white hover:bg-blue-700 hover:shadow-xl transform hover:scale-105 hover:-translate-y-1`
-                        : 'bg-[#1B202A] text-gray-500 cursor-not-allowed border border-[#2E3542]'
+                        ? 'bbs-btn-primary'
+                        : 'bbs-btn-gray'
                     }`}
+                    style={{ padding: '11px 16px', fontSize: 14 }}
                   >
                     {loading.PRO ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
@@ -653,7 +655,6 @@ export default function IndiaBilling() {
                       <span>Current Plan</span>
                     )}
                   </button>
-                </div>
               </div>
             </motion.div>
 
@@ -662,32 +663,29 @@ export default function IndiaBilling() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="relative group"
+              className="h-full"
             >
-              <div className="relative overflow-hidden bg-[#151922] rounded-xl shadow-lg border-2 border-[#2E3542] transition-all duration-300 group-hover:shadow-xl group-hover:border-[#1B202A]">
-                <div className="p-4">
+              <div className="bbs-plan h-full flex flex-col">
                   <div className="text-center mb-4">
-                    <div className={`w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md`}>
-                      <Users className="w-6 h-6 text-white" />
+                    <div className="bbs-plan-icon">
+                      <Users className="w-6 h-6" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-gray-100 mb-1">{plans.AGENCY.displayName}</h3>
-                    <p className="text-gray-400 mb-3 text-sm">{plans.AGENCY.description}</p>
+                    <h3 className="bbs-plan-name">{plans.AGENCY.displayName}</h3>
+                    <p className="bbs-plan-desc">{plans.AGENCY.description}</p>
                     
                     <div className="mb-3">
-                      <span className="text-4xl font-bold text-gray-100">Custom</span>
-                      <span className="text-lg text-gray-400"> pricing</span>
+                      <span className="bbs-plan-price">Custom</span>
+                      <span className="bbs-plan-interval"> pricing</span>
                     </div>
                   </div>
 
                   {/* Features List */}
-                  <div className="space-y-2 mb-4">
+                  <div className="mb-4 flex-1">
                     {plans.AGENCY.features.map((feature, index) => (
-                      <div key={index} className="flex items-center space-x-2">
-                        <div className="w-4 h-4 bg-green-500/20 rounded-full flex items-center justify-center flex-shrink-0 border border-green-500/40">
-                          <Check className="w-2.5 h-2.5 text-green-400" />
-                        </div>
-                        <span className="text-gray-300 text-sm">{feature}</span>
+                      <div key={index} className="bbs-plan-feature">
+                        <Check className="w-4 h-4 bbs-plan-check" />
+                        <span>{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -696,7 +694,8 @@ export default function IndiaBilling() {
                   <button
                     onClick={() => handleUpgrade('AGENCY')}
                     disabled={loading.AGENCY}
-                    className={`w-full py-2.5 px-4 rounded-xl font-bold text-base transition-all duration-300 flex items-center justify-center space-x-2 bg-blue-600 text-white hover:bg-blue-700 hover:shadow-xl transform hover:scale-105 hover:-translate-y-1`}
+                    className="bbs-btn bbs-btn-primary w-full"
+                    style={{ padding: '11px 16px', fontSize: 14 }}
                   >
                     {loading.AGENCY ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -707,7 +706,6 @@ export default function IndiaBilling() {
                       </>
                     )}
                   </button>
-                </div>
               </div>
             </motion.div>
           </div>
@@ -717,63 +715,59 @@ export default function IndiaBilling() {
 
       {/* Billing Information Section - Show for paid PRO and cancellable PRO trials */}
       {hasCancellableSubscription && (
-        <section className="bg-[#151922] py-12 px-4">
+        <section className="px-3 pt-8">
           <div className="max-w-6xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.4 }}
             >
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="text-3xl font-bold text-center mb-8 text-gray-100"
-              >
-                Billing Information
-              </motion.h2>
-              
-              <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
-              <div className="flex items-center justify-end mb-4">
+              <div className="bbs-card">
+              <SetHead
+                title="Billing Information"
+                subtitle="Your plan, next payment and payment status."
+                right={(
+              <div>
                 {/* Cancel Subscription Button */}
                 <div
                   ref={cancelButtonRef}
-                  className={`relative group rounded-xl transition-shadow duration-300 ${
-                    highlightCancelButton ? 'ring-4 ring-red-400/70 ring-offset-4 ring-offset-[#151922] animate-pulse' : ''
+                  className={`relative group rounded-lg transition-shadow duration-300 ${
+                    highlightCancelButton ? 'ring-4 ring-[#E5484D]/70 ring-offset-4 ring-offset-[#151922] animate-pulse' : ''
                   }`}
                 >
                   <button
                     onClick={() => setShowCancelConfirm(true)}
                     disabled={cancelling}
-                    className="relative overflow-hidden flex items-center space-x-2 px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-sm transition-all duration-300 ease-out transform hover:scale-105 hover:shadow-2xl hover:shadow-red-500/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bbs-btn bbs-btn-primary"
                   >
                     {cancelling ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                     ) : (
                       <X className="w-4 h-4" />
                     )}
-                    <span className="text-sm">{cancelling ? 'Cancelling...' : 'Cancel Subscription'}</span>
+                    <span className="whitespace-nowrap">{cancelling ? 'Cancelling...' : 'Cancel Subscription'}</span>
                   </button>
                   
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-[#1B202A] text-gray-100 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap border border-[#2E3542]">
+                  <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-[#242A35] border border-[#3A4352] text-[#F8FAFC] text-[12px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
                     This will immediately downgrade you to LITE plan
-                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[#1B202A]"></div>
                   </div>
                 </div>
               </div>
-              
+                )}
+              />
+
+              <div className="bbs-body">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/40">
-                      <Calendar className="w-5 h-5 text-blue-400" />
+                <div className="bbs-box">
+                  <div className="flex items-center gap-3">
+                    <div className="bbs-icon-chip is-info">
+                      <Calendar className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-100 mb-1 text-sm">
+                      <span className="bbs-meta-label">
                         {isTrialingSubscription ? 'Trial Ends' : 'Next Billing Date'}
-                      </h4>
-                      <p className="text-gray-400 text-sm">
+                      </span>
+                      <span className="bbs-meta-value" style={{ fontSize: 14 }}>
                         {userSubscription?.nextBillingDate 
                           ? new Date(userSubscription.nextBillingDate).toLocaleDateString('en-IN', {
                               year: 'numeric',
@@ -790,48 +784,49 @@ export default function IndiaBilling() {
                               });
                             })()
                         }
-                      </p>
+                      </span>
                     </div>
                   </div>
                 </div>
                 
-                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center border border-green-500/40">
-                      <Shield className="w-5 h-5 text-green-400" />
+                <div className="bbs-box">
+                  <div className="flex items-center gap-3">
+                    <div className="bbs-icon-chip is-green">
+                      <Shield className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-100 mb-1 text-sm">Payment Status</h4>
-                      <div className="flex items-center space-x-2">
+                      <span className="bbs-meta-label">Payment Status</span>
+                      <div className="flex items-center gap-2">
                         <div className={`w-2.5 h-2.5 rounded-full ${
-                          userSubscription?.paymentStatus === 'paid' ? 'bg-green-500' : 'bg-blue-500'
+                          userSubscription?.paymentStatus === 'paid' ? 'bg-[#12B76A]' : 'bg-[#2E90FA]'
                         }`}></div>
-                        <p className={`font-medium text-sm ${
-                          userSubscription?.paymentStatus === 'paid' ? 'text-green-400' : 'text-blue-400'
-                        }`}>
+                        <span className={`bbs-meta-value ${
+                          userSubscription?.paymentStatus === 'paid' ? '!text-[#12B76A]' : '!text-[#2E90FA]'
+                        }`} style={{ fontSize: 14 }}>
                           {isTrialingSubscription ? 'TRIALING' : (userSubscription?.paymentStatus?.toUpperCase() || 'ACTIVE')}
-                        </p>
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-[#151922] rounded-xl p-4 border border-[#2E3542]">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center border border-blue-500/40">
-                      <CreditCard className="w-5 h-5 text-blue-400" />
+                <div className="bbs-box">
+                  <div className="flex items-center gap-3">
+                    <div className="bbs-icon-chip">
+                      <CreditCard className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-100 mb-1 text-sm">Current Plan</h4>
-                      <p className="text-gray-300 font-medium text-sm">
+                      <span className="bbs-meta-label">Current Plan</span>
+                      <span className="bbs-meta-value" style={{ fontSize: 14 }}>
                         {plans[billingPlanKey]?.displayName}
-                      </p>
-                      <p className="text-xs text-gray-400">
+                      </span>
+                      <span className="text-[12px] text-[#9AA4B2]">
                         {plans[billingPlanKey]?.displayPrice}/month
-                      </p>
+                      </span>
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           </motion.div>
@@ -840,71 +835,60 @@ export default function IndiaBilling() {
       )}
 
       {/* Payment History Section */}
-      <section className="bg-[#151922] py-12 px-4">
+      <section className="px-3 pt-8">
         <div className="max-w-6xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5 }}
           >
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="text-3xl font-bold text-center mb-8 text-gray-100"
-            >
-              Payment History
-            </motion.h2>
-            
-            <div className="bg-[#151922] rounded-xl p-4 shadow-lg border border-[#2E3542]">
+            <div className="bbs-card">
+            <SetHead title="Payment History" subtitle="Invoices for every payment on this account." />
+            <div className="bbs-body">
 
             {loadingHistory ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="flex items-center space-x-3">
-                  <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
-                  <span className="text-gray-400">Loading payment history...</span>
-                </div>
+              <div className="bbs-loading">
+                <Loader2 className="w-5 h-5 animate-spin text-[#F2686C]" />
+                <span>Loading payment history...</span>
               </div>
             ) : paymentHistory.length === 0 ? (
-              <div className="text-center py-8">
-                <div className="w-14 h-14 bg-[#151922] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#2E3542]">
-                  <History className="w-7 h-7 text-gray-500" />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-100 mb-2">No Payment History</h4>
-                <p className="text-gray-400 text-sm">You haven't made any payments yet. Payment history will appear here once you upgrade to a paid plan.</p>
+              <div className="bbs-empty">
+                <History className="w-7 h-7 text-[#6F7887] mx-auto" />
+                <h4 className="bbs-empty-title" style={{ fontSize: 16 }}>No Payment History</h4>
+                <p className="bbs-empty-text">You haven't made any payments yet. Payment history will appear here once you upgrade to a paid plan.</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div>
+                <div className="bbs-list-wrap">
                 {paymentHistory.slice(0, visiblePayments).map((payment, index) => (
                   <motion.div
                     key={payment.stripePaymentIntentId || payment.stripeInvoiceId || payment.sessionId || `payment-${index}`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.1 }}
-                    className="bg-[#151922] rounded-xl p-4 border border-[#2E3542] hover:shadow-lg transition-all duration-300"
+                    className="bbs-hist-row"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                          <Receipt className="w-5 h-5 text-white" />
+                    <div className="flex items-center justify-between w-full gap-4 flex-wrap">
+                      <div className="flex items-center gap-3">
+                        <div className="bbs-icon-chip">
+                          <Receipt className="w-5 h-5" />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-gray-100 mb-1 text-sm">
+                          <div className="bbs-hist-title">
                             Subscription Payment
-                          </h4>
-                          <p className="text-xs text-gray-400">
+                          </div>
+                          <div className="bbs-hist-date">
                             {formatDate(payment.paymentDate)}
-                          </p>
+                          </div>
                         </div>
                       </div>
                       
-                      <div className="text-right flex items-center space-x-3">
+                      <div className="text-right flex items-center gap-4">
                         <div>
-                          <div className="text-lg font-bold text-gray-100 mb-1">
+                          <div className="text-[16px] font-bold text-[#F8FAFC] mb-1">
                             {formatAmount(payment.amount, payment.currency || 'INR')}
                           </div>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.status).replace('text-gray-600 bg-gray-100', 'text-gray-300 bg-[#1B202A] border border-[#2E3542]')}`}>
+                          <span className={getStatusColor(payment.status)}>
                             {payment.status?.charAt(0).toUpperCase() + payment.status?.slice(1) || 'Unknown'}
                           </span>
                         </div>
@@ -935,30 +919,31 @@ export default function IndiaBilling() {
                             }
                           }}
                           disabled={loadingInvoice[payment.stripePaymentIntentId || payment.stripeInvoiceId || payment.sessionId]}
-                          className="flex items-center space-x-2 px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded-xl font-medium transition-all duration-300 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed border border-blue-500/40"
+                          className="bbs-btn bbs-btn-outline bbs-btn-sm"
                           title="Download Invoice"
                         >
                           {loadingInvoice[payment.stripePaymentIntentId || payment.stripeInvoiceId || payment.sessionId] ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           ) : (
-                            <span className="text-xs">Invoice</span>
+                            <span>Invoice</span>
                           )}
                         </button>
                       </div>
                     </div>
                   </motion.div>
                 ))}
+                </div>
 
                 {visiblePayments < paymentHistory.length && (
                   <div className="text-center pt-4">
                     <button
                       onClick={handleShowMore}
-                      className="inline-flex items-center space-x-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-105"
+                      className="bbs-btn bbs-btn-gray"
                     >
-                      <span className="text-sm">Show More Payments</span>
+                      <span>Show More Payments</span>
                       <ChevronDown className="w-4 h-4" />
                     </button>
-                    <p className="text-xs text-gray-400 mt-2">
+                    <p className="text-[13px] text-[#9AA4B2] mt-2 mb-0">
                       Showing {visiblePayments} of {paymentHistory.length} payments
                     </p>
                   </div>
@@ -968,7 +953,8 @@ export default function IndiaBilling() {
                   <div className="text-center pt-3">
                     <button
                       onClick={() => setVisiblePayments(5)}
-                      className="text-blue-400 hover:text-blue-300 font-medium transition-colors duration-300 text-sm"
+                      className="bbs-btn-link"
+                      style={{ fontSize: 13 }}
                     >
                       Show Less
                     </button>
@@ -976,14 +962,15 @@ export default function IndiaBilling() {
                 )}
               </div>
             )}
-          </div>
+            </div>
+            </div>
         </motion.div>
       </div>
       </section>
 
       {/* Support Section */}
-      <section className="bg-[#151922] text-white py-12 px-4 border-t border-[#2E3542]">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="px-3 pt-8 pb-8">
+        <div className="max-w-4xl mx-auto text-center pt-8" style={{ borderTop: '1px dashed #3A4352' }}>
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -994,7 +981,8 @@ export default function IndiaBilling() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="text-3xl font-bold mb-3 text-gray-100"
+              className="bbs-section-title"
+              style={{ fontSize: 22 }}
             >
               Need Help with Your Plan?
             </motion.h2>
@@ -1003,7 +991,8 @@ export default function IndiaBilling() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-base mb-6 text-gray-400"
+              className="bbs-section-sub"
+              style={{ maxWidth: 520, margin: '0 auto 16px' }}
             >
               Our dedicated support team is here to help you choose the right plan and answer any billing questions.
             </motion.p>
@@ -1013,9 +1002,10 @@ export default function IndiaBilling() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
               onClick={() => navigate('/seller-central-checker/settings?tab=support')}
-              className="max-w-md mx-auto w-full py-3 px-6 rounded-lg text-base font-semibold transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 shadow-lg"
+              className="bbs-btn bbs-btn-primary"
+              style={{ padding: '11px 24px', fontSize: 14 }}
             >
-              <div className="flex items-center justify-center space-x-2">
+              <div className="flex items-center justify-center gap-2">
                 <MessageCircle className="w-4 h-4" />
                 <span>Contact Support</span>
                 <ArrowRight className="w-4 h-4" />

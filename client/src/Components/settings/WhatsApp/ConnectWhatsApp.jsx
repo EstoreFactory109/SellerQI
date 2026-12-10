@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { MessageCircle, ExternalLink } from "lucide-react";
 import axiosInstance from "../../../config/axios.config";
+import { SetHead } from "../SettingsUi.jsx";
 
 /**
  * Connect WhatsApp card (additive).
@@ -52,32 +53,24 @@ export default function ConnectWhatsApp() {
   };
 
   return (
-    <div className="bg-[#151922] rounded-2xl border border-[#2E3542] shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mt-6">
+    <div className="bbs-card mt-6">
       {/* Header */}
-      <div className="bg-emerald-600 px-4 py-5 text-white relative overflow-hidden">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-2 h-6 bg-emerald-400 rounded-full"></div>
-          <div className="flex items-center gap-3">
-            <MessageCircle className="w-5 h-5 text-white" />
-            <h2 className="text-xl font-bold text-white">Chat with QMate on WhatsApp</h2>
-          </div>
-        </div>
-        <p className="text-emerald-50 text-xs">
-          Connect your WhatsApp to ask QMate about your Amazon business right from your chats
-        </p>
-      </div>
+      <SetHead
+        title="Chat with QMate on WhatsApp"
+        subtitle="Connect your WhatsApp to ask QMate about your Amazon business right from your chats"
+      />
 
       {/* Content */}
-      <div className="p-4">
+      <div className="bbs-body">
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-gray-300">
+          <p className="m-0 text-[14px]" style={{ color: '#D5DAE1' }}>
             Tap connect to open WhatsApp with a pre-filled message. Send it to link this
             account{user?.whatsapp ? ` (WhatsApp on file: ${user.whatsapp})` : ""}. You can
-            disconnect anytime by sending <span className="font-semibold">"unlink"</span> in the chat.
+            disconnect anytime by sending <span className="font-semibold" style={{ color: '#F8FAFC' }}>"unlink"</span> in the chat.
           </p>
 
           {error && (
-            <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/40 rounded-xl px-3 py-2">
+            <div className="bbs-alert is-err" role="alert">
               {error}
             </div>
           )}
@@ -85,7 +78,7 @@ export default function ConnectWhatsApp() {
           <button
             onClick={handleConnect}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed w-full sm:w-auto"
+            className="bbs-btn bbs-btn-primary w-full sm:w-auto self-start"
           >
             <MessageCircle className="w-4 h-4" />
             {loading ? "Opening WhatsApp..." : "Connect WhatsApp"}

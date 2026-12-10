@@ -58,11 +58,11 @@ const Settings = () => {
   };
 
   return (
-    <div className="h-[90vh] bg-[#151922] w-full max-h-[90vh] p-4 lg:mt-0 mt-[8vh] overflow-y-auto">
-      <h1 className="text-2xl font-bold text-gray-100">Settings</h1>
+    <div className="w-full p-3 md:p-4" style={{ fontFamily: 'Inter, Helvetica, sans-serif' }}>
+      <h1 className="text-[22px] font-bold" style={{ color: '#F8FAFC' }}>Settings</h1>
 
       {/* Content Area */}
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 max-w-[1400px] mx-auto">
         {renderComponent()}
       </div>
     </div>

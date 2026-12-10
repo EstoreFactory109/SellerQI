@@ -81,8 +81,8 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-      <div className="bg-[#151922] rounded-lg shadow-lg w-full max-w-md p-4 relative border border-[#2E3542]">
+    <div className="bbs-overlay">
+      <div className="bbs-modal max-w-md p-5">
         {/* Close button */}
         <button onClick={closeAddAccount} className="absolute top-3 right-3 text-gray-400 hover:text-gray-200">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -92,12 +92,12 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
 
         {/* Icon */}
         <div className="flex justify-center mb-3">
-          <div className="bg-yellow-600/20 rounded-full p-2 border border-yellow-600/40">
-            <Link className="w-8 h-8 text-yellow-400" />
+          <div className="bg-[#F5A524]/15 rounded-full p-2 border border-[#F5A524]/35">
+            <Link className="w-8 h-8 text-[#F5A524]" />
           </div>
         </div>
 
-        <h2 className="text-xl font-semibold text-center mb-1 text-gray-100">Connect to Amazon</h2>
+        <h2 className="text-[20px] font-bold text-center mb-1 text-[#F8FAFC]">Connect to Amazon</h2>
         <p className="text-center text-gray-400 text-sm mb-4">Select your country to connect</p>
 
         <form onSubmit={handleSubmit}>
@@ -108,7 +108,7 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
             <button
               type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="w-full border border-[#2E3542] rounded-md p-2.5 outline-none text-left flex items-center justify-between hover:border-[#1B202A] transition-colors bg-[#151922] text-gray-100"
+              className="w-full border border-[#2E3542] rounded-lg p-2.5 outline-none text-left flex items-center justify-between hover:border-[#3A4352] transition-colors bg-[#1B202A] text-gray-100"
             >
               {selectedCountry ? (
                 <span className="flex items-center gap-2">
@@ -123,7 +123,7 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
 
             {/* Dropdown */}
             {isDropdownOpen && (
-              <div className="absolute z-50 w-full mt-1 bg-[#151922] border border-[#2E3542] rounded-md shadow-lg overflow-hidden">
+              <div className="absolute z-50 w-full mt-1 bg-[#151922] border border-[#2E3542] rounded-lg shadow-lg overflow-hidden">
                 {/* Search Input */}
                 <div className="p-2 border-b border-[#2E3542]">
                   <div className="relative">
@@ -133,7 +133,7 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
                       placeholder="Search country..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 bg-[#151922] border border-[#2E3542] rounded outline-none focus:border-blue-500 text-sm text-gray-100"
+                      className="w-full pl-8 pr-3 py-2 bg-[#1B202A] border border-[#2E3542] rounded-lg outline-none focus:border-[#E5484D] text-sm text-gray-100"
                       autoFocus
                     />
                   </div>
@@ -162,7 +162,7 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
                                 type="button"
                                 onClick={() => handleCountrySelect(country.code)}
                                 className={`w-full px-3 py-2 text-left hover:bg-[#1B202A] transition-colors flex items-center gap-2 text-sm text-gray-100 ${
-                                  marketPlace === country.code ? 'bg-[#1B202A] border-l-2 border-blue-500' : ''
+                                  marketPlace === country.code ? 'bg-[#1B202A] border-l-2 border-[#E5484D]' : ''
                                 }`}
                               >
                                 <span className="text-base">{country.flag}</span>
@@ -196,13 +196,13 @@ const AmazonConnectPopup = ({ closeAddAccount}) => {
             <button
               type="button"
               onClick={closeAddAccount}
-              className="w-1/2 h-10 border border-[#2E3542] rounded-md text-gray-200 hover:bg-[#1B202A] transition"
+              className="bbs-btn bbs-btn-gray w-1/2 h-10"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="w-1/2 h-10 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center justify-center transition"
+              className="bbs-btn bbs-btn-primary w-1/2 h-10"
             >
               {loading ? <BeatLoader color="#ffffff" size={10} /> : "Connect Now"}
             </button>
