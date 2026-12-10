@@ -296,7 +296,8 @@ const TopNav = () => {
         'notifications',
         'notification-details',
         'user-logging',
-        'consultation'
+        'consultation',
+        'client-dashboard'
     ])
 
     let breadcrumbItems = []
@@ -347,6 +348,12 @@ const TopNav = () => {
         'user-logging': 'User Logging',
         consultation: 'Book a Consultation',
         'client-dashboard': 'Growth Team',
+        status: 'Growth Team · Status',
+        untapped: 'Growth Team · Untapped',
+        reports: 'Growth Team · Reports',
+        'report-history': 'Growth Team · Report History',
+        messages: 'Growth Team · Messages',
+        billing: 'Growth Team · Billing',
     }
     const SETTINGS_TITLES = {
         profile: 'User Profile',

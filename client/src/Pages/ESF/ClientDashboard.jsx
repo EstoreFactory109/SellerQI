@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { PALETTE } from '../../Components/ESF/estoreFactoryTheme.js';
+import { Badge, ConCard, EmptyState, ErrorBox } from '../Admin/bbConsole.jsx';
+import '../Admin/bbConsole.css';
+import './EstoreFactory/esfClientCards.css';
 import axiosInstance from '../../config/axios.config.js';
 // Read from the pages these cards summarise, so Overview can never show a number
 // that page disagrees with.
@@ -13,7 +15,8 @@ import useNextReport, { formatDueLabel, formatDueTitle } from '../../hooks/useNe
  * deploy/index.html, but recolored to the app's own blue-accented dark theme
  * (Components/ESF/estoreFactoryTheme.js, sourced from Shared/tokens.js) rather
  * than the mock's original near-black/orange scheme, so this section reads as
- * part of SellerQI. Shared with the rest of the Estore Factory section
+ * part of SellerQI. Laid out like Bid Bison: the page title lives in the top bar, content is
+ * ConCards and tables (Pages/Admin/bbConsole.jsx), stat tiles are dashboard metric cards. Shared with the rest of the Estore Factory section
  * (Status, Untapped, Reports, Messages, Billing) so the palette lives in one place.
  *
  * Everything here is real now. The counts, the work list, the teams engaged, the
@@ -44,38 +47,34 @@ const MARKETPLACE_DOMAIN = {
 };
 
 /** Each card is a doorway to the section it summarises — the mock's cards looked
- *  clickable but swallowed the click, so they now actually navigate. */
+ *  clickable but swallowed the click, so they now actually navigate. Bid Bison's
+ *  dashboard metric card: muted label, big semibold number, small sub line. */
 const StatCard = ({ label, value, valueColor, sub, subColor, tone, href, title }) => (
     <Link
         to={href}
         title={title || undefined}
-        className="flex flex-col gap-3 rounded-[10px] p-5 pb-[16.2px] transition-colors"
-        style={{
-            background: tone === 'alert' ? PALETTE.amberBg : PALETTE.surface,
-            border: `1px solid ${tone === 'alert' ? PALETTE.amberBorder : PALETTE.border}`,
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.borderColor = tone === 'alert' ? 'rgba(247, 144, 9,.5)' : PALETTE.borderHover; }}
-        onMouseLeave={(e) => { e.currentTarget.style.borderColor = tone === 'alert' ? PALETTE.amberBorder : PALETTE.border; }}
+        className={`esfc-stat ${tone === 'alert' ? 'esfc-stat--alert' : ''}`}
     >
-        <span className="text-[0.7813rem]" style={{ color: tone === 'alert' ? PALETTE.amberLabel : PALETTE.textSecondary }}>{label}</span>
-        <span className="text-[2.125rem] font-semibold leading-none tracking-[-0.02em]" style={{ color: valueColor }}>{value}</span>
-        <span className="text-xs" style={{ color: subColor || PALETTE.textMuted }}>{sub}</span>
+        <span className="esfc-stat-label" style={tone === 'alert' ? { color: '#F5A524' } : undefined}>{label}</span>
+        <span className="esfc-stat-value" style={valueColor ? { color: valueColor } : undefined}>{value}</span>
+        <span className="esfc-stat-sub" style={subColor ? { color: subColor } : undefined}>{sub}</span>
     </Link>
 );
 
-const STATUS_BADGE = {
-    'In progress': { bg: 'rgba(18, 183, 106,.11)', color: PALETTE.good },
-    'Waiting on you': { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
-    'Starting soon': { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
+const STATUS_TONE = {
+    'In progress': 'success',
+    'Waiting on you': 'warning',
+    'Starting soon': 'muted',
 };
 
 const STATUS_PAGE = '/seller-central-checker/estore-factory/status';
 const MESSAGES_PAGE = '/seller-central-checker/estore-factory/messages';
 const REPORTS_PAGE = '/seller-central-checker/estore-factory/reports';
 
-const EmptyLine = ({ children }) => (
-    <div className="py-[13.5px] text-[0.8125rem]" style={{ borderTop: `1px solid ${PALETTE.divider}`, color: PALETTE.textMuted }}>
-        {children}
+/** A one-line message inside a card body (loading, error, nothing yet). */
+const CardNote = ({ children }) => (
+    <div className="esfc-pad" style={{ paddingTop: 20 }}>
+        <EmptyState>{children}</EmptyState>
     </div>
 );
 
@@ -103,9 +102,6 @@ const money = (amount, currencyCode = 'USD') => {
     }
 };
 
-/** Clamp to two lines without depending on a Tailwind plugin being enabled. */
-const CLAMP_2 = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
-
 /**
  * One line of "What we're working on".
  *
@@ -123,45 +119,33 @@ const CLAMP_2 = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: '
  * server-side in EsfProjectStatusController.js alongside `summary`.
  */
 const WorkItemRow = ({ task, status }) => (
-    <div className="flex items-start gap-4 py-[13.5px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-        <div className="flex-1 min-w-0 flex flex-col gap-[4.5px]">
-            <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{task.name}</span>
+    <tr>
+        <td>
+            <div className="esfc-cell-title" style={{ fontWeight: 400 }}>{task.name}</div>
             {task.latestSummaryLine && (
-                <span className="text-[0.7813rem] leading-[1.55]" style={{ color: PALETTE.textTertiary, ...CLAMP_2 }}>
-                    {task.latestSummaryLine}
-                </span>
+                <div className="esfc-cell-sub esfc-clamp-2">{task.latestSummaryLine}</div>
             )}
-            {task.team && (
-                <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>{task.team}</span>
-            )}
-        </div>
-        <span
-            className="flex-none text-[0.7188rem] font-semibold px-2.5 py-1 rounded-md"
-            style={{ background: STATUS_BADGE[status]?.bg, color: STATUS_BADGE[status]?.color }}
-        >
-            {status}
-        </span>
-        <span className="flex-none w-[79.2px] text-right text-xs" style={{ color: PALETTE.textMuted }}>
+            {task.team && <div className="esfc-cell-muted">{task.team}</div>}
+        </td>
+        <td><Badge tone={STATUS_TONE[status] || 'muted'}>{status}</Badge></td>
+        <td className="esfc-right" style={{ whiteSpace: 'nowrap', color: '#6F7887' }}>
             {relativeTime(task.lastUpdateAt || task.updatedAt)}
-        </span>
-    </div>
+        </td>
+    </tr>
 );
 
-/** Small icon glyph for a Recent Activity row. */
 /** Every activity row is a completion, so there is one glyph rather than the mock's
  *  assortment of shapes for event types that do not exist here. */
-const ActivityGlyph = () => (
-    <span className="flex-none w-[23.4px] h-[23.4px] rounded-md flex items-center justify-center" style={{ background: 'rgba(18, 183, 106,.1)' }}>
-        <span className="w-[8.1px] h-[8.1px] rounded-full" style={{ background: PALETTE.good }} />
-    </span>
-);
-
 const ActivityRow = ({ text, time }) => (
-    <div className="flex items-center gap-3.5 py-[11.7px]" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-        <ActivityGlyph />
-        <span className="flex-1 min-w-0 text-[0.8438rem] truncate" style={{ color: PALETTE.textBody }}>{text}</span>
-        <span className="flex-none text-xs" style={{ color: PALETTE.textMuted }}>{time}</span>
-    </div>
+    <tr>
+        <td className="esfc-mid">
+            <div className="flex items-center gap-3 min-w-0">
+                <span className="esfc-glyph"><span /></span>
+                <span className="min-w-0 truncate">{text}</span>
+            </div>
+        </td>
+        <td className="esfc-mid esfc-right" style={{ whiteSpace: 'nowrap', color: '#6F7887' }}>{time}</td>
+    </tr>
 );
 
 const ClientDashboard = () => {
@@ -259,231 +243,218 @@ const ClientDashboard = () => {
         || comingUp.find((t) => t.source === 'suggested');
 
     return (
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-            <div className="w-full flex flex-col gap-7 p-3">
+        <div className="bb-con w-full flex flex-col gap-5 p-3">
 
-                {/* Header */}
-                <header className="flex flex-col gap-[6.3px]">
-                    <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Overview</h1>
-                    <div className="flex items-center gap-[8.1px] text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
-                        <span style={{ color: '#D5DAE1' }}>{user?.brand || 'Your Brand'}</span>
-                        <span className="w-[2.7px] h-[2.7px] rounded-full" style={{ background: '#3A4352' }} />
-                        <span>Managed by eStore Factory</span>
-                    </div>
-                    {marketplaces.length > 0 && (
-                        <div className="flex items-center gap-2.5 flex-wrap mt-[8.1px]">
-                            <span className="text-[0.7188rem] tracking-[.04em] mr-0.5" style={{ color: PALETTE.textMuted }}>MARKETPLACES</span>
-                            {marketplaces.map((acc, i) => {
-                                const domain = MARKETPLACE_DOMAIN[acc.country] || `Amazon · ${acc.country}`;
-                                const connected = Boolean(acc.spiRefreshToken);
-                                return (
-                                    <span
-                                        key={`${acc.country}-${acc.region}-${i}`}
-                                        className="flex items-center gap-[6.3px] text-[0.7813rem] px-[9.9px] py-[4.5px] rounded-md"
-                                        style={{
-                                            fontWeight: connected ? 600 : 400,
-                                            color: connected ? PALETTE.textPrimary : PALETTE.textTertiary,
-                                            background: connected ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.04)',
-                                            border: `1px solid ${connected ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.08)'}`,
-                                        }}
-                                    >
-                                        <span className="w-[4.5px] h-[4.5px] rounded-full" style={{ background: connected ? PALETTE.good : PALETTE.textMuted }} />
-                                        {domain}{acc.country ? ` · ${acc.country}` : ''}
-                                    </span>
-                                );
-                            })}
+            {/* Page title is in the top bar; this is just who the account is. */}
+            <div className="esfc-meta">
+                <span className="esfc-meta-strong">{user?.brand || 'Your Brand'}</span>
+                <span className="esfc-dot" />
+                <span>Managed by eStore Factory</span>
+                {marketplaces.length > 0 && (
+                    <>
+                        <span className="esfc-dot" />
+                        <span className="esfc-label">Marketplaces</span>
+                        {marketplaces.map((acc, i) => {
+                            const domain = MARKETPLACE_DOMAIN[acc.country] || `Amazon · ${acc.country}`;
+                            const connected = Boolean(acc.spiRefreshToken);
+                            return (
+                                <Badge key={`${acc.country}-${acc.region}-${i}`} tone={connected ? 'success' : 'muted'}>
+                                    {domain}{acc.country ? ` · ${acc.country}` : ''}
+                                </Badge>
+                            );
+                        })}
+                    </>
+                )}
+            </div>
+
+            {/* Stat row */}
+            {/* This page summarises the whole Estore Factory section, not just Status,
+                so the row spans it: two counts from Status, one from Messages, one from
+                Reports. The last two have no backend yet and are read from those pages'
+                own data rather than hardcoded again here — a summary that contradicts
+                the page it links to is worse than no summary. */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatCard
+                    label="Tasks in progress"
+                    value={loading ? '-' : String(inProgress.length)}
+                    valueColor="#12B76A"
+                    sub="Your team is handling this"
+                    href={STATUS_PAGE}
+                />
+                <StatCard
+                    label="Waiting on you"
+                    value={loading ? '-' : String(waitingOnYou.length)}
+                    valueColor={waitingOnYou.length > 0 ? '#F5A524' : undefined}
+                    sub={waitingOnYou.length === 0
+                        ? 'Nothing needs your reply'
+                        : `${waitingOnYou.length} item${waitingOnYou.length === 1 ? '' : 's'} need${waitingOnYou.length === 1 ? 's' : ''} your reply`}
+                    subColor={waitingOnYou.length > 0 ? '#F5A524' : undefined}
+                    // Amber only when something is actually outstanding — a permanent
+                    // warning colour over a zero trains people to ignore it.
+                    tone={waitingOnYou.length > 0 ? 'alert' : undefined}
+                    href={STATUS_PAGE}
+                />
+                <StatCard
+                    label="Open tickets"
+                    value={String(openTickets)}
+                    sub={openTickets === 0 ? 'Nothing open' : `${openTickets} conversation${openTickets === 1 ? '' : 's'} in progress`}
+                    href={MESSAGES_PAGE}
+                />
+                <StatCard
+                    label="Next report"
+                    value={nextReport?.at ? formatDueLabel(nextReport.at) : '-'}
+                    sub={nextReportSub}
+                    href={REPORTS_PAGE}
+                    title={formatDueTitle(nextReport)}
+                />
+            </section>
+
+            {/* What we're working on | Your team */}
+            <section className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5 items-start">
+
+                <ConCard
+                    title={<>What we&rsquo;re working on</>}
+                    className="bb-con-card--flat"
+                    right={inProgress.length > 0 ? (
+                        <Link to={STATUS_PAGE} className="esfc-link self-center">
+                            View all {inProgress.length} task{inProgress.length === 1 ? '' : 's'} →
+                        </Link>
+                    ) : null}
+                >
+                    {loading && <CardNote>Loading…</CardNote>}
+                    {!loading && loadError && <div className="esfc-pad" style={{ paddingTop: 20 }}><ErrorBox message={loadError} /></div>}
+                    {!loading && !loadError && !linked
+                        && <CardNote>No project is connected to your account yet.</CardNote>}
+                    {!loading && linked && workItems.length === 0 && <CardNote>Nothing is in progress right now.</CardNote>}
+
+                    {workItems.length > 0 && (
+                        <div className="overflow-x-auto">
+                            <table className="esfc-table" style={{ minWidth: 480 }}>
+                                <thead>
+                                    <tr>
+                                        <th>Task</th>
+                                        <th>Status</th>
+                                        <th className="esfc-right">Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {workItems.map((task) => (
+                                        <WorkItemRow
+                                            key={task.id}
+                                            task={task}
+                                            status={blockedIds.has(task.id) ? 'Waiting on you' : 'In progress'}
+                                        />
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
-                </header>
+                </ConCard>
 
-                {/* Stat row */}
-                {/* This page summarises the whole Estore Factory section, not just Status,
-                    so the row spans it: two counts from Status, one from Messages, one from
-                    Reports. The last two have no backend yet and are read from those pages'
-                    own data rather than hardcoded again here — a summary that contradicts
-                    the page it links to is worse than no summary. */}
-                <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <StatCard
-                        label="Tasks in progress"
-                        value={loading ? '-' : String(inProgress.length)}
-                        valueColor={PALETTE.good}
-                        sub="Your team is handling this"
-                        href={STATUS_PAGE}
-                    />
-                    <StatCard
-                        label="Waiting on you"
-                        value={loading ? '-' : String(waitingOnYou.length)}
-                        valueColor={waitingOnYou.length > 0 ? PALETTE.amberValue : PALETTE.textPrimary}
-                        sub={waitingOnYou.length === 0
-                            ? 'Nothing needs your reply'
-                            : `${waitingOnYou.length} item${waitingOnYou.length === 1 ? '' : 's'} need${waitingOnYou.length === 1 ? 's' : ''} your reply`}
-                        subColor={waitingOnYou.length > 0 ? PALETTE.amberSub : undefined}
-                        // Amber only when something is actually outstanding — a permanent
-                        // warning colour over a zero trains people to ignore it.
-                        tone={waitingOnYou.length > 0 ? 'alert' : undefined}
-                        href={STATUS_PAGE}
-                    />
-                    <StatCard
-                        label="Open tickets"
-                        value={String(openTickets)}
-                        valueColor={PALETTE.textPrimary}
-                        sub={openTickets === 0 ? 'Nothing open' : `${openTickets} conversation${openTickets === 1 ? '' : 's'} in progress`}
-                        href={MESSAGES_PAGE}
-                    />
-                    <StatCard
-                        label="Next report"
-                        value={nextReport?.at ? formatDueLabel(nextReport.at) : '-'}
-                        valueColor={PALETTE.textPrimary}
-                        sub={nextReportSub}
-                        href={REPORTS_PAGE}
-                        title={formatDueTitle(nextReport)}
-                    />
-                </section>
+                {/* Was a named account manager with a photo placeholder. Individuals
+                    are never identified to a client, so this shows which teams are
+                    actually engaged on the account instead — real, and useful in a way
+                    a single name was not. */}
+                <ConCard title="Your team" bodyClassName="esfc-pad flex flex-col gap-4">
+                    {teams.length === 0 ? (
+                        <span className="text-[0.875rem]" style={{ color: '#6F7887' }}>
+                            {loading ? 'Loading…' : 'No work is assigned right now.'}
+                        </span>
+                    ) : (
+                        <div className="flex flex-col gap-2.5">
+                            <span className="text-[0.875rem]" style={{ color: '#9AA4B2' }}>
+                                {teams.length} team{teams.length === 1 ? '' : 's'} working on your account
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                                {teams.map((team) => (
+                                    <Badge key={team} tone="muted">{team}</Badge>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
-                {/* What we're working on | Your team */}
-                <section className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5 items-start">
+                    <div className="flex flex-col gap-2">
+                        <Link to={STATUS_PAGE} className="bb-btn-primary w-full no-underline">
+                            {waitingOnYou.length > 0
+                                ? `Respond to ${waitingOnYou.length} item${waitingOnYou.length === 1 ? '' : 's'}`
+                                : 'See what we\u2019re working on'}
+                        </Link>
+                        <span className="text-center text-[0.8125rem]" style={{ color: '#6F7887' }}>
+                            {board?.syncedAt ? `Updated ${relativeTime(board.syncedAt)}` : 'Updated daily'}
+                        </span>
+                    </div>
+                </ConCard>
+            </section>
 
-                    <div className="rounded-[10px] flex flex-col gap-1" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 14.4px' }}>
-                        <h2 className="m-0 mb-3 text-[0.9375rem] font-semibold tracking-[-0.01em]">What we&rsquo;re working on</h2>
+            {/* Recent activity */}
+            {/* Real completions from the nightly sync. The mock's version quoted
+                staff by first name ("<name> replied to your question…"); this names
+                only the work. */}
+            <ConCard
+                title="Recent activity"
+                className="bb-con-card--flat"
+                right={completed.length > activity.length ? (
+                    <Link to={STATUS_PAGE} className="esfc-link self-center">
+                        See all {completed.length} completed →
+                    </Link>
+                ) : null}
+            >
+                {activity.length === 0 ? (
+                    <CardNote>{loading ? 'Loading…' : 'Nothing completed in the last 30 days.'}</CardNote>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="esfc-table" style={{ minWidth: 420 }}>
+                            <thead>
+                                <tr>
+                                    <th>Activity</th>
+                                    <th className="esfc-right">When</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {activity.map((item, i) => <ActivityRow key={`${item.text}-${i}`} {...item} />)}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </ConCard>
 
-                        {loading && <EmptyLine>Loading…</EmptyLine>}
-                        {!loading && loadError && <EmptyLine>{loadError}</EmptyLine>}
-                        {!loading && !loadError && !linked
-                            && <EmptyLine>No project is connected to your account yet.</EmptyLine>}
-                        {!loading && linked && workItems.length === 0 && <EmptyLine>Nothing is in progress right now.</EmptyLine>}
-
-                        {workItems.map((task) => (
-                            <WorkItemRow
-                                key={task.id}
-                                task={task}
-                                status={blockedIds.has(task.id) ? 'Waiting on you' : 'In progress'}
-                            />
-                        ))}
-
-                        {inProgress.length > 0 && (
-                            <div className="pt-3.5 pb-1.5" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-                                <Link to={STATUS_PAGE} className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
-                                    View all {inProgress.length} task{inProgress.length === 1 ? '' : 's'} →
+            {/* One thing worth looking at — the top unaddressed audit finding, with
+                the figure the Dashboard already reports. Hidden entirely when the team
+                has everything covered, rather than padded with a filler suggestion. */}
+            {topFinding && (
+                <ConCard
+                    title="One thing worth looking at"
+                    subtitle="From your account data · Nobody is working on this yet"
+                    bodyClassName="esfc-pad"
+                >
+                    <div className="flex flex-col md:flex-row items-start gap-6 md:gap-12">
+                        <div className="flex-1 flex flex-col gap-2 min-w-0">
+                            <span className="text-[1.0625rem] font-semibold" style={{ color: '#F8FAFC' }}>
+                                {topFinding.name}
+                            </span>
+                            {topFinding.action && (
+                                <p className="m-0 text-[0.875rem] leading-[1.6]" style={{ color: '#D5DAE1' }}>
+                                    {topFinding.action}
+                                </p>
+                            )}
+                        </div>
+                        {topFinding.amount > 0 && (
+                            <div className="flex-none flex flex-col gap-3 items-start min-w-[171px]">
+                                <div className="flex flex-col gap-1">
+                                    <span className="esfc-stat-label">Estimated upside</span>
+                                    <span className="esfc-stat-value" style={{ fontSize: '1.75rem' }}>
+                                        {money(topFinding.amount, topFinding.currencyCode)}
+                                    </span>
+                                </div>
+                                <Link to={STATUS_PAGE} className="bb-btn-gray inline-flex items-center px-4 py-2 text-[0.875rem] no-underline">
+                                    Discuss this
                                 </Link>
                             </div>
                         )}
                     </div>
+                </ConCard>
+            )}
 
-                    {/* Was a named account manager with a photo placeholder. Individuals
-                        are never identified to a client, so this shows which teams are
-                        actually engaged on the account instead — real, and useful in a way
-                        a single name was not. */}
-                    <div className="rounded-[10px] flex flex-col gap-[16.2px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 21.6px' }}>
-                        <h2 className="m-0 text-[1.0563rem] font-bold">Your team</h2>
-
-                        {teams.length === 0 ? (
-                            <span className="text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>
-                                {loading ? 'Loading…' : 'No work is assigned right now.'}
-                            </span>
-                        ) : (
-                            <div className="flex flex-col gap-2.5">
-                                <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
-                                    {teams.length} team{teams.length === 1 ? '' : 's'} working on your account
-                                </span>
-                                <div className="flex flex-wrap gap-2">
-                                    {teams.map((team) => (
-                                        <span
-                                            key={team}
-                                            className="text-[0.7813rem] px-[9.9px] py-[4.5px] rounded-md"
-                                            style={{ background: 'rgba(255,255,255,.06)', border: `1px solid ${PALETTE.border}`, color: PALETTE.textTertiary }}
-                                        >
-                                            {team}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="flex flex-col gap-[8.1px]">
-                            <Link
-                                to={STATUS_PAGE}
-                                className="text-center text-[0.8438rem] font-semibold py-3 rounded-lg transition-colors"
-                                style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
-                                onMouseEnter={(e) => { e.currentTarget.style.background = PALETTE.accentHover; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.background = PALETTE.accent; }}
-                            >
-                                {waitingOnYou.length > 0
-                                    ? `Respond to ${waitingOnYou.length} item${waitingOnYou.length === 1 ? '' : 's'}`
-                                    : 'See what we\u2019re working on'}
-                            </Link>
-                            <span className="text-center text-xs" style={{ color: PALETTE.textMuted }}>
-                                {board?.syncedAt ? `Updated ${relativeTime(board.syncedAt)}` : 'Updated daily'}
-                            </span>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Recent activity */}
-                <section className="rounded-[10px] flex flex-col" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '19.8px 21.6px 10.8px' }}>
-                    <h2 className="m-0 mb-2 text-[0.9375rem] font-semibold tracking-[-0.01em]">Recent activity</h2>
-
-                    {/* Real completions from the nightly sync. The mock's version quoted
-                        staff by first name ("<name> replied to your question…"); this names
-                        only the work. */}
-                    {activity.length === 0 ? (
-                        <EmptyLine>{loading ? 'Loading…' : 'Nothing completed in the last 30 days.'}</EmptyLine>
-                    ) : (
-                        activity.map((item, i) => <ActivityRow key={`${item.text}-${i}`} {...item} />)
-                    )}
-
-                    {completed.length > activity.length && (
-                        <div className="py-3.5" style={{ borderTop: `1px solid ${PALETTE.divider}` }}>
-                            <Link to={STATUS_PAGE} className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
-                                See all {completed.length} completed →
-                            </Link>
-                        </div>
-                    )}
-                </section>
-
-                {/* One thing worth looking at — the top unaddressed audit finding, with
-                    the figure the Dashboard already reports. Hidden entirely when the team
-                    has everything covered, rather than padded with a filler suggestion. */}
-                {topFinding && (
-                    <section className="rounded-[10px] flex flex-col gap-[16.2px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '21.6px 23.4px 23.4px' }}>
-                        <h2 className="m-0 text-[1.0563rem] font-bold">One thing worth looking at</h2>
-                        <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-                            <div className="flex-1 flex flex-col gap-2.5 max-w-[576px]">
-                                <span className="text-[0.6563rem]" style={{ color: PALETTE.textFaint }}>
-                                    From your account data · Nobody is working on this yet
-                                </span>
-                                <span className="text-[1.0625rem] font-semibold tracking-[-0.015em]" style={{ color: PALETTE.textPrimary }}>
-                                    {topFinding.name}
-                                </span>
-                                {topFinding.action && (
-                                    <p className="m-0 text-[0.8438rem] leading-[1.65]" style={{ color: PALETTE.textTertiary }}>
-                                        {topFinding.action}
-                                    </p>
-                                )}
-                            </div>
-                            {topFinding.amount > 0 && (
-                                <div className="flex-none flex flex-col gap-3.5 items-start min-w-[171px]">
-                                    <div className="flex flex-col gap-1">
-                                        <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>ESTIMATED UPSIDE</span>
-                                        <span className="text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums">
-                                            {money(topFinding.amount, topFinding.currencyCode)}
-                                        </span>
-                                    </div>
-                                    <Link
-                                        to={STATUS_PAGE}
-                                        className="text-[0.8125rem] font-medium px-[16.2px] py-2.5 rounded-lg transition-colors"
-                                        style={{ border: '1px solid rgba(255,255,255,.16)', color: '#F8FAFC' }}
-                                        onMouseEnter={(e) => { e.currentTarget.style.borderColor = PALETTE.accent; e.currentTarget.style.color = PALETTE.accentHover; }}
-                                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.16)'; e.currentTarget.style.color = '#F8FAFC'; }}
-                                    >
-                                        Discuss this
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    </section>
-                )}
-
-            </div>
         </div>
     );
 };

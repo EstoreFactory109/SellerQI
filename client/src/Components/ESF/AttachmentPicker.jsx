@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Paperclip, Image as ImageIcon, FileText, FileSpreadsheet, X } from 'lucide-react';
 
 /**
  * Choosing files, with visible proof that they were chosen.
@@ -29,32 +30,31 @@ const formatBytes = (bytes) => {
     return `${(bytes / 1048576).toFixed(1)} MB`;
 };
 
-/** A glyph for things that cannot be shown as a picture. */
+/** A lucide glyph for things that cannot be shown as a picture. */
 const iconFor = (type = '') => {
-    if (type.startsWith('image/')) return '🖼';
-    if (type === 'application/pdf') return '📄';
-    if (type.includes('sheet') || type.includes('excel') || type === 'text/csv') return '📊';
-    if (type.includes('word') || type.includes('document')) return '📝';
-    return '📎';
+    if (type.startsWith('image/')) return ImageIcon;
+    if (type === 'application/pdf') return FileText;
+    if (type.includes('sheet') || type.includes('excel') || type === 'text/csv') return FileSpreadsheet;
+    if (type.includes('word') || type.includes('document')) return FileText;
+    return Paperclip;
 };
 
+/**
+ * Bid Bison look: a dashed upload zone (raised #1B202A, dashed #3A4352, 7.2px corners,
+ * red on hover) and grey chips for what was chosen. Colours are literals so the picker
+ * looks the same wherever it is mounted, inside `.bb-con` or not. `tone` is kept for the
+ * callers that pass it; both tones share the one palette now.
+ */
+const SHARED_TONE = {
+    wrap: 'border-[#3A4352] bg-[#242A35]',
+    name: 'text-[#F8FAFC]',
+    meta: 'text-[#9AA4B2]',
+    remove: 'text-[#9AA4B2] hover:text-[#E5484D]',
+    trigger: 'border-[#3A4352] bg-[#1B202A] text-[#D5DAE1] hover:border-[#E5484D] hover:text-[#F2686C]',
+};
 const TONES = {
-    /** Staff portal — Tailwind utilities on the app's dark surfaces. */
-    dark: {
-        wrap: 'border-white/10 bg-white/[0.04]',
-        name: 'text-gray-200',
-        meta: 'text-gray-500',
-        remove: 'text-gray-500 hover:text-gray-200',
-        trigger: 'border-white/15 text-gray-300 hover:bg-white/5',
-    },
-    /** Client ESF pages — same shapes, softer contrast to match that section. */
-    client: {
-        wrap: 'border-white/10 bg-white/[0.05]',
-        name: 'text-gray-200',
-        meta: 'text-gray-400',
-        remove: 'text-gray-400 hover:text-gray-100',
-        trigger: 'border-white/20 text-gray-300 hover:bg-white/5',
-    },
+    dark: SHARED_TONE,
+    client: SHARED_TONE,
 };
 
 const AttachmentPicker = ({
@@ -104,60 +104,63 @@ const AttachmentPicker = ({
 
     return (
         <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-                <label
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[0.75rem] font-medium transition-colors ${styles.trigger} ${
-                        disabled || atLimit ? 'pointer-events-none opacity-40' : ''
-                    }`}
-                >
-                    📎 {label}
-                    <input type="file" multiple hidden disabled={disabled || atLimit} onChange={pick} />
-                </label>
+            <label
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-[7.2px] border border-dashed px-3 py-2 text-[0.8125rem] font-semibold transition-colors ${styles.trigger} ${
+                    disabled || atLimit ? 'pointer-events-none opacity-50' : ''
+                }`}
+            >
+                <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+                <input type="file" multiple hidden disabled={disabled || atLimit} onChange={pick} />
                 {/* Said plainly so the limit is known before it is hit, not after. */}
-                <span className={`text-[0.7188rem] ${styles.meta}`}>
+                <span className={`ml-auto text-[0.75rem] font-normal ${styles.meta}`}>
                     {files.length > 0 ? `${files.length} of ${max}` : `Up to ${max} files`}
                 </span>
-            </div>
+            </label>
 
             {files.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                    {files.map((file, i) => (
-                        <div
-                            key={`${file.name}-${file.size}-${i}`}
-                            className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${styles.wrap}`}
-                        >
-                            {previews[i] ? (
-                                // The actual picture. The point of the whole component:
-                                // seeing the file is what proves it was attached.
-                                <img
-                                    src={previews[i]}
-                                    alt=""
-                                    className="h-9 w-9 shrink-0 rounded object-cover"
-                                />
-                            ) : (
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-black/25 text-[0.9375rem]">
-                                    {iconFor(file.type)}
-                                </span>
-                            )}
-
-                            <span className="flex min-w-0 flex-col">
-                                <span className={`max-w-[153px] truncate text-[0.75rem] ${styles.name}`} title={file.name}>
-                                    {file.name}
-                                </span>
-                                <span className={`text-[0.6563rem] ${styles.meta}`}>{formatBytes(file.size)}</span>
-                            </span>
-
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => removeAt(i)}
-                                title="Remove"
-                                className={`shrink-0 px-1 text-[0.9375rem] leading-none transition-colors ${styles.remove} disabled:opacity-40`}
+                    {files.map((file, i) => {
+                        const FileIcon = iconFor(file.type);
+                        return (
+                            <div
+                                key={`${file.name}-${file.size}-${i}`}
+                                className={`flex items-center gap-2 rounded-[7.2px] border px-2 py-1.5 ${styles.wrap}`}
                             >
-                                ×
-                            </button>
-                        </div>
-                    ))}
+                                {previews[i] ? (
+                                    // The actual picture. The point of the whole component:
+                                    // seeing the file is what proves it was attached.
+                                    <img
+                                        src={previews[i]}
+                                        alt=""
+                                        className="h-9 w-9 shrink-0 rounded-md object-cover"
+                                    />
+                                ) : (
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#1B202A] text-[#9AA4B2]">
+                                        <FileIcon className="h-4 w-4" aria-hidden="true" />
+                                    </span>
+                                )}
+
+                                <span className="flex min-w-0 flex-col">
+                                    <span className={`max-w-[153px] truncate text-[0.8125rem] ${styles.name}`} title={file.name}>
+                                        {file.name}
+                                    </span>
+                                    <span className={`text-[0.75rem] ${styles.meta}`}>{formatBytes(file.size)}</span>
+                                </span>
+
+                                <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={() => removeAt(i)}
+                                    title="Remove"
+                                    aria-label="Remove"
+                                    className={`shrink-0 rounded-md p-1 leading-none transition-colors ${styles.remove} disabled:opacity-40`}
+                                >
+                                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>

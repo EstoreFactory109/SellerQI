@@ -155,17 +155,17 @@ describe('ESF Reports page', () => {
         // The row count line belongs to the pager alone, so it is the unambiguous
         // signal that the paged table has rendered — SKU-1 also appears in the
         // document preview beside it.
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
 
-        await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
-        await waitFor(() => expect(screen.getByText('Page 2 of 4')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page'));
         expect(screen.getByText('PAGE2-1')).toBeInTheDocument();
 
         // Going back to page 1 uses the rows that came with the card — no refetch.
         const callsBefore = axiosInstance.get.mock.calls.length;
-        await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
+        await userEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
         expect(axiosInstance.get.mock.calls.length).toBe(callsBefore);
     });
 
@@ -176,8 +176,8 @@ describe('ESF Reports page', () => {
         });
         renderPage();
 
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
-        await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
+        await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
         await waitFor(() => expect(screen.getByText('Could not load that page.')).toBeInTheDocument());
         // The table did not empty itself over a failed fetch. (SKU-1 shows in both
@@ -194,9 +194,9 @@ describe('ESF Reports page', () => {
         axiosInstance.get.mockResolvedValue(payload([small]));
         renderPage();
 
-        await waitFor(() => expect(screen.getByText('1–3 of 3 rows')).toBeInTheDocument());
-        expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Previous' })).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 3 of 3')).toBeInTheDocument());
+        expect(screen.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Previous page' })).not.toBeInTheDocument();
     });
 
     it('explains an empty table rather than rendering nothing', async () => {
@@ -226,7 +226,7 @@ describe('ESF Reports page', () => {
         axiosInstance.get.mockResolvedValue(payload());
         const { container } = renderPage();
 
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
 
         // The table body on the right, and the document tile on the left — the
         // tile takes the light variant because it sits on a white page.
@@ -238,7 +238,7 @@ describe('ESF Reports page', () => {
         axiosInstance.get.mockResolvedValue(payload());
         renderPage();
 
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
 
         expect(screen.getByLabelText('Download Inventory Restock as PDF')).toBeEnabled();
         // Nothing to produce for a report with no data — it would save a blank page.
@@ -262,7 +262,7 @@ describe('ESF Reports page', () => {
 
         axiosInstance.get.mockResolvedValue(payload());
         renderPage();
-        await waitFor(() => expect(screen.getByText('1–10 of 40 rows')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 40')).toBeInTheDocument());
 
         await userEvent.click(screen.getByLabelText('Download Inventory Restock as PDF'));
 
@@ -345,9 +345,9 @@ describe('ESF Reports page, account with several marketplaces', () => {
             : payload([MULTI])));
         renderPage();
 
-        await waitFor(() => expect(screen.getByText('1–10 of 30 rows')).toBeInTheDocument());
-        const pager = screen.getByText('1–10 of 30 rows').closest('div').parentElement;
-        await userEvent.click(within(pager).getByRole('button', { name: /next/i }));
+        await waitFor(() => expect(screen.getByText('Showing Rows 1 to 10 of 30')).toBeInTheDocument());
+        const pager = screen.getByText('Showing Rows 1 to 10 of 30').closest('[data-testid="table-pagination"]');
+        await userEvent.click(within(pager).getByRole('button', { name: /next page/i }));
 
         await waitFor(() => expect(axiosInstance.get).toHaveBeenCalledWith(
             '/api/pagewise/esf/reports/inventory-restock/rows',

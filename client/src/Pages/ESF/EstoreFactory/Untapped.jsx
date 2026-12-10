@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../config/axios.config.js';
-import { PALETTE, dividerStyle } from '../../../Components/ESF/estoreFactoryTheme.js';
+import { Badge, ConCard, EmptyState, ErrorBox, LoadingBlock } from '../../Admin/bbConsole.jsx';
+import '../../Admin/bbConsole.css';
+import './esfClientCards.css';
 
 /**
  * Estore Factory > Untapped — upside the agency has spotted but nobody has started.
@@ -28,7 +30,7 @@ import { PALETTE, dividerStyle } from '../../../Components/ESF/estoreFactoryThem
  */
 
 /** Longest first, so the bar reads big-to-small like the cards do. */
-const BAR_COLORS = [PALETTE.accent, '#8992d4', '#6F7887', '#3A4352', '#3A4352', '#3A4352'];
+const BAR_COLORS = ['#E5484D', '#8992d4', '#6F7887', '#4A5363', '#4A5363', '#4A5363'];
 
 /**
  * Where "Discuss this" goes.
@@ -92,99 +94,90 @@ const relativeTime = (value) => {
     return then.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
 
-const SectionEmpty = ({ children }) => (
-    <div className="py-8 text-center text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>{children}</div>
-);
-
-const CardShell = ({ children, background, borderColor }) => (
-    <div
-        className="rounded-[10px] flex flex-col gap-4 transition-all"
-        style={{ background, border: `1px solid ${borderColor}`, padding: '19.8px 19.8px 16.2px' }}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,.35)'; e.currentTarget.style.borderColor = PALETTE.borderHover; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = borderColor; }}
-    >
-        {children}
-    </div>
-);
-
-const OpportunityCard = ({ opp, eyebrow, raised, onDiscuss }) => {
-    const background = raised ? PALETTE.surfaceRaised : PALETTE.surface;
-    const borderColor = raised ? PALETTE.borderRaised : PALETTE.border;
+/** One opportunity as a table row: what it is, what the agency wrote, the figure, the action. */
+const OpportunityRow = ({ opp, eyebrow, onDiscuss }) => {
     const suffix = periodSuffix(opp.period);
-
     return (
-        <CardShell background={background} borderColor={borderColor}>
-            <div className="flex-1 min-h-0 flex flex-col gap-3.5">
-                <span className="self-start text-[0.6563rem]" style={{ color: PALETTE.textFaint }}>{eyebrow}</span>
-                <span className="text-[1.0313rem] font-semibold leading-[1.35] tracking-[-0.01em]" style={{ color: PALETTE.textPrimary }}>{opp.title}</span>
-
-                {/*
-                    A card with no figure still earns its place. The agency wrote the
-                    explanation; only the price line failed to parse, and showing the
-                    words without a number beats dropping the opportunity entirely.
-                */}
-                {opp.amount !== null && (
-                    <div className="flex flex-col gap-1">
-                        <span className="text-[1.9375rem] font-semibold tracking-[-0.025em] leading-none" style={{ color: '#FFFFFF' }}>
+        <tr>
+            <td style={{ minWidth: 200, maxWidth: 280 }}>
+                <div className="mb-1.5"><Badge tone="muted">{eyebrow}</Badge></div>
+                <div className="esfc-cell-title">{opp.title}</div>
+            </td>
+            {/* A row with no figure still earns its place. The agency wrote the
+                explanation; only the price line failed to parse, and showing the
+                words without a number beats dropping the opportunity entirely. */}
+            <td style={{ whiteSpace: 'nowrap' }}>
+                {opp.amount !== null ? (
+                    <>
+                        <div className="esfc-cell-title esfc-num" style={{ fontSize: '1rem' }}>
                             {money(opp.amount, opp.currencyCode)}
-                            {suffix && <span className="text-[0.9375rem] font-medium" style={{ color: PALETTE.textSecondary }}>{suffix}</span>}
-                        </span>
-                        {opp.amountLabel && (
-                            <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>{opp.amountLabel}</span>
-                        )}
-                    </div>
+                            {suffix && <span className="text-[0.8125rem]" style={{ color: '#9AA4B2', fontWeight: 400 }}>{suffix}</span>}
+                        </div>
+                        {opp.amountLabel && <div className="esfc-cell-muted">{opp.amountLabel}</div>}
+                    </>
+                ) : (
+                    <span style={{ color: '#6F7887' }}>-</span>
                 )}
-
-                <p className="m-0 text-[0.8125rem] leading-[1.65] whitespace-pre-wrap" style={{ color: PALETTE.textTertiary }}>{opp.body}</p>
-            </div>
-
-            <div className="flex items-center gap-4 pt-3.5" style={dividerStyle()}>
+            </td>
+            <td style={{ minWidth: 260 }}>
+                <p className="m-0 whitespace-pre-wrap leading-[1.6]" style={{ color: '#D5DAE1' }}>{opp.body}</p>
+            </td>
+            <td className="esfc-right" style={{ whiteSpace: 'nowrap' }}>
                 <button
                     type="button"
                     onClick={() => onDiscuss(opp)}
-                    className="text-[0.7813rem] font-medium px-4 py-[8.1px] rounded-lg"
-                    style={{ color: PALETTE.textBody, border: `1px solid ${PALETTE.borderHover}` }}
+                    className="bb-btn-gray px-3.5 py-1.5 text-[0.8125rem] cursor-pointer"
                 >
                     Discuss this
                 </button>
-            </div>
-        </CardShell>
+            </td>
+        </tr>
     );
 };
 
 const OpportunitySection = ({ section, items, currencyCode, loading, error, linked, onDiscuss }) => {
     const meta = SECTIONS[section];
     return (
-        <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-[4.5px]">
-                <h2 className="m-0 text-base font-bold tracking-[-0.01em]">{meta.heading}</h2>
-                <span className="text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>{meta.blurb}</span>
-            </div>
-
+        <ConCard title={meta.heading} subtitle={meta.blurb} className="bb-con-card--flat">
             {loading ? (
-                <SectionEmpty>Loading your opportunities…</SectionEmpty>
+                <LoadingBlock label="Loading your opportunities…" />
             ) : error ? (
-                <SectionEmpty>{error}</SectionEmpty>
+                <div className="esfc-pad" style={{ paddingTop: 20 }}><ErrorBox message={error} /></div>
             ) : !linked ? (
-                <SectionEmpty>
-                    No Zoho project is connected to your account yet — your account manager connects one from the portal.
-                </SectionEmpty>
+                <div className="esfc-pad" style={{ paddingTop: 20 }}>
+                    <EmptyState>
+                        No Zoho project is connected to your account yet — your account manager connects one from the portal.
+                    </EmptyState>
+                </div>
             ) : items.length === 0 ? (
-                <SectionEmpty>Nothing here yet. Your team adds opportunities as they spot them.</SectionEmpty>
+                <div className="esfc-pad" style={{ paddingTop: 20 }}>
+                    <EmptyState>Nothing here yet. Your team adds opportunities as they spot them.</EmptyState>
+                </div>
             ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-[16.2px] items-stretch">
-                    {items.map((o) => (
-                        <OpportunityCard
-                            key={o.id}
-                            opp={{ ...o, currencyCode }}
-                            eyebrow={meta.eyebrow}
-                            raised={section === 'off'}
-                            onDiscuss={onDiscuss}
-                        />
-                    ))}
+                <div className="overflow-x-auto">
+                    <table className="esfc-table" style={{ minWidth: 720 }}>
+                        <thead>
+                            <tr>
+                                <th>Opportunity</th>
+                                <th>Estimated value</th>
+                                <th>Details</th>
+                                <th style={{ width: 120 }} />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {items.map((o) => (
+                                <OpportunityRow
+                                    key={o.id}
+                                    opp={{ ...o, currencyCode }}
+                                    eyebrow={meta.eyebrow}
+                                    onDiscuss={onDiscuss}
+                                />
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             )}
-        </section>
+        </ConCard>
     );
 };
 
@@ -263,75 +256,67 @@ const Untapped = () => {
     }, [navigate]);
 
     return (
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-            <div className="w-full flex flex-col gap-[30.6px] p-3">
+        <div className="bb-con w-full flex flex-col gap-5 p-3">
 
-                <header className="flex flex-col gap-2">
-                    <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Untapped</h1>
-                    <p className="m-0 text-[0.8438rem] leading-[1.6] max-w-[648px]" style={{ color: PALETTE.textSecondary }}>
-                        Upside that is available on your account but not being worked on yet. Nothing here is urgent, and nothing here is behind.
-                        {data?.syncedAt && (
-                            <span style={{ color: PALETTE.textMuted }}> Updated {relativeTime(data.syncedAt)}.</span>
-                        )}
-                    </p>
-                </header>
-
-                {/* Hidden until there is something true to put in it. */}
-                {!loading && !loadError && total > 0 && (
-                    <section
-                        className="rounded-[10px] flex flex-col md:flex-row md:items-end gap-[46.8px]"
-                        style={{ background: `radial-gradient(120% 180% at 0% 0%, rgba(229, 72, 77,.08) 0%, rgba(14, 17, 22,0) 55%), ${PALETTE.surface}`, border: `1px solid ${PALETTE.borderHover}`, padding: '23.4px 25.2px 21.6px' }}
-                    >
-                        <div className="flex-none flex flex-col gap-[6.3px]">
-                            <span className="text-[0.7188rem] tracking-[.06em]" style={{ color: PALETTE.textMuted }}>IDENTIFIED UPSIDE</span>
-                            <span className="text-[2.875rem] font-semibold tracking-[-0.03em] leading-none tabular-nums" style={{ color: '#FFFFFF' }}>
-                                {money(total, currencyCode)}
-                                {heroSuffix && <span className="text-[1.0625rem] font-medium" style={{ color: PALETTE.textSecondary }}>{heroSuffix}</span>}
-                            </span>
-                            <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
-                                Across {all.length} opportunit{all.length === 1 ? 'y' : 'ies'}
-                            </span>
-                        </div>
-                        <div className="flex-1 flex flex-col gap-3 pb-1">
-                            <div className="flex gap-[2.7px] h-2 rounded-full overflow-hidden">
-                                {segments.map((s) => (
-                                    <span key={s.id} style={{ width: `${s.width}%`, background: s.color, borderRadius: 99 }} />
-                                ))}
-                            </div>
-                            <div className="flex flex-wrap gap-x-[19.8px] gap-y-2">
-                                {segments.map((s) => (
-                                    <span key={s.id} className="flex items-center gap-[6.3px] text-xs" style={{ color: PALETTE.textTertiary }}>
-                                        <span className="w-[6.3px] h-[6.3px] rounded-[1.8px] shrink-0" style={{ background: s.color }} />
-                                        <span className="truncate max-w-[198px]">{s.label}</span>
-                                        <span style={{ color: PALETTE.textMuted }}>{money(s.amount, currencyCode)}</span>
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
+            <p className="m-0 text-[0.875rem] leading-[1.6]" style={{ color: '#9AA4B2' }}>
+                Upside that is available on your account but not being worked on yet. Nothing here is urgent, and nothing here is behind.
+                {data?.syncedAt && (
+                    <span style={{ color: '#6F7887' }}> Updated {relativeTime(data.syncedAt)}.</span>
                 )}
+            </p>
 
-                <OpportunitySection
-                    section="within"
-                    items={within}
-                    currencyCode={currencyCode}
-                    loading={loading}
-                    error={loadError}
-                    linked={Boolean(data?.linked)}
-                    onDiscuss={discuss}
-                />
+            {/* Hidden until there is something true to put in it. */}
+            {!loading && !loadError && total > 0 && (
+                <section className="bb-con-card flex flex-col md:flex-row md:items-end gap-6 md:gap-12" style={{ padding: '18px 20px 18px' }}>
+                    <div className="flex-none flex flex-col gap-2.5">
+                        <span className="esfc-stat-label">Identified upside</span>
+                        <span className="esfc-stat-value">
+                            {money(total, currencyCode)}
+                            {heroSuffix && <span className="text-[1rem]" style={{ color: '#9AA4B2', fontWeight: 500 }}>{heroSuffix}</span>}
+                        </span>
+                        <span className="esfc-stat-sub">
+                            Across {all.length} opportunit{all.length === 1 ? 'y' : 'ies'}
+                        </span>
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col gap-3 pb-1">
+                        <div className="esfc-bar">
+                            {segments.map((s) => (
+                                <span key={s.id} style={{ width: `${s.width}%`, background: s.color }} />
+                            ))}
+                        </div>
+                        <div className="esfc-legend">
+                            {segments.map((s) => (
+                                <span key={s.id} className="esfc-legend-item">
+                                    <i style={{ background: s.color }} />
+                                    <span className="truncate max-w-[198px]">{s.label}</span>
+                                    <span style={{ color: '#6F7887' }}>{money(s.amount, currencyCode)}</span>
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
 
-                <OpportunitySection
-                    section="off"
-                    items={off}
-                    currencyCode={currencyCode}
-                    loading={loading}
-                    error={loadError}
-                    linked={Boolean(data?.linked)}
-                    onDiscuss={discuss}
-                />
+            <OpportunitySection
+                section="within"
+                items={within}
+                currencyCode={currencyCode}
+                loading={loading}
+                error={loadError}
+                linked={Boolean(data?.linked)}
+                onDiscuss={discuss}
+            />
 
-            </div>
+            <OpportunitySection
+                section="off"
+                items={off}
+                currencyCode={currencyCode}
+                loading={loading}
+                error={loadError}
+                linked={Boolean(data?.linked)}
+                onDiscuss={discuss}
+            />
+
         </div>
     );
 };

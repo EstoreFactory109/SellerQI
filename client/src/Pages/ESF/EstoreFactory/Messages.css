@@ -1,0 +1,42 @@
+/*
+ * Client Messages page, in Bid Bison's look. Scoped under .bb-msgs (the page root, which also
+ * carries .bb-con so inputs, buttons and badges come from the shared console styles).
+ */
+
+/* Conversation list row: dashed rule between rows, raised on hover, red bar when open */
+.bb-msgs .bb-msgs-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px 20px; text-align: left; background: transparent;
+  border: 0; border-bottom: 1px dashed #2E3542;
+  transition: background-color .15s ease;
+}
+.bb-msgs .bb-msgs-row:last-child { border-bottom: 0; }
+.bb-msgs .bb-msgs-row:hover { background: #1B202A; }
+.bb-msgs .bb-msgs-row--active { background: #1B202A; box-shadow: inset 3px 0 0 #E5484D; }
+
+/* Message bubbles: the team's sit on the raised tone, the client's carry a red tint */
+.bb-msgs .bb-msgs-bubble {
+  max-width: 85%; padding: 10px 14px; border-radius: 8px;
+  background: #1B202A; border: 1px solid #2E3542; color: #F8FAFC;
+  font-size: 0.875rem; line-height: 1.5;
+}
+.bb-msgs .bb-msgs-bubble--mine { background: rgba(229, 72, 77, 0.12); border-color: rgba(229, 72, 77, 0.3); }
+@media (min-width: 640px) { .bb-msgs .bb-msgs-bubble { max-width: 68%; } }
+
+/* Day separator: dashed rules either side of a muted pill */
+.bb-msgs .bb-msgs-day { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.bb-msgs .bb-msgs-day::before,
+.bb-msgs .bb-msgs-day::after { content: ''; flex: 1; border-top: 1px dashed #3A4352; }
+
+/* Attachment chip inside a bubble: grey, like Bid Bison's file chips */
+.bb-msgs .bb-msgs-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 7.2px;
+  background: #242A35; border: 1px solid #3A4352; color: #D5DAE1;
+  font-size: 0.75rem; font-weight: 500; cursor: pointer;
+  transition: border-color .18s ease, color .18s ease;
+}
+.bb-msgs .bb-msgs-chip:hover { border-color: #E5484D; color: #F2686C; }
+
+/* Form labels: 600, normal case */
+.bb-msgs .bb-msgs-label { display: block; margin-bottom: 6px; color: #D5DAE1; font-size: 0.8125rem; font-weight: 600; }

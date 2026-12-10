@@ -1,0 +1,39 @@
+/*
+ * Growth Team > Status — page-scoped additions to the shared Bid Bison console look (bbConsole.css).
+ * Everything is scoped under .esf-status so nothing leaks to other pages.
+ */
+
+/* A task row that opens: pointer, keyboard focus ring in the brand red */
+.esf-status tr[role="button"] { cursor: pointer; }
+.esf-status tr[role="button"]:focus-visible > td:first-child { box-shadow: inset 2px 0 0 #E5484D; }
+
+/* The opened detail sits on the surface colour (the sections inside it are the raised boxes), so
+   hovering it must not flash the row-hover colour. */
+.esf-status tr.esf-detail > td,
+.esf-status tr.esf-detail:hover > td { background: #151922; padding: 1rem 1rem 1.25rem; }
+
+/* Chevron that turns when its row opens */
+.esf-chevron { transition: transform .15s ease; color: #6F7887; flex: none; }
+.esf-chevron--closed { transform: rotate(-90deg); }
+
+/* The team avatar placeholder: the team is shown, never the individual */
+.esf-team-dot {
+  width: 19.8px; height: 19.8px; flex: none; border-radius: 9999px;
+  background: repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px);
+  border: 1px solid rgba(255, 255, 255, .09);
+}
+
+/* Metric cards (Bid Bison dashboard cards): muted label, big semibold number, small sub line */
+.esf-metric { padding: 1rem 1.25rem; }
+.esf-metric-label { margin: 0; color: #9AA4B2; font-size: 0.875rem; font-weight: 600; }
+.esf-metric-value { margin: 4px 0 0; color: #F8FAFC; font-size: 1.75rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.esf-metric-sub { margin: 4px 0 0; color: #6F7887; font-size: 0.8125rem; }
+
+/* Day-by-day timeline inside a task's detail */
+.esf-day-dot { width: 8.1px; height: 8.1px; border-radius: 9999px; flex: none; margin-top: 6px; background: #3A4352; }
+.esf-day-dot--latest { background: #E5484D; box-shadow: 0 0 0 3px rgba(229, 72, 77, .18); }
+.esf-day-line { flex: 1; width: 1px; margin-top: 4px; min-height: 9px; background: #2E3542; }
+
+/* A collapsible card header (Completed): the whole bar is the button */
+.esf-card-toggle { display: flex; width: 100%; align-items: center; gap: 12px; padding: 1rem 1.25rem; text-align: left; background: transparent; border: 0; cursor: pointer; border-radius: 10px; }
+.esf-card-toggle:focus-visible { outline: 2px solid #E5484D; outline-offset: -2px; }

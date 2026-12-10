@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PALETTE, dividerStyle } from '../../../Components/ESF/estoreFactoryTheme.js';
+import { ChevronDown, Plus } from 'lucide-react';
 import axiosInstance from '../../../config/axios.config.js';
 import { useDeliverableActions, DeliverableList, DeliverablesBar, DeliverableCount, dayLabelOf } from '../../../Components/ESF/TaskDeliverables.jsx';
 import AttachmentPicker from '../../../Components/ESF/AttachmentPicker.jsx';
+import { Badge, ConCard, LoadingBlock, ErrorBox, EmptyState } from '../../Admin/bbConsole.jsx';
+import './status.css';
 
 /**
- * Estore Factory > Status — recreates deploy/status.html exactly.
+ * Estore Factory > Status — the client-side counterpart of a task board, in Bid Bison's look
+ * (the shared `bb-con` console styling: cards with a dashed-rule head, raised table headers,
+ * dashed row rules, tinted badges).
  *
  * Every interaction here (expand a task, post a comment, stage a file,
  * approve a budget, request a task) is local UI state only, exactly matching
@@ -23,18 +27,9 @@ import AttachmentPicker from '../../../Components/ESF/AttachmentPicker.jsx';
  * instant it was accepted would leave a gap where the client's request used to be.
  */
 const REQUEST_BADGE = {
-    pending: {
-        rail: 'Pending', label: 'Requested by you', note: 'Awaiting confirm',
-        bg: 'rgba(229, 72, 77,.12)', color: '#F2686C',
-    },
-    accepted: {
-        rail: 'Accepted', label: 'Accepted', note: 'Being added to your plan',
-        bg: 'rgba(18, 183, 106,.12)', color: '#32D583',
-    },
-    rejected: {
-        rail: 'Declined', label: 'Not taken on', note: 'See the note',
-        bg: 'rgba(255,255,255,.06)', color: '#9AA4B2',
-    },
+    pending: { rail: 'Pending', label: 'Requested by you', note: 'Awaiting confirm', tone: 'primary' },
+    accepted: { rail: 'Accepted', label: 'Accepted', note: 'Being added to your plan', tone: 'success' },
+    rejected: { rail: 'Declined', label: 'Not taken on', note: 'See the note', tone: 'muted' },
 };
 
 const relativeRequestTime = (value) => {
@@ -47,8 +42,6 @@ const relativeRequestTime = (value) => {
     if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
     return then.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 };
-
-const inputStyle = { background: PALETTE.input, border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textBody };
 
 /**
  * One thing the team is blocked on, and the form to clear it.
@@ -184,32 +177,26 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
     };
 
     return (
-        <div
-            className="flex flex-col gap-3 py-4"
-            style={isFirst ? undefined : { borderTop: '1px solid rgba(247, 144, 9,.16)' }}
-        >
+        <div className={`flex flex-col gap-3 py-4 ${isFirst ? '' : 'border-t border-dashed border-[#3A4352]'}`}>
             <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
                 <div className="flex-1 min-w-[234px] flex flex-col gap-1.5">
-                    <span className="text-[0.7188rem] font-semibold tracking-[.04em]" style={{ color: '#d8b349' }}>
-                        {(ASK_LABEL[item.kind] || ASK_LABEL.other).toUpperCase()}
-                    </span>
-                    <span className="text-sm font-semibold" style={{ color: PALETTE.textPrimary }}>{item.ask}</span>
-                    <span className="text-[0.7813rem]" style={{ color: '#d8b349' }}>
+                    <span><Badge tone="warning">{ASK_LABEL[item.kind] || ASK_LABEL.other}</Badge></span>
+                    <span className="text-sm font-semibold text-[#F8FAFC]">{item.ask}</span>
+                    <span className="text-[0.8125rem] text-[#9AA4B2]">
                         Blocking: {String(item.taskName || '').replace(/\s+/g, ' ').trim()}
                         {item.team ? ` · ${item.team}` : ''}
                     </span>
                 </div>
-                <div className="flex-none flex items-center gap-3 pt-1">
+                <div className="flex-none flex items-center gap-3">
                     {waitingSince(item.since) && (
-                        <span className="text-[0.7813rem]" style={{ color: PALETTE.amberSub }}>
+                        <span className="text-[0.8125rem] text-[#F5A524]">
                             {waitingSince(item.since)}
                         </span>
                     )}
                     <button
                         type="button"
                         onClick={() => { setOpen((v) => !v); setError(''); setNote(''); }}
-                        className="text-[0.7813rem] font-semibold rounded-md px-3 py-1.5 transition-colors"
-                        style={{ background: open ? 'transparent' : PALETTE.accent, color: open ? PALETTE.amberSub : PALETTE.onAccentText, border: open ? `1px solid ${PALETTE.amberBorder}` : 'none' }}
+                        className={open ? 'bb-btn-gray px-3.5 py-1.5 text-[0.8125rem]' : 'bb-btn-light'}
                     >
                         {open ? 'Cancel' : replies.length > 0 ? 'Send more' : 'Respond'}
                     </button>
@@ -220,17 +207,17 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                 the next nightly sync re-reads the thread, and without this the page
                 would keep asking for something they already sent. */}
             {replies.length > 0 && (
-                <div className="flex flex-col gap-1.5 rounded-md px-3 py-2.5" style={{ background: 'rgba(255,255,255,.03)' }}>
+                <div className="bb-con-box flex flex-col gap-2 px-4 py-3">
                     {replies.map((reply, i) => (
                         <div key={i} className="flex flex-col gap-0.5">
-                            <span className="text-[0.7188rem] font-semibold" style={{ color: PALETTE.good }}>
+                            <span className="text-[0.8125rem] font-semibold text-[#12B76A]">
                                 You replied {repliedWhen(reply.at)}
                             </span>
                             {reply.text && (
-                                <span className="text-[0.7813rem] whitespace-pre-wrap" style={{ color: PALETTE.textSecondary }}>{reply.text}</span>
+                                <span className="text-sm whitespace-pre-wrap text-[#D5DAE1]">{reply.text}</span>
                             )}
                             {reply.attachments?.length > 0 && (
-                                <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>
+                                <span className="text-[0.8125rem] text-[#6F7887]">
                                     Sent: {reply.attachments.join(', ')}
                                 </span>
                             )}
@@ -240,14 +227,13 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
             )}
 
             {open && (
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-3">
                     <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         rows={3}
                         placeholder="Add anything your team should know…"
-                        className="w-full rounded-md px-3 py-2.5 text-[0.8125rem] outline-none resize-y"
-                        style={inputStyle}
+                        className="w-full px-3 py-2.5 resize-y"
                     />
 
                     {files.length > 0 && (
@@ -255,15 +241,14 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             {files.map((file, i) => (
                                 <span
                                     key={`${file.name}-${i}`}
-                                    className="flex items-center gap-2 text-[0.7188rem] rounded-md px-2.5 py-1"
-                                    style={{ background: PALETTE.input, color: PALETTE.textSecondary, border: `1px solid ${PALETTE.border}` }}
+                                    className="bb-con-box flex items-center gap-2 text-[0.8125rem] px-2.5 py-1 text-[#D5DAE1]"
                                 >
                                     {file.name}
                                     <button
                                         type="button"
                                         aria-label={`Remove ${file.name}`}
                                         onClick={() => setFiles((current) => current.filter((_, idx) => idx !== i))}
-                                        style={{ color: PALETTE.textMuted }}
+                                        className="text-[#9AA4B2] hover:text-[#F8FAFC]"
                                     >
                                         ×
                                     </button>
@@ -277,10 +262,7 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             that always fails is worse than no picker. Server-driven, so
                             enabling uploads needs no release. */}
                         {canAttachFiles && (
-                            <label
-                                className="text-[0.7813rem] font-medium rounded-md px-3 py-1.5 cursor-pointer"
-                                style={{ border: `1px solid ${PALETTE.borderHover}`, color: PALETTE.textSecondary }}
-                            >
+                            <label className="bb-btn-gray px-3.5 py-2 text-[0.8125rem] cursor-pointer inline-flex items-center">
                                 Attach files
                                 <input
                                     type="file"
@@ -295,25 +277,19 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
                             type="button"
                             onClick={send}
                             disabled={nothingToSend || sending}
-                            className="text-[0.7813rem] font-semibold rounded-md px-4 py-1.5 transition-opacity"
-                            style={{
-                                background: PALETTE.accent,
-                                color: PALETTE.onAccentText,
-                                opacity: nothingToSend || sending ? 0.5 : 1,
-                                cursor: nothingToSend || sending ? 'not-allowed' : 'pointer',
-                            }}
+                            className="bb-btn-primary"
                         >
                             {sending ? 'Sending…' : 'Send to team'}
                         </button>
-                        <span className="text-[0.7188rem]" style={{ color: PALETTE.textMuted }}>
+                        <span className="text-[0.8125rem] text-[#6F7887]">
                             {canAttachFiles
                                 ? 'Goes straight onto this task in your project.'
                                 : 'Goes straight onto this task. To send files, reply to your account manager.'}
                         </span>
                     </div>
 
-                    {error && <span className="text-[0.75rem]" style={{ color: '#F2686C' }}>{error}</span>}
-                    {note && <span className="text-[0.75rem]" style={{ color: PALETTE.amberSub }}>{note}</span>}
+                    {error && <span className="text-sm text-[#F2686C]">{error}</span>}
+                    {note && <span className="text-sm text-[#F5A524]">{note}</span>}
                 </div>
             )}
         </div>
@@ -323,16 +299,16 @@ const WaitingItem = ({ item, isFirst, onReplied, canAttachFiles }) => {
 /** Zoho portals name their own statuses (this one uses Open/Content/Design), so
  *  the badge falls back to neutral for anything not explicitly mapped rather
  *  than crashing on an unknown key. */
-const NEUTRAL_BADGE = { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary };
-const PRIORITY_STYLE = {
-    none: NEUTRAL_BADGE,
-    low: { bg: 'rgba(255,255,255,.035)', color: PALETTE.textMuted },
-    medium: NEUTRAL_BADGE,
-    high: { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
+const PRIORITY_TONE = {
+    none: 'muted',
+    low: 'muted',
+    medium: 'muted',
+    high: 'warning',
 };
-const badgeFor = (map, value) => map[String(value || '').toLowerCase()] || NEUTRAL_BADGE;
+const toneFor = (map, value) => map[String(value || '').toLowerCase()] || 'muted';
 
-const GRID_COLS = '96px minmax(0,1fr) 96px 120px 150px 110px 20px';
+/** Task tables: list, task, priority, status, team, updated, open arrow. */
+const TASK_COLS = 7;
 
 /**
  * Coming up carries neither a start date nor a team.
@@ -341,7 +317,6 @@ const GRID_COLS = '96px minmax(0,1fr) 96px 120px 150px 110px 20px';
  * and the team that will pick it up is not settled until then — both columns were
  * a dash or a guess. The audit recommendations below have neither by definition.
  */
-const COMING_UP_COLS = '110px minmax(0,1fr) 140px';
 
 /** "2 hours ago" / "Yesterday" / "Aug 24" — matching the mock's relative style. */
 const relativeTime = (value) => {
@@ -411,26 +386,26 @@ const parseDayWiseSummary = (text) => {
  */
 /** A Fix it task carries the seller's tasks as subtasks: "12 of 30 done". */
 const FixItProgressPill = ({ fixIt }) => (fixIt && fixIt.total > 0 ? (
-    <span
-        className="flex-none text-[0.6563rem] font-semibold rounded px-[6.3px] py-[2px] whitespace-nowrap"
-        style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}
+    <Badge
+        tone="primary"
+        className="flex-none"
         title="Your tasks from SellerQI that the team is fixing under this package"
     >
         {fixIt.done} of {fixIt.total} done
-    </span>
+    </Badge>
 ) : null);
 
 /** The seller's tasks under a Fix it task, open ones first. */
 const FixItSubtaskList = ({ fixIt }) => (fixIt && fixIt.subtasks?.length ? (
-    <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,.02)', border: `1px solid ${PALETTE.dividerFaint}` }}>
-        <p className="m-0 mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider" style={{ color: PALETTE.textMuted }}>
+    <div className="bb-con-box p-4">
+        <p className="m-0 mb-2.5 text-sm font-semibold text-[#F8FAFC]">
             Your tasks in this package — {fixIt.done} of {fixIt.total} done
         </p>
-        <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
+        <ul className="m-0 p-0 list-none flex flex-col gap-2">
             {fixIt.subtasks.map((sub) => (
-                <li key={sub.id} className="flex items-start gap-2 text-[0.7813rem]" style={{ color: sub.done ? PALETTE.textMuted : PALETTE.textBody }}>
-                    <span aria-hidden="true" style={{ color: sub.done ? PALETTE.good : PALETTE.textFaint }}>{sub.done ? '✓' : '○'}</span>
-                    <span style={sub.done ? { textDecoration: 'line-through' } : undefined}>{sub.name}</span>
+                <li key={sub.id} className={`flex items-start gap-2 text-sm ${sub.done ? 'text-[#6F7887]' : 'text-[#D5DAE1]'}`}>
+                    <span aria-hidden="true" className={sub.done ? 'text-[#12B76A]' : 'text-[#6F7887]'}>{sub.done ? '✓' : '○'}</span>
+                    <span className={sub.done ? 'line-through' : ''}>{sub.name}</span>
                 </li>
             ))}
         </ul>
@@ -450,36 +425,26 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
     const rest = deliverables.filter((item) => !placed(item));
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
             <FixItSubtaskList fixIt={task.fixIt} />
             {dayWise ? (
-                <div className="max-w-[80ch]">
+                <div className="bb-con-box p-4">
                     {dayWise.days.map((day, i) => {
                         const isLatest = i === dayWise.days.length - 1;
                         return (
                             <div key={i} className="flex gap-3">
                                 <div className="flex-none w-[8.1px] flex flex-col items-center">
-                                    <span
-                                        className="w-[8.1px] h-[8.1px] rounded-full flex-none mt-[4.5px]"
-                                        style={{
-                                            background: isLatest ? PALETTE.accent : PALETTE.borderHover,
-                                            boxShadow: isLatest ? '0 0 0 3px rgba(229, 72, 77,.18)' : 'none',
-                                        }}
-                                    />
-                                    {!isLatest && <span className="flex-1 w-px mt-1" style={{ background: PALETTE.dividerFaint, minHeight: 9 }} />}
+                                    <span className={`esf-day-dot ${isLatest ? 'esf-day-dot--latest' : ''}`} />
+                                    {!isLatest && <span className="esf-day-line" />}
                                 </div>
-                                <div className="flex-1 min-w-0 pb-3">
-                                    <div className="flex items-baseline gap-2 flex-wrap">
-                                        <span className="text-[0.6875rem] font-semibold tracking-wide" style={{ color: isLatest ? PALETTE.accentLight : PALETTE.textMuted }}>
+                                <div className={`flex-1 min-w-0 ${isLatest ? '' : 'pb-4'}`}>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className={`text-sm font-semibold ${isLatest ? 'text-[#F2686C]' : 'text-[#9AA4B2]'}`}>
                                             {day.label}
                                         </span>
-                                        {isLatest && (
-                                            <span className="text-[0.5938rem] font-semibold uppercase tracking-wider rounded px-[5.4px] py-[1px]" style={{ background: 'rgba(229, 72, 77,.14)', color: PALETTE.accentLight }}>
-                                                Latest
-                                            </span>
-                                        )}
+                                        {isLatest && <Badge tone="primary">Latest</Badge>}
                                     </div>
-                                    <p className="m-0 mt-[2.7px] text-[0.8125rem] leading-[1.6]" style={{ color: isLatest ? PALETTE.textBody : '#9AA4B2' }}>
+                                    <p className={`m-0 mt-1 text-sm leading-[1.6] ${isLatest ? 'text-[#F8FAFC]' : 'text-[#9AA4B2]'}`}>
                                         {day.text}
                                     </p>
                                     <DeliverableList items={forDay(day.label)} canManage={canManage} actions={actions} compact />
@@ -488,28 +453,30 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
                         );
                     })}
                     {dayWise.note && (
-                        <p className="m-0 pl-5 pt-1 text-[0.7188rem] italic" style={{ color: PALETTE.textFaint }}>{dayWise.note}</p>
+                        <p className="m-0 pl-5 pt-2 text-[0.8125rem] italic text-[#6F7887]">{dayWise.note}</p>
                     )}
                 </div>
             ) : task.summary ? (
-                <p className="m-0 text-[0.8125rem] leading-[1.65] max-w-[80ch] whitespace-pre-line" style={{ color: '#D5DAE1' }}>
-                    {task.summary}
-                </p>
+                <div className="bb-con-box p-4">
+                    <p className="m-0 text-sm leading-[1.65] whitespace-pre-line text-[#D5DAE1]">
+                        {task.summary}
+                    </p>
+                </div>
             ) : deliverables.length === 0 ? (
-                <p className="m-0 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>No updates on this task yet.</p>
+                <p className="m-0 text-sm text-[#6F7887]">No updates on this task yet.</p>
             ) : null}
 
             {deliverables.length > 0 && (
-                <div className="flex flex-col gap-2.5 rounded-lg p-3" style={{ background: 'rgba(255,255,255,.02)', border: `1px solid ${PALETTE.dividerFaint}` }}>
+                <div className="bb-con-box flex flex-col gap-3 p-4">
                     <DeliverablesBar task={task} items={deliverables} actions={actions} />
                     <DeliverableList items={rest} canManage={canManage} actions={actions} />
                     {rest.length === 0 && (
-                        <span className="text-xs" style={{ color: PALETTE.textMuted }}>Each file is shown under the day it was delivered.</span>
+                        <span className="text-[0.8125rem] text-[#6F7887]">Each file is shown under the day it was delivered.</span>
                     )}
                 </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" style={{ color: PALETTE.textMuted }}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-[#6F7887]">
                 {task.updateCount > 0 && (
                     <span>
                         Summarised from {task.updateCount} update{task.updateCount === 1 ? '' : 's'}
@@ -524,38 +491,44 @@ const TaskDetail = ({ task, canManage, onDeliverableChange }) => {
     );
 };
 
+const Chevron = ({ open }) => (
+    <ChevronDown className={`esf-chevron h-4 w-4 ${open ? '' : 'esf-chevron--closed'}`} aria-hidden="true" />
+);
+
+/** Opens/closes on Enter or Space as well as click, so a row is as usable by keyboard as by mouse. */
+const rowToggle = (setOpen, enabled = true) => ({
+    role: enabled ? 'button' : undefined,
+    tabIndex: enabled ? 0 : undefined,
+    onClick: () => enabled && setOpen((v) => !v),
+    onKeyDown: (e) => { if (enabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen((v) => !v); } },
+});
+
 /** A completed task: one line, expanding to its summary and what was delivered. */
-const CompletedRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
+const CompletedRow = ({ task, canManage, onDeliverableChange }) => {
     const [open, setOpen] = useState(false);
     const deliverables = task.deliverables || [];
     const expandable = Boolean(task.summary) || deliverables.length > 0;
     return (
-        <div style={isFirst ? undefined : dividerStyle('rgba(255,255,255,.04)')}>
-            <div
-                role={expandable ? 'button' : undefined}
-                tabIndex={expandable ? 0 : undefined}
-                onClick={() => expandable && setOpen((v) => !v)}
-                onKeyDown={(e) => { if (expandable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen((v) => !v); } }}
-                className={`flex items-center gap-4 py-[12.6px] ${expandable ? 'cursor-pointer' : ''}`}
-            >
-                <span className="flex-1 flex items-center gap-2 min-w-0">
-                    <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={task.name}>{task.name}</span>
-                    <DeliverableCount items={deliverables} />
-                </span>
-                {task.team && (
-                    <span className="flex-none text-xs" style={{ color: PALETTE.textDim }}>{task.team}</span>
-                )}
-                <span className="flex-none text-xs" style={{ color: PALETTE.textMuted }}>Completed {shortDate(task.updatedAt) || '-'}</span>
-                <span className="flex-none w-3 text-[0.625rem] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
-                    {expandable ? '▾' : ''}
-                </span>
-            </div>
+        <>
+            <tr {...rowToggle(setOpen, expandable)}>
+                <td>
+                    <span className="flex items-center gap-2 min-w-0">
+                        <span className="min-w-0 truncate text-sm text-[#D5DAE1]" title={task.name}>{task.name}</span>
+                        <DeliverableCount items={deliverables} />
+                    </span>
+                </td>
+                <td className="text-sm text-[#9AA4B2]">{task.team || ''}</td>
+                <td className="text-sm text-[#9AA4B2] whitespace-nowrap">Completed {shortDate(task.updatedAt) || '-'}</td>
+                <td className="w-8 text-right">{expandable ? <Chevron open={open} /> : null}</td>
+            </tr>
             {open && (
-                <div className="pb-4">
-                    <TaskDetail task={task} canManage={canManage} onDeliverableChange={onDeliverableChange} />
-                </div>
+                <tr className="esf-detail">
+                    <td colSpan={4}>
+                        <TaskDetail task={task} canManage={canManage} onDeliverableChange={onDeliverableChange} />
+                    </td>
+                </tr>
             )}
-        </div>
+        </>
     );
 };
 
@@ -566,70 +539,55 @@ const CompletedRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
  * chatter. The server ships a summary generated at sync time plus a count, so
  * the client sees what happened without reading how it was discussed.
  */
-const TaskRow = ({ task, isFirst, canManage, onDeliverableChange }) => {
+const TaskRow = ({ task, canManage, onDeliverableChange }) => {
     const [open, setOpen] = useState(false);
-    const priority = badgeFor(PRIORITY_STYLE, task.priority);
     const deliverables = task.deliverables || [];
     const hasDetail = Boolean(task.summary) || task.updateCount > 0 || deliverables.length > 0;
 
     return (
         <>
-            <div
-                role="button"
-                tabIndex={0}
-                onClick={() => setOpen((v) => !v)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((v) => !v); } }}
-                className="grid items-center gap-[16.2px] py-4 cursor-pointer"
-                style={{ gridTemplateColumns: GRID_COLS, ...(isFirst ? undefined : dividerStyle()) }}
-            >
+            <tr {...rowToggle(setOpen)}>
                 {/* Zoho task ids are 19-digit numbers — useless in a narrow column.
                     The task list ("Meta", "TikTok", "Google") is the short, real,
                     meaningful identifier in this portal. */}
-                <span className="text-xs truncate" style={{ color: PALETTE.textMuted }}>{task.tasklist || '-'}</span>
-                <span className="flex items-center gap-2 min-w-0">
-                    <span className="text-[0.8438rem] min-w-0 truncate" style={{ color: PALETTE.textBody }} title={task.name}>{task.name}</span>
-                    <FixItProgressPill fixIt={task.fixIt} />
-                    <DeliverableCount items={deliverables} />
-                </span>
-                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>
-                    {task.priority || 'Normal'}
-                </span>
-                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1 truncate max-w-full" style={{ background: NEUTRAL_BADGE.bg, color: PALETTE.good }}>
-                    {task.status || '-'}
-                </span>
+                <td className="text-sm text-[#9AA4B2] whitespace-nowrap">{task.tasklist || '-'}</td>
+                <td>
+                    <span className="flex items-center gap-2 min-w-0">
+                        <span className="min-w-0 truncate text-sm text-[#F8FAFC]" title={task.name}>{task.name}</span>
+                        <FixItProgressPill fixIt={task.fixIt} />
+                        <DeliverableCount items={deliverables} />
+                    </span>
+                </td>
+                <td><Badge tone={toneFor(PRIORITY_TONE, task.priority)}>{task.priority || 'Normal'}</Badge></td>
+                <td><Badge tone="success" className="max-w-full truncate">{task.status || '-'}</Badge></td>
                 {/* The team handling it, never the individual — see the note on
                     ZohoProjectTaskModel.team. */}
-                <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-[19.8px] h-[19.8px] flex-none rounded-full" style={{ background: 'repeating-linear-gradient(135deg, #1B202A 0 4px, #2E3542 4px 8px)', border: '1px solid rgba(255,255,255,.09)' }} />
-                    <span className="text-[0.7813rem] truncate" style={{ color: PALETTE.textTertiary }}>
-                        {task.team || '-'}
+                <td>
+                    <span className="flex items-center gap-2 min-w-0">
+                        <span className="esf-team-dot" />
+                        <span className="text-sm truncate text-[#D5DAE1]">{task.team || '-'}</span>
                     </span>
-                </span>
-                <span className="text-xs text-right" style={{ color: PALETTE.textMuted }}>{relativeTime(task.updatedAt)}</span>
-                <span className="text-[0.625rem] text-right" style={{ color: PALETTE.textFaint, transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
-                    {hasDetail ? '▾' : ''}
-                </span>
-            </div>
+                </td>
+                <td className="text-sm text-[#9AA4B2] whitespace-nowrap text-right">{relativeTime(task.updatedAt)}</td>
+                <td className="w-8 text-right">{hasDetail ? <Chevron open={open} /> : null}</td>
+            </tr>
 
             {open && (
-                <div className="pb-5" style={dividerStyle()}>
-                    <TaskDetail task={task} canManage={canManage} onDeliverableChange={onDeliverableChange} />
-                </div>
+                <tr className="esf-detail">
+                    <td colSpan={TASK_COLS}>
+                        <TaskDetail task={task} canManage={canManage} onDeliverableChange={onDeliverableChange} />
+                    </td>
+                </tr>
             )}
         </>
     );
 };
 
-const SectionEmpty = ({ children }) => (
-    <div className="py-8 text-center text-[0.8125rem]" style={{ color: PALETTE.textMuted }}>{children}</div>
-);
-
-const TableHeader = ({ dim }) => (
-    <div
-        className="grid items-center gap-[16.2px] py-[13.5px] pb-[9.9px] text-[0.6875rem] tracking-[.09em]"
-        style={{ gridTemplateColumns: GRID_COLS, borderBottom: `1px solid ${dim ? PALETTE.dividerFaint : PALETTE.borderHover}`, color: dim ? PALETTE.textDim : PALETTE.textMuted }}
-    >
-        <span>LIST</span><span>TASK</span><span>PRIORITY</span><span>STATUS</span><span>TEAM</span><span className="text-right">UPDATED</span><span />
+const Metric = ({ label, value, sub }) => (
+    <div className="bb-con-card esf-metric">
+        <p className="esf-metric-label">{label}</p>
+        <p className="esf-metric-value">{value}</p>
+        <p className="esf-metric-sub">{sub}</p>
     </div>
 );
 
@@ -762,309 +720,351 @@ const Status = () => {
         return [...extraRequests, ...fromBoard.filter((r) => !seen.has(r.id))];
     }, [board, extraRequests]);
 
+    const comingUpNote = (() => {
+        if (!comingUp.length) return 'Not started yet';
+        const recommended = comingUp.filter((t) => t.source === 'suggested').length;
+        if (recommended === 0) return 'Scheduled to start later';
+        if (recommended === comingUp.length) return 'Found in your audit, not scheduled yet';
+        return `Scheduled work, plus ${recommended} found in your audit`;
+    })();
+
+    const showMetrics = !loading && !loadError && Boolean(board?.linked);
+
     return (
         /* flex-1 rather than min-h-full: a percentage min-height against an auto-height
            parent resolves to nothing, which is why the background used to stop partway
            down an empty page. The layout marks this route as filling the viewport, so
-           the parent is a flex column and this grows into it. */
-        <div className="flex w-full flex-1 flex-col" style={{ background: PALETTE.bg, color: PALETTE.textPrimary, fontFamily: "Inter, Helvetica, sans-serif" }}>
-            {/* w-full because mx-auto on a flex item cancels the default stretch, which
-                left this sized to its content once the parent became a flex column. */}
-            <div className="w-full flex flex-col gap-[23.4px] p-3">
-
-                <header className="flex flex-col gap-[6.3px]">
-                    <h1 className="m-0 text-[1.8125rem] font-semibold tracking-[-0.02em]">Status</h1>
-                    <p className="m-0 text-[0.8438rem]" style={{ color: PALETTE.textSecondary }}>
-                        Everything your eStore Factory team is working on
-                        {board?.projectName ? ` in ${board.projectName}` : ''}.
-                        {/* Said out loud because this is a nightly sync — showing day-old
-                            work as if it were live would be worse than admitting the lag. */}
-                        {board?.syncedAt && (
-                            <span style={{ color: PALETTE.textMuted }}> Updated {relativeTime(board.syncedAt)}.</span>
-                        )}
-                    </p>
-                </header>
-
-                {board?.readOnly && (
-                    <p role="status" className="m-0 rounded-lg px-4 py-3 text-[0.8125rem]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textSecondary }}>
-                        Your Fix it package has ended. This is the record of what the team did for you — buy a package again from the Tasks page to have them pick up more.
-                    </p>
+           the parent is a flex column and this grows into it. The page title lives in the
+           top bar, so this opens with a compact muted line rather than a heading. */
+        <div className="bb-con esf-status flex w-full flex-1 flex-col gap-5 p-3">
+            <p className="m-0 text-sm text-[#9AA4B2]">
+                Everything your eStore Factory team is working on
+                {board?.projectName ? ` in ${board.projectName}` : ''}.
+                {/* Said out loud because this is a nightly sync — showing day-old
+                    work as if it were live would be worse than admitting the lag. */}
+                {board?.syncedAt && (
+                    <span className="text-[#6F7887]"> Updated {relativeTime(board.syncedAt)}.</span>
                 )}
+            </p>
 
-                {/* Only rendered when something is actually outstanding — an
-                    empty amber "Waiting on you" banner reads as a warning about
-                    nothing. */}
-                {waitingOnYou.length > 0 && !board?.readOnly && (
-                    <section className="rounded-[10px]" style={{ background: PALETTE.amberBg, border: `1px solid ${PALETTE.amberBorder}`, padding: '18px 21.6px 7.2px' }}>
-                        <div className="flex items-center gap-2.5 pb-1.5 flex-wrap">
-                            <span className="w-[6.3px] h-[6.3px] rounded-full" style={{ background: PALETTE.amberValue }} />
-                            <h2 className="m-0 text-[0.9375rem] font-bold tracking-[-0.01em]" style={{ color: '#FEC84B' }}>Waiting on you</h2>
-                            <span className="text-xs" style={{ color: PALETTE.amberSub }}>
-                                {waitingOnYou.length === 1
-                                    ? 'Work is paused until this comes back'
-                                    : `Work is paused on ${waitingOnYou.length} items until these come back`}
-                            </span>
-                        </div>
-                        <div style={{ borderTop: '1px solid rgba(247, 144, 9,.16)' }}>
-                            {waitingOnYou.map((item, i) => (
-                                <WaitingItem
-                                    key={`${item.taskId}-${i}`}
-                                    item={item}
-                                    isFirst={i === 0}
-                                    onReplied={recordReply}
-                                    canAttachFiles={Boolean(board?.canAttachFiles)}
-                                />
-                            ))}
-                        </div>
-                        {/* The ask stays listed until the next nightly sync re-reads the
-                            thread and decides it is satisfied — said out loud so a client
-                            who just replied does not think it failed to register. */}
-                        <p className="m-0 pb-4 pt-1 text-xs" style={{ color: PALETTE.amberSub }}>
-                            Replies go straight to your team on the task. Items clear from this list after tonight&apos;s update.
-                        </p>
-                    </section>
+            {board?.readOnly && (
+                <div role="status" className="bb-con-box px-4 py-3 text-sm text-[#D5DAE1]">
+                    Your Fix it package has ended. This is the record of what the team did for you — buy a package again from the Tasks page to have them pick up more.
+                </div>
+            )}
+
+            {showMetrics && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <Metric
+                        label="In progress"
+                        value={inProgress.length}
+                        sub={`task${inProgress.length === 1 ? '' : 's'} your team is handling`}
+                    />
+                    <Metric label="Coming up" value={comingUp.length} sub={comingUpNote} />
+                    <Metric
+                        label="Waiting on you"
+                        value={board?.readOnly ? 0 : waitingOnYou.length}
+                        sub={!board?.readOnly && waitingOnYou.length > 0 ? 'Work is paused until these come back' : 'Nothing needed from you'}
+                    />
+                    <Metric label="Completed" value={completed.length} sub="in the last 30 days" />
+                </div>
+            )}
+
+            {/* Only rendered when something is actually outstanding — an
+                empty "Waiting on you" card reads as a warning about
+                nothing. */}
+            {waitingOnYou.length > 0 && !board?.readOnly && (
+                <ConCard
+                    title="Waiting on you"
+                    subtitle={waitingOnYou.length === 1
+                        ? 'Work is paused until this comes back'
+                        : `Work is paused on ${waitingOnYou.length} items until these come back`}
+                    right={<Badge tone="warning">{waitingOnYou.length} open</Badge>}
+                    bodyClassName="px-5 pb-1"
+                >
+                    {waitingOnYou.map((item, i) => (
+                        <WaitingItem
+                            key={`${item.taskId}-${i}`}
+                            item={item}
+                            isFirst={i === 0}
+                            onReplied={recordReply}
+                            canAttachFiles={Boolean(board?.canAttachFiles)}
+                        />
+                    ))}
+                    {/* The ask stays listed until the next nightly sync re-reads the
+                        thread and decides it is satisfied — said out loud so a client
+                        who just replied does not think it failed to register. */}
+                    <p className="m-0 border-t border-dashed border-[#3A4352] py-4 text-[0.8125rem] text-[#6F7887]">
+                        Replies go straight to your team on the task. Items clear from this list after tonight&apos;s update.
+                    </p>
+                </ConCard>
+            )}
+
+            <ConCard
+                title="In progress"
+                subtitle={loading ? 'Loading…' : `${inProgress.length} task${inProgress.length === 1 ? '' : 's'} · your team is handling these`}
+                right={!board?.readOnly ? (
+                    <button type="button" onClick={() => setFormOpen((v) => !v)} className="bb-btn-primary">
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Request a task
+                    </button>
+                ) : null}
+                bodyClassName="px-5 py-3"
+            >
+                {loading ? (
+                    <LoadingBlock label="Loading your team’s work…" />
+                ) : loadError ? (
+                    <ErrorBox message={loadError} onRetry={loadBoard} className="my-3" />
+                ) : !board?.linked ? (
+                    <EmptyState className="my-3">
+                        No Zoho project is connected to your account yet — your account manager connects one from the portal.
+                    </EmptyState>
+                ) : inProgress.length === 0 ? (
+                    <EmptyState className="my-3">Nothing is in progress right now.</EmptyState>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[720px]">
+                            <thead>
+                                <tr>
+                                    <th className="text-left">List</th>
+                                    <th className="text-left">Task</th>
+                                    <th className="text-left">Priority</th>
+                                    <th className="text-left">Status</th>
+                                    <th className="text-left">Team</th>
+                                    <th className="text-right">Updated</th>
+                                    <th />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {inProgress.map((task) => (
+                                    <TaskRow key={task.id} task={task} canManage={canManage} onDeliverableChange={updateDeliverable} />
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
+            </ConCard>
 
-                <section className="flex flex-col gap-3">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="m-0 text-base font-bold tracking-[-0.01em]">In progress</h2>
-                        <span className="flex-1 text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>
-                            {loading ? 'Loading…' : `${inProgress.length} task${inProgress.length === 1 ? '' : 's'} · your team is handling these`}
-                        </span>
-                        {!board?.readOnly && (
-                            <button
-                                type="button"
-                                onClick={() => setFormOpen((v) => !v)}
-                                className="flex-none text-[0.7813rem] font-bold px-[13.5px] py-2.5 rounded-lg"
-                                style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
-                            >
-                                ＋ Request a task
-                            </button>
-                        )}
+            {formOpen && (
+                <ConCard
+                    title="Request a task"
+                    subtitle="Your account manager reviews requests and confirms the timeline."
+                    bodyClassName="flex flex-col gap-4 p-5"
+                >
+                    <div className="flex flex-col md:flex-row gap-4">
+                        <label className="flex-1 flex flex-col gap-1.5">
+                            <span className="text-sm font-semibold text-[#F8FAFC]">What do you need</span>
+                            <input
+                                value={name}
+                                disabled={sendingRequest}
+                                maxLength={150}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="e.g. Add a size chart to the mixing bowl listing"
+                                className="w-full h-10 px-3"
+                            />
+                        </label>
+                        <label className="md:flex-none md:w-[198px] flex flex-col gap-1.5">
+                            <span className="text-sm font-semibold text-[#F8FAFC]">Needed by</span>
+                            <input
+                                type="date"
+                                value={due}
+                                disabled={sendingRequest}
+                                onChange={(e) => setDue(e.target.value)}
+                                className="w-full h-10 px-3"
+                                style={{ colorScheme: 'dark' }}
+                            />
+                        </label>
                     </div>
 
-                    {formOpen && (
-                        <div className="rounded-[10px] flex flex-col gap-3.5" style={{ background: PALETTE.surface, border: '1px solid rgba(229, 72, 77,.24)', padding: '18px 21.6px' }}>
-                            <div className="flex flex-col gap-1">
-                                <span className="text-sm font-semibold">Request a task</span>
-                                <span className="text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>Your account manager reviews requests and confirms the timeline.</span>
-                            </div>
-                            <div className="flex flex-col md:flex-row gap-3">
-                                <label className="flex-1 flex flex-col gap-1.5">
-                                    <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>WHAT DO YOU NEED</span>
-                                    <input
-                                        value={name}
-                                        disabled={sendingRequest}
-                                        maxLength={150}
-                                        onChange={(e) => setName(e.target.value)}
-                                        placeholder="e.g. Add a size chart to the mixing bowl listing"
-                                        className="rounded-lg px-3 py-2.5 text-[0.8125rem] outline-none disabled:opacity-50"
-                                        style={inputStyle}
-                                    />
-                                </label>
-                                <label className="md:flex-none md:w-[162px] flex flex-col gap-1.5">
-                                    <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>NEEDED BY</span>
-                                    <input
-                                        type="date"
-                                        value={due}
-                                        disabled={sendingRequest}
-                                        onChange={(e) => setDue(e.target.value)}
-                                        className="rounded-lg px-3 py-2.5 text-[0.8125rem] outline-none disabled:opacity-50"
-                                        style={{ ...inputStyle, colorScheme: 'dark' }}
-                                    />
-                                </label>
-                            </div>
+                    <label className="flex flex-col gap-1.5">
+                        <span className="text-sm font-semibold text-[#F8FAFC]">Details</span>
+                        <textarea
+                            rows={4}
+                            value={description}
+                            disabled={sendingRequest}
+                            maxLength={5000}
+                            onChange={(e) => setDescription(e.target.value)}
+                            placeholder="What needs doing, which products or ASINs it affects, and anything your team should know before starting."
+                            className="w-full px-3 py-2.5 leading-relaxed resize-none"
+                        />
+                    </label>
 
-                            <label className="flex flex-col gap-1.5">
-                                <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DETAILS</span>
-                                <textarea
-                                    rows={4}
-                                    value={description}
-                                    disabled={sendingRequest}
-                                    maxLength={5000}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                    placeholder="What needs doing, which products or ASINs it affects, and anything your team should know before starting."
-                                    className="rounded-lg px-3 py-2.5 text-[0.8125rem] leading-relaxed outline-none resize-none disabled:opacity-50"
-                                    style={inputStyle}
-                                />
-                            </label>
+                    <div className="flex flex-col gap-1.5">
+                        <span className="text-sm font-semibold text-[#F8FAFC]">Documents (optional)</span>
+                        <AttachmentPicker
+                            files={reqFiles}
+                            onChange={setReqFiles}
+                            disabled={sendingRequest}
+                            tone="client"
+                            label="Choose documents"
+                        />
+                    </div>
 
-                            <div className="flex flex-col gap-1.5">
-                                <span className="text-[0.7188rem] tracking-[.04em]" style={{ color: PALETTE.textMuted }}>DOCUMENTS (OPTIONAL)</span>
-                                <AttachmentPicker
-                                    files={reqFiles}
-                                    onChange={setReqFiles}
-                                    disabled={sendingRequest}
-                                    tone="client"
-                                    label="Choose documents"
-                                />
-                            </div>
+                    {requestError && <div className="bb-alert" role="alert">{requestError}</div>}
 
-                            {requestError && (
-                                <p className="m-0 text-[0.7813rem]" style={{ color: PALETTE.amberValue }}>{requestError}</p>
-                            )}
+                    <div className="flex gap-3 items-center">
+                        <button
+                            type="button"
+                            onClick={addTask}
+                            disabled={sendingRequest || !name.trim() || !description.trim()}
+                            className="bb-btn-primary"
+                        >
+                            {sendingRequest ? 'Sending…' : 'Send request'}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={sendingRequest}
+                            onClick={() => setFormOpen(false)}
+                            className="bb-btn-gray px-4 py-2 text-sm disabled:opacity-40"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </ConCard>
+            )}
 
-                            <div className="flex gap-3 items-center">
-                                <button
-                                    type="button"
-                                    onClick={addTask}
-                                    disabled={sendingRequest || !name.trim() || !description.trim()}
-                                    className="flex-none text-[0.7813rem] font-bold px-[16.2px] py-2.5 rounded-lg disabled:opacity-40"
-                                    style={{ background: PALETTE.accent, color: PALETTE.onAccentText }}
-                                >
-                                    {sendingRequest ? 'Sending…' : 'Send request'}
-                                </button>
-                                <button type="button" disabled={sendingRequest} onClick={() => setFormOpen(false)} className="flex-none text-[0.7813rem] px-4 py-2.5 rounded-lg disabled:opacity-40" style={{ color: PALETTE.textSecondary, border: `1px solid ${PALETTE.border}` }}>Cancel</button>
-                            </div>
-                        </div>
-                    )}
-
-                    {requests.length > 0 && (
-                        <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
-                            {/* GRID_COLS needs ~700px; without this it overflows a phone
-                                silently, the same reason the task table below scrolls. */}
-                            <div className="overflow-x-auto">
-                            {requests.map((r, i) => {
-                                const badge = REQUEST_BADGE[r.status] || REQUEST_BADGE.pending;
-                                return (
-                                    <div key={r.id || i} className="grid min-w-[630px] items-center gap-[16.2px] py-[13.5px]" style={{ gridTemplateColumns: GRID_COLS, ...(i > 0 ? dividerStyle() : undefined) }}>
-                                        <span className="text-xs" style={{ color: PALETTE.textDim, fontFamily: 'ui-monospace, Menlo, monospace' }}>{badge.rail}</span>
-                                        <span className="flex flex-col gap-[2.7px] min-w-0">
-                                            <span className="text-[0.8438rem]" style={{ color: PALETTE.textBody }}>{r.title}</span>
-                                            <span className="text-xs" style={{ color: PALETTE.textMuted }}>
-                                                {r.neededBy
-                                                    ? `Needed ${new Date(r.neededBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-                                                    : 'No date'}
-                                                {r.attachmentCount > 0 ? ` · ${r.attachmentCount} file${r.attachmentCount === 1 ? '' : 's'}` : ''}
-                                            </span>
-                                            {/*
-                                                Shown in full rather than truncated. A client told
-                                                "no" with no explanation re-submits the same
-                                                request or sends a message asking why.
-                                            */}
-                                            {r.status === 'rejected' && r.rejectionReason && (
-                                                <span className="text-xs mt-0.5" style={{ color: PALETTE.amberValue }}>
-                                                    {r.rejectionReason}
+            {requests.length > 0 && (
+                <ConCard title="Your requests" subtitle="Tasks you asked the team to take on" bodyClassName="px-5 py-3">
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[720px]">
+                            <thead>
+                                <tr>
+                                    <th className="text-left">Status</th>
+                                    <th className="text-left">Request</th>
+                                    <th className="text-left">Decision</th>
+                                    <th className="text-left">Note</th>
+                                    <th className="text-right">Requested</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {requests.map((r, i) => {
+                                    const badge = REQUEST_BADGE[r.status] || REQUEST_BADGE.pending;
+                                    return (
+                                        <tr key={r.id || i}>
+                                            <td className="text-sm text-[#9AA4B2] whitespace-nowrap">{badge.rail}</td>
+                                            <td>
+                                                <span className="flex flex-col gap-0.5 min-w-0">
+                                                    <span className="text-sm font-semibold text-[#F8FAFC]">{r.title}</span>
+                                                    <span className="text-[0.8125rem] text-[#6F7887]">
+                                                        {r.neededBy
+                                                            ? `Needed ${new Date(r.neededBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                                                            : 'No date'}
+                                                        {r.attachmentCount > 0 ? ` · ${r.attachmentCount} file${r.attachmentCount === 1 ? '' : 's'}` : ''}
+                                                    </span>
+                                                    {/*
+                                                        Shown in full rather than truncated. A client told
+                                                        "no" with no explanation re-submits the same
+                                                        request or sends a message asking why.
+                                                    */}
+                                                    {r.status === 'rejected' && r.rejectionReason && (
+                                                        <span className="text-[0.8125rem] mt-0.5 text-[#F5A524]">
+                                                            {r.rejectionReason}
+                                                        </span>
+                                                    )}
                                                 </span>
-                                            )}
-                                        </span>
-                                        <span />
-                                        <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>
-                                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textMuted }}>{badge.note}</span>
-                                        <span className="text-xs text-right" style={{ color: PALETTE.textMuted }}>{relativeRequestTime(r.requestedAt)}</span>
-                                        <span />
-                                    </div>
-                                );
-                            })}
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="rounded-[10px]" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
-                        <div className="overflow-x-auto">
-                            <div className="min-w-[684px]">
-                                <TableHeader />
-                                {loading ? (
-                                    <SectionEmpty>Loading your team&rsquo;s work…</SectionEmpty>
-                                ) : loadError ? (
-                                    <SectionEmpty>{loadError}</SectionEmpty>
-                                ) : !board?.linked ? (
-                                    <SectionEmpty>
-                                        No Zoho project is connected to your account yet — your account manager connects one from the portal.
-                                    </SectionEmpty>
-                                ) : inProgress.length === 0 ? (
-                                    <SectionEmpty>Nothing is in progress right now.</SectionEmpty>
-                                ) : (
-                                    inProgress.map((task, i) => (
-                                        <TaskRow key={task.id} task={task} isFirst={i === 0} canManage={canManage} onDeliverableChange={updateDeliverable} />
-                                    ))
-                                )}
-                            </div>
-                        </div>
+                                            </td>
+                                            <td><Badge tone={badge.tone}>{badge.label}</Badge></td>
+                                            <td className="text-sm text-[#9AA4B2]">{badge.note}</td>
+                                            <td className="text-sm text-[#9AA4B2] whitespace-nowrap text-right">{relativeRequestTime(r.requestedAt)}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     </div>
-                </section>
+                </ConCard>
+            )}
 
-                <section className="flex flex-col gap-3">
-                    <div className="flex items-baseline gap-2.5">
-                        <h2 className="m-0 text-[0.9063rem] font-semibold tracking-[-0.01em]" style={{ color: PALETTE.textTertiary }}>Coming up</h2>
-                        <span className="text-[0.7813rem]" style={{ color: PALETTE.textDim }}>
-                            {(() => {
-                                if (!comingUp.length) return 'Not started yet';
-                                const recommended = comingUp.filter((t) => t.source === 'suggested').length;
-                                if (recommended === 0) return 'Scheduled to start later';
-                                if (recommended === comingUp.length) return 'Found in your audit, not scheduled yet';
-                                return `Scheduled work, plus ${recommended} found in your audit`;
-                            })()}
-                        </span>
-                    </div>
-                    <div className="rounded-lg overflow-x-auto" style={{ border: `1px solid ${PALETTE.dividerFaint}`, background: 'rgba(255,255,255,.012)', padding: '2px 21.6px 3.6px' }}>
-                        <div className="min-w-[396px]">
-                            <div className="grid items-center gap-[16.2px] py-[11.7px] pb-[9px] text-[0.6875rem] tracking-[.09em]" style={{ gridTemplateColumns: COMING_UP_COLS, borderBottom: `1px solid ${PALETTE.dividerFaint}`, color: PALETTE.textDim }}>
-                                <span>LIST</span><span>TASK</span><span>PRIORITY</span>
-                            </div>
-                            {comingUp.length === 0 ? (
-                                <SectionEmpty>{board?.linked ? 'Nothing scheduled to start yet.' : ' '}</SectionEmpty>
-                            ) : (
-                                comingUp.map((t, i) => {
-                                    const priority = badgeFor(PRIORITY_STYLE, t.priority);
+            {/* Nothing to say about the queue until a project is connected. */}
+            {board?.linked && (
+            <ConCard title="Coming up" subtitle={comingUpNote} bodyClassName="px-5 py-3">
+                {comingUp.length === 0 ? (
+                    <EmptyState className="my-3">Nothing scheduled to start yet.</EmptyState>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[480px]">
+                            <thead>
+                                <tr>
+                                    <th className="text-left">List</th>
+                                    <th className="text-left">Task</th>
+                                    <th className="text-left">Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {comingUp.map((t) => {
                                     const suggested = t.source === 'suggested';
 
                                     return (
-                                        <div key={t.id} className="grid items-center gap-[16.2px] py-[12.6px]" style={{ gridTemplateColumns: COMING_UP_COLS, ...(i > 0 ? dividerStyle('rgba(255,255,255,.04)') : undefined) }}>
-                                            <span className="text-xs truncate" style={{ color: suggested ? PALETTE.accentLight : PALETTE.textDim }}>
+                                        <tr key={t.id}>
+                                            <td className={`text-sm whitespace-nowrap ${suggested ? 'text-[#F2686C]' : 'text-[#9AA4B2]'}`}>
                                                 {suggested ? 'Recommended' : (t.tasklist || '-')}
-                                            </span>
-                                            <span className="text-[0.8125rem] min-w-0 truncate" style={{ color: PALETTE.textTertiary }} title={t.action || t.name}>
+                                            </td>
+                                            <td className="text-sm text-[#D5DAE1]" title={t.action || t.name}>
                                                 {t.name}
                                                 {/* The money is why this is worth doing — the same figure the
                                                     Dashboard already shows, so the two cannot disagree. */}
                                                 {suggested && t.amount > 0 && (
-                                                    <span style={{ color: PALETTE.good }}> · {money(t.amount, t.currencyCode)}</span>
+                                                    <span className="text-[#12B76A]"> · {money(t.amount, t.currencyCode)}</span>
                                                 )}
-                                            </span>
-                                            {suggested ? (
-                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: 'rgba(229, 72, 77,.13)', color: PALETTE.accentLight }}>
-                                                    From your audit
-                                                </span>
-                                            ) : (
-                                                <span className="justify-self-start text-[0.7188rem] font-semibold rounded-md px-[9px] py-1" style={{ background: priority.bg, color: priority.color }}>{t.priority || 'Normal'}</span>
-                                            )}
-                                        </div>
+                                            </td>
+                                            <td>
+                                                {suggested ? (
+                                                    <Badge tone="primary">From your audit</Badge>
+                                                ) : (
+                                                    <Badge tone={toneFor(PRIORITY_TONE, t.priority)}>{t.priority || 'Normal'}</Badge>
+                                                )}
+                                            </td>
+                                        </tr>
                                     );
-                                })
-                            )}
-                        </div>
+                                })}
+                            </tbody>
+                        </table>
                     </div>
-                </section>
+                )}
+            </ConCard>
+            )}
 
-                <div>
-                    <button
-                        type="button"
-                        onClick={() => setDoneOpen((v) => !v)}
-                        className="w-full flex items-center gap-3 rounded-lg cursor-pointer"
-                        style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '15.3px 21.6px' }}
-                    >
-                        <span className="flex-1 text-left text-[0.8438rem] font-semibold" style={{ color: PALETTE.textBody }}>Completed, last 30 days</span>
-                        <span className="flex-none text-[0.7813rem]" style={{ color: PALETTE.textSecondary }}>
-                            {completed.length} task{completed.length === 1 ? '' : 's'}
-                        </span>
-                        <span className="flex-none text-[0.625rem]" style={{ color: PALETTE.textFaint, transform: doneOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }}>▾</span>
-                    </button>
-                </div>
+            <section className="bb-con-card">
+                <button
+                    type="button"
+                    onClick={() => setDoneOpen((v) => !v)}
+                    aria-expanded={doneOpen}
+                    className="esf-card-toggle"
+                >
+                    <span className="flex-1 min-w-0">
+                        <span className="bb-con-title block">Completed, last 30 days</span>
+                    </span>
+                    <Badge tone="muted">
+                        {completed.length} task{completed.length === 1 ? '' : 's'}
+                    </Badge>
+                    <Chevron open={doneOpen} />
+                </button>
 
                 {doneOpen && (
-                    <div className="rounded-[10px] -mt-4" style={{ background: PALETTE.surface, border: `1px solid ${PALETTE.border}`, padding: '3.6px 21.6px 5.4px' }}>
+                    <div className="px-5 pb-3 pt-1 border-t border-dashed border-[#3A4352]">
                         {completed.length === 0 ? (
-                            <SectionEmpty>Nothing was completed in the last 30 days.</SectionEmpty>
+                            <EmptyState className="my-3">Nothing was completed in the last 30 days.</EmptyState>
                         ) : (
-                            completed.map((c, i) => (
-                                <CompletedRow key={c.id} task={c} isFirst={i === 0} canManage={canManage} onDeliverableChange={updateDeliverable} />
-                            ))
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[480px]">
+                                    <thead>
+                                        <tr>
+                                            <th className="text-left">Task</th>
+                                            <th className="text-left">Team</th>
+                                            <th className="text-left">Completed</th>
+                                            <th />
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {completed.map((c) => (
+                                            <CompletedRow key={c.id} task={c} canManage={canManage} onDeliverableChange={updateDeliverable} />
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                     </div>
                 )}
-
-            </div>
+            </section>
         </div>
     );
 };

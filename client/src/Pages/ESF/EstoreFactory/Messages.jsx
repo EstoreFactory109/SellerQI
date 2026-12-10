@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { Search, Send, Check, CheckCheck, Clock, MessageSquare, ChevronDown } from 'lucide-react';
+import { Search, Send, Check, CheckCheck, Clock, Paperclip, ChevronDown, ArrowLeft } from 'lucide-react';
 import axiosInstance from '../../../config/axios.config.js';
 import downloadFile from '../../../utils/downloadFile.js';
 import { PALETTE } from '../../../Components/ESF/estoreFactoryTheme.js';
@@ -7,6 +7,8 @@ import AttachmentPicker from '../../../Components/ESF/AttachmentPicker.jsx';
 import useAutoGrow from '../../../Components/ESF/useAutoGrow.js';
 import useConversationPolling from '../../../Components/ESF/useConversationPolling.js';
 import useConversationScroll from '../../../Components/ESF/useConversationScroll.js';
+import { Badge, ConCard, ErrorBox, LoadingBlock, EmptyState } from '../../Admin/bbConsole.jsx';
+import './Messages.css';
 
 /**
  * Estore Factory > Messages — the client's own conversations.
@@ -45,10 +47,11 @@ import useConversationScroll from '../../../Components/ESF/useConversationScroll
  * differently.
  */
 
-const STATUS_PILL = {
-    'Awaiting your reply': { bg: 'rgba(247, 144, 9,.13)', color: PALETTE.amberValue },
-    Open: { bg: 'rgba(18, 183, 106,.11)', color: PALETTE.good },
-    Resolved: { bg: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary },
+/** Badge tone per conversation status (Bid Bison pills). */
+const STATUS_TONE = {
+    'Awaiting your reply': 'warning',
+    Open: 'success',
+    Resolved: 'muted',
 };
 
 const listTime = (value) => {
@@ -141,7 +144,7 @@ const Avatar = ({ subject }) => {
     const tint = tintFor(subject || '');
     return (
         <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold"
             style={{ background: tint.bg, color: tint.color }}
         >
             {initialsOf(subject)}
@@ -356,46 +359,48 @@ const Messages = () => {
         return threads.filter((t) => (t.subject || '').toLowerCase().includes(needle));
     }, [threads, search]);
 
-    const panel = { background: PALETTE.panel || 'rgba(255,255,255,.02)', borderColor: PALETTE.border };
+    const muted = { color: PALETTE.textMuted };
 
     return (
         /*
             flex-1 within the layout's own column rather than a viewport calculation.
-            The calc had to guess the height of the nav and banner above it, and any
-            guess is wrong on some screen — too small leaves a gap under the page, too
-            large pushes the composer out of reach. MainPagesLayout marks this route as
-            owning its scrolling, so the parent is a definite-height flex column and
-            this simply fills it.
+            MainPagesLayout marks this route as owning its scrolling, so the parent is a
+            definite-height flex column and this simply fills it. The two cards below sit
+            in a grid whose single row is minmax(0,1fr), so each scrolls on its own and the
+            composer stays pinned to the bottom of the thread card.
 
-            flex-col rather than the default row: as a row item the card below sized to
-            its own content and stopped filling the width.
+            Bid Bison look: .bb-con on the root gives inputs, buttons and tables their
+            console styling; the cards are the shared ConCard.
         */
-        <div className="flex min-h-0 w-full flex-1 flex-col p-3 md:p-6" style={{ background: PALETTE.bg }}>
-            {/* w-full so the max-width is a cap rather than the width — an auto-margined
-                flex item sizes to its content otherwise. */}
-            <div className="flex w-full flex-1 overflow-hidden rounded-xl border" style={panel}>
+        <div className="bb-con bb-msgs flex min-h-0 w-full flex-1 flex-col gap-5 p-3" style={{ background: PALETTE.bg }}>
+            {error && <ErrorBox message={error} />}
+
+            {pollSessionExpired && (
+                <ErrorBox message="Your session has expired — reload the page to carry on." />
+            )}
+
+            <div className="grid min-h-0 w-full flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5 md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
 
                 {/* Conversation list */}
                 {/*
-                    One pane at a time on a phone — two fixed panes on a narrow screen
-                    leave a conversation too thin to read.
+                    One pane at a time on a phone — two panes on a narrow screen leave a
+                    conversation too thin to read.
                 */}
-                <aside
-                    className={`${openId ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col md:w-[270px] md:max-w-[324px] md:border-r lg:w-[324px]`}
-                    style={{ borderColor: PALETTE.border }}
+                <ConCard
+                    className={`${openId ? 'hidden md:flex' : 'flex'} min-h-0 flex-col overflow-hidden`}
+                    bodyClassName="flex min-h-0 flex-1 flex-col"
+                    title="Conversations"
+                    right={(
+                        <button
+                            type="button"
+                            onClick={() => setTicketOpen(true)}
+                            className="bb-btn-primary !px-3 !py-1.5 !text-[0.8125rem]"
+                        >
+                            + Raise a ticket
+                        </button>
+                    )}
                 >
-                    <div className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                            <h2 className="flex-1 text-sm font-semibold" style={{ color: PALETTE.textPrimary }}>Messages</h2>
-                            <button
-                                type="button"
-                                onClick={() => setTicketOpen(true)}
-                                className="rounded-md px-2.5 py-1 text-[0.7188rem] font-semibold transition-opacity hover:opacity-90"
-                                style={{ background: PALETTE.good, color: PALETTE.bg }}
-                            >
-                                + Raise a ticket
-                            </button>
-                        </div>
+                    <div className="px-5 py-3" style={{ borderBottom: '1px dashed #2E3542' }}>
                         {/*
                             Emailing in still works and always will — a ticket raised here
                             lands in the same inbox as a conversation. Worth saying, so
@@ -403,118 +408,111 @@ const Messages = () => {
                             channel.
                         */}
                         {inboxAddress && (
-                            <p className="mt-1 text-[0.6875rem]" style={{ color: PALETTE.textTertiary }}>
+                            <p className="mb-3 text-[0.75rem]" style={muted}>
                                 Or email {inboxAddress} — both arrive in the same place
                             </p>
                         )}
-                    </div>
-
-                    <div className="px-3 pb-3">
-                        <div
-                            className="flex items-center gap-2 rounded-lg px-3 py-2"
-                            style={{ background: 'rgba(255,255,255,.06)' }}
-                        >
-                            <Search className="h-4 w-4 shrink-0" style={{ color: PALETTE.textMuted }} />
+                        <div className="relative">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={muted} />
                             <input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search conversations"
-                                className="w-full bg-transparent text-[0.8125rem] focus:outline-none"
-                                style={{ color: PALETTE.textPrimary }}
+                                className="h-10 w-full pl-9 pr-3"
                             />
                         </div>
                     </div>
 
-                    <div className="flex flex-1 flex-col overflow-y-auto">
-                        {loading && (
-                            <p className="flex flex-1 items-center justify-center py-6 text-sm" style={{ color: PALETTE.textTertiary }}>Loading…</p>
-                        )}
+                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                        {loading && visible.length === 0 && <LoadingBlock />}
 
                         {!loading && visible.length === 0 && (
-                            <div className="flex flex-1 items-center justify-center px-4 py-10 text-center">
-                                <div>
-                                    <MessageSquare className="mx-auto mb-2 h-6 w-6" style={{ color: PALETTE.textMuted }} />
-                                    <p className="text-sm" style={{ color: PALETTE.textTertiary }}>
-                                        {search ? 'No conversations match.' : 'No conversations yet.'}
-                                    </p>
-                                </div>
+                            <div className="p-5">
+                                <EmptyState>
+                                    {search ? 'No conversations match.' : 'No conversations yet.'}
+                                </EmptyState>
                             </div>
                         )}
 
-                        {visible.map((thread) => {
-                            const pill = STATUS_PILL[thread.status] || STATUS_PILL.Open;
-                            return (
-                                <button
-                                    key={thread.id}
-                                    type="button"
-                                    onClick={() => openThread(thread.id)}
-                                    className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-white/[0.035]"
-                                    style={openId === thread.id ? { background: 'rgba(255,255,255,.06)' } : undefined}
-                                >
-                                    <Avatar subject={thread.subject} />
+                        {visible.map((thread) => (
+                            <button
+                                key={thread.id}
+                                type="button"
+                                onClick={() => openThread(thread.id)}
+                                className={`bb-msgs-row ${openId === thread.id ? 'bb-msgs-row--active' : ''}`}
+                            >
+                                <Avatar subject={thread.subject} />
 
-                                    <span className="min-w-0 flex-1">
-                                        <span className="flex items-baseline gap-2">
-                                            <span
-                                                className="min-w-0 flex-1 truncate text-[0.8438rem] font-medium"
-                                                style={{ color: PALETTE.textPrimary }}
-                                                title={thread.subject}
-                                            >
-                                                {thread.subject || '(no subject)'}
-                                            </span>
-                                            <span
-                                                className="shrink-0 text-[0.6875rem]"
-                                                style={{ color: thread.unread ? PALETTE.good : PALETTE.textTertiary }}
-                                            >
-                                                {listTime(thread.lastMessageAt)}
-                                            </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="flex items-baseline gap-2">
+                                        <span
+                                            className="min-w-0 flex-1 truncate text-[0.875rem]"
+                                            style={{ color: PALETTE.textPrimary, fontWeight: thread.unread ? 600 : 400 }}
+                                            title={thread.subject}
+                                        >
+                                            {thread.subject || '(no subject)'}
                                         </span>
-
-                                        <span className="mt-0.5 flex items-center gap-1.5">
-                                            {/* Only when THEY spoke last — the row tick describes
-                                                their own message, exactly as the bubble tick does. */}
-                                            <ClientReceipt seen={thread.lastSeenByTeam} />
-                                            <span
-                                                className="shrink-0 truncate rounded px-1.5 py-0.5 text-[0.6563rem] font-medium"
-                                                style={{ background: pill.bg, color: pill.color }}
-                                            >
-                                                {thread.status}
-                                            </span>
-                                            {thread.unread && (
-                                                /* The count is UNREAD, not total — a "5" here on a
-                                                   thread with one new message would be a lie. */
-                                                <span
-                                                    className="ml-auto flex h-[16.2px] min-w-[16.2px] shrink-0 items-center justify-center rounded-full px-1 text-[0.625rem] font-bold"
-                                                    style={{ background: PALETTE.good, color: PALETTE.bg }}
-                                                >
-                                                    {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
-                                                </span>
-                                            )}
+                                        <span
+                                            className="shrink-0 text-[0.75rem]"
+                                            style={{ color: thread.unread ? PALETTE.accentLight : PALETTE.textMuted }}
+                                        >
+                                            {listTime(thread.lastMessageAt)}
                                         </span>
                                     </span>
-                                </button>
-                            );
-                        })}
+
+                                    <span className="mt-1 flex items-center gap-1.5">
+                                        {/* Only when THEY spoke last — the row tick describes
+                                            their own message, exactly as the bubble tick does. */}
+                                        <ClientReceipt seen={thread.lastSeenByTeam} />
+                                        <Badge tone={STATUS_TONE[thread.status] || 'success'} className="min-w-0 truncate">
+                                            {thread.status}
+                                        </Badge>
+                                        {thread.unread && (
+                                            /* The count is UNREAD, not total — a "5" here on a
+                                               thread with one new message would be a lie. */
+                                            <Badge tone="primary" className="ml-auto min-w-[22px] shrink-0 justify-center !rounded-full !px-1.5">
+                                                {thread.unreadCount > 99 ? '99+' : thread.unreadCount || 1}
+                                            </Badge>
+                                        )}
+                                    </span>
+                                </span>
+                            </button>
+                        ))}
                     </div>
-                </aside>
+                </ConCard>
 
                 {/* Conversation */}
-                <section className={`${openId ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col`}>
-                    {error && (
-                        <p className="border-b px-5 py-2.5 text-sm" style={{ borderColor: PALETTE.border, color: PALETTE.amberValue }}>
-                            {error}
-                        </p>
-                    )}
-
-                    {pollSessionExpired && (
-                        <p className="border-b px-5 py-2.5 text-sm" style={{ borderColor: PALETTE.border, color: PALETTE.amberValue }}>
-                            Your session has expired — reload the page to carry on.
-                        </p>
-                    )}
-
+                <ConCard
+                    className={`${openId ? 'flex' : 'hidden md:flex'} min-h-0 min-w-0 flex-col overflow-hidden`}
+                    bodyClassName="flex min-h-0 flex-1 flex-col"
+                    title={open ? (
+                        <span className="[overflow-wrap:anywhere]">{open.subject || '(no subject)'}</span>
+                    ) : undefined}
+                    subtitle={open ? `${open.messageCount} message${open.messageCount === 1 ? '' : 's'}` : undefined}
+                    right={open ? (
+                        <div className="flex items-center gap-3">
+                            {pollStale && !pollSessionExpired && (
+                                <span className="flex shrink-0 items-center gap-1.5 text-[0.75rem]" style={muted}>
+                                    <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: PALETTE.amberValue }} />
+                                    Reconnecting…
+                                </span>
+                            )}
+                            <Badge tone={STATUS_TONE[open.status] || 'muted'}>{open.status}</Badge>
+                            <button
+                                type="button"
+                                onClick={() => { openIdRef.current = null; setOpenId(null); setConversation(null); }}
+                                className="bb-icon-btn md:!hidden"
+                                aria-label="Back to conversations"
+                                title="Back to conversations"
+                            >
+                                <ArrowLeft className="h-4 w-4" />
+                            </button>
+                        </div>
+                    ) : undefined}
+                >
                     {!open && (
                         <div className="flex flex-1 items-center justify-center p-10 text-center">
-                            <p className="max-w-sm text-sm" style={{ color: PALETTE.textTertiary }}>
+                            <p className="max-w-sm text-[0.875rem]" style={{ color: PALETTE.textTertiary }}>
                                 Choose a conversation to read it.
                             </p>
                         </div>
@@ -522,164 +520,111 @@ const Messages = () => {
 
                     {open && (
                         <>
-                            <div
-                                className="flex items-center gap-3 border-b px-3 py-2.5 md:px-4"
-                                style={{ borderColor: PALETTE.border }}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => { openIdRef.current = null; setOpenId(null); setConversation(null); }}
-                                    className="-ml-1 shrink-0 rounded-lg px-1.5 py-1 text-[1rem] leading-none md:hidden"
-                                    style={{ color: PALETTE.textTertiary }}
-                                    aria-label="Back to conversations"
-                                >
-                                    ←
-                                </button>
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate text-[0.875rem] font-semibold" style={{ color: PALETTE.textPrimary }}>
-                                        {open.subject || '(no subject)'}
-                                    </p>
-                                    <p className="text-[0.7188rem]" style={{ color: PALETTE.textTertiary }}>
-                                        {open.messageCount} message{open.messageCount === 1 ? '' : 's'}
-                                    </p>
-                                </div>
-                                <span
-                                    className="shrink-0 rounded px-2 py-0.5 text-[0.6875rem] font-medium"
-                                    style={STATUS_PILL[open.status]
-                                        ? { background: STATUS_PILL[open.status].bg, color: STATUS_PILL[open.status].color }
-                                        : undefined}
-                                >
-                                    {open.status}
-                                </span>
-                                {pollStale && !pollSessionExpired && (
-                                    <span className="flex shrink-0 items-center gap-1.5 text-[0.6875rem]" style={{ color: PALETTE.textTertiary }}>
-                                        <span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: PALETTE.amberValue }} />
-                                        Reconnecting…
-                                    </span>
-                                )}
-                            </div>
-
                             {/* min-h-0: without it this flex child will not shrink and the
                                 pane stops scrolling entirely. */}
                             <div className="relative flex min-h-0 flex-1 flex-col">
-                            <div ref={containerRef} className="flex-1 space-y-1 overflow-y-auto px-3 py-4 sm:px-4 md:px-8">
-                                {dayGroups.map((group) => (
-                                    <div key={group.key} className="space-y-1">
-                                        <div className="flex justify-center py-3">
-                                            <span
-                                                className="rounded px-2.5 py-1 text-[0.6563rem] font-medium uppercase tracking-wide"
-                                                style={{ background: 'rgba(255,255,255,.06)', color: PALETTE.textTertiary }}
-                                            >
-                                                {group.day}
-                                            </span>
-                                        </div>
+                                <div ref={containerRef} className="flex-1 space-y-1 overflow-y-auto px-5 py-4">
+                                    {dayGroups.map((group) => (
+                                        <div key={group.key} className="space-y-2">
+                                            <div className="bb-msgs-day">
+                                                <Badge tone="muted">{group.day}</Badge>
+                                            </div>
 
-                                        {group.messages.map((message) => {
-                                            const mine = message.direction === 'inbound';
-                                            return (
-                                                <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                                                    <div
-                                                        className={`max-w-[85%] rounded-lg px-3 py-2 text-[0.8438rem] leading-[1.5] sm:max-w-[68%] ${
-                                                            mine ? 'rounded-tr-sm' : 'rounded-tl-sm'
-                                                        }`}
-                                                        style={{
-                                                            background: mine ? 'rgba(229, 72, 77,.14)' : 'rgba(255,255,255,.06)',
-                                                            color: PALETTE.textPrimary,
-                                                        }}
-                                                    >
-                                                        {/* "eStore Factory", never a person. */}
-                                                        {!mine && (
-                                                            <p className="mb-1 text-[0.6563rem] font-semibold" style={{ color: PALETTE.textTertiary }}>
-                                                                {message.author}
-                                                            </p>
-                                                        )}
-                                                        <p className="whitespace-pre-wrap break-words">{message.body}</p>
-
-                                                        {message.attachments?.length > 0 && (
-                                                            <div className="mt-2 flex flex-wrap gap-1.5">
-                                                                {message.attachments.map((file, i) => (
-                                                                    <button
-                                                                        key={file.id || `${file.name}-${i}`}
-                                                                        type="button"
-                                                                        onClick={() => downloadFile(`/api/pagewise/esf/messages/${open.id}/attachments/${message.id}/${i}`, file.name)}
-                                                                        className="rounded px-2 py-1 text-[0.6875rem] underline-offset-2 hover:underline"
-                                                                        style={{ background: 'rgba(0,0,0,.25)', color: PALETTE.textSecondary }}
-                                                                    >
-                                                                        {file.name || 'Attachment'}
-                                                                    </button>
-                                                                ))}
-                                                            </div>
-                                                        )}
-
-                                                        <span
-                                                            className="mt-1 flex items-center justify-end gap-1.5 text-[0.6563rem]"
-                                                            style={{ color: PALETTE.textTertiary }}
-                                                        >
-                                                            {bubbleTime(message.sentAt)}
-                                                            {mine && (
-                                                                <ClientReceipt seen={message.seenByTeam} pending={message.pending} />
+                                            {group.messages.map((message) => {
+                                                const mine = message.direction === 'inbound';
+                                                return (
+                                                    <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                                                        <div className={`bb-msgs-bubble ${mine ? 'bb-msgs-bubble--mine' : ''}`}>
+                                                            {/* "eStore Factory", never a person. */}
+                                                            {!mine && (
+                                                                <p className="mb-1 text-[0.75rem] font-semibold" style={{ color: PALETTE.textTertiary }}>
+                                                                    {message.author}
+                                                                </p>
                                                             )}
-                                                        </span>
+                                                            <p className="whitespace-pre-wrap break-words">{message.body}</p>
+
+                                                            {message.attachments?.length > 0 && (
+                                                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                                                    {message.attachments.map((file, i) => (
+                                                                        <button
+                                                                            key={file.id || `${file.name}-${i}`}
+                                                                            type="button"
+                                                                            onClick={() => downloadFile(`/api/pagewise/esf/messages/${open.id}/attachments/${message.id}/${i}`, file.name)}
+                                                                            className="bb-msgs-chip"
+                                                                        >
+                                                                            <Paperclip className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                                            {file.name || 'Attachment'}
+                                                                        </button>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+
+                                                            <span
+                                                                className="mt-1 flex items-center justify-end gap-1.5 text-[0.75rem]"
+                                                                style={muted}
+                                                            >
+                                                                {bubbleTime(message.sentAt)}
+                                                                {mine && (
+                                                                    <ClientReceipt seen={message.seenByTeam} pending={message.pending} />
+                                                                )}
+                                                            </span>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {newCount > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={() => scrollToBottom()}
-                                    className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-lg"
-                                    style={{ background: PALETTE.good, color: PALETTE.bg }}
-                                >
-                                    {newCount} new message{newCount === 1 ? '' : 's'}
-                                    <ChevronDown className="h-3.5 w-3.5" />
-                                </button>
-                            )}
-                            </div>
-
-                            <div className="border-t px-4 py-3" style={{ borderColor: PALETTE.border }}>
-                                <div className="mb-2">
-                                    <AttachmentPicker
-                                        files={files}
-                                        onChange={setFiles}
-                                        disabled={sending}
-                                        tone="client"
-                                    />
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
                                 </div>
-                                <div
-                                    className="flex items-end gap-2 rounded-lg px-3 py-2"
-                                    style={{ background: 'rgba(255,255,255,.05)' }}
-                                >
-                                    <textarea
-                                        ref={composerRef}
-                                        rows={1}
-                                        value={draft}
-                                        disabled={sending}
-                                        onChange={(e) => setDraft(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' && !e.shiftKey) {
-                                                e.preventDefault();
-                                                sendReply();
-                                            }
-                                        }}
-                                        placeholder="Write a reply…"
-                                        className="w-full resize-none bg-transparent py-1 text-[0.8438rem] leading-relaxed focus:outline-none disabled:opacity-50"
-                                        style={{ color: PALETTE.textPrimary }}
-                                    />
+
+                                {newCount > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => scrollToBottom()}
+                                        className="bb-btn-primary absolute bottom-3 left-1/2 z-10 -translate-x-1/2 !rounded-full !px-3 !py-1.5 !text-[0.75rem] shadow-lg"
+                                    >
+                                        {newCount} new message{newCount === 1 ? '' : 's'}
+                                        <ChevronDown className="h-3.5 w-3.5" />
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="px-5 py-4" style={{ borderTop: '1px dashed #3A4352' }}>
+                                <label htmlFor="esf-msg-reply" className="bb-msgs-label">Reply</label>
+                                <textarea
+                                    id="esf-msg-reply"
+                                    ref={composerRef}
+                                    rows={1}
+                                    value={draft}
+                                    disabled={sending}
+                                    onChange={(e) => setDraft(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            sendReply();
+                                        }
+                                    }}
+                                    placeholder="Write a reply…"
+                                    className="w-full resize-none px-3 py-2.5 leading-relaxed"
+                                />
+                                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+                                    <div className="min-w-0 flex-1">
+                                        <AttachmentPicker
+                                            files={files}
+                                            onChange={setFiles}
+                                            disabled={sending}
+                                            tone="client"
+                                        />
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={sendReply}
                                         disabled={sending || !draft.trim()}
                                         title="Send"
                                         aria-label="Send"
-                                        className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-90 disabled:opacity-30"
-                                        style={{ background: PALETTE.good, color: PALETTE.bg }}
+                                        className="bb-btn-primary shrink-0"
                                     >
                                         <Send className="h-4 w-4" />
+                                        Send
                                     </button>
                                 </div>
                                 {/*
@@ -689,14 +634,14 @@ const Messages = () => {
                                     second raw copy for the client would re-create the
                                     unredacted field this design removed on purpose.
                                 */}
-                                <p className="mt-1.5 px-1 text-[0.6563rem]" style={{ color: PALETTE.textTertiary }}>
+                                <p className="mt-3 text-[0.75rem]" style={muted}>
                                     Contact details are removed from messages on both sides, so some of your
                                     own wording may appear shortened here.
                                 </p>
                             </div>
                         </>
                     )}
-                </section>
+                </ConCard>
             </div>
 
             {/* Raise a ticket */}
@@ -707,89 +652,77 @@ const Messages = () => {
                     onClick={() => !raising && setTicketOpen(false)}
                 >
                     <div
-                        className="w-full max-w-lg rounded-xl border p-5"
-                        style={{ background: PALETTE.bg, borderColor: PALETTE.border }}
+                        className="max-h-full w-full max-w-lg overflow-y-auto rounded-[10px]"
                         // Without this, a click anywhere inside the form bubbles up to the
                         // backdrop and closes the dialog mid-sentence.
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-[0.9375rem] font-semibold" style={{ color: PALETTE.textPrimary }}>
-                            Raise a ticket
-                        </h3>
-                        <p className="mt-1 text-[0.7188rem]" style={{ color: PALETTE.textTertiary }}>
-                            This starts a conversation with your account team. It stays open until
-                            they resolve it, and you can keep replying in the meantime.
-                        </p>
+                        <ConCard
+                            className="shadow-2xl"
+                            title="Raise a ticket"
+                            subtitle="This starts a conversation with your account team. It stays open until they resolve it, and you can keep replying in the meantime."
+                            bodyClassName="px-5 py-5"
+                        >
+                            <label htmlFor="esf-ticket-subject" className="bb-msgs-label">Subject</label>
+                            <input
+                                id="esf-ticket-subject"
+                                value={ticketSubject}
+                                disabled={raising}
+                                maxLength={150}
+                                onChange={(e) => setTicketSubject(e.target.value)}
+                                placeholder="Short summary of the issue"
+                                className="h-10 w-full px-3"
+                            />
 
-                        <label className="mt-4 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
-                            Subject
-                        </label>
-                        <input
-                            value={ticketSubject}
-                            disabled={raising}
-                            maxLength={150}
-                            onChange={(e) => setTicketSubject(e.target.value)}
-                            placeholder="Short summary of the issue"
-                            className="mt-1 w-full rounded-lg px-3 py-2 text-[0.8438rem] focus:outline-none disabled:opacity-50"
-                            style={{ background: 'rgba(255,255,255,.05)', color: PALETTE.textPrimary }}
-                        />
+                            <label htmlFor="esf-ticket-body" className="bb-msgs-label mt-4">What is happening?</label>
+                            <textarea
+                                id="esf-ticket-body"
+                                rows={5}
+                                value={ticketBody}
+                                disabled={raising}
+                                onChange={(e) => setTicketBody(e.target.value)}
+                                placeholder="Describe the issue. Include ASINs or order IDs if they help."
+                                className="w-full resize-none px-3 py-2.5 leading-relaxed"
+                            />
 
-                        <label className="mt-3 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
-                            What is happening?
-                        </label>
-                        <textarea
-                            rows={5}
-                            value={ticketBody}
-                            disabled={raising}
-                            onChange={(e) => setTicketBody(e.target.value)}
-                            placeholder="Describe the issue. Include ASINs or order IDs if they help."
-                            className="mt-1 w-full resize-none rounded-lg px-3 py-2 text-[0.8438rem] leading-relaxed focus:outline-none disabled:opacity-50"
-                            style={{ background: 'rgba(255,255,255,.05)', color: PALETTE.textPrimary }}
-                        />
-
-                        <label className="mt-3 block text-[0.7188rem] font-medium" style={{ color: PALETTE.textSecondary }}>
-                            Attachments (optional)
-                        </label>
-                        <div className="mt-1">
+                            <span className="bb-msgs-label mt-4">Attachments (optional)</span>
                             <AttachmentPicker
                                 files={ticketFiles}
                                 onChange={setTicketFiles}
                                 disabled={raising}
                                 tone="client"
                             />
-                        </div>
 
-                        {/*
-                            Said before they type it rather than after: contact details get
-                            stripped, so leaving a phone number here does not reach anyone.
-                            Finding that out afterwards, having waited for a call, would be
-                            considerably worse.
-                        */}
-                        <p className="mt-2 text-[0.6563rem]" style={{ color: PALETTE.textTertiary }}>
-                            Contact details are removed automatically — your team will reply in this
-                            conversation and by email.
-                        </p>
+                            {/*
+                                Said before they type it rather than after: contact details get
+                                stripped, so leaving a phone number here does not reach anyone.
+                                Finding that out afterwards, having waited for a call, would be
+                                considerably worse.
+                            */}
+                            <p className="mt-3 text-[0.75rem]" style={muted}>
+                                Contact details are removed automatically — your team will reply in this
+                                conversation and by email.
+                            </p>
 
-                        <div className="mt-4 flex justify-end gap-2">
-                            <button
-                                type="button"
-                                disabled={raising}
-                                onClick={() => setTicketOpen(false)}
-                                className="rounded-lg px-3 py-1.5 text-[0.7813rem] font-medium disabled:opacity-50"
-                                style={{ color: PALETTE.textSecondary }}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={raiseTicket}
-                                disabled={raising || !ticketSubject.trim() || !ticketBody.trim()}
-                                className="rounded-lg px-4 py-1.5 text-[0.7813rem] font-semibold transition-opacity disabled:opacity-30"
-                                style={{ background: PALETTE.good, color: PALETTE.bg }}
-                            >
-                                {raising ? 'Sending…' : 'Raise ticket'}
-                            </button>
-                        </div>
+                            <div className="mt-5 flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    disabled={raising}
+                                    onClick={() => setTicketOpen(false)}
+                                    className="bb-btn-gray inline-flex items-center px-4 py-2 text-[0.875rem]"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={raiseTicket}
+                                    disabled={raising || !ticketSubject.trim() || !ticketBody.trim()}
+                                    className="bb-btn-primary"
+                                >
+                                    {raising ? 'Sending…' : 'Raise ticket'}
+                                </button>
+                            </div>
+                        </ConCard>
                     </div>
                 </div>
             )}
