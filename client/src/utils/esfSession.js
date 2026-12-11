@@ -13,6 +13,10 @@ export const isEsfLoginEnabled = () => Boolean(ESF_URL);
 
 export const esfSignInUrl = () => `${ESF_URL}/sign-in/`;
 export const esfSignUpUrl = () => `${ESF_URL}/sign-up/`;
+/** Back in with the eStore Factory session: it starts a new SellerQI session, or asks the person to sign in. */
+export const esfHandOffUrl = () => `${ESF_URL}/auth/dashboard`;
+/** Ends the eStore Factory session too, then its sign-in page. */
+export const esfSignOutUrl = () => `${ESF_URL}/auth/sign-out`;
 
 const api = (path) => `${trim(import.meta.env.VITE_BASE_URI)}${path}`;
 
@@ -45,4 +49,23 @@ export const checkSharedSession = () => {
     }
   })().finally(() => { inflight = null; });
   return inflight;
+};
+
+const SIGNED_OUT_MARKER = 'sqi_signed_out';
+const HAND_OFF_KEY = 'esf_hand_off_at';
+const HAND_OFF_WINDOW_MS = 60 * 1000;
+
+/**
+ * Nobody is signed in to SellerQI: where to send the browser.
+ *  - just signed out here (the server's marker) → end the eStore Factory session too
+ *  - otherwise, once a minute at most → the hand-off, which signs them back in from the eStore Factory session
+ *    (if it cannot, a second visit here within the minute goes to sign-in instead of round in circles)
+ */
+export const signedOutDestination = ({ cookie = document.cookie, storage = sessionStorage, now = Date.now() } = {}) => {
+  if (cookie.split(';').some((part) => part.trim().startsWith(`${SIGNED_OUT_MARKER}=`))) return esfSignOutUrl();
+  let last = 0;
+  try { last = Number(storage.getItem(HAND_OFF_KEY)) || 0; } catch { /* storage blocked */ }
+  if (last && now - last < HAND_OFF_WINDOW_MS) return esfSignInUrl();
+  try { storage.setItem(HAND_OFF_KEY, String(now)); } catch { /* storage blocked */ }
+  return esfHandOffUrl();
 };

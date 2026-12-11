@@ -180,10 +180,6 @@ app.use('/api/cogs', express.json({limit:"1mb"}));
 // Large-export requests carry the page's own header rows (up to ~200 KB), more than the global limit.
 app.use('/api/exports', express.json({limit:"256kb"}));
 
-// eStore Factory's calls (account provisioning, Fix it billing): its own parser and limit, and its
-// own signed service token instead of a seller's cookie (routes/internal.routes.js).
-app.use('/internal/v1', require('../routes/internal.routes.js'));
-
 // Apply JSON parsing for all other routes
 app.use(express.json({limit:"16kb"}));
 app.use(express.urlencoded({extended:true,limit:"16kb",}))
@@ -195,8 +191,6 @@ app.use(express.urlencoded({extended:true,limit:"16kb",}))
 
 
 app.use('/app/demo',demoRoute)
-// Common login: an eStore Factory session (cookie esf_at) becomes a SellerQI session.
-app.use('/app/esf-session',require('../routes/esfSession.routes.js'))
 app.use('/app',userRoute)
 app.use('/app/token',tokenRoute)
 app.use('/app/info',spapiroute)

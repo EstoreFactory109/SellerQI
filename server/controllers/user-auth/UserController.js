@@ -26,7 +26,6 @@ const { UserSchedulingService } = require('../../Services/BackgroundJobs/UserSch
 const IPTrackingModel = require('../../models/system/IPTrackingModel.js');
 const { OAuth2Client } = require('google-auth-library');
 const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
-const { ESF_SIGNED_OUT_COOKIE } = require('../../Services/Esf/EsfSession.js');
 const sendVerificationCode = require('../../Services/SMS/sendSMS.js');
 const subscriptionVerificationService = require('../../Services/User/SubscriptionVerificationService.js');
 const { sendRegisteredEmail } = require('../../Services/Email/SendEmailOnRegistered.js');
@@ -657,10 +656,11 @@ const logoutUser = asyncHandler(async (req, res) => {
     res.clearCookie("IBEXAccessToken", option);
     res.clearCookie("IBEXRefreshToken", option);
     res.clearCookie("IBEXLocationToken", option);
-    // Signed in through eStore Factory: its session is still live, so the sign-in page must not
-    // take them straight back in. Cleared when they choose to continue (routes/esfSession.routes.js).
-    if (req.cookies.esf_at || req.cookies.sqi_esf) res.cookie(ESF_SIGNED_OUT_COOKIE, "1", option);
-    res.clearCookie("sqi_esf", option);
+    // With the eStore Factory sign-in, its session would sign the person straight back in: this marker (not secret, readable by
+    // the page, 5 minutes) tells SellerQI's sign-in page to end that session too (eStore Factory's /auth/sign-out).
+    if (require('../../esf/config/env.js').env.portalHost) {
+        res.cookie("sqi_signed_out", "1", { ...option, httpOnly: false, maxAge: 5 * 60 * 1000 });
+    }
 
     res.status(200).json(new ApiResponse(200, "", "User logged out successfully"));
 })

@@ -30,6 +30,8 @@ const startSellerqiSession = async (res, user) => {
             throw new Error('Could not create the SellerQI session tokens');
         const options = getHttpsCookieOptions();
         res.cookie('IBEXAccessToken', access, options).cookie('IBEXRefreshToken', refresh, options).cookie('IBEXLocationToken', location, options);
+        // A fresh sign-in: any earlier "signed out" marker no longer applies.
+        res.clearCookie('sqi_signed_out', { ...options, maxAge: undefined, httpOnly: false });
         await User.updateOne({ _id: user.sellerqiUserId }, { $set: { lastLoginAt: new Date() } }).catch(() => undefined);
     }
     catch (error) {
@@ -37,6 +39,8 @@ const startSellerqiSession = async (res, user) => {
     }
 };
 // Signing out ends the SellerQI session too: its refresh token is revoked and its cookies cleared.
+// Left by SellerQI's own sign-out (UserController.logoutUser) for its sign-in page: "end the eStore Factory session too".
+const SIGNED_OUT_MARKER = 'sqi_signed_out';
 const endSellerqiSession = async (req, res) => {
     const refresh = req.cookies?.IBEXRefreshToken;
     if (refresh)
@@ -44,6 +48,7 @@ const endSellerqiSession = async (req, res) => {
     const { maxAge: _drop, ...options } = getHttpsCookieOptions();
     for (const name of COOKIES)
         res.clearCookie(name, options);
+    res.clearCookie(SIGNED_OUT_MARKER, { ...options, httpOnly: false });
 };
 
-module.exports = { startSellerqiSession, endSellerqiSession, marketplaceOf };
+module.exports = { startSellerqiSession, endSellerqiSession, marketplaceOf, SIGNED_OUT_MARKER };

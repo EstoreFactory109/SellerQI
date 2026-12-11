@@ -356,7 +356,6 @@ module.exports = {
     proposeProfileMapping,
     PRIMARY_PRIORITY,
     SECONDARY_PRIORITY,
-    // eStore Factory provisioning (Services/Esf/EsfProvisioning.js) stores marketplaces the same way.
     ensureSellerDoc,
     upsertMarketplace,
     isDuplicateSellerId,

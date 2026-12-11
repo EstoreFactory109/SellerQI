@@ -7,6 +7,8 @@ const { clearGoogleOAuthCookies, clearSessionCookies, readRefreshToken, setGoogl
 const { HttpError } = require('../utils/httpError.js');
 const { logger } = require('../utils/logger.js');
 const auth = new AuthService();
+const { UserRepository } = require('../repositories/userRepository.js');
+const users = new UserRepository();
 // What the browser gets about the person (never SellerQI's internal id).
 const publicOf = ({ sellerqiUserId: _internal, ...user }) => user;
 const metaFrom = (req) => ({
@@ -76,6 +78,19 @@ class AuthController {
                 failWith(err instanceof HttpError ? err.message : 'Google sign-in failed. Please try again.');
             }
         };
+        // The dashboard's way back in when only its own (SellerQI) session has lapsed: the eStore Factory session (renewed here
+        // by requireAuthPage, or else sign-in) starts a new SellerQI session, then on to the dashboard, or to the onboarding step
+        // the person has not finished. A top-level visit to this host, so the refresh cookie (this host only) is sent.
+        this.dashboard = async (req, res) => {
+            const user = await users.findById(req.userId);
+            if (!user) {
+                res.redirect(env.signInRedirect);
+                return;
+            }
+            await startSellerqiSession(res, user);
+            const next = user.role === 'admin' ? env.dashboardAdminUrl : await landingPath(user.id);
+            res.redirect(new URL(next, env.portalOrigin).toString());
+        };
         this.refresh = async (req, res) => {
             const result = await auth.refresh(readRefreshToken(req), metaFrom(req));
             setSessionCookies(res, result, req);
@@ -92,6 +107,14 @@ class AuthController {
             clearSessionCookies(res);
             await endSellerqiSession(req, res);
             res.status(200).json(result);
+        };
+        // Signing out from the dashboard: SellerQI's sign-in page sends the browser here (a top-level visit, so this host's refresh
+        // cookie comes along) to end the eStore Factory session too, then on to sign-in.
+        this.signOut = async (req, res) => {
+            await auth.logout(readRefreshToken(req)).catch((error) => logger.error('Could not end the eStore Factory session', error));
+            clearSessionCookies(res);
+            await endSellerqiSession(req, res);
+            res.redirect('/sign-in/');
         };
         this.me = async (req, res) => {
             if (!req.userId) {

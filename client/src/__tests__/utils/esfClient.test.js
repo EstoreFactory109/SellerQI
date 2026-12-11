@@ -51,6 +51,17 @@ describe('common login', () => {
     expect(await mod.checkSharedSession()).toEqual({ ok: false });
   });
 
+  it('signed out here ends the eStore Factory session too; otherwise the hand-off, at most once a minute', async () => {
+    const { signedOutDestination } = await import('../../utils/esfSession.js');
+    const store = new Map();
+    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+    expect(signedOutDestination({ cookie: 'a=1; sqi_signed_out=1', storage, now: 1000 })).toBe('https://app.example.com/auth/sign-out');
+    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://app.example.com/auth/dashboard');
+    // Came straight back (the hand-off could not sign them in): sign-in, not round in circles.
+    expect(signedOutDestination({ cookie: '', storage, now: 30_000 })).toBe('https://app.example.com/sign-in/');
+    expect(signedOutDestination({ cookie: '', storage, now: 100_000 })).toBe('https://app.example.com/auth/dashboard');
+  });
+
   it('is off without VITE_ESF_URL', async () => {
     vi.stubEnv('VITE_ESF_URL', '');
     const fetch = vi.fn();

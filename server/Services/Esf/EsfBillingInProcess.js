@@ -1,6 +1,6 @@
 /**
  * eStore Factory's Fix it billing, called in-process. eStore Factory now runs inside this backend (server/esf), so the Tasks page's
- * purchases no longer go over HTTP with a service token. Same contract as the old EsfPlatform.callEsf (method, path, { query,
+ * purchases no longer go over HTTP with a service token. Same contract as the old HTTP client's callEsf (method, path, { query,
  * body }) → the answer's data, so FixItEsfBilling is unchanged; refusals come back as ApiError with eStore Factory's message and
  * code, and anything unexpected as "payments are not available" (logged).
  */

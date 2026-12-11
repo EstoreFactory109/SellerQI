@@ -195,6 +195,8 @@
           .catch(function (status) { continueOnboarding(status === 501 ? apps[service].url : null); });
         return;
       }
+      // Where the server says to go: the dashboard once onboarding (and the first analysis) is done, else the step to finish.
+      if (data && typeof data.next === 'string' && data.next) { window.location.href = data.next; return; }
       continueOnboarding(null);
     }
   }

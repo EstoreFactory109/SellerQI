@@ -12,7 +12,9 @@ const { ApiResponse } = require('../../utils/ApiResponse.js');
 const isClosed = () => process.env.ESF_SELF_SERVE_CLOSED === 'true';
 
 const esfPage = (path) => {
-    const base = String(process.env.ESF_APP_URL || process.env.ESF_BASE_URL || '').replace(/\/+$/, '');
+    // eStore Factory's pages are served by this backend on its own host (ESF_PORTAL_ORIGIN); ESF_APP_URL overrides.
+    const mounted = process.env.ESF_PORTAL_HOST ? require('../../esf/config/env.js').env.portalOrigin : '';
+    const base = String(process.env.ESF_APP_URL || process.env.ESF_BASE_URL || mounted || '').replace(/\/+$/, '');
     return base ? `${base}${path}` : null;
 };
 

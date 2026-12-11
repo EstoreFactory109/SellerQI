@@ -165,9 +165,9 @@ const userSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
-      // This person's id on eStore Factory, the platform that signs them in and bills their Fix it
-      // packages. Set when eStore Factory provisions the account (Services/Esf/EsfProvisioning.js);
-      // null for accounts that signed up on SellerQI itself.
+      // This person's id across eStore Factory and its apps (BidBison, Refunzo): the subject of the
+      // shared sign-in and the key of their eStore Factory billing (server/esf). Set when they sign
+      // up on eStore Factory's pages, or the first time an older account signs in there.
       sfUserId: {
         type: String,
         default: null,

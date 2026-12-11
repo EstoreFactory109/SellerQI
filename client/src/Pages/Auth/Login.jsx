@@ -11,7 +11,7 @@ import { isSpApiConnected, isAdsAccountConnected, getAdsAccountWithoutProfileId 
 import GoogleSignupStep from '../../Components/Auth/GoogleSignupStep.jsx';
 import PhoneRequiredModal from '../../Components/PhoneUpdate/PhoneRequiredModal.jsx';
 import { useGoogleSignup } from '../../hooks/useGoogleSignup.js';
-import { checkSharedSession, isEsfLoginEnabled, esfSignInUrl } from '../../utils/esfSession.js';
+import { checkSharedSession, isEsfLoginEnabled, esfSignInUrl, signedOutDestination } from '../../utils/esfSession.js';
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -38,7 +38,7 @@ export default function Login() {
   const signInWithEsf = async () => {
     const result = await checkSharedSession();
     if (!result.ok) {
-      window.location.replace(esfSignInUrl());
+      window.location.replace(signedOutDestination());
       return false;
     }
     clearAuthCache();

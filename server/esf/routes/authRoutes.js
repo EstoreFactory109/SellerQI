@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const { AuthController } = require('../controllers/authController.js');
-const { requireAuth } = require('../middleware/authMiddleware.js');
+const { requireAuth, requireAuthPage } = require('../middleware/authMiddleware.js');
 const { emailFromBody, rateLimit } = require('../middleware/rateLimit.js');
 const { asyncHandler } = require('../utils/asyncHandler.js');
 const router = Router();
@@ -24,6 +24,9 @@ router.post('/forgot-password', forgotLimit, asyncHandler(controller.forgotPassw
 router.post('/reset-password', resetLimit, asyncHandler(controller.resetPassword));
 router.post('/refresh', asyncHandler(controller.refresh));
 router.post('/logout', asyncHandler(controller.logout));
+router.get('/sign-out', googleLimit, asyncHandler(controller.signOut));
 router.get('/me', requireAuth, asyncHandler(controller.me));
+// Back into the dashboard with the eStore Factory session (SellerQI's React sign-in page sends people here).
+router.get('/dashboard', googleLimit, requireAuthPage, asyncHandler(controller.dashboard));
 
 module.exports = router;
