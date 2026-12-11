@@ -99,9 +99,25 @@ const legacyDashboardRedirect = (req, res, next) => {
 // The eStore Factory pages (sign-up to the services page, billing, profile): plain HTML in esf-web/, served on the portal host
 // after the API routes. Pages are revalidated on every visit so a release shows at once; assets are cached for an hour.
 const ESF_WEB = path.resolve(__dirname, '../../esf-web');
+// The only pages search engines may list. Everything else (OTP, onboarding, services, billing, profile) is private and
+// carries noindex in its own head.
+const PUBLIC_PAGES = ['/sign-up/', '/sign-in/', '/forgot-password/'];
+const robotsTxt = () => {
+    // Outside production (staging, a laptop) nothing may be listed, so a test site never shows up in search.
+    if (!isProduction())
+        return 'User-agent: *\nDisallow: /\n';
+    return ['User-agent: *', ...PUBLIC_PAGES.map((p) => `Allow: ${p}`), 'Disallow: /', '',
+        `Sitemap: ${env.portalOrigin}/sitemap.xml`, ''].join('\n');
+};
+const sitemapXml = () => ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...PUBLIC_PAGES.map((p) => `  <url><loc>${env.portalOrigin}${p}</loc></url>`),
+    '</urlset>', ''].join('\n');
 const pagesRouter = (root = ESF_WEB) => {
     const pages = express.Router();
     pages.get('/', (_req, res) => res.redirect(302, '/sign-in/'));
+    pages.get('/robots.txt', (_req, res) => res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(robotsTxt()));
+    pages.get('/sitemap.xml', (_req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml()));
     pages.use(express.static(root, {
         index: 'index.html',
         redirect: true,
@@ -124,4 +140,4 @@ const mountEsf = (app, options = {}) => {
     return true;
 };
 
-module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect, pagesRouter, ESF_WEB };
+module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect, pagesRouter, robotsTxt, sitemapXml, PUBLIC_PAGES, ESF_WEB };

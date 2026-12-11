@@ -107,3 +107,84 @@ describe('the eStore Factory pages', () => {
         assert.equal((await request(server, { host: 'app.example.com', path: '/%2e%2e/server/package.json' })).status, 404);
     });
 });
+
+describe('search engines', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const { ESF_WEB, PUBLIC_PAGES } = require('../../esf/index.js');
+    const head = (page) => fs.readFileSync(path.join(ESF_WEB, page, 'index.html'), 'utf8').split('</head>')[0];
+    const pageDirs = (dir = ESF_WEB, base = '') => fs.readdirSync(dir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && d.name !== 'assets')
+        .flatMap((d) => {
+            const rel = `${base}/${d.name}`;
+            const own = fs.existsSync(path.join(dir, d.name, 'index.html')) ? [`${rel}/`] : [];
+            return [...own, ...pageDirs(path.join(dir, d.name), rel)];
+        });
+
+    it('may list the public pages, each with a description, a canonical address and share tags', () => {
+        for (const page of PUBLIC_PAGES) {
+            const h = head(page);
+            assert.match(h, /<meta name="robots" content="index, follow">/, page);
+            assert.match(h, /<meta name="description" content="[^"]{50,160}">/, page);
+            assert.ok(h.includes(`<link rel="canonical" href="https://app.estorefactory.com${page}">`), page);
+            assert.match(h, /<meta property="og:title" content="[^"]+">/, page);
+            assert.match(h, /<meta property="og:description" content="[^"]+">/, page);
+            assert.ok(h.includes(`<meta property="og:url" content="https://app.estorefactory.com${page}">`), page);
+            assert.match(h, /<meta name="twitter:card" content="summary">/, page);
+            assert.equal((h.match(/<title>/g) || []).length, 1, page);
+        }
+    });
+    it('keeps every other page out of search', () => {
+        const others = pageDirs().filter((p) => !PUBLIC_PAGES.includes(p));
+        assert.ok(others.length >= 8, `found ${others.join(', ')}`);
+        for (const page of others)
+            assert.match(head(page), /<meta name="robots" content="noindex, nofollow">/, page);
+    });
+
+    describe('robots.txt and sitemap.xml', () => {
+        let server;
+        const start = async (nodeEnv) => {
+            process.env.NODE_ENV = nodeEnv;
+            process.env.ESF_PORTAL_HOST = 'app.example.com';
+            process.env.ESF_PORTAL_ORIGIN = 'https://app.example.com';
+            resetEnv();
+            const app = express();
+            require('../../esf/index.js').mountEsf(app, { background: false });
+            app.use((req, res) => res.status(200).send('sellerqi'));
+            server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+        };
+        const nodeEnv = process.env.NODE_ENV;
+        afterEach(async () => {
+            process.env.NODE_ENV = nodeEnv;
+            delete process.env.ESF_PORTAL_HOST;
+            delete process.env.ESF_PORTAL_ORIGIN;
+            resetEnv();
+            await new Promise((resolve) => server.close(resolve));
+        });
+
+        it('in production: lists only the public pages and points to the sitemap', async () => {
+            await start('production');
+            const robots = await request(server, { host: 'app.example.com', path: '/robots.txt', accept: 'text/plain' });
+            assert.equal(robots.status, 200);
+            assert.match(robots.body, /^User-agent: \*$/m);
+            assert.match(robots.body, /^Allow: \/sign-up\/$/m);
+            assert.match(robots.body, /^Allow: \/sign-in\/$/m);
+            assert.match(robots.body, /^Allow: \/forgot-password\/$/m);
+            assert.match(robots.body, /^Disallow: \/$/m);
+            assert.match(robots.body, /^Sitemap: https:\/\/app\.example\.com\/sitemap\.xml$/m);
+            const sitemap = await request(server, { host: 'app.example.com', path: '/sitemap.xml', accept: 'application/xml' });
+            assert.equal(sitemap.status, 200);
+            assert.deepEqual([...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+                PUBLIC_PAGES.map((p) => `https://app.example.com${p}`));
+        });
+        it('anywhere else: asks search engines to list nothing', async () => {
+            await start('test');
+            const robots = await request(server, { host: 'app.example.com', path: '/robots.txt', accept: 'text/plain' });
+            assert.equal(robots.body, 'User-agent: *\nDisallow: /\n');
+        });
+        it('only on the eStore Factory host', async () => {
+            await start('production');
+            assert.equal((await request(server, { host: 'dashboard.example.com', path: '/robots.txt' })).body, 'sellerqi');
+        });
+    });
+});
