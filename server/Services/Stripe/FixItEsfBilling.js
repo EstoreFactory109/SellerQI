@@ -7,8 +7,10 @@
  * acknowledgement, ESF-client enrolment, the Zoho task and the support email.
  *
  *   Tasks page -> SellerQI -> eStore Factory   purchase, confirm, availability, subscriptions, cancel/resume
- *   eStore Factory -> SellerQI (pushed)        applyPurchase (each paid period, or its refund),
+ *   eStore Factory -> SellerQI (its outbox)    applyPurchase (each paid period, or its refund),
  *                                              applySubscription (each subscription state)
+ *
+ * eStore Factory runs inside this backend (server/esf): both directions are in-process calls.
  *
  * Accounts that signed up on SellerQI itself (no sfUserId) keep SellerQI's own Stripe Checkout.
  */
@@ -17,7 +19,7 @@ const FixItSubscription = require('../../models/system/FixItSubscriptionModel.js
 const User = require('../../models/user-auth/userModel.js');
 const PaymentLogs = require('../../models/system/PaymentLogsModel.js');
 const { getFixItPackage, FIX_IT_PACKAGES } = require('./fixItPackages.js');
-const { canCallEsf, callEsf, baseUrl } = require('../Esf/EsfPlatform.js');
+const { canCallEsf, callEsf, baseUrl } = require('../Esf/EsfBillingInProcess.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const logger = require('../../utils/Logger.js');
 
@@ -36,7 +38,10 @@ const esfPersonOf = async (userId) => {
 };
 
 /** Where eStore Factory shows the card and the invoices. */
-const accountUrl = () => `${String(process.env.ESF_APP_URL || baseUrl()).replace(/\/+$/, '')}/account/`;
+const esfBase = () => String(process.env.ESF_APP_URL || baseUrl()).replace(/\/+$/, '');
+const accountUrl = () => `${esfBase()}/account/`;
+/** eStore Factory's card page, coming back to the Tasks page once the card is saved (nothing is charged there). */
+const cardPageUrl = () => `${esfBase()}/payment-method/?return=${encodeURIComponent(`${Checkout().frontendBase()}/seller-central-checker/tasks?fixit=card-saved`)}`;
 
 const successUrl = (ref) => `${Checkout().frontendBase()}/fix-it/success?esf=${encodeURIComponent(ref)}`;
 const refOf = (outcome) => (outcome.purchaseId ? `p:${outcome.purchaseId}` : `s:${outcome.subscriptionId}`);
@@ -46,10 +51,10 @@ const parseRef = (ref) => {
     return match[1] === 'p' ? { purchaseId: match[2] } : { subscriptionId: match[2] };
 };
 
+// No card yet: the first Fix it package is the moment one is asked for.
+const CARD_REQUIRED = Symbol('card required');
 const rethrow = (error) => {
-    if (error?.code === 'PAYMENT_METHOD_REQUIRED') {
-        throw new ApiError(400, `Add a card to your eStore Factory account first (${accountUrl()}), then buy the package here.`);
-    }
+    if (error?.code === 'PAYMENT_METHOD_REQUIRED') return CARD_REQUIRED;
     throw error;
 };
 
@@ -70,6 +75,11 @@ const purchase = async (userId, sfUserId, { packageId, country, region, openTask
         atStakeCurrency: typeof atStakeCurrency === 'string' ? atStakeCurrency.slice(0, 5) : null,
     };
     const outcome = await callEsf('POST', '/billing/sellerqi/purchases', { body: { sfUserId, packageId: pkg.id, country, region, context } }).catch(rethrow);
+    // The Tasks page goes wherever `url` points: here, to save a card, then back to choose the package again.
+    if (outcome === CARD_REQUIRED) {
+        logger.info(`[FixItEsf] ${userId} has no card yet: sent to save one before ${pkg.id}`);
+        return { url: cardPageUrl(), billedBy: 'esf', status: 'card_required' };
+    }
     logger.info(`[FixItEsf] ${userId} bought ${pkg.id} for ${country}-${region} through eStore Factory: ${outcome?.status}`);
     if (outcome.status === 'failed') throw new ApiError(402, outcome.message || 'Your card was declined. Update it on your eStore Factory account and try again.');
     if (outcome.status === 'paid') await enrollQuietly(userId);

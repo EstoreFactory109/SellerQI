@@ -30,6 +30,24 @@ const processAppSync = async (outboxId, attempt, deps) => {
     const builder = builders[`${row.app}:${row.type}`] ?? builders[row.type];
     if (!builder)
         return dead(`no payload builder for type ${row.type}`);
+    // Handed over in-process (SellerQI's own work): no HTTP call. A 4xx refusal (bad data) is final; anything else is retried.
+    if (builder.deliver) {
+        let delivered;
+        try {
+            delivered = await builder.deliver(row);
+        }
+        catch (error) {
+            const status = Number(error?.statusCode);
+            if (status >= 400 && status < 500 && !RETRYABLE_4XX.has(status))
+                return dead(`refused: ${error.message}`);
+            return retry(`could not hand it over: ${error?.message}`);
+        }
+        if (delivered === null)
+            return dead('nothing to send (source data is gone)');
+        await store.markSent(row.id);
+        logger.info('Outbox message delivered', { outboxId: row.id, app: row.app, type: row.type, inProcess: true });
+        return 'sent';
+    }
     const base = internalUrl(row.app);
     if (!base)
         return retry(`APP_${row.app.toUpperCase()}_INTERNAL_URL is not set`);

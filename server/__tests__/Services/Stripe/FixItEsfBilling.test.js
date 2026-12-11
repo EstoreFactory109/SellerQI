@@ -54,7 +54,7 @@ jest.mock('../../../Services/Stripe/FixItSubscriptionService.js', () => ({ notif
 jest.mock('../../../Services/Stripe/FixItZohoService.js', () => ({ onSubscriptionChanged: async (doc) => { mockCalls.zoho.push(doc.status); } }));
 jest.mock('../../../Services/Stripe/FixItEsfClient.js', () => ({ enroll: async (id) => { mockCalls.enrolled.push(id); } }));
 jest.mock('../../../Services/Stripe/FixItEsfAccess.js', () => ({ isShared: async () => false }));
-jest.mock('../../../Services/Esf/EsfPlatform.js', () => ({
+jest.mock('../../../Services/Esf/EsfBillingInProcess.js', () => ({
   canCallEsf: () => true,
   baseUrl: () => 'https://app.example.com',
   callEsf: async (method, path, opts) => {
@@ -116,8 +116,10 @@ describe('the Tasks page, for an account eStore Factory bills', () => {
     mockEsfAnswer = outcome({ status: 'failed', message: 'Your card was declined.' });
     await expect(billing.purchase('u1', SF, { packageId: 'trial', country: 'US', region: 'NA' })).rejects.toMatchObject({ statusCode: 402, message: 'Your card was declined.' });
 
+    // No card yet: off to eStore Factory's card page, which comes back to the Tasks page (nothing is charged there).
     mockEsfAnswer = Object.assign(new ApiError(400, 'A saved card is required.'), { code: 'PAYMENT_METHOD_REQUIRED' });
-    await expect(billing.purchase('u1', SF, { packageId: 'trial', country: 'US', region: 'NA' })).rejects.toMatchObject({ statusCode: 400, message: expect.stringContaining('https://app.example.com/account/') });
+    const card = await billing.purchase('u1', SF, { packageId: 'trial', country: 'US', region: 'NA' });
+    expect(card).toEqual({ billedBy: 'esf', status: 'card_required', url: `https://app.example.com/payment-method/?return=${encodeURIComponent('https://sqi.example.com/seller-central-checker/tasks?fixit=card-saved')}` });
 
     mockEsfAnswer = Object.assign(new ApiError(409, "You've already used the Fix it Trial for US (NA)."), { code: 'PACKAGE_UNAVAILABLE' });
     await expect(billing.purchase('u1', SF, { packageId: 'trial', country: 'US', region: 'NA' })).rejects.toMatchObject({ statusCode: 409 });

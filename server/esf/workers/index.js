@@ -34,7 +34,8 @@ const startEsfWorker = async () => {
             mintToken: (app, scopes) => tokens.mintAppToken(app, scopes)
         },
         // Without keys nothing could be signed, so leave every row pending rather than burning its retries.
-        dispatch: { store: outbox, enabledApps: keys.configured ? enabledApps : [] },
+        // SellerQI is this backend (no signing, no address), so its messages always go out.
+        dispatch: { store: outbox, enabledApps: [...(keys.configured ? enabledApps : []), 'sellerqi'] },
         // Without Stripe there is nothing to invoice; usage still piles up and is invoiced once Stripe is set.
         commission: env.billing.stripeSecretKey ? { run: () => refunzoBilling.run() } : undefined
     });

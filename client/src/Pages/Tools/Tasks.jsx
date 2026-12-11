@@ -680,6 +680,14 @@ export default function Tasks() {
     setSearchParams(next, { replace: true });
   };
 
+  // Back from eStore Factory's card page (the first Fix it package asks for a card): reopen the packages to buy.
+  useEffect(() => {
+    if (searchParams.get('fixit') !== 'card-saved') return;
+    dismissFixItCancelled();
+    openFixIt('card_saved');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   // "1 of 93 keywords spending money with zero sales · A$187.41 task-group impact" —
   // shown on highlighted rows so a A$26.37 task reads as one row inside a group, not
   // as an amount that should be added directly to the de-duplicated headline.

@@ -71,6 +71,25 @@ describe('opening an app', () => {
         assert.ok('url' in (await ready.service.launch('u1', 'refunzo', false)));
         assert.equal(ready.added.length, 0);
     });
+    it('Refunzo needs a saved card to start (nothing is pushed without one); once set up it opens without asking again', async () => {
+        const card = (hasCard) => ({ required: () => true, hasCard: async () => hasCard });
+        const make = (status, hasCard) => {
+            const added = [];
+            const service = new AppLaunchService({ findById: async () => ({ id: 'u1', email: 'a@b.co', role: 'user' }) }, { record: async () => undefined },
+                { ensure: async () => status, status: async () => status }, { add: async (row) => { added.push(row); return 'id'; }, hasOpen: async () => false },
+                undefined, undefined, card(hasCard));
+            return { service, added };
+        };
+        const noCard = make('none', false);
+        await assert.rejects(noCard.service.launch('u1', 'refunzo', false), (e) => e.statusCode === 402 && e.code === 'CARD_REQUIRED');
+        assert.equal(noCard.added.length, 0);
+        const withCard = make('none', true);
+        assert.deepEqual(await withCard.service.launch('u1', 'refunzo', false), { status: 'provisioning' });
+        assert.equal(withCard.added.length, 1);
+        assert.ok('url' in (await make('ready', false).service.launch('u1', 'refunzo', false)));
+        // BidBison asks for the card when a plan is chosen, not when the app is opened.
+        await assert.doesNotReject(make('pending', false).service.launch('u1', 'bidbison', false));
+    });
     it('BidBison is not pushed on launch (it is provisioned by its plan)', async () => {
         const { service, added } = launcher('pending');
         await service.launch('u1', 'bidbison', false);
