@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add a payment card | eStore Factory</title>
+<link rel="icon" href="/assets/logo/icon-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/onboarding.css">
+<link rel="stylesheet" href="/assets/css/account-menu.css">
+</head>
+<body>
+<div class="page">
+  <aside class="rail">
+    <img class="rail-mark" src="/assets/logo/icon-white.svg" alt="" width="620" height="617">
+    <div class="steps">
+      <div class="step current"><span class="dot">&#10003;</span><span><b>Save a card</b><small>Nothing is charged now</small></span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <a class="content-brand" href="/" aria-label="eStore Factory home"><img src="/assets/logo/logo-color.svg" alt="eStore Factory"></a>
+    <section class="card">
+      <span class="kicker">No charge today</span>
+      <h1>Add a payment card</h1>
+      <p class="lead">Save a card to continue. <b>Nothing is charged now.</b> It is charged only for what you choose: a BidBison plan after its free trial, Refunzo's commission on what it recovers, or a SellerQI Fix it package. Every app uses this one card.</p>
+      <p class="notice" id="card-notice" role="status" hidden></p>
+
+      <div id="card-saved" hidden>
+        <div class="status-row" id="saved-row"><span id="saved-text"></span><span class="pill ok">Saved</span></div>
+        <div class="actions">
+          <button class="btn" type="button" id="continue-btn">Continue</button>
+          <button class="btn secondary" type="button" id="use-other">Use a different card</button>
+        </div>
+      </div>
+
+      <form id="card-form" hidden>
+        <!-- Stripe's own card form (an iframe from js.stripe.com): card numbers go to Stripe, never to eStore Factory. -->
+        <div id="card-element" class="stripe-element"></div>
+        <p class="small">Your bank may ask you to confirm the card. We store only the card brand, last 4 digits and expiry date.</p>
+        <div class="actions">
+          <button class="btn" type="submit" id="card-submit" disabled>Save card</button>
+        </div>
+        <p class="error" id="card-error" role="alert" hidden></p>
+      </form>
+
+      <p class="small" id="card-loading">Loading...</p>
+    </section>
+  </main>
+</div>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/session-menu.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="/assets/js/payment-method.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // mountEsf(app) is called first thing in server/api/app.js. Everything here answers only on the portal host (ESF_PORTAL_HOST,
 // e.g. app.estorefactory.com); every other host falls straight through to SellerQI as before. With ESF_PORTAL_HOST unset
 // nothing is mounted at all.
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -95,12 +96,27 @@ const legacyDashboardRedirect = (req, res, next) => {
         return next();
     res.redirect(301, `${env.dashboardUrl}${req.originalUrl}`);
 };
+// The eStore Factory pages (sign-up to the services page, billing, profile): plain HTML in esf-web/, served on the portal host
+// after the API routes. Pages are revalidated on every visit so a release shows at once; assets are cached for an hour.
+const ESF_WEB = path.resolve(__dirname, '../../esf-web');
+const pagesRouter = (root = ESF_WEB) => {
+    const pages = express.Router();
+    pages.get('/', (_req, res) => res.redirect(302, '/sign-in/'));
+    pages.use(express.static(root, {
+        index: 'index.html',
+        redirect: true,
+        dotfiles: 'ignore',
+        maxAge: isProduction() ? '1h' : 0,
+        setHeaders: (res, file) => { if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); }
+    }));
+    return pages;
+};
 const mountEsf = (app, options = {}) => {
     if (!env.portalHost)
         return false;
     if (env.legacyDashboardHosts.length)
         app.use(legacyDashboardRedirect);
-    const router = buildRouter(options);
+    const router = buildRouter({ pages: pagesRouter(), ...options });
     app.use((req, res, next) => (hostOf(req) === env.portalHost ? router(req, res, next) : next()));
     if (options.background !== false)
         startWhenConnected(process.env.ESF_RUN_WORKER !== 'false');
@@ -108,4 +124,4 @@ const mountEsf = (app, options = {}) => {
     return true;
 };
 
-module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect };
+module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect, pagesRouter, ESF_WEB };

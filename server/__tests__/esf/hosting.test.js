@@ -72,3 +72,38 @@ describe('hosting', () => {
         }
     });
 });
+
+describe('the eStore Factory pages', () => {
+    let server;
+    beforeAll(async () => {
+        process.env.ESF_PORTAL_HOST = 'app.example.com';
+        resetEnv();
+        const app = express();
+        const { mountEsf } = require('../../esf/index.js');
+        mountEsf(app, { background: false });
+        app.use((req, res) => res.status(200).send('sellerqi'));
+        server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    });
+    afterAll(async () => {
+        delete process.env.ESF_PORTAL_HOST;
+        resetEnv();
+        await new Promise((resolve) => server.close(resolve));
+    });
+    it('are served on the eStore Factory host, after the API, with the API on the same site', async () => {
+        const signIn = await request(server, { host: 'app.example.com', path: '/sign-in/' });
+        assert.equal(signIn.status, 200);
+        assert.match(signIn.body, /<title>[^<]*eStore Factory/);
+        assert.equal((await request(server, { host: 'app.example.com', path: '/' })).location, '/sign-in/');
+        assert.equal((await request(server, { host: 'app.example.com', path: '/sign-in' })).status, 301);
+        const config = await request(server, { host: 'app.example.com', path: '/assets/js/config.js', accept: '*/*' });
+        assert.match(config.body, /apiBase: ''/);
+        // A page folder that shares its name with an API path still serves the page; the API answers its own paths.
+        assert.match((await request(server, { host: 'app.example.com', path: '/account/' })).body, /<html/i);
+        assert.equal((await request(server, { host: 'app.example.com', path: '/account/billing', accept: 'application/json' })).status, 401);
+    });
+    it('never reach another host, and nothing outside the pages folder is served', async () => {
+        assert.equal((await request(server, { host: 'dashboard.example.com', path: '/sign-in/' })).body, 'sellerqi');
+        assert.equal((await request(server, { host: 'app.example.com', path: '/../server/package.json' })).status, 404);
+        assert.equal((await request(server, { host: 'app.example.com', path: '/%2e%2e/server/package.json' })).status, 404);
+    });
+});

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>Create your free account | eStore Factory</title>
+<meta name="description" content="Create your free eStore Factory account and see what your Amazon account is losing. No card needed.">
+<link rel="icon" href="/assets/logo/icon-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body class="signup-page">
+<a class="skip" href="#auth-form">Skip to the form</a>
+
+<div class="auth">
+  <div class="auth-main">
+    <header class="auth-top">
+      <a class="brand" href="/" aria-label="eStore Factory home"><img src="/assets/logo/logo-color.svg" alt="eStore Factory" width="172" height="25"></a>
+      <a class="top-link js-carry" href="/sign-in/">Sign in</a>
+    </header>
+
+    <main class="auth-body" id="main">
+      <div class="auth-card signup-card">
+        <div class="auth-head">
+          <h1>Create your free account</h1>
+          <p class="lead">See what your Amazon account is losing. No card needed.</p>
+          <ul class="assure">
+            <li>Your first Profit scan in 1 to 3 hours</li>
+            <li>Read-only until you ask for a fix</li>
+            <li>Free for as long as you keep the account</li>
+          </ul>
+        </div>
+
+        <form class="form" id="auth-form" data-kind="sign-up" method="post" action="/auth/register" novalidate>
+          <div class="alert" id="form-alert" role="alert" hidden>
+            <p>An account with this email already exists. <a class="js-carry" href="/sign-in/">Sign in instead</a>.</p>
+          </div>
+
+          <div class="name-grid">
+          <div class="field">
+            <label for="firstname">First Name</label>
+            <div class="input"><input id="firstname" name="firstname" type="text" autocomplete="given-name" required aria-describedby="firstname-err" placeholder="Enter first name"></div>
+            <p class="err" id="firstname-err" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="lastname">Last Name</label>
+            <div class="input"><input id="lastname" name="lastname" type="text" autocomplete="family-name" required aria-describedby="lastname-err" placeholder="Enter last name"></div>
+            <p class="err" id="lastname-err" hidden></p>
+          </div>
+          </div>
+
+          <input id="name" name="name" type="hidden">
+
+          <div class="field">
+            <label for="phone_local">Phone Number</label>
+            <div class="phone-row">
+              <div class="input country-input">
+                <input id="country_code" name="countryCode" type="hidden" value="+1" required aria-describedby="country_code-err" data-min="10" data-max="10">
+                <button class="country-button" type="button" id="country_button" aria-haspopup="listbox" aria-expanded="false" aria-controls="country_list">
+                  <span class="country-flag" aria-hidden="true">🇺🇸</span>
+                  <span class="country-code">+1</span>
+                </button>
+                <div class="country-menu" id="country_list" role="listbox" aria-label="Choose country" hidden>
+                  <button type="button" role="option" aria-selected="true" data-value="+1" data-min="10" data-max="10" data-flag="🇺🇸" data-code="+1"><span>🇺🇸</span><b>United States</b><em>+1</em></button>
+                  <button type="button" role="option" data-value="+1" data-min="10" data-max="10" data-flag="🇨🇦" data-code="+1"><span>🇨🇦</span><b>Canada</b><em>+1</em></button>
+                  <button type="button" role="option" data-value="+44" data-min="10" data-max="10" data-flag="🇬🇧" data-code="+44"><span>🇬🇧</span><b>United Kingdom</b><em>+44</em></button>
+                  <button type="button" role="option" data-value="+91" data-min="10" data-max="10" data-flag="🇮🇳" data-code="+91"><span>🇮🇳</span><b>India</b><em>+91</em></button>
+                  <button type="button" role="option" data-value="+61" data-min="9" data-max="9" data-flag="🇦🇺" data-code="+61"><span>🇦🇺</span><b>Australia</b><em>+61</em></button>
+                  <button type="button" role="option" data-value="+49" data-min="10" data-max="11" data-flag="🇩🇪" data-code="+49"><span>🇩🇪</span><b>Germany</b><em>+49</em></button>
+                  <button type="button" role="option" data-value="+33" data-min="9" data-max="9" data-flag="🇫🇷" data-code="+33"><span>🇫🇷</span><b>France</b><em>+33</em></button>
+                  <button type="button" role="option" data-value="+39" data-min="9" data-max="10" data-flag="🇮🇹" data-code="+39"><span>🇮🇹</span><b>Italy</b><em>+39</em></button>
+                  <button type="button" role="option" data-value="+34" data-min="9" data-max="9" data-flag="🇪🇸" data-code="+34"><span>🇪🇸</span><b>Spain</b><em>+34</em></button>
+                  <button type="button" role="option" data-value="+31" data-min="9" data-max="9" data-flag="🇳🇱" data-code="+31"><span>🇳🇱</span><b>Netherlands</b><em>+31</em></button>
+                  <button type="button" role="option" data-value="+971" data-min="8" data-max="9" data-flag="🇦🇪" data-code="+971"><span>🇦🇪</span><b>United Arab Emirates</b><em>+971</em></button>
+                  <button type="button" role="option" data-value="+65" data-min="8" data-max="8" data-flag="🇸🇬" data-code="+65"><span>🇸🇬</span><b>Singapore</b><em>+65</em></button>
+                  <button type="button" role="option" data-value="+81" data-min="10" data-max="10" data-flag="🇯🇵" data-code="+81"><span>🇯🇵</span><b>Japan</b><em>+81</em></button>
+                  <button type="button" role="option" data-value="+86" data-min="11" data-max="11" data-flag="🇨🇳" data-code="+86"><span>🇨🇳</span><b>China</b><em>+86</em></button>
+                  <button type="button" role="option" data-value="+52" data-min="10" data-max="10" data-flag="🇲🇽" data-code="+52"><span>🇲🇽</span><b>Mexico</b><em>+52</em></button>
+                  <button type="button" role="option" data-value="+55" data-min="10" data-max="11" data-flag="🇧🇷" data-code="+55"><span>🇧🇷</span><b>Brazil</b><em>+55</em></button>
+                </div>
+              </div>
+              <div class="input phone-input">
+                <input id="phone_local" name="phone_local" type="tel" inputmode="tel" autocomplete="tel-national" required aria-describedby="phone_local-err" placeholder="Enter phone number">
+              </div>
+            </div>
+            <p class="err" id="country_code-err" hidden></p>
+            <p class="err" id="phone_local-err" hidden></p>
+            <p class="hint" id="phone-hint">Enter 7-15 digits for your phone number</p>
+          </div>
+
+          <input id="phone" name="phone" type="hidden">
+
+          <div class="field">
+            <label for="email">Work email</label>
+            <div class="input"><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="email-err"></div>
+            <p class="err" id="email-err" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input has-toggle">
+              <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint password-err password-caps">
+              <button class="toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password">
+                <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-2.6 3.5M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7c1.8 0 3.4-.6 4.8-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>
+              </button>
+            </div>
+            <p class="hint" id="password-hint">Min 8 chars with 1 uppercase, 1 lowercase, a number &amp; a symbol</p>
+            <ul class="criteria" id="password-criteria" aria-label="Password requirements" hidden>
+              <li data-rule="length">At least 8 characters</li>
+              <li data-rule="upper">1 uppercase letter</li>
+              <li data-rule="lower">1 lowercase letter</li>
+              <li data-rule="number">1 number</li>
+              <li data-rule="special">1 special character</li>
+            </ul>
+            <p class="caps" id="password-caps" hidden>Caps Lock is on.</p>
+            <p class="err" id="password-err" hidden></p>
+          </div>
+
+          <div class="field terms-field">
+            <label class="check" for="termsCheckbox">
+              <input id="termsCheckbox" name="allTermsAndConditionsAgreed" type="checkbox" value="true" required aria-describedby="termsCheckbox-err">
+              <span>I agree to the <a href="/terms-of-use/">Terms of Use</a> and <a href="/privacy-policy/">Privacy Policy</a></span>
+            </label>
+            <p class="err" id="termsCheckbox-err" hidden></p>
+          </div>
+
+          <input type="hidden" name="utm_source" data-utm>
+          <input type="hidden" name="utm_medium" data-utm>
+          <input type="hidden" name="utm_campaign" data-utm>
+          <input type="hidden" name="utm_term" data-utm>
+          <input type="hidden" name="utm_content" data-utm>
+
+          <button class="btn btn-block" type="submit" data-busy="Creating your account…" disabled><span class="spin" aria-hidden="true"></span><span class="label">Create Account</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+
+          <div class="divider"><span>Or continue with</span></div>
+
+          <a class="social-btn js-carry" href="/auth/google/start" data-google-signup>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Sign up with Google</span>
+          </a>
+        </form>
+
+        <p class="switch">Already have an account? <a class="js-carry" href="/sign-in/">Sign in</a></p>
+      </div>
+    </main>
+
+    <footer class="auth-foot">
+      <p>© 2026 <span translate="no">eStore Factory</span></p>
+      <ul>
+        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+        <li><a href="/terms-of-use/">Terms of Use</a></li>
+      </ul>
+    </footer>
+  </div>
+
+  <aside class="panel" aria-label="What happens after you sign up">
+    <img class="panel-mark" src="/assets/logo/icon-white.svg" alt="" width="620" height="617">
+    <p class="panel-big">Sign up free. Watch your first fix within a day.</p>
+    <ol class="next">
+      <li><span class="when">No card</span><h2>Sign up free</h2><p>An email is all you need.</p></li>
+      <li><span class="when">Read-only</span><h2>Connect Seller Central</h2><p>Approve read-only access on Amazon’s own screen. We never see your password.</p></li>
+      <li><span class="when">1 to 3 hours</span><h2>See every problem</h2><p>Your dashboard fills with everything costing you money, ranked by how much.</p></li>
+      <li><span class="when">Within 24 hours</span><h2>Press Fix it now, or go autopilot</h2><p>Give our team access to make the change, then watch it move from up next to done.</p></li>
+    </ol>
+    <p class="proof-row"><span><b>5,000+</b> brands served</span><span><b>Since 2014</b></span><span>Amazon Ads Verified Partner</span></p>
+  </aside>
+</div>
+
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/auth.js"></script>
+</body>
+</html>

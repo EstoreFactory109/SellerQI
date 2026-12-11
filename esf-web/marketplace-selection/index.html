@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marketplace selection | eStore Factory</title>
+<link rel="icon" href="/assets/logo/icon-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/onboarding.css">
+<link rel="stylesheet" href="/assets/css/account-menu.css">
+</head>
+<body>
+<div class="page">
+  <aside class="rail">
+    <img class="rail-mark" src="/assets/logo/icon-white.svg" alt="" width="620" height="617">
+    <div class="steps">
+      <div class="step done"><span class="dot">1</span><span><b>Account</b><small>Your login is ready</small></span></div>
+      <div class="step current"><span class="dot">2</span><span><b>Marketplace</b><small>Choose where you sell</small></span></div>
+      <div class="step"><span class="dot">3</span><span><b>APIs</b><small>Approve Amazon access</small></span></div>
+      <div class="step"><span class="dot">4</span><span><b>Profile</b><small>Match your Ads profile</small></span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <a class="content-brand" href="/" aria-label="eStore Factory home"><img src="/assets/logo/logo-color.svg" alt="eStore Factory"></a>
+    <form class="card" id="selection-form" novalidate>
+      <span class="kicker">Step 2 of 4</span>
+      <h1>Select your Amazon marketplaces</h1>
+      <p class="lead">Tick every marketplace you sell in, in any region. The first one you tick is your main marketplace.</p>
+      <div class="notice">Nothing is sent to Amazon on this page. You will connect Seller Central and Amazon Ads for each region on the next step.</div>
+      <div id="marketplace-grid"></div>
+      <div class="actions">
+        <button class="btn" type="submit" id="selection-save">Save and continue</button>
+        <a class="btn secondary" href="/sign-in/">Back to sign in</a>
+      </div>
+      <p class="small">You can come back and add more marketplaces at any time.</p>
+    </form>
+  </main>
+</div>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/session-menu.js"></script>
+<script src="/assets/js/onboarding.js"></script>
+</body>
+</html>

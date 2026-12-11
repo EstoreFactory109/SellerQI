@@ -1,0 +1,11 @@
+/* BidBison managed-service card on the plans page. */
+.managed { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; margin-top: 22px; padding: 30px; border-radius: 22px; background: linear-gradient(135deg, var(--blue), #1a1a2e); color: #fff; }
+.managed .plan-tag { color: #9DB8FF; }
+.managed h3 { margin: 6px 0; font-size: 1.5rem; letter-spacing: -.02em; }
+.managed p { color: rgba(255,255,255,.8); font-weight: 500; }
+.managed ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.managed li { position: relative; padding-left: 24px; font-size: .92rem; font-weight: 600; }
+.managed li::before { content: "\2713"; position: absolute; left: 0; color: #4ADE80; font-weight: 800; }
+.managed-side { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.managed .plan-price span { color: rgba(255,255,255,.7); }
+@media (max-width: 720px) { .managed { grid-template-columns: 1fr; padding: 22px; } }
