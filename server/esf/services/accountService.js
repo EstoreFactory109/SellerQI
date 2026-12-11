@@ -76,6 +76,19 @@ class AccountService {
             renewsAt: s.renewsAt
         };
     }
+    // The Amazon connections on the account page, read from SellerQI (the only copy). Never the tokens themselves.
+    async amazonAccounts(userId, connections = new (require('../repositories/amazonConnectionRepository.js').AmazonConnectionRepository)()) {
+        const rows = await connections.listAccountsWithTokens(userId);
+        return rows.map((a) => ({
+            country: a.country,
+            region: a.region,
+            isPrimary: a.isPrimary,
+            sellingPartnerId: a.sellingPartnerId,
+            spConnected: Boolean(a.spApiRefreshToken),
+            adsConnected: Boolean(a.adsRefreshToken && a.adsProfileId),
+            adsProfileName: a.adsProfileName || null
+        }));
+    }
     async subscriptions(userId) {
         return (await this.repo.subscriptions(userId)).map((s) => this.publicSubscription(s));
     }

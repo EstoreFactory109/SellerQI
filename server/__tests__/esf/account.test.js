@@ -50,3 +50,12 @@ describe('invoices', () => {
         await assert.rejects(svc.invoiceHtml('someone-else', 'i1'), { statusCode: 404 });
     });
 });
+describe('Amazon connections on the account page', () => {
+    it('are read from SellerQI and never include a token', async () => {
+        const rows = [{ country: 'US', region: 'NA', isPrimary: true, sellingPartnerId: 'A1', spApiRefreshToken: 'Atzr|sp', adsRefreshToken: 'Atzr|ads', adsProfileId: '111', adsProfileName: 'Store' },
+            { country: 'DE', region: 'EU', isPrimary: false, sellingPartnerId: 'A2', spApiRefreshToken: 'Atzr|eu', adsRefreshToken: 'Atzr|ads-eu', adsProfileId: null, adsProfileName: null }];
+        const out = await new AccountService({}, {}, {}, {}, {}).amazonAccounts('u1', { listAccountsWithTokens: async () => rows });
+        assert.deepEqual(out.map((a) => [a.country, a.isPrimary, a.spConnected, a.adsConnected]), [['US', true, true, true], ['DE', false, true, false]]);
+        assert.ok(!JSON.stringify(out).includes('Atzr'));
+    });
+});

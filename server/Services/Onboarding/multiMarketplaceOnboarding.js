@@ -102,11 +102,11 @@ const normalisePlanned = (countries, primaryCountry) => {
  * The seller came back from Seller Central with an authorisation for `region`.
  * @returns the marketplaces to offer: what Amazon reported, or the whole region when that failed
  */
-const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId, primaryCountry, plannedCountries = [] }) => {
+const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId, primaryCountry, plannedCountries = [], redirectUri }) => {
     if (!isRegion(region)) throw new ApiError(400, 'Unknown region');
     if (!authCode) throw new ApiError(400, 'Authorization code is required');
 
-    const tokens = await generateRefreshToken(authCode, region);
+    const tokens = await generateRefreshToken(authCode, region, redirectUri);
 
     let participations = [];
     let discoveryFailed = false;
@@ -197,11 +197,11 @@ const proposeProfileMapping = (countries, profiles, sellingPartnerId = null) => 
     return { country, profileId: pick ? pick.profileId : null, candidates };
 });
 
-const connectAds = async ({ userId, region, authCode }) => {
+const connectAds = async ({ userId, region, authCode, redirectUri }) => {
     if (!isRegion(region)) throw new ApiError(400, 'Unknown region');
     if (!authCode) throw new ApiError(400, 'Authorization code is required');
 
-    const { refreshToken } = await generateAdsRefreshToken(authCode, region);
+    const { refreshToken } = await generateAdsRefreshToken(authCode, region, redirectUri);
     const accessToken = await generateAdsAccessToken(refreshToken);
     const raw = await getProfileById(accessToken, region);
     const adsProfiles = (Array.isArray(raw) ? raw : []).map((p) => ({

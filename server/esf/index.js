@@ -17,6 +17,10 @@ const { BillingController } = require('./controllers/billingController.js');
 const { asyncHandler } = require('./utils/asyncHandler.js');
 const { currentRequestId, logger } = require('./utils/logger.js');
 const hostOf = (req) => String(req.hostname || '').toLowerCase();
+// The connect page's forms post to /onboarding/*/start, which redirects to Amazon's consent pages: the browser checks
+// form-action against those too.
+const { ADS_OAUTH_BASE_BY_REGION, MARKETPLACES } = require('./onboarding/marketplaces.js');
+const AMAZON_CONSENT_ORIGINS = [...new Set([...MARKETPLACES.map((m) => m.sellerCentralUrl), ...Object.values(ADS_OAUTH_BASE_BY_REGION)])];
 // What the browser may load and where forms may post, on the eStore Factory pages. `extra` lets later parts add the Amazon
 // consent pages the onboarding forms post to.
 const securityHeaders = (formAction = []) => helmet({
@@ -36,7 +40,7 @@ const securityHeaders = (formAction = []) => helmet({
 const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
     const router = express.Router();
     router.use(requestLogger);
-    router.use(securityHeaders(formAction));
+    router.use(securityHeaders([...AMAZON_CONSENT_ORIGINS, ...formAction]));
     // Same-origin for the pages; BidBison's and Refunzo's origins call /auth/refresh and /auth/logout with credentials.
     router.use(cors({ origin: env.corsOrigins, credentials: true, exposedHeaders: ['X-Request-Id'] }));
     router.use(cookieParser());
@@ -48,6 +52,7 @@ const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
     router.get('/health', (_req, res) => res.status(200).json({ ok: true }));
     router.use('/auth', require('./routes/authRoutes.js'));
     router.use('/account', require('./routes/accountRoutes.js'));
+    router.use('/onboarding', require('./routes/onboardingRoutes.js'));
     router.use('/billing', require('./routes/billingRoutes.js'));
     router.use('/oauth', require('./routes/oauthRoutes.js'));
     router.use('/internal/v1', require('./routes/internalRoutes.js'));

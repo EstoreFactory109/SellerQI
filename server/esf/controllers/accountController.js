@@ -17,6 +17,7 @@ class AccountController {
         this.changePassword = async (req, res) => { res.json(await account.changePassword(uid(req), req.body)); };
         this.subscriptions = async (req, res) => { res.json({ subscriptions: await account.subscriptions(uid(req)) }); };
         this.billing = async (req, res) => { res.json(await account.billing(uid(req))); };
+        this.amazon = async (req, res) => { res.json({ accounts: await account.amazonAccounts(uid(req)) }); };
         this.invoice = async (req, res) => {
             const { filename, html } = await account.invoiceHtml(uid(req), String(req.params.id));
             res.setHeader('Content-Type', 'text/html; charset=utf-8');

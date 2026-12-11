@@ -5,7 +5,7 @@ const { ApiError } = require('../../utils/ApiError');
 const axios=require('axios');
 const authCache = require('../../utils/authCache.js');
 
- const generateRefreshToken = async (authCode,region) => {
+ const generateRefreshToken = async (authCode,region,redirectUriOverride) => {
     // Validate required parameters
     if (!authCode) {
         logger.error("Authorization code is missing");
@@ -21,8 +21,9 @@ const authCache = require('../../utils/authCache.js');
     const clientId = credentials.clientId;
     const clientSecret = credentials.clientSecret;
     
-    // Use environment variable for redirect URI, fallback to production URL
-    const redirectUri = 'https://members.sellerqi.com/auth/callback';
+    // Must be the address the consent page was sent with. The eStore Factory pages pass their own;
+    // SellerQI's /auth/callback uses SPAPI_REDIRECT_URI (set it when the dashboard moves host).
+    const redirectUri = redirectUriOverride || process.env.SPAPI_REDIRECT_URI || 'https://members.sellerqi.com/auth/callback';
 
     try {
         logger.info(`Exchanging auth code for tokens using redirect URI: ${redirectUri}`);
@@ -108,7 +109,7 @@ const authCache = require('../../utils/authCache.js');
 };
 
 
-const generateAdsRefreshToken = async (authCode,region) => {
+const generateAdsRefreshToken = async (authCode,region,redirectUriOverride) => {
     // Validate required parameters
     if (!authCode) {
         logger.error("Authorization code is missing");
@@ -120,7 +121,7 @@ const generateAdsRefreshToken = async (authCode,region) => {
     const clientSecret = process.env.AMAZON_ADS_CLIENT_SECRET;
     
     // Use environment variable for redirect URI, fallback to production URL
-    const redirectUri = process.env.AMAZON_REDIRECT_URI || 'https://members.sellerqi.com/auth/callback';
+    const redirectUri = redirectUriOverride || process.env.AMAZON_REDIRECT_URI || 'https://members.sellerqi.com/auth/callback';
 
     try {
         logger.info(`Exchanging ads auth code for tokens using redirect URI: ${redirectUri}`);

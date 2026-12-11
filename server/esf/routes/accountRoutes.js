@@ -10,6 +10,7 @@ router.put('/profile', requireAuth, asyncHandler(controller.updateProfile));
 router.put('/password', requireAuth, passwordLimit, asyncHandler(controller.changePassword));
 router.get('/subscriptions', requireAuth, asyncHandler(controller.subscriptions));
 router.get('/billing', requireAuth, asyncHandler(controller.billing));
+router.get('/amazon', requireAuth, asyncHandler(controller.amazon));
 router.get('/invoices/:id/download', requireAuth, asyncHandler(controller.invoice));
 router.get('/apps', requireAuth, asyncHandler(controller.apps));
 // Registered before /apps/:app/status. Is SellerQI's first analysis done ({ state: admin | unavailable | provisioning | analysing | ready }).

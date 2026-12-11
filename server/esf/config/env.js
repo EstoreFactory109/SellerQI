@@ -60,6 +60,16 @@ const load = () => {
         signInUrl: `${portalOrigin}/sign-in/`,
         signInRedirect: process.env.ESF_SIGN_IN_REDIRECT || `${portalOrigin}/sign-in/?session=expired`,
         marketingSiteUrl,
+        // Connecting Amazon from the eStore Factory pages. Amazon sends the seller back to redirectUri, which must be listed
+        // in the SP-API app and the Login with Amazon (Ads) security profile. The code exchange uses SellerQI's credentials.
+        amazon: {
+            spApiApplicationId: process.env.AMAZON_SP_API_APPLICATION_ID || '',
+            spApiBeta: process.env.AMAZON_SP_API_BETA === 'true',
+            adsClientId: process.env.AMAZON_ADS_CLIENT_ID || '',
+            redirectUri: process.env.ESF_AMAZON_REDIRECT_URI || `${portalOrigin}/onboarding/oauth/callback`
+        },
+        onboardingSuccessRedirect: `${portalOrigin}/connect-accounts/`,
+        onboardingFailureRedirect: `${portalOrigin}/connect-accounts/?error=oauth`,
         // Old dashboard hosts (e.g. members.sellerqi.com): page visits there move to the dashboard, same path.
         legacyDashboardHosts: (process.env.ESF_LEGACY_DASHBOARD_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
         corsOrigins: [...new Set([portalOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
