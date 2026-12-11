@@ -3,6 +3,8 @@
  *
  *   GET  /internal/v1/ping                 is the integration set up (and is the token good)
  *   POST /internal/v1/accounts             provision the person's account + Amazon, start the first fetch
+ *   GET  /internal/v1/accounts/:sfUserId/analysis  is the first analysis done (+ each marketplace's fetch);
+ *                                          404 ESF_NOT_PROVISIONED while the account push has not landed
  *   POST /internal/v1/fixit/purchases      a Fix it period eStore Factory charged (or its refund)
  *   POST /internal/v1/fixit/subscriptions  a Fix it subscription's state
  *
@@ -14,6 +16,7 @@
 const express = require('express');
 const { requireService } = require('../Services/Esf/EsfPlatform.js');
 const { provisionAccount } = require('../Services/Esf/EsfProvisioning.js');
+const { analysisFor } = require('../Services/Esf/EsfAnalysis.js');
 const FixItEsfBilling = require('../Services/Stripe/FixItEsfBilling.js');
 const { ApiError } = require('../utils/ApiError.js');
 const logger = require('../utils/Logger.js');
@@ -38,6 +41,7 @@ const handle = (fn) => async (req, res) => {
 
 router.get('/ping', requireService(), (req, res) => res.json({ data: { app: 'sellerqi', ok: true } }));
 router.post('/accounts', requireService('accounts:write'), handle((req) => provisionAccount(req.body)));
+router.get('/accounts/:sfUserId/analysis', requireService('accounts:read'), handle((req) => analysisFor(req.params.sfUserId)));
 router.post('/fixit/purchases', requireService('billing:write'), handle((req) => FixItEsfBilling.applyPurchase(req.body?.sfUserId, req.body?.purchase)));
 router.post('/fixit/subscriptions', requireService('billing:write'), handle((req) => FixItEsfBilling.applySubscription(req.body?.sfUserId, req.body?.subscription)));
 

@@ -47,6 +47,7 @@ How eStore Factory treats SellerQI's answers:
 |---|---|---|
 | `GET /internal/v1/ping` | any | Checks the integration and the token. |
 | `POST /internal/v1/accounts` | `accounts:write` | `Services/Esf/EsfProvisioning.js`. See below. |
+| `GET /internal/v1/accounts/:sfUserId/analysis` | `accounts:read` | `Services/Esf/EsfAnalysis.js`. For eStore Factory's services page, which keeps "Open my dashboard" locked until this says done. Answers `{ firstAnalysisDone, marketplaces: [{ country, region, primary, status, phase, description }] }`: the same `User.FirstAnalysisDone` and marketplace fetch states as the analyse-account page. 404 `ESF_NOT_PROVISIONED` while the account push has not landed. |
 | `POST /internal/v1/fixit/purchases` | `billing:write` | A paid Fix it period, or its refund. `FixItEsfBilling.applyPurchase` records it once (`stripeSessionId = esf:<id>`, `source: 'esf'`, with the card), then runs the usual after-payment work. |
 | `POST /internal/v1/fixit/subscriptions` | `billing:write` | A subscription state, applied in `seq` order; a late older state is ignored. A cancellation tells support once, and the Zoho work order follows the state. |
 

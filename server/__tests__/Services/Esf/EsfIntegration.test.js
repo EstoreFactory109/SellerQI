@@ -10,12 +10,18 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 
-const mockState = { users: [], provisioned: [], purchases: [], fail: null };
+const mockState = { users: [], provisioned: [], purchases: [], fail: null, checklist: null };
 jest.mock('../../../Services/Esf/EsfProvisioning.js', () => ({
   provisionAccount: async (body) => {
     if (mockState.fail) throw mockState.fail;
     mockState.provisioned.push(body);
     return { appUserRef: 'mongo-1', created: true, marketplaces: ['US-NA'] };
+  },
+}));
+jest.mock('../../../Services/Onboarding/multiMarketplaceOnboarding.js', () => ({
+  getChecklist: async () => {
+    if (mockState.checklist instanceof Error) throw mockState.checklist;
+    return mockState.checklist || { marketplaces: [] };
   },
 }));
 jest.mock('../../../Services/Stripe/FixItEsfBilling.js', () => ({
@@ -86,6 +92,7 @@ beforeEach(() => {
   mockState.provisioned = [];
   mockState.purchases = [];
   mockState.fail = null;
+  mockState.checklist = null;
 });
 
 describe('the internal API eStore Factory calls', () => {
@@ -128,6 +135,46 @@ describe('the internal API eStore Factory calls', () => {
     expect(mockState.purchases).toEqual([{ sfUserId: SF, purchase: { purchaseId: 'x' } }]);
     expect((await call('POST', '/internal/v1/fixit/subscriptions', { token: serviceToken('billing:write'), body: { sfUserId: SF, subscription: {} } })).status).toBe(200);
     expect((await call('GET', '/internal/v1/ping', { token: serviceToken('billing:write') })).body).toEqual({ data: { app: 'sellerqi', ok: true } });
+  });
+});
+
+describe('the first analysis, for eStore Factory\'s services page', () => {
+  const path = `/internal/v1/accounts/${SF}/analysis`;
+
+  it('not done yet: says so, with each marketplace and where its fetch is', async () => {
+    mockState.checklist = { marketplaces: [
+      { country: 'US', region: 'NA', primary: true, spApi: true, ads: true, fetch: { status: 'preparing', phase: 'orders', description: 'Pulling orders' } },
+      { country: 'CA', region: 'NA', primary: false, spApi: true, ads: false, fetch: { status: 'queued' } },
+    ] };
+    const res = await call('GET', path, { token: serviceToken('accounts:read') });
+    expect(res).toEqual({ status: 200, cookies: [], body: { data: { firstAnalysisDone: false, marketplaces: [
+      { country: 'US', region: 'NA', primary: true, status: 'preparing', phase: 'orders', description: 'Pulling orders' },
+      { country: 'CA', region: 'NA', primary: false, status: 'queued', phase: null, description: null },
+    ] } } });
+  });
+
+  it('done once FirstAnalysisDone is set; the id is matched lowercased', async () => {
+    mockState.users[0].FirstAnalysisDone = true;
+    const res = await call('GET', `/internal/v1/accounts/${SF.toUpperCase()}/analysis`, { token: serviceToken('accounts:read') });
+    expect(res.body).toEqual({ data: { firstAnalysisDone: true, marketplaces: [] } });
+  });
+
+  it('the marketplace list failing still answers whether it is done', async () => {
+    mockState.checklist = new Error('redis down');
+    expect((await call('GET', path, { token: serviceToken('accounts:read') })).body).toEqual({ data: { firstAnalysisDone: false, marketplaces: [] } });
+  });
+
+  it('no SellerQI account yet is 404 ESF_NOT_PROVISIONED; a bad id is 400', async () => {
+    mockState.users = [];
+    expect(await call('GET', path, { token: serviceToken('accounts:read') })).toMatchObject({ status: 404, body: { error: 'ESF_NOT_PROVISIONED' } });
+    expect((await call('GET', '/internal/v1/accounts/not-a-uuid/analysis', { token: serviceToken('accounts:read') })).status).toBe(400);
+  });
+
+  it('needs eStore Factory\'s token with accounts:read', async () => {
+    expect((await call('GET', path)).status).toBe(401);
+    expect((await call('GET', path, { token: userToken(SF) })).status).toBe(401);
+    expect((await call('GET', path, { token: serviceToken('accounts:read', 'bidbison') })).status).toBe(401);
+    expect((await call('GET', path, { token: serviceToken('billing:write') })).status).toBe(403);
   });
 });
 
