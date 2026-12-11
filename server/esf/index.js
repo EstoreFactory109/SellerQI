@@ -46,6 +46,7 @@ const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
     router.use(express.urlencoded({ extended: true, limit: '50kb' }));
     router.use(originCheck);
     router.get('/health', (_req, res) => res.status(200).json({ ok: true }));
+    router.use('/auth', require('./routes/authRoutes.js'));
     router.use('/account', require('./routes/accountRoutes.js'));
     router.use('/billing', require('./routes/billingRoutes.js'));
     router.use('/oauth', require('./routes/oauthRoutes.js'));
@@ -81,9 +82,19 @@ const startWhenConnected = (runWorker) => {
     else
         mongoose.connection.once('connected', () => void run());
 };
+// A page visit on an old dashboard host moves to the dashboard with the same path. Only a browser GET for a page: API calls,
+// and the Stripe, Razorpay and Amazon notifications still sent there (webhooks do not follow redirects), are served as before.
+const NOT_PAGES = /^\/(app|api|internal|webhooks?)(\/|$)/;
+const legacyDashboardRedirect = (req, res, next) => {
+    if (!env.legacyDashboardHosts.includes(hostOf(req)) || !['GET', 'HEAD'].includes(req.method) || NOT_PAGES.test(req.path) || !req.accepts('html'))
+        return next();
+    res.redirect(301, `${env.dashboardUrl}${req.originalUrl}`);
+};
 const mountEsf = (app, options = {}) => {
     if (!env.portalHost)
         return false;
+    if (env.legacyDashboardHosts.length)
+        app.use(legacyDashboardRedirect);
     const router = buildRouter(options);
     app.use((req, res, next) => (hostOf(req) === env.portalHost ? router(req, res, next) : next()));
     if (options.background !== false)
@@ -92,4 +103,4 @@ const mountEsf = (app, options = {}) => {
     return true;
 };
 
-module.exports = { mountEsf, buildRouter, hostOf };
+module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect };

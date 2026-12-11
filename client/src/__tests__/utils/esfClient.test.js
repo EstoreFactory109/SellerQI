@@ -1,7 +1,7 @@
 /**
  * The common login and eStore Factory-billed Fix it purchases, in the browser.
- * Pinned: a live eStore Factory session signs in; an expired one is renewed once on eStore
- * Factory, then tried again; "being set up" and "signed out" come back as codes; the bank's
+ * Pinned: the session the eStore Factory sign-in set is found through the server; an expired one is
+ * renewed once, then asked again; the bank's
  * approval action is kept for its own success page only, and used once.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,6 @@ describe('common login', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv('VITE_ESF_URL', 'https://app.example.com/');
-    vi.stubEnv('VITE_ESF_API_URL', '');
     vi.stubEnv('VITE_BASE_URI', 'https://api.sqi.example.com');
   });
   afterEach(() => {
@@ -20,53 +19,45 @@ describe('common login', () => {
     vi.unstubAllGlobals();
   });
 
-  it('signs in with a live eStore Factory session', async () => {
-    const fetch = vi.fn().mockResolvedValue(json(200, { data: { firstName: 'Ada', loginSource: 'esf' } }));
+  it('finds the person the eStore Factory sign-in signed in, from the session cookies', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { data: { firstName: 'Ada', accessType: 'user' } }));
     vi.stubGlobal('fetch', fetch);
-    const { exchangeEsfSession, esfSignInUrl } = await import('../../utils/esfSession.js');
-    expect(await exchangeEsfSession()).toEqual({ ok: true, status: 200, user: { firstName: 'Ada', loginSource: 'esf' } });
-    expect(fetch).toHaveBeenCalledWith('https://api.sqi.example.com/app/esf-session', expect.objectContaining({ method: 'POST', credentials: 'include', body: '{}' }));
-    expect(esfSignInUrl()).toBe('https://app.example.com/sign-in/?service=sellerqi');
+    const { checkSharedSession, esfSignInUrl, esfSignUpUrl } = await import('../../utils/esfSession.js');
+    expect(await checkSharedSession()).toEqual({ ok: true, user: { firstName: 'Ada', accessType: 'user' } });
+    expect(fetch).toHaveBeenCalledWith('https://api.sqi.example.com/app/profile', expect.objectContaining({ credentials: 'include' }));
+    expect(esfSignInUrl()).toBe('https://app.example.com/sign-in/');
+    expect(esfSignUpUrl()).toBe('https://app.example.com/sign-up/');
   });
 
-  it('renews an expired eStore Factory session once, then tries again', async () => {
+  it('renews an expired session once, then asks again', async () => {
     const fetch = vi.fn()
-      .mockResolvedValueOnce(json(401, { data: { code: 'ESF_NO_SESSION' } }))
+      .mockResolvedValueOnce(json(401, {}))
       .mockResolvedValueOnce(json(200, {}))
       .mockResolvedValueOnce(json(200, { data: { firstName: 'Ada' } }));
     vi.stubGlobal('fetch', fetch);
-    const { exchangeEsfSession } = await import('../../utils/esfSession.js');
-    expect((await exchangeEsfSession()).ok).toBe(true);
-    expect(fetch.mock.calls[1][0]).toBe('https://app.example.com/auth/refresh');
+    const { checkSharedSession } = await import('../../utils/esfSession.js');
+    expect((await checkSharedSession()).ok).toBe(true);
+    expect(fetch.mock.calls[1][0]).toBe('https://api.sqi.example.com/app/refresh-token');
+    expect(fetch.mock.calls[1][1]).toEqual(expect.objectContaining({ method: 'POST', credentials: 'include' }));
   });
 
-  it('reports why it could not: being set up, signed out of SellerQI, not signed in there', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(404, { data: { code: 'ESF_NOT_PROVISIONED' } })));
+  it('reports nobody signed in when the session cannot be renewed, or the server cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json(401, {})).mockResolvedValueOnce(json(401, {})));
     let mod = await import('../../utils/esfSession.js');
-    expect((await mod.exchangeEsfSession()).code).toBe('ESF_NOT_PROVISIONED');
-
+    expect(await mod.checkSharedSession()).toEqual({ ok: false });
     vi.resetModules();
-    const fetch = vi.fn().mockResolvedValue(json(401, { data: { code: 'ESF_SIGNED_OUT' } }));
-    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     mod = await import('../../utils/esfSession.js');
-    expect((await mod.exchangeEsfSession()).code).toBe('ESF_SIGNED_OUT');
-    expect(fetch).toHaveBeenCalledTimes(1); // signed out: no renewal attempt
-
-    vi.resetModules();
-    vi.stubGlobal('fetch', vi.fn()
-      .mockResolvedValueOnce(json(401, { data: { code: 'ESF_NO_SESSION' } }))
-      .mockResolvedValueOnce(json(401, {})));
-    mod = await import('../../utils/esfSession.js');
-    expect((await mod.exchangeEsfSession({ explicit: true })).code).toBe('ESF_NO_SESSION');
+    expect(await mod.checkSharedSession()).toEqual({ ok: false });
   });
 
   it('is off without VITE_ESF_URL', async () => {
     vi.stubEnv('VITE_ESF_URL', '');
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    const { exchangeEsfSession, isEsfLoginEnabled } = await import('../../utils/esfSession.js');
+    const { checkSharedSession, isEsfLoginEnabled } = await import('../../utils/esfSession.js');
     expect(isEsfLoginEnabled()).toBe(false);
-    expect((await exchangeEsfSession()).code).toBe('ESF_DISABLED');
+    expect(await checkSharedSession()).toEqual({ ok: false });
     expect(fetch).not.toHaveBeenCalled();
   });
 });

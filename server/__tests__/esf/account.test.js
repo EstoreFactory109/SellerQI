@@ -3,7 +3,7 @@ process.env.APP_BIDBISON_URL = 'https://bb.example.com';
 process.env.APP_BIDBISON_SHARED_LOGIN = 'true';
 const assert = require('assert/strict');
 const { AppLaunchService } = require('../../esf/services/appLaunchService.js');
-const { AccountService } = require('../../esf/services/accountService.js');
+const { AccountService, passwordSchema, profileSchema } = require('../../esf/services/accountService.js');
 const user = (role) => ({ id: 'u1', email: 'a@b.co', firstName: 'Ada', lastName: 'Lovelace', role });
 const launcher = (role, accountStatus = 'ready') => new AppLaunchService({ findById: async () => user(role) }, undefined, { ensure: async () => accountStatus });
 describe('app launch (common login)', () => {
@@ -25,6 +25,17 @@ describe('app launch (common login)', () => {
     it('answers 501 for an app not on the common login yet, 404 for an unknown app', async () => {
         await assert.rejects(launcher('admin').launch('u1', 'refunzo', false), { statusCode: 501, code: 'APP_LOGIN_NOT_CONFIGURED' });
         await assert.rejects(launcher('admin').launch('u1', 'nope', false), { statusCode: 404 });
+    });
+});
+describe('account validation', () => {
+    it('requires a real name and phone', () => {
+        assert.ok(profileSchema.safeParse({ firstName: 'Ada', lastName: 'Lovelace', phone: '+1 555 010 2030' }).success);
+        assert.ok(!profileSchema.safeParse({ firstName: '<b>', lastName: 'x', phone: '1' }).success);
+        assert.ok(!profileSchema.safeParse({ firstName: 'A'.repeat(51), lastName: 'Lovelace', phone: '+1 555 010 2030' }).success);
+    });
+    it('enforces the new password rules', () => {
+        assert.ok(!passwordSchema.safeParse({ newPassword: 'short' }).success);
+        assert.ok(passwordSchema.safeParse({ currentPassword: 'x', newPassword: 'long-enough-1' }).success);
     });
 });
 describe('invoices', () => {

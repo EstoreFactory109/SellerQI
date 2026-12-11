@@ -172,6 +172,11 @@ const userSchema = new mongoose.Schema(
         type: String,
         default: null,
       },
+      // The Google account (its `sub`) this person signs in with on the eStore Factory pages. Null until they use Google there.
+      googleSub: {
+        type: String,
+        default: null,
+      },
       // Made an ESF client by buying a Fix it package (not by staff): dropped back to a
       // normal seller when their Fix it ends (Services/Stripe/FixItEsfClient.js).
       esfViaFixIt: {
@@ -474,6 +479,10 @@ userSchema.index(
 userSchema.index(
   { sfUserId: 1 },
   { unique: true, name: "sfUserId_1", partialFilterExpression: { sfUserId: { $type: "string" } } }
+);
+userSchema.index(
+  { googleSub: 1 },
+  { unique: true, name: "googleSub_1", partialFilterExpression: { googleSub: { $type: "string" } } }
 );
 userSchema.index({ packageType: 1 });
 userSchema.index({ subscriptionStatus: 1 });

@@ -4,4 +4,10 @@ process.env.ESF_CORS_ORIGINS = 'https://app.example.com';
 process.env.ESF_DASHBOARD_URL = 'https://dashboard.example.com';
 process.env.ESF_JWT_REFRESH_SECRET = 'b'.repeat(40);
 process.env.LOG_LEVEL = 'silent'; // keep test output clean
+// One signing key for the whole run (the common login cannot be issued without one).
+if (!process.env.JWT_SIGNING_KEY) {
+    const { generateKeyPairSync } = require('crypto');
+    process.env.JWT_SIGNING_KEY = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+    process.env.JWT_SIGNING_KID = 'test-kid';
+}
 require('../../esf/config/env.js').resetEnv();

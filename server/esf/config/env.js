@@ -56,14 +56,29 @@ const load = () => {
         portalHost: (process.env.ESF_PORTAL_HOST || '').trim().toLowerCase(),
         dashboardUrl,
         // Where a super admin's "Open my dashboard" goes.
-        dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/admin/dashboard`),
+        dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
         signInUrl: `${portalOrigin}/sign-in/`,
         signInRedirect: process.env.ESF_SIGN_IN_REDIRECT || `${portalOrigin}/sign-in/?session=expired`,
         marketingSiteUrl,
+        // Old dashboard hosts (e.g. members.sellerqi.com): page visits there move to the dashboard, same path.
+        legacyDashboardHosts: (process.env.ESF_LEGACY_DASHBOARD_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
         corsOrigins: [...new Set([portalOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
         // The shared parent domain (.estorefactory.com) every product's cookie is set on. Production only.
         cookieDomain: process.env.COOKIE_DOMAIN || '',
         cookieSameSite: (sameSite === 'none' || sameSite === 'strict' ? sameSite : 'lax'),
+        // Google sign-in on the eStore Factory pages (server-side flow: needs the client secret, and this redirect URI registered
+        // in the Google Cloud console). Defaults to SellerQI's Google client.
+        googleClientId: process.env.ESF_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
+        googleClientSecret: process.env.ESF_GOOGLE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '',
+        googleRedirectUri: process.env.ESF_GOOGLE_REDIRECT_URI || `${portalOrigin}/auth/google/callback`,
+        googleAuthFailureRedirect: `${portalOrigin}/sign-up/?google=failed`,
+        mail: {
+            smtpHost: process.env.SES_SMTP_HOST || 'email-smtp.us-west-2.amazonaws.com',
+            smtpUser: process.env.ADMIN_USERNAME || '',
+            smtpPassword: process.env.APP_PASSWORD || '',
+            from: process.env.ESF_FROM_EMAIL || 'eStore Factory <no-reply@estorefactory.com>',
+            replyTo: process.env.ESF_REPLY_TO || 'support@estorefactory.com'
+        },
         // RS256 keys that sign the common login and every service token. Create with: npm run esf:keys
         signing: {
             privateKey: pem(process.env.JWT_SIGNING_KEY),

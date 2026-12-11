@@ -2,6 +2,10 @@
 // silently signs the user out. Matches the refresh token's 90-day TTL.
 const AUTH_COOKIE_MAX_AGE = 90 * 24 * 60 * 60 * 1000;
 
+// COOKIE_DOMAIN (e.g. `.estorefactory.com`): set every auth cookie on the shared parent domain, so a sign-in on
+// app.estorefactory.com also signs the dashboard (dashboard.estorefactory.com) in. Unset = host-only cookies, as before.
+const sharedDomain = () => (process.env.COOKIE_DOMAIN ? { domain: process.env.COOKIE_DOMAIN } : {});
+
 /**
  * Determine if we're running in a secure (HTTPS) environment
  * Checks environment variables and defaults appropriately
@@ -32,7 +36,8 @@ const getCookieOptions = (req = null) => {
   return {
     httpOnly: true,
     secure: isSecure,
-    sameSite: isSecure ? "None" : "Lax" // "None" requires secure=true, use "Lax" for HTTP
+    sameSite: isSecure ? "None" : "Lax", // "None" requires secure=true, use "Lax" for HTTP
+    ...sharedDomain()
   };
 };
 
@@ -44,7 +49,8 @@ const getHttpCookieOptions = () => ({
   httpOnly: true,
   secure: false,
   sameSite: "Lax",
-  maxAge: AUTH_COOKIE_MAX_AGE
+  maxAge: AUTH_COOKIE_MAX_AGE,
+  ...sharedDomain()
 });
 
 /**
@@ -59,7 +65,8 @@ const getHttpsCookieOptions = () => {
     httpOnly: true,
     secure: isSecure,
     sameSite: isSecure ? "None" : "Lax",
-    maxAge: AUTH_COOKIE_MAX_AGE
+    maxAge: AUTH_COOKIE_MAX_AGE,
+    ...sharedDomain()
   };
 };
 
