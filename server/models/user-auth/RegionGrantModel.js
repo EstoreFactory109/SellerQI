@@ -23,6 +23,7 @@ const adsProfileSchema = new mongoose.Schema({
     name: String,
     type: String,            // seller | vendor | agency
     sellerId: String,        // the Selling Partner ID the profile belongs to (Amazon's accountInfo.id)
+    timezone: String,        // the profile's timezone (BidBison schedules bids in it)
 }, { _id: false });
 
 const regionGrantSchema = new mongoose.Schema({

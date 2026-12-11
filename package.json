@@ -9,6 +9,10 @@
     "start": "node server/index.js",
     "worker": "node server/Services/BackgroundJobs/worker.js",
     "integration-worker": "node server/Services/BackgroundJobs/integrationWorker.js",
+    "esf:worker": "node server/esf/workers/index.js",
+    "esf:keys": "node server/esf/scripts/generateKeys.js",
+    "esf:indexes": "node server/esf/scripts/ensureIndexes.js",
+    "esf:create-client": "node server/esf/scripts/createServiceClient.js",
     "alerts:test-user": "node server/scripts/runAlertsWorkerForUser.js",
     "finance:export": "node server/scripts/exportFinanceApiResponse.js",
     "test": "npm run test:server && npm run test:client",
@@ -59,14 +63,17 @@
     "razorpay": "^2.9.6",
     "redis": "^5.5.6",
     "stripe": "^18.3.0",
+    "stripe-esf": "npm:stripe@^23.3.0",
     "twilio": "^5.10.0",
     "uuid": "^11.1.0",
-    "xml2js": "^0.6.2"
+    "xml2js": "^0.6.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "husky": "^9.1.7",
-    "jest": "^30.2.0"
+    "jest": "^30.2.0",
+    "mongodb-memory-server": "^10.4.3"
   },
   "overrides": {
     "minimatch": "^10.2.1",

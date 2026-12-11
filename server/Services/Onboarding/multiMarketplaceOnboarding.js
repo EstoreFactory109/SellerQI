@@ -211,6 +211,7 @@ const connectAds = async ({ userId, region, authCode }) => {
         name: p.accountInfo?.name || null,
         type: p.accountInfo?.type || null,
         sellerId: p.accountInfo?.id ? String(p.accountInfo.id) : null,
+        timezone: p.timezone || null,
     }));
 
     await RegionGrant.updateOne(
