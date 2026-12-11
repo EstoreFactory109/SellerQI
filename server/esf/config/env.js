@@ -40,8 +40,11 @@ const appConfig = (id) => {
 const BIDBISON_TIERS = ['starter', 'growth', 'scale', 'unlimited'];
 const load = () => {
     const nodeEnv = process.env.NODE_ENV || 'development';
-    // Where the eStore Factory pages and their API are served (this backend, on its own host).
+    // Where eStore Factory's API is served: this backend, on its own host (api.estorefactory.com).
     const portalOrigin = originOf(process.env.ESF_PORTAL_ORIGIN || `http://localhost:${process.env.PORT || 3000}`);
+    // Where the eStore Factory pages are: a separate static site (Netlify, app.estorefactory.com; repo estorefactory-site).
+    // Every redirect to a page (sign-in, onboarding, plans, card page) goes here. Unset = the pages' local dev server.
+    const pagesOrigin = originOf(process.env.ESF_PAGES_ORIGIN || 'http://localhost:5500');
     // SellerQI's React app: where "Open my dashboard" and every sign-in lead.
     const dashboardUrl = trimSlash(process.env.ESF_DASHBOARD_URL || process.env.CLIENT_BASE_URL || 'http://localhost:5173');
     const apps = { bidbison: appConfig('bidbison'), refunzo: appConfig('refunzo') };
@@ -52,13 +55,14 @@ const load = () => {
     return {
         nodeEnv,
         portalOrigin,
-        // Host name the pages are served on (app.estorefactory.com). Unset = the eStore Factory part is switched off.
+        pagesOrigin,
+        // Host name eStore Factory's API answers on (api.estorefactory.com). Unset = the eStore Factory part is switched off.
         portalHost: (process.env.ESF_PORTAL_HOST || '').trim().toLowerCase(),
         dashboardUrl,
         // Where a super admin's "Open my dashboard" goes.
         dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
-        signInUrl: `${portalOrigin}/sign-in/`,
-        signInRedirect: process.env.ESF_SIGN_IN_REDIRECT || `${portalOrigin}/sign-in/?session=expired`,
+        signInUrl: `${pagesOrigin}/sign-in/`,
+        signInRedirect: process.env.ESF_SIGN_IN_REDIRECT || `${pagesOrigin}/sign-in/?session=expired`,
         marketingSiteUrl,
         // Connecting Amazon from the eStore Factory pages. Amazon sends the seller back to redirectUri, which must be listed
         // in the SP-API app and the Login with Amazon (Ads) security profile. The code exchange uses SellerQI's credentials.
@@ -68,11 +72,12 @@ const load = () => {
             adsClientId: process.env.AMAZON_ADS_CLIENT_ID || '',
             redirectUri: process.env.ESF_AMAZON_REDIRECT_URI || `${portalOrigin}/onboarding/oauth/callback`
         },
-        onboardingSuccessRedirect: `${portalOrigin}/connect-accounts/`,
-        onboardingFailureRedirect: `${portalOrigin}/connect-accounts/?error=oauth`,
+        onboardingSuccessRedirect: `${pagesOrigin}/connect-accounts/`,
+        onboardingFailureRedirect: `${pagesOrigin}/connect-accounts/?error=oauth`,
         // Old dashboard hosts (e.g. members.sellerqi.com): page visits there move to the dashboard, same path.
         legacyDashboardHosts: (process.env.ESF_LEGACY_DASHBOARD_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
-        corsOrigins: [...new Set([portalOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
+        // The pages call the API from their own origin, with the cookies (credentials), so that origin must be allowed.
+        corsOrigins: [...new Set([pagesOrigin, portalOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
         // The shared parent domain (.estorefactory.com) every product's cookie is set on. Production only.
         cookieDomain: process.env.COOKIE_DOMAIN || '',
         cookieSameSite: (sameSite === 'none' || sameSite === 'strict' ? sameSite : 'lax'),
@@ -81,7 +86,7 @@ const load = () => {
         googleClientId: process.env.ESF_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
         googleClientSecret: process.env.ESF_GOOGLE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '',
         googleRedirectUri: process.env.ESF_GOOGLE_REDIRECT_URI || `${portalOrigin}/auth/google/callback`,
-        googleAuthFailureRedirect: `${portalOrigin}/sign-up/?google=failed`,
+        googleAuthFailureRedirect: `${pagesOrigin}/sign-up/?google=failed`,
         mail: {
             smtpHost: process.env.SES_SMTP_HOST || 'email-smtp.us-west-2.amazonaws.com',
             smtpUser: process.env.ADMIN_USERNAME || '',

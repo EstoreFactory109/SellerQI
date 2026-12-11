@@ -11,7 +11,7 @@ const gateway = env.billing.stripeSecretKey ? new StripeSdkGateway(env.billing.s
 const sellerqiBilling = new SellerqiBillingService({ gateway, publishableKey: env.billing.stripePublishableKey || null });
 // Refunzo's monthly commission: usage reported over the internal API, invoiced and charged by the worker (pnpm dev:worker).
 const refunzoBilling = new RefunzoBillingService({ gateway, rate: env.billing.refunzo.commissionRate, noticeDays: env.billing.refunzo.noticeDays });
-const billingService = new BillingService({ prices: env.billing.bidbison.prices, collectCard: env.billing.bidbison.collectCard, clientOrigin: env.portalOrigin, publishableKey: env.billing.stripePublishableKey }, gateway, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, [sellerqiBilling, refunzoBilling], 
+const billingService = new BillingService({ prices: env.billing.bidbison.prices, collectCard: env.billing.bidbison.collectCard, clientOrigin: env.pagesOrigin, publishableKey: env.billing.stripePublishableKey }, gateway, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, [sellerqiBilling, refunzoBilling], 
 // Asks BidBison whether the person still pays it directly before starting a plan (skipped while APP_BIDBISON_INTERNAL_URL is unset).
 bidbisonSelfServeChecker({ internalUrl: () => env.apps.bidbison.internalUrl, mintToken: (app, scopes) => serviceTokens().mintAppToken(app, scopes) }));
 

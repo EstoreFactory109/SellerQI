@@ -12,7 +12,8 @@ const billing = () => require('../../esf/billing/billingInstance.js').sellerqiBi
 
 /** eStore Factory is mounted on this backend (its host is set). */
 const canCallEsf = () => Boolean(esf().portalHost);
-const baseUrl = () => esf().portalOrigin;
+// Where the eStore Factory pages are (the card page links here).
+const baseUrl = () => esf().pagesOrigin;
 
 const withoutPerson = (body = {}) => {
     const { sfUserId: _drop, ...rest } = body;

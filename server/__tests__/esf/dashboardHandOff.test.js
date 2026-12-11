@@ -56,7 +56,7 @@ describe('the dashboard hand-off', () => {
         await controller.signOut({ cookies: { esf_rt: 'rt-1' } }, res);
         assert.deepEqual(mockSeen.revoked, ['rt-1']);
         assert.equal(mockSeen.ended, 1);
-        assert.equal(res.url, '/sign-in/');
+        assert.equal(res.url, 'http://localhost:5500/sign-in/');
         assert.ok(res.cleared.includes('esf_at') && res.cleared.includes('esf_rt'));
     });
 });

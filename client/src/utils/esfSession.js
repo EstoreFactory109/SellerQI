@@ -1,22 +1,25 @@
 /**
- * The common login (eStore Factory). People sign up and sign in on eStore Factory's pages, which are
- * served by this same backend on the shared parent domain. Signing in there also sets SellerQI's own
- * session cookies on that domain, so the dashboard only has to ask the server who is signed in.
+ * The common login (eStore Factory). People sign up and sign in on eStore Factory's pages (a separate
+ * site, app.estorefactory.com), whose API is this same backend on its own host (api.estorefactory.com).
+ * Signing in there also sets SellerQI's own session cookies on the shared parent domain, so the dashboard
+ * only has to ask the server who is signed in.
  * Switched on by VITE_ESF_URL; unset = SellerQI's own sign-in and sign-up pages, as before.
  *
- *   VITE_ESF_URL   the eStore Factory pages (its /sign-in/ and /sign-up/)
+ *   VITE_ESF_URL       the eStore Factory pages (its /sign-in/ and /sign-up/)
+ *   VITE_ESF_API_URL   eStore Factory's API (the hand-off and sign-out); default VITE_ESF_URL
  */
 const trim = (value) => String(value || '').trim().replace(/\/+$/, '');
 export const ESF_URL = trim(import.meta.env.VITE_ESF_URL);
+const ESF_API_URL = () => trim(import.meta.env.VITE_ESF_API_URL) || ESF_URL;
 
 export const isEsfLoginEnabled = () => Boolean(ESF_URL);
 
 export const esfSignInUrl = () => `${ESF_URL}/sign-in/`;
 export const esfSignUpUrl = () => `${ESF_URL}/sign-up/`;
 /** Back in with the eStore Factory session: it starts a new SellerQI session, or asks the person to sign in. */
-export const esfHandOffUrl = () => `${ESF_URL}/auth/dashboard`;
+export const esfHandOffUrl = () => `${ESF_API_URL()}/auth/dashboard`;
 /** Ends the eStore Factory session too, then its sign-in page. */
-export const esfSignOutUrl = () => `${ESF_URL}/auth/sign-out`;
+export const esfSignOutUrl = () => `${ESF_API_URL()}/auth/sign-out`;
 
 const api = (path) => `${trim(import.meta.env.VITE_BASE_URI)}${path}`;
 

@@ -73,10 +73,12 @@ describe('hosting', () => {
     });
 });
 
-describe('the eStore Factory pages', () => {
+describe('the API host (the pages are a separate site)', () => {
     let server;
     beforeAll(async () => {
-        process.env.ESF_PORTAL_HOST = 'app.example.com';
+        process.env.ESF_PORTAL_HOST = 'api.example.com';
+        process.env.ESF_PORTAL_ORIGIN = 'https://api.example.com';
+        process.env.ESF_PAGES_ORIGIN = 'https://app.example.com';
         resetEnv();
         const app = express();
         const { mountEsf } = require('../../esf/index.js');
@@ -86,105 +88,65 @@ describe('the eStore Factory pages', () => {
     });
     afterAll(async () => {
         delete process.env.ESF_PORTAL_HOST;
+        process.env.ESF_PORTAL_ORIGIN = 'http://localhost:3000';
+        process.env.ESF_PAGES_ORIGIN = 'http://localhost:5500';
         resetEnv();
         await new Promise((resolve) => server.close(resolve));
     });
-    it('are served on the eStore Factory host, after the API, with the API on the same site', async () => {
-        const signIn = await request(server, { host: 'app.example.com', path: '/sign-in/' });
-        assert.equal(signIn.status, 200);
-        assert.match(signIn.body, /<title>[^<]*eStore Factory/);
-        assert.equal((await request(server, { host: 'app.example.com', path: '/' })).location, '/sign-in/');
-        assert.equal((await request(server, { host: 'app.example.com', path: '/sign-in' })).status, 301);
-        const config = await request(server, { host: 'app.example.com', path: '/assets/js/config.js', accept: '*/*' });
-        assert.match(config.body, /apiBase: ''/);
-        // A page folder that shares its name with an API path still serves the page; the API answers its own paths.
-        assert.match((await request(server, { host: 'app.example.com', path: '/account/' })).body, /<html/i);
-        assert.equal((await request(server, { host: 'app.example.com', path: '/account/billing', accept: 'application/json' })).status, 401);
+    const raw = (path, headers = {}) => new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port: server.address().port, path, headers: { Host: 'api.example.com', ...headers } }, (res) => {
+            let body = '';
+            res.on('data', (c) => { body += c; });
+            res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+        });
+        req.on('error', reject);
+        req.end();
     });
-    it('never reach another host, and nothing outside the pages folder is served', async () => {
-        assert.equal((await request(server, { host: 'dashboard.example.com', path: '/sign-in/' })).body, 'sellerqi');
-        assert.equal((await request(server, { host: 'app.example.com', path: '/../server/package.json' })).status, 404);
-        assert.equal((await request(server, { host: 'app.example.com', path: '/%2e%2e/server/package.json' })).status, 404);
+    it('sends a visitor of its root to the sign-in page on the pages site', async () => {
+        const res = await raw('/');
+        assert.equal(res.status, 302);
+        assert.equal(res.headers.location, 'https://app.example.com/sign-in/');
     });
-});
-
-describe('search engines', () => {
-    const fs = require('fs');
-    const path = require('path');
-    const { ESF_WEB, PUBLIC_PAGES } = require('../../esf/index.js');
-    const head = (page) => fs.readFileSync(path.join(ESF_WEB, page, 'index.html'), 'utf8').split('</head>')[0];
-    const pageDirs = (dir = ESF_WEB, base = '') => fs.readdirSync(dir, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && d.name !== 'assets')
-        .flatMap((d) => {
-            const rel = `${base}/${d.name}`;
-            const own = fs.existsSync(path.join(dir, d.name, 'index.html')) ? [`${rel}/`] : [];
-            return [...own, ...pageDirs(path.join(dir, d.name), rel)];
-        });
-
-    it('may list the public pages, each with a description, a canonical address and share tags', () => {
-        for (const page of PUBLIC_PAGES) {
-            const h = head(page);
-            assert.match(h, /<meta name="robots" content="index, follow">/, page);
-            assert.match(h, /<meta name="description" content="[^"]{50,160}">/, page);
-            assert.ok(h.includes(`<link rel="canonical" href="https://app.estorefactory.com${page}">`), page);
-            assert.match(h, /<meta property="og:title" content="[^"]+">/, page);
-            assert.match(h, /<meta property="og:description" content="[^"]+">/, page);
-            assert.ok(h.includes(`<meta property="og:url" content="https://app.estorefactory.com${page}">`), page);
-            assert.match(h, /<meta name="twitter:card" content="summary">/, page);
-            assert.equal((h.match(/<title>/g) || []).length, 1, page);
-        }
+    it('serves no pages, and asks search engines to list nothing', async () => {
+        assert.equal((await raw('/sign-in/')).status, 404);
+        assert.equal((await raw('/assets/js/config.js')).status, 404);
+        const robots = await raw('/robots.txt');
+        assert.equal(robots.body, 'User-agent: *\nDisallow: /\n');
+        assert.equal((await raw('/health')).headers['x-robots-tag'], 'noindex, nofollow');
     });
-    it('keeps every other page out of search', () => {
-        const others = pageDirs().filter((p) => !PUBLIC_PAGES.includes(p));
-        assert.ok(others.length >= 8, `found ${others.join(', ')}`);
-        for (const page of others)
-            assert.match(head(page), /<meta name="robots" content="noindex, nofollow">/, page);
+    it('lets the pages site call it with the cookies (CORS with credentials)', async () => {
+        const res = await raw('/auth/me', { Origin: 'https://app.example.com' });
+        assert.equal(res.headers['access-control-allow-origin'], 'https://app.example.com');
+        assert.equal(res.headers['access-control-allow-credentials'], 'true');
+        const other = await raw('/auth/me', { Origin: 'https://evil.example.net' });
+        assert.equal(other.headers['access-control-allow-origin'], undefined);
     });
-
-    describe('robots.txt and sitemap.xml', () => {
-        let server;
-        const start = async (nodeEnv) => {
-            process.env.NODE_ENV = nodeEnv;
-            process.env.ESF_PORTAL_HOST = 'app.example.com';
-            process.env.ESF_PORTAL_ORIGIN = 'https://app.example.com';
-            resetEnv();
-            const app = express();
-            require('../../esf/index.js').mountEsf(app, { background: false });
-            app.use((req, res) => res.status(200).send('sellerqi'));
-            server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
-        };
-        const nodeEnv = process.env.NODE_ENV;
-        afterEach(async () => {
-            process.env.NODE_ENV = nodeEnv;
-            delete process.env.ESF_PORTAL_HOST;
-            delete process.env.ESF_PORTAL_ORIGIN;
-            resetEnv();
-            await new Promise((resolve) => server.close(resolve));
+    it('accepts a post from the pages site and refuses one from another site', async () => {
+        const post = (origin) => new Promise((resolve, reject) => {
+            const body = JSON.stringify({ email: 'nobody@example.com', password: 'x' });
+            const req = http.request({ host: '127.0.0.1', port: server.address().port, path: '/auth/no-such-step', method: 'POST',
+                headers: { Host: 'api.example.com', Origin: origin, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, (res) => {
+                let text = '';
+                res.on('data', (c) => { text += c; });
+                res.on('end', () => resolve({ status: res.statusCode, body: text }));
+            });
+            req.on('error', reject);
+            req.end(body);
         });
-
-        it('in production: lists only the public pages and points to the sitemap', async () => {
-            await start('production');
-            const robots = await request(server, { host: 'app.example.com', path: '/robots.txt', accept: 'text/plain' });
-            assert.equal(robots.status, 200);
-            assert.match(robots.body, /^User-agent: \*$/m);
-            assert.match(robots.body, /^Allow: \/sign-up\/$/m);
-            assert.match(robots.body, /^Allow: \/sign-in\/$/m);
-            assert.match(robots.body, /^Allow: \/forgot-password\/$/m);
-            assert.match(robots.body, /^Disallow: \/$/m);
-            assert.match(robots.body, /^Sitemap: https:\/\/app\.example\.com\/sitemap\.xml$/m);
-            const sitemap = await request(server, { host: 'app.example.com', path: '/sitemap.xml', accept: 'application/xml' });
-            assert.equal(sitemap.status, 200);
-            assert.deepEqual([...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
-                PUBLIC_PAGES.map((p) => `https://app.example.com${p}`));
-        });
-        it('anywhere else: asks search engines to list nothing', async () => {
-            await start('test');
-            const robots = await request(server, { host: 'app.example.com', path: '/robots.txt', accept: 'text/plain' });
-            assert.equal(robots.body, 'User-agent: *\nDisallow: /\n');
-        });
-        it('only on the eStore Factory host', async () => {
-            await start('production');
-            assert.equal((await request(server, { host: 'dashboard.example.com', path: '/robots.txt' })).body, 'sellerqi');
-        });
+        const blocked = await post('https://evil.example.net');
+        assert.equal(blocked.status, 403);
+        assert.match(blocked.body, /ORIGIN_NOT_ALLOWED/);
+        // The origin check runs before any route, so a path with no handler shows it: allowed = 404, blocked = 403.
+        assert.equal((await post('https://app.example.com')).status, 404);
+    });
+    it('sends every page redirect to the pages site', () => {
+        const { env } = require('../../esf/config/env.js');
+        assert.equal(env.signInUrl, 'https://app.example.com/sign-in/');
+        assert.equal(env.signInRedirect, 'https://app.example.com/sign-in/?session=expired');
+        assert.equal(env.onboardingSuccessRedirect, 'https://app.example.com/connect-accounts/');
+        assert.equal(env.googleAuthFailureRedirect, 'https://app.example.com/sign-up/?google=failed');
+        // Amazon and Google come back to the API, which then moves the browser on to a page.
+        assert.equal(env.amazon.redirectUri, 'https://api.example.com/onboarding/oauth/callback');
+        assert.equal(env.googleRedirectUri, 'https://api.example.com/auth/google/callback');
     });
 });

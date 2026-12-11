@@ -68,7 +68,7 @@ class AuthController {
                 await startSellerqiSession(res, result.user);
                 // Session cookies are already set; never put tokens in the URL (history, logs, extensions).
                 // Resume where the seller stopped (or the dashboard once set up).
-                res.redirect(new URL(await landingPath(result.user.id), env.portalOrigin).toString());
+                res.redirect(new URL(await landingPath(result.user.id), env.pagesOrigin).toString());
             }
             catch (err) {
                 if (err instanceof HttpError)
@@ -89,7 +89,7 @@ class AuthController {
             }
             await startSellerqiSession(res, user);
             const next = user.role === 'admin' ? env.dashboardAdminUrl : await landingPath(user.id);
-            res.redirect(new URL(next, env.portalOrigin).toString());
+            res.redirect(new URL(next, env.pagesOrigin).toString());
         };
         this.refresh = async (req, res) => {
             const result = await auth.refresh(readRefreshToken(req), metaFrom(req));
@@ -114,7 +114,7 @@ class AuthController {
             await auth.logout(readRefreshToken(req)).catch((error) => logger.error('Could not end the eStore Factory session', error));
             clearSessionCookies(res);
             await endSellerqiSession(req, res);
-            res.redirect('/sign-in/');
+            res.redirect(env.signInUrl);
         };
         this.me = async (req, res) => {
             if (!req.userId) {

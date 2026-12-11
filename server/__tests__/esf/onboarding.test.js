@@ -93,10 +93,10 @@ describe('onboarding on SellerQI', () => {
         const consent = await service.startSpApi(sfUserId, { region: 'NA', country: 'US' });
         assert.ok(consent.startsWith('https://sellercentral.amazon.com/apps/authorize/consent?'));
         const q = query(consent);
-        assert.deepEqual([q.application_id, q.redirect_uri], ['amzn1.sp.solution.test', 'http://localhost:5500/onboarding/oauth/callback']);
+        assert.deepEqual([q.application_id, q.redirect_uri], ['amzn1.sp.solution.test', 'http://localhost:3000/onboarding/oauth/callback']);
         const done = await service.handleOAuthCallback({ userId: sfUserId, state: q.state, code: 'sp-code', kind: 'spapi', sellingPartnerId: 'A1SELLER' });
         assert.deepEqual(done, { kind: 'spapi', region: 'NA', country: 'US' });
-        assert.equal(sellerqi.calls.connect[0].redirectUri, 'http://localhost:5500/onboarding/oauth/callback');
+        assert.equal(sellerqi.calls.connect[0].redirectUri, 'http://localhost:3000/onboarding/oauth/callback');
         const seller = await Seller.findOne({ User: sqiId }).select('+sellerAccount.spiRefreshToken').lean();
         assert.deepEqual(seller.sellerAccount.map((a) => a.country).sort(), ['CA', 'US']);
         list = await service.checklist(sfUserId);

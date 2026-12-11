@@ -4,7 +4,6 @@
 // mountEsf(app) is called first thing in server/api/app.js. Everything here answers only on the portal host (ESF_PORTAL_HOST,
 // e.g. app.estorefactory.com); every other host falls straight through to SellerQI as before. With ESF_PORTAL_HOST unset
 // nothing is mounted at all.
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -39,8 +38,11 @@ const securityHeaders = (formAction = []) => helmet({
 // The router for the portal host. `parts` are added by the later pieces (sign-in, onboarding, pages); each is
 // { path, router } mounted after the shared middleware.
 const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
+    // `pages`: what the API host answers besides the API (its root redirect, robots.txt).
     const router = express.Router();
     router.use(requestLogger);
+    if (pages)
+        router.use(pages);
     router.use(securityHeaders([...AMAZON_CONSENT_ORIGINS, ...formAction]));
     // Same-origin for the pages; BidBison's and Refunzo's origins call /auth/refresh and /auth/logout with credentials.
     router.use(cors({ origin: env.corsOrigins, credentials: true, exposedHeaders: ['X-Request-Id'] }));
@@ -60,8 +62,6 @@ const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
     router.get('/.well-known/jwks.json', require('./routes/oauthRoutes.js').jwksHandler);
     for (const part of parts)
         router.use(part.path, part.router);
-    if (pages)
-        router.use(pages);
     router.use((_req, res) => {
         res.locals.logReason = 'no route matches this path';
         const requestId = currentRequestId();
@@ -96,43 +96,22 @@ const legacyDashboardRedirect = (req, res, next) => {
         return next();
     res.redirect(301, `${env.dashboardUrl}${req.originalUrl}`);
 };
-// The eStore Factory pages (sign-up to the services page, billing, profile): plain HTML in esf-web/, served on the portal host
-// after the API routes. Pages are revalidated on every visit so a release shows at once; assets are cached for an hour.
-const ESF_WEB = path.resolve(__dirname, '../../esf-web');
-// The only pages search engines may list. Everything else (OTP, onboarding, services, billing, profile) is private and
-// carries noindex in its own head.
-const PUBLIC_PAGES = ['/sign-up/', '/sign-in/', '/forgot-password/'];
-const robotsTxt = () => {
-    // Outside production (staging, a laptop) nothing may be listed, so a test site never shows up in search.
-    if (!isProduction())
-        return 'User-agent: *\nDisallow: /\n';
-    return ['User-agent: *', ...PUBLIC_PAGES.map((p) => `Allow: ${p}`), 'Disallow: /', '',
-        `Sitemap: ${env.portalOrigin}/sitemap.xml`, ''].join('\n');
-};
-const sitemapXml = () => ['<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...PUBLIC_PAGES.map((p) => `  <url><loc>${env.portalOrigin}${p}</loc></url>`),
-    '</urlset>', ''].join('\n');
-const pagesRouter = (root = ESF_WEB) => {
-    const pages = express.Router();
-    pages.get('/', (_req, res) => res.redirect(302, '/sign-in/'));
-    pages.get('/robots.txt', (_req, res) => res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(robotsTxt()));
-    pages.get('/sitemap.xml', (_req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml()));
-    pages.use(express.static(root, {
-        index: 'index.html',
-        redirect: true,
-        dotfiles: 'ignore',
-        maxAge: isProduction() ? '1h' : 0,
-        setHeaders: (res, file) => { if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); }
-    }));
-    return pages;
+// The API host is not a website: its root sends a visitor to the sign-in page (on the pages site), and search engines are
+// asked not to list anything here. The pages themselves, with their own robots.txt and sitemap, are the estorefactory-site
+// repository, deployed on Netlify (ESF_PAGES_ORIGIN).
+const apiHostBasics = () => {
+    const basics = express.Router();
+    basics.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
+    basics.get('/', (_req, res) => res.redirect(302, env.signInUrl));
+    basics.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
+    return basics;
 };
 const mountEsf = (app, options = {}) => {
     if (!env.portalHost)
         return false;
     if (env.legacyDashboardHosts.length)
         app.use(legacyDashboardRedirect);
-    const router = buildRouter({ pages: pagesRouter(), ...options });
+    const router = buildRouter({ pages: apiHostBasics(), ...options });
     app.use((req, res, next) => (hostOf(req) === env.portalHost ? router(req, res, next) : next()));
     if (options.background !== false)
         startWhenConnected(process.env.ESF_RUN_WORKER !== 'false');
@@ -140,4 +119,4 @@ const mountEsf = (app, options = {}) => {
     return true;
 };
 
-module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect, pagesRouter, robotsTxt, sitemapXml, PUBLIC_PAGES, ESF_WEB };
+module.exports = { mountEsf, buildRouter, hostOf, legacyDashboardRedirect };

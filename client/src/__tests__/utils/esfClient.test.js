@@ -62,6 +62,19 @@ describe('common login', () => {
     expect(signedOutDestination({ cookie: '', storage, now: 100_000 })).toBe('https://app.example.com/auth/dashboard');
   });
 
+  it('sends the hand-off and sign-out to the API when the pages are a separate site', async () => {
+    vi.stubEnv('VITE_ESF_API_URL', 'https://api.example.com/');
+    const { signedOutDestination, esfSignInUrl, esfHandOffUrl, esfSignOutUrl } = await import('../../utils/esfSession.js');
+    expect(esfSignInUrl()).toBe('https://app.example.com/sign-in/');
+    expect(esfHandOffUrl()).toBe('https://api.example.com/auth/dashboard');
+    expect(esfSignOutUrl()).toBe('https://api.example.com/auth/sign-out');
+    const store = new Map();
+    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+    expect(signedOutDestination({ cookie: 'sqi_signed_out=1', storage, now: 1000 })).toBe('https://api.example.com/auth/sign-out');
+    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://api.example.com/auth/dashboard');
+    expect(signedOutDestination({ cookie: '', storage, now: 2000 })).toBe('https://app.example.com/sign-in/');
+  });
+
   it('is off without VITE_ESF_URL', async () => {
     vi.stubEnv('VITE_ESF_URL', '');
     const fetch = vi.fn();
