@@ -25,11 +25,10 @@ const { sellerqiFixItDelivery } = require('../../esf/workers/sellerqiFixItDelive
 describe('the Tasks page reaches eStore Factory billing in-process', () => {
     let bridge;
     beforeAll(() => {
-        process.env.ESF_PORTAL_HOST = 'app.example.com';
         resetEnv();
         bridge = require('../../Services/Esf/EsfBillingInProcess.js');
     });
-    afterAll(() => { delete process.env.ESF_PORTAL_HOST; resetEnv(); });
+    afterAll(() => { resetEnv(); });
     beforeEach(() => { mockBilling.calls = []; mockBilling.answer = { ok: true }; });
 
     it('routes each call to the billing service, for the person named, without passing the person on in the body', async () => {

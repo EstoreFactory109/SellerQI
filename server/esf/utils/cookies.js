@@ -11,7 +11,8 @@ const accessCookieOptions = () => ({
 // The refresh token never leaves this host: no Domain attribute, so app subdomains never receive it.
 // Path '/' (not '/auth') so browser-navigation routes such as the Amazon OAuth callback can silently renew an expired access token.
 const refreshCookieOptions = () => ({
-    httpOnly: true, secure: secure(), sameSite: env.cookieSameSite, maxAge: REFRESH_TOKEN_MAX_AGE_MS, path: '/'
+    // This backend only (no Domain), and only its eStore Factory routes: SellerQI's own requests never carry it.
+    httpOnly: true, secure: secure(), sameSite: env.cookieSameSite, maxAge: REFRESH_TOKEN_MAX_AGE_MS, path: env.apiPath
 });
 // The cookies as they were set before the common login (both on COOKIE_DOMAIN), so they can be read once and removed.
 const legacyOptions = (path = '/') => ({ httpOnly: true, secure: secure(), sameSite: env.cookieSameSite, ...sharedDomain(), path });
@@ -42,7 +43,7 @@ const googleCookieOptions = () => ({
     secure: isProduction(),
     sameSite: 'lax',
     maxAge: 10 * 60 * 1000,
-    path: '/auth/google',
+    path: `${env.apiPath}/auth/google`,
     ...(isProduction() && env.cookieDomain ? { domain: env.cookieDomain } : {})
 });
 const setGoogleOAuthCookies = (res, state, phone) => {

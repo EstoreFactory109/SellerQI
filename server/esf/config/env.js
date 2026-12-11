@@ -38,15 +38,20 @@ const appConfig = (id) => {
     };
 };
 const BIDBISON_TIERS = ['starter', 'growth', 'scale', 'unlimited'];
+// The eStore Factory routes are mounted on SellerQI's own address under this path (dashboard.estorefactory.com/esf-api/...).
+const ESF_API_PATH = '/esf-api';
 const load = () => {
     const nodeEnv = process.env.NODE_ENV || 'development';
-    // Where eStore Factory's API is served: this backend, on its own host (api.estorefactory.com).
-    const portalOrigin = originOf(process.env.ESF_PORTAL_ORIGIN || `http://localhost:${process.env.PORT || 3000}`);
-    // Where the eStore Factory pages are: a separate static site (Netlify, app.estorefactory.com; repo estorefactory-site).
-    // Every redirect to a page (sign-in, onboarding, plans, card page) goes here. Unset = the pages' local dev server.
+    // Where the eStore Factory pages are: the primary site, a separate static site on Netlify (www.estorefactory.com; repo
+    // estorefactory-site). Every redirect to a page (sign-in, onboarding, plans, card page) goes here.
+    // Setting it is also what switches the eStore Factory part on.
     const pagesOrigin = originOf(process.env.ESF_PAGES_ORIGIN || 'http://localhost:5500');
-    // SellerQI's React app: where "Open my dashboard" and every sign-in lead.
+    // SellerQI's React app, served with this backend: where "Open my dashboard" and every sign-in lead.
     const dashboardUrl = trimSlash(process.env.ESF_DASHBOARD_URL || process.env.CLIENT_BASE_URL || 'http://localhost:5173');
+    // The public address of the eStore Factory routes: this backend, on SellerQI's own address, under /esf-api. Amazon and
+    // Google send people back here. ESF_API_URL only when the browser reaches this backend elsewhere (a laptop: the React dev
+    // server is on another port than the backend).
+    const apiUrl = trimSlash(process.env.ESF_API_URL || `${originOf(dashboardUrl)}${ESF_API_PATH}`);
     const apps = { bidbison: appConfig('bidbison'), refunzo: appConfig('refunzo') };
     const sharedLoginOrigins = Object.values(apps).filter((app) => app.sharedLogin).map((app) => originOf(app.url));
     const extraOrigins = (process.env.ESF_CORS_ORIGINS || '').split(',').map((v) => v.trim()).filter(Boolean).map(originOf);
@@ -54,10 +59,11 @@ const load = () => {
     const sameSite = (process.env.COOKIE_SAMESITE || 'lax').toLowerCase();
     return {
         nodeEnv,
-        portalOrigin,
+        // On when the pages' address is set. Off = nothing of eStore Factory is mounted and SellerQI runs exactly as before.
+        enabled: Boolean((process.env.ESF_PAGES_ORIGIN || '').trim()),
         pagesOrigin,
-        // Host name eStore Factory's API answers on (api.estorefactory.com). Unset = the eStore Factory part is switched off.
-        portalHost: (process.env.ESF_PORTAL_HOST || '').trim().toLowerCase(),
+        apiUrl,
+        apiPath: ESF_API_PATH,
         dashboardUrl,
         // Where a super admin's "Open my dashboard" goes.
         dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
@@ -70,14 +76,14 @@ const load = () => {
             spApiApplicationId: process.env.AMAZON_SP_API_APPLICATION_ID || '',
             spApiBeta: process.env.AMAZON_SP_API_BETA === 'true',
             adsClientId: process.env.AMAZON_ADS_CLIENT_ID || '',
-            redirectUri: process.env.ESF_AMAZON_REDIRECT_URI || `${portalOrigin}/onboarding/oauth/callback`
+            redirectUri: process.env.ESF_AMAZON_REDIRECT_URI || `${apiUrl}/onboarding/oauth/callback`
         },
         onboardingSuccessRedirect: `${pagesOrigin}/connect-accounts/`,
         onboardingFailureRedirect: `${pagesOrigin}/connect-accounts/?error=oauth`,
         // Old dashboard hosts (e.g. members.sellerqi.com): page visits there move to the dashboard, same path.
         legacyDashboardHosts: (process.env.ESF_LEGACY_DASHBOARD_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
         // The pages call the API from their own origin, with the cookies (credentials), so that origin must be allowed.
-        corsOrigins: [...new Set([pagesOrigin, portalOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
+        corsOrigins: [...new Set([pagesOrigin, originOf(dashboardUrl), ...sharedLoginOrigins, ...extraOrigins])],
         // The shared parent domain (.estorefactory.com) every product's cookie is set on. Production only.
         cookieDomain: process.env.COOKIE_DOMAIN || '',
         cookieSameSite: (sameSite === 'none' || sameSite === 'strict' ? sameSite : 'lax'),
@@ -85,7 +91,7 @@ const load = () => {
         // in the Google Cloud console). Defaults to SellerQI's Google client.
         googleClientId: process.env.ESF_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
         googleClientSecret: process.env.ESF_GOOGLE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '',
-        googleRedirectUri: process.env.ESF_GOOGLE_REDIRECT_URI || `${portalOrigin}/auth/google/callback`,
+        googleRedirectUri: process.env.ESF_GOOGLE_REDIRECT_URI || `${apiUrl}/auth/google/callback`,
         googleAuthFailureRedirect: `${pagesOrigin}/sign-up/?google=failed`,
         mail: {
             smtpHost: process.env.SES_SMTP_HOST || 'email-smtp.us-west-2.amazonaws.com',
@@ -144,4 +150,4 @@ const env = new Proxy({}, {
 const resetEnv = () => { cached = undefined; };
 const isProduction = () => env.nodeEnv === 'production';
 
-module.exports = { env, isProduction, resetEnv };
+module.exports = { env, isProduction, resetEnv, ESF_API_PATH };

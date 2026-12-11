@@ -9,9 +9,8 @@ const app=express();
 // would let a client spoof X-Forwarded-For to evade both.
 app.set('trust proxy', 1);
 
-// eStore Factory (server/esf): its pages and API answer only on ESF_PORTAL_HOST (app.estorefactory.com) and bring their own
-// security headers, CORS, parsers and Stripe webhook. Every other host falls through to SellerQI below, unchanged.
-// Unset ESF_PORTAL_HOST = nothing is mounted.
+// eStore Factory (server/esf): its routes are under /esf-api, with their own security headers, CORS, parsers and Stripe
+// webhook. Every other path reaches SellerQI below, unchanged. Unset ESF_PAGES_ORIGIN = nothing is mounted.
 require('../esf/index.js').mountEsf(app);
 
 const path=require('path')

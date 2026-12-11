@@ -1,9 +1,9 @@
 // The eStore Factory part of this backend: the API behind the eStore Factory pages (sign-up, onboarding, services, billing,
 // profile), the common login every product reads, the JWKS and service tokens, and the Stripe webhook for its billing.
 //
-// mountEsf(app) is called first thing in server/api/app.js. Everything here answers only on the portal host (ESF_PORTAL_HOST,
-// e.g. app.estorefactory.com); every other host falls straight through to SellerQI as before. With ESF_PORTAL_HOST unset
-// nothing is mounted at all.
+// mountEsf(app) is called first thing in server/api/app.js. Everything here is under /esf-api on SellerQI's own address
+// (dashboard.estorefactory.com/esf-api/...); every other path reaches SellerQI as before. The pages that call it are a separate
+// site (www.estorefactory.com, Netlify). With ESF_PAGES_ORIGIN unset nothing is mounted at all.
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -37,12 +37,12 @@ const securityHeaders = (formAction = []) => helmet({
 });
 // The router for the portal host. `parts` are added by the later pieces (sign-in, onboarding, pages); each is
 // { path, router } mounted after the shared middleware.
-const buildRouter = ({ parts = [], formAction = [], pages } = {}) => {
-    // `pages`: what the API host answers besides the API (its root redirect, robots.txt).
+const buildRouter = ({ parts = [], formAction = [], first } = {}) => {
+    // `first`: runs before everything else on every request (the no-index header).
     const router = express.Router();
     router.use(requestLogger);
-    if (pages)
-        router.use(pages);
+    if (first)
+        router.use(first);
     router.use(securityHeaders([...AMAZON_CONSENT_ORIGINS, ...formAction]));
     // Same-origin for the pages; BidBison's and Refunzo's origins call /auth/refresh and /auth/logout with credentials.
     router.use(cors({ origin: env.corsOrigins, credentials: true, exposedHeaders: ['X-Request-Id'] }));
@@ -90,32 +90,23 @@ const startWhenConnected = (runWorker) => {
 };
 // A page visit on an old dashboard host moves to the dashboard with the same path. Only a browser GET for a page: API calls,
 // and the Stripe, Razorpay and Amazon notifications still sent there (webhooks do not follow redirects), are served as before.
-const NOT_PAGES = /^\/(app|api|internal|webhooks?)(\/|$)/;
+const NOT_PAGES = /^\/(app|api|esf-api|internal|webhooks?)(\/|$)/;
 const legacyDashboardRedirect = (req, res, next) => {
     if (!env.legacyDashboardHosts.includes(hostOf(req)) || !['GET', 'HEAD'].includes(req.method) || NOT_PAGES.test(req.path) || !req.accepts('html'))
         return next();
     res.redirect(301, `${env.dashboardUrl}${req.originalUrl}`);
 };
-// The API host is not a website: its root sends a visitor to the sign-in page (on the pages site), and search engines are
-// asked not to list anything here. The pages themselves, with their own robots.txt and sitemap, are the estorefactory-site
-// repository, deployed on Netlify (ESF_PAGES_ORIGIN).
-const apiHostBasics = () => {
-    const basics = express.Router();
-    basics.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
-    basics.get('/', (_req, res) => res.redirect(302, env.signInUrl));
-    basics.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /\n'));
-    return basics;
-};
+// The eStore Factory routes are not pages: search engines are asked not to list them.
+const noIndex = () => (_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); };
 const mountEsf = (app, options = {}) => {
-    if (!env.portalHost)
+    if (!env.enabled)
         return false;
     if (env.legacyDashboardHosts.length)
         app.use(legacyDashboardRedirect);
-    const router = buildRouter({ pages: apiHostBasics(), ...options });
-    app.use((req, res, next) => (hostOf(req) === env.portalHost ? router(req, res, next) : next()));
+    app.use(env.apiPath, buildRouter({ first: noIndex(), ...options }));
     if (options.background !== false)
         startWhenConnected(process.env.ESF_RUN_WORKER !== 'false');
-    logger.info('eStore Factory mounted', { host: env.portalHost, dashboard: env.dashboardUrl });
+    logger.info('eStore Factory mounted', { at: env.apiUrl, pages: env.pagesOrigin, dashboard: env.dashboardUrl });
     return true;
 };
 

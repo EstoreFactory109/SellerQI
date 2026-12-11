@@ -13,7 +13,7 @@ const isClosed = () => process.env.ESF_SELF_SERVE_CLOSED === 'true';
 
 const esfPage = (path) => {
     // eStore Factory's pages (ESF_PAGES_ORIGIN, the Netlify site); ESF_APP_URL overrides.
-    const mounted = process.env.ESF_PORTAL_HOST ? require('../../esf/config/env.js').env.pagesOrigin : '';
+    const mounted = process.env.ESF_PAGES_ORIGIN ? require('../../esf/config/env.js').env.pagesOrigin : '';
     const base = String(process.env.ESF_APP_URL || process.env.ESF_BASE_URL || mounted || '').replace(/\/+$/, '');
     return base ? `${base}${path}` : null;
 };

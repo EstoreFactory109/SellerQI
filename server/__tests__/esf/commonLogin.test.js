@@ -55,6 +55,9 @@ describe('common login: cookies', () => {
         assert.equal(at.options.httpOnly, true);
         assert.equal(at.options.maxAge, 15 * 60 * 1000);
         assert.equal(rt.options.domain, undefined);
+        // The login every product reads is site-wide; the refresh cookie goes only to the eStore Factory routes.
+        assert.equal(at.options.path, '/');
+        assert.equal(rt.options.path, '/esf-api');
         assert.deepEqual([...new Set(res.cleared.map((c) => c.name))].sort(), ['accessToken', 'refreshToken']);
     });
     it('keeps the refresh cookie when a parallel refresh already rotated it, and clears nothing old when nothing old is sent', () => {

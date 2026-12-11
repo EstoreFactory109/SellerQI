@@ -1,16 +1,16 @@
 /**
  * The common login (eStore Factory). People sign up and sign in on eStore Factory's pages (a separate
- * site, app.estorefactory.com), whose API is this same backend on its own host (api.estorefactory.com).
- * Signing in there also sets SellerQI's own session cookies on the shared parent domain, so the dashboard
- * only has to ask the server who is signed in.
+ * site, www.estorefactory.com), which call this same backend under /esf-api. Signing in there also sets
+ * SellerQI's own session cookies on the shared parent domain, so the dashboard only has to ask the server
+ * who is signed in.
  * Switched on by VITE_ESF_URL; unset = SellerQI's own sign-in and sign-up pages, as before.
  *
  *   VITE_ESF_URL       the eStore Factory pages (its /sign-in/ and /sign-up/)
- *   VITE_ESF_API_URL   eStore Factory's API (the hand-off and sign-out); default VITE_ESF_URL
+ *   VITE_ESF_API_URL   only if the eStore Factory routes are not at VITE_BASE_URI + /esf-api
  */
 const trim = (value) => String(value || '').trim().replace(/\/+$/, '');
 export const ESF_URL = trim(import.meta.env.VITE_ESF_URL);
-const ESF_API_URL = () => trim(import.meta.env.VITE_ESF_API_URL) || ESF_URL;
+const ESF_API_URL = () => trim(import.meta.env.VITE_ESF_API_URL) || `${trim(import.meta.env.VITE_BASE_URI)}/esf-api`;
 
 export const isEsfLoginEnabled = () => Boolean(ESF_URL);
 

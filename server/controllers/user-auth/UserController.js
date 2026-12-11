@@ -658,7 +658,7 @@ const logoutUser = asyncHandler(async (req, res) => {
     res.clearCookie("IBEXLocationToken", option);
     // With the eStore Factory sign-in, its session would sign the person straight back in: this marker (not secret, readable by
     // the page, 5 minutes) tells SellerQI's sign-in page to end that session too (eStore Factory's /auth/sign-out).
-    if (require('../../esf/config/env.js').env.portalHost) {
+    if (require('../../esf/config/env.js').env.enabled) {
         res.cookie("sqi_signed_out", "1", { ...option, httpOnly: false, maxAge: 5 * 60 * 1000 });
     }
 

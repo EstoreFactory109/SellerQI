@@ -55,14 +55,14 @@ describe('common login', () => {
     const { signedOutDestination } = await import('../../utils/esfSession.js');
     const store = new Map();
     const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-    expect(signedOutDestination({ cookie: 'a=1; sqi_signed_out=1', storage, now: 1000 })).toBe('https://app.example.com/auth/sign-out');
-    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://app.example.com/auth/dashboard');
+    expect(signedOutDestination({ cookie: 'a=1; sqi_signed_out=1', storage, now: 1000 })).toBe('https://api.sqi.example.com/esf-api/auth/sign-out');
+    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://api.sqi.example.com/esf-api/auth/dashboard');
     // Came straight back (the hand-off could not sign them in): sign-in, not round in circles.
     expect(signedOutDestination({ cookie: '', storage, now: 30_000 })).toBe('https://app.example.com/sign-in/');
-    expect(signedOutDestination({ cookie: '', storage, now: 100_000 })).toBe('https://app.example.com/auth/dashboard');
+    expect(signedOutDestination({ cookie: '', storage, now: 100_000 })).toBe('https://api.sqi.example.com/esf-api/auth/dashboard');
   });
 
-  it('sends the hand-off and sign-out to the API when the pages are a separate site', async () => {
+  it('VITE_ESF_API_URL overrides where the eStore Factory routes are', async () => {
     vi.stubEnv('VITE_ESF_API_URL', 'https://api.example.com/');
     const { signedOutDestination, esfSignInUrl, esfHandOffUrl, esfSignOutUrl } = await import('../../utils/esfSession.js');
     expect(esfSignInUrl()).toBe('https://app.example.com/sign-in/');

@@ -8,17 +8,16 @@ This guide is for the person who deploys it. Do the sections in order and tick t
 
 ## 1. What changed, in short
 
-- **One backend.** eStore Factory no longer has its own server. Its code now lives inside SellerQI's backend, in `server/esf/`, on EC2.
-- **The eStore Factory pages are a separate static site on Netlify.** They live in the `estorefactory-site` repository (`client/` folder). That repository's old `server/` folder is **not deployed any more**.
+- **One backend: SellerQI's.** eStore Factory no longer has its own server. Its code now lives inside SellerQI's backend, in `server/esf/`, and its routes answer under `/esf-api` on SellerQI's own address (`dashboard.estorefactory.com/esf-api/...`). Nothing extra runs.
+- **The eStore Factory pages are a separate static site on Netlify**, the primary site `www.estorefactory.com`. They live in the `estorefactory-site` repository (`client/` folder); more pages can be added there. That repository's old `server/` folder is **not deployed any more**.
 - **One list of people.** SellerQI's `User` is the only place a person is stored. An existing SellerQI customer signs in on the eStore Factory pages with their current email and password.
 - **One copy of the Amazon connection.** It is saved once, in SellerQI's `Seller` and `RegionGrant`, exactly as SellerQI's own onboarding saves it.
-- **Five addresses, one domain.**
+- **Two addresses for eStore Factory and SellerQI, plus the two other products, all on one domain.**
 
   | Address | Hosted on | What it is |
   |---|---|---|
-  | `app.estorefactory.com` | Netlify | The eStore Factory pages: sign-up, sign-in, OTP, forgot password, marketplaces, Amazon connect, Ads profile, services page, billing, profile. |
-  | `api.estorefactory.com` | EC2 (SellerQI's backend) | eStore Factory's API. The pages call it; Amazon, Google and Stripe send people and notifications back to it. |
-  | `dashboard.estorefactory.com` | EC2 (SellerQI's backend) | SellerQI's React app. This is the person's dashboard. |
+  | `www.estorefactory.com` | Netlify | The primary site. The eStore Factory pages: sign-up, sign-in, OTP, forgot password, marketplaces, Amazon connect, Ads profile, services page, billing, profile. |
+  | `dashboard.estorefactory.com` | EC2 | SellerQI: its React app (the person's dashboard) **and** its backend, which includes the eStore Factory routes under `/esf-api`. The pages call `/esf-api`; Amazon, Google and Stripe send people and notifications back to it. |
   | `bidbison.estorefactory.com` | BidBison's servers | BidBison. |
   | `refunzo.estorefactory.com` | Refunzo's servers | Refunzo. |
 
@@ -31,12 +30,12 @@ This guide is for the person who deploys it. Do the sections in order and tick t
 
 ## 2. How one person moves through it
 
-1. They open `app.estorefactory.com`, sign up, and type the 6-digit code from their email.
+1. They open `www.estorefactory.com`, sign up, and type the 6-digit code from their email.
 2. They pick their marketplaces, connect Seller Central, connect Ads and choose their Ads profile. SellerQI starts the first analysis straight away.
 3. They land on the **services page**. It shows the analysis progress. **"Open my dashboard" stays locked until SellerQI has finished the first analysis.** The page checks again by itself (every minute while things are being prepared, every 15 minutes after that).
 4. When it unlocks, they click it and land in the SellerQI dashboard, already signed in.
 5. From the services page they can also start BidBison or Refunzo. That is where a card is asked for.
-6. From then on, signing in on `app.estorefactory.com` takes them straight to the dashboard. If their setup is not finished, it takes them back to the step they stopped at.
+6. From then on, signing in on `www.estorefactory.com` takes them straight to the dashboard. If their setup is not finished, it takes them back to the step they stopped at.
 
 Staff logins (admin, super admin, agency, eStore Factory team) are **unchanged**. A super admin who signs in on the eStore Factory pages lands on `/manage-accounts`.
 
@@ -44,8 +43,8 @@ Staff logins (admin, super admin, agency, eStore Factory team) are **unchanged**
 
 | Repository | Branch | Notes |
 |---|---|---|
-| SellerQI | `feature/esf-one-backend` | The backend (eStore Factory's API included) and the React dashboard. On EC2. |
-| estorefactory-site | `feature/esf-one-backend` | The eStore Factory pages (`client/`). On Netlify. |
+| SellerQI | `feature/esf-one-backend` | The backend (the eStore Factory routes included) and the React dashboard. On EC2. |
+| estorefactory-site | `feature/esf-one-backend` | The eStore Factory pages (`client/`), the primary site. On Netlify. |
 | BidBison | `feature/esf-platform-integration` | No new code for this step. Only its settings change (section 5.3). |
 | Refunzo | `feature/esf-platform-integration` | No new code for this step. Only its settings change (section 5.4). |
 
@@ -54,8 +53,8 @@ None of these is merged into `main`. Deploy them from these branches to a test e
 ## 4. Things to have ready before you start
 
 1. **A backup of the SellerQI database.** Nothing is deleted, but take one anyway.
-2. **The `estorefactory.com` DNS.** You need to add five names (section 6, step 1).
-3. **HTTPS for all five names.** The login cookie is only sent over HTTPS. Netlify makes its own certificate; EC2 needs one for `api.` and `dashboard.`.
+2. **The `estorefactory.com` DNS.** You need four names (section 6, step 1).
+3. **HTTPS for all four names.** The login cookie is only sent over HTTPS. Netlify makes its own certificate for `www.`; EC2 needs one for `dashboard.`.
 4. **A Netlify site** connected to the `estorefactory-site` repository.
 5. **MongoDB must be a replica set.** MongoDB Atlas always is. eStore Factory saves some changes together as one unit, and that needs a replica set. On a plain local `mongod` it warns and carries on, which is fine on a laptop and **not fine in production**.
 6. **Redis.** The same Redis SellerQI's queues already use.
@@ -77,7 +76,7 @@ These sign every login and every message between the products. Only this backend
    npm run esf:keys
    ```
 2. It prints `JWT_SIGNING_KID` and `JWT_SIGNING_KEY`. Put both in the SellerQI server environment.
-3. Keep one copy of the key in a password manager. **Never put it in BidBison, Refunzo, Netlify, git, chat or email.** The other products only need the public key, which they download from `https://api.estorefactory.com/.well-known/jwks.json` by themselves.
+3. Keep one copy of the key in a password manager. **Never put it in BidBison, Refunzo, Netlify, git, chat or email.** The other products only need the public key, which they download from `https://dashboard.estorefactory.com/esf-api/.well-known/jwks.json` by themselves.
 
 If you already made keys for the old eStore Factory server, **reuse the same two values**. Then BidBison and Refunzo keep trusting them.
 
@@ -87,11 +86,9 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 
 | Setting | What to put | Why |
 |---|---|---|
-| `ESF_PORTAL_HOST` | `api.estorefactory.com` | **The main switch.** The address eStore Factory's API answers on. While it is empty, none of eStore Factory is mounted and SellerQI runs exactly as before. |
-| `ESF_PORTAL_ORIGIN` | `https://api.estorefactory.com` | The full address of the API. Amazon's and Google's return addresses are built from it. |
-| `ESF_PAGES_ORIGIN` | `https://app.estorefactory.com` | The Netlify pages. Every time the API sends a person to a page (sign-in, the next onboarding step, the plans page, the card page), it goes here. The API also lets this address call it with the cookies. **Without it, people are sent to `http://localhost:5500`.** |
-| `ESF_DASHBOARD_URL` | `https://dashboard.estorefactory.com` | Where "Open my dashboard" and every sign-in go. |
-| `COOKIE_DOMAIN` | `.estorefactory.com` | Lets one sign-in work on all five addresses. **Set it at the same time as you move the dashboard to `dashboard.estorefactory.com`.** If it is set while people still use `members.sellerqi.com`, their browser refuses the cookie and they cannot sign in there. |
+| `ESF_PAGES_ORIGIN` | `https://www.estorefactory.com` | **The main switch.** The Netlify pages. While it is empty, nothing of eStore Factory is mounted and SellerQI runs exactly as before. Every time the backend sends a person to a page (sign-in, the next onboarding step, the plans page, the card page), it goes here, and this address may call `/esf-api` with the cookies. |
+| `ESF_DASHBOARD_URL` | `https://dashboard.estorefactory.com` | Where "Open my dashboard" and every sign-in go. The eStore Factory routes' public address is worked out from it: `https://dashboard.estorefactory.com/esf-api`. Amazon's and Google's return addresses are built from that. |
+| `COOKIE_DOMAIN` | `.estorefactory.com` | Lets one sign-in work on all four addresses. **Set it at the same time as you move the dashboard to `dashboard.estorefactory.com`.** If it is set while people still use `members.sellerqi.com`, their browser refuses the cookie and they cannot sign in there. |
 | `COOKIE_SAMESITE` | `lax` | Leave it at `lax`; everything is on one domain. |
 
 **Secrets:**
@@ -108,7 +105,7 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | `AMAZON_SP_API_APPLICATION_ID` | The SP-API app id (the one SellerQI's React app has as `VITE_APP_ID`). |
 | `AMAZON_SP_API_BETA` | `true` only while the SP-API app is still in draft/beta. |
 | `AMAZON_ADS_CLIENT_ID` | The Login with Amazon client id (SellerQI's React app has it as `VITE_ADS_CLIENT_ID`). |
-| `ESF_AMAZON_REDIRECT_URI` | Leave empty. The default is `https://api.estorefactory.com/onboarding/oauth/callback`. |
+| `ESF_AMAZON_REDIRECT_URI` | Leave empty. The default is `https://dashboard.estorefactory.com/esf-api/onboarding/oauth/callback`. |
 | `SPAPI_REDIRECT_URI`, `AMAZON_REDIRECT_URI` | SellerQI's own reconnect pages inside the dashboard. Change both to `https://dashboard.estorefactory.com/auth/callback` when the dashboard moves. |
 
 **Google sign-in:**
@@ -116,7 +113,7 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | Setting | What to put |
 |---|---|
 | `ESF_GOOGLE_CLIENT_ID`, `ESF_GOOGLE_CLIENT_SECRET` | Leave empty to use SellerQI's Google client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). |
-| `ESF_GOOGLE_REDIRECT_URI` | Leave empty. The default is `https://api.estorefactory.com/auth/google/callback`. |
+| `ESF_GOOGLE_REDIRECT_URI` | Leave empty. The default is `https://dashboard.estorefactory.com/esf-api/auth/google/callback`. |
 
 **Email** uses SellerQI's mail settings (`SES_SMTP_HOST`, `ADMIN_USERNAME`, `APP_PASSWORD`). Optional:
 
@@ -148,6 +145,7 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | Setting | What it does |
 |---|---|
 | `ESF_LEGACY_DASHBOARD_HOSTS` | Old addresses, for example `members.sellerqi.com`. A page visit there is sent to `dashboard.estorefactory.com`, same path. API calls and webhooks on the old address are **never** redirected, so Amazon, Stripe and Razorpay callbacks keep working. |
+| `ESF_API_URL` | Leave empty in production (it is `ESF_DASHBOARD_URL` + `/esf-api`). Set it only when the browser reaches this backend at another address, for example on a laptop: `http://localhost:3000/esf-api`. |
 | `ESF_RUN_WORKER` | The background worker (sends account and billing updates to BidBison and Refunzo, bills the Refunzo commission) runs **inside the API process**. Set `false` to turn it off, for example on all but one copy if you run several API copies. |
 | `ESF_CORS_ORIGINS` | Extra addresses allowed to call eStore Factory's API, comma-separated. Usually not needed. |
 | `ESF_DASHBOARD_ADMIN_URL` | Where a super admin lands. The default is the dashboard's `/manage-accounts`. |
@@ -160,19 +158,20 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | Setting | What to put |
 |---|---|
 | `VITE_BASE_URI` | `https://dashboard.estorefactory.com`, the API address the dashboard calls, as today but on the new address. |
-| `VITE_ESF_URL` | `https://app.estorefactory.com`. Sign-in and sign-up in the dashboard send people here. |
-| `VITE_ESF_API_URL` | `https://api.estorefactory.com`. When the dashboard's own session has run out, it gets a new one here from the eStore Factory sign-in, and signing out goes through here too. |
+| `VITE_ESF_URL` | `https://www.estorefactory.com`. Sign-in and sign-up in the dashboard send people here. |
+
+The dashboard reaches the eStore Factory routes at `VITE_BASE_URI` + `/esf-api` by itself; `VITE_ESF_API_URL` is only for a setup where they are somewhere else.
 
 ### 5.4 BidBison
 
 | Setting | What to put |
 |---|---|
-| `ESF_BASE_URL` | `https://api.estorefactory.com` (the API, not the pages) |
-| `ESF_SIGNUP_URL` | `https://app.estorefactory.com/sign-up/` |
-| `ESF_BILLING_URL` | `https://app.estorefactory.com/account/` |
+| `ESF_BASE_URL` | `https://dashboard.estorefactory.com/esf-api` (SellerQI's backend, with `/esf-api`; not the pages) |
+| `ESF_SIGNUP_URL` | `https://www.estorefactory.com/sign-up/` |
+| `ESF_BILLING_URL` | `https://www.estorefactory.com/account/` |
 | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
 
-Its website build: `VITE_ESF_URL=https://app.estorefactory.com` and `VITE_ESF_API_URL=https://api.estorefactory.com`. BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
+Its website build: `VITE_ESF_URL=https://www.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/esf-api`. BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
 
 ### 5.5 Refunzo
 
@@ -185,8 +184,8 @@ Its website build: `VITE_ESF_URL=https://app.estorefactory.com` and `VITE_ESF_AP
 
    | Setting | What to put |
    |---|---|
-   | `ESF_BASE_URL` | `https://api.estorefactory.com` (the API, not the pages). **Everything eStore Factory-related in Refunzo is off while this is empty.** |
-   | `ESF_APP_URL` | `https://app.estorefactory.com`, where Refunzo sends people to sign up or manage billing. |
+   | `ESF_BASE_URL` | `https://dashboard.estorefactory.com/esf-api` (SellerQI's backend, with `/esf-api`; not the pages). **Everything eStore Factory-related in Refunzo is off while this is empty.** |
+   | `ESF_APP_URL` | `https://www.estorefactory.com`, where Refunzo sends people to sign up or manage billing. |
    | `ESF_CLIENT_ID`, `ESF_CLIENT_SECRET` | From step 1. Needed to send the recovered-refund amounts the commission is billed on. |
    | `ESF_SHARED_LOGIN` | `true` |
    | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
@@ -197,7 +196,7 @@ BidBison does not need a client id. eStore Factory calls BidBison, not the other
 
 ### 5.6 Stripe
 
-1. In the Stripe dashboard, add a **new** webhook pointing to `https://api.estorefactory.com/billing/webhook`.
+1. In the Stripe dashboard, add a **new** webhook pointing to `https://dashboard.estorefactory.com/esf-api/billing/webhook`.
 2. Select these events:
    - `setup_intent.succeeded`
    - `checkout.session.completed`
@@ -217,61 +216,62 @@ Add these addresses. Keep the old ones until the move is finished.
 
 | Where | Add |
 |---|---|
-| SP-API app (Seller Central developer console), OAuth redirect URIs | `https://api.estorefactory.com/onboarding/oauth/callback` and `https://dashboard.estorefactory.com/auth/callback` |
+| SP-API app (Seller Central developer console), OAuth redirect URIs | `https://dashboard.estorefactory.com/esf-api/onboarding/oauth/callback` and `https://dashboard.estorefactory.com/auth/callback` |
 | Login with Amazon security profile (Ads), allowed return URLs | the same two |
-| Google Cloud console, OAuth client, authorised redirect URIs | `https://api.estorefactory.com/auth/google/callback` |
-| Google Cloud console, authorised JavaScript origins | `https://app.estorefactory.com` and `https://dashboard.estorefactory.com` |
+| Google Cloud console, OAuth client, authorised redirect URIs | `https://dashboard.estorefactory.com/esf-api/auth/google/callback` |
+| Google Cloud console, authorised JavaScript origins | `https://www.estorefactory.com` and `https://dashboard.estorefactory.com` |
 
 ### 5.8 Netlify (the eStore Factory pages)
 
 1. Create a Netlify site from the `estorefactory-site` repository, branch `feature/esf-one-backend`.
 2. Netlify reads `netlify.toml` in the repository: it publishes the `client/` folder, with no build step. Leave the build settings in the Netlify screen empty.
-3. Add the custom domain `app.estorefactory.com` and turn on HTTPS.
-4. The pages call the API at `https://api.estorefactory.com`. That address is written in `client/assets/js/config.js`. If the API ever moves, change it there and in the security policy in `netlify.toml` (`connect-src` and `form-action`).
+3. Add the custom domain `www.estorefactory.com` and turn on HTTPS. In Netlify, also add `estorefactory.com` and let it redirect to `www.` (Netlify offers this).
+4. The pages call SellerQI's backend at `https://dashboard.estorefactory.com/esf-api`. That address is written in `client/assets/js/config.js`. If it ever moves, change it there and in the security policy in `netlify.toml` (`connect-src` and `form-action`).
 5. Nothing secret goes in Netlify. The pages hold no keys.
 
 What `netlify.toml` sets up:
-- `/` goes to `/sign-in/`.
-- Security headers. The policy allows the API, Stripe's card form, Google Fonts, and Amazon's consent pages (the Connect buttons post to the API, which sends the browser on to Amazon).
+- `/` goes to `/sign-in/` until a home page (`client/index.html`) is added; then the home page is shown.
+- Security headers. The policy allows SellerQI's backend, Stripe's card form, Google Fonts, and Amazon's consent pages (the Connect buttons post to the backend, which sends the browser on to Amazon). **If a new page loads something from another site** (analytics, a chat widget, a video), add that site to the policy, or the browser blocks it.
 - Deploy previews and branch deploys get a `robots.txt` that asks search engines to list nothing.
 
 ## 6. Deploy, step by step
 
 1. **DNS.**
-   - `app.estorefactory.com` at Netlify (Netlify shows the record to add).
-   - `api.estorefactory.com` and `dashboard.estorefactory.com` at the SellerQI server on EC2 (the same server).
+   - `www.estorefactory.com` (and `estorefactory.com`) at Netlify. Netlify shows the records to add.
+   - `dashboard.estorefactory.com` at the SellerQI server on EC2.
    - `bidbison.estorefactory.com` and `refunzo.estorefactory.com` at BidBison and Refunzo.
    - Keep `members.sellerqi.com` pointing at the SellerQI server too.
-2. **HTTPS certificates** for all five names.
+2. **HTTPS certificates** for all four names.
 3. **Amazon, Google and Stripe** from 5.6 and 5.7.
 4. **Deploy BidBison and Refunzo** from their branches with the settings from 5.4 and 5.5.
 5. **Deploy SellerQI** from `feature/esf-one-backend` with the settings from 5.2 and 5.3:
    - build the React app with the new `VITE_` settings;
-   - restart the API. Its log should say `eStore Factory mounted`. On startup it creates the `esf_*` indexes by itself (`npm run esf:indexes` does it by hand).
-   - Open `https://api.estorefactory.com/health`. It should answer `{"ok":true}`.
+   - **If a web server such as nginx sits in front of the backend on EC2 and forwards only some paths** (for example `/app` and `/api`), add `/esf-api` to it, sent to the Node backend like `/app`. Otherwise the pages, Amazon, Google and Stripe cannot reach the eStore Factory routes.
+   - restart the backend. Its log should say `eStore Factory mounted`. On startup it creates the `esf_*` indexes by itself (`npm run esf:indexes` does it by hand).
+   - Open `https://dashboard.estorefactory.com/esf-api/health`. It should answer `{"ok":true}`.
 6. **Deploy the pages on Netlify** (5.8).
-7. **Open `https://app.estorefactory.com/`.** It should go to the sign-in page. Open the browser's developer tools on the Console tab: there should be no red "blocked by Content Security Policy" or CORS messages.
+7. **Open `https://www.estorefactory.com/`.** It should go to the sign-in page. Open the browser's developer tools on the Console tab: there should be no red "blocked by Content Security Policy" or CORS messages.
 8. **Turn on the old-address redirect** last: set `ESF_LEGACY_DASHBOARD_HOSTS=members.sellerqi.com` and restart.
 
 ## 7. Check that it works
 
 Use a test account, and Stripe test cards if you are on test keys.
 
-1. **New person:** sign up on `app.estorefactory.com`, type the code, pick marketplaces, connect Seller Central and Ads, choose the profile. **No card is asked for.**
+1. **New person:** sign up on `www.estorefactory.com`, type the code, pick marketplaces, connect Seller Central and Ads, choose the profile. **No card is asked for.**
 2. **Services page:** shows the analysis, with "Open my dashboard" locked. When the first analysis finishes (or you set `FirstAnalysisDone: true` on the test user), it unlocks within 15 minutes, or at once if you come back to the tab.
 3. **Dashboard:** click "Open my dashboard". You land in SellerQI, already signed in.
 4. **Sign out** in the dashboard. You land on the eStore Factory sign-in page, and BidBison and Refunzo are signed out too.
-5. **Existing SellerQI customer:** sign in on `app.estorefactory.com` with their old password. They land in their dashboard with their data.
+5. **Existing SellerQI customer:** sign in on `www.estorefactory.com` with their old password. They land in their dashboard with their data.
 6. **BidBison:** pick a plan. A card is asked for, then the 14-day trial starts, and "Open BidBison" opens it signed in.
 7. **Refunzo:** click "Start with Refunzo". A card is asked for, then Refunzo opens signed in.
-8. **Fix it:** in the dashboard's Tasks page, buy a package. The first time a card is asked for on `app.estorefactory.com`, then you come back to Tasks and the purchase goes through.
-9. **Search engines:** `https://app.estorefactory.com/robots.txt` lists only sign-up, sign-in and forgot-password, and `/sitemap.xml` lists the same three. `https://api.estorefactory.com/robots.txt` says "list nothing", on purpose.
+8. **Fix it:** in the dashboard's Tasks page, buy a package. The first time a card is asked for on `www.estorefactory.com`, then you come back to Tasks and the purchase goes through.
+9. **Search engines:** `https://www.estorefactory.com/sitemap.xml` lists sign-up, sign-in and forgot-password. View the source of a private page (for example the services page): it has `noindex`. The `/esf-api` answers carry `X-Robots-Tag: noindex`.
 10. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
 11. **Logs:** no repeating errors from `esf-app-sync`, `esf-outbox-dispatch` or `esf-refunzo-commission`.
 
 ## 8. Close the door (only after section 7 is all good)
 
-When you set `ESF_SELF_SERVE_CLOSED=true` in SellerQI, BidBison and Refunzo, new sign-ups and new purchases inside those apps are refused and people are sent to `app.estorefactory.com`. People who already pay an app directly keep their renewals, cancellations and card updates.
+When you set `ESF_SELF_SERVE_CLOSED=true` in SellerQI, BidBison and Refunzo, new sign-ups and new purchases inside those apps are refused and people are sent to `www.estorefactory.com`. People who already pay an app directly keep their renewals, cancellations and card updates.
 
 To open it again, set it back to `false` and restart. No code change is needed.
 
@@ -279,24 +279,25 @@ To open it again, set it back to `false` and restart. No code change is needed.
 
 | What you see | Likely cause | Fix |
 |---|---|---|
-| The pages say they cannot reach the server, and the browser console shows a CORS error | `ESF_PAGES_ORIGIN` is not exactly `https://app.estorefactory.com` | Fix it and restart the API. |
+| The pages say they cannot reach the server, and the browser console shows a CORS error | `ESF_PAGES_ORIGIN` is not exactly `https://www.estorefactory.com` | Fix it and restart the backend. |
+| The pages say they cannot reach the server, and `https://dashboard.estorefactory.com/esf-api/health` shows the React app or a 404 | `ESF_PAGES_ORIGIN` is empty (nothing is mounted), or nginx does not forward `/esf-api` to the backend | Set it, or add `/esf-api` to nginx, and restart. |
 | The browser console says "blocked by Content Security Policy" | An address the pages need is missing in `netlify.toml` | Add it to the right line of the policy and redeploy on Netlify. |
-| `api.estorefactory.com` shows the SellerQI React app or SellerQI errors | `ESF_PORTAL_HOST` is empty or does not exactly match the address | Set it to `api.estorefactory.com` and restart. |
-| After sign-in, or after connecting Amazon, people land on `localhost:5500` | `ESF_PAGES_ORIGIN` is not set | Set it to `https://app.estorefactory.com` and restart. |
-| Sign-in works but the dashboard asks to sign in again | `COOKIE_DOMAIN` is not `.estorefactory.com`, the dashboard is not on `dashboard.estorefactory.com`, or the React build has no `VITE_ESF_API_URL` | Fix the setting or the address. |
+
+| Sign-in works but the dashboard asks to sign in again | `COOKIE_DOMAIN` is not `.estorefactory.com`, the dashboard is not on `dashboard.estorefactory.com`, or the React build has no `VITE_ESF_URL` | Fix the setting or the address. |
 | "Sign in is not available" or a 500 on sign-in | `ESF_JWT_REFRESH_SECRET` or the signing keys are missing | Set them (5.1, 5.2). |
 | Amazon says the redirect address is not allowed | The new address is not in the SP-API app or the Ads security profile | Add it (5.7). |
 | "Open BidBison" or "Open Refunzo" is refused | `APP_<APP>_SHARED_LOGIN` is not `true` | Set it and restart. |
 | "Open app" keeps saying "setting up your account" | Updates to that app are not getting through | Check `APP_<APP>_INTERNAL_URL`, the app's `ESF_BASE_URL`, and the worker lines in the log. |
 | New BidBison plans are refused: "could not check your BidBison account" | BidBison is not deployed from its branch, or `APP_BIDBISON_INTERNAL_URL` is wrong | Deploy it, fix the address. |
-| Stripe shows webhook failures for `/billing/webhook` | Wrong `ESF_STRIPE_WEBHOOK_SECRET`, or the webhook points at `app.` instead of `api.` | Copy the secret again, and check the address. |
+| Stripe shows webhook failures for `/billing/webhook` | Wrong `ESF_STRIPE_WEBHOOK_SECRET`, or the webhook does not point at `https://dashboard.estorefactory.com/esf-api/billing/webhook` | Copy the secret again, and check the address. |
 | Refunzo commission is never billed | Refunzo's `ESF_CLIENT_ID`/`ESF_CLIENT_SECRET` are missing or from the old server | Make new ones (5.5). |
 | Log says "MongoDB has no replica set" | Mongo is a single server | Use a replica set (Atlas). |
 
 ## 10. Checklist
 
 - [ ] SellerQI database backup taken
-- [ ] DNS for `app.` (Netlify), `api.` and `dashboard.` (EC2), `bidbison.`, `refunzo.estorefactory.com`, with HTTPS
+- [ ] DNS for `www.` (Netlify), `dashboard.` (EC2), `bidbison.`, `refunzo.estorefactory.com`, with HTTPS
+- [ ] nginx (if any) forwards `/esf-api` to the backend
 - [ ] Signing keys made (or the old ones reused), private key stored safely
 - [ ] SellerQI server settings from 5.2
 - [ ] SellerQI React build settings from 5.3

@@ -21,7 +21,7 @@ const originCheck = (req, res, next) => {
         next();
         return;
     }
-    const allowed = new Set([...env.corsOrigins, env.portalOrigin, `${req.protocol}://${req.get('host')}`].map(normalize));
+    const allowed = new Set([...env.corsOrigins, `${req.protocol}://${req.get('host')}`].map(normalize));
     if (allowed.has(normalize(origin))) {
         next();
         return;

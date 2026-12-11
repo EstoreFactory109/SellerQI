@@ -11,7 +11,7 @@ const esf = () => require('../../esf/config/env.js').env;
 const billing = () => require('../../esf/billing/billingInstance.js').sellerqiBilling;
 
 /** eStore Factory is mounted on this backend (its host is set). */
-const canCallEsf = () => Boolean(esf().portalHost);
+const canCallEsf = () => esf().enabled;
 // Where the eStore Factory pages are (the card page links here).
 const baseUrl = () => esf().pagesOrigin;
 
