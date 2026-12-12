@@ -1,5 +1,5 @@
 /**
- * /app/billing: eStore Factory billing for the pages on access.estorefactory.com (all products:
+ * /app/billing: eStore Factory billing for the pages on www.estorefactory.com (all products:
  * Fix it, BidBison, Refunzo). Every route needs the signed-in seller. The Stripe webhook is
  * SellerQI's own (/app/stripe/webhook), which hands eStore Factory's events to Services/Billing.
  */

@@ -1,5 +1,5 @@
 /**
- * BidBison plans, billed by eStore Factory: the plans page on access.estorefactory.com starts a plan
+ * BidBison plans, billed by eStore Factory: the plans page on www.estorefactory.com starts a plan
  * on the person's saved card (a 14-day trial for monthly plans, 60 days for yearly), and they
  * change, cancel or reactivate it there. Stripe is the source of truth: every change is read back
  * from Stripe and copied to ProductSubscription, then BidBison is told (the outbox).

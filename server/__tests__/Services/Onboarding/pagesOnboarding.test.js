@@ -20,7 +20,7 @@ const ENV_KEYS = ['ESF_PAGES_ORIGIN', 'AMAZON_SP_API_APPLICATION_ID', 'AMAZON_SP
 let saved;
 beforeEach(() => {
     saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
-    process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com/';
+    process.env.ESF_PAGES_ORIGIN = 'https://www.estorefactory.com/';
     process.env.AMAZON_SP_API_APPLICATION_ID = 'amzn1.sp.solution.test';
     process.env.AMAZON_ADS_CLIENT_ID = 'amzn1.application-oa2-client.test';
     delete process.env.AMAZON_SP_API_BETA;

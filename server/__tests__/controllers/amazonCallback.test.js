@@ -52,7 +52,7 @@ let saved;
 
 beforeEach(() => {
     saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
-    process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com';
+    process.env.ESF_PAGES_ORIGIN = 'https://www.estorefactory.com';
     process.env.AMAZON_SP_API_APPLICATION_ID = 'amzn1.sp.solution.test';
     process.env.AMAZON_ADS_CLIENT_ID = 'amzn1.application-oa2-client.test';
     delete process.env.SPAPI_REDIRECT_URI;
@@ -109,9 +109,9 @@ describe('GET /auth/callback: multi-marketplace onboarding', () => {
     it('eStore Factory pages: Seller Central goes back to connect accounts, Ads on to choosing the profile', async () => {
         const sp = await createState({ userId: SELLER, kind: 'spapi', region: 'NA', returnTo: 'pages' });
         assert.equal((await callback({ state: sp, spapi_oauth_code: 'c', selling_partner_id: 'S' })).location,
-            'https://access.estorefactory.com/connect-accounts/?connected=spapi&region=NA');
+            'https://www.estorefactory.com/connect-accounts/?connected=spapi&region=NA');
         const ads = await createState({ userId: SELLER, kind: 'ads', region: 'FE', returnTo: 'pages' });
-        assert.equal((await callback({ state: ads, code: 'ads-code' })).location, 'https://access.estorefactory.com/profile-selection/?region=FE');
+        assert.equal((await callback({ state: ads, code: 'ads-code' })).location, 'https://www.estorefactory.com/profile-selection/?region=FE');
         assert.deepEqual(onboarding.connectAds.mock.calls[0][0], { userId: SELLER, region: 'FE', authCode: 'ads-code' });
     });
 
@@ -125,7 +125,7 @@ describe('GET /auth/callback: multi-marketplace onboarding', () => {
         onboarding.connectSellerCentral.mockRejectedValueOnce(new ApiError(409, 'This Seller Central account is already connected to another account'));
         const pages = await createState({ userId: SELLER, kind: 'spapi', region: 'NA', returnTo: 'pages' });
         const res = await callback({ state: pages, spapi_oauth_code: 'c', selling_partner_id: 'S' });
-        assert.equal(parsed(res.location).origin, 'https://access.estorefactory.com');
+        assert.equal(parsed(res.location).origin, 'https://www.estorefactory.com');
         assert.equal(parsed(res.location).pathname, '/connect-accounts/');
         assert.equal(parsed(res.location).searchParams.get('error'), 'This Seller Central account is already connected to another account');
 

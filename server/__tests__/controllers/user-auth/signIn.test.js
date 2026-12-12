@@ -182,7 +182,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
 
     it('sends sellers to the eStore Factory reset page once the pages are on, and staff to the dashboard\'s', async () => {
         const saved = { pages: process.env.ESF_PAGES_ORIGIN, base: process.env.RESET_LINK_BASE_URI };
-        process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com';
+        process.env.ESF_PAGES_ORIGIN = 'https://www.estorefactory.com';
         process.env.RESET_LINK_BASE_URI = 'https://dashboard.estorefactory.com/reset-password';
         sendEmailResetLink.mockImplementation(async () => true);
         try {
@@ -192,7 +192,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
             await call(verifyEmailForPasswordReset, { body: { email: 'seller-reset@example.com' } });
             await call(verifyEmailForPasswordReset, { body: { email: 'admin-reset@example.com' } });
             const [seller, admin] = sendEmailResetLink.mock.calls.map((c) => c[2]);
-            assert.match(seller, /^https:\/\/access\.estorefactory\.com\/reset-password\/[\w.-]+$/);
+            assert.match(seller, /^https:\/\/www\.estorefactory\.com\/reset-password\/[\w.-]+$/);
             assert.match(admin, /^https:\/\/dashboard\.estorefactory\.com\/reset-password\/[\w.-]+$/);
         } finally {
             for (const [k, v] of [['ESF_PAGES_ORIGIN', saved.pages], ['RESET_LINK_BASE_URI', saved.base]]) {
