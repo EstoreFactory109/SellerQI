@@ -53,13 +53,11 @@ const buildRouter = ({ parts = [], formAction = [], first } = {}) => {
     router.use(express.urlencoded({ extended: true, limit: '50kb' }));
     router.use(originCheck);
     router.get('/health', (_req, res) => res.status(200).json({ ok: true }));
-    router.use('/auth', require('./routes/authRoutes.js'));
     router.use('/account', require('./routes/accountRoutes.js'));
     router.use('/onboarding', require('./routes/onboardingRoutes.js'));
     router.use('/billing', require('./routes/billingRoutes.js'));
     router.use('/oauth', require('./routes/oauthRoutes.js'));
     router.use('/internal/v1', require('./routes/internalRoutes.js'));
-    router.get('/.well-known/jwks.json', require('./routes/oauthRoutes.js').jwksHandler);
     for (const part of parts)
         router.use(part.path, part.router);
     router.use((_req, res) => {

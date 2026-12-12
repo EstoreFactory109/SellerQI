@@ -366,10 +366,14 @@ const userSchema = new mongoose.Schema(
         ref:'Seller',
         require:false
       },
+      // The sign-up code, hashed (Services/User/OtpService.js): valid until otpExpiresAt, otpAttempts tries.
       OTP: {
         type: String,
         required: false,
       },
+      otpExpiresAt: { type: Date, default: null },
+      otpAttempts: { type: Number, default: 0 },
+      otpSentAt: { type: Date, default: null },
       isVerified: {
         type: Boolean,
         default: false,

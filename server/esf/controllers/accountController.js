@@ -14,7 +14,6 @@ const uid = (req) => {
 class AccountController {
     constructor() {
         this.updateProfile = async (req, res) => { res.json(await account.updateProfile(uid(req), req.body)); };
-        this.changePassword = async (req, res) => { res.json(await account.changePassword(uid(req), req.body)); };
         this.subscriptions = async (req, res) => { res.json({ subscriptions: await account.subscriptions(uid(req)) }); };
         this.billing = async (req, res) => { res.json(await account.billing(uid(req))); };
         this.amazon = async (req, res) => { res.json({ accounts: await account.amazonAccounts(uid(req)) }); };

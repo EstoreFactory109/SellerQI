@@ -13,7 +13,6 @@ const m = {
     schema: require('../../esf/db/schema.js'),
     users: require('../../esf/repositories/userRepository.js'),
     amazon: require('../../esf/repositories/amazonConnectionRepository.js'),
-    tokens: require('../../esf/repositories/refreshTokenRepository.js'),
     account: require('../../esf/repositories/accountRepository.js'),
     appAccounts: require('../../esf/repositories/appAccountRepository.js'),
     billing: require('../../esf/repositories/billingRepository.js'),
@@ -46,24 +45,6 @@ describe('MongoDB repositories', () => {
         await m.indexes.ensureIndexes();
         const names = (await m.client.database().collection(m.schema.specs.billingCustomers.collection).indexes()).map((i) => i.name);
         assert.ok(names.includes('user_unique') && names.includes('stripe_unique'));
-    });
-    describe('sessions and one-time codes', () => {
-        it('a refresh token can be rotated by one caller only', async () => {
-            const repo = new m.tokens.RefreshTokenRepository();
-            const userId = id();
-            await repo.create({ id: id(), userId, tokenHash: 'h1', expiresAt: minutes(10) });
-            assert.ok(await repo.findActiveByHash('h1'));
-            const wins = await Promise.all([repo.revokeIfActive('h1'), repo.revokeIfActive('h1'), repo.revokeIfActive('h1')]);
-            assert.equal(wins.filter(Boolean).length, 1);
-            assert.equal(await repo.findActiveByHash('h1'), undefined);
-            assert.ok(await repo.findByHash('h1')); // still findable, so a replay can be recognised
-            await repo.create({ id: id(), userId, tokenHash: 'h2', expiresAt: minutes(10) });
-            assert.equal(await repo.hasActiveSuccessor(userId, minutes(-1)), true);
-            await repo.revokeAllForUser(userId);
-            assert.equal(await repo.hasActiveSuccessor(userId, minutes(-1)), false);
-            await repo.create({ id: id(), userId, tokenHash: 'h3', expiresAt: minutes(-1) });
-            assert.equal(await repo.findActiveByHash('h3'), undefined); // expired
-        });
     });
     describe('account page data', () => {
         it('one subscription per user and app (a second save updates it); invoices newest first; a repeated invoice number only updates the status', async () => {
@@ -312,7 +293,7 @@ describe('MongoDB repositories', () => {
             assert.deepEqual([ada.id, ada.email, ada.role, ada.isVerified], [sfUserId, 'ada@example.com', 'admin', true]);
             assert.equal(await repo.findById(id()), undefined);
             const { insertedId } = await users().insertOne({ firstName: 'Old', lastName: 'Seller', phone: '+1 556', email: 'old@example.com', accessType: 'user', sfUserId: null });
-            const [a, b] = await Promise.all([repo.findByEmail('OLD@example.com'), repo.findBySellerqiId(insertedId)]);
+            const [a, b] = await Promise.all([repo.findBySellerqiId(insertedId), repo.findBySellerqiId(insertedId)]);
             assert.ok(a.id && a.id === b.id);
             assert.equal(a.role, 'user');
             assert.equal((await users().findOne({ _id: insertedId })).sfUserId, a.id);
@@ -337,66 +318,6 @@ describe('MongoDB repositories', () => {
             assert.deepEqual([de.isPrimary, de.sellingPartnerId, de.adsProfileId, de.adsTimezone], [false, 'A2SELLER', null, null]);
             assert.equal(rows.length, 3);
             assert.deepEqual(await new m.amazon.AmazonConnectionRepository().listAccountsWithTokens(id()), []);
-        });
-    });
-    describe('signing up as a SellerQI user', () => {
-        const users = () => mongoose.connection.db.collection('users');
-        const otps = () => m.schema.collection(m.schema.specs.otpCodes);
-        const person = (over = {}) => ({ id: id(), firstName: 'Riya', lastName: 'Sharma', phone: `+91 ${crypto.randomInt(1e9, 9e9)}`, email: `${id()}@example.com`,
-            passwordHash: '$2a$12$' + 'x'.repeat(53), otpHash: 'h1', otpExpiresAt: minutes(10), ...over });
-        it('creates a normal SellerQI user (PRO, WhatsApp = phone, not verified) with its code kept outside the user', async () => {
-            const repo = new m.users.UserRepository();
-            const data = person();
-            const row = await repo.create(data);
-            assert.deepEqual([row.id, row.email, row.role, row.isVerified, row.otpHash, row.otpAttempts], [data.id, data.email, 'user', false, 'h1', 0]);
-            const doc = await users().findOne({ sfUserId: data.id });
-            assert.deepEqual([doc.packageType, doc.whatsapp, doc.authProvider, doc.accessType, doc.password, doc.otpHash], ['PRO', data.phone, 'password', 'user', data.passwordHash, undefined]);
-        });
-        it('refuses a phone number another SellerQI user already has, as PHONE_TAKEN', async () => {
-            const repo = new m.users.UserRepository();
-            const first = person();
-            await repo.create(first);
-            await assert.rejects(repo.create(person({ phone: first.phone })), (e) => e.statusCode === 409 && e.code === 'PHONE_TAKEN');
-        });
-        it('caps wrong-code guesses, even when they arrive at the same moment', async () => {
-            const repo = new m.users.UserRepository();
-            const data = person();
-            await repo.create(data);
-            const tries = await Promise.all(Array.from({ length: 10 }, () => repo.reserveOtpAttempt(data.id, 5)));
-            assert.equal(tries.filter(Boolean).length, 5);
-            await repo.setOtp(data.id, 'h2', minutes(10));
-            assert.equal(await repo.reserveOtpAttempt(data.id, 5), true);
-        });
-        it('verifying removes the code; replacing an unverified sign-up keeps its id and sends a new code', async () => {
-            const repo = new m.users.UserRepository();
-            const data = person();
-            await repo.create(data);
-            const again = await repo.resetUnverified(data.id, { firstName: 'Riya', lastName: 'Sen', phone: data.phone, passwordHash: data.passwordHash, otpHash: 'h3', otpExpiresAt: minutes(10) });
-            assert.deepEqual([again.id, again.lastName, again.otpHash], [data.id, 'Sen', 'h3']);
-            await repo.markVerified(data.id);
-            assert.equal((await repo.findById(data.id)).isVerified, true);
-            assert.equal(await otps().findOne({ _id: data.id }), null);
-            const late = await repo.resetUnverified(data.id, { firstName: 'Evil', lastName: 'Twin', phone: data.phone, passwordHash: '$2a$12$' + 'y'.repeat(53), otpHash: 'h4', otpExpiresAt: minutes(10) });
-            assert.deepEqual([late.lastName, late.isVerified, late.otpHash ?? null], ['Sen', true, null]);
-            assert.equal((await users().findOne({ sfUserId: data.id })).password, data.passwordHash);
-        });
-        it('linking Google to an unverified account discards the password whoever registered it chose', async () => {
-            const repo = new m.users.UserRepository();
-            const data = person();
-            const row = await repo.create(data);
-            await repo.attachGoogle(row, 'google-sub-1', 'https://example.com/pic.png');
-            const doc = await users().findOne({ sfUserId: data.id });
-            assert.deepEqual([doc.googleSub, doc.isVerified, doc.password, doc.profilePic], ['google-sub-1', true, undefined, 'https://example.com/pic.png']);
-            assert.equal((await repo.findByGoogleSub('google-sub-1')).id, data.id);
-        });
-        it('a new password ends the person\'s SellerQI sessions too', async () => {
-            const repo = new m.users.UserRepository();
-            const data = person();
-            await repo.create(data);
-            await users().updateOne({ sfUserId: data.id }, { $set: { refreshTokens: ['old-session'] } });
-            await repo.setPasswordHash(data.id, 'new-hash');
-            const doc = await users().findOne({ sfUserId: data.id });
-            assert.deepEqual([doc.password, doc.refreshTokens], ['new-hash', []]);
         });
     });
     describe('an update only changes what it was given', () => {

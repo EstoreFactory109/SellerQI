@@ -3,7 +3,7 @@ process.env.APP_BIDBISON_URL = 'https://bb.example.com';
 process.env.APP_BIDBISON_SHARED_LOGIN = 'true';
 const assert = require('assert/strict');
 const { AppLaunchService } = require('../../esf/services/appLaunchService.js');
-const { AccountService, passwordSchema, profileSchema } = require('../../esf/services/accountService.js');
+const { AccountService, profileSchema } = require('../../esf/services/accountService.js');
 const user = (role) => ({ id: 'u1', email: 'a@b.co', firstName: 'Ada', lastName: 'Lovelace', role });
 const launcher = (role, accountStatus = 'ready') => new AppLaunchService({ findById: async () => user(role) }, undefined, { ensure: async () => accountStatus });
 describe('app launch (common login)', () => {
@@ -32,10 +32,6 @@ describe('account validation', () => {
         assert.ok(profileSchema.safeParse({ firstName: 'Ada', lastName: 'Lovelace', phone: '+1 555 010 2030' }).success);
         assert.ok(!profileSchema.safeParse({ firstName: '<b>', lastName: 'x', phone: '1' }).success);
         assert.ok(!profileSchema.safeParse({ firstName: 'A'.repeat(51), lastName: 'Lovelace', phone: '+1 555 010 2030' }).success);
-    });
-    it('enforces the new password rules', () => {
-        assert.ok(!passwordSchema.safeParse({ newPassword: 'short' }).success);
-        assert.ok(passwordSchema.safeParse({ currentPassword: 'x', newPassword: 'long-enough-1' }).success);
     });
 });
 describe('invoices', () => {

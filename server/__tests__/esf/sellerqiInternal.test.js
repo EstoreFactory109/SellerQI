@@ -9,7 +9,7 @@ Object.assign(process.env, {
     APP_BIDBISON_URL: 'https://bb.example.com',
     APP_BIDBISON_SHARED_LOGIN: 'true'
 });
-const { SigningKeys } = require('../../esf/auth/signingKeys.js');
+const { SigningKeys } = require('../../Services/Platform/signingKeys.js');
 const { ServiceTokenService } = require('../../esf/services/serviceTokenService.js');
 const { fakeClientStore, makeKeyPem } = require('./serviceHelpers.js');
 const { requireCaller } = require('../../esf/routes/internalRoutes.js');

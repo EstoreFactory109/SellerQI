@@ -41,8 +41,8 @@ describe('hosting', () => {
 
     it('answers its routes under /esf-api on SellerQI\'s own address, with its own 404 there', async () => {
         assert.equal((await call('/esf-api/health')).status, 200);
-        const jwks = await call('/esf-api/.well-known/jwks.json');
-        assert.equal(JSON.parse(jwks.body).keys[0].kid, 'test-kid');
+        // the signing keys moved to SellerQI's own /app/platform routes
+        assert.equal((await call('/esf-api/.well-known/jwks.json')).status, 404);
         assert.equal((await call('/esf-api/app/profile')).status, 404);
         assert.equal((await call('/esf-api/health')).headers['x-robots-tag'], 'noindex, nofollow');
     });

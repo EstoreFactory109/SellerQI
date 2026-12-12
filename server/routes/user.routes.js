@@ -1,6 +1,6 @@
 const express=require('express');
 const router=express.Router();
-const {registerUser,registerAgencyClient,verifyUser,loginUser,profileUser,logoutUser,refreshAccessToken,updateProfilePic,updateDetails,updateUserPhone,switchAccount,setPreferredMarketplace,verifyEmailForPasswordReset,resetPassword,TrackIP,getIPTracking, googleLoginUser,googleRegisterUser, updateSubscriptionPlan, activateFreeTrial, checkTrialStatus, getAdminProfile, updateAdminProfile, updateAdminProfilePic, updateAdminPassword, getAdminClients, removeAdminClient, switchToClient, completeAgencySignup, getAdminBillingInfo, resendOtp, superAdminUpdateUserPassword, checkFirstAnalysisStatus}=require('../controllers/user-auth/UserController.js')
+const {registerUser,registerAgencyClient,verifyUser,loginUser,profileUser,logoutUser,refreshAccessToken,updateProfilePic,updateDetails,updateUserPhone,switchAccount,setPreferredMarketplace,verifyEmailForPasswordReset,resetPassword,TrackIP,getIPTracking, googleLoginUser,googleRegisterUser, updateSubscriptionPlan, activateFreeTrial, checkTrialStatus, getAdminProfile, updateAdminProfile, updateAdminProfilePic, updateAdminPassword, getAdminClients, removeAdminClient, switchToClient, completeAgencySignup, getAdminBillingInfo, resendOtp, updateUserPassword, superAdminUpdateUserPassword, checkFirstAnalysisStatus}=require('../controllers/user-auth/UserController.js')
 const registerValidate=require('../middlewares/validator/registerValidate.js')
 const validateLogin =require('../middlewares/validator/LoginValidate.js');
 const { validatePasswordResetEmail, validateResetPasswordCode, validateNewPassword } = require('../middlewares/validator/passwordResetValidate.js');
@@ -12,7 +12,6 @@ const { validateAgencyClientRegistration } = require('../middlewares/validator/a
 const { validateAgencyAdminProfile } = require('../middlewares/validator/agencyAdminProfileValidate.js');
 const { validateUpdateSubscriptionPlan } = require('../middlewares/validator/subscriptionValidate.js');
 const auth=require('../middlewares/Auth/auth.js')
-const { selfServeClosed } = require('../middlewares/Auth/selfServeClosed.js');
 // The owner's own details (name, phone, photo, emails, password) - members can't change them.
 const ownerOnly=require('../middlewares/Auth/ownerOnly.js')
 const { refuseIfOtherSession } = require('../middlewares/Auth/singleSession.js');
@@ -32,7 +31,8 @@ const {
 
 
 // Rate limiting applied to authentication endpoints
-router.post('/register', selfServeClosed('signup'), registerRateLimiter, registerValidate, registerUser);
+// The sign-up for both the eStore Factory pages and the React app.
+router.post('/register', registerRateLimiter, registerValidate, registerUser);
 // One session per browser: a seller login may replace a seller/agency session,
 // but not stack on top of an admin or ESF one (see middlewares/Auth/singleSession.js).
 const sellerLoginOnly = refuseIfOtherSession('user', 'agency');
@@ -49,6 +49,7 @@ router.post('/logout', auth, logoutUser);
 router.put('/updateProfilePic', auth, ownerOnly, upload.single('avatar'), updateProfilePic);
 router.put('/updateDetails', auth, ownerOnly, validateUpdateDetails, updateDetails);
 router.put('/update-phone', auth, ownerOnly, validateUpdatePhone, updateUserPhone); // phone-collection modal
+router.put('/update-password', auth, ownerOnly, passwordResetRateLimiter, validateNewPassword, updateUserPassword); // eStore Factory profile page
 router.post('/switch-account', auth, switchAccount);
 router.put('/preferences/marketplace', auth, setPreferredMarketplace); // per-page marketplace switcher
 router.post('/verify-email-for-password-reset', passwordResetRateLimiter, validatePasswordResetEmail, verifyEmailForPasswordReset);
@@ -63,7 +64,7 @@ router.get('/check-first-analysis-status', auth, checkFirstAnalysisStatus); // R
 
 
 router.post('/google-login', authRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleLoginUser);
-router.post('/google-register', selfServeClosed('signup'), registerRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleRegisterUser);
+router.post('/google-register', registerRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleRegisterUser);
 router.post('/register-agency-client', auth, validateAgencyClientRegistration, registerAgencyClient);
 
 // ===== EMAIL ADDRESSES =====

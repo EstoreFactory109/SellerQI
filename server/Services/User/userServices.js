@@ -4,14 +4,21 @@ const { ApiError } = require("../../utils/ApiError.js");
 const { hashPassword } = require("../../utils/HashPassword.js");
 const logger = require("../../utils/Logger.js");
 const { findUserByAnyEmail, normalizeEmail } = require("./emailAccounts.js");
+const { randomUUID } = require("crypto");
+const { checkOtp } = require("./OtpService.js");
 
 
-const createUser = async (firstname, lastname, phone, whatsapp, email, password, otp, allTermsAndConditionsAgreed, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, agencyName = null) => {
-
-    // Validate required fields
-    // Note: trialEndsDate can be null for PRO users who need to pay (not in trial)
-    if(!firstname || !lastname || !phone || !whatsapp || !email || !password || !otp || !packageType || (isInTrialPeriod == null) || !subscriptionStatus){
-        logger.error(new ApiError(404,"Details and credentials are missing"));
+/**
+ * Creates a SellerQI user. `otpFields` is what OtpService.newOtp() returns in `fields` (the hashed code and its expiry).
+ * Plan fields default to the free PRO plan (eStore Factory sign-ups send none; the React sign-up sends its own).
+ */
+const createUser = async ({
+    firstname, lastname, phone, whatsapp, email, password, otpFields,
+    allTermsAndConditionsAgreed, packageType = 'PRO', isInTrialPeriod = false, subscriptionStatus = 'active',
+    trialEndsDate = null, agencyName = null,
+}) => {
+    if (!firstname || !lastname || !phone || !email || !password || !otpFields) {
+        logger.error(new ApiError(400, "Details and credentials are missing"));
         return false;
     }
 
@@ -27,7 +34,7 @@ const createUser = async (firstname, lastname, phone, whatsapp, email, password,
         return false;
     }
 
-    if (typeof allTermsAndConditionsAgreed !== 'boolean' || allTermsAndConditionsAgreed !== true) {
+    if (allTermsAndConditionsAgreed !== true) {
         logger.error(new ApiError(400, "Terms and conditions agreement is required"));
         return false;
     }
@@ -38,16 +45,18 @@ const createUser = async (firstname, lastname, phone, whatsapp, email, password,
             firstName: firstname,
             lastName: lastname,
             phone: phone,
-            whatsapp: whatsapp,
+            whatsapp: whatsapp || phone,
             email: email,
             password: hashedPassword,
-            OTP: otp,
-            allTermsAndConditionsAgreed: allTermsAndConditionsAgreed,
+            ...otpFields,
+            allTermsAndConditionsAgreed: true,
             packageType: packageType,
             isInTrialPeriod: isInTrialPeriod,
-            subscriptionStatus: subscriptionStatus
+            subscriptionStatus: subscriptionStatus,
+            // The person's id across eStore Factory and its apps (the subject of the shared sign-in).
+            sfUserId: randomUUID(),
         };
-        
+
         // Only set trialEndsDate if it's provided (for trial users)
         if (trialEndsDate) {
             userData.trialEndsDate = trialEndsDate;
@@ -57,7 +66,7 @@ const createUser = async (firstname, lastname, phone, whatsapp, email, password,
         if (agencyName) {
             userData.agencyName = agencyName;
         }
-        
+
         const user = new UserModel(userData);
         return await user.save();
     } catch (error) {
@@ -162,33 +171,18 @@ const getUserById =async(id)=>{
 }
 
 
+// Checks the sign-up code (OtpService: hashed, 10 minutes, 5 tries) and marks the user verified.
+// Returns { ok: true, user } or { ok: false, reason }.
 const verify=async(email,otp)=>{
     if(!email || !otp){
-        logger.error(new ApiError(404,"Email or OTP is missing"));
-        return false;
+        return { ok: false, reason: 'invalid' };
     }
     try {
-        const user=await UserModel.findOne({
-            email:email,
-        })
-        if(!user){
-            logger.error(new ApiError(404,"User not found"));
-            return false;
-        }
-
-        if(user.OTP!==otp){
-            logger.error(new ApiError(400,"Invalid OTP"));
-            return false;
-        }
-
-        user.OTP=null;
-        user.isVerified=true;
-        return await user.save();
+        return await checkOtp(email, otp);
     } catch (error) {
         logger.error(`Error in verifying user: ${error}`);
-        return false;
+        return { ok: false, reason: 'invalid' };
     }
-    
 }
 
 const updateInfo=async(userId,firstName,lastName,phone,whatsapp,email)=>{
@@ -250,6 +244,8 @@ const updatePassword = async (email, newPassword) => {
         // reachable for a Google account only via a code issued before resets were
         // gated, but the stored provider should still match reality.
         user.authProvider = 'password';
+        // A new password ends every signed-in device (whoever had the old one is out too).
+        user.refreshTokens = [];
 
         await user.save();
         

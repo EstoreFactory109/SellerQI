@@ -1,5 +1,5 @@
 const { Router } = require('express');
-const { signingKeys } = require('../auth/signingKeys.js');
+const { signingKeys } = require('../../Services/Platform/signingKeys.js');
 const { rateLimit } = require('../middleware/rateLimit.js');
 const { ServiceClientRepository } = require('../repositories/serviceClientRepository.js');
 const { ServiceTokenService } = require('../services/serviceTokenService.js');

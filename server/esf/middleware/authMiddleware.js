@@ -1,16 +1,18 @@
+// Who is calling, for the eStore Factory routes still under /esf-api: the shared sign-in cookie (esf_at), whose subject is the
+// person's sfUserId. It is set by SellerQI's own sign-in (Services/Platform/PlatformToken.js) and renewed from SellerQI's
+// refresh cookie, so there is one session.
+const jwt = require('jsonwebtoken');
+const { refreshAccess } = require('../../utils/Tokens.js');
+const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
+const { PLATFORM_TOKEN_COOKIE, verifyPlatformToken, setPlatformCookie, ensureSfUserId } = require('../../Services/Platform/PlatformToken.js');
+const User = require('../../models/user-auth/userModel.js');
 const { env } = require('../config/env.js');
-const { TokenService } = require('../services/tokenService.js');
-const { readAccessToken, readRefreshToken, setSessionCookies } = require('../utils/cookies.js');
-const tokens = new TokenService();
-// Required on first use: the auth service needs the database models, and this middleware is loaded by every router.
-let auth;
-const authService = () => (auth ??= new (require('../services/authService.js').AuthService)());
 const extractAccessToken = (req) => {
     const header = req.header('authorization') || '';
     const [scheme, token] = header.split(' ');
-    return scheme === 'Bearer' && token ? token : readAccessToken(req);
+    return scheme === 'Bearer' && token ? token : req.cookies?.[PLATFORM_TOKEN_COOKIE];
 };
-// For fetch()/JSON routes: answers 401 and lets the client call /auth/refresh.
+// For fetch()/JSON routes: answers 401 and lets the page renew the session.
 const requireAuth = (req, res, next) => {
     const authToken = extractAccessToken(req);
     if (!authToken) {
@@ -18,8 +20,7 @@ const requireAuth = (req, res, next) => {
         return;
     }
     try {
-        const payload = tokens.verifyAccessToken(authToken);
-        req.userId = payload.sub;
+        req.userId = verifyPlatformToken(authToken).sub;
         next();
     }
     catch (error) {
@@ -34,15 +35,14 @@ const requireAuth = (req, res, next) => {
         next(error);
     }
 };
-// For browser navigations and form posts (Amazon OAuth start/callback). A user can sit on Amazon's consent screen
-// longer than the 15-minute access cookie lives, and a navigation can't "retry after refresh" like fetch() can, so renew the
-// access token here from the refresh cookie. If that fails, send the person to sign in instead of showing raw JSON.
+// For browser navigations (Amazon OAuth start/callback): someone can sit on Amazon's consent screen longer than the 15-minute
+// cookie lives, so renew it here from SellerQI's refresh cookie; if that fails, send them to sign in.
 const requireAuthPage = async (req, res, next) => {
     try {
         const authToken = extractAccessToken(req);
         if (authToken) {
             try {
-                req.userId = tokens.verifyAccessToken(authToken).sub;
+                req.userId = verifyPlatformToken(authToken).sub;
                 next();
                 return;
             }
@@ -50,9 +50,13 @@ const requireAuthPage = async (req, res, next) => {
                 // expired or invalid: fall through to the refresh cookie
             }
         }
-        const refreshed = await authService().refresh(readRefreshToken(req), { userAgent: req.get('user-agent'), ipAddress: req.ip });
-        setSessionCookies(res, refreshed, req);
-        req.userId = refreshed.user.id;
+        const access = await refreshAccess(req.cookies?.IBEXRefreshToken);
+        const id = access ? jwt.decode(access)?.id : null;
+        const user = id ? await User.findById(id).select('email accessType sfUserId') : null;
+        if (!user || !(await setPlatformCookie(res, user)))
+            throw new Error('no session');
+        res.cookie('IBEXAccessToken', access, getHttpsCookieOptions());
+        req.userId = await ensureSfUserId(user);
         next();
     }
     catch {

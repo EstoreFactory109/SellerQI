@@ -108,7 +108,10 @@ const testRoutesEnabled =
 // No allowedHeaders list, so the browser's requested headers (incl. the per-page X-Marketplace)
 // are reflected back. A custom header makes every API call preflighted; maxAge lets the browser
 // cache that preflight for 10 minutes instead of sending one before each request.
-app.use(cors({origin:process.env.CORS_ORIGIN_DOMAIN,credentials:true,maxAge:600}))
+// SellerQI's front-end, the eStore Factory pages, and the products that read the shared sign-in (config/estorefactory.js).
+const { estorefactory } = require('../config/estorefactory.js')
+const corsOrigins = estorefactory().allowedOrigins
+app.use(cors({origin:corsOrigins.length ? corsOrigins : process.env.CORS_ORIGIN_DOMAIN,credentials:true,maxAge:600}))
 app.use(cookieParser());
 
 // Helmet security headers - configured to work with existing setup
@@ -207,6 +210,8 @@ app.use('/app/razorpay',razorpayRoute)
 app.use('/app/support',supportTicketRoute)
 app.use('/app/auth',adminRoute)
 app.use('/app/esf',esfRoute)
+// eStore Factory's shared sign-in, for BidBison and Refunzo (keys, refresh, logout).
+app.use('/app/platform',require('../routes/platform.routes.js'))
 // Members of a seller account ("Add member" in the seller sidebar).
 app.use('/app/members',membersRoute)
 app.use('/app/getUserDetails',userDetailsRoute)

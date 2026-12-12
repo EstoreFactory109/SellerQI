@@ -1,6 +1,22 @@
 const { createPrivateKey, createPublicKey, randomUUID } = require('crypto');
 const jwt = require('jsonwebtoken');
-const { env } = require('../config/env.js');
+// A key may be given as a PEM (line breaks written as \n) or as one base64 line.
+const pem = (value) => {
+    const text = String(value || '').trim();
+    if (!text)
+        return '';
+    return text.startsWith('-----') ? text.replace(/\\n/g, '\n') : Buffer.from(text, 'base64').toString('utf8');
+};
+// JWT_SIGNING_KEY / JWT_SIGNING_KID: create with `npm run platform:keys`. JWT_PREVIOUS_PUBLIC_KEYS: kid=<base64 PEM>,... during a rotation.
+const configFromEnv = () => ({
+    privateKey: pem(process.env.JWT_SIGNING_KEY),
+    kid: process.env.JWT_SIGNING_KID || '',
+    previousPublicKeys: (process.env.JWT_PREVIOUS_PUBLIC_KEYS || '').split(',').map((entry) => entry.trim()).filter(Boolean).map((entry) => {
+        const at = entry.indexOf('=');
+        return { kid: entry.slice(0, at), publicKey: pem(entry.slice(at + 1)) };
+    }),
+    issuer: process.env.JWT_ISSUER || 'estorefactory'
+});
 class SigningKeysError extends Error {
     constructor() {
         super(...arguments);
@@ -19,7 +35,7 @@ class SigningKeys {
                 throw new Error('JWT_SIGNING_KID must be set together with JWT_SIGNING_KEY.');
             const key = createPrivateKey(config.privateKey);
             if (key.asymmetricKeyType !== 'rsa' || (key.asymmetricKeyDetails?.modulusLength ?? 0) < 2048) {
-                throw new Error('JWT_SIGNING_KEY must be an RSA private key of at least 2048 bits (pnpm keys:generate makes one).');
+                throw new Error('JWT_SIGNING_KEY must be an RSA private key of at least 2048 bits (npm run platform:keys makes one).');
             }
             this.privateKey = key;
             this.publicKeys.set(config.kid, createPublicKey(key));
@@ -72,6 +88,8 @@ class SigningKeys {
     }
 }
 let current;
-const signingKeys = () => (current ??= new SigningKeys(env.signing));
+const signingKeys = () => (current ??= new SigningKeys(configFromEnv()));
+// Tests change the environment between cases.
+const resetSigningKeys = () => { current = undefined; };
 
-module.exports = { SigningKeysError, SigningKeys, signingKeys };
+module.exports = { SigningKeysError, SigningKeys, signingKeys, resetSigningKeys, pem };

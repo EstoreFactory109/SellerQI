@@ -51,28 +51,9 @@ describe('common login', () => {
     expect(await mod.checkSharedSession()).toEqual({ ok: false });
   });
 
-  it('signed out here ends the eStore Factory session too; otherwise the hand-off, at most once a minute', async () => {
+  it('nobody signed in: the eStore Factory sign-in page (one session, nothing to hand off)', async () => {
     const { signedOutDestination } = await import('../../utils/esfSession.js');
-    const store = new Map();
-    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-    expect(signedOutDestination({ cookie: 'a=1; sqi_signed_out=1', storage, now: 1000 })).toBe('https://api.sqi.example.com/esf-api/auth/sign-out');
-    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://api.sqi.example.com/esf-api/auth/dashboard');
-    // Came straight back (the hand-off could not sign them in): sign-in, not round in circles.
-    expect(signedOutDestination({ cookie: '', storage, now: 30_000 })).toBe('https://app.example.com/sign-in/');
-    expect(signedOutDestination({ cookie: '', storage, now: 100_000 })).toBe('https://api.sqi.example.com/esf-api/auth/dashboard');
-  });
-
-  it('VITE_ESF_API_URL overrides where the eStore Factory routes are', async () => {
-    vi.stubEnv('VITE_ESF_API_URL', 'https://api.example.com/');
-    const { signedOutDestination, esfSignInUrl, esfHandOffUrl, esfSignOutUrl } = await import('../../utils/esfSession.js');
-    expect(esfSignInUrl()).toBe('https://app.example.com/sign-in/');
-    expect(esfHandOffUrl()).toBe('https://api.example.com/auth/dashboard');
-    expect(esfSignOutUrl()).toBe('https://api.example.com/auth/sign-out');
-    const store = new Map();
-    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-    expect(signedOutDestination({ cookie: 'sqi_signed_out=1', storage, now: 1000 })).toBe('https://api.example.com/auth/sign-out');
-    expect(signedOutDestination({ cookie: '', storage, now: 1000 })).toBe('https://api.example.com/auth/dashboard');
-    expect(signedOutDestination({ cookie: '', storage, now: 2000 })).toBe('https://app.example.com/sign-in/');
+    expect(signedOutDestination()).toBe('https://app.example.com/sign-in/');
   });
 
   it('is off without VITE_ESF_URL', async () => {

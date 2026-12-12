@@ -1,10 +1,8 @@
 const { z } = require('zod');
 const { AccountRepository } = require('../repositories/accountRepository.js');
-const { RefreshTokenRepository } = require('../repositories/refreshTokenRepository.js');
 const { UserRepository } = require('../repositories/userRepository.js');
 const { HttpError } = require('../utils/httpError.js');
 const { AuditService } = require('./auditService.js');
-const { PasswordService } = require('./passwordService.js');
 const APP_IDS = ['sellerqi', 'bidbison', 'refunzo'];
 const APP_NAMES = { sellerqi: 'SellerQI', bidbison: 'BidBison', refunzo: 'Refunzo' };
 // SellerQI's own limits: 2 to 50 characters.
@@ -14,11 +12,6 @@ const profileSchema = z.object({
     firstName: nameSchema,
     lastName: nameSchema,
     phone: z.string().trim().min(7).max(32)
-});
-const passwordSchema = z.object({
-    currentPassword: z.string().max(200).optional(),
-    newPassword: z.string().min(8, 'Password must be at least 8 characters.')
-        .refine((v) => Buffer.byteLength(v, 'utf8') <= 72, 'Password must be at most 72 bytes long.')
 });
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (cents, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
@@ -33,11 +26,9 @@ const parseFeatures = (raw) => {
     }
 };
 class AccountService {
-    constructor(users = new UserRepository(), repo = new AccountRepository(), refreshTokens = new RefreshTokenRepository(), passwords = new PasswordService(), audit = new AuditService()) {
+    constructor(users = new UserRepository(), repo = new AccountRepository(), audit = new AuditService()) {
         this.users = users;
         this.repo = repo;
-        this.refreshTokens = refreshTokens;
-        this.passwords = passwords;
         this.audit = audit;
     }
     async updateProfile(userId, input) {
@@ -45,23 +36,6 @@ class AccountService {
         const user = await this.users.updateProfile(userId, data);
         await this.audit.record('profile_updated', { userId });
         return { user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, phone: user.phone } };
-    }
-    async changePassword(userId, input) {
-        const data = passwordSchema.parse(input);
-        const user = await this.users.findById(userId);
-        if (!user)
-            throw new HttpError(404, 'User not found.');
-        // Google-only accounts have no password yet, so they may set one without a current password.
-        if (user.passwordHash) {
-            if (!data.currentPassword || !(await this.passwords.verify(data.currentPassword, user.passwordHash))) {
-                throw new HttpError(400, 'Your current password is not correct.', 'WRONG_PASSWORD');
-            }
-        }
-        // Also ends the person's SellerQI sessions (UserRepository.setPasswordHash).
-        await this.users.setPasswordHash(userId, await this.passwords.hash(data.newPassword));
-        await this.refreshTokens.revokeAllForUser(userId);
-        await this.audit.record('password_changed', { userId });
-        return { message: 'Password updated. Other devices have been signed out.' };
     }
     publicSubscription(s) {
         return {
@@ -128,4 +102,4 @@ table{width:100%;border-collapse:collapse;margin-top:28px}th,td{padding:12px;bor
     }
 }
 
-module.exports = { APP_IDS, APP_NAMES, profileSchema, passwordSchema, AccountService };
+module.exports = { APP_IDS, APP_NAMES, profileSchema, AccountService };

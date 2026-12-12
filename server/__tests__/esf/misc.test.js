@@ -2,8 +2,6 @@ require('./setup.js');
 const assert = require('assert/strict');
 const { rateLimit } = require('../../esf/middleware/rateLimit.js');
 const { originCheck } = require('../../esf/middleware/originCheck.js');
-const { TokenService } = require('../../esf/services/tokenService.js');
-const { SigningKeys } = require('../../esf/auth/signingKeys.js');
 const { makeKeyPem } = require('./serviceHelpers.js');
 const fakeRes = () => {
     const res = { statusCode: 200, headers: {}, body: undefined, locals: {} };
@@ -53,27 +51,5 @@ describe('origin check (CSRF)', () => {
     it('allows no-Origin POST and cross-site GET', () => {
         assert.equal(run('POST').nexted, true);
         assert.equal(run('GET', 'https://evil.example').nexted, true);
-    });
-});
-describe('tokens', () => {
-    const keys = new SigningKeys({ privateKey: makeKeyPem(), kid: 'kid-1', previousPublicKeys: [], issuer: 'estorefactory' });
-    it('refresh tokens minted in the same second are unique', () => {
-        const t = new TokenService(() => keys);
-        assert.notEqual(t.createRefreshToken('u1'), t.createRefreshToken('u1'));
-    });
-    it('an access token is not accepted as a refresh token', () => {
-        const t = new TokenService(() => keys);
-        assert.throws(() => t.verifyRefreshToken(t.createAccessToken({ id: 'u1', email: 'a@b.co' })));
-    });
-    it('the access token is RS256 and only needs the public key to check', () => {
-        const t = new TokenService(() => keys);
-        const token = t.createAccessToken({ id: 'u1', email: 'a@b.co', role: 'admin' });
-        const payload = t.verifyAccessToken(token);
-        assert.equal(payload.sub, 'u1');
-        assert.equal(payload.role, 'admin');
-    });
-    it('without signing keys no session can be issued (503), instead of falling back to a weaker token', () => {
-        const t = new TokenService(() => ({ configured: false }));
-        assert.throws(() => t.createAccessToken({ id: 'u1', email: 'a@b.co' }), (e) => e.statusCode === 503);
     });
 });

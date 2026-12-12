@@ -4,11 +4,8 @@ const spec = (name, key, nulls, defaults) => ({ collection: `esf_${name}`, key, 
 // People and their Amazon connection are SellerQI's own (User, Seller, RegionGrant): there is no esf_users here.
 // ---- collections --------------------------------------------------------------------------------------------------------
 const specs = {
-    refreshTokens: spec('refresh_tokens', 'id', ['userAgent', 'ipAddress', 'revokedAt'], () => ({ createdAt: now() })),
     securityEvents: spec('security_events', 'id', ['userId', 'ipAddress', 'userAgent', 'detail'], () => ({ createdAt: now() })),
-    passwordResets: spec('password_resets', 'userId', []),
     // The sign-up verification code of a person not verified yet (hashed, with its expiry, send time and attempt count).
-    otpCodes: spec('otp_codes', 'userId', ['otpHash', 'otpExpiresAt', 'otpSentAt'], () => ({ otpAttempts: 0 })),
     appSubscriptions: spec('app_subscriptions', 'id', ['features', 'renewsAt'], () => ({ currency: 'USD', billingInterval: 'month', status: 'active', createdAt: now(), updatedAt: now() })),
     appAccounts: spec('app_accounts', 'id', ['lastError', 'appUserRef', 'claimedAt', 'readyAt'], () => ({ status: 'pending', attempts: 0, createdAt: now(), updatedAt: now() })),
     invoices: spec('invoices', 'id', [], () => ({ currency: 'USD', status: 'paid', createdAt: now() })),

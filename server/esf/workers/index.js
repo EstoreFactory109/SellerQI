@@ -4,7 +4,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const dbConnect = require('../../config/dbConn.js');
-const { signingKeys } = require('../auth/signingKeys.js');
+const { signingKeys } = require('../../Services/Platform/signingKeys.js');
 const { refunzoBilling } = require('../billing/billingInstance.js');
 const { env } = require('../config/env.js');
 const { ensureIndexes } = require('../db/indexes.js');

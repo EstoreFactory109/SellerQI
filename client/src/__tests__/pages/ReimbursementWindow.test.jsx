@@ -3,7 +3,7 @@
  * before the Dashboard: lost / damaged / disposed items are counted over the Dashboard's window, a picked
  * range stays exactly as picked, and with no dates known it falls back to the last 30 days.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,11 +41,15 @@ const renderPage = (dashboardInfo) => {
 };
 
 describe('Reimbursement page date window', () => {
+  // The fixed windows below end 7-8 Dec 2026; a window counts as current only within 3 days of "today", so the
+  // clock is held at 9 Dec 2026 (only Date is faked: the testing-library timers keep running).
   beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 9, 12, 0, 0), toFake: ['Date'] });
     resetDashboardWindowCache();
     mocks.summary = SUMMARY;
     mocks.get = vi.fn(() => Promise.resolve({ data: { data: { startDate: '2026-11-08', endDate: '2026-12-07' } } }));
   });
+  afterEach(() => vi.useRealTimers());
 
   it('opened before the Dashboard: shows the Dashboard window dates and counts that window', async () => {
     renderPage({ calendarMode: 'default', startDate: null, endDate: null });

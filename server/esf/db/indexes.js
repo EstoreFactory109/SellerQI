@@ -8,7 +8,6 @@ const plain = (keys, name) => [keys, { name }];
 // The same unique rules and lookups the MySQL tables had. `pnpm db:indexes` (and the server and worker on start) create what is missing;
 // creating an index that already exists is harmless. The `_id` of each collection is its primary key and needs no index.
 const INDEXES = {
-    [specs.refreshTokens.collection]: [unique({ tokenHash: 1 }, 'token_hash_unique'), plain({ userId: 1 }, 'user_id_idx')],
     [specs.securityEvents.collection]: [plain({ userId: 1, createdAt: 1 }, 'user_idx'), plain({ type: 1, createdAt: 1 }, 'type_idx')],
     [specs.appSubscriptions.collection]: [unique({ userId: 1, app: 1 }, 'user_app_unique')],
     [specs.appAccounts.collection]: [unique({ userId: 1, app: 1 }, 'user_app_unique'), plain({ app: 1, status: 1, requestedAt: 1 }, 'queue_idx')],

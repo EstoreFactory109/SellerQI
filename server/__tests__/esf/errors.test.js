@@ -2,7 +2,6 @@ require('./setup.js');
 const assert = require('assert/strict');
 const { errorMiddleware } = require('../../esf/middleware/errorMiddleware.js');
 const { HttpError } = require('../../esf/utils/httpError.js');
-const { registerSchema } = require('../../esf/services/authService.js');
 const { redact, maskEmail, describeError, requestContext } = require('../../esf/utils/logger.js');
 const run = (error, requestId) => {
     const res = { statusCode: 0, body: undefined, locals: {}, headersSent: false };
@@ -15,31 +14,6 @@ const run = (error, requestId) => {
         call();
     return res;
 };
-const zodError = (input) => { try { registerSchema.parse(input); } catch (e) { return e; } throw new Error('expected validation to fail'); };
-describe('validation errors', () => {
-    it('map to per-field, human-readable messages (no zod jargon)', () => {
-        const res = run(zodError({ firstname: 'A', lastname: 'Mandal', phone: '+1 5551234567', email: 'not-an-email', password: 'short' }));
-        assert.equal(res.statusCode, 400);
-        assert.equal(res.body.code, 'VALIDATION_FAILED');
-        assert.equal(res.body.fields.email, 'Enter a valid email address.');
-        assert.match(res.body.fields.password, /at least 8/);
-        assert.match(res.body.fields.firstname, /at least 2|letters/i);
-        assert.equal(res.body.fields.allTermsAndConditionsAgreed, 'You must accept the Terms of Use and Privacy Policy.');
-        assert.ok(!JSON.stringify(res.body).includes('Invalid input: expected'));
-    });
-    it('treat a missing field as required', () => {
-        assert.equal(run(zodError({})).body.fields.firstname, 'This field is required.');
-    });
-    it('refuse a name longer than SellerQI stores (50 characters)', () => {
-        assert.ok(run(zodError({ firstname: 'A'.repeat(51), lastname: 'Mandal', phone: '+1 5551234567', email: 'a@example.com', password: 'long-enough-1', allTermsAndConditionsAgreed: true })).body.fields.firstname);
-    });
-    it('log which fields failed but never the submitted values', () => {
-        const res = run(zodError({ firstname: 'Ankan', lastname: 'Mandal', phone: '+1 5551234567', email: 'ankan@example.com', password: 'SuperSecret' }));
-        assert.match(res.locals.logReason, /allTermsAndConditionsAgreed\(/);
-        assert.ok(!res.locals.logReason.includes('SuperSecret'));
-        assert.ok(!res.locals.logReason.includes('ankan@example.com'));
-    });
-});
 describe('other errors', () => {
     it('include the request id so a browser error can be matched to the server log', () => {
         assert.equal(run(new HttpError(409, 'exists'), 'abc123').body.requestId, 'abc123');

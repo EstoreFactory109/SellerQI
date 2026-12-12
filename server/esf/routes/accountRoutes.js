@@ -1,13 +1,10 @@
 const { Router } = require('express');
 const { AccountController } = require('../controllers/accountController.js');
 const { requireAuth } = require('../middleware/authMiddleware.js');
-const { rateLimit } = require('../middleware/rateLimit.js');
 const { asyncHandler } = require('../utils/asyncHandler.js');
 const router = Router();
 const controller = new AccountController();
-const passwordLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, keyFrom: (req) => req.userId || req.ip || 'anon' });
 router.put('/profile', requireAuth, asyncHandler(controller.updateProfile));
-router.put('/password', requireAuth, passwordLimit, asyncHandler(controller.changePassword));
 router.get('/subscriptions', requireAuth, asyncHandler(controller.subscriptions));
 router.get('/billing', requireAuth, asyncHandler(controller.billing));
 router.get('/amazon', requireAuth, asyncHandler(controller.amazon));

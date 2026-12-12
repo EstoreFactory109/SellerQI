@@ -1,7 +1,7 @@
 require('./setup.js');
 const assert = require('assert/strict');
 const express = require('express');
-const { SigningKeys } = require('../../esf/auth/signingKeys.js');
+const { SigningKeys } = require('../../Services/Platform/signingKeys.js');
 const { tokenHandler } = require('../../esf/routes/oauthRoutes.js');
 const { ServiceTokenService } = require('../../esf/services/serviceTokenService.js');
 const { fakeClientStore, makeKeyPem } = require('./serviceHelpers.js');
