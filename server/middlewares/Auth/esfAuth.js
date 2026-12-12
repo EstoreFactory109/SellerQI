@@ -17,7 +17,10 @@ const { resolveEsfRole } = require('../../Services/User/esfRoles.js');
  * Sets req.esfUserId.
  */
 const esfAuth = asyncHandler(async (req, res, next) => {
-    const esfToken = req.cookies.ESFToken;
+    // The super admin is the eStore Factory owner: their one admin session (SuperAdminToken, from the single sign-in page)
+    // opens the portal too. The role check below still requires a superAdmin for that cookie.
+    const viaAdmin = !req.cookies.ESFToken && Boolean(req.cookies.SuperAdminToken);
+    const esfToken = req.cookies.ESFToken || req.cookies.SuperAdminToken;
 
     if (!esfToken) {
         logger.error(new ApiError(401, 'ESF token required'));
@@ -54,7 +57,7 @@ const esfAuth = asyncHandler(async (req, res, next) => {
     }
 
     // superAdmin is allowed through so platform admins can service the portal.
-    if (!['esfUser', 'superAdmin'].includes(user.accessType)) {
+    if (!['esfUser', 'superAdmin'].includes(user.accessType) || (viaAdmin && user.accessType !== 'superAdmin')) {
         logger.warn(`User ${user._id} attempted to access an ESF endpoint without permission`);
         return res.status(403).json(new ApiResponse(403, '', 'ESF portal access required'));
     }

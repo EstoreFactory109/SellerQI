@@ -41,6 +41,9 @@ export default function Login() {
       window.location.replace(signedOutDestination());
       return false;
     }
+    // The admin and eStore Factory staff signed in on the same page: their own areas (PortalGate sets their flags).
+    if (result.kind === 'admin') { navigate('/manage-accounts'); return true; }
+    if (result.kind === 'esf') { navigate('/esf/clients'); return true; }
     clearAuthCache();
     localStorage.setItem('isAuth', 'true');
     const isSuperAdmin = result.user?.accessType === 'superAdmin';

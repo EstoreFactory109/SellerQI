@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Loader2, Shield, Crown } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import axiosInstance, { SESSION_EXPIRED_KEY } from '../../config/axios.config.js';
+import EsfSignInRedirect from '../../Components/Auth/EsfSignInRedirect.jsx';
+import { isEsfLoginEnabled } from '../../utils/esfSession.js';
 
-export default function AdminLogin() {
+function AdminLoginForm() {
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -293,4 +295,9 @@ export default function AdminLogin() {
       </div>
     </div>
   );
+}
+
+/** Once the eStore Factory sign-in page is on (VITE_ESF_URL), it is the one login for everyone; this screen sends people there. */
+export default function AdminLogin() {
+  return isEsfLoginEnabled() ? <EsfSignInRedirect /> : <AdminLoginForm />;
 }

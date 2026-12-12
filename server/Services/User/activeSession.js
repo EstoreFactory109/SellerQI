@@ -36,8 +36,8 @@ const isMemberToken = async (token) => {
     return Boolean(decoded && decoded.isvalid && decoded.memberId);
 };
 
-/** Resolve a cookie's access token to its user's accessType, or null. */
-const accessTypeFor = async (token) => {
+/** Resolve a cookie's access token to its user ({ _id, accessType, firstName, lastName, email }), or null. */
+const userFor = async (token) => {
     if (!token) return null;
     const decoded = await verifyAccessToken(token);
     if (!decoded || !decoded.isvalid) return null;
@@ -46,8 +46,7 @@ const accessTypeFor = async (token) => {
     if (decoded.memberId && !(await AccountMember.exists({ _id: decoded.memberId, owner: decoded.tokenData, status: 'active' }))) {
         return null;
     }
-    const user = await UserModel.findById(decoded.tokenData).select('accessType').lean();
-    return user ? user.accessType : null;
+    return UserModel.findById(decoded.tokenData).select('accessType firstName lastName email').lean();
 };
 
 /**
@@ -63,30 +62,32 @@ const accessTypeFor = async (token) => {
  */
 const resolveActiveSession = async (cookies = {}) => {
     // Independent lookups, so they run together; each is null for a missing cookie.
-    const [adminType, esfType, agencyType, sellerType, refreshUser] = await Promise.all([
-        accessTypeFor(cookies.SuperAdminToken),
-        accessTypeFor(cookies.ESFToken),
-        accessTypeFor(cookies.AdminToken),
-        accessTypeFor(cookies.IBEXAccessToken),
+    const [admin, esf, agency, seller, refreshUser] = await Promise.all([
+        userFor(cookies.SuperAdminToken),
+        userFor(cookies.ESFToken),
+        userFor(cookies.AdminToken),
+        userFor(cookies.IBEXAccessToken),
         getActiveRefreshTokenUser(cookies.IBEXRefreshToken),
     ]);
-    const inAccount = sellerType !== null || refreshUser !== null;
-    const make = (kind, home) => ({ kind, label: SESSION_LABELS[kind], home, inAccount });
+    const [adminType, esfType, agencyType] = [admin, esf, agency].map((u) => (u ? u.accessType : null));
+    const inAccount = Boolean(seller) || refreshUser !== null;
+    // `user`: who is signed in (the eStore Factory pages show it; /app/profile needs a seller cookie the admin and staff
+    // sessions do not have).
+    const person = (u) => (u ? { firstName: u.firstName, lastName: u.lastName, email: u.email, accessType: u.accessType } : null);
+    const make = (kind, home, who = null) => ({ kind, label: SESSION_LABELS[kind], home, inAccount, user: person(who) });
 
     if (adminType === 'superAdmin') {
-        return make(SESSION_KINDS.ADMIN, '/manage-accounts');
+        return make(SESSION_KINDS.ADMIN, '/manage-accounts', admin);
     }
 
     if (['esfUser', 'superAdmin'].includes(esfType)) {
-        return make(SESSION_KINDS.ESF, '/esf/clients');
+        return make(SESSION_KINDS.ESF, '/esf/clients', esf);
     }
 
-    // AdminToken is also written by a super admin's ordinary login, so only an
-    // agency owner's token makes this an agency session. (That super admin holds a
-    // seller session: /manage-accounts needs SuperAdminToken, which only
-    // /admin-login issues, so their home is the seller app like anyone's.)
+    // Only an agency owner's AdminToken makes this an agency session (a super admin's sign-in now gives the admin
+    // session above, SuperAdminToken).
     if (agencyType === 'enterpriseAdmin') {
-        return make(SESSION_KINDS.AGENCY, '/manage-agency-users');
+        return make(SESSION_KINDS.AGENCY, '/manage-agency-users', agency);
     }
 
     if (inAccount) {
@@ -94,7 +95,7 @@ const resolveActiveSession = async (cookies = {}) => {
         // dashboard. /analyse-account is the owner's first-scan page and never
         // moves on by itself.
         const home = (await isMemberToken(cookies.IBEXAccessToken)) ? '/seller-central-checker/dashboard' : '/analyse-account';
-        return make(SESSION_KINDS.USER, home);
+        return make(SESSION_KINDS.USER, home, seller);
     }
 
     return null;

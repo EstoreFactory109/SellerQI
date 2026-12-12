@@ -23,18 +23,28 @@ const profile = async () => {
   return { status: res.status, user: res.ok ? body?.data || null : null };
 };
 
+/** The active session from /app/session (always 200): { kind: 'admin'|'esf'|'agency'|'user', user, ... } or null. */
+const activeSession = async () => {
+  const res = await fetch(api('/app/session'), { credentials: 'include', headers: { Accept: 'application/json' } });
+  const body = await res.json().catch(() => ({}));
+  return res.ok ? body?.data || null : null;
+};
+
 let inflight = null;
 
 /**
  * Who is signed in, from the session cookies the eStore Factory sign-in set. An expired access cookie
  * is renewed once from the refresh cookie. Plain fetch, not axios: its interceptor would treat a
  * signed-out visitor as an expired session.
- * @returns {Promise<{ ok: boolean, user?: object }>}
+ * @returns {Promise<{ ok: boolean, kind?: 'admin'|'esf', user?: object }>}
  */
 export const checkSharedSession = () => {
   if (!isEsfLoginEnabled()) return Promise.resolve({ ok: false });
   inflight = inflight || (async () => {
     try {
+      // The admin and eStore Factory staff have no seller session (no /app/profile): their kind says where they belong.
+      const session = await activeSession().catch(() => null);
+      if (session && (session.kind === 'admin' || session.kind === 'esf')) return { ok: true, kind: session.kind, user: session.user };
       let result = await profile();
       if (result.status === 401) {
         const renewed = await fetch(api('/app/refresh-token'), { method: 'POST', credentials: 'include' });

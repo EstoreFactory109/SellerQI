@@ -12,8 +12,10 @@ import {
   Mail,
   Activity,
   Radio,
+  Briefcase,
 } from 'lucide-react';
 import axiosInstance from '../config/axios.config.js';
+import { isEsfLoginEnabled, signedOutDestination } from '../utils/esfSession.js';
 import esfLogo from '../assets/Logo/esf-logo-white.svg';
 
 const PAGE_TITLES = {
@@ -57,18 +59,15 @@ const ManageAccountsLayout = () => {
     try {
       setIsLoggingOut(true);
       await axiosInstance.post('/app/auth/admin-logout');
-      localStorage.removeItem('isAdminAuth');
-      localStorage.removeItem('adminAccessType');
-      localStorage.removeItem('adminId');
-      navigate('/admin-login');
     } catch (err) {
       console.error('Logout error:', err);
-      localStorage.removeItem('isAdminAuth');
-      localStorage.removeItem('adminAccessType');
-      localStorage.removeItem('adminId');
-      navigate('/admin-login');
     } finally {
+      // One sign-out for every area: the eStore Factory portal's session ends too.
+      ['isAdminAuth', 'adminAccessType', 'adminId', 'isEsfAuth', 'loggedInAsClient', 'isAuth'].forEach((key) => localStorage.removeItem(key));
       setIsLoggingOut(false);
+      // Everyone signs in on the eStore Factory sign-in page.
+      if (isEsfLoginEnabled()) window.location.replace(signedOutDestination());
+      else navigate('/admin-login');
     }
   };
 
@@ -108,6 +107,15 @@ const ManageAccountsLayout = () => {
             >
               <Users className="w-5 h-5 shrink-0" />
               <span className="text-sm font-medium">Accounts</span>
+            </button>
+            {/* The admin is also the eStore Factory owner: the portal's clients are one click away. */}
+            <button
+              type="button"
+              onClick={() => navTo('/esf/clients')}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-400 hover:bg-white/[0.04] hover:text-gray-200"
+            >
+              <Briefcase className="w-5 h-5 shrink-0" />
+              <span className="text-sm font-medium">Our clients</span>
             </button>
             <button
               type="button"

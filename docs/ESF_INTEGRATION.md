@@ -48,7 +48,20 @@ This guide is for the person who deploys it. Do the sections in order and tick t
 5. From the services page they can also start BidBison or Refunzo. That is where a card is asked for.
 6. From then on, signing in on `www.estorefactory.com` takes them straight to the dashboard. If their setup is not finished, it takes them back to the step they stopped at.
 
-Staff logins (admin, super admin, agency, eStore Factory team) are **unchanged**. A super admin who signs in on the eStore Factory pages lands on `/manage-accounts`.
+### Who signs in where: one sign-in page for everyone
+
+Everyone signs in on **`www.estorefactory.com/sign-in/`**. The server sees whose credentials they are and opens the right place:
+
+| Who | What they get | Where they land |
+|---|---|---|
+| A seller | their seller session | the step to finish, the services page while the first analysis runs, or their dashboard |
+| An agency owner | their agency session | the dashboard |
+| **The admin** (SellerQI super admin, who is also the eStore Factory owner: one credential) | the admin session (`SuperAdminToken`) | the **admin page**, `www.estorefactory.com/admin/`, with two buttons: **Admin dashboard** (SellerQI's Manage accounts, `/manage-accounts`) and **Our clients** (the eStore Factory portal, `/esf/clients`). Both open with the same sign-in, and each has a link to the other. In the portal the admin is the owner: every client, team members and their assigned accounts. |
+| **eStore Factory staff** (team admins and account managers) | the portal session (`ESFToken`) | straight to the portal's clients list (`/esf/clients`). An account manager sees only the clients assigned to them. |
+
+- **Staff without a password** (they joined by invitation) choose **"Email me a sign-in link"** on the sign-in page. The link opens the portal.
+- **The dashboard's old login screens**, `/admin-login` and `/esf-login`, now send people to the www sign-in page. Staff invitations (`/esf-invite/…`) and emailed sign-in links (`/esf-login/verify/…`) work as before.
+- **One sign-out:** signing out anywhere (www pages, dashboard, Manage accounts, the portal) ends the session and returns to the www sign-in. Signing in replaces whatever session the browser held.
 
 ## 3. Which branch to deploy
 
@@ -274,6 +287,8 @@ Use a test account, and Stripe test cards if you are on test keys.
 3. **Dashboard:** click "Open my dashboard". You land in SellerQI, already signed in.
 4. **Sign out** in the dashboard. You land on the eStore Factory sign-in page, and BidBison and Refunzo are signed out too.
 5. **Existing SellerQI customer:** sign in on `www.estorefactory.com` with their old password. They land in their dashboard with their data.
+5a. **Admin:** sign in on the same page with the super admin's credentials. You land on `www.estorefactory.com/admin/`. "Admin dashboard" opens Manage accounts; "Our clients" opens the portal with every client and the Team members page. Each has a link to the other. Sign out: you are back on the www sign-in.
+5b. **Account manager:** sign in on the same page with a staff account that has assigned clients. You land in the portal and see only those clients. A staff account without a password: "Email me a sign-in link", then open the link.
 6. **BidBison:** pick a plan. A card is asked for, then the 14-day trial starts, and "Open BidBison" opens it signed in.
 7. **Refunzo:** click "Start with Refunzo". A card is asked for, then Refunzo opens signed in.
 8. **Fix it:** in the dashboard's Tasks page, buy a package with a Stripe test card. Stripe's payment page says eStore Factory, and the purchase appears on the `www.estorefactory.com` billing page, with a downloadable eStore Factory invoice.

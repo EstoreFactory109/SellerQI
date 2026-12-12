@@ -213,7 +213,7 @@ const App = () => {
         <Route path='/agency-analysing-account' element={<AgencyAnalysingAccount />} />
         <Route
           element={
-            <PortalGate allow={['esf']}>
+            <PortalGate allow={['esf', 'admin']}>
               <ProtectedEsfRouteWrapper>
                 <Outlet />
               </ProtectedEsfRouteWrapper>

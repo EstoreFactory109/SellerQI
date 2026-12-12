@@ -7,6 +7,7 @@ const { verifyPassword, hashPassword } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
 const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
 const { setPlatformCookie, clearPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
+const { clearSessionCookies, endAllSessions, sellerKindFor, isPortalAccount, issuePortalSession } = require('../../Services/User/sessionCookies.js');
 const { estorefactory } = require('../../config/estorefactory.js');
 const { sendEmail } = require('../../Services/Email/SendOtp.js');
 const UserModel = require('../../models/user-auth/userModel.js');
@@ -326,6 +327,25 @@ const profileUser = asyncHandler(async (req, res) => {
 
 
 
+/**
+ * The end of a sign-in by the super admin or by eStore Factory staff: their portal session (SuperAdminToken or ESFToken,
+ * Services/User/sessionCookies.js) and `kind`, which tells the sign-in page where they go (admin page or the portal).
+ */
+const signInToPortal = async (res, user, message) => {
+    const kind = await issuePortalSession(res, user);
+    if (!kind) {
+        logger.error(new ApiError(500, "Internal server error in creating tokens"));
+        return res.status(500).json(new ApiResponse(500, "", "Internal server error in creating tokens"));
+    }
+    return res.status(200).json(new ApiResponse(200, {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        accessType: user.accessType,
+        kind,
+    }, message));
+};
+
 const loginUser = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
 
@@ -361,6 +381,10 @@ const loginUser = asyncHandler(async (req, res) => {
     // must be answered before verifyPassword, not after.
     const GOOGLE_ONLY_MESSAGE = "This account uses Google Sign-In. Please continue with Google.";
     if (!checkUserIfExists.password) {
+        // eStore Factory staff who joined by invitation sign in with an emailed link instead.
+        if (checkUserIfExists.accessType === 'esfUser') {
+            return res.status(401).json(new ApiResponse(401, { useLoginLink: true }, 'This account signs in with an emailed link. Choose "Email me a sign-in link".'));
+        }
         // Passwordless no longer implies Google: agency clients never get a password, and
         // ESF clients created before passwords were added have none either. Sending those
         // users to Google Sign-In would be a dead end, so split on how the account was made.
@@ -386,12 +410,10 @@ const loginUser = asyncHandler(async (req, res) => {
         return res.status(401).json(new ApiResponse(401, "", "Incorrect email or password"));
     }
 
-    // Placed after password verification on purpose: answering this pre-auth would
-    // disclose that an address exists and is ESF staff, re-opening the enumeration
-    // leak closed in f61149f. A staff member with the right password still lands here.
-    if (checkUserIfExists.accessType === 'esfUser') {
-        logger.warn(`ESF staff ${checkUserIfExists.email} attempted seller login`);
-        return res.status(403).json(new ApiResponse(403, "", "Please sign in through the eStore Factory portal."));
+    // One sign-in page for everyone: the super admin (also the eStore Factory owner) and eStore Factory staff get their
+    // portal session here, after the password check, and never a seller session.
+    if (isPortalAccount(checkUserIfExists)) {
+        return signInToPortal(res, checkUserIfExists, "User Loggedin successfully");
     }
 
     // Runs only after the password is confirmed, so a wrong password cannot be used to
@@ -467,44 +489,9 @@ const loginUser = asyncHandler(async (req, res) => {
     }
 
     let getSellerCentral;
-    let allSellerAccounts = null;
     let AccessToken, RefreshToken, LocationToken, adminToken = "";
 
-
-    // Check if user is superAdmin
-    if (checkUserIfExists.accessType === 'superAdmin') {
-        // Get all seller central accounts from the database
-        const allSellerCentrals = await SellerCentralModel.find({}).populate('User', 'firstName lastName email');
-
-        if (!allSellerCentrals || allSellerCentrals.length === 0) {
-            logger.error(new ApiError(404, "No seller central accounts found"));
-            return res.status(404).json(new ApiResponse(404, "", "No seller central accounts found"));
-        }
-
-        // Use the first seller central account for tokens
-        getSellerCentral = allSellerCentrals[0];
-
-        adminToken = await createAccessToken(checkUserIfExists._id);
-        AccessToken = await createAccessToken(getSellerCentral.User._id || getSellerCentral.User);
-        RefreshToken = await createRefreshToken(getSellerCentral.User._id || getSellerCentral.User);
-        LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-        
-        // Prepare all accounts data to send in response for super admin
-        allSellerAccounts = allSellerCentrals.map(sc => ({
-            sellerCentralId: sc._id,
-            userId: sc.User._id || sc.User,
-            userName: sc.User.firstName ? `${sc.User.firstName} ${sc.User.lastName}` : 'Unknown',
-            userEmail: sc.User.email || 'Unknown',
-            sellerAccounts: sc.sellerAccount.map(acc => ({
-                country: acc.country,
-                region: acc.region,
-                selling_partner_id: acc.selling_partner_id,
-                hasSpApi: !!acc.spiRefreshToken,
-                hasAdsApi: !!acc.adsRefreshToken
-            }))
-        }));
-
-    } else if (checkUserIfExists.accessType === 'enterpriseAdmin') {
+    if (checkUserIfExists.accessType === 'enterpriseAdmin') {
         // AdminToken = agency owner's token (for admin operations like adding clients)
         adminToken = await createAccessToken(checkUserIfExists._id);
 
@@ -593,16 +580,9 @@ const loginUser = asyncHandler(async (req, res) => {
         };
     }
 
-    // Add all seller accounts data if user is superAdmin
-    if (checkUserIfExists.accessType === 'superAdmin' && allSellerAccounts) {
-        responseData.allSellerAccounts = allSellerAccounts;
-        responseData.activeAccount = {
-            sellingPartnerId: getSellerCentral.selling_partner_id,
-            country: getSellerCentral.sellerAccount[0].country,
-            region: getSellerCentral.sellerAccount[0].region
-        };
-    }
-
+    responseData.kind = sellerKindFor(checkUserIfExists);
+    // A seller session replaces an admin or staff session held by this browser.
+    clearSessionCookies(res, ['AdminToken', 'IBEXAccessToken', 'IBEXRefreshToken', 'IBEXLocationToken']);
     await setPlatformCookie(res, checkUserIfExists);
     res.status(200)
         .cookie("AdminToken", adminToken, option)
@@ -612,33 +592,13 @@ const loginUser = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, responseData, "User Loggedin successfully"))
 })
 
+/**
+ * POST /app/logout: the one sign-out, for every kind of session (seller, agency, admin, eStore Factory staff). It needs no
+ * valid session: an expired one still has cookies to clear, and the browser must always be able to sign out.
+ */
 const logoutUser = asyncHandler(async (req, res) => {
-
-    const userId = req.userId;
-
-    if (!userId) {
-        logger.error(new ApiError(400, "User id is missing"));
-        return res.status(400).json(new ApiResponse(400, "", "User id is missing"));
-    }
-
-    // Revoke only the session presented by this request, so the user's other
-    // devices stay signed in.
-    const presentedRefreshToken = req.cookies.IBEXRefreshToken;
-    if (presentedRefreshToken) {
-        await revokeRefreshToken(presentedRefreshToken);
-    }
-
-    // Define the SAME options used when setting cookies
-    const option = getHttpsCookieOptions();
-
-    // Clear cookies with the same options
-    res.clearCookie("AdminToken", option);
-    res.clearCookie("IBEXAccessToken", option);
-    res.clearCookie("IBEXRefreshToken", option);
-    res.clearCookie("IBEXLocationToken", option);
-    // The eStore Factory sign-in (BidBison, Refunzo) is this same session: it ends here too.
-    clearPlatformCookie(res);
-
+    // Revokes only the session presented by this request, so the person's other devices stay signed in.
+    await endAllSessions(req, res);
     res.status(200).json(new ApiResponse(200, "", "User logged out successfully"));
 })
 
@@ -1207,56 +1167,26 @@ const googleLoginUser = asyncHandler(async (req, res) => {
             }
         }
 
+        // The super admin and eStore Factory staff get their portal session, as with a password sign-in.
+        if (isPortalAccount(checkUserIfExists)) {
+            return signInToPortal(res, checkUserIfExists, "Google login successful");
+        }
+
         let getSellerCentral;
-        let allSellerAccounts = null;
         let AccessToken, RefreshToken, LocationToken, adminToken = "";
 
-        // Check if user is superAdmin
-        if (checkUserIfExists.accessType === 'superAdmin') {
-            // Get all seller central accounts from the database
-            const allSellerCentrals = await SellerCentralModel.find({}).populate('User', 'firstName lastName email');
-
-            if (!allSellerCentrals || allSellerCentrals.length === 0) {
-                logger.error(new ApiError(404, "No seller central accounts found"));
-                return res.status(404).json(new ApiResponse(404, "", "No seller central accounts found"));
-            }
-
-            // Use the first seller central account for tokens
-            getSellerCentral = allSellerCentrals[0];
-
-            adminToken = await createAccessToken(checkUserIfExists._id);
-            AccessToken = await createAccessToken(getSellerCentral.User._id || getSellerCentral.User);
-            RefreshToken = await createRefreshToken(getSellerCentral.User._id || getSellerCentral.User);
-            LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-            
-            // Prepare all accounts data to send in response for super admin
-            allSellerAccounts = allSellerCentrals.map(sc => ({
-                sellerCentralId: sc._id,
-                userId: sc.User._id || sc.User,
-                userName: sc.User.firstName ? `${sc.User.firstName} ${sc.User.lastName}` : 'Unknown',
-                userEmail: sc.User.email || 'Unknown',
-                sellerAccounts: sc.sellerAccount.map(acc => ({
-                    country: acc.country,
-                    region: acc.region,
-                    selling_partner_id: acc.selling_partner_id,
-                    hasSpApi: !!acc.spiRefreshToken,
-                    hasAdsApi: !!acc.adsRefreshToken
-                }))
-            }));
+        getSellerCentral = await SellerCentralModel.findOne({ User: checkUserIfExists._id });
+        if (!getSellerCentral) {
+            // User exists but doesn't have SellerCentral yet - allow login with default location
+            // This can happen if user signed up but hasn't connected Amazon account yet
+            AccessToken = await createAccessToken(checkUserIfExists._id);
+            RefreshToken = await createRefreshToken(checkUserIfExists._id);
+            LocationToken = await createLocationToken("US", "NA");
         } else {
-            getSellerCentral = await SellerCentralModel.findOne({ User: checkUserIfExists._id });
-            if (!getSellerCentral) {
-                // User exists but doesn't have SellerCentral yet - allow login with default location
-                // This can happen if user signed up but hasn't connected Amazon account yet
-                AccessToken = await createAccessToken(checkUserIfExists._id);
-                RefreshToken = await createRefreshToken(checkUserIfExists._id);
-                LocationToken = await createLocationToken("US", "NA");
-            } else {
-                // For regular users and enterpriseAdmin, get their own seller central
-                AccessToken = await createAccessToken(checkUserIfExists._id);
-                RefreshToken = await createRefreshToken(checkUserIfExists._id);
-                LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-            }
+            // For regular users and enterpriseAdmin, get their own seller central
+            AccessToken = await createAccessToken(checkUserIfExists._id);
+            RefreshToken = await createRefreshToken(checkUserIfExists._id);
+            LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
         }
 
         if (!AccessToken || !RefreshToken || !LocationToken) {
@@ -1294,16 +1224,8 @@ const googleLoginUser = asyncHandler(async (req, res) => {
             };
         }
 
-        // Add all seller accounts data if user is superAdmin
-        if (checkUserIfExists.accessType === 'superAdmin' && allSellerAccounts) {
-            responseData.allSellerAccounts = allSellerAccounts;
-            responseData.activeAccount = {
-                sellingPartnerId: getSellerCentral.selling_partner_id,
-                country: getSellerCentral.sellerAccount[0].country,
-                region: getSellerCentral.sellerAccount[0].region
-            };
-        }
-
+        responseData.kind = sellerKindFor(checkUserIfExists);
+        clearSessionCookies(res, ['AdminToken', 'IBEXAccessToken', 'IBEXRefreshToken', 'IBEXLocationToken']);
         await setPlatformCookie(res, checkUserIfExists);
         res.status(200)
             .cookie("AdminToken", adminToken, option)

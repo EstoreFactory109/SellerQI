@@ -7,6 +7,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const json = (status, body) => ({ ok: status < 400, status, json: async () => body });
+// The session check (/app/session) answers "no admin or staff session" unless a test says otherwise; the other calls
+// are answered in order.
+const server = (...answers) => vi.fn((url) => Promise.resolve(
+  String(url).endsWith('/app/session') ? json(200, { data: null }) : answers.shift()
+));
 
 describe('common login', () => {
   beforeEach(() => {
@@ -20,7 +25,7 @@ describe('common login', () => {
   });
 
   it('finds the person the eStore Factory sign-in signed in, from the session cookies', async () => {
-    const fetch = vi.fn().mockResolvedValue(json(200, { data: { firstName: 'Ada', accessType: 'user' } }));
+    const fetch = server(json(200, { data: { firstName: 'Ada', accessType: 'user' } }));
     vi.stubGlobal('fetch', fetch);
     const { checkSharedSession, esfSignInUrl, esfSignUpUrl } = await import('../../utils/esfSession.js');
     expect(await checkSharedSession()).toEqual({ ok: true, user: { firstName: 'Ada', accessType: 'user' } });
@@ -30,25 +35,35 @@ describe('common login', () => {
   });
 
   it('renews an expired session once, then asks again', async () => {
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(json(401, {}))
-      .mockResolvedValueOnce(json(200, {}))
-      .mockResolvedValueOnce(json(200, { data: { firstName: 'Ada' } }));
+    const fetch = server(json(401, {}), json(200, {}), json(200, { data: { firstName: 'Ada' } }));
     vi.stubGlobal('fetch', fetch);
     const { checkSharedSession } = await import('../../utils/esfSession.js');
     expect((await checkSharedSession()).ok).toBe(true);
-    expect(fetch.mock.calls[1][0]).toBe('https://api.sqi.example.com/app/refresh-token');
-    expect(fetch.mock.calls[1][1]).toEqual(expect.objectContaining({ method: 'POST', credentials: 'include' }));
+    const refresh = fetch.mock.calls.find(([url]) => url.endsWith('/app/refresh-token'));
+    expect(refresh[1]).toEqual(expect.objectContaining({ method: 'POST', credentials: 'include' }));
   });
 
   it('reports nobody signed in when the session cannot be renewed, or the server cannot be reached', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json(401, {})).mockResolvedValueOnce(json(401, {})));
+    vi.stubGlobal('fetch', server(json(401, {}), json(401, {})));
     let mod = await import('../../utils/esfSession.js');
     expect(await mod.checkSharedSession()).toEqual({ ok: false });
     vi.resetModules();
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     mod = await import('../../utils/esfSession.js');
     expect(await mod.checkSharedSession()).toEqual({ ok: false });
+  });
+
+  it('the admin and eStore Factory staff, signed in on the same page, are found by their session kind', async () => {
+    for (const kind of ['admin', 'esf']) {
+      vi.resetModules();
+      const user = { firstName: 'Boss', email: 'boss@example.com', accessType: kind === 'admin' ? 'superAdmin' : 'esfUser' };
+      const fetch = vi.fn().mockResolvedValue(json(200, { data: { kind, user } }));
+      vi.stubGlobal('fetch', fetch);
+      const { checkSharedSession } = await import('../../utils/esfSession.js');
+      expect(await checkSharedSession()).toEqual({ ok: true, kind, user });
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch.mock.calls[0][0]).toBe('https://api.sqi.example.com/app/session');
+    }
   });
 
   it('nobody signed in: the eStore Factory sign-in page (one session, nothing to hand off)', async () => {
