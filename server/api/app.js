@@ -266,6 +266,9 @@ app.use('/api/whatsapp',whatsappRoute)
 app.use('/api/ai',rankingContentAIRoute)
 app.use('/api/review',reviewRoute)
 
+// Amazon's return address (registered with Amazon): the backend saves the approval, then redirects to the next screen.
+app.get('/auth/callback',require('../controllers/user-auth/AmazonConnectController.js').amazonCallback)
+
 app.use(express.static(path.join(_dirname,'/client/dist')))
  
 app.get('*',(req,res,next)=>{

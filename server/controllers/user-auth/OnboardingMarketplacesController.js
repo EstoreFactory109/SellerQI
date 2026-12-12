@@ -12,9 +12,9 @@ const { ApiError } = require('../../utils/ApiError.js');
 const User = require('../../models/user-auth/userModel.js');
 const { createLocationToken } = require('../../utils/Tokens.js');
 const { getHttpCookieOptions } = require('../../utils/cookieConfig.js');
-const { createState, consumeState, KINDS } = require('../../Services/Onboarding/oauthState.js');
+const { createState, KINDS } = require('../../Services/Onboarding/oauthState.js');
 const { isRegion, regionOf } = require('../../Services/Onboarding/marketplaces.js');
-const { consentUrl, redirectUriFor } = require('../../Services/Onboarding/amazonConsent.js');
+const { consentUrl } = require('../../Services/Onboarding/amazonConsent.js');
 const onboarding = require('../../Services/Onboarding/multiMarketplaceOnboarding.js');
 const logger = require('../../utils/Logger.js');
 
@@ -60,8 +60,9 @@ const getChecklist = asyncHandler(async (req, res) => {
 });
 
 /**
- * POST /app/onboarding/oauth-state { kind, region, primaryCountry?, plannedCountries?, returnTo?, country? } → { state }
- * returnTo 'pages' (the eStore Factory pages): also { consentUrl }, which brings the seller back to www/amazon-callback/.
+ * POST /app/onboarding/oauth-state { kind, region, primaryCountry?, plannedCountries?, returnTo?, country? } → { consentUrl }
+ * Amazon brings the seller back to the backend's /auth/callback (AmazonConnectController), which saves the approval and
+ * redirects to the checklist: the React one, or the eStore Factory pages' when returnTo is 'pages'.
  */
 const createOauthState = asyncHandler(async (req, res) => {
     const { kind, region, primaryCountry, plannedCountries, returnTo, country } = req.body || {};
@@ -83,42 +84,10 @@ const createOauthState = asyncHandler(async (req, res) => {
             plannedCountries: primaryCountry ? planned : [],
             returnTo: returnTo === 'pages' ? 'pages' : null,
         });
-        if (returnTo === 'pages') {
-            const url = consentUrl({ kind, region, country: country || primaryCountry, state });
-            return res.status(200).json(new ApiResponse(200, { state, consentUrl: url }, 'OK'));
-        }
-        return res.status(200).json(new ApiResponse(200, { state }, 'OK'));
+        const url = consentUrl({ kind, region, country: country || primaryCountry, state });
+        return res.status(200).json(new ApiResponse(200, { consentUrl: url }, 'OK'));
     } catch (error) {
         return fail(res, error, 'Could not start the Amazon connection');
-    }
-});
-
-const acceptState = async (req, res, kind) => {
-    const payload = await consumeState(req.body?.state, { userId: req.userId, kind });
-    if (!payload) {
-        res.status(400).json(new ApiResponse(400, null, 'This Amazon connection link has expired or was already used. Please connect again.'));
-        return null;
-    }
-    return payload;
-};
-
-/** POST /app/onboarding/spapi/callback { authCode, sellingPartnerId, state } */
-const sellerCentralCallback = asyncHandler(async (req, res) => {
-    try {
-        const payload = await acceptState(req, res, 'spapi');
-        if (!payload) return undefined;
-        const checklist = await onboarding.connectSellerCentral({
-            userId: req.userId,
-            region: payload.region,
-            authCode: req.body?.authCode,
-            sellingPartnerId: req.body?.sellingPartnerId,
-            primaryCountry: payload.primaryCountry,
-            plannedCountries: payload.plannedCountries,
-            redirectUri: redirectUriFor(payload),
-        });
-        return res.status(200).json(new ApiResponse(200, { region: payload.region, ...checklist }, 'Seller Central connected'));
-    } catch (error) {
-        return fail(res, error, 'Could not connect Seller Central');
     }
 });
 
@@ -134,23 +103,6 @@ const confirmMarketplaces = asyncHandler(async (req, res) => {
         return res.status(200).json(new ApiResponse(200, checklist, 'Marketplaces saved'));
     } catch (error) {
         return fail(res, error, 'Could not save your marketplaces');
-    }
-});
-
-/** POST /app/onboarding/ads/callback { authCode, state } */
-const adsCallback = asyncHandler(async (req, res) => {
-    try {
-        const payload = await acceptState(req, res, 'ads');
-        if (!payload) return undefined;
-        const checklist = await onboarding.connectAds({
-            userId: req.userId,
-            region: payload.region,
-            authCode: req.body?.authCode,
-            redirectUri: redirectUriFor(payload),
-        });
-        return res.status(200).json(new ApiResponse(200, { region: payload.region, ...checklist }, 'Amazon Ads connected'));
-    } catch (error) {
-        return fail(res, error, 'Could not connect Amazon Ads');
     }
 });
 
@@ -184,9 +136,7 @@ module.exports = {
     requireEnabled,
     getChecklist,
     createOauthState,
-    sellerCentralCallback,
     confirmMarketplaces,
-    adsCallback,
     saveAdsProfiles,
     startFetches,
 };

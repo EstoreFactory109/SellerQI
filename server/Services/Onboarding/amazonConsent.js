@@ -1,12 +1,11 @@
 /**
- * Amazon consent links for the eStore Factory pages (www). The React dashboard builds its own links in the browser
- * (client/src/utils/amazonMarketplaces.js); the static pages have no build step, so the server builds theirs and
- * hands it back with the OAuth state. Amazon returns the seller to the www page `/amazon-callback/`, and the code is
- * exchanged with that same address (see redirectUriFor).
+ * Amazon consent links, built on the server for every screen that connects Amazon (the React dashboard and the eStore
+ * Factory pages). Amazon always returns the seller to the address registered with it, SellerQI's `/auth/callback`
+ * (SPAPI_REDIRECT_URI / AMAZON_REDIRECT_URI), which the backend answers itself: it saves the grant, then redirects to
+ * the next screen. The same address is used when the code is exchanged (Services/Sp_API/GenerateTokens.js).
  */
 const { ApiError } = require('../../utils/ApiError.js');
 const { regionOf } = require('./marketplaces.js');
-const { estorefactory } = require('../../config/estorefactory.js');
 
 // The Seller Central site a seller recognises (their own marketplace's); the approval covers the whole region.
 const SELLER_CENTRAL = {
@@ -23,18 +22,19 @@ const SELLER_CENTRAL = {
 const REGION_DEFAULT_COUNTRY = { NA: 'US', EU: 'UK', FE: 'JP' };
 const ADS_OAUTH_BASE_BY_REGION = { NA: 'https://www.amazon.com', EU: 'https://eu.account.amazon.com', FE: 'https://apac.account.amazon.com' };
 
-/** Where the www pages get the seller back from Amazon. */
-const pagesCallbackUrl = () => {
-    const { enabled, pagesOrigin } = estorefactory();
-    return enabled ? `${pagesOrigin}/amazon-callback/` : null;
-};
+const DEFAULT_REDIRECT_URI = 'https://members.sellerqi.com/auth/callback';
 
-/** The redirect URI to exchange a code with: the www page for a trip started there, else SellerQI's own (env default). */
-const redirectUriFor = (payload) => (payload?.returnTo === 'pages' ? pagesCallbackUrl() || undefined : undefined);
+/** The return address registered with Amazon for each kind of approval. */
+const registeredRedirectUri = (kind) => (kind === 'spapi'
+    ? process.env.SPAPI_REDIRECT_URI || DEFAULT_REDIRECT_URI
+    : process.env.AMAZON_REDIRECT_URI || DEFAULT_REDIRECT_URI);
 
-const consentUrl = ({ kind, region, country, state }) => {
-    const redirectUri = pagesCallbackUrl();
-    if (!redirectUri) throw new ApiError(404, 'Not found');
+/**
+ * @param {{kind: 'spapi'|'ads', region: string, country?: string, state: string, marketplace?: boolean}} trip
+ *   country: which Seller Central site opens; marketplace: also tell the Ads sign-in the seller's marketplace (outside the US)
+ */
+const consentUrl = ({ kind, region, country, state, marketplace = false }) => {
+    const redirectUri = registeredRedirectUri(kind);
     if (kind === 'spapi') {
         const applicationId = process.env.AMAZON_SP_API_APPLICATION_ID;
         if (!applicationId) throw new ApiError(503, 'Amazon Seller Central connection is not set up yet');
@@ -55,7 +55,9 @@ const consentUrl = ({ kind, region, country, state }) => {
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('scope', 'advertising::campaign_management');
     url.searchParams.set('state', state);
+    const code = String(country || '').toUpperCase();
+    if (marketplace && code && code !== 'US') url.searchParams.set('marketplace', code);
     return url.toString();
 };
 
-module.exports = { consentUrl, redirectUriFor, pagesCallbackUrl };
+module.exports = { consentUrl, registeredRedirectUri };

@@ -4,7 +4,8 @@
  * Pinned: a region's discovered marketplaces are offered pre-ticked with the main one locked;
  * saving sends exactly the ticked set; the Ads matching proposes the server's match; other
  * regions can be added; and "Continue" starts the fetches and moves on. Also the shared
- * marketplace list and the consent URLs the flow sends sellers to.
+ * marketplace list, the server-built Amazon link the flow follows, and the error the
+ * backend's /auth/callback brings back.
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,12 +14,8 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 import ConnectMarketplaces from '../../Pages/Onboarding/ConnectMarketplaces.jsx';
 import axiosInstance from '../../config/axios.config.js';
-import {
-  COUNTRY_DATA,
-  sellerCentralConsentUrl,
-  adsConsentUrl,
-} from '../../utils/amazonMarketplaces.js';
-import { pendingOnboardingTrip } from '../../utils/multiMarketplaceOnboarding.js';
+import { COUNTRY_DATA } from '../../utils/amazonMarketplaces.js';
+import { goToAmazon } from '../../utils/multiMarketplaceOnboarding.js';
 
 vi.mock('../../config/axios.config.js', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
@@ -40,8 +37,8 @@ const checklist = (overrides = {}) => ({
 
 const respond = (data) => ({ data: { data } });
 
-const renderPage = () => render(
-  <MemoryRouter initialEntries={['/connect-marketplaces']}>
+const renderPage = (entry = '/connect-marketplaces') => render(
+  <MemoryRouter initialEntries={[entry]}>
     <Routes>
       <Route path="/connect-marketplaces" element={<ConnectMarketplaces />} />
       <Route path="/analyse-account" element={<div>analysing page</div>} />
@@ -178,7 +175,7 @@ describe('ConnectMarketplaces', () => {
     expect(await screen.findByText('Next to connect')).toBeInTheDocument();
     expect(screen.getByText('Canada')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Connect Seller Central for North America/ }));
-    expect(axiosInstance.post).toHaveBeenCalledWith('/app/onboarding/oauth-state', { kind: 'spapi', region: 'NA' });
+    expect(axiosInstance.post).toHaveBeenCalledWith('/app/onboarding/oauth-state', { kind: 'spapi', region: 'NA', country: 'US' });
     // Far East was not picked: offered only as "another region".
     expect(screen.getByRole('button', { name: /Far East/ })).toBeInTheDocument();
   });
@@ -202,29 +199,30 @@ describe('shared marketplace list', () => {
   });
 });
 
-describe('consent URLs', () => {
-  it('opens the chosen marketplace\'s Seller Central when it is in the region, else the region default', () => {
-    const base = { state: 's', applicationId: 'app', redirectUri: 'https://x/auth/callback' };
-    expect(sellerCentralConsentUrl({ ...base, region: 'EU', country: 'DE' })).toMatch(/^https:\/\/sellercentral-europe\.amazon\.com\/apps\/authorize\/consent\?/);
-    expect(sellerCentralConsentUrl({ ...base, region: 'NA', country: 'DE' })).toMatch(/^https:\/\/sellercentral\.amazon\.com\//);
-    expect(sellerCentralConsentUrl({ ...base, region: 'FE' })).toMatch(/^https:\/\/sellercentral\.amazon\.co\.jp\//);
-    expect(sellerCentralConsentUrl({ ...base, region: 'EU', beta: true })).toContain('version=beta');
+describe('trips to Amazon', () => {
+  it('follows the link the server builds, sending the marketplace plan with the first trip', async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...original, set href(v) { assign(v); } } });
+    try {
+      axiosInstance.post.mockResolvedValue(respond({ consentUrl: 'https://sellercentral.amazon.com/apps/authorize/consent?state=s' }));
+      await goToAmazon({ kind: 'spapi', region: 'NA', primaryCountry: 'US', plannedCountries: ['US', 'CA'] });
+      expect(axiosInstance.post).toHaveBeenCalledWith('/app/onboarding/oauth-state', {
+        kind: 'spapi', region: 'NA', primaryCountry: 'US', plannedCountries: ['US', 'CA'],
+      });
+      expect(assign).toHaveBeenCalledWith('https://sellercentral.amazon.com/apps/authorize/consent?state=s');
+
+      axiosInstance.post.mockResolvedValue(respond({}));
+      await expect(goToAmazon({ kind: 'ads', region: 'EU', country: 'DE' })).rejects.toThrow(/Could not start/);
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: original });
+    }
   });
 
-  it('uses the region\'s Login with Amazon host for Ads', () => {
-    const url = new URL(adsConsentUrl({ region: 'EU', state: 's', clientId: 'c', redirectUri: 'https://x/auth/callback' }));
-    expect(url.origin).toBe('https://eu.account.amazon.com');
-    expect(url.searchParams.get('scope')).toBe('advertising::campaign_management');
-    expect(url.searchParams.get('state')).toBe('s');
-  });
-});
-
-describe('callback routing', () => {
-  it('recognises only the trip it started', () => {
-    // The test setup stubs sessionStorage, so feed the stored trip through getItem.
-    sessionStorage.getItem.mockImplementation((key) => (key === 'sqi_mm_onboarding_oauth' ? JSON.stringify({ state: 'abc', kind: 'ads' }) : null));
-    expect(pendingOnboardingTrip('abc')).toEqual({ state: 'abc', kind: 'ads' });
-    expect(pendingOnboardingTrip('other')).toBeNull();
-    expect(pendingOnboardingTrip(null)).toBeNull();
+  it('shows the error the backend\'s /auth/callback brings back', async () => {
+    axiosInstance.get.mockResolvedValue(respond(checklist()));
+    renderPage('/connect-marketplaces?error=This%20Amazon%20connection%20link%20has%20expired');
+    // Shown while the checklist loads, then in the page's alert once it has.
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('This Amazon connection link has expired'));
   });
 });

@@ -1,13 +1,13 @@
 // The eStore Factory pages (www) use SellerQI's own onboarding and account endpoints. These cover the parts added
-// for them: Amazon consent links that return to www, the redirect URI used for the code exchange, who gets the
-// multi-marketplace flow, and the validators behind "change password" and "update details".
+// for them: the Amazon consent links (built on the server, returning to the address registered with Amazon), who gets
+// the multi-marketplace flow, and the validators behind "change password" and "update details".
 jest.mock('../../../Services/Onboarding/oauthState.js', () => ({
     ...jest.requireActual('../../../Services/Onboarding/oauthState.js'),
     createState: jest.fn(),
 }));
 
 const assert = require('assert/strict');
-const { consentUrl, redirectUriFor, pagesCallbackUrl } = require('../../../Services/Onboarding/amazonConsent.js');
+const { consentUrl, registeredRedirectUri } = require('../../../Services/Onboarding/amazonConsent.js');
 const { isEnabledFor } = require('../../../Services/Onboarding/multiMarketplaceOnboarding.js');
 const { createState } = require('../../../Services/Onboarding/oauthState.js');
 const { createOauthState } = require('../../../controllers/user-auth/OnboardingMarketplacesController.js');
@@ -15,6 +15,7 @@ const { validateChangePassword } = require('../../../middlewares/validator/passw
 const { validateUpdateDetails } = require('../../../middlewares/validator/updateDetailsValidate.js');
 
 const ENV_KEYS = ['ESF_PAGES_ORIGIN', 'AMAZON_SP_API_APPLICATION_ID', 'AMAZON_SP_API_BETA', 'AMAZON_ADS_CLIENT_ID',
+    'SPAPI_REDIRECT_URI', 'AMAZON_REDIRECT_URI',
     'MULTI_MARKETPLACE_ONBOARDING_ENABLED', 'MULTI_MARKETPLACE_ONBOARDING_USERS'];
 let saved;
 beforeEach(() => {
@@ -23,6 +24,8 @@ beforeEach(() => {
     process.env.AMAZON_SP_API_APPLICATION_ID = 'amzn1.sp.solution.test';
     process.env.AMAZON_ADS_CLIENT_ID = 'amzn1.application-oa2-client.test';
     delete process.env.AMAZON_SP_API_BETA;
+    delete process.env.SPAPI_REDIRECT_URI;
+    delete process.env.AMAZON_REDIRECT_URI;
 });
 afterEach(() => {
     for (const k of ENV_KEYS) {
@@ -57,70 +60,72 @@ const runChain = async (chain, body) => {
     return { passed: true, res, req };
 };
 
-describe('Amazon consent links for the www pages', () => {
-    it('returns to www /amazon-callback/ and uses the seller\'s own Seller Central', () => {
-        assert.equal(pagesCallbackUrl(), 'https://www.estorefactory.com/amazon-callback/');
+describe('Amazon consent links', () => {
+    it('return to the address registered with Amazon and open the seller\'s own Seller Central', () => {
+        assert.equal(registeredRedirectUri('spapi'), 'https://members.sellerqi.com/auth/callback');
         const url = new URL(consentUrl({ kind: 'spapi', region: 'EU', country: 'DE', state: 's1' }));
         assert.equal(url.origin, 'https://sellercentral-europe.amazon.com');
         assert.equal(url.pathname, '/apps/authorize/consent');
         assert.equal(url.searchParams.get('application_id'), 'amzn1.sp.solution.test');
-        assert.equal(url.searchParams.get('redirect_uri'), 'https://www.estorefactory.com/amazon-callback/');
+        assert.equal(url.searchParams.get('redirect_uri'), 'https://members.sellerqi.com/auth/callback');
         assert.equal(url.searchParams.get('state'), 's1');
         assert.equal(url.searchParams.get('version'), null);
     });
 
-    it('falls back to the region\'s main site when the country is in another region, and marks beta apps', () => {
+    it('use the configured return addresses, the same ones the code is exchanged with', () => {
+        process.env.SPAPI_REDIRECT_URI = 'https://sp.example/auth/callback';
+        process.env.AMAZON_REDIRECT_URI = 'https://ads.example/auth/callback';
+        assert.equal(new URL(consentUrl({ kind: 'spapi', region: 'NA', country: 'US', state: 's' })).searchParams.get('redirect_uri'), 'https://sp.example/auth/callback');
+        assert.equal(new URL(consentUrl({ kind: 'ads', region: 'NA', state: 's' })).searchParams.get('redirect_uri'), 'https://ads.example/auth/callback');
+    });
+
+    it('fall back to the region\'s main site when the country is in another region, and mark beta apps', () => {
         process.env.AMAZON_SP_API_BETA = 'true';
         const url = new URL(consentUrl({ kind: 'spapi', region: 'FE', country: 'US', state: 's2' }));
         assert.equal(url.origin, 'https://sellercentral.amazon.co.jp');
         assert.equal(url.searchParams.get('version'), 'beta');
     });
 
-    it('builds the Ads link for the region', () => {
-        const url = new URL(consentUrl({ kind: 'ads', region: 'EU', state: 's3' }));
+    it('build the Ads link for the region, naming the marketplace only when asked and outside the US', () => {
+        const url = new URL(consentUrl({ kind: 'ads', region: 'EU', country: 'DE', state: 's3' }));
         assert.equal(url.origin, 'https://eu.account.amazon.com');
         assert.equal(url.searchParams.get('client_id'), 'amzn1.application-oa2-client.test');
         assert.equal(url.searchParams.get('scope'), 'advertising::campaign_management');
         assert.equal(url.searchParams.get('response_type'), 'code');
-        assert.equal(url.searchParams.get('redirect_uri'), 'https://www.estorefactory.com/amazon-callback/');
+        assert.equal(url.searchParams.get('marketplace'), null);
+        assert.equal(new URL(consentUrl({ kind: 'ads', region: 'EU', country: 'DE', state: 's', marketplace: true })).searchParams.get('marketplace'), 'DE');
+        assert.equal(new URL(consentUrl({ kind: 'ads', region: 'NA', country: 'US', state: 's', marketplace: true })).searchParams.get('marketplace'), null);
     });
 
-    it('is off (404) without ESF_PAGES_ORIGIN and says so (503) when an Amazon id is missing', () => {
+    it('say so (503) when an Amazon id is missing', () => {
         delete process.env.AMAZON_ADS_CLIENT_ID;
         assert.throws(() => consentUrl({ kind: 'ads', region: 'NA', state: 's' }), (e) => e.statusCode === 503);
-        delete process.env.ESF_PAGES_ORIGIN;
-        assert.throws(() => consentUrl({ kind: 'spapi', region: 'NA', state: 's' }), (e) => e.statusCode === 404);
-    });
-
-    it('exchanges a www trip\'s code with the www address, and everything else with SellerQI\'s default', () => {
-        assert.equal(redirectUriFor({ returnTo: 'pages' }), 'https://www.estorefactory.com/amazon-callback/');
-        assert.equal(redirectUriFor({ returnTo: null }), undefined);
-        assert.equal(redirectUriFor(null), undefined);
-        delete process.env.ESF_PAGES_ORIGIN;
-        assert.equal(redirectUriFor({ returnTo: 'pages' }), undefined);
+        delete process.env.AMAZON_SP_API_APPLICATION_ID;
+        assert.throws(() => consentUrl({ kind: 'spapi', region: 'NA', state: 's' }), (e) => e.statusCode === 503);
     });
 });
 
 describe('POST /app/onboarding/oauth-state', () => {
     beforeEach(() => createState.mockImplementation(async () => 'state-123'));
 
-    it('hands the www pages a ready consent link and remembers where the trip started', async () => {
+    it('hands back a ready consent link and remembers where the trip started', async () => {
         const res = await call(createOauthState, {
             userId: 'u1',
             body: { kind: 'spapi', region: 'NA', primaryCountry: 'US', plannedCountries: ['us', 'CA', 'XX'], returnTo: 'pages' },
         });
         assert.equal(res.statusCode, 200);
-        assert.equal(res.body.data.state, 'state-123');
+        assert.equal(res.body.data.state, undefined); // the browser never needs the state
         assert.match(res.body.data.consentUrl, /^https:\/\/sellercentral\.amazon\.com\/apps\/authorize\/consent\?/);
+        assert.equal(new URL(res.body.data.consentUrl).searchParams.get('state'), 'state-123');
         assert.deepEqual(createState.mock.calls[0][0], {
             userId: 'u1', kind: 'spapi', region: 'NA', primaryCountry: 'US', plannedCountries: ['US', 'CA'], returnTo: 'pages',
         });
     });
 
-    it('answers the React app with the state only, as before', async () => {
+    it('gives the React app a link too, and its trips return to the React checklist', async () => {
         const res = await call(createOauthState, { userId: 'u1', body: { kind: 'ads', region: 'EU', returnTo: 'elsewhere' } });
         assert.equal(res.statusCode, 200);
-        assert.deepEqual(res.body.data, { state: 'state-123' });
+        assert.equal(new URL(res.body.data.consentUrl).origin, 'https://eu.account.amazon.com');
         assert.equal(createState.mock.calls[0][0].returnTo, null);
     });
 });

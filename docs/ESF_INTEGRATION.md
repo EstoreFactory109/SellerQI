@@ -108,15 +108,14 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 
 There is no separate refresh secret: sign-in uses SellerQI's own session (`JWT_REFRESH_SECRET` as today).
 
-**Amazon** (the codes are swapped with SellerQI's existing Amazon app credentials, which you already have):
+**Amazon.** The backend builds every Amazon consent link (eStore Factory pages and the dashboard alike), and Amazon always sends the seller back to SellerQI's `/auth/callback`, **the address already registered with Amazon**. The backend answers it itself: it checks the person is the one who started, saves the refresh token, then redirects to the next screen. The codes are swapped with SellerQI's existing Amazon app credentials, which you already have.
 
 | Setting | What to put |
 |---|---|
-| `AMAZON_SP_API_APPLICATION_ID` | The SP-API app id (the one SellerQI's React app has as `VITE_APP_ID`). |
+| `AMAZON_SP_API_APPLICATION_ID` | The SP-API app id (the one SellerQI's React app had as `VITE_APP_ID`). **Required:** without it no one can connect Seller Central, on any screen. |
 | `AMAZON_SP_API_BETA` | `true` only while the SP-API app is still in draft/beta. |
-| `AMAZON_ADS_CLIENT_ID` | The Login with Amazon client id (SellerQI's React app has it as `VITE_ADS_CLIENT_ID`). |
-| (no setting) | Amazon sends sellers who connect on the eStore Factory pages back to `https://www.estorefactory.com/amazon-callback/` (worked out from `ESF_PAGES_ORIGIN`). Register that address with Amazon (5.7). |
-| `SPAPI_REDIRECT_URI`, `AMAZON_REDIRECT_URI` | SellerQI's own reconnect pages inside the dashboard. Change both to `https://dashboard.estorefactory.com/auth/callback` when the dashboard moves. |
+| `AMAZON_ADS_CLIENT_ID` | The Login with Amazon client id (SellerQI already uses it for the Ads API). |
+| `SPAPI_REDIRECT_URI`, `AMAZON_REDIRECT_URI` | **Leave them as they are** (unset means `https://members.sellerqi.com/auth/callback`). Each must be exactly the address registered with Amazon, because it is sent in the link and again when the code is swapped. When the dashboard moves, `members.sellerqi.com` must keep pointing at this server and be listed in `ESF_LEGACY_DASHBOARD_HOSTS`: the server then forwards `/auth/callback` to `dashboard.estorefactory.com`, where the sign-in cookies are, and finishes there. |
 
 **Google sign-in:**
 
@@ -163,7 +162,9 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 | `VITE_BASE_URI` | `https://dashboard.estorefactory.com`, the API address the dashboard calls, as today but on the new address. |
 | `VITE_ESF_URL` | `https://www.estorefactory.com`. Sign-in and sign-up in the dashboard send people here. |
 
-Remove `VITE_ESF_API_URL` from the dashboard build if it is set; nothing reads it.
+Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashboard build if they are set; nothing reads them any more (the server builds the Amazon links).
+
+**`/auth/callback` must reach the SellerQI server.** It is no longer a React page: the Express server answers it before serving the React build. If the React build is ever put on a static host (the repository still has a `client/vercel.json`), that host must send `/auth/callback` to the server, or every Amazon connection ends on a "page not found".
 
 ### 5.4 BidBison
 
@@ -225,8 +226,8 @@ Add these addresses. Keep the old ones until the move is finished.
 
 | Where | Add |
 |---|---|
-| SP-API app (Seller Central developer console), OAuth redirect URIs | `https://www.estorefactory.com/amazon-callback/` and `https://dashboard.estorefactory.com/auth/callback` |
-| Login with Amazon security profile (Ads), allowed return URLs | the same two |
+| SP-API app (Seller Central developer console), OAuth redirect URIs | **Nothing to change.** Keep `https://members.sellerqi.com/auth/callback`. |
+| Login with Amazon security profile (Ads), allowed return URLs | **Nothing to change.** Keep the same address. |
 | Google Cloud console, authorised JavaScript origins | `https://www.estorefactory.com` and `https://dashboard.estorefactory.com` |
 
 ### 5.8 Netlify (the eStore Factory pages)
@@ -265,7 +266,7 @@ What `netlify.toml` sets up:
 
 Use a test account, and Stripe test cards if you are on test keys.
 
-1. **New person:** sign up on `www.estorefactory.com`, type the code, pick marketplaces, connect Seller Central and Ads, choose the profile. **No card is asked for.**
+1. **New person:** sign up on `www.estorefactory.com`, type the code, pick marketplaces, connect Seller Central and Ads, choose the profile. After each Amazon approval you come back to the eStore Factory pages (connect accounts after Seller Central, the profile page after Ads). **No card is asked for.**
 2. **Services page:** shows the analysis, with "Open my dashboard" locked. When the first analysis finishes (or you set `FirstAnalysisDone: true` on the test user), it unlocks within 15 minutes, or at once if you come back to the tab.
 3. **Dashboard:** click "Open my dashboard". You land in SellerQI, already signed in.
 4. **Sign out** in the dashboard. You land on the eStore Factory sign-in page, and BidBison and Refunzo are signed out too.
@@ -275,8 +276,9 @@ Use a test account, and Stripe test cards if you are on test keys.
 8. **Fix it:** in the dashboard's Tasks page, buy a package with a Stripe test card. Stripe's payment page says eStore Factory, and the purchase appears on the `www.estorefactory.com` billing page, with a downloadable eStore Factory invoice.
 9. **Billing page:** after steps 6 to 8, `www.estorefactory.com/account/` lists the BidBison trial, Refunzo, the Fix it package, the saved card and the invoices.
 10. **Search engines:** `https://www.estorefactory.com/sitemap.xml` lists sign-up, sign-in and forgot-password. View the source of a private page (for example the services page): it has `noindex`. 
-11. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
-12. **Logs:** no repeating `[Platform]` errors (the queues are `esf-app-sync`, `esf-outbox-dispatch` and `esf-refunzo-commission`).
+11. **Reconnect inside the dashboard:** on the dashboard's connect screen (and once as an agency owner, for a client), connect Seller Central and Ads again. You come back to the same screen, then the profile page. Refreshing after that does not show an error.
+12. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
+13. **Logs:** no repeating `[Platform]` errors (the queues are `esf-app-sync`, `esf-outbox-dispatch` and `esf-refunzo-commission`).
 
 ## 8. Close the door (only after section 7 is all good)
 
@@ -293,7 +295,9 @@ To open it again, set it back to `false` and restart. No code change is needed.
 
 | Sign-in works but the dashboard asks to sign in again | `COOKIE_DOMAIN` is not `.estorefactory.com`, the dashboard is not on `dashboard.estorefactory.com`, or the React build has no `VITE_ESF_URL` | Fix the setting or the address. |
 | Signing in works for the dashboard, but BidBison and Refunzo say you are signed out | The signing keys are missing (the JWKS address in section 6 shows no key) | Set them (5.1) and restart. |
-| Amazon says the redirect address is not allowed | The new address is not in the SP-API app or the Ads security profile | Add it (5.7). |
+| Amazon says the redirect address is not allowed | `SPAPI_REDIRECT_URI` or `AMAZON_REDIRECT_URI` was changed and no longer matches the address registered with Amazon | Unset them (or set them back to `https://members.sellerqi.com/auth/callback`) and restart. |
+| After approving on Amazon, the seller lands on "page not found" | `/auth/callback` is not reaching the SellerQI server (5.3) | Point that address at the server. |
+| After approving on Amazon, the page says to "sign in with the account that started the Amazon connection" | The seller is signed out on `dashboard.estorefactory.com` (`COOKIE_DOMAIN`), or `members.sellerqi.com` is not in `ESF_LEGACY_DASHBOARD_HOSTS`, so the callback ran on the old address without the cookies | Fix the setting; the seller connects again. |
 | "Open BidBison" or "Open Refunzo" is refused | `APP_<APP>_SHARED_LOGIN` is not `true` | Set it and restart. |
 | "Open app" keeps saying "setting up your account" | Updates to that app are not getting through | Check `APP_<APP>_INTERNAL_URL`, the app's `ESF_BASE_URL`, and the `[Platform]` lines in the log. If the app refused the account, the next "Open" asks again, up to 5 times; after that the page says to contact support. |
 | New BidBison plans are refused: "could not check your BidBison account" | BidBison is not deployed from its branch, or `APP_BIDBISON_INTERNAL_URL` is wrong | Deploy it, fix the address. |
@@ -311,7 +315,7 @@ To open it again, set it back to `false` and restart. No code change is needed.
 - [ ] BidBison settings from 5.4
 - [ ] Refunzo client made and settings from 5.5
 - [ ] Stripe: SellerQI's webhook has every event from 5.6, `STRIPE_PUBLISHABLE_KEY` set, BidBison prices made, Fix it products renamed, account name and logo set
-- [ ] Amazon and Google addresses added
+- [ ] Google addresses added; Amazon's left as they are, `members.sellerqi.com` still points at the server and is in `ESF_LEGACY_DASHBOARD_HOSTS`
 - [ ] BidBison and Refunzo deployed from `feature/esf-platform-integration`
 - [ ] SellerQI deployed from `feature/esf-one-backend`, log says "[Platform] worker started", the JWKS address lists the key
 - [ ] Netlify site deployed from estorefactory-site `feature/esf-one-backend`, no CSP or CORS errors in the console

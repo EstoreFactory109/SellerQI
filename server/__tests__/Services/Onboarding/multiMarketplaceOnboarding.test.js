@@ -11,6 +11,7 @@ jest.mock('../../../config/redisConn.js', () => ({
   getRedisClient: () => ({
     setEx: jest.fn(async (key, _ttl, value) => { mockStore.set(key, value); }),
     getDel: jest.fn(async (key) => { const v = mockStore.get(key) ?? null; mockStore.delete(key); return v; }),
+    get: jest.fn(async (key) => mockStore.get(key) ?? null),
   }),
 }));
 jest.mock('../../../models/user-auth/RegionGrantModel.js', () => ({
@@ -18,7 +19,7 @@ jest.mock('../../../models/user-auth/RegionGrantModel.js', () => ({
 }));
 
 const RegionGrant = require('../../../models/user-auth/RegionGrantModel.js');
-const { createState, consumeState } = require('../../../Services/Onboarding/oauthState.js');
+const { createState, consumeState, peekState } = require('../../../Services/Onboarding/oauthState.js');
 const { supportedParticipations } = require('../../../Services/Sp_API/MarketplaceParticipations.js');
 const marketplaces = require('../../../Services/Onboarding/marketplaces.js');
 const onboarding = require('../../../Services/Onboarding/multiMarketplaceOnboarding.js');
@@ -28,9 +29,12 @@ describe('OAuth state', () => {
 
   it('is accepted once, for the user and kind it was made for, and carries the region', async () => {
     const state = await createState({ userId: 'u1', kind: 'spapi', region: 'EU', primaryCountry: 'UK', plannedCountries: ['UK', 'US'] });
-    expect(await consumeState(state, { userId: 'u1', kind: 'spapi' })).toEqual({
-      userId: 'u1', kind: 'spapi', region: 'EU', primaryCountry: 'UK', plannedCountries: ['UK', 'US'], returnTo: null,
-    });
+    const trip = {
+      userId: 'u1', kind: 'spapi', region: 'EU', flow: 'onboarding', country: null, basePath: '', adminId: null,
+      primaryCountry: 'UK', plannedCountries: ['UK', 'US'], returnTo: null,
+    };
+    expect(await peekState(state)).toEqual(trip); // reading it does not spend it
+    expect(await consumeState(state, { userId: 'u1', kind: 'spapi' })).toEqual(trip);
     expect(await consumeState(state, { userId: 'u1', kind: 'spapi' })).toBeNull();
   });
 
@@ -45,7 +49,25 @@ describe('OAuth state', () => {
     expect(await consumeState(state, { userId: 'u1', kind: 'spapi' })).toBeNull();
   });
 
+  it('remembers a connect-screen trip: the marketplace, and only a dashboard path it recognises', async () => {
+    const id = 'a'.repeat(24);
+    const agency = await createState({ userId: id, kind: 'spapi', region: 'EU', flow: 'connect', country: 'de', basePath: `/agency/Acme%20Co/client/${id}` });
+    expect(await peekState(agency)).toMatchObject({ flow: 'connect', country: 'DE', basePath: `/agency/Acme%20Co/client/${id}` });
+    const staff = await createState({ userId: id, kind: 'ads', region: 'NA', flow: 'connect', basePath: `/esf/client/${id}` });
+    expect((await peekState(staff)).basePath).toBe(`/esf/client/${id}`);
+    const outside = await createState({ userId: id, kind: 'ads', region: 'NA', flow: 'whatever', basePath: 'https://evil.example/x' });
+    expect(await peekState(outside)).toMatchObject({ flow: 'onboarding', basePath: '' });
+  });
+
+  it('checks the agency owner when the trip was started by one', async () => {
+    const state = await createState({ userId: 'c1', kind: 'ads', region: 'NA', flow: 'agency-ads', adminId: 'owner1' });
+    expect(await consumeState(state, { userId: 'c1', kind: 'ads', adminId: 'owner2' })).toBeNull();
+    const again = await createState({ userId: 'c1', kind: 'ads', region: 'NA', flow: 'agency-ads', adminId: 'owner1' });
+    expect(await consumeState(again, { userId: 'c1', kind: 'ads', adminId: 'owner1' })).toMatchObject({ flow: 'agency-ads', adminId: 'owner1' });
+  });
+
   it('rejects anything that is not a state we could have minted', async () => {
+    expect(await peekState('../../etc')).toBeNull();
     expect(await consumeState('../../etc', { userId: 'u1', kind: 'spapi' })).toBeNull();
     expect(await consumeState(undefined, { userId: 'u1', kind: 'spapi' })).toBeNull();
   });

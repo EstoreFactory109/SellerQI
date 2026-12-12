@@ -157,17 +157,6 @@ const MARKETPLACE_CONFIG = {
 //   EU  -> https://eu.account.amazon.com
 //   FE  -> https://apac.account.amazon.com
 // The /ap/oa path is the same on all of them.
-const ADS_OAUTH_BASE_BY_REGION = {
-  NA: 'https://www.amazon.com',
-  EU: 'https://eu.account.amazon.com',
-  FE: 'https://apac.account.amazon.com',
-};
-
-const getAdsOAuthBaseUrl = (region) => {
-  const key = (region || 'NA').toUpperCase();
-  return ADS_OAUTH_BASE_BY_REGION[key] || ADS_OAUTH_BASE_BY_REGION.NA;
-};
-
 // `basePath`, when given, overrides the agency-derived client route prefix so
 // other portals (e.g. the ESF staff portal) can reuse this flow unchanged.
 const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName = '', basePath = '' }) => {
@@ -237,34 +226,6 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
         return;
       }
 
-      // Check if we just came back from SP-API OAuth flow
-      const justConnected = sessionStorage.getItem('sp_api_just_connected') === 'true';
-      
-      if (justConnected) {
-        // Clear the flag
-        sessionStorage.removeItem('sp_api_just_connected');
-        
-        // Fetch fresh profile data from API since we just connected
-        try {
-          const response = await axiosInstance.get('/app/profile');
-          if (response?.status === 200 && response.data?.data) {
-            const user = response.data.data;
-            const connected = isSpApiConnected(user, scopeCountry, scopeRegion);
-            setIsSpApiConnectedState(connected);
-            if (connected) {
-              setIsSellerCentralConnected(true);
-              setSuccessMessage('Amazon Seller Central connected successfully!');
-              // Clear success message after 5 seconds
-              setTimeout(() => setSuccessMessage(''), 5000);
-            }
-          }
-        } catch (error) {
-          console.error('Error fetching profile after SP-API connection:', error);
-        }
-        setCheckingSpApi(false);
-        return;
-      }
-      
       // Initial check from Redux state (no API call). Scoped to the marketplace
       // in the URL when there is one, so adding a second marketplace starts at
       // Seller Central rather than skipping to Ads because another one is connected.
@@ -382,11 +343,6 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
       setMarketplaceConfig(MARKETPLACE_CONFIG['US']);
     }
 
-    // Clear the sellerCentralLoading flag if it exists (cleanup from redirect)
-    if (localStorage.getItem('sellerCentralLoading') === 'true') {
-      localStorage.removeItem('sellerCentralLoading');
-    }
-    
     // Cleanup: remove event listener when component unmounts
     return () => {
       window.removeEventListener('popstate', handlePopState);
@@ -490,64 +446,25 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
     const {
       countryCode: resolvedCountry,
       region: resolvedRegion,
-      config: resolvedConfig,
     } = resolved;
 
-    localStorage.setItem('sellerCentralLoading', 'true');
-    localStorage.setItem('amazonAdsLoading', 'false');
-    // Store the marketplace info for later use
-    localStorage.setItem('selectedMarketplace', JSON.stringify({
-      countryCode: resolvedCountry,
-      region: resolvedRegion,
-      sellerCentralUrl: resolvedConfig.sellerCentralUrl
-    }));
-
-    if (isAgencyContext && clientId && agencyName) {
-      localStorage.setItem('agencySpApiConnect', JSON.stringify({
-        clientId,
-        country: resolvedCountry,
-        region: resolvedRegion,
-        agencyName,
-      }));
-    } else {
-      localStorage.removeItem('agencySpApiConnect');
-    }
-
     try {
-      // Get the application ID from environment variable
-      const applicationId = import.meta.env.VITE_APP_ID;
-
-      if (!applicationId) {
-        throw new Error('Application ID not configured. Please check environment variables.');
-      }
-
-      // Construct the Amazon authorization URL with dynamic marketplace
-      const redirectUri = `${window.location.origin}/auth/callback`;
-      const state = crypto.randomUUID();
-
-      // Store state in sessionStorage for validation on callback
-      sessionStorage.setItem('oauth_state', state);
-
-      const amazonAuthUrl = new URL(`${resolvedConfig.sellerCentralUrl}/apps/authorize/consent`);
-      amazonAuthUrl.searchParams.append('application_id', applicationId);
-      amazonAuthUrl.searchParams.append('redirect_uri', redirectUri);
-      amazonAuthUrl.searchParams.append('state', state);
-
-      // Add version=beta only if specified in environment or for testing
-      if (import.meta.env.VITE_APP_BETA === 'true') {
-        amazonAuthUrl.searchParams.append('version', 'beta');
-      }
+      // The server builds the Amazon link and remembers the trip; Amazon returns to the backend's /auth/callback,
+      // which saves the approval on this marketplace and brings the seller back here.
+      const response = await axiosInstance.post('/app/token/connect-link', {
+        kind: 'spapi',
+        ...(agencyBasePath ? { basePath: agencyBasePath } : {}),
+      });
+      const consentUrl = response?.data?.data?.consentUrl;
+      if (!consentUrl) throw new Error('Could not start the Amazon connection. Please try again.');
 
       setSuccessMessage(`Redirecting to Amazon Seller Central for ${resolvedCountry}...`);
-
-      // Redirect to Amazon authorization page
       setTimeout(() => {
-        window.location.href = amazonAuthUrl.toString();
+        window.location.href = consentUrl;
       }, 1000);
-
     } catch (error) {
       setSellerCentralLoading(false);
-      setErrorMessage(error.message || 'Failed to connect to Seller Central. Please try again.');
+      setErrorMessage(error?.response?.data?.message || error.message || 'Failed to connect to Seller Central. Please try again.');
       console.error('Amazon authorization error:', error);
     }
   };
@@ -569,72 +486,32 @@ const ConnectAccounts = ({ isAgencyContext = false, clientId = null, agencyName 
     const {
       countryCode: resolvedCountry,
       region: resolvedRegion,
-      config: resolvedConfig,
     } = resolved;
 
-    localStorage.setItem('sellerCentralLoading', 'false');
-    localStorage.setItem('amazonAdsLoading', 'true');
-    // Store the marketplace info for later use
-    localStorage.setItem('selectedMarketplace', JSON.stringify({
-      countryCode: resolvedCountry,
-      region: resolvedRegion,
-      adsUrl: resolvedConfig.adsUrl
-    }));
-
-    // Store agency context so the OAuth callback can use the agency-safe endpoint
-    if (isAgencyContext && clientId) {
-      localStorage.setItem('agencyAdsConnect', JSON.stringify({
-        clientId,
-        country: resolvedCountry,
-        region: resolvedRegion,
-        agencyName,
-      }));
-    } else {
-      localStorage.removeItem('agencyAdsConnect');
-    }
-
     try {
-      // Get the ads client ID from environment variable
-      const adsClientId = import.meta.env.VITE_ADS_CLIENT_ID || 'amzn1.application-oa2-client.cd1d81266e80444e97c6ae8795345d93';
-
-      if (!adsClientId) {
-        throw new Error('Ads Client ID not configured. Please check environment variables.');
-      }
-
-      // Construct the Amazon Ads authorization URL
-      const redirectUri = `${window.location.origin}/auth/callback`;
-      const state = crypto.randomUUID();
-
-      // Store state in sessionStorage for validation on callback
-      sessionStorage.setItem('oauth_state_ads', state);
-
-      // Amazon Ads uses a different OAuth flow.
-      // Pick the LWA authorization host by region (NA/EU/FE), mirroring SP-API's
-      // region-based base URL selection so EU and FE sellers are not forced to
-      // authenticate against the NA host.
-      const adsOAuthBase = getAdsOAuthBaseUrl(resolvedRegion);
-      const amazonAdsAuthUrl = new URL(`${adsOAuthBase}/ap/oa`);
-      amazonAdsAuthUrl.searchParams.append('client_id', adsClientId);
-      amazonAdsAuthUrl.searchParams.append('redirect_uri', redirectUri);
-      amazonAdsAuthUrl.searchParams.append('response_type', 'code');
-      amazonAdsAuthUrl.searchParams.append('scope', 'advertising::campaign_management');
-      amazonAdsAuthUrl.searchParams.append('state', state);
-
-      // Add marketplace-specific parameters if needed
-      if (resolvedCountry && resolvedCountry !== 'US') {
-        amazonAdsAuthUrl.searchParams.append('marketplace', resolvedCountry);
-      }
+      // An agency owner connects a client's Ads with its own sign-in (AdminToken); everyone else with the seller's
+      // session and the marketplace in it. Either way the server builds the link and Amazon returns to /auth/callback.
+      const response = (isAgencyContext && clientId)
+        ? await axiosInstance.post('/app/token/connect-link-for-client', {
+          clientId,
+          country: resolvedCountry,
+          region: resolvedRegion,
+          ...(agencyBasePath ? { basePath: agencyBasePath } : {}),
+        })
+        : await axiosInstance.post('/app/token/connect-link', {
+          kind: 'ads',
+          ...(agencyBasePath ? { basePath: agencyBasePath } : {}),
+        });
+      const consentUrl = response?.data?.data?.consentUrl;
+      if (!consentUrl) throw new Error('Could not start the Amazon connection. Please try again.');
 
       setSuccessMessage(`Redirecting to Amazon Ads authorization for ${resolvedCountry}...`);
-
-      // Redirect to Amazon authorization page
       setTimeout(() => {
-        window.location.href = amazonAdsAuthUrl.toString();
+        window.location.href = consentUrl;
       }, 1000);
-
     } catch (error) {
       setAmazonAdsLoading(false);
-      setErrorMessage(error.message || 'Failed to connect to Amazon Ads. Please try again.');
+      setErrorMessage(error?.response?.data?.message || error.message || 'Failed to connect to Amazon Ads. Please try again.');
       console.error('Amazon Ads authorization error:', error);
     }
   };

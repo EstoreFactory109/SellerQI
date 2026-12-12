@@ -1,16 +1,13 @@
 /**
  * Client side of multi-marketplace onboarding (server: /app/onboarding).
  *
- * The server mints a single-use OAuth `state` for each trip to Amazon and remembers the user,
- * region and kind of connection it is for. The browser only remembers that the trip is ours (the
- * state value and its kind), so the shared /auth/callback page can tell an onboarding return
- * from the existing single-marketplace flow and hand it to the right endpoint. The region always
- * comes back from the server, never from here.
+ * The server builds each Amazon link and remembers the trip (who, which region, which kind of
+ * connection). Amazon returns the seller to the backend's /auth/callback, which saves the approval
+ * and redirects to the checklist with ?connected=<kind>&region=<region>, or ?error=<message>.
+ * The browser never handles Amazon's code.
  */
 import axiosInstance from '../config/axios.config.js';
-import { sellerCentralConsentUrl, adsConsentUrl } from './amazonMarketplaces.js';
 
-const PENDING_KEY = 'sqi_mm_onboarding_oauth';
 export const CHECKLIST_PATH = '/connect-marketplaces';
 
 const data = (response) => response?.data?.data;
@@ -36,57 +33,13 @@ export const goToAmazon = async ({ kind, region, country, primaryCountry, planne
   const response = await axiosInstance.post('/app/onboarding/oauth-state', {
     kind,
     region,
+    ...(country ? { country } : {}),
     ...(primaryCountry ? { primaryCountry } : {}),
     ...(primaryCountry && plannedCountries?.length ? { plannedCountries } : {}),
   });
-  const state = data(response)?.state;
-  if (!state) throw new Error('Could not start the Amazon connection');
-
-  try {
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ state, kind }));
-  } catch { /* the server still validates the state; this only routes the callback */ }
-
-  const redirectUri = `${window.location.origin}/auth/callback`;
-  window.location.href = kind === 'spapi'
-    ? sellerCentralConsentUrl({
-      region,
-      country: country || primaryCountry,
-      state,
-      applicationId: import.meta.env.VITE_APP_ID,
-      redirectUri,
-      beta: import.meta.env.VITE_APP_BETA === 'true',
-    })
-    : adsConsentUrl({
-      region,
-      state,
-      clientId: import.meta.env.VITE_ADS_CLIENT_ID || 'amzn1.application-oa2-client.cd1d81266e80444e97c6ae8795345d93',
-      redirectUri,
-    });
-};
-
-/** The pending onboarding trip this callback belongs to, or null when it is not ours. */
-export const pendingOnboardingTrip = (stateFromAmazon) => {
-  try {
-    const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null');
-    return pending && stateFromAmazon && pending.state === stateFromAmazon ? pending : null;
-  } catch {
-    return null;
-  }
-};
-
-/**
- * Finish an onboarding trip on /auth/callback.
- * @returns the server's answer ({ region, ...checklist })
- */
-export const completeAmazonTrip = async ({ kind, state, authCode, sellingPartnerId }) => {
-  try {
-    const response = kind === 'spapi'
-      ? await axiosInstance.post('/app/onboarding/spapi/callback', { state, authCode, sellingPartnerId })
-      : await axiosInstance.post('/app/onboarding/ads/callback', { state, authCode });
-    return data(response);
-  } finally {
-    try { sessionStorage.removeItem(PENDING_KEY); } catch { /* nothing to clear */ }
-  }
+  const consentUrl = data(response)?.consentUrl;
+  if (!consentUrl) throw new Error('Could not start the Amazon connection');
+  window.location.href = consentUrl;
 };
 
 export const confirmMarketplaces = async (region, countries) =>

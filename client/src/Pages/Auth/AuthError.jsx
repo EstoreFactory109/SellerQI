@@ -5,8 +5,12 @@ import { AlertCircle, ArrowLeft, RefreshCcw, Link2 } from 'lucide-react';
 export default function AuthError() {
   const navigate = useNavigate();
   const location = useLocation();
+  // The backend's /auth/callback sends ?error=&code=&retry=false; older in-app redirects use the navigation state.
+  const params = new URLSearchParams(location.search);
   const state = location.state || {};
-  const { error, errorCode, canRetry } = state;
+  const error = params.get('error') || state.error;
+  const errorCode = params.get('code') || state.errorCode;
+  const canRetry = params.get('retry') === 'false' ? false : state.canRetry;
 
   const errorMessage = error || 'Something went wrong while connecting to Amazon. Please try again.';
 

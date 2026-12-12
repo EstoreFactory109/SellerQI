@@ -49,15 +49,7 @@ export const COUNTRY_DATA = [
   { code: 'JP', name: 'Japan', marketplaceId: 'A1VC38T7YXB528', region: 'FE', flag: '🇯🇵', sellerCentralUrl: 'https://sellercentral.amazon.co.jp' },
 ];
 
-/** Amazon Ads (Login with Amazon) authorisation host per region. */
-export const ADS_OAUTH_BASE_BY_REGION = {
-  NA: 'https://www.amazon.com',
-  EU: 'https://eu.account.amazon.com',
-  FE: 'https://apac.account.amazon.com',
-};
-
-/** Where the region's Seller Central approval opens when no marketplace is named. */
-const REGION_DEFAULT_COUNTRY = { NA: 'US', EU: 'UK', FE: 'JP' };
+// The Amazon consent links themselves are built by the server (Services/Onboarding/amazonConsent.js).
 
 export const getCountry = (code) => COUNTRY_DATA.find((c) => c.code === String(code || '').toUpperCase()) || null;
 
@@ -66,28 +58,3 @@ export const countryName = (code) => getCountry(code)?.name || code;
 export const countryFlag = (code) => getCountry(code)?.flag || '🌐';
 
 export const countriesInRegion = (region) => COUNTRY_DATA.filter((c) => c.region === region);
-
-/**
- * Amazon Seller Central consent URL for a region. `country` picks which Seller Central site
- * opens (a seller recognises their own); the approval covers the region either way.
- */
-export const sellerCentralConsentUrl = ({ region, country, state, applicationId, redirectUri, beta }) => {
-  const site = getCountry(country)?.region === region ? getCountry(country) : getCountry(REGION_DEFAULT_COUNTRY[region]);
-  const url = new URL(`${site.sellerCentralUrl}/apps/authorize/consent`);
-  url.searchParams.append('application_id', applicationId);
-  url.searchParams.append('redirect_uri', redirectUri);
-  url.searchParams.append('state', state);
-  if (beta) url.searchParams.append('version', 'beta');
-  return url.toString();
-};
-
-/** Amazon Ads (Login with Amazon) consent URL for a region. */
-export const adsConsentUrl = ({ region, state, clientId, redirectUri }) => {
-  const url = new URL(`${ADS_OAUTH_BASE_BY_REGION[region] || ADS_OAUTH_BASE_BY_REGION.NA}/ap/oa`);
-  url.searchParams.append('client_id', clientId);
-  url.searchParams.append('redirect_uri', redirectUri);
-  url.searchParams.append('response_type', 'code');
-  url.searchParams.append('scope', 'advertising::campaign_management');
-  url.searchParams.append('state', state);
-  return url.toString();
-};

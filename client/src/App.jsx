@@ -5,7 +5,6 @@ import Signup from './Pages/Auth/SignUp.jsx';
 import Login from './Pages/Auth/Login.jsx';
 import EmailVerification from './Pages/Auth/EmailVerification.jsx';
 import ConnectToAmazon from './Pages/Onboarding/ConnectToAmazon.jsx';
-import FetchingTokens from './Pages/Auth/FetchingTokens.jsx';
 import AnalysingAccount from './Pages/Onboarding/AnalysingAccount.jsx';
 import ProtectedAuthRouteWrapper from './Layout/ProtectedAuthRouteWrapper.jsx';
 import LoginPageGuard, { PortalGate } from './Layout/LoginPageGuard.jsx';
@@ -255,7 +254,6 @@ const App = () => {
         <Route path='/connect-to-amazon' element={<ConnectToAmazon />} />
         <Route path='/connect-accounts' element={<ConnectAccounts />} />
         <Route path='/connect-marketplaces' element={<ConnectMarketplaces />} />
-        <Route path='/auth/callback' element={<FetchingTokens />} />
         <Route path='/analyse-account' element={<AnalysingAccount />} />
         <Route path='/reset-password/:code' element={<ResetPassword />} />
        <Route path='/pricing' element={<Pricing />} />

@@ -321,7 +321,8 @@ const ConnectMarketplaces = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [checklist, setChecklist] = useState(null);
-  const [error, setError] = useState(location.state?.error || '');
+  // The backend's /auth/callback comes back here with ?error=<message> when an Amazon connection failed.
+  const [error, setError] = useState(() => new URLSearchParams(location.search).get('error') || location.state?.error || '');
   const [adsSkipped, setAdsSkipped] = useState(readSkipped);
   const [continuing, setContinuing] = useState(false);
   const [openingRegion, setOpeningRegion] = useState(null);
@@ -341,6 +342,15 @@ const ConnectMarketplaces = () => {
   }, [navigate]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Keep the result of the Amazon trip out of the address bar (a reload should not show it again).
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.has('connected') || params.has('error') || params.has('region')) {
+      navigate(location.pathname, { replace: true, state: location.state });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const skipAds = (region) => {
     const next = [...new Set([...adsSkipped, region])];
