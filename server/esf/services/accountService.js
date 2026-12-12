@@ -1,18 +1,9 @@
-const { z } = require('zod');
 const { AccountRepository } = require('../repositories/accountRepository.js');
 const { UserRepository } = require('../repositories/userRepository.js');
 const { HttpError } = require('../utils/httpError.js');
 const { AuditService } = require('./auditService.js');
 const APP_IDS = ['sellerqi', 'bidbison', 'refunzo'];
 const APP_NAMES = { sellerqi: 'SellerQI', bidbison: 'BidBison', refunzo: 'Refunzo' };
-// SellerQI's own limits: 2 to 50 characters.
-const nameSchema = z.string().trim().min(2).max(50)
-    .regex(/^[\p{L}\p{M}][\p{L}\p{M}'’ .-]*$/u, 'Use letters, spaces, hyphens or apostrophes only.');
-const profileSchema = z.object({
-    firstName: nameSchema,
-    lastName: nameSchema,
-    phone: z.string().trim().min(7).max(32)
-});
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (cents, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 const day = (d) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -31,12 +22,6 @@ class AccountService {
         this.repo = repo;
         this.audit = audit;
     }
-    async updateProfile(userId, input) {
-        const data = profileSchema.parse(input);
-        const user = await this.users.updateProfile(userId, data);
-        await this.audit.record('profile_updated', { userId });
-        return { user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, phone: user.phone } };
-    }
     publicSubscription(s) {
         return {
             app: s.app,
@@ -49,19 +34,6 @@ class AccountService {
             startedAt: s.startedAt,
             renewsAt: s.renewsAt
         };
-    }
-    // The Amazon connections on the account page, read from SellerQI (the only copy). Never the tokens themselves.
-    async amazonAccounts(userId, connections = new (require('../repositories/amazonConnectionRepository.js').AmazonConnectionRepository)()) {
-        const rows = await connections.listAccountsWithTokens(userId);
-        return rows.map((a) => ({
-            country: a.country,
-            region: a.region,
-            isPrimary: a.isPrimary,
-            sellingPartnerId: a.sellingPartnerId,
-            spConnected: Boolean(a.spApiRefreshToken),
-            adsConnected: Boolean(a.adsRefreshToken && a.adsProfileId),
-            adsProfileName: a.adsProfileName || null
-        }));
     }
     async subscriptions(userId) {
         return (await this.repo.subscriptions(userId)).map((s) => this.publicSubscription(s));
@@ -102,4 +74,4 @@ table{width:100%;border-collapse:collapse;margin-top:28px}th,td{padding:12px;bor
     }
 }
 
-module.exports = { APP_IDS, APP_NAMES, profileSchema, AccountService };
+module.exports = { APP_IDS, APP_NAMES, AccountService };

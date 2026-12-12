@@ -18,19 +18,14 @@ const defaultCards = {
 };
 const OUTBOX_PROVISION_TYPE = 'account.provision';
 const isAppId = (value) => APP_IDS.includes(value);
-// How long one person's analysis answer is reused, so several open tabs do not each ask SellerQI.
-const ANALYSIS_CACHE_MS = 30_000;
-const ANALYSIS_CACHE_MAX = 10_000;
 class AppLaunchService {
-    constructor(users = new UserRepository(), audit = new AuditService(), provisioning = new AppProvisioningService(), push = new IntegrationOutboxRepository(), readAnalysis = async () => ({ state: 'unavailable' }), now = Date.now, cards = defaultCards) {
+    constructor(users = new UserRepository(), audit = new AuditService(), provisioning = new AppProvisioningService(), push = new IntegrationOutboxRepository(), now = Date.now, cards = defaultCards) {
         this.users = users;
         this.audit = audit;
         this.provisioning = provisioning;
         this.push = push;
-        this.readAnalysis = readAnalysis;
         this.now = now;
         this.cards = cards;
-        this.analysisCache = new Map();
     }
     // Not ready yet: for an app that takes pushed accounts, make sure one `account.provision` message is on its way.
     async ensureAccount(userId, appId) {
@@ -71,23 +66,6 @@ class AppLaunchService {
         await this.audit.record(asAdmin ? 'admin_app_launch' : 'app_launch', { userId, detail: { app: appId } });
         return { url: asAdmin && app.adminUrl ? app.adminUrl : app.url };
     }
-    // The services page: is SellerQI's first analysis done, so "Open my dashboard" can unlock? The account is the person's own
-    // SellerQI account, so this only reads it.
-    async analysis(userId) {
-        const user = await this.users.findById(userId);
-        if (!user)
-            throw new HttpError(401, 'Unauthorized');
-        if (user.role === 'admin')
-            return { state: 'admin' };
-        const cached = this.analysisCache.get(userId);
-        if (cached && this.now() - cached.at < ANALYSIS_CACHE_MS)
-            return cached.value;
-        const value = await this.readAnalysis(userId);
-        if (this.analysisCache.size >= ANALYSIS_CACHE_MAX)
-            this.analysisCache.clear();
-        this.analysisCache.set(userId, { at: this.now(), value });
-        return value;
-    }
 }
 
-module.exports = { OUTBOX_PROVISION_TYPE, NEEDS_CARD_TO_START, isAppId, ANALYSIS_CACHE_MS, AppLaunchService };
+module.exports = { OUTBOX_PROVISION_TYPE, NEEDS_CARD_TO_START, isAppId, AppLaunchService };

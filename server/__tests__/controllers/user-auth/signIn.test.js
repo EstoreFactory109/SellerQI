@@ -4,6 +4,7 @@ require('../../esf/setup.js');
 jest.mock('../../../Services/Email/SendOtp.js', () => ({ sendEmail: jest.fn(async () => true) }));
 jest.mock('../../../Services/Email/SendEmailOnRegistered.js', () => ({ sendRegisteredEmail: jest.fn(async () => true) }));
 jest.mock('../../../Services/BackgroundJobs/UserSchedulingService.js', () => ({ UserSchedulingService: { initializeUserSchedule: jest.fn(async () => true) } }));
+jest.mock('../../../Services/Email/SendResetLink.js', () => ({ sendEmailResetLink: jest.fn(async () => true) }));
 
 const assert = require('assert/strict');
 const mongoose = require('mongoose');
@@ -12,7 +13,8 @@ const { sendEmail } = require('../../../Services/Email/SendOtp.js');
 const { sendRegisteredEmail } = require('../../../Services/Email/SendEmailOnRegistered.js');
 const { UserSchedulingService } = require('../../../Services/BackgroundJobs/UserSchedulingService.js');
 const UserModel = require('../../../models/user-auth/userModel.js');
-const { registerUser, verifyUser, resendOtp, loginUser, logoutUser, updateUserPassword } = require('../../../controllers/user-auth/UserController.js');
+const { registerUser, verifyUser, resendOtp, loginUser, logoutUser, updateUserPassword, verifyEmailForPasswordReset } = require('../../../controllers/user-auth/UserController.js');
+const { sendEmailResetLink } = require('../../../Services/Email/SendResetLink.js');
 const { checkOtp, OTP_MAX_ATTEMPTS } = require('../../../Services/User/OtpService.js');
 const { verifyPlatformToken } = require('../../../Services/Platform/PlatformToken.js');
 const { hashPassword } = require('../../../utils/HashPassword.js');
@@ -169,5 +171,33 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         const out = await call(platform.logout, { cookies: { IBEXRefreshToken: session } });
         assert.ok(out.cleared.includes('esf_at') && out.cleared.includes('IBEXRefreshToken'));
         assert.equal((await call(platform.refresh, { cookies: { IBEXRefreshToken: session } })).statusCode, 401);
+    });
+
+    it('forgot password gives the same answer for an unknown address and sends nothing', async () => {
+        const res = await call(verifyEmailForPasswordReset, { body: { email: 'nobody@example.com' } });
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.message, 'Reset link sent successfully');
+        assert.equal(sendEmailResetLink.mock.calls.length, 0);
+    });
+
+    it('sends sellers to the www reset page once the pages are on, and staff to the dashboard\'s', async () => {
+        const saved = { pages: process.env.ESF_PAGES_ORIGIN, base: process.env.RESET_LINK_BASE_URI };
+        process.env.ESF_PAGES_ORIGIN = 'https://www.estorefactory.com';
+        process.env.RESET_LINK_BASE_URI = 'https://dashboard.estorefactory.com/reset-password';
+        sendEmailResetLink.mockImplementation(async () => true);
+        try {
+            const base = { lastName: 'Rowe', phone: '+15550102030', whatsapp: '+15550102030', password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true };
+            await UserModel.create({ ...base, firstName: 'Seller', email: 'seller-reset@example.com' });
+            await UserModel.create({ ...base, firstName: 'Admin', email: 'admin-reset@example.com', accessType: 'superAdmin' });
+            await call(verifyEmailForPasswordReset, { body: { email: 'seller-reset@example.com' } });
+            await call(verifyEmailForPasswordReset, { body: { email: 'admin-reset@example.com' } });
+            const [seller, admin] = sendEmailResetLink.mock.calls.map((c) => c[2]);
+            assert.match(seller, /^https:\/\/www\.estorefactory\.com\/reset-password\/[\w.-]+$/);
+            assert.match(admin, /^https:\/\/dashboard\.estorefactory\.com\/reset-password\/[\w.-]+$/);
+        } finally {
+            for (const [k, v] of [['ESF_PAGES_ORIGIN', saved.pages], ['RESET_LINK_BASE_URI', saved.base]]) {
+                if (v === undefined) delete process.env[k]; else process.env[k] = v;
+            }
+        }
     });
 });

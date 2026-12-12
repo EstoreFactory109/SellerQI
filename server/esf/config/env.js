@@ -68,18 +68,9 @@ const load = () => {
         // Where a super admin's "Open my dashboard" goes.
         dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
         signInUrl: `${pagesOrigin}/sign-in/`,
-        signInRedirect: process.env.ESF_SIGN_IN_REDIRECT || `${pagesOrigin}/sign-in/?session=expired`,
         marketingSiteUrl,
         // Connecting Amazon from the eStore Factory pages. Amazon sends the seller back to redirectUri, which must be listed
         // in the SP-API app and the Login with Amazon (Ads) security profile. The code exchange uses SellerQI's credentials.
-        amazon: {
-            spApiApplicationId: process.env.AMAZON_SP_API_APPLICATION_ID || '',
-            spApiBeta: process.env.AMAZON_SP_API_BETA === 'true',
-            adsClientId: process.env.AMAZON_ADS_CLIENT_ID || '',
-            redirectUri: process.env.ESF_AMAZON_REDIRECT_URI || `${apiUrl}/onboarding/oauth/callback`
-        },
-        onboardingSuccessRedirect: `${pagesOrigin}/connect-accounts/`,
-        onboardingFailureRedirect: `${pagesOrigin}/connect-accounts/?error=oauth`,
         // Old dashboard hosts (e.g. members.sellerqi.com): page visits there move to the dashboard, same path.
         legacyDashboardHosts: (process.env.ESF_LEGACY_DASHBOARD_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
         // The pages call the API from their own origin, with the cookies (credentials), so that origin must be allowed.

@@ -77,7 +77,7 @@ describe('opening an app', () => {
             const added = [];
             const service = new AppLaunchService({ findById: async () => ({ id: 'u1', email: 'a@b.co', role: 'user' }) }, { record: async () => undefined },
                 { ensure: async () => status, status: async () => status }, { add: async (row) => { added.push(row); return 'id'; }, hasOpen: async () => false },
-                undefined, undefined, card(hasCard));
+                undefined, card(hasCard));
             return { service, added };
         };
         const noCard = make('none', false);

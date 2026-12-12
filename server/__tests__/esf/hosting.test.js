@@ -71,11 +71,8 @@ describe('hosting', () => {
     it('sends every page redirect to the pages site, and Amazon and Google back to /esf-api', () => {
         const { env } = require('../../esf/config/env.js');
         assert.equal(env.signInUrl, 'https://www.example.com/sign-in/');
-        assert.equal(env.signInRedirect, 'https://www.example.com/sign-in/?session=expired');
-        assert.equal(env.onboardingSuccessRedirect, 'https://www.example.com/connect-accounts/');
         assert.equal(env.googleAuthFailureRedirect, 'https://www.example.com/sign-up/?google=failed');
         assert.equal(env.apiUrl, 'https://dashboard.example.com/esf-api');
-        assert.equal(env.amazon.redirectUri, 'https://dashboard.example.com/esf-api/onboarding/oauth/callback');
         assert.equal(env.googleRedirectUri, 'https://dashboard.example.com/esf-api/auth/google/callback');
     });
 

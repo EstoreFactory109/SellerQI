@@ -7,6 +7,7 @@ const { verifyPassword, hashPassword } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
 const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
 const { setPlatformCookie, clearPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
+const { estorefactory } = require('../../config/estorefactory.js');
 const { sendEmail } = require('../../Services/Email/SendOtp.js');
 const UserModel = require('../../models/user-auth/userModel.js');
 const SellerCentralModel = require('../../models/user-auth/sellerCentralModel.js');
@@ -295,9 +296,6 @@ const profileUser = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const isSuperAdminSession = req.isSuperAdminSession || false;
     
-    console.log('=== PROFILE ENDPOINT CALLED ===');
-    console.log('userId:', userId);
-    console.log('isSuperAdminSession:', isSuperAdminSession);
 
     if (!userId) {
         logger.error(new ApiError(400, "User id is missing"));
@@ -305,7 +303,6 @@ const profileUser = asyncHandler(async (req, res) => {
     }
 
     const userProfile = await getUserById(userId);
-    console.log('userProfile from getUserById:', JSON.stringify(userProfile, null, 2));
 
     if (!userProfile) {
         logger.error(new ApiError(404, "User not found"));
@@ -894,9 +891,10 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
 
     const user = await getUserByEmail(email);
 
+    // Same answer whether or not the address has an account, so this cannot be used to find out who has one.
     if (!user) {
-        logger.error(new ApiError(404, "User not found"));
-        return res.status(404).json(new ApiResponse(404, "", "User not found"));
+        logger.info('Password reset requested for an unknown address');
+        return res.status(200).json(new ApiResponse(200, "", "Reset link sent successfully"));
     }
 
     // Nothing to reset on a genuinely passwordless account, so say so instead of
@@ -912,9 +910,12 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
     user.resetPasswordCode = code;
     await user.save();
 
-    const link = `${process.env.RESET_LINK_BASE_URI}/${code}`
-
-    // console.log(link, email, user.firstName);
+    // Sellers reset on the eStore Factory pages (www) once those are switched on. Staff, agency and managed clients
+    // keep the dashboard's own reset page. RESET_LINK_BASE_URI also sets other emailed links (invites), so it
+    // keeps pointing at the dashboard.
+    const esf = estorefactory();
+    const resetOnPages = esf.enabled && user.accessType === 'user' && !user.isAgencyClient && !user.isEsfClient && !user.agencyId;
+    const link = resetOnPages ? `${esf.page('/reset-password')}/${code}` : `${process.env.RESET_LINK_BASE_URI}/${code}`;
 
     const emailSent = await sendEmailResetLink(email, user.firstName, link);
 

@@ -105,15 +105,14 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | `AMAZON_SP_API_APPLICATION_ID` | The SP-API app id (the one SellerQI's React app has as `VITE_APP_ID`). |
 | `AMAZON_SP_API_BETA` | `true` only while the SP-API app is still in draft/beta. |
 | `AMAZON_ADS_CLIENT_ID` | The Login with Amazon client id (SellerQI's React app has it as `VITE_ADS_CLIENT_ID`). |
-| `ESF_AMAZON_REDIRECT_URI` | Leave empty. The default is `https://dashboard.estorefactory.com/esf-api/onboarding/oauth/callback`. |
+| (no setting) | Amazon sends sellers who connect on the eStore Factory pages back to `https://www.estorefactory.com/amazon-callback/` (worked out from `ESF_PAGES_ORIGIN`). Register that address with Amazon (5.7). |
 | `SPAPI_REDIRECT_URI`, `AMAZON_REDIRECT_URI` | SellerQI's own reconnect pages inside the dashboard. Change both to `https://dashboard.estorefactory.com/auth/callback` when the dashboard moves. |
 
 **Google sign-in:**
 
-| Setting | What to put |
-|---|---|
-| `ESF_GOOGLE_CLIENT_ID`, `ESF_GOOGLE_CLIENT_SECRET` | Leave empty to use SellerQI's Google client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). |
-| `ESF_GOOGLE_REDIRECT_URI` | Leave empty. The default is `https://dashboard.estorefactory.com/esf-api/auth/google/callback`. |
+The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-register`) with SellerQI's Google client, `GOOGLE_CLIENT_ID`. Nothing new to set on the server. Put the **same client id** in the pages' `client/assets/js/config.js` (`googleClientId`); while it is empty, the pages hide the Google button.
+
+**Password reset:** sellers get a link to `https://www.estorefactory.com/reset-password/…` by itself once `ESF_PAGES_ORIGIN` is set. Staff, agency and managed accounts keep the dashboard's reset page. **Do not change `RESET_LINK_BASE_URI`**: it also sets the address of team and staff invite links, which must stay on the dashboard.
 
 **Email** uses SellerQI's mail settings (`SES_SMTP_HOST`, `ADMIN_USERNAME`, `APP_PASSWORD`). Optional:
 
@@ -216,9 +215,8 @@ Add these addresses. Keep the old ones until the move is finished.
 
 | Where | Add |
 |---|---|
-| SP-API app (Seller Central developer console), OAuth redirect URIs | `https://dashboard.estorefactory.com/esf-api/onboarding/oauth/callback` and `https://dashboard.estorefactory.com/auth/callback` |
+| SP-API app (Seller Central developer console), OAuth redirect URIs | `https://www.estorefactory.com/amazon-callback/` and `https://dashboard.estorefactory.com/auth/callback` |
 | Login with Amazon security profile (Ads), allowed return URLs | the same two |
-| Google Cloud console, OAuth client, authorised redirect URIs | `https://dashboard.estorefactory.com/esf-api/auth/google/callback` |
 | Google Cloud console, authorised JavaScript origins | `https://www.estorefactory.com` and `https://dashboard.estorefactory.com` |
 
 ### 5.8 Netlify (the eStore Factory pages)
@@ -226,12 +224,12 @@ Add these addresses. Keep the old ones until the move is finished.
 1. Create a Netlify site from the `estorefactory-site` repository, branch `feature/esf-one-backend`.
 2. Netlify reads `netlify.toml` in the repository: it publishes the `client/` folder, with no build step. Leave the build settings in the Netlify screen empty.
 3. Add the custom domain `www.estorefactory.com` and turn on HTTPS. In Netlify, also add `estorefactory.com` and let it redirect to `www.` (Netlify offers this).
-4. The pages call SellerQI's backend at `https://dashboard.estorefactory.com/esf-api`. That address is written in `client/assets/js/config.js`. If it ever moves, change it there and in the security policy in `netlify.toml` (`connect-src` and `form-action`).
+4. The pages call SellerQI's backend at `https://dashboard.estorefactory.com` (its normal `/app/...` routes; billing and app launch still use `/esf-api` until those parts move too). That address is written in `client/assets/js/config.js` (`apiBase`), together with `googleClientId`. If the address ever moves, change it there and in the security policy in `netlify.toml` (`connect-src`).
 5. Nothing secret goes in Netlify. The pages hold no keys.
 
 What `netlify.toml` sets up:
 - `/` goes to `/sign-in/` until a home page (`client/index.html`) is added; then the home page is shown.
-- Security headers. The policy allows SellerQI's backend, Stripe's card form, Google Fonts, and Amazon's consent pages (the Connect buttons post to the backend, which sends the browser on to Amazon). **If a new page loads something from another site** (analytics, a chat widget, a video), add that site to the policy, or the browser blocks it.
+- Security headers. The policy allows SellerQI's backend, Stripe's card form, Google Fonts and Google sign-in. The Connect buttons get a ready Amazon link from the backend and open it directly. **If a new page loads something from another site** (analytics, a chat widget, a video), add that site to the policy, or the browser blocks it.
 - Deploy previews and branch deploys get a `robots.txt` that asks search engines to list nothing.
 
 ## 6. Deploy, step by step

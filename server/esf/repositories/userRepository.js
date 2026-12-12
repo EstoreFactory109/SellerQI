@@ -38,17 +38,6 @@ class UserRepository {
             await ensureSfUserId(doc);
         return toRow(doc);
     }
-    async updateProfile(userId, data) {
-        try {
-            await this.model.updateOne({ sfUserId: userId }, { $set: { firstName: data.firstName, lastName: data.lastName, phone: data.phone, needsPhoneUpdate: false, phoneUpdateReason: null } }, { runValidators: true });
-        }
-        catch (error) {
-            if (isDuplicate(error, 'phone'))
-                throw phoneTaken();
-            throw error;
-        }
-        return this.findById(userId);
-    }
 }
 
 module.exports = { UserRepository, roleOf };

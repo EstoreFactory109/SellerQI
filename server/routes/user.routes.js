@@ -3,7 +3,7 @@ const router=express.Router();
 const {registerUser,registerAgencyClient,verifyUser,loginUser,profileUser,logoutUser,refreshAccessToken,updateProfilePic,updateDetails,updateUserPhone,switchAccount,setPreferredMarketplace,verifyEmailForPasswordReset,resetPassword,TrackIP,getIPTracking, googleLoginUser,googleRegisterUser, updateSubscriptionPlan, activateFreeTrial, checkTrialStatus, getAdminProfile, updateAdminProfile, updateAdminProfilePic, updateAdminPassword, getAdminClients, removeAdminClient, switchToClient, completeAgencySignup, getAdminBillingInfo, resendOtp, updateUserPassword, superAdminUpdateUserPassword, checkFirstAnalysisStatus}=require('../controllers/user-auth/UserController.js')
 const registerValidate=require('../middlewares/validator/registerValidate.js')
 const validateLogin =require('../middlewares/validator/LoginValidate.js');
-const { validatePasswordResetEmail, validateResetPasswordCode, validateNewPassword } = require('../middlewares/validator/passwordResetValidate.js');
+const { validatePasswordResetEmail, validateResetPasswordCode, validateNewPassword, validateChangePassword } = require('../middlewares/validator/passwordResetValidate.js');
 const { validateOtpResend } = require('../middlewares/validator/otpValidate.js');
 const { validateUpdateDetails } = require('../middlewares/validator/updateDetailsValidate.js');
 const { validateUpdatePhone } = require('../middlewares/validator/updatePhoneValidate.js');
@@ -49,7 +49,7 @@ router.post('/logout', auth, logoutUser);
 router.put('/updateProfilePic', auth, ownerOnly, upload.single('avatar'), updateProfilePic);
 router.put('/updateDetails', auth, ownerOnly, validateUpdateDetails, updateDetails);
 router.put('/update-phone', auth, ownerOnly, validateUpdatePhone, updateUserPhone); // phone-collection modal
-router.put('/update-password', auth, ownerOnly, passwordResetRateLimiter, validateNewPassword, updateUserPassword); // eStore Factory profile page
+router.put('/update-password', auth, ownerOnly, passwordResetRateLimiter, validateChangePassword, updateUserPassword); // eStore Factory profile page
 router.post('/switch-account', auth, switchAccount);
 router.put('/preferences/marketplace', auth, setPreferredMarketplace); // per-page marketplace switcher
 router.post('/verify-email-for-password-reset', passwordResetRateLimiter, validatePasswordResetEmail, verifyEmailForPasswordReset);

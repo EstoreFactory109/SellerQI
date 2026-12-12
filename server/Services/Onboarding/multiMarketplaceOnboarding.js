@@ -46,6 +46,8 @@ const SECONDARY_PRIORITY = 5;
 const isEnabledFor = (user) => {
     if (!user) return false;
     if (user.isAgencyClient || user.isEsfClient || user.agencyId) return false;
+    // People who signed up on the eStore Factory pages always use this flow (those pages only speak it).
+    if (user.sfUserId && require('../../config/estorefactory.js').estorefactory().enabled) return true;
     if (String(process.env.MULTI_MARKETPLACE_ONBOARDING_ENABLED || '').toLowerCase() !== 'false') return true;
     const allow = String(process.env.MULTI_MARKETPLACE_ONBOARDING_USERS || '')
         .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);

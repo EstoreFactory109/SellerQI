@@ -14,10 +14,11 @@ const { createLocationToken } = require('../../utils/Tokens.js');
 const { getHttpCookieOptions } = require('../../utils/cookieConfig.js');
 const { createState, consumeState, KINDS } = require('../../Services/Onboarding/oauthState.js');
 const { isRegion, regionOf } = require('../../Services/Onboarding/marketplaces.js');
+const { consentUrl, redirectUriFor } = require('../../Services/Onboarding/amazonConsent.js');
 const onboarding = require('../../Services/Onboarding/multiMarketplaceOnboarding.js');
 const logger = require('../../utils/Logger.js');
 
-const loadUser = (userId) => User.findById(userId).select('email isAgencyClient isEsfClient agencyId').lean();
+const loadUser = (userId) => User.findById(userId).select('email isAgencyClient isEsfClient agencyId sfUserId').lean();
 
 /** Answers ApiErrors with their status; anything else is a 500 with a generic message. */
 const fail = (res, error, fallback) => {
@@ -58,9 +59,12 @@ const getChecklist = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, { enabled: true, ...checklist }, 'OK'));
 });
 
-/** POST /app/onboarding/oauth-state { kind, region, primaryCountry?, plannedCountries? } → { state } */
+/**
+ * POST /app/onboarding/oauth-state { kind, region, primaryCountry?, plannedCountries?, returnTo?, country? } → { state }
+ * returnTo 'pages' (the eStore Factory pages): also { consentUrl }, which brings the seller back to www/amazon-callback/.
+ */
 const createOauthState = asyncHandler(async (req, res) => {
-    const { kind, region, primaryCountry, plannedCountries } = req.body || {};
+    const { kind, region, primaryCountry, plannedCountries, returnTo, country } = req.body || {};
     if (!KINDS.includes(kind) || !isRegion(region)) {
         return res.status(400).json(new ApiResponse(400, null, 'kind and region are required'));
     }
@@ -77,7 +81,12 @@ const createOauthState = asyncHandler(async (req, res) => {
             region,
             primaryCountry: primaryCountry || null,
             plannedCountries: primaryCountry ? planned : [],
+            returnTo: returnTo === 'pages' ? 'pages' : null,
         });
+        if (returnTo === 'pages') {
+            const url = consentUrl({ kind, region, country: country || primaryCountry, state });
+            return res.status(200).json(new ApiResponse(200, { state, consentUrl: url }, 'OK'));
+        }
         return res.status(200).json(new ApiResponse(200, { state }, 'OK'));
     } catch (error) {
         return fail(res, error, 'Could not start the Amazon connection');
@@ -105,6 +114,7 @@ const sellerCentralCallback = asyncHandler(async (req, res) => {
             sellingPartnerId: req.body?.sellingPartnerId,
             primaryCountry: payload.primaryCountry,
             plannedCountries: payload.plannedCountries,
+            redirectUri: redirectUriFor(payload),
         });
         return res.status(200).json(new ApiResponse(200, { region: payload.region, ...checklist }, 'Seller Central connected'));
     } catch (error) {
@@ -136,6 +146,7 @@ const adsCallback = asyncHandler(async (req, res) => {
             userId: req.userId,
             region: payload.region,
             authCode: req.body?.authCode,
+            redirectUri: redirectUriFor(payload),
         });
         return res.status(200).json(new ApiResponse(200, { region: payload.region, ...checklist }, 'Amazon Ads connected'));
     } catch (error) {
