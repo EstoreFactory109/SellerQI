@@ -16,7 +16,6 @@ const CommissionInvoice = require('../../models/billing/CommissionInvoiceModel.j
 const BillingAccounts = require('./BillingAccounts.js');
 const InvoiceLedger = require('./InvoiceLedger.js');
 const { platformMetadata, BRAND } = require('./StripeGateway.js');
-const { sfIdOf } = require('./people.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const logger = require('../../utils/Logger.js');
 
@@ -56,7 +55,7 @@ class RefunzoCommissionService {
      *   gateway     StripeGateway, or null while STRIPE_SECRET_KEY is unset
      *   rate        0.15 = 15%
      *   noticeDays  days between the invoice being drawn up and it being charged
-     *   apps        { hasOpen(sfUserId, type), push(sfUserId, type) } (messages to Refunzo)
+     *   apps        { hasOpen(userId, type), push(userId, type) } (messages to Refunzo)
      */
     constructor(deps) {
         if (!(deps.rate > 0 && deps.rate < 1)) throw new Error('REFUNZO_COMMISSION_RATE must be between 0 and 1 (0.15 = 15%).');
@@ -242,9 +241,8 @@ class RefunzoCommissionService {
 
     /** The message is built when it is sent, from the state then, so one waiting message is enough. */
     async notify(userId) {
-        const sfUserId = await sfIdOf(userId);
-        if (await this.apps.hasOpen(sfUserId, OUTBOX_BILLING_STATE)) return;
-        await this.apps.push(sfUserId, OUTBOX_BILLING_STATE);
+        if (await this.apps.hasOpen(userId, OUTBOX_BILLING_STATE)) return;
+        await this.apps.push(userId, OUTBOX_BILLING_STATE);
     }
 
     /** Stripe events for commission invoices: paid on the hosted page, or voided in the dashboard. */

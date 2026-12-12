@@ -10,7 +10,6 @@
 const ProductSubscription = require('../../models/billing/ProductSubscriptionModel.js');
 const BillingAccounts = require('./BillingAccounts.js');
 const InvoiceLedger = require('./InvoiceLedger.js');
-const { sfIdOf } = require('./people.js');
 const plans = require('./bidbisonPlans.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const logger = require('../../utils/Logger.js');
@@ -50,7 +49,7 @@ class BidBisonBillingService {
      *   gateway        StripeGateway, or null while STRIPE_SECRET_KEY is unset
      *   prices         { [plan]: { month, year } } Stripe price ids
      *   publishableKey Stripe publishable key, for the card form and 3-D Secure
-     *   apps           { ensureAccount(sfUserId), accountReady(sfUserId), hasOpen(sfUserId, type), push(sfUserId, type) }
+     *   apps           { ensureAccount(userId), accountReady(userId), hasOpen(userId, type), push(userId, type) } (messages to BidBison)
      *   selfServe      async ({ sfUserId, email }) => { selfServe, status, renewalDate } | null
      */
     constructor(deps) {
@@ -186,7 +185,7 @@ class BidBisonBillingService {
         if (current?.status === 'incomplete') await this.sync(userId, await gateway.cancelNow(current.stripeSubscriptionId));
         const customerId = await BillingAccounts.ensureCustomer(gateway, userId);
         // Their BidBison account is set up in the background while the plan starts, so its state has somewhere to land.
-        await this.apps.ensureAccount(await sfIdOf(userId)).catch((error) => logger.error(`[Billing] could not queue the BidBison account: ${error.message}`));
+        await this.apps.ensureAccount(userId).catch((error) => logger.error(`[Billing] could not queue the BidBison account: ${error.message}`));
         const tier = plans.TIERS.find((t) => t.key === body.plan);
         const { sub, action } = await gateway.createSubscription({
             customerId, priceId, paymentMethodId: card.stripePaymentMethodId, userId, planKey: body.plan, planName: tier.name,
@@ -316,17 +315,17 @@ class BidBisonBillingService {
      * which starts the first data fetch). After that every change is one billing.state message, built when sent.
      */
     async tellBidBison(userId, status) {
-        const sfUserId = await sfIdOf(userId);
-        const ready = await this.apps.accountReady(sfUserId);
-        const provisioning = await this.apps.hasOpen(sfUserId, OUTBOX_PROVISION);
+        const ready = await this.apps.accountReady(userId);
+        const provisioning = await this.apps.hasOpen(userId, OUTBOX_PROVISION);
         if (!ready && plans.hasAccess(status)) {
             if (!provisioning) {
-                await this.apps.ensureAccount(sfUserId).catch((error) => logger.error(`[Billing] could not record the BidBison account request: ${error.message}`));
-                await this.apps.push(sfUserId, OUTBOX_PROVISION);
+                await this.apps.ensureAccount(userId).catch((error) => logger.error(`[Billing] could not record the BidBison account request: ${error.message}`));
+                await this.apps.push(userId, OUTBOX_PROVISION);
             }
             return; // the set-up message carries the billing state itself
         }
-        if (ready || provisioning) await this.apps.push(sfUserId, OUTBOX_BILLING_STATE);
+        // One waiting billing.state message is enough: it is built from the state when it is sent.
+        if ((ready || provisioning) && !(await this.apps.hasOpen(userId, OUTBOX_BILLING_STATE))) await this.apps.push(userId, OUTBOX_BILLING_STATE);
     }
 
     /** A plan invoice Stripe reported: the ledger gets every charge (the free start of a trial is not one). */
@@ -372,11 +371,4 @@ class BidBisonBillingService {
     }
 }
 
-/** The newest BidBison plan of the person BidBison knows by `sfUserId` (for the messages sent to BidBison). */
-const latestForSf = async (sfUserId) => {
-    const { userIdForSf } = require('./people.js');
-    const userId = await userIdForSf(sfUserId);
-    return userId ? ProductSubscription.findOne({ userId, product: PRODUCT }).sort({ createdAt: -1 }).lean() : null;
-};
-
-module.exports = { BidBisonBillingService, PRODUCT, OUTBOX_PROVISION, OUTBOX_BILLING_STATE, pickCurrent, latestForSf };
+module.exports = { BidBisonBillingService, PRODUCT, OUTBOX_PROVISION, OUTBOX_BILLING_STATE, pickCurrent };

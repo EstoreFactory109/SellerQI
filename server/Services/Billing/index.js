@@ -19,26 +19,21 @@ const gateway = () => {
     return gatewayInstance;
 };
 
-/** Messages to one app, through the outbox the background worker sends from. */
+/** Messages to one app, through the outbox the background worker sends from (keyed by SellerQI's user id). */
 const appMessages = (app) => {
-    const { AppProvisioningService } = require('../../esf/services/appProvisioningService.js');
-    const { AppAccountRepository } = require('../../esf/repositories/appAccountRepository.js');
-    const { IntegrationOutboxRepository } = require('../../esf/repositories/integrationOutboxRepository.js');
-    const provisioning = new AppProvisioningService();
-    const accounts = new AppAccountRepository();
-    const outbox = new IntegrationOutboxRepository();
+    const AppAccounts = require('../Platform/AppAccounts.js');
+    const Outbox = require('../Platform/Outbox.js');
     return {
-        ensureAccount: (sfUserId) => provisioning.ensure(sfUserId, app),
-        accountReady: async (sfUserId) => (await accounts.find(sfUserId, app))?.status === 'ready',
-        hasOpen: (sfUserId, type) => outbox.hasOpen(sfUserId, app, type),
-        push: (sfUserId, type) => outbox.add({ app, type, userId: sfUserId }),
+        ensureAccount: (userId) => AppAccounts.ensure(userId, app),
+        accountReady: async (userId) => (await AppAccounts.status(userId, app)) === 'ready',
+        ...Outbox.forApp(app),
     };
 };
 
 /** Asks BidBison whether the person still pays it directly (skipped while APP_BIDBISON_INTERNAL_URL is unset). */
 const bidbisonSelfServe = () => {
-    const { bidbisonSelfServeChecker } = require('../../esf/billing/bidbisonSelfServe.js');
-    const { serviceTokens } = require('../../esf/routes/oauthRoutes.js');
+    const { bidbisonSelfServeChecker } = require('../Platform/BidBisonSelfServe.js');
+    const { serviceTokens } = require('../Platform/ServiceTokens.js');
     const { estorefactory } = require('../../config/estorefactory.js');
     const User = require('../../models/user-auth/userModel.js');
     const { sfIdOf } = require('./people.js');
@@ -48,7 +43,7 @@ const bidbisonSelfServe = () => {
     });
     return async (userId) => {
         const user = await User.findById(userId).select('email').lean();
-        return check({ id: await sfIdOf(userId), email: user?.email });
+        return check({ sfUserId: await sfIdOf(userId), email: user?.email });
     };
 };
 

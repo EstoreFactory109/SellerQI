@@ -1,7 +1,7 @@
 // eStore Factory billing (Services/Billing): one Stripe customer and card per person, BidBison plans,
 // Refunzo commission, the Stripe webhook part and the billing page's data. Runs against a real MongoDB
 // (in memory) with a fake Stripe; each test is skipped when there is no mongod to start.
-require('../../esf/setup.js');
+require('../../helpers/platformSetup.js');
 
 const assert = require('assert/strict');
 const mongoose = require('mongoose');
@@ -90,19 +90,17 @@ const fakeStripe = () => {
     return s;
 };
 
-/** Messages to the other app, recorded instead of written to the outbox. */
+/** Messages to the other app (keyed by SellerQI user id), recorded instead of written to the outbox. */
 const fakeApps = () => {
     const a = { ready: new Set(), open: new Set(), pushed: [], ensured: [] };
     a.api = {
-        ensureAccount: async (sf) => { a.ensured.push(sf); },
-        accountReady: async (sf) => a.ready.has(sf),
-        hasOpen: async (sf, type) => a.open.has(`${sf}|${type}`),
-        push: async (sf, type) => { a.pushed.push([sf, type]); a.open.add(`${sf}|${type}`); },
+        ensureAccount: async (userId) => { a.ensured.push(userId); },
+        accountReady: async (userId) => a.ready.has(userId),
+        hasOpen: async (userId, type) => a.open.has(`${userId}|${type}`),
+        push: async (userId, type) => { a.pushed.push([String(userId), type]); a.open.add(`${userId}|${type}`); },
     };
     return a;
 };
-
-const sfOf = async (userId) => (await User.findById(userId).select('sfUserId').lean()).sfUserId;
 
 describe('eStore Factory billing', () => {
     beforeAll(async () => {
@@ -217,8 +215,7 @@ describe('eStore Factory billing', () => {
             assert.deepEqual(ctx.stripe.calls.find(([name]) => name === 'createSubscription'), ['createSubscription', 'starter', 14]);
             const row = await ProductSubscription.findOne({ userId: ctx.userId }).lean();
             assert.deepEqual([row.product, row.planKey, row.status], ['bidbison', 'starter', 'trialing']);
-            const sf = await sfOf(ctx.userId);
-            assert.deepEqual(ctx.apps.pushed, [[sf, 'account.provision']]);
+            assert.deepEqual(ctx.apps.pushed, [[ctx.userId, 'account.provision']]);
             await assert.rejects(ctx.svc.subscribe(ctx.userId, { plan: 'growth' }), { code: 'ALREADY_SUBSCRIBED' });
 
             const yearly = await setup();
@@ -323,7 +320,7 @@ describe('eStore Factory billing', () => {
             const state = await ctx.svc.billingState(ctx.userId);
             assert.equal(state.status, 'payment_failed');
             assert.equal(state.unpaid[0].amount, 15);
-            assert.deepEqual(ctx.apps.pushed, [[await sfOf(ctx.userId), 'billing.state']]);
+            assert.deepEqual(ctx.apps.pushed, [[ctx.userId, 'billing.state']]);
             ctx.stripe.payFails = false;
             await BillingAccounts.saveCard(ctx.userId, { brand: 'visa', last4: '4242' }, 'pm_new');
             ctx.later(4);

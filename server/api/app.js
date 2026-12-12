@@ -9,9 +9,8 @@ const app=express();
 // would let a client spoof X-Forwarded-For to evade both.
 app.set('trust proxy', 1);
 
-// eStore Factory (server/esf): its routes are under /esf-api, with their own security headers, CORS, parsers and Stripe
-// webhook. Every other path reaches SellerQI below, unchanged. Unset ESF_PAGES_ORIGIN = nothing is mounted.
-require('../esf/index.js').mountEsf(app);
+// eStore Factory: a page visit on an old dashboard address (ESF_LEGACY_DASHBOARD_HOSTS) moves to the dashboard.
+app.use(require('../middlewares/legacyDashboardRedirect.js').legacyDashboardRedirect);
 
 const path=require('path')
 const fs=require('fs')
@@ -213,6 +212,8 @@ app.use('/app/esf',esfRoute)
 // eStore Factory's shared sign-in, for BidBison and Refunzo (keys, refresh, logout).
 app.use('/app/platform',require('../routes/platform.routes.js'))
 app.use('/app/billing',require('../routes/billing.routes.js'))
+// eStore Factory's services page opening BidBison, Refunzo and the dashboard.
+app.use('/app/apps',require('../routes/apps.routes.js'))
 // Members of a seller account ("Add member" in the seller sidebar).
 app.use('/app/members',membersRoute)
 app.use('/app/getUserDetails',userDetailsRoute)
@@ -331,6 +332,13 @@ const initializeServices = async () => {
         
         // Step 4: Initialize background jobs (after DB is connected)
         await initializeBackgroundJobs();
+
+        // Step 5: eStore Factory's background work (messages to BidBison and Refunzo, Refunzo's commission), when it is on.
+        // ESF_RUN_WORKER=false on API processes that should not run it.
+        if (require('../config/estorefactory.js').estorefactory().enabled && process.env.ESF_RUN_WORKER !== 'false') {
+            await require('../Services/Platform/PlatformWorker.js').startPlatformWorker()
+                .catch((error) => logger.error(`eStore Factory worker could not start (is the queue Redis up?): ${error.message}`));
+        }
         
     } catch (err) {
         logger.error(`Error in connecting to database: ${err}`);

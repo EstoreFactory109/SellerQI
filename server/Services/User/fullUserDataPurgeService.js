@@ -164,6 +164,8 @@ const ProductSubscription = require('../../models/billing/ProductSubscriptionMod
 const CustomerInvoice = require('../../models/billing/CustomerInvoiceModel.js');
 const RefunzoUsage = require('../../models/billing/RefunzoUsageModel.js');
 const CommissionInvoice = require('../../models/billing/CommissionInvoiceModel.js');
+const AppAccount = require('../../models/platform/AppAccountModel.js');
+const IntegrationOutbox = require('../../models/platform/IntegrationOutboxModel.js');
 
 /** @type {{ model: import('mongoose').Model, key: string }[]} Collections with User (ObjectId) */
 const collectionsWithUser = [
@@ -316,6 +318,10 @@ const collectionsWithUserId = [
     { model: UserPageView, key: 'userId' },
     { model: ListingFixStatus, key: 'userId' },
     { model: WhatsAppLink, key: 'userId' },
+    // eStore Factory: whether the person has an account in BidBison / Refunzo, and the messages
+    // still waiting to be sent to those apps about them.
+    { model: AppAccount, key: 'userId' },
+    { model: IntegrationOutbox, key: 'userId' },
 ];
 
 /**

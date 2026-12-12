@@ -40,6 +40,10 @@ const estorefactory = () => {
         enabled: Boolean(pagesOrigin),
         pagesOrigin,
         dashboardUrl,
+        // Where an admin's "open SellerQI admin" goes.
+        dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
+        // Old dashboard addresses (e.g. members.sellerqi.com): a page visit there moves to the dashboard, same path.
+        legacyDashboardHosts: list(process.env.ESF_LEGACY_DASHBOARD_HOSTS).map((host) => host.toLowerCase()),
         apps,
         // A page on the eStore Factory site.
         page: (path = '/') => `${pagesOrigin || 'http://localhost:5500'}${path}`,

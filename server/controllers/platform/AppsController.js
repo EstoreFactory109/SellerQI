@@ -1,0 +1,35 @@
+/**
+ * /app/apps: the services page on www.estorefactory.com opening the products. SellerQI's ApiResponse; refusals carry
+ * a `code` in `data` (CARD_REQUIRED, APP_LOGIN_NOT_CONFIGURED, APP_ACCOUNT_FAILED) so the page can say the right thing.
+ */
+const { ApiResponse } = require('../../utils/ApiResponse.js');
+const { ApiError } = require('../../utils/ApiError.js');
+const asyncHandler = require('../../utils/AsyncHandler.js');
+const logger = require('../../utils/Logger.js');
+const { AppLaunchService } = require('../../Services/Platform/AppLaunchService.js');
+
+const launcher = new AppLaunchService();
+
+const answer = (fn) => asyncHandler(async (req, res) => {
+    try {
+        const { status = 200, data } = await fn(req);
+        return res.status(status).json(new ApiResponse(status, data, 'OK'));
+    } catch (error) {
+        const status = error?.statusCode;
+        if (error instanceof ApiError || (Number.isInteger(status) && status >= 400 && status < 600)) {
+            return res.status(status).json(new ApiResponse(status, error.code ? { code: error.code } : null, error.message));
+        }
+        logger.error(`[Platform] apps ${req.method} ${req.originalUrl}: ${error?.message}`);
+        return res.status(500).json(new ApiResponse(500, null, 'Something went wrong. Please try again.'));
+    }
+});
+
+/** 200 { url } to open now; 202 { status: 'provisioning' } while the account inside the app is being set up. */
+const launch = answer(async (req) => {
+    const result = await launcher.launch(req.userId, String(req.params.app), req.body?.admin === true);
+    return { status: result.url ? 200 : 202, data: result };
+});
+
+const status = answer(async (req) => ({ data: { status: await launcher.status(req.userId, String(req.params.app)) } }));
+
+module.exports = { launch, status, launcher };

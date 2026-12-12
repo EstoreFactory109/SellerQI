@@ -1,6 +1,6 @@
 // SellerQI's own sign-up / code / sign-in endpoints, used by the React app and the eStore Factory pages alike.
 // Runs against a real MongoDB (in memory); each test is skipped when there is no mongod to start.
-require('../../esf/setup.js');
+require('../../helpers/platformSetup.js');
 jest.mock('../../../Services/Email/SendOtp.js', () => ({ sendEmail: jest.fn(async () => true) }));
 jest.mock('../../../Services/Email/SendEmailOnRegistered.js', () => ({ sendRegisteredEmail: jest.fn(async () => true) }));
 jest.mock('../../../Services/BackgroundJobs/UserSchedulingService.js', () => ({ UserSchedulingService: { initializeUserSchedule: jest.fn(async () => true) } }));

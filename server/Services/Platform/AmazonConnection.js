@@ -1,0 +1,61 @@
+/**
+ * A person's Amazon connection, read from SellerQI's own documents (the only copy): Seller.sellerAccount (one entry
+ * per marketplace: SP-API and Ads refresh tokens, Ads profile id) and RegionGrant (the primary marketplace and the
+ * Ads profiles' details). Only for the signed push to BidBison and Refunzo; never shown on a page.
+ */
+const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const RegionGrant = require('../../models/user-auth/RegionGrantModel.js');
+const { MARKETPLACES } = require('../Onboarding/marketplaces.js');
+
+const marketplaceIdOf = (country) => MARKETPLACES.find((m) => m.country === country)?.marketplaceId || null;
+
+/** Every marketplace of the person's newest seller document, with its tokens. */
+const listAccountsWithTokens = async (userId) => {
+    const [seller, grants] = await Promise.all([
+        Seller.findOne({ User: userId }).sort({ createdAt: -1 })
+            .select('selling_partner_id sellerAccount.country sellerAccount.region sellerAccount.selling_partner_id sellerAccount.spiRefreshToken sellerAccount.adsRefreshToken sellerAccount.ProfileId')
+            .lean(),
+        RegionGrant.find({ User: userId }).select('+spiRefreshToken +adsRefreshToken').lean(),
+    ]);
+    const grantOf = new Map(grants.map((g) => [g.region, g]));
+    const primary = grants.find((g) => g.primaryCountry);
+    return (seller?.sellerAccount || []).filter((a) => a.country && a.region).map((a) => {
+        const grant = grantOf.get(a.region);
+        const profile = a.ProfileId ? (grant?.adsProfiles || []).find((p) => String(p.profileId) === String(a.ProfileId)) : undefined;
+        return {
+            country: a.country,
+            region: a.region,
+            marketplaceId: marketplaceIdOf(a.country),
+            isPrimary: Boolean(primary && primary.primaryCountry === a.country && primary.region === a.region),
+            // The real Selling Partner id is on the grant; the account entry's own field defaults to a random uuid.
+            sellingPartnerId: grant?.sellingPartnerId || null,
+            spApiRefreshToken: a.spiRefreshToken || null,
+            adsRefreshToken: a.adsRefreshToken || null,
+            adsProfileId: a.ProfileId || null,
+            adsProfileName: profile?.name || null,
+            adsCountryCode: profile?.countryCode || null,
+            adsCurrencyCode: profile?.currencyCode || null,
+            adsTimezone: profile?.timezone || null,
+            adsAccountInfoId: profile?.sellerId || null,
+            adsAccountType: profile?.type || null,
+        };
+    });
+};
+
+/** The connection as BidBison and Refunzo take it: one entry per marketplace. Refresh tokens only travel in the signed HTTPS call. */
+const amazonOf = (accounts) => {
+    const connected = accounts.filter((a) => a.spApiRefreshToken);
+    return {
+        spApi: connected.map((a) => ({
+            country: a.country, region: a.region, marketplaceId: a.marketplaceId, isPrimary: a.isPrimary,
+            sellingPartnerId: a.sellingPartnerId, refreshToken: a.spApiRefreshToken,
+        })),
+        ads: connected.filter((a) => a.adsRefreshToken && a.adsProfileId).map((a) => ({
+            country: a.country, region: a.region, marketplaceId: a.marketplaceId, profileId: a.adsProfileId,
+            countryCode: a.adsCountryCode ?? a.country, currencyCode: a.adsCurrencyCode, timezone: a.adsTimezone,
+            accountInfoId: a.adsAccountInfoId, accountName: a.adsProfileName, accountType: a.adsAccountType, refreshToken: a.adsRefreshToken,
+        })),
+    };
+};
+
+module.exports = { listAccountsWithTokens, amazonOf };
