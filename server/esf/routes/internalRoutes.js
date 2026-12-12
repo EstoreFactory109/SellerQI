@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const { z } = require('zod');
-const { refunzoBilling, sellerqiBilling } = require('../billing/billingInstance.js');
+const billing = require('../../Services/Billing/index.js');
+const { userIdForSf } = require('../../Services/Billing/people.js');
 const { UserRepository } = require('../repositories/userRepository.js');
 const { asyncHandler } = require('../utils/asyncHandler.js');
 const { HttpError, isHttpError } = require('../utils/httpError.js');
@@ -48,47 +49,17 @@ router.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
 });
-// ---- SellerQI Fix it packages (SellerQI's Tasks page) ----
-const sellerqi = Router();
-sellerqi.get('/packages', requireCaller('sellerqi', 'billing:read'), asyncHandler(async (_req, res) => {
-    res.json({ data: sellerqiBilling.catalog() });
-}));
-sellerqi.get('/availability', requireCaller('sellerqi', 'billing:read'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.availability(userId, { country: req.query.country, region: req.query.region }) });
-}));
-sellerqi.post('/purchases', requireCaller('sellerqi', 'billing:purchase'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.purchase(userId, withoutPerson(req.body)) });
-}));
-sellerqi.post('/purchases/confirm', requireCaller('sellerqi', 'billing:purchase'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.confirm(userId, withoutPerson(req.body)) });
-}));
-sellerqi.get('/subscriptions', requireCaller('sellerqi', 'billing:read'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.subscriptions(userId) });
-}));
-sellerqi.post('/subscriptions/:id/cancel', requireCaller('sellerqi', 'billing:purchase'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.setCancelAtPeriodEnd(userId, String(req.params.id), true) });
-}));
-sellerqi.post('/subscriptions/:id/resume', requireCaller('sellerqi', 'billing:purchase'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await sellerqiBilling.setCancelAtPeriodEnd(userId, String(req.params.id), false) });
-}));
-router.use('/billing/sellerqi', sellerqi);
 // ---- Refunzo commission ----
 const refunzo = Router();
 // A month's reimbursements for one region, sent by Refunzo once its monthly report is in. Repeating a report changes nothing.
 refunzo.post('/usage', requireCaller('refunzo', 'usage:write'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await refunzoBilling.recordUsage(userId, withoutPerson(req.body)) });
+    const userId = await userIdForSf(await personOf(req));
+    res.json({ data: await billing.refunzoCommission().recordUsage(userId, withoutPerson(req.body)) });
 }));
 // Whether the person owes a failed commission payment (Refunzo also gets this pushed whenever it changes).
 refunzo.get('/state', requireCaller('refunzo', 'billing:read'), asyncHandler(async (req, res) => {
-    const userId = await personOf(req);
-    res.json({ data: await refunzoBilling.billingState(userId) });
+    const userId = await userIdForSf(await personOf(req));
+    res.json({ data: await billing.refunzoCommission().billingState(userId) });
 }));
 router.use('/billing/refunzo', refunzo);
 

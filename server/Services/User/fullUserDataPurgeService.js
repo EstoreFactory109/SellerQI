@@ -158,6 +158,12 @@ const FixItPurchase = require('../../models/system/FixItPurchaseModel.js');
 const FixItSubscription = require('../../models/system/FixItSubscriptionModel.js');
 const FixItWorkOrder = require('../../models/system/FixItWorkOrderModel.js');
 const FixItSubtask = require('../../models/system/FixItSubtaskModel.js');
+// eStore Factory billing (BidBison plans, Refunzo commission, the one Stripe customer and card).
+const BillingAccount = require('../../models/billing/BillingAccountModel.js');
+const ProductSubscription = require('../../models/billing/ProductSubscriptionModel.js');
+const CustomerInvoice = require('../../models/billing/CustomerInvoiceModel.js');
+const RefunzoUsage = require('../../models/billing/RefunzoUsageModel.js');
+const CommissionInvoice = require('../../models/billing/CommissionInvoiceModel.js');
 
 /** @type {{ model: import('mongoose').Model, key: string }[]} Collections with User (ObjectId) */
 const collectionsWithUser = [
@@ -325,6 +331,12 @@ const billingHistoryCollections = [
     { model: FixItSubscription, key: 'userId' },
     { model: FixItWorkOrder, key: 'userId' },
     { model: FixItSubtask, key: 'userId' },
+    // eStore Factory billing: its plans, invoices and Refunzo commission are payments as well.
+    { model: BillingAccount, key: 'userId' },
+    { model: ProductSubscription, key: 'userId' },
+    { model: CustomerInvoice, key: 'userId' },
+    { model: RefunzoUsage, key: 'userId' },
+    { model: CommissionInvoice, key: 'userId' },
 ];
 
 /** EmailLogs uses receiverId */

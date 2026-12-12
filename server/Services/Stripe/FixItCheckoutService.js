@@ -64,6 +64,13 @@ const resolvePrice = async (pkg) => {
  * from an earlier package — so a LITE seller buying twice does not get two customers.
  */
 const customerFor = async (user) => {
+    // eStore Factory people: their one eStore Factory customer (the one BidBison and Refunzo bill), so every
+    // payment of theirs is on one customer, with one card and one invoice history.
+    if (user.sfUserId) {
+        const billing = require('../Billing/index.js');
+        const { ensureCustomer } = require('../Billing/BillingAccounts.js');
+        if (billing.gateway()) return { id: await ensureCustomer(billing.gateway(), user._id) };
+    }
     const hasSubscriptionCustomer = await Subscription.exists({ userId: user._id, stripeCustomerId: { $nin: [null, ''] } });
     if (!hasSubscriptionCustomer) {
         const earlier = await FixItPurchase.findOne({ userId: user._id, stripeCustomerId: { $ne: null } })
@@ -107,7 +114,7 @@ const createFixItCheckout = async (userId, { packageId, openTasks, monthlyRecove
     // The team works on one marketplace's tasks, and every package is sold per marketplace.
     if (!country || !region) throw new ApiError(400, 'Pick a marketplace first, then choose a Fix it package for it.');
 
-    const user = await User.findById(userId).select('firstName lastName email').lean();
+    const user = await User.findById(userId).select('firstName lastName email sfUserId').lean();
     if (!user) throw new ApiError(404, 'User not found');
 
     // Trial: once per marketplace. Standard/Accelerated: not while live in this marketplace.
@@ -244,7 +251,7 @@ const runAfterPayment = async (purchaseId) => {
         logger.warn(`[FixIt] acknowledgement for ${purchaseId} failed: ${error.message}`);
     }
     // Already done in completeFixItPurchase; again here for renewals and as a retry.
-    const paid = await FixItPurchase.findById(purchaseId).select('userId stripePaymentIntentId paidAt source cardBrand cardLast4').lean().catch(() => null);
+    const paid = await FixItPurchase.findById(purchaseId).select('userId stripePaymentIntentId paidAt').lean().catch(() => null);
     if (paid?.userId) await enrollBuyer(paid.userId, purchaseId);
     // The admin panel shows them as "Card Added", with the card's brand and last 4.
     if (paid) await require('./FixItCard.js').recordCardFromPurchase(paid);

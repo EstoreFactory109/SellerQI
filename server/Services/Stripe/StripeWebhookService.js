@@ -111,11 +111,12 @@ class StripeWebhookService {
                 return { success: true, eventType: event.type, skipped: true, reason: 'duplicate' };
             }
 
-            // Billed by eStore Factory (same Stripe account): it handles the event and tells SellerQI
-            // (FixItEsfBilling). Handling it here too would book it twice, or as a SellerQI plan.
-            if (require('./FixItEsfBilling.js').isEsfBilled(event.data?.object)) {
-                logger.info(`Webhook event ${event.id} (${event.type}) belongs to eStore Factory billing, skipping`);
-                return { success: true, eventType: event.type, skipped: true, reason: 'esf_billed' };
+            // eStore Factory billing (BidBison plans, the saved card, Refunzo commission): its objects carry
+            // metadata.platform and are handled by Services/Billing, never as a SellerQI plan.
+            const PlatformWebhook = require('../Billing/PlatformWebhook.js');
+            if (PlatformWebhook.isPlatformEvent(event)) {
+                const result = await PlatformWebhook.handle(event);
+                return { success: true, eventType: event.type, platform: true, ...result };
             }
 
             switch (event.type) {
@@ -597,7 +598,7 @@ class StripeWebhookService {
 
             // Get subscription from Stripe to get metadata
             const subscription = await this.stripe.subscriptions.retrieve(subscriptionId);
-            if (require('./FixItEsfBilling.js').isEsfBilled(subscription)) return; // eStore Factory bills it
+            if (require('../Billing/PlatformWebhook.js').metadataOf(subscription)) return; // eStore Factory billing handles it
             if (FixItSubscriptionService.isFixIt(subscription)) {
                 // A paid month of a Fix it subscription: its own Zoho task and support email.
                 await FixItSubscriptionService.recordRenewal(invoice, subscription, webhookEventId);
@@ -793,7 +794,7 @@ class StripeWebhookService {
 
             // Get subscription from Stripe to get metadata and status
             const subscription = await this.stripe.subscriptions.retrieve(subscriptionId);
-            if (require('./FixItEsfBilling.js').isEsfBilled(subscription)) return; // eStore Factory bills it
+            if (require('../Billing/PlatformWebhook.js').metadataOf(subscription)) return; // eStore Factory billing handles it
             if (FixItSubscriptionService.isFixIt(subscription)) {
                 // Stripe retries the card itself; the subscription's status (past_due) is all we track.
                 await FixItSubscriptionService.handleSubscriptionEvent(subscription, webhookEventId);

@@ -212,6 +212,7 @@ app.use('/app/auth',adminRoute)
 app.use('/app/esf',esfRoute)
 // eStore Factory's shared sign-in, for BidBison and Refunzo (keys, refresh, logout).
 app.use('/app/platform',require('../routes/platform.routes.js'))
+app.use('/app/billing',require('../routes/billing.routes.js'))
 // Members of a seller account ("Add member" in the seller sidebar).
 app.use('/app/members',membersRoute)
 app.use('/app/getUserDetails',userDetailsRoute)

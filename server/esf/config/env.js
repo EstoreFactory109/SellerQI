@@ -37,7 +37,6 @@ const appConfig = (id) => {
         internalUrl: trimSlash(process.env[`APP_${key}_INTERNAL_URL`])
     };
 };
-const BIDBISON_TIERS = ['starter', 'growth', 'scale', 'unlimited'];
 // The eStore Factory routes are mounted on SellerQI's own address under this path (dashboard.estorefactory.com/esf-api/...).
 const ESF_API_PATH = '/esf-api';
 const load = () => {
@@ -108,24 +107,6 @@ const load = () => {
                 throw new Error('ESF_JWT_REFRESH_SECRET must be a random string of at least 32 characters (try: openssl rand -hex 32).');
             }
             return value;
-        },
-        billing: {
-            // The same Stripe account as SellerQI by default; ESF_STRIPE_SECRET_KEY only if eStore Factory bills from another one.
-            stripeSecretKey: process.env.ESF_STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY || '',
-            // The secret of eStore Factory's own webhook endpoint (https://<portal host>/billing/webhook), not SellerQI's.
-            stripeWebhookSecret: process.env.ESF_STRIPE_WEBHOOK_SECRET || '',
-            stripePublishableKey: process.env.ESF_STRIPE_PUBLISHABLE_KEY || process.env.STRIPE_PUBLISHABLE_KEY || '',
-            bidbison: {
-                prices: Object.fromEntries(BIDBISON_TIERS.map((tier) => {
-                    const key = tier.toUpperCase();
-                    return [tier, { month: process.env[`BIDBISON_STRIPE_${key}_PRICE_ID`] || '', year: process.env[`BIDBISON_STRIPE_${key}_YEARLY_PRICE_ID`] || '' }];
-                })),
-                collectCard: process.env.BIDBISON_COLLECT_CARD !== 'false'
-            },
-            refunzo: {
-                commissionRate: Number(process.env.REFUNZO_COMMISSION_RATE || '0.15'),
-                noticeDays: Number(process.env.REFUNZO_COMMISSION_NOTICE_DAYS || '5')
-            }
         },
         apps,
         // BullMQ: the same Redis and key prefix as SellerQI's own queues; eStore Factory's queue names start with esf-.

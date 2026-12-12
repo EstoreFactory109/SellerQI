@@ -1,7 +1,7 @@
 const { AppAccountRepository } = require('../repositories/appAccountRepository.js');
 const { AmazonConnectionRepository } = require('../repositories/amazonConnectionRepository.js');
 const { UserRepository } = require('../repositories/userRepository.js');
-const { REFUNZO_APP } = require('../services/refunzoBillingService.js');
+const REFUNZO_APP = 'refunzo';
 const { logger } = require('../utils/logger.js');
 const { amazonOf } = require('./bidbisonPayloads.js');
 const refunzoPayloadBuilders = (deps) => ({

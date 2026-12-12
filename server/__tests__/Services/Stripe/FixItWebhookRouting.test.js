@@ -13,6 +13,11 @@ jest.mock('../../../Services/Stripe/FixItSubscriptionService', () => ({
   handleSubscriptionEvent: jest.fn(),
   recordRenewal: jest.fn(),
 }));
+const mockPlatformHandle = jest.fn();
+jest.mock('../../../Services/Billing/PlatformWebhook', () => ({
+  ...jest.requireActual('../../../Services/Billing/PlatformWebhook'),
+  handle: (...a) => mockPlatformHandle(...a),
+}));
 jest.mock('../../../models/system/PaymentLogsModel', () => ({ isWebhookProcessed: jest.fn(), logWebhookEvent: jest.fn() }));
 jest.mock('../../../Services/Email/SendTrialToProSupportEmail', () => ({ sendTrialToProSupportEmail: jest.fn() }));
 jest.mock('../../../Services/Stripe/FixItCheckoutService', () => ({
@@ -102,21 +107,31 @@ describe('Fix it subscriptions never reach the SellerQI plan', () => {
   });
 });
 
-describe('objects eStore Factory billed (same Stripe account)', () => {
-  const esfMeta = { esfUserId: '11111111-1111-4111-8111-111111111111', app: 'sellerqi', purchaseType: 'fixit', packageId: 'standard' };
+describe('eStore Factory billing (BidBison plans, the saved card, Refunzo commission) on the same webhook', () => {
+  const platform = { platform: 'estorefactory', product: 'bidbison', userId: 'u1' };
 
-  it('a subscription event is left to eStore Factory, which tells SellerQI itself', async () => {
-    const out = await webhooks.handleWebhookEvent({ id: 'evt_e1', type: 'customer.subscription.updated', data: { object: { id: 'sub_e', metadata: esfMeta } } });
-    expect(out).toMatchObject({ skipped: true, reason: 'esf_billed' });
+  it('an event for one of its objects goes to Services/Billing, never to a SellerQI plan or Fix it', async () => {
+    mockPlatformHandle.mockResolvedValue({ handled: true });
+    const event = { id: 'evt_p1', type: 'customer.subscription.updated', data: { object: { id: 'sub_p', metadata: platform } } };
+    const out = await webhooks.handleWebhookEvent(event);
+    expect(out).toMatchObject({ success: true, platform: true, handled: true });
+    expect(mockPlatformHandle).toHaveBeenCalledWith(event);
     expect(FixItSubs.handleSubscriptionEvent).not.toHaveBeenCalled();
     expect(Subscription.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
-  it('a renewal invoice of its subscription is not booked as a Fix it month or a plan payment', async () => {
-    mockStripe.subscriptions.retrieve.mockResolvedValue({ id: 'sub_e', metadata: esfMeta });
-    const invoice = { id: 'in_e', subscription: 'sub_e', billing_reason: 'subscription_cycle', lines: { data: [{ metadata: {} }] } };
-    await webhooks.handleWebhookEvent({ id: 'evt_e2', type: 'invoice.payment_succeeded', data: { object: invoice } });
+  it('an invoice is recognised by its subscription\'s metadata (Stripe puts it under parent.subscription_details)', async () => {
+    mockPlatformHandle.mockResolvedValue({ handled: true });
+    const invoice = { id: 'in_p', parent: { subscription_details: { subscription: 'sub_p', metadata: platform } }, lines: { data: [] } };
+    await webhooks.handleWebhookEvent({ id: 'evt_p2', type: 'invoice.payment_succeeded', data: { object: invoice } });
+    expect(mockPlatformHandle).toHaveBeenCalled();
     expect(FixItSubs.recordRenewal).not.toHaveBeenCalled();
     expect(Subscription.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('a Fix it checkout (purchaseType, no platform) still goes to Fix it', async () => {
+    await webhooks.handleWebhookEvent({ id: 'evt_p3', type: 'checkout.session.completed', data: { object: fixitSession } });
+    expect(mockPlatformHandle).not.toHaveBeenCalled();
+    expect(FixIt.completeFixItPurchase).toHaveBeenCalled();
   });
 });

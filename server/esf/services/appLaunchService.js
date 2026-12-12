@@ -2,7 +2,7 @@ const { env } = require('../config/env.js');
 const { UserRepository } = require('../repositories/userRepository.js');
 const { HttpError } = require('../utils/httpError.js');
 const { AuditService } = require('./auditService.js');
-const { APP_IDS } = require('./accountService.js');
+const { APP_IDS } = require('./appProvisioningService.js');
 const { AppProvisioningService } = require('./appProvisioningService.js');
 const { IntegrationOutboxRepository } = require('../repositories/integrationOutboxRepository.js');
 // Apps whose account is pushed as soon as the person opens them: the worker sends `account.provision` to the app's internal
@@ -13,8 +13,12 @@ const PUSH_ON_LAUNCH = new Set(['refunzo']);
 const NEEDS_CARD_TO_START = new Set(['refunzo']);
 // A card can only be saved once Stripe is set up; without it (local development) nobody is held back.
 const defaultCards = {
-    required: () => Boolean(env.billing.stripeSecretKey && env.billing.stripePublishableKey),
-    hasCard: async (userId) => Boolean((await new (require('../repositories/accountRepository.js').AccountRepository)().paymentMethod(userId))?.stripePaymentMethodId)
+    required: () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PUBLISHABLE_KEY),
+    // Refunzo needs the saved card (its commission is charged on it). The launcher knows the person by sfUserId.
+    hasCard: async (sfUserId) => {
+        const userId = await require('../../Services/Billing/people.js').userIdForSf(sfUserId);
+        return Boolean(userId && (await require('../../Services/Billing/BillingAccounts.js').savedCard(userId))?.stripePaymentMethodId);
+    }
 };
 const OUTBOX_PROVISION_TYPE = 'account.provision';
 const isAppId = (value) => APP_IDS.includes(value);

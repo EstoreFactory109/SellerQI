@@ -13,7 +13,6 @@ const { ensureIndexes } = require('./db/indexes.js');
 const { errorMiddleware } = require('./middleware/errorMiddleware.js');
 const { originCheck } = require('./middleware/originCheck.js');
 const { requestLogger } = require('./middleware/requestLogger.js');
-const { BillingController } = require('./controllers/billingController.js');
 const { asyncHandler } = require('./utils/asyncHandler.js');
 const { currentRequestId, logger } = require('./utils/logger.js');
 const hostOf = (req) => String(req.hostname || '').toLowerCase();
@@ -43,13 +42,11 @@ const buildRouter = ({ parts = [], formAction = [], first } = {}) => {
     router.use(cors({ origin: env.corsOrigins, credentials: true, exposedHeaders: ['X-Request-Id'] }));
     router.use(cookieParser());
     // Stripe signs the raw body, so this comes before the JSON parser.
-    router.post('/billing/webhook', express.raw({ type: 'application/json', limit: '1mb' }), asyncHandler(new BillingController().webhook));
     router.use(express.json({ limit: '50kb' }));
     router.use(express.urlencoded({ extended: true, limit: '50kb' }));
     router.use(originCheck);
     router.get('/health', (_req, res) => res.status(200).json({ ok: true }));
     router.use('/account', require('./routes/accountRoutes.js'));
-    router.use('/billing', require('./routes/billingRoutes.js'));
     router.use('/oauth', require('./routes/oauthRoutes.js'));
     router.use('/internal/v1', require('./routes/internalRoutes.js'));
     for (const part of parts)

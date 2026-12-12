@@ -7,13 +7,14 @@
  * so nothing needs to go in .env afterwards.
  *
  * Idempotent: a package whose lookup_key already resolves to a matching active Price is left
- * alone. A Price with the right lookup_key but the wrong amount is NOT changed — it is reported
+ * alone, except that its Product is renamed when its name is not productName() (every payment
+ * says eStore Factory: a Product made as "SellerQI Fix it: ..." becomes "eStore Factory Fix it: ..."). A Price with the right lookup_key but the wrong amount is NOT changed — it is reported
  * and the script exits non-zero, because silently re-pricing a live product is not a script's call.
  * Creating Products/Prices charges nobody.
  *
  * Usage (from the repo root; uses STRIPE_SECRET_KEY from .env — live or test):
  *   node server/scripts/createFixItStripePrices.js --dry-run   # show what exists / would be created
- *   node server/scripts/createFixItStripePrices.js             # create what is missing
+ *   node server/scripts/createFixItStripePrices.js             # create what is missing, rename old product names
  */
 require('dotenv').config();
 
@@ -34,7 +35,14 @@ const run = async ({ stripe, dryRun = false, log = console.log } = {}) => {
             const ok = priceMatches(existing, pkg);
             if (!ok) problems += 1;
             log(`${ok ? 'OK     ' : 'PROBLEM'} ${pkg.lookupKey}: ${existing.id} ${existing.currency} ${existing.unit_amount / 100} ${existing.type}${existing.active ? '' : ' (inactive)'} — "${existing.product?.name || existing.product}"`);
-            results.push({ packageId: pkg.id, priceId: existing.id, created: false, ok });
+            const productId = typeof existing.product === 'string' ? existing.product : existing.product?.id;
+            const renamed = Boolean(productId && existing.product?.name !== productName(pkg));
+            if (renamed && dryRun) log(`RENAME  ${pkg.lookupKey}: would rename the product to "${productName(pkg)}"`);
+            if (renamed && !dryRun) {
+                await stripe.products.update(productId, { name: productName(pkg) });
+                log(`RENAMED ${pkg.lookupKey}: product ${productId} is now "${productName(pkg)}"`);
+            }
+            results.push({ packageId: pkg.id, priceId: existing.id, created: false, ok, renamed: renamed && !dryRun });
             continue;
         }
 
@@ -47,8 +55,8 @@ const run = async ({ stripe, dryRun = false, log = console.log } = {}) => {
         const product = await stripe.products.create({
             name: productName(pkg),
             description: isMonthly(pkg)
-                ? `ESF's team fixes ${pkg.tasks} of your SellerQI tasks every month.`
-                : `ESF's team fixes ${pkg.tasks} of your SellerQI tasks.`,
+                ? `The eStore Factory team fixes ${pkg.tasks} of your account tasks every month.`
+                : `The eStore Factory team fixes ${pkg.tasks} of your account tasks.`,
             metadata: { purchaseType: 'fixit', packageId: pkg.id, tasks: String(pkg.tasks), billing: pkg.billing },
         });
         const price = await stripe.prices.create({

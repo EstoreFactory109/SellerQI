@@ -3,12 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import stripeService from '../../services/stripeService.js';
 import { COLORS } from '../../Components/Shared/index.js';
-import { approvePayment, takeAction } from '../../utils/esfPayment.js';
 
 /**
  * Where Stripe sends a seller after paying for a "Fix it" package
- * (/fix-it/success?session_id=…), or where the Tasks page sends one whose package eStore Factory
- * billed (?esf=…; the bank's approval, when it wants one, is asked for here: utils/esfPayment.js). Confirms the payment with our server — which also records
+ * (/fix-it/success?session_id=…). Confirms the payment with our server — which also records
  * it and tells the support team if the webhook has not already — then says what happens next.
  * A card payment is normally confirmed at once; "processing" retries a few times.
  *
@@ -25,38 +23,14 @@ export default function FixItSuccess() {
   useEffect(() => {
     let cancelled = false;
     const sessionId = searchParams.get('session_id');
-    // A package eStore Factory billed (no Stripe Checkout): ?esf=p:<id> or s:<id>.
-    const esfRef = searchParams.get('esf');
-    if (!sessionId && !esfRef) {
+    if (!sessionId) {
       setState({ status: 'error', purchase: null, error: 'This link is missing its payment reference.' });
       return undefined;
     }
-    // The bank's approval (3-D Secure) is asked for once; after that the page only waits.
-    let approvalAsked = false;
     const confirm = async (attempt = 0) => {
       try {
-        const result = esfRef
-          ? await stripeService.confirmEsfFixItPurchase(esfRef)
-          : await stripeService.confirmFixItPurchase(sessionId);
+        const result = await stripeService.confirmFixItPurchase(sessionId);
         if (cancelled) return;
-        if (esfRef && result?.status === 'failed') {
-          setState({ status: 'error', purchase: null, error: result.message || 'The payment did not go through.' });
-          return;
-        }
-        if (esfRef && !approvalAsked && (result?.status === 'requires_action' || result?.status === 'processing')) {
-          const action = result.action || takeAction(esfRef);
-          if (action) {
-            approvalAsked = true;
-            const approval = await approvePayment(action);
-            if (cancelled) return;
-            if (!approval.ok) {
-              setState({ status: 'error', purchase: null, error: approval.message });
-              return;
-            }
-            confirm(0);
-            return;
-          }
-        }
         if (result?.status === 'paid') {
           if (result.esfAccessShared === false) {
             navigate('/fix-it/share-access?from=purchase', { replace: true });

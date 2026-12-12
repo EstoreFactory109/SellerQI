@@ -24,10 +24,10 @@ const FIX_IT_PACKAGES = [
 const getFixItPackage = (id) => FIX_IT_PACKAGES.find((p) => p.id === id) || null;
 const isMonthly = (pkg) => pkg?.billing === 'monthly';
 
-/** The Stripe Product name, also shown on the Checkout page, the receipt and the invoice. */
+/** The Stripe Product name, also shown on the Checkout page, the receipt and the invoice. Every payment says eStore Factory. */
 const productName = (pkg) => (isMonthly(pkg)
-    ? `SellerQI Fix it: ${pkg.name} (${pkg.tasks} tasks per month)`
-    : `SellerQI Fix it: ${pkg.name} (${pkg.tasks} tasks)`);
+    ? `eStore Factory Fix it: ${pkg.name} (${pkg.tasks} tasks per month)`
+    : `eStore Factory Fix it: ${pkg.name} (${pkg.tasks} tasks)`);
 
 /** Whether a Stripe Price is exactly what this package charges (amount, currency, billing). */
 const priceMatches = (price, pkg) => Boolean(price) && price.active !== false

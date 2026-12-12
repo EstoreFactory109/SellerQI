@@ -5,7 +5,6 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const dbConnect = require('../../config/dbConn.js');
 const { signingKeys } = require('../../Services/Platform/signingKeys.js');
-const { refunzoBilling } = require('../billing/billingInstance.js');
 const { env } = require('../config/env.js');
 const { ensureIndexes } = require('../db/indexes.js');
 const { redisLabel } = require('../queues/connection.js');
@@ -34,10 +33,9 @@ const startEsfWorker = async () => {
             mintToken: (app, scopes) => tokens.mintAppToken(app, scopes)
         },
         // Without keys nothing could be signed, so leave every row pending rather than burning its retries.
-        // SellerQI is this backend (no signing, no address), so its messages always go out.
-        dispatch: { store: outbox, enabledApps: [...(keys.configured ? enabledApps : []), 'sellerqi'] },
+        dispatch: { store: outbox, enabledApps: keys.configured ? enabledApps : [] },
         // Without Stripe there is nothing to invoice; usage still piles up and is invoiced once Stripe is set.
-        commission: env.billing.stripeSecretKey ? { run: () => refunzoBilling.run() } : undefined
+        commission: process.env.STRIPE_SECRET_KEY ? { run: () => require('../../Services/Billing/index.js').refunzoCommission().run() } : undefined
     });
     logger.info('eStore Factory worker started', { redis: redisLabel(), pushTo: enabledApps.join(',') || '(no app has an INTERNAL_URL yet)' });
     return runtime;

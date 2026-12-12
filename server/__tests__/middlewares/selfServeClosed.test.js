@@ -1,10 +1,11 @@
 /**
- * ESF_SELF_SERVE_CLOSED: new sign-ups and new purchases go to eStore Factory; accounts eStore Factory
- * bills still buy Fix it packages here; nothing changes while the switch is off.
+ * ESF_SELF_SERVE_CLOSED: new sign-ups and new purchases go to eStore Factory; eStore Factory people
+ * (User.sfUserId) still buy Fix it packages here; nothing changes while the switch is off.
  */
 
-const mockEsfPersonOf = jest.fn();
-jest.mock('../../Services/Stripe/FixItEsfBilling.js', () => ({ esfPersonOf: (...a) => mockEsfPersonOf(...a) }));
+const mockFindById = jest.fn();
+jest.mock('../../models/user-auth/userModel.js', () => ({ findById: (...a) => mockFindById(...a) }));
+const userWith = (doc) => ({ select: () => ({ lean: async () => doc }) });
 
 const { selfServeClosed, selfServeClosedUnlessEsf } = require('../../middlewares/Auth/selfServeClosed.js');
 
@@ -33,34 +34,34 @@ describe('self-serve switch', () => {
         delete process.env.ESF_SELF_SERVE_CLOSED;
         expect((await run(selfServeClosed('signup'))).next).toHaveBeenCalled();
         expect((await run(selfServeClosedUnlessEsf('purchase'))).next).toHaveBeenCalled();
-        expect(mockEsfPersonOf).not.toHaveBeenCalled();
+        expect(mockFindById).not.toHaveBeenCalled();
     });
 
     test('on: a new sign-up is sent to eStore Factory', async () => {
         process.env.ESF_SELF_SERVE_CLOSED = 'true';
-        process.env.ESF_APP_URL = 'https://app.example.com/';
+        process.env.ESF_PAGES_ORIGIN = 'https://www.example.com/';
         const { status, body, next } = await run(selfServeClosed('signup'));
         expect(next).not.toHaveBeenCalled();
         expect(status).toBe(403);
-        expect(body.data).toEqual({ code: 'SELF_SERVE_CLOSED', url: 'https://app.example.com/sign-up/' });
+        expect(body.data).toEqual({ code: 'SELF_SERVE_CLOSED', url: 'https://www.example.com/sign-up/' });
     });
 
     test('on: a Fix it purchase goes ahead only for an account eStore Factory bills', async () => {
         process.env.ESF_SELF_SERVE_CLOSED = 'true';
-        process.env.ESF_BASE_URL = 'https://api.example.com';
-        mockEsfPersonOf.mockResolvedValueOnce('esf-u1');
+        process.env.ESF_PAGES_ORIGIN = 'https://www.example.com';
+        mockFindById.mockReturnValueOnce(userWith({ sfUserId: 'esf-u1' }));
         expect((await run(selfServeClosedUnlessEsf('purchase'))).next).toHaveBeenCalled();
 
-        mockEsfPersonOf.mockResolvedValueOnce(null);
+        mockFindById.mockReturnValueOnce(userWith({}));
         const direct = await run(selfServeClosedUnlessEsf('purchase'));
         expect(direct.next).not.toHaveBeenCalled();
         expect(direct.status).toBe(403);
-        expect(direct.body.data).toEqual({ code: 'SELF_SERVE_CLOSED', url: 'https://api.example.com/account/' });
+        expect(direct.body.data).toEqual({ code: 'SELF_SERVE_CLOSED', url: 'https://www.example.com/account/' });
     });
 
     test('on: a lookup error is passed on, not let through', async () => {
         process.env.ESF_SELF_SERVE_CLOSED = 'true';
-        mockEsfPersonOf.mockRejectedValueOnce(new Error('db down'));
+        mockFindById.mockReturnValueOnce({ select: () => ({ lean: async () => { throw new Error('db down'); } }) });
         const { next, status } = await run(selfServeClosedUnlessEsf('purchase'));
         expect(next).toHaveBeenCalledWith(expect.any(Error));
         expect(status).toBeUndefined();

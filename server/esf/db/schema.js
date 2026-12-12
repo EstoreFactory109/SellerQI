@@ -5,17 +5,7 @@ const spec = (name, key, nulls, defaults) => ({ collection: `esf_${name}`, key, 
 // ---- collections --------------------------------------------------------------------------------------------------------
 const specs = {
     securityEvents: spec('security_events', 'id', ['userId', 'ipAddress', 'userAgent', 'detail'], () => ({ createdAt: now() })),
-    // The sign-up verification code of a person not verified yet (hashed, with its expiry, send time and attempt count).
-    appSubscriptions: spec('app_subscriptions', 'id', ['features', 'renewsAt'], () => ({ currency: 'USD', billingInterval: 'month', status: 'active', createdAt: now(), updatedAt: now() })),
     appAccounts: spec('app_accounts', 'id', ['lastError', 'appUserRef', 'claimedAt', 'readyAt'], () => ({ status: 'pending', attempts: 0, createdAt: now(), updatedAt: now() })),
-    invoices: spec('invoices', 'id', [], () => ({ currency: 'USD', status: 'paid', createdAt: now() })),
-    paymentMethods: spec('payment_methods', 'userId', ['stripePaymentMethodId'], () => ({ updatedAt: now() })),
-    billingCustomers: spec('billing_customers', 'id', [], () => ({ createdAt: now() })),
-    billingSubscriptions: spec('billing_subscriptions', 'id', ['planKey', 'currentPeriodStart', 'currentPeriodEnd', 'trialStart', 'trialEnd', 'canceledAt', 'country', 'region'], () => ({ billingInterval: 'month', amountCents: 0, currency: 'USD', cancelAtPeriodEnd: false, createdAt: now(), updatedAt: now() })),
-    appPurchases: spec('app_purchases', 'id', ['stripePaymentIntentId', 'stripeSubscriptionId', 'stripeInvoiceId', 'period', 'periodEnd', 'cardBrand', 'cardLast4', 'context', 'paidAt', 'refundedAt'], () => ({ status: 'pending', currency: 'USD', amountRefundedCents: 0, createdAt: now(), updatedAt: now() })),
-    usageRecords: spec('usage_records', 'id', ['commissionInvoiceId'], () => ({ status: 'recorded' })),
-    commissionInvoices: spec('commission_invoices', 'id', ['stripeInvoiceId', 'number', 'hostedUrl', 'chargeAfter', 'lastError', 'paidAt'], () => ({ amountMinor: 0, status: 'draft', attempts: 0, updatedAt: now() })),
-    stripeEvents: spec('stripe_events', 'id', [], () => ({ receivedAt: now() })),
     serviceClients: spec('service_clients', 'id', ['rotatedAt'], () => ({ status: 'active', createdAt: now() })),
     serviceRefreshTokens: spec('service_refresh_tokens', 'id', ['revokedAt', 'replacedBy'], () => ({ createdAt: now() })),
     integrationOutbox: spec('integration_outbox', 'id', ['userId', 'aggregateId', 'data', 'lastError', 'queuedAt', 'sentAt'], () => ({ status: 'pending', attempts: 0 }))

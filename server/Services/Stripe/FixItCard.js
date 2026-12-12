@@ -21,18 +21,14 @@ const cardOfPaymentIntent = async (paymentIntentId) => {
 };
 
 /**
- * @param {{ _id, userId, stripePaymentIntentId, paidAt?, source?, cardBrand?, cardLast4? }} purchase  a paid FixItPurchase
+ * @param {{ _id, userId, stripePaymentIntentId, paidAt? }} purchase  a paid FixItPurchase
  * @returns {Promise<boolean>} whether a card was recorded
  */
 const recordCardFromPurchase = async (purchase) => {
     const paymentIntentId = idOf(purchase?.stripePaymentIntentId);
-    // eStore Factory charged it and sent the card along: nothing to ask Stripe.
-    const esf = purchase?.source === 'esf';
-    if (!purchase?.userId || (!esf && !paymentIntentId)) return false;
+    if (!purchase?.userId || !paymentIntentId) return false;
     try {
-        const card = esf
-            ? (purchase.cardLast4 ? { brand: purchase.cardBrand || null, last4: String(purchase.cardLast4) } : null)
-            : await cardOfPaymentIntent(paymentIntentId);
+        const card = await cardOfPaymentIntent(paymentIntentId);
         if (!card) return false;
         await UserModel.updateOne({ _id: purchase.userId, cardAddedAt: null }, { $set: { cardAddedAt: purchase.paidAt ? new Date(purchase.paidAt) : new Date() } });
         await UserModel.updateOne({ _id: purchase.userId }, { $set: { cardBrand: card.brand, cardLast4: card.last4 } });

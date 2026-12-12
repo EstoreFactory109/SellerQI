@@ -13,11 +13,6 @@ const fixItSubscriptionSchema = new mongoose.Schema(
         userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
         stripeSubscriptionId: { type: String, required: true, unique: true },
         stripeCustomerId: { type: String, default: null },
-        // Billed by eStore Factory (Services/Stripe/FixItEsfBilling.js): its id for the subscription,
-        // and the sequence number of the last state it sent (an older one never overwrites a newer one).
-        source: { type: String, enum: ['stripe', 'esf'], default: 'stripe' },
-        esfSubscriptionId: { type: String, default: null },
-        esfSeq: { type: Number, default: null },
         packageId: { type: String, enum: ['standard', 'accelerated'], required: true },
         packageName: { type: String, required: true },
         tasks: { type: Number, required: true },

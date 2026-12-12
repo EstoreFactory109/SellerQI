@@ -13,7 +13,10 @@ const fakeStripe = (existing = {}) => ({
     list: jest.fn(async ({ lookup_keys: [key] }) => ({ data: existing[key] ? [existing[key]] : [] })),
     create: jest.fn(async (p) => ({ id: `price_${p.lookup_key}`, ...p })),
   },
-  products: { create: jest.fn(async (p) => ({ id: `prod_${p.metadata.packageId}`, ...p })) },
+  products: {
+    create: jest.fn(async (p) => ({ id: `prod_${p.metadata.packageId}`, ...p })),
+    update: jest.fn(async (id, p) => ({ id, ...p })),
+  },
 });
 const quiet = () => {};
 
@@ -25,7 +28,18 @@ it('creates what is missing: the Trial one-time, Standard and Accelerated monthl
   expect(stripe.prices.create).toHaveBeenCalledWith(expect.objectContaining({
     currency: 'usd', unit_amount: 29900, lookup_key: 'sqi_fixit_standard_monthly', product: 'prod_standard', recurring: { interval: 'month' },
   }));
-  expect(stripe.products.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'SellerQI Fix it: Accelerated (60 tasks per month)' }));
+  expect(stripe.products.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'eStore Factory Fix it: Accelerated (60 tasks per month)' }));
+});
+
+it('renames an existing product made under the old SellerQI name, and leaves its price alone', async () => {
+  const trial = { id: 'price_t', active: true, unit_amount: 2500, currency: 'usd', type: 'one_time', product: { id: 'prod_t', name: 'SellerQI Fix it: Trial (2 tasks)' } };
+  const stripe = fakeStripe({ sqi_fixit_trial: trial });
+  await run({ stripe, log: quiet });
+  expect(stripe.products.update).toHaveBeenCalledWith('prod_t', { name: 'eStore Factory Fix it: Trial (2 tasks)' });
+  expect(stripe.prices.create).not.toHaveBeenCalledWith(expect.objectContaining({ lookup_key: 'sqi_fixit_trial' }));
+  const dry = fakeStripe({ sqi_fixit_trial: trial });
+  await run({ stripe: dry, dryRun: true, log: quiet });
+  expect(dry.products.update).not.toHaveBeenCalled();
 });
 
 it('a dry run creates nothing', async () => {

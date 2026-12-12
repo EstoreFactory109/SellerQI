@@ -66,36 +66,3 @@ describe('common login', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
-
-describe('the bank\'s approval for an eStore Factory purchase', () => {
-  // The global setup stubs sessionStorage; this needs one that keeps what is written.
-  beforeEach(() => {
-    const store = new Map();
-    sessionStorage.getItem.mockImplementation((key) => (store.has(key) ? store.get(key) : null));
-    sessionStorage.setItem.mockImplementation((key, value) => { store.set(key, String(value)); });
-    sessionStorage.removeItem.mockImplementation((key) => { store.delete(key); });
-  });
-
-  it('is kept for its own success page only, and used once', async () => {
-    const { rememberAction, takeAction, refOfUrl } = await import('../../utils/esfPayment.js');
-    const ref = refOfUrl('https://sqi.example.com/fix-it/success?esf=s%3A33333333-3333-4333-8333-333333333333');
-    expect(ref).toBe('s:33333333-3333-4333-8333-333333333333');
-    rememberAction(ref, { clientSecret: 'pi_1_secret_x', publishableKey: 'pk_test' });
-    expect(takeAction('p:other')).toBeNull();
-    rememberAction(ref, { clientSecret: 'pi_1_secret_x', publishableKey: 'pk_test' });
-    expect(takeAction(ref)).toEqual({ clientSecret: 'pi_1_secret_x', publishableKey: 'pk_test' });
-    expect(takeAction(ref)).toBeNull();
-  });
-
-  it('asks Stripe.js to confirm, and reports a refusal in the bank\'s words', async () => {
-    const confirmCardPayment = vi.fn()
-      .mockResolvedValueOnce({ paymentIntent: { status: 'succeeded' } })
-      .mockResolvedValueOnce({ error: { message: 'Authentication failed.' } });
-    window.Stripe = vi.fn(() => ({ confirmCardPayment }));
-    const { approvePayment } = await import('../../utils/esfPayment.js');
-    expect(await approvePayment({ clientSecret: 'cs', publishableKey: 'pk' })).toEqual({ ok: true });
-    expect(window.Stripe).toHaveBeenCalledWith('pk');
-    expect(await approvePayment({ clientSecret: 'cs', publishableKey: 'pk' })).toEqual({ ok: false, message: 'Authentication failed.' });
-    delete window.Stripe;
-  });
-});

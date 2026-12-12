@@ -25,8 +25,12 @@ This guide is for the person who deploys it. Do the sections in order and tick t
 - **No card during sign-up.** A card is asked for only when it is needed:
   - **BidBison:** when the person picks a plan. Then the 14-day free trial starts.
   - **Refunzo:** when the person starts Refunzo, so the commission can be charged later.
-  - **SellerQI:** when the person buys a Fix it task package.
-- **All billing data** (subscriptions, invoices, purchases, commission) is in SellerQI's MongoDB, in collections whose names start with `esf_`.
+  - **SellerQI:** when the person buys a Fix it task package. They type the card on Stripe's own payment page (SellerQI's existing Fix it checkout).
+- **All billing data is in SellerQI's MongoDB:**
+  - BidBison plans, Refunzo commission, each person's one Stripe customer and saved card: `models/billing/` (collections `billingaccounts`, `productsubscriptions`, `customerinvoices`, `refunzousages`, `commissioninvoices`, `stripeevents`).
+  - Fix it packages: SellerQI's own `fixitpurchases` and `fixitsubscriptions`, as before. They are not copied anywhere.
+  - The billing page on `www.estorefactory.com` shows all three products, the card and every invoice in one list.
+- **Every payment says eStore Factory:** the Stripe customer, the plan and package names, the invoice descriptions, and the printable invoice. See 5.6 for the Stripe account's own name and logo.
 
 ## 2. How one person moves through it
 
@@ -125,8 +129,8 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 
 | Setting | What to put |
 |---|---|
-| `ESF_STRIPE_WEBHOOK_SECRET` | The secret of the **new** Stripe webhook from 5.5. **Not** SellerQI's existing `STRIPE_WEBHOOK_SECRET`. |
-| `ESF_STRIPE_SECRET_KEY`, `ESF_STRIPE_PUBLISHABLE_KEY` | Leave empty to bill from SellerQI's Stripe account (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`). Set them only if eStore Factory bills from another Stripe account. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | SellerQI's existing ones. eStore Factory bills from the same Stripe account and uses the same webhook. |
+| `STRIPE_PUBLISHABLE_KEY` | **New on the server.** The publishable key of the same Stripe account (`pk_live_...`). The card page and the plans page need it for Stripe's card form and the bank's 3-D Secure check. Without it, saving a card is switched off. |
 | `BIDBISON_STRIPE_<TIER>_PRICE_ID`, `BIDBISON_STRIPE_<TIER>_YEARLY_PRICE_ID` | The Stripe price ids of the BidBison plans. `<TIER>` is `STARTER`, `GROWTH`, `SCALE` and `UNLIMITED`. |
 | `REFUNZO_COMMISSION_RATE` | `0.15` (15%). |
 | `REFUNZO_COMMISSION_NOTICE_DAYS` | `5` (days between the commission invoice and the charge). |
@@ -195,19 +199,25 @@ BidBison does not need a client id. eStore Factory calls BidBison, not the other
 
 ### 5.6 Stripe
 
-1. In the Stripe dashboard, add a **new** webhook pointing to `https://dashboard.estorefactory.com/esf-api/billing/webhook`.
-2. Select these events:
+1. **One webhook: SellerQI's existing one** (`https://<backend>/app/stripe/webhook`, secret `STRIPE_WEBHOOK_SECRET`). There is no second webhook. Objects eStore Factory billing makes carry `metadata.platform = estorefactory`; the webhook sends those to the eStore Factory billing code and everything else to SellerQI as before, so nothing is booked twice.
+2. Make sure that webhook receives these events. Add any that are missing:
    - `setup_intent.succeeded`
-   - `checkout.session.completed`
+   - `checkout.session.completed`, `checkout.session.expired`
    - `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed`
-   - `invoice.payment_succeeded`, `invoice.payment_failed`, `invoice.payment_action_required`
+   - `invoice.paid`, `invoice.payment_succeeded`, `invoice.payment_failed`, `invoice.payment_action_required`
    - `charge.refunded`
-3. Copy its signing secret into `ESF_STRIPE_WEBHOOK_SECRET`.
-4. **Keep SellerQI's existing Stripe webhook.** Existing SellerQI subscribers are still billed through it. It skips anything eStore Factory billed, so a payment is never booked twice.
-5. Check the Fix it prices exist, with these lookup keys and amounts. If one differs, the purchase is refused rather than charging a wrong amount.
+3. If you set up a separate eStore Factory webhook (`/esf-api/billing/webhook`) for an earlier test, delete it. That address no longer exists.
+4. **BidBison plans:** create one Stripe product per tier, each with a monthly price (and a yearly one if you sell yearly). Name them `eStore Factory · BidBison Starter` and so on, so the customer's receipt says eStore Factory. Put the price ids in the `BIDBISON_STRIPE_*` settings (5.2).
+5. **Fix it prices:** check they exist, with these lookup keys and amounts. If one differs, the purchase is refused rather than charging a wrong amount.
    - `sqi_fixit_trial`: $25, one-time
    - `sqi_fixit_standard_monthly`: $299 a month
    - `sqi_fixit_accelerated_monthly`: $499 a month
+6. **Rename the Fix it products** to eStore Factory names: run `node server/scripts/createFixItStripePrices.js --dry-run` to see what it would change, then `node server/scripts/createFixItStripePrices.js` to do it. It renames existing products and creates nothing twice.
+7. **The name and logo on receipts, invoices and the card statement are Stripe account settings**, not code. In the Stripe dashboard:
+   - *Settings → Business → Public details:* public business name `eStore Factory`, support email `support@estorefactory.com`, website `https://www.estorefactory.com`.
+   - *Settings → Business → Branding:* the eStore Factory logo, icon and colours.
+   - *Settings → Payments → Statement descriptor:* `ESTOREFACTORY` (what appears on the bank statement).
+   - These apply to every payment on the account, including existing SellerQI subscribers. If SellerQI's own subscribers must keep seeing "SellerQI", tell the team before changing them.
 
 ### 5.7 Amazon and Google consoles
 
@@ -262,10 +272,11 @@ Use a test account, and Stripe test cards if you are on test keys.
 5. **Existing SellerQI customer:** sign in on `www.estorefactory.com` with their old password. They land in their dashboard with their data.
 6. **BidBison:** pick a plan. A card is asked for, then the 14-day trial starts, and "Open BidBison" opens it signed in.
 7. **Refunzo:** click "Start with Refunzo". A card is asked for, then Refunzo opens signed in.
-8. **Fix it:** in the dashboard's Tasks page, buy a package. The first time a card is asked for on `www.estorefactory.com`, then you come back to Tasks and the purchase goes through.
-9. **Search engines:** `https://www.estorefactory.com/sitemap.xml` lists sign-up, sign-in and forgot-password. View the source of a private page (for example the services page): it has `noindex`. The `/esf-api` answers carry `X-Robots-Tag: noindex`.
-10. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
-11. **Logs:** no repeating errors from `esf-app-sync`, `esf-outbox-dispatch` or `esf-refunzo-commission`.
+8. **Fix it:** in the dashboard's Tasks page, buy a package with a Stripe test card. Stripe's payment page says eStore Factory, and the purchase appears on the `www.estorefactory.com` billing page, with a downloadable eStore Factory invoice.
+9. **Billing page:** after steps 6 to 8, `www.estorefactory.com/account/` lists the BidBison trial, Refunzo, the Fix it package, the saved card and the invoices.
+10. **Search engines:** `https://www.estorefactory.com/sitemap.xml` lists sign-up, sign-in and forgot-password. View the source of a private page (for example the services page): it has `noindex`. The `/esf-api` answers carry `X-Robots-Tag: noindex`.
+11. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
+12. **Logs:** no repeating errors from `esf-app-sync`, `esf-outbox-dispatch` or `esf-refunzo-commission`.
 
 ## 8. Close the door (only after section 7 is all good)
 
@@ -287,7 +298,8 @@ To open it again, set it back to `false` and restart. No code change is needed.
 | "Open BidBison" or "Open Refunzo" is refused | `APP_<APP>_SHARED_LOGIN` is not `true` | Set it and restart. |
 | "Open app" keeps saying "setting up your account" | Updates to that app are not getting through | Check `APP_<APP>_INTERNAL_URL`, the app's `ESF_BASE_URL`, and the worker lines in the log. |
 | New BidBison plans are refused: "could not check your BidBison account" | BidBison is not deployed from its branch, or `APP_BIDBISON_INTERNAL_URL` is wrong | Deploy it, fix the address. |
-| Stripe shows webhook failures for `/billing/webhook` | Wrong `ESF_STRIPE_WEBHOOK_SECRET`, or the webhook does not point at `https://dashboard.estorefactory.com/esf-api/billing/webhook` | Copy the secret again, and check the address. |
+| A BidBison plan or saved card never shows up on the billing page | SellerQI's Stripe webhook is missing an event from 5.6 (often `setup_intent.succeeded` or `customer.subscription.*`) | Add the events to the webhook. The pages also re-read Stripe when they load, so a refresh usually shows it. |
+| "Saving a card is not available right now" | `STRIPE_PUBLISHABLE_KEY` is not set on the server | Set it to the same Stripe account's publishable key and restart. |
 | Refunzo commission is never billed | Refunzo's `ESF_CLIENT_ID`/`ESF_CLIENT_SECRET` are missing or from the old server | Make new ones (5.5). |
 | Log says "MongoDB has no replica set" | Mongo is a single server | Use a replica set (Atlas). |
 
@@ -301,7 +313,7 @@ To open it again, set it back to `false` and restart. No code change is needed.
 - [ ] SellerQI React build settings from 5.3
 - [ ] BidBison settings from 5.4
 - [ ] Refunzo client made and settings from 5.5
-- [ ] New Stripe webhook and its secret, Fix it prices checked
+- [ ] Stripe: SellerQI's webhook has every event from 5.6, `STRIPE_PUBLISHABLE_KEY` set, BidBison prices made, Fix it products renamed, account name and logo set
 - [ ] Amazon and Google addresses added
 - [ ] BidBison and Refunzo deployed from `feature/esf-platform-integration`
 - [ ] SellerQI deployed from `feature/esf-one-backend`, log says "eStore Factory mounted"

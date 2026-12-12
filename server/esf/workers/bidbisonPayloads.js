@@ -1,6 +1,6 @@
-const { appPaymentStatus, BILLING_APP } = require('../billing/bidbisonPlans.js');
+const { appPaymentStatus } = require('../../Services/Billing/bidbisonPlans.js');
+const { latestForSf } = require('../../Services/Billing/BidBisonBillingService.js');
 const { AppAccountRepository } = require('../repositories/appAccountRepository.js');
-const { BillingRepository } = require('../repositories/billingRepository.js');
 const { AmazonConnectionRepository } = require('../repositories/amazonConnectionRepository.js');
 const { UserRepository } = require('../repositories/userRepository.js');
 const { logger } = require('../utils/logger.js');
@@ -52,7 +52,7 @@ const bidbisonPayloadBuilders = (deps) => ({
             const user = await deps.users.findById(row.userId);
             if (!user)
                 return null;
-            const sub = await deps.billing.latestSubscription(row.userId, BILLING_APP);
+            const sub = await deps.billing.latestSubscription(row.userId);
             if (!sub)
                 return null;
             const amazon = amazonOf(await deps.amazon.listAccountsWithTokens(row.userId));
@@ -64,7 +64,7 @@ const bidbisonPayloadBuilders = (deps) => ({
                 return;
             const data = response?.data;
             const ref = data?.appUserRef === undefined || data?.appUserRef === null ? null : String(data.appUserRef).slice(0, 64);
-            await deps.appAccounts.markReady(row.userId, BILLING_APP, ref);
+            await deps.appAccounts.markReady(row.userId, 'bidbison', ref);
             logger.info('BidBison account is ready', { userId: row.userId, appUserRef: ref });
         }
     },
@@ -72,7 +72,7 @@ const bidbisonPayloadBuilders = (deps) => ({
         build: async (row) => {
             if (!row.userId)
                 return null;
-            const sub = await deps.billing.latestSubscription(row.userId, BILLING_APP);
+            const sub = await deps.billing.latestSubscription(row.userId);
             if (!sub)
                 return null;
             return { path: '/billing-state', scope: 'billing:write', body: { sfUserId: row.userId, billing: billingStateOf(sub, Number(row.seq)) } };
@@ -82,7 +82,7 @@ const bidbisonPayloadBuilders = (deps) => ({
 const defaultBidbisonPayloadBuilders = () => bidbisonPayloadBuilders({
     users: new UserRepository(),
     amazon: new AmazonConnectionRepository(),
-    billing: new BillingRepository(),
+    billing: { latestSubscription: (sfUserId) => latestForSf(sfUserId) },
     appAccounts: new AppAccountRepository()
 });
 

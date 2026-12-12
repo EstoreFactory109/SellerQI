@@ -1,7 +1,8 @@
 const { AppAccountRepository } = require('../repositories/appAccountRepository.js');
 const { HttpError } = require('../utils/httpError.js');
 const { AuditService } = require('./auditService.js');
-const { APP_IDS } = require('./accountService.js');
+// The products a person can have an account in.
+const APP_IDS = ['sellerqi', 'bidbison', 'refunzo'];
 const MAX_PROVISIONING_ATTEMPTS = 5;
 // "Does this person have an account inside that app yet?" (app_accounts). The first time someone opens an app, or a plan starts, the
 // row is set to pending; eStore Factory's worker pushes `account.provision` to the app, and the app's answer marks it ready
@@ -32,4 +33,4 @@ class AppProvisioningService {
     }
 }
 
-module.exports = { MAX_PROVISIONING_ATTEMPTS, AppProvisioningService };
+module.exports = { APP_IDS, MAX_PROVISIONING_ATTEMPTS, AppProvisioningService };

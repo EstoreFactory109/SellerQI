@@ -1,8 +1,6 @@
-const { AccountService } = require('../services/accountService.js');
 const { AppLaunchService, isAppId } = require('../services/appLaunchService.js');
 const { AppProvisioningService } = require('../services/appProvisioningService.js');
 const { HttpError } = require('../utils/httpError.js');
-const account = new AccountService();
 const launcher = new AppLaunchService();
 const provisioning = new AppProvisioningService();
 const uid = (req) => {
@@ -12,15 +10,6 @@ const uid = (req) => {
 };
 class AccountController {
     constructor() {
-        this.subscriptions = async (req, res) => { res.json({ subscriptions: await account.subscriptions(uid(req)) }); };
-        this.billing = async (req, res) => { res.json(await account.billing(uid(req))); };
-        this.invoice = async (req, res) => {
-            const { filename, html } = await account.invoiceHtml(uid(req), String(req.params.id));
-            res.setHeader('Content-Type', 'text/html; charset=utf-8');
-            res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-            res.setHeader('Cache-Control', 'private, no-store');
-            res.send(html);
-        };
         // 200 { url } when the person can go straight in; 202 { status: 'provisioning' } while their account inside the app is being created.
         this.launch = async (req, res) => {
             const result = await launcher.launch(uid(req), String(req.params.app), req.body?.admin === true);
