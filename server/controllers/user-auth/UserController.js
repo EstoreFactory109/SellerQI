@@ -910,7 +910,7 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
     user.resetPasswordCode = code;
     await user.save();
 
-    // Sellers reset on the eStore Factory pages (www) once those are switched on. Staff, agency and managed clients
+    // Sellers reset on the eStore Factory pages once those are switched on. Staff, agency and managed clients
     // keep the dashboard's own reset page. RESET_LINK_BASE_URI also sets other emailed links (invites), so it
     // keeps pointing at the dashboard.
     const esf = estorefactory();

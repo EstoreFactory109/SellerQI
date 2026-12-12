@@ -48,7 +48,7 @@ const cleanBasePath = (value) => (typeof value === 'string' && BASE_PATH.test(va
  * @param {'spapi'|'ads'} trip.kind
  * @param {'NA'|'EU'|'FE'} trip.region
  * @param {'onboarding'|'connect'|'agency-ads'} [trip.flow]
- *   onboarding: the multi-marketplace checklist (React /connect-marketplaces or the www pages)
+ *   onboarding: the multi-marketplace checklist (React /connect-marketplaces or the eStore Factory pages)
  *   connect: the single-marketplace "connect accounts" screen, for the seller, an agency client or a staff-managed client
  *   agency-ads: an agency owner connecting a client's Amazon Ads (checked with the AdminToken, not the seller's session)
  * @param {string} [trip.country] the marketplace the grant is saved against (connect and agency-ads)
@@ -56,7 +56,7 @@ const cleanBasePath = (value) => (typeof value === 'string' && BASE_PATH.test(va
  * @param {string} [trip.adminId] the agency owner (agency-ads)
  * @param {string} [trip.primaryCountry] onboarding: the main marketplace, sent with the first region's approval
  * @param {string[]} [trip.plannedCountries] onboarding: every marketplace the seller said they sell in
- * @param {'pages'|null} [trip.returnTo] onboarding: 'pages' when the trip started on the eStore Factory pages (www)
+ * @param {'pages'|null} [trip.returnTo] onboarding: 'pages' when the trip started on the eStore Factory pages
  * @returns {Promise<string>} the state value to send to Amazon
  */
 const createState = async ({

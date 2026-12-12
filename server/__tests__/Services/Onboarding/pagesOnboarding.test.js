@@ -1,4 +1,4 @@
-// The eStore Factory pages (www) use SellerQI's own onboarding and account endpoints. These cover the parts added
+// The eStore Factory pages use SellerQI's own onboarding and account endpoints. These cover the parts added
 // for them: the Amazon consent links (built on the server, returning to the address registered with Amazon), who gets
 // the multi-marketplace flow, and the validators behind "change password" and "update details".
 jest.mock('../../../Services/Onboarding/oauthState.js', () => ({
@@ -20,7 +20,7 @@ const ENV_KEYS = ['ESF_PAGES_ORIGIN', 'AMAZON_SP_API_APPLICATION_ID', 'AMAZON_SP
 let saved;
 beforeEach(() => {
     saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
-    process.env.ESF_PAGES_ORIGIN = 'https://www.estorefactory.com/';
+    process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com/';
     process.env.AMAZON_SP_API_APPLICATION_ID = 'amzn1.sp.solution.test';
     process.env.AMAZON_ADS_CLIENT_ID = 'amzn1.application-oa2-client.test';
     delete process.env.AMAZON_SP_API_BETA;
@@ -131,7 +131,7 @@ describe('POST /app/onboarding/oauth-state', () => {
 });
 
 describe('who gets the multi-marketplace onboarding', () => {
-    it('always includes people who signed up on the www pages, but never agency or staff-managed clients', () => {
+    it('always includes people who signed up on the eStore Factory pages, but never agency or staff-managed clients', () => {
         process.env.MULTI_MARKETPLACE_ONBOARDING_ENABLED = 'false';
         process.env.MULTI_MARKETPLACE_ONBOARDING_USERS = '';
         assert.equal(isEnabledFor({ email: 'a@x.com', sfUserId: 'sf1' }), true);

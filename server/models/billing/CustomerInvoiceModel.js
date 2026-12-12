@@ -1,6 +1,6 @@
 /**
  * The ledger of the BidBison plan invoices and Refunzo commission invoices eStore Factory charges,
- * one row per charge. The billing page (www.estorefactory.com) lists these next to the Fix it
+ * one row per charge. The billing page (access.estorefactory.com) lists these next to the Fix it
  * payments (SellerQI's FixItPurchase rows), and each one prints as an eStore Factory invoice.
  *
  * A charge is found again by its Stripe invoice, else its payment intent, so a webhook and the

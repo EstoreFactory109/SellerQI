@@ -1,5 +1,5 @@
 /**
- * Everything the billing page on www.estorefactory.com shows, for every product in one answer:
+ * Everything the billing page on access.estorefactory.com shows, for every product in one answer:
  * the plans and subscriptions, the saved card, and every invoice (the ledger).
  */
 const ProductSubscription = require('../../models/billing/ProductSubscriptionModel.js');

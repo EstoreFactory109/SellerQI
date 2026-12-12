@@ -10,7 +10,7 @@
  *    token, saves it, and redirects to the screen that comes next. The browser never handles Amazon's code.
  *
  * Four kinds of trip share the callback:
- *   onboarding (multi-marketplace checklist): React /connect-marketplaces, or the eStore Factory pages (www)
+ *   onboarding (multi-marketplace checklist): React /connect-marketplaces, or the eStore Factory pages
  *   connect: the single-marketplace "connect accounts" screen (the seller's own, an agency client's, a staff-managed client's)
  *   agency-ads: an agency owner connecting a client's Amazon Ads (checked with the AdminToken)
  */
