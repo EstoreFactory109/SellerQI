@@ -182,14 +182,15 @@ class BidBisonBillingService {
         }
         await this.assertNoSelfServe(userId);
         // An earlier try left waiting for 3-D Secure: drop it so it can never be charged next to the new one.
-        if (current?.status === 'incomplete') await this.sync(userId, await gateway.cancelNow(current.stripeSubscriptionId));
+        const replacing = current?.status === 'incomplete' ? current.stripeSubscriptionId : null;
+        if (replacing) await this.sync(userId, await gateway.cancelNow(replacing));
         const customerId = await BillingAccounts.ensureCustomer(gateway, userId);
         // Their BidBison account is set up in the background while the plan starts, so its state has somewhere to land.
         await this.apps.ensureAccount(userId).catch((error) => logger.error(`[Billing] could not queue the BidBison account: ${error.message}`));
         const tier = plans.TIERS.find((t) => t.key === body.plan);
         const { sub, action } = await gateway.createSubscription({
             customerId, priceId, paymentMethodId: card.stripePaymentMethodId, userId, planKey: body.plan, planName: tier.name,
-            trialDays: plans.trialDaysFor(body.interval),
+            trialDays: plans.trialDaysFor(body.interval), replacing,
         });
         const status = await this.sync(userId, sub);
         logger.info(`[Billing] BidBison ${body.plan} (${body.interval}) started for ${userId}: ${status}`);

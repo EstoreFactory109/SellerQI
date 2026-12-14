@@ -114,6 +114,49 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         assert.equal((await call(verifyUser, { body: { email: 'verify@example.com', otp: code } })).statusCode, 400);
     });
 
+    it('the code entered in the sign-up browser keeps the password chosen there', async () => {
+        const reg = await call(registerUser, { body: signUp('samebrowser@example.com') });
+        const signupCookie = reg.cookies.sqi_signup.value;
+        assert.ok(signupCookie && reg.cookies.sqi_signup.options.httpOnly);
+        const res = await call(verifyUser, { body: { email: 'samebrowser@example.com', otp: lastCode() }, cookies: { sqi_signup: signupCookie } });
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.data.passwordResetRequired, undefined);
+        assert.ok(res.cleared.includes('sqi_signup'));
+        assert.equal((await UserModel.findOne({ email: 'samebrowser@example.com' }).select('+signupNonceHash').lean()).signupNonceHash, null);
+        assert.equal((await call(loginUser, { body: { email: 'samebrowser@example.com', password: 'Password1!' } })).statusCode, 200);
+    });
+
+    it('someone re-registering an unverified address cannot keep their password on it', async () => {
+        await call(registerUser, { body: signUp('victim@example.com') });
+        // Another person registers the same address again with their own password, in their own browser.
+        await call(registerUser, { body: signUp('victim@example.com', { password: 'Attacker1!' }) });
+        // The email owner enters the newest code in their browser, which holds the first sign-up's cookie (or none).
+        const res = await call(verifyUser, { body: { email: 'victim@example.com', otp: lastCode() }, cookies: { sqi_signup: 'not-the-latest' } });
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.data.passwordResetRequired, true);
+        assert.match(res.body.message, /Forgot password/);
+        assert.equal((await call(loginUser, { body: { email: 'victim@example.com', password: 'Attacker1!' } })).statusCode, 401);
+        assert.equal((await call(loginUser, { body: { email: 'victim@example.com', password: 'Password1!' } })).statusCode, 401);
+    });
+
+    it('an account from before the sign-up check keeps its password when verified', async () => {
+        await call(registerUser, { body: signUp('legacy@example.com') });
+        await UserModel.updateOne({ email: 'legacy@example.com' }, { $unset: { signupNonceHash: 1 } });
+        const res = await call(verifyUser, { body: { email: 'legacy@example.com', otp: lastCode() } });
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.data.passwordResetRequired, undefined);
+        assert.equal((await call(loginUser, { body: { email: 'legacy@example.com', password: 'Password1!' } })).statusCode, 200);
+    });
+
+    it('a code sent before the deploy (no attempt count, no expiry) reads as expired, not invalid', async () => {
+        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Code', email: 'oldcode@example.com', phone: '+15550102030',
+            password: await hashPassword('Password1!'), isVerified: false, OTP: '12345' });
+        assert.equal((await checkOtp('oldcode@example.com', '12345')).reason, 'expired');
+        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Number', email: 'oldnumber@example.com', phone: '+15550102030',
+            password: await hashPassword('Password1!'), isVerified: false, OTP: 12345 });
+        assert.equal((await checkOtp('oldnumber@example.com', '12345')).reason, 'expired');
+    });
+
     it('an expired code is refused', async () => {
         await call(registerUser, { body: signUp('expired@example.com') });
         await UserModel.updateOne({ email: 'expired@example.com' }, { otpExpiresAt: new Date(Date.now() - 1000) });

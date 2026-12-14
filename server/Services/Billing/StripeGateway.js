@@ -107,7 +107,7 @@ class StripeGateway {
     }
 
     // ---- subscriptions (BidBison plans) ----
-    async createSubscription({ customerId, priceId, paymentMethodId, userId, planKey, planName, trialDays }) {
+    async createSubscription({ customerId, priceId, paymentMethodId, userId, planKey, planName, trialDays, replacing = null }) {
         const created = await this.stripe.subscriptions.create({
             customer: customerId,
             items: [{ price: priceId, quantity: 1 }],
@@ -119,7 +119,8 @@ class StripeGateway {
             description: `${BRAND} · BidBison ${planName}`,
             metadata: platformMetadata(userId, 'bidbison', { plan: planKey }),
             expand: ['default_payment_method', 'latest_invoice.confirmation_secret', 'pending_setup_intent'],
-        }, { idempotencyKey: `${PLATFORM}-sub-${userId}-${priceId}-${Math.floor(Date.now() / 60_000)}` });
+        // `replacing` = the unfinished attempt just cancelled: a retry in the same minute must not replay that attempt's answer.
+        }, { idempotencyKey: `${PLATFORM}-sub-${userId}-${priceId}-${replacing || 'new'}-${Math.floor(Date.now() / 60_000)}` });
         // A paid start that needs 3-D Secure carries the invoice's confirmation secret; a trial that needs it carries a SetupIntent.
         const invoiceSecret = created.status === 'incomplete' ? created.latest_invoice?.confirmation_secret?.client_secret ?? null : null;
         const setupSecret = created.pending_setup_intent?.status === 'requires_action' ? created.pending_setup_intent.client_secret ?? null : null;

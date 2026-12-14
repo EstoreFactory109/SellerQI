@@ -6,6 +6,7 @@ const { createAccessToken, createRefreshToken, createLocationToken, refreshAcces
 const { verifyPassword, hashPassword } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
 const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
+const { newSignupNonce, setSignupCookie, clearSignupCookie, isSignupBrowser } = require('../../Services/User/SignupBrowser.js');
 const { setPlatformCookie, clearPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
 const { clearSessionCookies, endAllSessions, sellerKindFor, isPortalAccount, issuePortalSession } = require('../../Services/User/sessionCookies.js');
 const { estorefactory } = require('../../config/estorefactory.js');
@@ -106,7 +107,10 @@ const registerUser = asyncHandler(async (req, res) => {
         return res.status(409).json(new ApiResponse(409, "", "User already exists"));
     }
 
-    const { otp, fields: otpFields } = newOtp();
+    const { otp, fields: codeFields } = newOtp();
+    // This browser made the sign-up: the password below is kept only if the code is entered here (Services/User/SignupBrowser.js).
+    const signup = newSignupNonce();
+    const otpFields = { ...codeFields, signupNonceHash: signup.hash };
 
     let data;
     if (existing) {
@@ -138,6 +142,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
     logger.info(`User registered: ${email}, package: ${packageType}, isInTrialPeriod: ${isInTrialPeriod}, intendedPackage: ${intendedPackage || 'not specified'}`);
 
+    setSignupCookie(res, signup.nonce);
     res.status(201)
         .json(new ApiResponse(201, {
             email: email,
@@ -240,6 +245,22 @@ const verifyUser = asyncHandler(async (req, res) => {
     }
     const verifyUser = result.user;
 
+    // The code proves the email; the password chosen at sign-up is trusted only in the browser that signed up.
+    // Entered anywhere else (e.g. after someone else re-registered this address), the password is replaced by an
+    // unusable one and the person sets their own with "Forgot password".
+    let passwordResetRequired = false;
+    const signupRecord = await UserModel.findById(verifyUser._id).select('+signupNonceHash password');
+    if (signupRecord?.signupNonceHash) {
+        if (!isSignupBrowser(req, signupRecord.signupNonceHash) && signupRecord.password) {
+            signupRecord.password = await hashPassword(require('crypto').randomBytes(32).toString('hex'));
+            passwordResetRequired = true;
+            logger.warn(`Sign-up code for ${verifyUser.email} entered in another browser: password cleared`);
+        }
+        signupRecord.signupNonceHash = null;
+        await signupRecord.save();
+    }
+    clearSignupCookie(res);
+
     const AccessToken = await createAccessToken(verifyUser.id);
     const RefreshToken = await createRefreshToken(verifyUser.id);
 
@@ -276,7 +297,8 @@ const verifyUser = asyncHandler(async (req, res) => {
         packageType: verifyUser.packageType,
         isInTrialPeriod: verifyUser.isInTrialPeriod,
         subscriptionStatus: verifyUser.subscriptionStatus,
-        trialEndsDate: verifyUser.trialEndsDate
+        trialEndsDate: verifyUser.trialEndsDate,
+        ...(passwordResetRequired ? { passwordResetRequired: true } : {}),
     };
 
     await setPlatformCookie(res, verifyUser);
@@ -284,7 +306,9 @@ const verifyUser = asyncHandler(async (req, res) => {
     res.status(200)
         .cookie("IBEXAccessToken", AccessToken, options)
         .cookie("IBEXRefreshToken", RefreshToken, options)
-        .json(new ApiResponse(200, responseData, "User verified successfully"))
+        .json(new ApiResponse(200, responseData, passwordResetRequired
+            ? 'Email verified. For your security, please set a password with "Forgot password" before you next sign in.'
+            : "User verified successfully"))
 
 
 })
@@ -382,8 +406,11 @@ const loginUser = asyncHandler(async (req, res) => {
     const GOOGLE_ONLY_MESSAGE = "This account uses Google Sign-In. Please continue with Google.";
     if (!checkUserIfExists.password) {
         // eStore Factory staff who joined by invitation sign in with an emailed link instead.
+        // Same answer as a wrong password, so the endpoint never tells a stranger which addresses are staff.
+        // The sign-in page always offers "Email me a sign-in link" for them.
         if (checkUserIfExists.accessType === 'esfUser') {
-            return res.status(401).json(new ApiResponse(401, { useLoginLink: true }, 'This account signs in with an emailed link. Choose "Email me a sign-in link".'));
+            logger.info(`Password login attempted on a password-less staff account: ${checkUserIfExists.email}`);
+            return res.status(401).json(new ApiResponse(401, "", "Incorrect email or password"));
         }
         // Passwordless no longer implies Google: agency clients never get a password, and
         // ESF clients created before passwords were added have none either. Sending those

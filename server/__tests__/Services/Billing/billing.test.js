@@ -151,6 +151,21 @@ describe('eStore Factory billing', () => {
             assert.deepEqual([rows[0].status, rows[0].amountCents, rows[0].currency], ['paid', 4900, 'USD']);
         });
 
+        it('a late failed or void report never undoes a payment; a new one is still recorded as due', async () => {
+            const userId = await newPerson();
+            const entry = { userId, product: 'bidbison', description: 'BidBison renewal', amountCents: 4900, stripeInvoiceId: 'in_late_1' };
+            await InvoiceLedger.record({ ...entry, status: 'paid' });
+            await InvoiceLedger.record({ ...entry, status: 'due' });
+            await InvoiceLedger.record({ ...entry, status: 'void' });
+            assert.equal((await CustomerInvoice.findOne({ stripeInvoiceId: 'in_late_1' }).lean()).status, 'paid');
+            await InvoiceLedger.record({ ...entry, stripeInvoiceId: 'in_late_2', status: 'due' });
+            assert.equal((await CustomerInvoice.findOne({ stripeInvoiceId: 'in_late_2' }).lean()).status, 'due');
+            await InvoiceLedger.record({ ...entry, stripeInvoiceId: 'in_late_2', status: 'void' });
+            assert.equal((await CustomerInvoice.findOne({ stripeInvoiceId: 'in_late_2' }).lean()).status, 'void');
+            await InvoiceLedger.record({ ...entry, stripeInvoiceId: 'in_late_1', status: 'refunded' });
+            assert.equal((await CustomerInvoice.findOne({ stripeInvoiceId: 'in_late_1' }).lean()).status, 'refunded');
+        });
+
         it('lists Fix it payments from SellerQI\'s own purchases (paid and refunded only), newest first, next to the ledger', async () => {
             const userId = await newPerson();
             await InvoiceLedger.record({ userId, product: 'refunzo', description: 'Refunzo commission for 2026-10', amountCents: 1500, stripeInvoiceId: 'in_ledger_2', issuedAt: new Date('2026-11-05') });
@@ -375,5 +390,26 @@ describe('eStore Factory billing', () => {
             assert.deepEqual(page.paymentMethod, { brand: 'visa', last4: '4242', expMonth: 1, expYear: 2030 });
             assert.deepEqual(page.invoices.map((i) => [i.app, i.amount]), [['sellerqi', 199]]);
         });
+    });
+});
+
+
+describe('Stripe gateway: starting a BidBison plan', () => {
+    const { StripeGateway } = require('../../../Services/Billing/StripeGateway.js');
+    const gatewayWith = (keys) => {
+        const gateway = new StripeGateway('sk_test_fake');
+        gateway.stripe = { subscriptions: { create: async (_body, opts) => { keys.push(opts.idempotencyKey); return { id: 'sub_x', status: 'active', items: { data: [] } }; } } };
+        return gateway;
+    };
+    global.it('a retry that replaces an unfinished attempt is a new request to Stripe, not a replay of the cancelled one', async () => {
+        const keys = [];
+        const gateway = gatewayWith(keys);
+        const input = { customerId: 'cus_1', priceId: 'price_1', paymentMethodId: 'pm_1', userId: 'u1', planKey: 'starter', planName: 'Starter', trialDays: 0 };
+        await gateway.createSubscription(input);
+        await gateway.createSubscription(input);
+        await gateway.createSubscription({ ...input, replacing: 'sub_incomplete_1' });
+        assert.equal(keys[0], keys[1]);
+        assert.notEqual(keys[2], keys[0]);
+        assert.ok(keys[2].includes('sub_incomplete_1'));
     });
 });

@@ -112,7 +112,6 @@ If you already made keys for the old eStore Factory server, **reuse the same two
 | `ESF_PAGES_ORIGIN` | `https://access.estorefactory.com` | **The main switch.** The Netlify pages. While it is empty, SellerQI runs exactly as before: no shared sign-in cookie, no background work for BidBison and Refunzo. Every time the backend sends a person to a page (sign-in, password reset, the next onboarding step, the card page), it goes here, and this address may call the backend with the cookies (CORS). |
 | `ESF_DASHBOARD_URL` | `https://dashboard.estorefactory.com` | Where "Open my dashboard" and every finished sign-in go. |
 | `COOKIE_DOMAIN` | `.estorefactory.com` | Lets one sign-in work on all four addresses. **Set it at the same time as you move the dashboard to `dashboard.estorefactory.com`.** If it is set while people still use `members.sellerqi.com`, their browser refuses the cookie and they cannot sign in there. |
-| `COOKIE_SAMESITE` | `lax` | Leave it at `lax`; everything is on one domain. |
 
 **Secrets:**
 

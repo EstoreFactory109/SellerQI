@@ -93,8 +93,10 @@ describe('one sign-in page: seller, admin and eStore Factory staff', () => {
 
         await UserModel.collection.insertOne({ firstName: 'No', lastName: 'Password', email: 'invited@example.com', accessType: 'esfUser', esfRole: 'member', isVerified: true });
         const invited = await signIn('invited@example.com');
+        // Same answer as a wrong password: the sign-in page always offers the emailed link, and staff stay unlisted.
         assert.equal(invited.statusCode, 401);
-        assert.equal(invited.body.data.useLoginLink, true);
+        assert.equal(invited.body.message, 'Incorrect email or password');
+        assert.ok(!JSON.stringify(invited.body).includes('useLoginLink'));
     });
 
     it('a seller gets the seller session, and it replaces an admin or staff session in the same browser', async () => {

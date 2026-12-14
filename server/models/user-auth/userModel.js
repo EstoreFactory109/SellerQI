@@ -374,6 +374,9 @@ const userSchema = new mongoose.Schema(
       otpExpiresAt: { type: Date, default: null },
       otpAttempts: { type: Number, default: 0 },
       otpSentAt: { type: Date, default: null },
+      // sha256 of the sign-up browser's sqi_signup cookie (Services/User/SignupBrowser.js): the password set at sign-up is
+      // kept only when the code is entered in that browser, so nobody can re-register someone else's address with their password.
+      signupNonceHash: { type: String, default: null, select: false },
       isVerified: {
         type: Boolean,
         default: false,

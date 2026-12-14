@@ -44,12 +44,14 @@ const sameHash = (a, b) => {
 const checkOtp = async (email, otp) => {
     const now = new Date();
     const user = await UserModel.findOneAndUpdate(
-        { email, OTP: { $type: 'string' }, otpAttempts: { $lt: OTP_MAX_ATTEMPTS } },
+        // A code sent before this check existed has no otpAttempts field: it still counts (and then reads as expired).
+        { email, OTP: { $type: 'string' }, $or: [{ otpAttempts: { $lt: OTP_MAX_ATTEMPTS } }, { otpAttempts: { $exists: false } }] },
         { $inc: { otpAttempts: 1 } },
         { new: true }
     );
     if (!user) {
-        const known = await UserModel.findOne({ email }).select('OTP otpAttempts').lean();
+        const known = await UserModel.findOne({ email }).select('OTP otpAttempts otpExpiresAt').lean();
+        if (known?.OTP != null && known.OTP !== '' && !known.otpExpiresAt) return { ok: false, reason: 'expired' };
         return { ok: false, reason: known?.OTP && (known.otpAttempts || 0) >= OTP_MAX_ATTEMPTS ? 'too_many' : 'invalid' };
     }
     if (!user.otpExpiresAt || user.otpExpiresAt < now) return { ok: false, reason: 'expired' };

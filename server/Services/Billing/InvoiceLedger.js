@@ -16,6 +16,10 @@ const logger = require('../../utils/Logger.js');
 const PRODUCT_NAMES = { sellerqi: 'Fix it', bidbison: 'BidBison', refunzo: 'Refunzo' };
 
 /** Our own number for a charge Stripe gave none (a one-time Checkout payment). */
+/** A settled charge stays settled; only these later reports are refused for it. */
+const SETTLED = ['paid', 'refunded'];
+const DOWNGRADES = ['due', 'void'];
+
 const ownNumber = () => `ESF-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
 /**
@@ -44,6 +48,18 @@ const record = async (entry) => {
         issuedAt: entry.issuedAt || new Date(),
     };
     for (const field of Object.keys(set)) delete insert[field];
+    // Stripe does not send events in order: a late "failed"/"open" or "void" report must never undo a payment.
+    if (DOWNGRADES.includes(set.status)) {
+        const moved = await CustomerInvoice.findOneAndUpdate({ ...key, status: { $nin: SETTLED } }, { $set: set }, { new: true }).lean();
+        if (moved) return moved;
+        try {
+            // New charge: insert it. An existing settled row matches the key and stays as it is.
+            return await CustomerInvoice.findOneAndUpdate(key, { $setOnInsert: { ...insert, ...set } }, { upsert: true, new: true }).lean();
+        } catch (error) {
+            if (error?.code !== 11000) throw error;
+            return CustomerInvoice.findOne(key).lean();
+        }
+    }
     try {
         return await CustomerInvoice.findOneAndUpdate(key, { $set: set, $setOnInsert: insert }, { upsert: true, new: true }).lean();
     } catch (error) {
