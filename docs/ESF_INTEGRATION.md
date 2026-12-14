@@ -178,6 +178,8 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 
 Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashboard build if they are set; nothing reads them any more (the server builds the Amazon links).
 
+**The dashboard is built by GitHub Actions** (`.github/workflows/deploy.yml`, on every push to `main`), from the repository's **GitHub secrets**, not from `client/.env` on EC2. So set `VITE_BASE_URI` and add the new secret `VITE_ESF_URL` there (repo → Settings → Secrets and variables → Actions). The secrets `VITE_APP_ID` and `VITE_APP_BETA` are no longer used and can be deleted.
+
 **`/auth/callback` must reach the SellerQI server.** It is no longer a React page: the Express server answers it before serving the React build. If the React build is ever put on a static host (the repository still has a `client/vercel.json`), that host must send `/auth/callback` to the server, or every Amazon connection ends on a "page not found".
 
 ### 5.4 BidBison

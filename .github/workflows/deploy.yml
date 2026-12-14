@@ -18,10 +18,12 @@
 #      EC2_PASSWORD            – Your SSH password
 #
 #   Frontend env vars (copied from your client/.env on EC2):
-#      VITE_BASE_URI           – API base URL
+#      VITE_BASE_URI           – API base URL (https://dashboard.estorefactory.com)
 #      VITE_GOOGLE_CLIENT_ID   – Google OAuth client ID
-#      VITE_APP_ID             – Amazon SP-API application ID
-#      VITE_APP_BETA           – "true" or "false"
+#      VITE_ESF_URL            – the eStore Factory pages (https://access.estorefactory.com for now).
+#                                Sign-in and sign-up in the dashboard send people there. Empty: the
+#                                dashboard keeps its own login screens.
+#   (VITE_APP_ID and VITE_APP_BETA are no longer used: the server builds the Amazon links.)
 #
 # The repo is already cloned on EC2 at ~/SellerQI.
 # After adding the secrets, every push to main deploys automatically.
@@ -59,8 +61,7 @@ jobs:
         env:
           VITE_BASE_URI: ${{ secrets.VITE_BASE_URI }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_APP_ID: ${{ secrets.VITE_APP_ID }}
-          VITE_APP_BETA: ${{ secrets.VITE_APP_BETA }}
+          VITE_ESF_URL: ${{ secrets.VITE_ESF_URL }}
         run: |
           npm install
           npm run build
