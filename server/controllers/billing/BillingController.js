@@ -1,5 +1,5 @@
 /**
- * /app/billing: eStore Factory billing for the pages on www.estorefactory.com. The person is the
+ * /app/billing: eStore Factory billing for the pages on access.estorefactory.com. The person is the
  * signed-in seller (req.userId, from SellerQI's auth); every answer is SellerQI's ApiResponse.
  *
  * Refusals carry a `code` in `data` (PAYMENT_METHOD_REQUIRED, ALREADY_SUBSCRIBED, SELF_SERVE_ACTIVE,

@@ -1,5 +1,5 @@
 /**
- * /app/apps: the services page on www.estorefactory.com opening the products. SellerQI's ApiResponse; refusals carry
+ * /app/apps: the services page on access.estorefactory.com opening the products. SellerQI's ApiResponse; refusals carry
  * a `code` in `data` (CARD_REQUIRED, APP_LOGIN_NOT_CONFIGURED, APP_ACCOUNT_FAILED) so the page can say the right thing.
  */
 const { ApiResponse } = require('../../utils/ApiResponse.js');

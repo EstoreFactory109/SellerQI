@@ -1,4 +1,4 @@
-// One sign-in page for everyone (www.estorefactory.com/sign-in/ → /app/login): a seller gets a seller session, the super admin
+// One sign-in page for everyone (access.estorefactory.com/sign-in/ → /app/login): a seller gets a seller session, the super admin
 // (also the eStore Factory owner) the admin session, eStore Factory staff the portal session. One sign-out ends any of them.
 // Runs against a real MongoDB (in memory); each test is skipped when there is no mongod to start.
 require('../../helpers/platformSetup.js');

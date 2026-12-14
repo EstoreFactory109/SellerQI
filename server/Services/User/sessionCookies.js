@@ -1,5 +1,5 @@
 /**
- * One sign-in page (www.estorefactory.com/sign-in/) for everyone, so the server picks the session by who signed in:
+ * One sign-in page (access.estorefactory.com/sign-in/) for everyone, so the server picks the session by who signed in:
  *   - superAdmin (also the eStore Factory owner) → the admin session, SuperAdminToken. It opens SellerQI's
  *     Manage accounts and the eStore Factory portal (esfAuth accepts it too);
  *   - esfUser (eStore Factory staff, account managers included) → the portal session, ESFToken;

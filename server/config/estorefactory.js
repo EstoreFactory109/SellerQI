@@ -1,5 +1,5 @@
 // eStore Factory settings, read from the environment. SellerQI's backend is eStore Factory's backend: the pages
-// (www.estorefactory.com, a static site) call it on this same address, and BidBison and Refunzo read its sign-in.
+// (access.estorefactory.com, a static site) call it on this same address, and BidBison and Refunzo read its sign-in.
 const trimSlash = (value) => String(value || '').trim().replace(/\/+$/, '');
 const originOf = (value) => {
     try {

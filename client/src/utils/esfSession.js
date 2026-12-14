@@ -1,6 +1,6 @@
 /**
  * The common login (eStore Factory). People sign up and sign in on eStore Factory's pages (a separate
- * site, www.estorefactory.com), which call SellerQI's own sign-in endpoints on this backend. That sets
+ * site, access.estorefactory.com), which call SellerQI's own sign-in endpoints on this backend. That sets
  * SellerQI's session cookies on the shared parent domain, so the dashboard only has to ask the server
  * who is signed in: there is one session, and signing out here ends it everywhere.
  * Switched on by VITE_ESF_URL; unset = SellerQI's own sign-in and sign-up pages, as before.
