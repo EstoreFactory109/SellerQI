@@ -202,8 +202,8 @@ Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashb
 | `ESF_SIGNUP_URL` | `https://access.estorefactory.com/sign-up/` |
 | `ESF_BILLING_URL` | `https://access.estorefactory.com/account/` |
 | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
-| `LWA_NEW_CLIENT_ID`, `LWA_NEW_CLIENT_SECRET` | The new SP-API credentials (the same as SellerQI's `SPAPI_NEW_*`), or the keys `lwa_new_client_id` / `lwa_new_client_secret` in its `app_configuration` table. Keep the old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: existing connections keep them. |
-| `LWA_NEW_APPLICATION_ID` | Only if the new credentials belong to a different application id (or `lwa_new_application_id`). |
+| `LWA_NEW_CLIENT_ID`, `LWA_NEW_CLIENT_SECRET` | The new SP-API credentials (the same as SellerQI's `SPAPI_NEW_*`). Set them in BidBison's `.env` (not in its `app_configuration` table). Keep the old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: existing connections keep them. |
+| `LWA_NEW_APPLICATION_ID` | Only if the new credentials belong to a different application id. |
 
 Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/app/platform` (it renews the sign-in at `…/auth/refresh` there). BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
 
