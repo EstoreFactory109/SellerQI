@@ -408,7 +408,15 @@ const getPPCKPISummary = async (userId, country, region, startDate = null, endDa
             clicks,
             ctr,
             cpc,
+            // `unitsSold` is units bought after an ad click (the dashboard's "Units
+            // from ads" card), NOT all units. Kept under that name for the Campaign
+            // Audit page; new readers use the two explicit fields below.
             unitsSold,
+            adUnitsSold: unitsSold,
+            // All units ordered in the window, from the same rows as `totalSales`.
+            // null when only SalesOnlyMetrics had data: its per-day rows carry no units.
+            totalUnitsOrdered:
+                salesTotals.source === 'DailySkuFinance' ? Number(salesTotals.unitsSold) || 0 : null,
             orders,
             totalIssues: issueSummary?.totalSponsoredAdsErrors || 0,
             timeseries: Array.isArray(ppcDaily) ? ppcDaily : [],

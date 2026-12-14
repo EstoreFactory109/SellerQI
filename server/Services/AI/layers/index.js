@@ -42,6 +42,15 @@ async function runLayeredQMatePipeline({
         runtimeContext,
     });
 
+    // Dates typed in the question beat the Dashboard's range. The Ads and Finance
+    // engines read entities.timeRange themselves; the others only get this object,
+    // so hand them the typed range when there is one.
+    const typedRange = interpretation?.entities?.timeRange;
+    const engineDateRange =
+        typedRange?.type === 'absolute_range' && typedRange.startDate && typedRange.endDate
+            ? { startDate: typedRange.startDate, endDate: typedRange.endDate }
+            : { startDate: runtimeContext.startDate, endDate: runtimeContext.endDate };
+
     if (resolvedContext.validationErrors.length > 0) {
         return {
             status: 400,
@@ -251,7 +260,7 @@ async function runLayeredQMatePipeline({
             const strategyResult = await handleStrategyQuery(
                 interpretation,
                 { userId: userContext.userId, country: userContext.country, region: userContext.region },
-                { startDate: runtimeContext.startDate, endDate: runtimeContext.endDate }
+                engineDateRange
             );
 
             if (strategyResult && strategyResult.type !== 'error') {
@@ -332,7 +341,7 @@ async function runLayeredQMatePipeline({
             const opsResult = await handleSellerOpsQuery(
                 interpretation,
                 { userId: userContext.userId, country: userContext.country, region: userContext.region },
-                { startDate: runtimeContext.startDate, endDate: runtimeContext.endDate }
+                engineDateRange
             );
 
             if (opsResult && opsResult.type !== 'error' && opsResult.type !== 'not_implemented') {
@@ -371,7 +380,7 @@ async function runLayeredQMatePipeline({
             const advResult = await handleAdvisoryQuery(
                 interpretation,
                 { userId: userContext.userId, country: userContext.country, region: userContext.region },
-                { startDate: runtimeContext.startDate, endDate: runtimeContext.endDate }
+                engineDateRange
             );
 
             if (advResult && advResult.type !== 'error' && advResult.type !== 'not_advisory') {
