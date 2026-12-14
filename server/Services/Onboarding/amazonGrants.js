@@ -28,9 +28,12 @@ const refreshTokenOf = (tokenData, what) => {
 const saveSpApiGrant = async ({ userId, country, region, authCode, sellingPartnerId }) => {
     if (!country || !region) throw new ApiError(400, 'Region and country are missing');
     if (!authCode || !sellingPartnerId) throw new ApiError(400, 'Authorization code and selling partner id are missing');
-    const refreshToken = refreshTokenOf(await generateRefreshToken(authCode, region), 'Seller Central');
+    const tokens = await generateRefreshToken(authCode, region);
+    const refreshToken = refreshTokenOf(tokens, 'Seller Central');
     const { sellerCentral, account } = await marketplaceAccount({ userId, country, region });
     account.spiRefreshToken = refreshToken;
+    // The credential set that made the token: a reconnect moves this marketplace to the set for new connections.
+    account.spApiCredentials = tokens.credentialSet;
     account.selling_partner_id = sellingPartnerId;
     // A new grant supersedes any recorded revocation of the old one.
     clearRevocation(account, 'sp');

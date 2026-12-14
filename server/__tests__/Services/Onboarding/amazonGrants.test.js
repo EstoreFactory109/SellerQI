@@ -18,7 +18,7 @@ const lean = (value) => ({ select: () => ({ lean: () => Promise.resolve(value) }
 
 beforeEach(() => {
     jest.clearAllMocks();
-    generateRefreshToken.mockResolvedValue({ refreshToken: 'sp-refresh' });
+    generateRefreshToken.mockResolvedValue({ refreshToken: 'sp-refresh', credentialSet: 'new' });
     generateAdsRefreshToken.mockResolvedValue({ refreshToken: 'ads-refresh' });
 });
 
@@ -29,6 +29,7 @@ describe('amazonGrants', () => {
         await saveSpApiGrant({ userId: 'u1', country: 'DE', region: 'EU', authCode: 'code', sellingPartnerId: 'A1' });
         assert.deepEqual([...generateRefreshToken.mock.calls[0]], ['code', 'EU']); // exchanged with the registered address
         assert.equal(de.spiRefreshToken, 'sp-refresh');
+        assert.equal(de.spApiCredentials, 'new'); // the set that made the token: a reconnect moves the marketplace to it
         assert.equal(de.selling_partner_id, 'A1');
         assert.equal(de.spiAuthRevokedAt, undefined);
         assert.equal(doc.save.mock.calls.length, 1);

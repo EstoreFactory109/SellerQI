@@ -32,6 +32,8 @@ const regionGrantSchema = new mongoose.Schema({
     sellingPartnerId: { type: String, default: null },
     // Never returned by accident: every reader opts in with select('+…').
     spiRefreshToken: { type: String, default: null, select: false },
+    // Which SP-API credential set made spiRefreshToken (Services/Sp_API/config.js). Missing means old.
+    spApiCredentials: { type: String, enum: ['old', 'new'] },
     adsRefreshToken: { type: String, default: null, select: false },
     // Marketplaces Amazon reported for this authorisation (supported + participating only).
     participations: { type: [participationSchema], default: [] },

@@ -128,8 +128,20 @@ There is no separate refresh secret: sign-in uses SellerQI's own session (`JWT_R
 |---|---|
 | `AMAZON_SP_API_APPLICATION_ID` | The SP-API app id (the one SellerQI's React app had as `VITE_APP_ID`). **Required:** without it no one can connect Seller Central, on any screen. |
 | `AMAZON_SP_API_BETA` | `true` only while the SP-API app is still in draft/beta. |
+| `SPAPI_NEW_CLIENT_ID`, `SPAPI_NEW_CLIENT_SECRET` | **The new SP-API credentials.** Keep the old `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET` too. See "Two sets of SP-API credentials" below. |
+| `SPAPI_NEW_APPLICATION_ID` | Only if the new credentials belong to a different application id. Unset: the new set uses `AMAZON_SP_API_APPLICATION_ID`. |
+| `SPAPI_NEW_BETA` | `true` only if the new set's app is in draft/beta (unset: same as `AMAZON_SP_API_BETA`). |
 | `AMAZON_ADS_CLIENT_ID` | The Login with Amazon client id (SellerQI already uses it for the Ads API). |
 | `SPAPI_REDIRECT_URI`, `AMAZON_REDIRECT_URI` | Both `https://dashboard.estorefactory.com/auth/callback` once the dashboard has moved (unset means the old `https://members.sellerqi.com/auth/callback`). Each must be exactly an address registered with Amazon (section 5.7), because it is sent in the link and again when the code is swapped. Register the new address at Amazon **before** setting these. |
+
+**Two sets of SP-API credentials (old and new):**
+- **Every Seller Central connection made so far** uses the old set (`SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`). Its refresh token only works with those, so it keeps them.
+- **Every new connection, and every reconnect,** uses the new set once `SPAPI_NEW_CLIENT_ID` and `SPAPI_NEW_CLIENT_SECRET` are set. Until then, new connections keep using the old set.
+- Each marketplace remembers which set made its token (`spApiCredentials`: `old` or `new`; missing means old). Every refresh uses that set, so one seller can have an old region and a reconnected new one.
+- **Mark existing connections once:** `node server/scripts/migrations/markSpApiCredentialsOld.js` (a dry run that only counts), then again with `--apply`. It only adds `old` where there is no marker, so it is safe to run at any time and more than once. Nothing breaks without it, because no marker already means old.
+- **Register the callback in the new set's Amazon app** too: `https://dashboard.estorefactory.com/auth/callback`.
+- BidBison gets each token's set from SellerQI and uses the same rule (section 5.4). Refunzo needs nothing: the new set is its own.
+- Notifications (the SQS destinations) keep using the old set. If the new set is a different Amazon app, its destinations must be created separately.
 
 **Google sign-in:**
 
@@ -190,6 +202,8 @@ Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashb
 | `ESF_SIGNUP_URL` | `https://access.estorefactory.com/sign-up/` |
 | `ESF_BILLING_URL` | `https://access.estorefactory.com/account/` |
 | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
+| `LWA_NEW_CLIENT_ID`, `LWA_NEW_CLIENT_SECRET` | The new SP-API credentials (the same as SellerQI's `SPAPI_NEW_*`), or the keys `lwa_new_client_id` / `lwa_new_client_secret` in its `app_configuration` table. Keep the old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: existing connections keep them. |
+| `LWA_NEW_APPLICATION_ID` | Only if the new credentials belong to a different application id (or `lwa_new_application_id`). |
 
 Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/app/platform` (it renews the sign-in at `…/auth/refresh` there). BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
 
@@ -274,6 +288,7 @@ What the Netlify files set up:
 5. **Deploy SellerQI** from `feature/esf-one-backend` with the settings from 5.2 and 5.3:
    - build the React app with the new `VITE_` settings;
    - Nothing new for nginx: everything eStore Factory uses is under `/app`, which already reaches the Node backend.
+   - mark the existing Seller Central connections as old: `node server/scripts/migrations/markSpApiCredentialsOld.js --apply` (run it without `--apply` first to see the counts);
    - restart the backend. Its log should say `[Platform] worker started`. The new collections' indexes are made by themselves on startup, like every other SellerQI collection.
    - Open `https://dashboard.estorefactory.com/app/platform/.well-known/jwks.json`. It should list one key (`"kid"` is your `JWT_SIGNING_KID`). An empty list means the signing keys are missing.
 6. **Deploy the pages on Netlify** (5.8).

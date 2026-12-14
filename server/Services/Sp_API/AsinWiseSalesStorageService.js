@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const logger = require('../../utils/Logger.js');
+const { credentialsForToken } = require('./credentialSets.js');
 
 const AsinWiseSalesRun = require('../../models/finance/AsinWiseSalesRunModel.js');
 const AsinWiseSalesItem = require('../../models/finance/AsinWiseSalesItemModel.js');
@@ -281,9 +282,12 @@ async function fetchPersistAndReturnAsinWiseSales({
   accessToken,
   days = 30,
   dataSource = 'report',
-  clientId = process.env.SPAPI_CLIENT_ID,
-  clientSecret = process.env.SPAPI_CLIENT_SECRET,
+  clientId = null,
+  clientSecret = null,
 }) {
+  // No credentials passed: the token's own set (Services/Sp_API/credentialSets.js). A token only works with the
+  // credentials that created it.
+  if (!clientId || !clientSecret) ({ clientId, clientSecret } = await credentialsForToken(userId, refreshToken));
   const regionInternal = internalRegionFromModel(regionModel);
   if (!regionInternal) {
     throw new Error(`Invalid regionModel: ${regionModel}. Expected NA, EU, FE.`);

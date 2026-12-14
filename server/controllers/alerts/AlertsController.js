@@ -7,6 +7,7 @@
  */
 
 const asyncHandler = require('../../utils/AsyncHandler.js');
+const { credentialsForToken } = require('../../Services/Sp_API/credentialSets.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const { Alert, SalesDropAlert, ConversionRatesAlert } = require('../../models/alerts/Alert.js');
 const User = require('../../models/user-auth/userModel.js');
@@ -259,11 +260,12 @@ const testReviewRequests = asyncHandler(async (req, res) => {
       );
   }
 
-  const clientId = sellerAccount.clientId || sellerAccount.spClientId || process.env.SPAPI_CLIENT_ID;
-  const clientSecret =
-    sellerAccount.clientSecret || sellerAccount.spClientSecret || process.env.SPAPI_CLIENT_SECRET;
   const refreshToken =
     sellerAccount.spiRefreshToken || sellerAccount.spRefreshToken || sellerAccount.refreshToken;
+  // The token's own credential set (old or new); see Services/Sp_API/credentialSets.js.
+  const tokenCreds = await credentialsForToken(userId, refreshToken);
+  const clientId = sellerAccount.clientId || sellerAccount.spClientId || tokenCreds.clientId;
+  const clientSecret = sellerAccount.clientSecret || sellerAccount.spClientSecret || tokenCreds.clientSecret;
 
   if (!clientId || !clientSecret || !refreshToken) {
     return res.status(400).json(

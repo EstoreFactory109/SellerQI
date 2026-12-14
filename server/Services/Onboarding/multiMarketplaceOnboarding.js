@@ -126,6 +126,8 @@ const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId
     const update = {
         sellingPartnerId: sellingPartnerId || null,
         spiRefreshToken: tokens.refreshToken,
+        // The credential set that made the token, copied with it onto each confirmed marketplace.
+        spApiCredentials: tokens.credentialSet,
         participations,
         discoveryFailed,
     };
@@ -165,6 +167,7 @@ const confirmMarketplaces = async ({ userId, region, countries }) => {
         for (const country of wanted) {
             await upsertMarketplace(seller._id, country, region, {
                 spiRefreshToken: grant.spiRefreshToken,
+                spApiCredentials: grant.spApiCredentials === 'new' ? 'new' : 'old',
                 ...(grant.sellingPartnerId ? { selling_partner_id: grant.sellingPartnerId } : {}),
             });
         }

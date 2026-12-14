@@ -13,7 +13,7 @@ const marketplaceIdOf = (country) => MARKETPLACES.find((m) => m.country === coun
 const listAccountsWithTokens = async (userId) => {
     const [seller, grants] = await Promise.all([
         Seller.findOne({ User: userId }).sort({ createdAt: -1 })
-            .select('selling_partner_id sellerAccount.country sellerAccount.region sellerAccount.selling_partner_id sellerAccount.spiRefreshToken sellerAccount.adsRefreshToken sellerAccount.ProfileId')
+            .select('selling_partner_id sellerAccount.country sellerAccount.region sellerAccount.selling_partner_id sellerAccount.spiRefreshToken sellerAccount.spApiCredentials sellerAccount.adsRefreshToken sellerAccount.ProfileId')
             .lean(),
         RegionGrant.find({ User: userId }).select('+spiRefreshToken +adsRefreshToken').lean(),
     ]);
@@ -30,6 +30,8 @@ const listAccountsWithTokens = async (userId) => {
             // The real Selling Partner id is on the grant; the account entry's own field defaults to a random uuid.
             sellingPartnerId: grant?.sellingPartnerId || null,
             spApiRefreshToken: a.spiRefreshToken || null,
+            // Which SP-API credential set made the token (Services/Sp_API/config.js): BidBison refreshes it with that set.
+            spApiCredentials: a.spApiCredentials === 'new' ? 'new' : 'old',
             adsRefreshToken: a.adsRefreshToken || null,
             adsProfileId: a.ProfileId || null,
             adsProfileName: profile?.name || null,
@@ -48,7 +50,7 @@ const amazonOf = (accounts) => {
     return {
         spApi: connected.map((a) => ({
             country: a.country, region: a.region, marketplaceId: a.marketplaceId, isPrimary: a.isPrimary,
-            sellingPartnerId: a.sellingPartnerId, refreshToken: a.spApiRefreshToken,
+            sellingPartnerId: a.sellingPartnerId, refreshToken: a.spApiRefreshToken, credentials: a.spApiCredentials,
         })),
         ads: connected.filter((a) => a.adsRefreshToken && a.adsProfileId).map((a) => ({
             country: a.country, region: a.region, marketplaceId: a.marketplaceId, profileId: a.adsProfileId,

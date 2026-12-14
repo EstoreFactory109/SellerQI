@@ -1,11 +1,17 @@
 const User=require('../../models/user-auth/userModel');
 const logger = require('../../utils/Logger.js');
 const credentials=require('./config.js');
+const { credentialSetForToken } = require('./credentialSets.js');
 const { ApiError } = require('../../utils/ApiError');
 const axios=require('axios');
 const authCache = require('../../utils/authCache.js');
 
- const generateRefreshToken = async (authCode,region,redirectUriOverride) => {
+ /**
+  * Swap a Seller Central authorisation code for tokens. `set` is the credential set the consent link was built with
+  * (Services/Sp_API/config.js); callers save it next to the refresh token. Default: the set for new connections.
+  * The result carries `credentialSet`.
+  */
+ const generateRefreshToken = async (authCode,region,redirectUriOverride,set=credentials.setForNewConnections()) => {
     // Validate required parameters
     if (!authCode) {
         logger.error("Authorization code is missing");
@@ -13,13 +19,14 @@ const authCache = require('../../utils/authCache.js');
     }
 
     // Credentials validation
-    if (!credentials || !credentials.clientId || !credentials.clientSecret) {
-        logger.error("Missing SP-API credentials");
+    const creds = credentials.credentialSet(set);
+    if (!creds.clientId || !creds.clientSecret) {
+        logger.error(`Missing SP-API credentials (${creds.set} set)`);
         throw new ApiError(500, "SP-API credentials not configured");
     }
 
-    const clientId = credentials.clientId;
-    const clientSecret = credentials.clientSecret;
+    const clientId = creds.clientId;
+    const clientSecret = creds.clientSecret;
     
     // Must be the address the consent page was sent with. The eStore Factory pages pass their own;
     // SellerQI's /auth/callback uses SPAPI_REDIRECT_URI (set it when the dashboard moves host).
@@ -67,7 +74,8 @@ const authCache = require('../../utils/authCache.js');
             refreshToken: response.data.refresh_token,
             accessToken: response.data.access_token,
             tokenType: response.data.token_type,
-            expiresIn: response.data.expires_in
+            expiresIn: response.data.expires_in,
+            credentialSet: creds.set
         };
 
         logger.info("Successfully obtained tokens");
@@ -202,7 +210,8 @@ const generateAdsRefreshToken = async (authCode,region,redirectUriOverride) => {
 // the exact Amazon LWA reason (e.g. "invalid_grant : refresh_token …") so callers
 // can surface the real cause to the user instead of a generic "token unavailable".
 // Backward compatible — existing 2-arg callers are unaffected.
-const generateAccessToken=async(userId,refreshToken,errorRef=null)=>{
+// `set` (optional): the token's credential set, 'old' or 'new'. Without it, the set saved next to the token is used.
+const generateAccessToken=async(userId,refreshToken,errorRef=null,set=null)=>{
 
     if(!refreshToken){
         logger.error(new ApiError(400,"Refresh token is missing"), { userId });
@@ -210,8 +219,10 @@ const generateAccessToken=async(userId,refreshToken,errorRef=null)=>{
         return false;
     }
 
-    const clientId=credentials.clientId;
-    const clientSecret=credentials.clientSecret;
+    // A refresh token only works with the credentials that created it.
+    const creds = credentials.credentialSet(set || await credentialSetForToken(userId, refreshToken));
+    const clientId=creds.clientId;
+    const clientSecret=creds.clientSecret;
     
     if(!clientId || !clientSecret){
         logger.error(new ApiError(500,"SP-API credentials not configured"), { userId });

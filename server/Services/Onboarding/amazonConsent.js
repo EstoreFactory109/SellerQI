@@ -6,6 +6,7 @@
  */
 const { ApiError } = require('../../utils/ApiError.js');
 const { regionOf } = require('./marketplaces.js');
+const spApiCredentials = require('../Sp_API/config.js');
 
 // The Seller Central site a seller recognises (their own marketplace's); the approval covers the whole region.
 const SELLER_CENTRAL = {
@@ -36,7 +37,8 @@ const registeredRedirectUri = (kind) => (kind === 'spapi'
 const consentUrl = ({ kind, region, country, state, marketplace = false }) => {
     const redirectUri = registeredRedirectUri(kind);
     if (kind === 'spapi') {
-        const applicationId = process.env.AMAZON_SP_API_APPLICATION_ID;
+        // Every new connection and reconnect uses the set for new connections; the callback swaps the code with it.
+        const { applicationId, beta } = spApiCredentials.credentialSet(spApiCredentials.setForNewConnections());
         if (!applicationId) throw new ApiError(503, 'Amazon Seller Central connection is not set up yet');
         const code = String(country || '').toUpperCase();
         const site = SELLER_CENTRAL[regionOf(code) === region ? code : REGION_DEFAULT_COUNTRY[region]];
@@ -44,7 +46,7 @@ const consentUrl = ({ kind, region, country, state, marketplace = false }) => {
         url.searchParams.set('application_id', applicationId);
         url.searchParams.set('redirect_uri', redirectUri);
         url.searchParams.set('state', state);
-        if (process.env.AMAZON_SP_API_BETA === 'true') url.searchParams.set('version', 'beta');
+        if (beta) url.searchParams.set('version', 'beta');
         return url.toString();
     }
     const clientId = process.env.AMAZON_ADS_CLIENT_ID;

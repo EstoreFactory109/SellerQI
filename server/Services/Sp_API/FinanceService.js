@@ -3,6 +3,7 @@ const https = require('https');
 // `http` and `zlib` were only needed by the local downloadContent, now replaced by
 // utils/spApiReportDownload.js.
 const logger = require('../../utils/Logger.js');
+const { credentialsForToken } = require('./credentialSets.js');
 
 const DailySkuFinance = require('../../models/finance/DailySkuFinanceModel.js');
 const DailyOverheadFinance = require('../../models/finance/DailyOverheadFinanceModel.js');
@@ -221,6 +222,8 @@ function createTokenManager({ accessToken, refreshToken, clientId, clientSecret 
   let issuedAt = accessToken ? Date.now() - ACCESS_TOKEN_TTL_MS + (5 * 60 * 1000) : 0;
 
   async function refresh() {
+    // No credentials given: the refresh token's own set.
+    if (refreshToken && (!clientId || !clientSecret)) ({ clientId, clientSecret } = await credentialsForToken(null, refreshToken));
     if (!refreshToken || !clientId || !clientSecret) {
       throw new Error('[FinanceService] Cannot refresh SP-API access token — missing refreshToken/clientId/clientSecret.');
     }
@@ -3012,7 +3015,10 @@ async function backfillPendingExpenses({ userId, country, regionModel, accessTok
 // ═══════════════════════════════════════════════
 // MAIN: SYNC FINANCE DATA
 // ═══════════════════════════════════════════════
-async function syncFinanceData({ userId, country, regionModel, refreshToken, accessToken, clientId = process.env.SPAPI_CLIENT_ID, clientSecret = process.env.SPAPI_CLIENT_SECRET, backfillDays = 30, forceDates = null, maxIncrementalDays = null, resyncDays = 0 }) {
+async function syncFinanceData({ userId, country, regionModel, refreshToken, accessToken, clientId = null, clientSecret = null, backfillDays = 30, forceDates = null, maxIncrementalDays = null, resyncDays = 0 }) {
+  // No credentials passed: the token's own set (Services/Sp_API/credentialSets.js). A token only works with the
+  // credentials that created it.
+  if (!clientId || !clientSecret) ({ clientId, clientSecret } = await credentialsForToken(userId, refreshToken));
   const userObjectId = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
 
   // One token manager for the whole sync — step1/step2/relationships share
