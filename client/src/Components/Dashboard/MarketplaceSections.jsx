@@ -10,6 +10,7 @@ import { marketplaceMeta } from '../Marketplace/MarketplaceLabel.jsx'
 import { formatCurrencyWithLocale } from '../../utils/currencyUtils.js'
 import { getCurrencySymbolForCode } from '../../utils/amazonAllowedCountries.js'
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js'
+import DashboardLoadingStatus from './DashboardLoadingStatus.jsx'
 
 /**
  * The Dashboard's "All marketplaces" view: one section per marketplace, each showing that
@@ -209,7 +210,7 @@ function useMarketplaceSections() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  return state
+  return { ...state, range }
 }
 
 /* -------------------------------------------------------------------------------- UI */
@@ -452,20 +453,32 @@ const UsdTotals = ({ totals, windowsDiffer }) => {
 }
 
 const MarketplaceSections = ({ onOpenMarketplace, onData }) => {
-  const { data, loading, error } = useMarketplaceSections()
+  const { data, loading, error, range } = useMarketplaceSections()
   const marketplaces = useMemo(() => data?.marketplaces || [], [data])
 
   useEffect(() => { onData?.(data) }, [data, onData])
 
+  // Says in words that the figures are on their way (first open, or a new date range over the
+  // figures already shown), so the grey boxes never read as missing data. The error box below speaks
+  // for a failure, so this line covers only loading.
+  const status = (
+    <DashboardLoadingStatus
+      sections={[{ key: 'marketplaces', label: 'Marketplaces', ready: !loading }]}
+      isUpdate={!!data}
+      rangeLabel={range ? (formatWindow(range) || '') : 'the last 30 days'}
+    />
+  )
+
   if (error) {
     return <div className='rounded-2xl border p-6 text-sm' style={{ background: COLORS.surface, borderColor: COLORS.border, color: COLORS.fix }}>{error}</div>
   }
-  if (loading && !data) return <Skeleton />
+  if (loading && !data) return <>{status}<Skeleton /></>
 
   const hasHints = marketplaces.some((m) => m.hint)
 
   return (
     <div className='flex flex-col gap-5'>
+      {loading ? status : null}
       <UsdTotals totals={data?.totals} windowsDiffer={data?.windowsDiffer} />
 
       {marketplaces.map((m) => <MarketplaceSection key={`${m.country}:${m.region}`} m={m} onOpen={onOpenMarketplace} />)}

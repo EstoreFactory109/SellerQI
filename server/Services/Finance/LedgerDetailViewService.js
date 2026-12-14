@@ -190,8 +190,82 @@ async function deleteLedgerDetailViewData(userId, country, region) {
     return { itemsDeleted: items?.deletedCount || 0, documentsDeleted: docs?.deletedCount || 0 };
 }
 
+// Rows of the newest batch whose reason is one of `reasonCodes`, and whether a batch exists at all.
+// The damaged and disposed reimbursement checks need about 0.2% of the report (46 of 21,955 rows on
+// one account, measured 14 Dec 2026). Loading the whole batch took 5-60 s per check, and copying
+// every row in JS held up every other request on the server. Asking MongoDB for the matching rows
+// takes about 0.2 s. `hasBatch` keeps the callers' rule: fall back to the summary report only when
+// the account has no ledger-detail report at all, not when it has one without matching rows.
+// Checks started together share one read for a minute.
+const REASON_ROWS_MEMO_TTL_MS = 60 * 1000;
+const reasonRowsMemo = new Map();
+
+function toUserObjectId(userId) {
+    try {
+        return typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
+    } catch (err) {
+        throw new Error(`Invalid User ID format: ${userId}`);
+    }
+}
+
+function shapeItemRow(item) {
+    const row = {};
+    for (const f of ROW_STRING_FIELDS) row[f] = item[f];
+    for (const f of ROW_ZERO_FIELDS) row[f] = item[f];
+    row.country = item.rowCountry;
+    row.store = item.store;
+    return row;
+}
+
+async function readLedgerDetailRowsByReason(userObjectId, country, region, codes) {
+    const latest = await LedgerDetailViewItem.findOne({ User: userObjectId, country, region })
+        .sort({ createdAt: -1 })
+        .select('batchId createdAt')
+        .lean();
+    if (latest) {
+        const items = await LedgerDetailViewItem.find({
+            User: userObjectId, country, region, batchId: latest.batchId, reason: { $in: codes },
+        }).lean();
+        return { hasBatch: true, rows: items.map(shapeItemRow), createdAt: latest.createdAt };
+    }
+    const legacy = await LedgerDetailView.findOne({ User: userObjectId, country, region })
+        .sort({ createdAt: -1 })
+        .lean();
+    if (legacy && Array.isArray(legacy.data) && legacy.data.length > 0) {
+        const wanted = new Set(codes.map((c) => c.toUpperCase()));
+        const rows = legacy.data.filter((r) => wanted.has(String(r?.reason ?? '').trim().toUpperCase()));
+        return { hasBatch: true, rows, createdAt: legacy.createdAt };
+    }
+    return { hasBatch: false, rows: [], createdAt: null };
+}
+
+function getLedgerDetailRowsByReason(userId, country, region, reasonCodes) {
+    if (!userId) return Promise.reject(new Error('User ID is required'));
+    const userObjectId = toUserObjectId(userId);
+    const upper = [...new Set((reasonCodes || []).map((c) => String(c).trim().toUpperCase()))].sort();
+    // Stored codes are upper case (checked 14 Dec 2026); the lower-case forms cost nothing.
+    const codes = [...new Set([...upper, ...upper.map((c) => c.toLowerCase())])];
+    const key = `${userObjectId}|${country}|${region}|${upper.join(',')}`;
+    const now = Date.now();
+    const hit = reasonRowsMemo.get(key);
+    if (hit && hit.expires > now) return hit.promise;
+    const promise = readLedgerDetailRowsByReason(userObjectId, country, region, codes);
+    reasonRowsMemo.set(key, { promise, expires: now + REASON_ROWS_MEMO_TTL_MS });
+    promise.catch(() => reasonRowsMemo.delete(key));
+    if (reasonRowsMemo.size > 500) {
+        for (const [k, v] of reasonRowsMemo) if (v.expires <= now) reasonRowsMemo.delete(k);
+    }
+    return promise;
+}
+
+function clearLedgerDetailRowsMemo() {
+    reasonRowsMemo.clear();
+}
+
 module.exports = {
     saveLedgerDetailViewData,
     getLedgerDetailViewData,
+    getLedgerDetailRowsByReason,
+    clearLedgerDetailRowsMemo,
     deleteLedgerDetailViewData,
 };

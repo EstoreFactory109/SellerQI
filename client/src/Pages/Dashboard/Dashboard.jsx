@@ -33,6 +33,7 @@ import { StatusPill, KPICard, VerdictBanner, HealthGauge, ActionCard, InfoToolti
 import { healthDataMissing, healthWord, healthSummary } from '../../utils/healthLabels.js'
 import { AHR_EXPLANATION, ratingText } from '../../utils/accountHistory.js';
 import { useWastedCampaignSpend } from '../../hooks/useWastedCampaignSpend.js'
+import DashboardLoadingStatus from '../../Components/Dashboard/DashboardLoadingStatus.jsx'
 
 /**
  * The Dashboard page. With VITE_ALL_MARKETPLACES_DASHBOARD on (the default) and 2+ marketplaces it opens on
@@ -585,15 +586,36 @@ const DashboardContent = () => {
     oneTimeRecoverable > 0 ? `${formatFullCurrency(oneTimeRecoverable)} one-time claims` : null,
     capitalTiedUp > 0 ? `${formatFullCurrency(capitalTiedUp)} capital tied up` : null,
   ].filter(Boolean);
-  // The verdict needs phase 2 (sales, health), the wasted-spend figure, reimbursements and the
-  // opportunities. It no longer waits for phase 3 (the sales chart), so a slow chart never holds
-  // back the headline.
-  const verdictDataReady = isPhase2Complete && !customRangeMoneyWastedLoading && !reimbursementLoading && !topOpportunitiesLoading;
+  // The verdict needs phase 2 (sales, health), the wasted-spend figure and the opportunities. The
+  // reimbursement figure enters it only through the fallback estimate when there is no saved list
+  // (taskRecoverableAmount above), so only then does it wait for that request, the slowest on the
+  // page. It no longer waits for phase 3 (the sales chart) either.
+  const verdictDataReady = isPhase2Complete && !customRangeMoneyWastedLoading && !topOpportunitiesLoading
+    && (hasAiOpportunities || !reimbursementLoading);
   // The Potential Profit Impact box needs only the saved opportunities. The wasted-spend and
   // reimbursement figures matter to it only when there is no saved list and it falls back to
   // their sum; waiting for phase 2 and both of them held it back for nothing.
   const profitImpactReady = !topOpportunitiesLoading
     && (hasAiOpportunities || (!customRangeMoneyWastedLoading && !reimbursementLoading));
+
+  // The "Loading your data" line: one entry per part of the page that loads on its own. A failed
+  // request counts as settled, so the line never says "Loading" forever.
+  const reimbursementError = reimbursementData?.error || null;
+  const ppcKpiLoading = ppcKPISummaryLoading || ppcKpi.waiting;
+  const loadingSections = [
+    { key: 'overview', label: 'Account overview', ready: isPhase1Complete, failed: !!dashboardError && !isPhase1Complete },
+    { key: 'core', label: 'Sales and account health', ready: isPhase2Complete, failed: !!dashboardError && !isPhase2Complete },
+    { key: 'verdict', label: "Today's verdict", ready: verdictDataReady, failed: !!dashboardError && !verdictDataReady },
+    { key: 'owed', label: 'Money Amazon owes you', ready: isPhase1Complete && !reimbursementLoading, failed: !!reimbursementError && !reimbursementLoading },
+    { key: 'impact', label: 'Potential profit impact', ready: profitImpactReady },
+    { key: 'wasted', label: 'Wasted ad spend', ready: !!runSingleFetches && !customRangeMoneyWastedLoading },
+    { key: 'ads', label: 'Ads figures', ready: !!runSingleFetches && !ppcKpiLoading, failed: !!ppcKPISummaryError && !ppcKPISummaryLoading },
+    { key: 'fees', label: 'Fees at risk', ready: !!runSingleFetches && !feesAtRiskLoading },
+    { key: 'sales', label: 'Sales and profit', ready: !grossProfitData.loading },
+  ];
+  // After the first full load, loading again means the seller changed the date range.
+  const firstLoadDoneRef = useRef(false);
+  if (loadingSections.every((x) => x.ready || x.failed)) firstLoadDoneRef.current = true;
 
   // Badge per opportunity category — same destinations the
   // old category rows below already used, so "See issues" behaves identically either way.
@@ -981,6 +1003,12 @@ const DashboardContent = () => {
             </div>
           </div>
 
+          <DashboardLoadingStatus
+            sections={loadingSections}
+            isUpdate={firstLoadDoneRef.current}
+            rangeLabel={selectedPeriod}
+          />
+
           {/* Verdict Banner — one-sentence takeaway, driven by real ACoS + Account Health status */}
           <div className='mb-[22px]'>
             {verdictDataReady ? (
@@ -1031,7 +1059,9 @@ const DashboardContent = () => {
                 )}
               </VerdictBanner>
             ) : (
-              <div className='h-[92px] rounded-[14px] animate-pulse' style={{ background: COLORS.surface }} />
+              <div className='h-[92px] rounded-[14px] flex items-center px-5' style={{ background: COLORS.surface }} aria-busy='true'>
+                <span className='text-sm animate-pulse' style={{ color: COLORS.textMuted }}>Working out today&apos;s verdict…</span>
+              </div>
             )}
           </div>
 

@@ -20,7 +20,7 @@ async function getProductWiseFBAData(userId, country, region) {
 // Lost inventory subtracts units Amazon already reimbursed; damaged/disposed read the
 // ledger detail report. Both moved to item collections behind these services (ddfe038).
 const { getFBAReimbursementsData } = require('../Finance/FBAReimbursementsService.js');
-const { getLedgerDetailViewData } = require('../Finance/LedgerDetailViewService.js');
+const { getLedgerDetailRowsByReason } = require('../Finance/LedgerDetailViewService.js');
 const EconomicsMetrics = require('../../models/MCP/EconomicsMetricsModel.js');
 const AsinWiseSalesForBigAccounts = require('../../models/MCP/AsinWiseSalesForBigAccountsModel.js');
 const { calculateFees } = require('./ActualFeesCalculations.js');
@@ -620,6 +620,9 @@ const calculateLostInventoryReimbursement = async (userId, country, region) => {
  * Damaged inventory reason codes as per Refunds system specification
  */
 const DAMAGED_REASON_CODES = ['6', '7', 'E', 'H', 'K', 'U'];
+// Every ledger reason the damaged (above) and disposed ('D') checks read. Both ask for the same
+// list so they share one read.
+const LEDGER_REIMBURSEMENT_REASONS = [...DAMAGED_REASON_CODES, 'D'];
 
 /**
  * Calculate damaged inventory reimbursement amounts
@@ -641,13 +644,16 @@ const calculateDamagedInventoryReimbursement = async (userId, country, region) =
         // 1. Get ledger detail data for damaged inventory
         // Newest batch from the item collection, shaped like the legacy document — see
         // Services/Finance/LedgerDetailViewService.js.
-        const ledgerDetailData = await getLedgerDetailViewData(userId, country, region);
+        // Only the rows with a reason either check uses, read once for both checks (see
+        // getLedgerDetailRowsByReason). The filters below still apply unchanged.
+        const ledgerDetail = await getLedgerDetailRowsByReason(userId, country, region, LEDGER_REIMBURSEMENT_REASONS);
 
-        // Fallback to ledger summary if detail not available
-        if (!ledgerDetailData || !ledgerDetailData.data || ledgerDetailData.data.length === 0) {
+        // Fallback to ledger summary only when the account has no ledger detail report at all.
+        if (!ledgerDetail.hasBatch) {
             logger.info(`[Damaged Inventory] No ledger detail data found, falling back to ledger summary for userId: ${userId}`);
             return await calculateDamagedInventoryFromSummary(userId, country, region);
         }
+        const ledgerDetailData = { data: ledgerDetail.rows };
 
         // 2. Get seller product data to get prices
         const sellerData = await loadSellerPricing(userId);
@@ -978,13 +984,16 @@ const calculateDisposedInventoryReimbursement = async (userId, country, region) 
         // 1. Get ledger detail data for disposed inventory
         // Newest batch from the item collection, shaped like the legacy document — see
         // Services/Finance/LedgerDetailViewService.js.
-        const ledgerDetailData = await getLedgerDetailViewData(userId, country, region);
+        // Only the rows with a reason either check uses, read once for both checks (see
+        // getLedgerDetailRowsByReason). The filters below still apply unchanged.
+        const ledgerDetail = await getLedgerDetailRowsByReason(userId, country, region, LEDGER_REIMBURSEMENT_REASONS);
 
-        // Fallback to ledger summary if detail not available
-        if (!ledgerDetailData || !ledgerDetailData.data || ledgerDetailData.data.length === 0) {
+        // Fallback to ledger summary only when the account has no ledger detail report at all.
+        if (!ledgerDetail.hasBatch) {
             logger.info(`[Disposed Inventory] No ledger detail data found, falling back to ledger summary for userId: ${userId}`);
             return await calculateDisposedInventoryFromSummary(userId, country, region);
         }
+        const ledgerDetailData = { data: ledgerDetail.rows };
 
         // 2. Get seller product data to get prices
         const sellerData = await loadSellerPricing(userId);
