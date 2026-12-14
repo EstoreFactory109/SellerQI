@@ -22,9 +22,9 @@ const validateUpdatePhone = [
             if (!cleaned.startsWith('+')) {
                 throw new Error('Country code is required');
             }
-            // 10 digits minimum (a bare local number), 15 max (E.164 with country code)
-            if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-                throw new Error('Phone number must be between 10 and 15 digits');
+            // 7 digits minimum in all (country code + number: small territories such as Tonga have 5-digit numbers), 15 max (E.164)
+            if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+                throw new Error('Phone number must be between 7 and 15 digits');
             }
             return true;
         })
