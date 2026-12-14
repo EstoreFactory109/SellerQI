@@ -269,7 +269,15 @@ app.use('/api/review',reviewRoute)
 // Amazon's return address (registered with Amazon): the backend saves the approval, then redirects to the next screen.
 app.get('/auth/callback',require('../controllers/user-auth/AmazonConnectController.js').amazonCallback)
 
-app.use(express.static(path.join(_dirname,'/client/dist')))
+// The dashboard's built files. Those under /assets/ carry a content hash in their name (Vite), so the browser keeps
+// them for a year and never downloads the 5 MB bundle again until a deploy changes its name. Everything else
+// (index.html, which names the current bundle) is checked with the server on every visit.
+const DASHBOARD_ASSET_CACHE = 'public, max-age=31536000, immutable'
+app.use(express.static(path.join(_dirname,'/client/dist'), {
+    setHeaders: (res, filePath) => {
+        res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(filePath) ? DASHBOARD_ASSET_CACHE : 'no-cache')
+    }
+}))
  
 app.get('*',(req,res,next)=>{
     // Skip API routes - they should be handled by their respective routers
@@ -292,6 +300,7 @@ app.get('*',(req,res,next)=>{
         });
     }
     
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(indexPath, (err) => {
         if (err) {
             logger.error('Error serving index.html:', {
