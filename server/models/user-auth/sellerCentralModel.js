@@ -139,6 +139,12 @@ const sellerCentral=new mongoose.Schema({
     type: String,
     required: false,
   },
+  // Which SP-API credential set made spiRefreshToken (Services/Sp_API/config.js). Missing means old.
+  spApiCredentials: {
+    type: String,
+    enum: ['old', 'new'],
+    required: false,
+  },
   adsRefreshToken:{
     type: String,
     required: false,  

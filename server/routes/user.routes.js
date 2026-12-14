@@ -1,9 +1,9 @@
 const express=require('express');
 const router=express.Router();
-const {registerUser,registerAgencyClient,verifyUser,loginUser,profileUser,logoutUser,refreshAccessToken,updateProfilePic,updateDetails,updateUserPhone,switchAccount,setPreferredMarketplace,verifyEmailForPasswordReset,resetPassword,TrackIP,getIPTracking, googleLoginUser,googleRegisterUser, updateSubscriptionPlan, activateFreeTrial, checkTrialStatus, getAdminProfile, updateAdminProfile, updateAdminProfilePic, updateAdminPassword, getAdminClients, removeAdminClient, switchToClient, completeAgencySignup, getAdminBillingInfo, resendOtp, superAdminUpdateUserPassword, checkFirstAnalysisStatus}=require('../controllers/user-auth/UserController.js')
+const {registerUser,registerAgencyClient,verifyUser,loginUser,profileUser,logoutUser,refreshAccessToken,updateProfilePic,updateDetails,updateUserPhone,switchAccount,setPreferredMarketplace,verifyEmailForPasswordReset,resetPassword,TrackIP,getIPTracking, googleLoginUser,googleRegisterUser, updateSubscriptionPlan, activateFreeTrial, checkTrialStatus, getAdminProfile, updateAdminProfile, updateAdminProfilePic, updateAdminPassword, getAdminClients, removeAdminClient, switchToClient, completeAgencySignup, getAdminBillingInfo, resendOtp, updateUserPassword, superAdminUpdateUserPassword, checkFirstAnalysisStatus}=require('../controllers/user-auth/UserController.js')
 const registerValidate=require('../middlewares/validator/registerValidate.js')
 const validateLogin =require('../middlewares/validator/LoginValidate.js');
-const { validatePasswordResetEmail, validateResetPasswordCode, validateNewPassword } = require('../middlewares/validator/passwordResetValidate.js');
+const { validatePasswordResetEmail, validateResetPasswordCode, validateNewPassword, validateChangePassword } = require('../middlewares/validator/passwordResetValidate.js');
 const { validateOtpResend } = require('../middlewares/validator/otpValidate.js');
 const { validateUpdateDetails } = require('../middlewares/validator/updateDetailsValidate.js');
 const { validateUpdatePhone } = require('../middlewares/validator/updatePhoneValidate.js');
@@ -31,23 +31,27 @@ const {
 
 
 // Rate limiting applied to authentication endpoints
+// The sign-up for both the eStore Factory pages and the React app.
 router.post('/register', registerRateLimiter, registerValidate, registerUser);
 // One session per browser: a seller login may replace a seller/agency session,
 // but not stack on top of an admin or ESF one (see middlewares/Auth/singleSession.js).
 const sellerLoginOnly = refuseIfOtherSession('user', 'agency');
 router.get('/session', getActiveSession);
-router.post('/login', authRateLimiter, validateLogin, sellerLoginOnly, loginUser);
+// The one sign-in page for everyone (sellers, agencies, the admin, eStore Factory staff): a new sign-in replaces whatever
+// session the browser held (Services/User/sessionCookies.js), so no refuseIfOtherSession here.
+router.post('/login', authRateLimiter, validateLogin, loginUser);
 router.post('/verify-user', authRateLimiter, sellerLoginOnly, verifyUser);
 router.get('/profile', auth, profileUser);
 router.post('/refresh-token', refreshAccessToken); // No auth middleware - uses refresh token from cookie
-router.get('/logout', auth, logoutUser);
+router.get('/logout', logoutUser);
 // Callers are split between GET and POST (TopNav, useAuth and the agency layout
 // POST; the nav sections and onboarding pages GET). The POSTs were silently
 // 404ing, so those logouts never reached the server to revoke the session.
-router.post('/logout', auth, logoutUser);
+router.post('/logout', logoutUser);
 router.put('/updateProfilePic', auth, ownerOnly, upload.single('avatar'), updateProfilePic);
 router.put('/updateDetails', auth, ownerOnly, validateUpdateDetails, updateDetails);
 router.put('/update-phone', auth, ownerOnly, validateUpdatePhone, updateUserPhone); // phone-collection modal
+router.put('/update-password', auth, ownerOnly, passwordResetRateLimiter, validateChangePassword, updateUserPassword); // eStore Factory profile page
 router.post('/switch-account', auth, switchAccount);
 router.put('/preferences/marketplace', auth, setPreferredMarketplace); // per-page marketplace switcher
 router.post('/verify-email-for-password-reset', passwordResetRateLimiter, validatePasswordResetEmail, verifyEmailForPasswordReset);
@@ -61,7 +65,7 @@ router.get('/check-trial-status', auth, checkTrialStatus); // New route for chec
 router.get('/check-first-analysis-status', auth, checkFirstAnalysisStatus); // Route to check if first analysis is complete
 
 
-router.post('/google-login', authRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleLoginUser);
+router.post('/google-login', authRateLimiter, validateGoogleIdToken, googleLoginUser);
 router.post('/google-register', registerRateLimiter, validateGoogleIdToken, sellerLoginOnly, googleRegisterUser);
 router.post('/register-agency-client', auth, validateAgencyClientRegistration, registerAgencyClient);
 

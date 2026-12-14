@@ -23,6 +23,7 @@ const adsProfileSchema = new mongoose.Schema({
     name: String,
     type: String,            // seller | vendor | agency
     sellerId: String,        // the Selling Partner ID the profile belongs to (Amazon's accountInfo.id)
+    timezone: String,        // the profile's timezone (BidBison schedules bids in it)
 }, { _id: false });
 
 const regionGrantSchema = new mongoose.Schema({
@@ -31,6 +32,8 @@ const regionGrantSchema = new mongoose.Schema({
     sellingPartnerId: { type: String, default: null },
     // Never returned by accident: every reader opts in with select('+…').
     spiRefreshToken: { type: String, default: null, select: false },
+    // Which SP-API credential set made spiRefreshToken (Services/Sp_API/config.js). Missing means old.
+    spApiCredentials: { type: String, enum: ['old', 'new'] },
     adsRefreshToken: { type: String, default: null, select: false },
     // Marketplaces Amazon reported for this authorisation (supported + participating only).
     participations: { type: [participationSchema], default: [] },

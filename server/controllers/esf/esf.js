@@ -26,6 +26,7 @@ const {
 } = require('../../utils/Tokens.js');
 const { hashPassword, verifyPassword } = require('../../utils/HashPassword.js');
 const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
+const { endAllSessions } = require('../../Services/User/sessionCookies.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
@@ -172,19 +173,8 @@ const esfLogin = asyncHandler(async (req, res) => {
  * browser signed in to that client's account after the staff member left.
  */
 const esfLogout = asyncHandler(async (req, res) => {
-    const options = getHttpsCookieOptions();
-    const clientRefreshToken = req.cookies?.IBEXRefreshToken;
-    if (clientRefreshToken) {
-        await revokeRefreshToken(clientRefreshToken);
-    }
-
-    return res
-        .status(200)
-        .clearCookie('ESFToken', options)
-        .clearCookie('IBEXAccessToken', options)
-        .clearCookie('IBEXRefreshToken', options)
-        .clearCookie('IBEXLocationToken', options)
-        .json(new ApiResponse(200, '', 'Logged out successfully'));
+    await endAllSessions(req, res);
+    return res.status(200).json(new ApiResponse(200, '', 'Logged out successfully'));
 });
 
 /** GET /app/esf/me — session check used by the route guard. */

@@ -46,6 +46,8 @@ const SECONDARY_PRIORITY = 5;
 const isEnabledFor = (user) => {
     if (!user) return false;
     if (user.isAgencyClient || user.isEsfClient || user.agencyId) return false;
+    // People who signed up on the eStore Factory pages always use this flow (those pages only speak it).
+    if (user.sfUserId && require('../../config/estorefactory.js').estorefactory().enabled) return true;
     if (String(process.env.MULTI_MARKETPLACE_ONBOARDING_ENABLED || '').toLowerCase() !== 'false') return true;
     const allow = String(process.env.MULTI_MARKETPLACE_ONBOARDING_USERS || '')
         .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
@@ -102,11 +104,11 @@ const normalisePlanned = (countries, primaryCountry) => {
  * The seller came back from Seller Central with an authorisation for `region`.
  * @returns the marketplaces to offer: what Amazon reported, or the whole region when that failed
  */
-const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId, primaryCountry, plannedCountries = [] }) => {
+const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId, primaryCountry, plannedCountries = [], redirectUri }) => {
     if (!isRegion(region)) throw new ApiError(400, 'Unknown region');
     if (!authCode) throw new ApiError(400, 'Authorization code is required');
 
-    const tokens = await generateRefreshToken(authCode, region);
+    const tokens = await generateRefreshToken(authCode, region, redirectUri);
 
     let participations = [];
     let discoveryFailed = false;
@@ -124,6 +126,8 @@ const connectSellerCentral = async ({ userId, region, authCode, sellingPartnerId
     const update = {
         sellingPartnerId: sellingPartnerId || null,
         spiRefreshToken: tokens.refreshToken,
+        // The credential set that made the token, copied with it onto each confirmed marketplace.
+        spApiCredentials: tokens.credentialSet,
         participations,
         discoveryFailed,
     };
@@ -163,6 +167,7 @@ const confirmMarketplaces = async ({ userId, region, countries }) => {
         for (const country of wanted) {
             await upsertMarketplace(seller._id, country, region, {
                 spiRefreshToken: grant.spiRefreshToken,
+                spApiCredentials: grant.spApiCredentials === 'new' ? 'new' : 'old',
                 ...(grant.sellingPartnerId ? { selling_partner_id: grant.sellingPartnerId } : {}),
             });
         }
@@ -197,11 +202,11 @@ const proposeProfileMapping = (countries, profiles, sellingPartnerId = null) => 
     return { country, profileId: pick ? pick.profileId : null, candidates };
 });
 
-const connectAds = async ({ userId, region, authCode }) => {
+const connectAds = async ({ userId, region, authCode, redirectUri }) => {
     if (!isRegion(region)) throw new ApiError(400, 'Unknown region');
     if (!authCode) throw new ApiError(400, 'Authorization code is required');
 
-    const { refreshToken } = await generateAdsRefreshToken(authCode, region);
+    const { refreshToken } = await generateAdsRefreshToken(authCode, region, redirectUri);
     const accessToken = await generateAdsAccessToken(refreshToken);
     const raw = await getProfileById(accessToken, region);
     const adsProfiles = (Array.isArray(raw) ? raw : []).map((p) => ({
@@ -211,6 +216,7 @@ const connectAds = async ({ userId, region, authCode }) => {
         name: p.accountInfo?.name || null,
         type: p.accountInfo?.type || null,
         sellerId: p.accountInfo?.id ? String(p.accountInfo.id) : null,
+        timezone: p.timezone || null,
     }));
 
     await RegionGrant.updateOne(
@@ -355,4 +361,7 @@ module.exports = {
     proposeProfileMapping,
     PRIMARY_PRIORITY,
     SECONDARY_PRIORITY,
+    ensureSellerDoc,
+    upsertMarketplace,
+    isDuplicateSellerId,
 };

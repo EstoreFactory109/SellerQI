@@ -213,18 +213,19 @@ async function main() {
       ? new mongoose.Types.ObjectId(userIdRaw)
       : userIdRaw;
 
-  const clientId = process.env.SPAPI_CLIENT_ID;
-  const clientSecret = process.env.SPAPI_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    throw new Error('Missing SPAPI_CLIENT_ID or SPAPI_CLIENT_SECRET in .env');
-  }
-
   await mongoose.connect(MONGODB_URI);
   let refreshToken;
+  let clientId;
+  let clientSecret;
   try {
     refreshToken = await getUserSpApiRefreshToken({ userId, country, region: regionModel });
+    // The token's own credential set (old or new): a token only works with the credentials that made it.
+    ({ clientId, clientSecret } = await require('../Services/Sp_API/credentialSets.js').credentialsForToken(userId, refreshToken));
   } finally {
     await mongoose.connection.close();
+  }
+  if (!clientId || !clientSecret) {
+    throw new Error('Missing SP-API credentials (SPAPI_CLIENT_ID / SPAPI_CLIENT_SECRET, or SPAPI_NEW_* for new connections) in .env');
   }
 
   const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);

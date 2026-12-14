@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const https = require('https');
 const logger = require('../../utils/Logger.js');
+const { credentialsForToken } = require('./credentialSets.js');
 
 const AsinRelationship = require('../../models/finance/AsinRelationshipModel.js');
 const { getAccessToken, resolveMarketplaceAndRegion } = require('./Expences.js');
@@ -178,10 +179,13 @@ async function syncAsinRelationships({
   asins,                     // Array of ASIN strings to check
   accessToken,
   refreshToken,
-  clientId = process.env.SPAPI_CLIENT_ID,
-  clientSecret = process.env.SPAPI_CLIENT_SECRET,
+  clientId = null,
+  clientSecret = null,
   refreshAfterDays = 7,      // Re-fetch relationships older than this
 }) {
+  // No credentials passed: the token's own set (Services/Sp_API/credentialSets.js). A token only works with the
+  // credentials that created it.
+  if (!clientId || !clientSecret) ({ clientId, clientSecret } = await credentialsForToken(userId, refreshToken));
   if (!asins || asins.length === 0) return { fetched: 0, skipped: 0, errors: 0 };
 
   const userObjectId = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;

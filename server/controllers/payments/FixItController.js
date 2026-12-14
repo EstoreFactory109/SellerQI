@@ -9,6 +9,9 @@
  *   POST /app/stripe/fix-it/subscriptions/:id/portal    → { url } of Stripe's portal (update card)
  *   POST /app/stripe/fix-it/esf-access                  → the buyer has shared Seller Central access with ESF
  * The rules live in Services/Stripe/FixItCheckoutService.js and FixItSubscriptionService.js.
+ *
+ * eStore Factory people (User.sfUserId) use the same Checkout, on their one eStore Factory Stripe
+ * customer; their payments also go into the eStore Factory ledger (Services/Billing/InvoiceLedger.js).
  */
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const { ApiError } = require('../../utils/ApiError.js');
@@ -31,9 +34,8 @@ const fail = (res, error, fallback) => {
 const createFixItCheckout = asyncHandler(async (req, res) => {
     try {
         const { packageId, openTasks, monthlyRecoverable, atStakeCurrency } = req.body || {};
-        const data = await FixItCheckoutService.createFixItCheckout(req.userId, {
-            packageId, openTasks, monthlyRecoverable, atStakeCurrency, country: req.country || null, region: req.region || null,
-        });
+        const input = { packageId, openTasks, monthlyRecoverable, atStakeCurrency, country: req.country || null, region: req.region || null };
+        const data = await FixItCheckoutService.createFixItCheckout(req.userId, input);
         return res.status(200).json(new ApiResponse(200, data, 'Checkout session created'));
     } catch (error) {
         return fail(res, error, 'Could not start checkout. Please try again.');
@@ -63,8 +65,11 @@ const getFixItAvailability = handle(async (req) => {
     return { country, region, packages: await availabilityFor(req.userId, country, region) };
 }, 'Could not load the Fix it packages');
 const getFixItSubscriptions = handle((req) => FixItSubscriptionService.listForUser(req.userId), 'Could not load your Fix it subscriptions');
-const cancelFixItSubscription = handle((req) => FixItSubscriptionService.cancel(req.userId, req.params.id), 'Could not cancel your Fix it subscription. Please try again.');
-const resumeFixItSubscription = handle((req) => FixItSubscriptionService.resume(req.userId, req.params.id), 'Could not resume your Fix it subscription. Please try again.');
+const setCancel = (value) => async (req) => {
+    return value ? FixItSubscriptionService.cancel(req.userId, req.params.id) : FixItSubscriptionService.resume(req.userId, req.params.id);
+};
+const cancelFixItSubscription = handle(setCancel(true), 'Could not cancel your Fix it subscription. Please try again.');
+const resumeFixItSubscription = handle(setCancel(false), 'Could not resume your Fix it subscription. Please try again.');
 const markEsfAccessShared = handle((req) => FixItEsfAccess.markShared(req.userId), 'Could not save that. Please try again.');
 const fixItBillingPortal = handle(async (req) => ({ url: await FixItSubscriptionService.portalUrl(req.userId, req.params.id) }), 'Could not open billing');
 

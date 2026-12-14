@@ -1445,8 +1445,7 @@ class Integration {
                     regionModel: Region,
                     refreshToken: RefreshToken,
                     accessToken: AccessToken,
-                    clientId: process.env.SPAPI_CLIENT_ID,
-                    clientSecret: process.env.SPAPI_CLIENT_SECRET,
+                    // No clientId/clientSecret: the refresh token's own credential set is used.
                 });
                 apiData.financeSync = { success: true, data: financeSyncResult, error: null };
                 // Backward-compat keys: legacy consumers expecting `expenseReport`
@@ -3243,8 +3242,7 @@ class Integration {
                         regionModel: Region,
                         refreshToken: RefreshToken,
                         accessToken: AccessToken,
-                        clientId: process.env.SPAPI_CLIENT_ID,
-                        clientSecret: process.env.SPAPI_CLIENT_SECRET,
+                        // No clientId/clientSecret: the refresh token's own credential set is used.
                     });
                     logger.info('[Integration:Batch3And4Phase] Finance Sync completed successfully', {
                         userId,

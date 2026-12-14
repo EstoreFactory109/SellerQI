@@ -32,6 +32,7 @@ const {
 // Import middleware
 const auth = require('../middlewares/Auth/auth');
 const { getLocationOptional } = require('../middlewares/Auth/getLocation.js');
+const { selfServeClosed, selfServeClosedUnlessEsf } = require('../middlewares/Auth/selfServeClosed.js');
 const { validateCheckoutSession } = require('../middlewares/validator/paymentValidate.js');
 
 // Webhook routes (no auth required, Stripe handles verification via signature)
@@ -46,7 +47,7 @@ router.get('/webhook/test', (req, res, next) => {
 }, testWebhook);
 
 // Subscription management routes (auth required)
-router.post('/create-checkout-session', auth, validateCheckoutSession, createCheckoutSession);
+router.post('/create-checkout-session', auth, selfServeClosed('purchase'), validateCheckoutSession, createCheckoutSession);
 router.get('/payment-success', auth, handlePaymentSuccess);
 router.get('/subscription', auth, getSubscription);
 router.post('/cancel-subscription', auth, cancelSubscription);
@@ -57,7 +58,7 @@ router.get('/invoice-download', auth, getInvoiceDownloadUrl);
 // "Fix it" packages (Tasks page): one-time payments, separate from the subscription above.
 // The marketplace the seller is looking at is whose tasks the team works on, and each package
 // is sold per marketplace.
-router.post('/fix-it/checkout', auth, getLocationOptional, createFixItCheckout);
+router.post('/fix-it/checkout', auth, selfServeClosedUnlessEsf('purchase'), getLocationOptional, createFixItCheckout);
 router.get('/fix-it/availability', auth, getLocationOptional, getFixItAvailability);
 router.get('/fix-it/confirm', auth, confirmFixItPurchase);
 router.get('/fix-it/subscriptions', auth, getFixItSubscriptions);

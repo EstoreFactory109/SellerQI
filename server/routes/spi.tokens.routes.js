@@ -1,12 +1,13 @@
 const {
-  generateSPAPITokens,
   SaveAllDetails,
-  generateAmazonAdsTokens,
-  generateAdsTokensForClient,
   saveDetailsOfOtherAccounts,
   deleteAmazonAdsRefreshToken,
   deleteAllSellerRefreshTokens
 } = require('../controllers/user-auth/TokenControllers');
+const {
+  createConnectLink,
+  createClientConnectLink,
+} = require('../controllers/user-auth/AmazonConnectController.js');
 const {
   getSellerAccountsForUser,
   setTaxReclaim,
@@ -25,10 +26,11 @@ const router=express.Router();
 // Every route here can add, change or remove a connected marketplace.
 router.use(invalidateMarketplaceAccessAfter);
 
-router.post('/generateSPAPITokens', auth, getLocation, generateSPAPITokens);
+// Amazon consent links for the "connect accounts" screen. Amazon returns to GET /auth/callback, which saves the
+// approval (controllers/user-auth/AmazonConnectController.js).
+router.post('/connect-link', auth, getLocation, createConnectLink);
+router.post('/connect-link-for-client', agencyAuth, createClientConnectLink);
 router.post('/SaveAllDetails', auth, SaveAllDetails);
-router.post('/generateAdsTokens', auth, getLocation, generateAmazonAdsTokens);
-router.post('/generateAdsTokensForClient', agencyAuth, generateAdsTokensForClient);
 router.post('/saveDetailsOfOtherAccounts', auth, getLocation, saveDetailsOfOtherAccounts);
 
 // Fresh seller accounts for Account Integrations page (no cached dashboard data)

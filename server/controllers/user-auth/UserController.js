@@ -5,7 +5,11 @@ const asyncHandler = require('../../utils/AsyncHandler.js');
 const { createAccessToken, createRefreshToken, createLocationToken, refreshAccess, revokeRefreshToken } = require('../../utils/Tokens.js');
 const { verifyPassword, hashPassword } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
-const { generateOTP } = require('../../utils/OTPGenerator.js');
+const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
+const { newSignupNonce, setSignupCookie, clearSignupCookie, isSignupBrowser } = require('../../Services/User/SignupBrowser.js');
+const { setPlatformCookie, clearPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
+const { clearSessionCookies, endAllSessions, sellerKindFor, isPortalAccount, issuePortalSession } = require('../../Services/User/sessionCookies.js');
+const { estorefactory } = require('../../config/estorefactory.js');
 const { sendEmail } = require('../../Services/Email/SendOtp.js');
 const UserModel = require('../../models/user-auth/userModel.js');
 const SellerCentralModel = require('../../models/user-auth/sellerCentralModel.js');
@@ -59,12 +63,14 @@ const notifyAdminOfRegistration = async (user, context) => {
     }
 };
 
+// Sign-up, for the React app and the eStore Factory pages. The plan fields are the React sign-up's; without them (the eStore
+// Factory pages send none) the account is the free PRO plan. The code is emailed, stored hashed, valid 10 minutes.
 const registerUser = asyncHandler(async (req, res) => {
-    const { firstname, lastname, phone, email, password, allTermsAndConditionsAgreed, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, intendedPackage, agencyName } = req.body;
-    // console.log(firstname)
+    const { firstname, lastname, phone, email, password, allTermsAndConditionsAgreed, isInTrialPeriod = false, trialEndsDate, intendedPackage, agencyName } = req.body;
+    const packageType = req.body.packageType || 'PRO';
+    const subscriptionStatus = req.body.subscriptionStatus || 'active';
 
-    // Validate required fields - trialEndsDate is only required for trial users
-    if (!firstname || !lastname || !phone || !email || !password || !packageType || (isInTrialPeriod == null) || !subscriptionStatus) {
+    if (!firstname || !lastname || !phone || !email || !password) {
         logger.error(new ApiError(400, "Details and credentials are missing"));
         return res.status(400).json(new ApiResponse(400, "", "Details and credentials are missing"));
     }
@@ -81,71 +87,64 @@ const registerUser = asyncHandler(async (req, res) => {
         return res.status(400).json(new ApiResponse(400, "", "Trial end date is required for trial users"));
     }
 
-    if (typeof allTermsAndConditionsAgreed !== 'boolean' || allTermsAndConditionsAgreed !== true) {
+    if (allTermsAndConditionsAgreed !== true) {
         logger.error(new ApiError(400, "Terms and conditions agreement is required"));
         return res.status(400).json(new ApiResponse(400, "", "You must agree to the Terms of Use and Privacy Policy"));
     }
 
-    // Check if user already exists
-    const checkUserIfExists = await getUserByEmail(email);
-     if (checkUserIfExists) {
-         logger.error(new ApiError(409, "User already exists"));
-         return res.status(409).json(new ApiResponse(409, "", "User already exists"));
-    }
     if (await isMemberEmail(email)) {
         return res.status(409).json(new ApiResponse(409, "", MEMBER_EMAIL_MESSAGE));
     }
 
-    let otp = generateOTP();
-
-    if (!otp) {
-        logger.error(new ApiError(500, "Internal server error in generating OTP"));
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in generating OTP"));
+    // An earlier sign-up that never entered its code is replaced (new details, new code) instead of blocking the address for good.
+    const existing = await getUserByEmail(email);
+    if (existing && existing.isVerified !== false) {
+        logger.error(new ApiError(409, "User already exists"));
+        return res.status(409).json(new ApiResponse(409, "", "User already exists"));
+    }
+    if (existing && existing.email !== email) {
+        // The address is a secondary address of another account.
+        return res.status(409).json(new ApiResponse(409, "", "User already exists"));
     }
 
-     let emailSent = await sendEmail(email, firstname, otp);
-  
-      if (!emailSent) {
-          logger.error(new ApiError(500, "Internal server error in sending email"));
-          return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
-      }
+    const { otp, fields: codeFields } = newOtp();
+    // This browser made the sign-up: the password below is kept only if the code is entered here (Services/User/SignupBrowser.js).
+    const signup = newSignupNonce();
+    const otpFields = { ...codeFields, signupNonceHash: signup.hash };
 
-   /* let smsSent = await sendVerificationCode(otp, phone);
-
-    if (!smsSent) {
-        logger.error(new ApiError(500, "Internal server error in sending SMS"));
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending SMS"));
-    }   */
-
-    // Create user with proper package settings
-    // PRO-Trial: isInTrialPeriod=true, subscriptionStatus=active, trialEndsDate set
-    // PRO: isInTrialPeriod=false, subscriptionStatus=inactive (needs payment)
-    // AGENCY: includes agencyName
-    let data = await createUser(
-        firstname, 
-        lastname, 
-        phone, 
-        phone, 
-        email, 
-        password, 
-        otp, 
-        allTermsAndConditionsAgreed, 
-        packageType,           // PRO for both PRO-Trial and PRO, AGENCY for agencies
-        isInTrialPeriod,       // true for PRO-Trial, false for PRO
-        subscriptionStatus,    // active for PRO-Trial, inactive for PRO (pending payment)
-        trialEndsDate,         // Date for PRO-Trial, null for PRO
-        agencyName             // Required for AGENCY, null for others
-    );
+    let data;
+    if (existing) {
+        existing.firstName = firstname;
+        existing.lastName = lastname;
+        existing.phone = phone;
+        existing.whatsapp = phone;
+        existing.password = await hashPassword(password);
+        existing.allTermsAndConditionsAgreed = true;
+        Object.assign(existing, otpFields);
+        data = await existing.save().catch((error) => { logger.error(`Error in re-registering user: ${error}`); return false; });
+    } else {
+        data = await createUser({
+            firstname, lastname, phone, whatsapp: phone, email, password, otpFields,
+            allTermsAndConditionsAgreed, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, agencyName,
+        });
+    }
 
     if (!data) {
         logger.error(new ApiError(500, "Internal server error in registering user"));
         return res.status(500).json(new ApiResponse(500, "", "Internal server error in registering user"));
     }
 
+    const emailSent = await sendEmail(email, firstname, otp);
+    if (!emailSent) {
+        logger.error(new ApiError(500, "Internal server error in sending email"));
+        return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
+    }
+
     logger.info(`User registered: ${email}, package: ${packageType}, isInTrialPeriod: ${isInTrialPeriod}, intendedPackage: ${intendedPackage || 'not specified'}`);
 
+    setSignupCookie(res, signup.nonce);
     res.status(201)
-        .json(new ApiResponse(201, { 
+        .json(new ApiResponse(201, {
             email: email,
             packageType: packageType,
             isInTrialPeriod: isInTrialPeriod,
@@ -233,20 +232,34 @@ const verifyUser = asyncHandler(async (req, res) => {
 
     const { email, otp } = req.body;
 
-    console.log("email: ", email);
-    console.log("otp: ", otp);
-
     if (!email || !otp) {
         logger.error(new ApiError(400, "Email or OTP is missing"));
         return res.status(400).json(new ApiError(400, "Email or OTP is missing"));
     }
 
-    const verifyUser = await verify(email, otp);
+    const result = await verify(email, otp);
 
-    if (!verifyUser) {
-        logger.error(new ApiError(400, "Invalid OTP"));
-        return res.status(400).json(new ApiError(400, "Invalid OTP"));
+    if (!result.ok) {
+        logger.error(new ApiError(400, `OTP check failed (${result.reason}) for ${email}`));
+        return res.status(400).json(new ApiError(400, OTP_MESSAGES[result.reason] || OTP_MESSAGES.invalid));
     }
+    const verifyUser = result.user;
+
+    // The code proves the email; the password chosen at sign-up is trusted only in the browser that signed up.
+    // Entered anywhere else (e.g. after someone else re-registered this address), the password is replaced by an
+    // unusable one and the person sets their own with "Forgot password".
+    let passwordResetRequired = false;
+    const signupRecord = await UserModel.findById(verifyUser._id).select('+signupNonceHash password');
+    if (signupRecord?.signupNonceHash) {
+        if (!isSignupBrowser(req, signupRecord.signupNonceHash) && signupRecord.password) {
+            signupRecord.password = await hashPassword(require('crypto').randomBytes(32).toString('hex'));
+            passwordResetRequired = true;
+            logger.warn(`Sign-up code for ${verifyUser.email} entered in another browser: password cleared`);
+        }
+        signupRecord.signupNonceHash = null;
+        await signupRecord.save();
+    }
+    clearSignupCookie(res);
 
     const AccessToken = await createAccessToken(verifyUser.id);
     const RefreshToken = await createRefreshToken(verifyUser.id);
@@ -284,13 +297,18 @@ const verifyUser = asyncHandler(async (req, res) => {
         packageType: verifyUser.packageType,
         isInTrialPeriod: verifyUser.isInTrialPeriod,
         subscriptionStatus: verifyUser.subscriptionStatus,
-        trialEndsDate: verifyUser.trialEndsDate
+        trialEndsDate: verifyUser.trialEndsDate,
+        ...(passwordResetRequired ? { passwordResetRequired: true } : {}),
     };
+
+    await setPlatformCookie(res, verifyUser);
 
     res.status(200)
         .cookie("IBEXAccessToken", AccessToken, options)
         .cookie("IBEXRefreshToken", RefreshToken, options)
-        .json(new ApiResponse(200, responseData, "User verified successfully"))
+        .json(new ApiResponse(200, responseData, passwordResetRequired
+            ? 'Email verified. For your security, please set a password with "Forgot password" before you next sign in.'
+            : "User verified successfully"))
 
 
 })
@@ -303,9 +321,6 @@ const profileUser = asyncHandler(async (req, res) => {
     const userId = req.userId;
     const isSuperAdminSession = req.isSuperAdminSession || false;
     
-    console.log('=== PROFILE ENDPOINT CALLED ===');
-    console.log('userId:', userId);
-    console.log('isSuperAdminSession:', isSuperAdminSession);
 
     if (!userId) {
         logger.error(new ApiError(400, "User id is missing"));
@@ -313,7 +328,6 @@ const profileUser = asyncHandler(async (req, res) => {
     }
 
     const userProfile = await getUserById(userId);
-    console.log('userProfile from getUserById:', JSON.stringify(userProfile, null, 2));
 
     if (!userProfile) {
         logger.error(new ApiError(404, "User not found"));
@@ -336,6 +350,25 @@ const profileUser = asyncHandler(async (req, res) => {
 
 
 
+
+/**
+ * The end of a sign-in by the super admin or by eStore Factory staff: their portal session (SuperAdminToken or ESFToken,
+ * Services/User/sessionCookies.js) and `kind`, which tells the sign-in page where they go (admin page or the portal).
+ */
+const signInToPortal = async (res, user, message) => {
+    const kind = await issuePortalSession(res, user);
+    if (!kind) {
+        logger.error(new ApiError(500, "Internal server error in creating tokens"));
+        return res.status(500).json(new ApiResponse(500, "", "Internal server error in creating tokens"));
+    }
+    return res.status(200).json(new ApiResponse(200, {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        accessType: user.accessType,
+        kind,
+    }, message));
+};
 
 const loginUser = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
@@ -372,6 +405,13 @@ const loginUser = asyncHandler(async (req, res) => {
     // must be answered before verifyPassword, not after.
     const GOOGLE_ONLY_MESSAGE = "This account uses Google Sign-In. Please continue with Google.";
     if (!checkUserIfExists.password) {
+        // eStore Factory staff who joined by invitation sign in with an emailed link instead.
+        // Same answer as a wrong password, so the endpoint never tells a stranger which addresses are staff.
+        // The sign-in page always offers "Email me a sign-in link" for them.
+        if (checkUserIfExists.accessType === 'esfUser') {
+            logger.info(`Password login attempted on a password-less staff account: ${checkUserIfExists.email}`);
+            return res.status(401).json(new ApiResponse(401, "", "Incorrect email or password"));
+        }
         // Passwordless no longer implies Google: agency clients never get a password, and
         // ESF clients created before passwords were added have none either. Sending those
         // users to Google Sign-In would be a dead end, so split on how the account was made.
@@ -397,36 +437,25 @@ const loginUser = asyncHandler(async (req, res) => {
         return res.status(401).json(new ApiResponse(401, "", "Incorrect email or password"));
     }
 
-    // Placed after password verification on purpose: answering this pre-auth would
-    // disclose that an address exists and is ESF staff, re-opening the enumeration
-    // leak closed in f61149f. A staff member with the right password still lands here.
-    if (checkUserIfExists.accessType === 'esfUser') {
-        logger.warn(`ESF staff ${checkUserIfExists.email} attempted seller login`);
-        return res.status(403).json(new ApiResponse(403, "", "Please sign in through the eStore Factory portal."));
+    // One sign-in page for everyone: the super admin (also the eStore Factory owner) and eStore Factory staff get their
+    // portal session here, after the password check, and never a seller session.
+    if (isPortalAccount(checkUserIfExists)) {
+        return signInToPortal(res, checkUserIfExists, "User Loggedin successfully");
     }
 
     // Runs only after the password is confirmed, so a wrong password cannot be used to
     // trigger verification emails to someone else's address.
     if (checkUserIfExists.isVerified === false) {
-
-        let otp = generateOTP();
-
-        if (!otp) {
-            logger.error(new ApiError(500, "Internal server error in generating OTP"));
-            return res.status(500).json(new ApiResponse(500, "", "Internal server error in generating OTP"));
+        // A code sent in the last minute is still on its way: don't send another.
+        if (resendWaitSeconds(checkUserIfExists) === 0) {
+            const otp = await issueOtp(checkUserIfExists._id);
+            const emailSent = await sendEmail(checkUserIfExists.email, checkUserIfExists.firstName, otp);
+            if (!emailSent) {
+                logger.error(new ApiError(500, "Internal server error in sending email"));
+                return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
+            }
+            logger.info(`OTP sent to unverified user: ${checkUserIfExists.email}`);
         }
-
-        let emailSent = await sendEmail(checkUserIfExists.email, checkUserIfExists.firstName, otp);
-
-        if (!emailSent) {
-            logger.error(new ApiError(500, "Internal server error in sending email"));
-            return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
-        }
-
-        checkUserIfExists.OTP = otp;
-        await checkUserIfExists.save();
-
-        logger.info(`OTP sent to unverified user: ${checkUserIfExists.email}`);
         return res.status(401).json(new ApiResponse(401, { email: checkUserIfExists.email }, "User not verified"));
     }
 
@@ -487,44 +516,9 @@ const loginUser = asyncHandler(async (req, res) => {
     }
 
     let getSellerCentral;
-    let allSellerAccounts = null;
     let AccessToken, RefreshToken, LocationToken, adminToken = "";
 
-
-    // Check if user is superAdmin
-    if (checkUserIfExists.accessType === 'superAdmin') {
-        // Get all seller central accounts from the database
-        const allSellerCentrals = await SellerCentralModel.find({}).populate('User', 'firstName lastName email');
-
-        if (!allSellerCentrals || allSellerCentrals.length === 0) {
-            logger.error(new ApiError(404, "No seller central accounts found"));
-            return res.status(404).json(new ApiResponse(404, "", "No seller central accounts found"));
-        }
-
-        // Use the first seller central account for tokens
-        getSellerCentral = allSellerCentrals[0];
-
-        adminToken = await createAccessToken(checkUserIfExists._id);
-        AccessToken = await createAccessToken(getSellerCentral.User._id || getSellerCentral.User);
-        RefreshToken = await createRefreshToken(getSellerCentral.User._id || getSellerCentral.User);
-        LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-        
-        // Prepare all accounts data to send in response for super admin
-        allSellerAccounts = allSellerCentrals.map(sc => ({
-            sellerCentralId: sc._id,
-            userId: sc.User._id || sc.User,
-            userName: sc.User.firstName ? `${sc.User.firstName} ${sc.User.lastName}` : 'Unknown',
-            userEmail: sc.User.email || 'Unknown',
-            sellerAccounts: sc.sellerAccount.map(acc => ({
-                country: acc.country,
-                region: acc.region,
-                selling_partner_id: acc.selling_partner_id,
-                hasSpApi: !!acc.spiRefreshToken,
-                hasAdsApi: !!acc.adsRefreshToken
-            }))
-        }));
-
-    } else if (checkUserIfExists.accessType === 'enterpriseAdmin') {
+    if (checkUserIfExists.accessType === 'enterpriseAdmin') {
         // AdminToken = agency owner's token (for admin operations like adding clients)
         adminToken = await createAccessToken(checkUserIfExists._id);
 
@@ -613,17 +607,10 @@ const loginUser = asyncHandler(async (req, res) => {
         };
     }
 
-    // Add all seller accounts data if user is superAdmin
-    if (checkUserIfExists.accessType === 'superAdmin' && allSellerAccounts) {
-        responseData.allSellerAccounts = allSellerAccounts;
-        responseData.activeAccount = {
-            sellingPartnerId: getSellerCentral.selling_partner_id,
-            country: getSellerCentral.sellerAccount[0].country,
-            region: getSellerCentral.sellerAccount[0].region
-        };
-    }
-
-    console.log(adminToken);
+    responseData.kind = sellerKindFor(checkUserIfExists);
+    // A seller session replaces an admin or staff session held by this browser.
+    clearSessionCookies(res, ['AdminToken', 'IBEXAccessToken', 'IBEXRefreshToken', 'IBEXLocationToken']);
+    await setPlatformCookie(res, checkUserIfExists);
     res.status(200)
         .cookie("AdminToken", adminToken, option)
         .cookie("IBEXAccessToken", AccessToken, option)
@@ -632,31 +619,13 @@ const loginUser = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, responseData, "User Loggedin successfully"))
 })
 
+/**
+ * POST /app/logout: the one sign-out, for every kind of session (seller, agency, admin, eStore Factory staff). It needs no
+ * valid session: an expired one still has cookies to clear, and the browser must always be able to sign out.
+ */
 const logoutUser = asyncHandler(async (req, res) => {
-
-    const userId = req.userId;
-
-    if (!userId) {
-        logger.error(new ApiError(400, "User id is missing"));
-        return res.status(400).json(new ApiResponse(400, "", "User id is missing"));
-    }
-
-    // Revoke only the session presented by this request, so the user's other
-    // devices stay signed in.
-    const presentedRefreshToken = req.cookies.IBEXRefreshToken;
-    if (presentedRefreshToken) {
-        await revokeRefreshToken(presentedRefreshToken);
-    }
-
-    // Define the SAME options used when setting cookies
-    const option = getHttpsCookieOptions();
-
-    // Clear cookies with the same options
-    res.clearCookie("AdminToken", option);
-    res.clearCookie("IBEXAccessToken", option);
-    res.clearCookie("IBEXRefreshToken", option);
-    res.clearCookie("IBEXLocationToken", option);
-
+    // Revokes only the session presented by this request, so the person's other devices stay signed in.
+    await endAllSessions(req, res);
     res.status(200).json(new ApiResponse(200, "", "User logged out successfully"));
 })
 
@@ -677,6 +646,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     }
 
     const option = getHttpsCookieOptions();
+
+    // Renew the eStore Factory sign-in for the same person.
+    const decoded = jwt.decode(newAccessToken);
+    if (decoded?.id) await setPlatformCookie(res, decoded.id);
 
     return res.status(200)
         .cookie("IBEXAccessToken", newAccessToken, option)
@@ -905,9 +878,10 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
 
     const user = await getUserByEmail(email);
 
+    // Same answer whether or not the address has an account, so this cannot be used to find out who has one.
     if (!user) {
-        logger.error(new ApiError(404, "User not found"));
-        return res.status(404).json(new ApiResponse(404, "", "User not found"));
+        logger.info('Password reset requested for an unknown address');
+        return res.status(200).json(new ApiResponse(200, "", "Reset link sent successfully"));
     }
 
     // Nothing to reset on a genuinely passwordless account, so say so instead of
@@ -923,9 +897,12 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
     user.resetPasswordCode = code;
     await user.save();
 
-    const link = `${process.env.RESET_LINK_BASE_URI}/${code}`
-
-    // console.log(link, email, user.firstName);
+    // Sellers reset on the eStore Factory pages once those are switched on. Staff, agency and managed clients
+    // keep the dashboard's own reset page. RESET_LINK_BASE_URI also sets other emailed links (invites), so it
+    // keeps pointing at the dashboard.
+    const esf = estorefactory();
+    const resetOnPages = esf.enabled && user.accessType === 'user' && !user.isAgencyClient && !user.isEsfClient && !user.agencyId;
+    const link = resetOnPages ? `${esf.page('/reset-password')}/${code}` : `${process.env.RESET_LINK_BASE_URI}/${code}`;
 
     const emailSent = await sendEmailResetLink(email, user.firstName, link);
 
@@ -1217,56 +1194,26 @@ const googleLoginUser = asyncHandler(async (req, res) => {
             }
         }
 
+        // The super admin and eStore Factory staff get their portal session, as with a password sign-in.
+        if (isPortalAccount(checkUserIfExists)) {
+            return signInToPortal(res, checkUserIfExists, "Google login successful");
+        }
+
         let getSellerCentral;
-        let allSellerAccounts = null;
         let AccessToken, RefreshToken, LocationToken, adminToken = "";
 
-        // Check if user is superAdmin
-        if (checkUserIfExists.accessType === 'superAdmin') {
-            // Get all seller central accounts from the database
-            const allSellerCentrals = await SellerCentralModel.find({}).populate('User', 'firstName lastName email');
-
-            if (!allSellerCentrals || allSellerCentrals.length === 0) {
-                logger.error(new ApiError(404, "No seller central accounts found"));
-                return res.status(404).json(new ApiResponse(404, "", "No seller central accounts found"));
-            }
-
-            // Use the first seller central account for tokens
-            getSellerCentral = allSellerCentrals[0];
-
-            adminToken = await createAccessToken(checkUserIfExists._id);
-            AccessToken = await createAccessToken(getSellerCentral.User._id || getSellerCentral.User);
-            RefreshToken = await createRefreshToken(getSellerCentral.User._id || getSellerCentral.User);
-            LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-            
-            // Prepare all accounts data to send in response for super admin
-            allSellerAccounts = allSellerCentrals.map(sc => ({
-                sellerCentralId: sc._id,
-                userId: sc.User._id || sc.User,
-                userName: sc.User.firstName ? `${sc.User.firstName} ${sc.User.lastName}` : 'Unknown',
-                userEmail: sc.User.email || 'Unknown',
-                sellerAccounts: sc.sellerAccount.map(acc => ({
-                    country: acc.country,
-                    region: acc.region,
-                    selling_partner_id: acc.selling_partner_id,
-                    hasSpApi: !!acc.spiRefreshToken,
-                    hasAdsApi: !!acc.adsRefreshToken
-                }))
-            }));
+        getSellerCentral = await SellerCentralModel.findOne({ User: checkUserIfExists._id });
+        if (!getSellerCentral) {
+            // User exists but doesn't have SellerCentral yet - allow login with default location
+            // This can happen if user signed up but hasn't connected Amazon account yet
+            AccessToken = await createAccessToken(checkUserIfExists._id);
+            RefreshToken = await createRefreshToken(checkUserIfExists._id);
+            LocationToken = await createLocationToken("US", "NA");
         } else {
-            getSellerCentral = await SellerCentralModel.findOne({ User: checkUserIfExists._id });
-            if (!getSellerCentral) {
-                // User exists but doesn't have SellerCentral yet - allow login with default location
-                // This can happen if user signed up but hasn't connected Amazon account yet
-                AccessToken = await createAccessToken(checkUserIfExists._id);
-                RefreshToken = await createRefreshToken(checkUserIfExists._id);
-                LocationToken = await createLocationToken("US", "NA");
-            } else {
-                // For regular users and enterpriseAdmin, get their own seller central
-                AccessToken = await createAccessToken(checkUserIfExists._id);
-                RefreshToken = await createRefreshToken(checkUserIfExists._id);
-                LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
-            }
+            // For regular users and enterpriseAdmin, get their own seller central
+            AccessToken = await createAccessToken(checkUserIfExists._id);
+            RefreshToken = await createRefreshToken(checkUserIfExists._id);
+            LocationToken = await createLocationToken(getSellerCentral.sellerAccount[0].country, getSellerCentral.sellerAccount[0].region);
         }
 
         if (!AccessToken || !RefreshToken || !LocationToken) {
@@ -1304,16 +1251,9 @@ const googleLoginUser = asyncHandler(async (req, res) => {
             };
         }
 
-        // Add all seller accounts data if user is superAdmin
-        if (checkUserIfExists.accessType === 'superAdmin' && allSellerAccounts) {
-            responseData.allSellerAccounts = allSellerAccounts;
-            responseData.activeAccount = {
-                sellingPartnerId: getSellerCentral.selling_partner_id,
-                country: getSellerCentral.sellerAccount[0].country,
-                region: getSellerCentral.sellerAccount[0].region
-            };
-        }
-
+        responseData.kind = sellerKindFor(checkUserIfExists);
+        clearSessionCookies(res, ['AdminToken', 'IBEXAccessToken', 'IBEXRefreshToken', 'IBEXLocationToken']);
+        await setPlatformCookie(res, checkUserIfExists);
         res.status(200)
             .cookie("AdminToken", adminToken, option)
             .cookie("IBEXAccessToken", AccessToken, option)
@@ -1338,19 +1278,14 @@ const googleLoginUser = asyncHandler(async (req, res) => {
 
 // Google OAuth Register Handler
 const googleRegisterUser = asyncHandler(async (req, res) => {
-    const { idToken, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, allTermsAndConditionsAgreed } = req.body;
-
-
+    // Plan fields as in registerUser: the eStore Factory pages send none, which means the free PRO plan.
+    const { idToken, trialEndsDate, allTermsAndConditionsAgreed, isInTrialPeriod = false } = req.body;
+    const packageType = req.body.packageType || 'PRO';
+    const subscriptionStatus = req.body.subscriptionStatus || 'active';
 
     if (!idToken) {
         logger.error(new ApiError(400, "Google ID token is missing"));
         return res.status(400).json(new ApiResponse(400, "", "Google ID token is missing"));
-    }
-
-    // Validate required fields - trialEndsDate is only required for trial users
-    if (!packageType || (isInTrialPeriod == null) || !subscriptionStatus) {
-        logger.error(new ApiError(400, "Package type, isInTrialPeriod, and subscriptionStatus are missing"));
-        return res.status(400).json(new ApiResponse(400, "", "Package type, isInTrialPeriod, and subscriptionStatus are missing"));
     }
     
     // If user is in trial period, trialEndsDate is required
@@ -1433,7 +1368,8 @@ const googleRegisterUser = asyncHandler(async (req, res) => {
             subscriptionStatus: subscriptionStatus,
             needsPhoneUpdate: true,        // phone above is a placeholder, not a real number
             phoneUpdateReason: 'missing',
-            adminSignupEmailPending: true  // admin email waits for the real number (see updateUserPhone)
+            adminSignupEmailPending: true, // admin email waits for the real number (see updateUserPhone)
+            sfUserId: require('crypto').randomUUID(), // the person's id across eStore Factory and its apps
         };
 
         // Only set trialEndsDate if it's provided (for trial users)
@@ -1487,6 +1423,7 @@ const googleRegisterUser = asyncHandler(async (req, res) => {
             phoneUpdateReason: 'missing'
         };
 
+        await setPlatformCookie(res, savedUser);
         res.status(201)
             .cookie("IBEXAccessToken", AccessToken, options)
             .cookie("IBEXRefreshToken", RefreshToken, options)
@@ -1863,6 +1800,35 @@ const updateAdminPassword = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, "", "Password updated successfully"));
 });
 
+// A seller changes their own password (the eStore Factory profile page). A Google-only account (no password yet) may set one
+// without a current password. Other devices are signed out; this one gets fresh cookies.
+const updateUserPassword = asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await UserModel.findById(req.userId).select('+password');
+    if (!user) {
+        return res.status(404).json(new ApiResponse(404, "", "User not found"));
+    }
+    if (user.password && user.authProvider !== 'google') {
+        if (!currentPassword || !(await verifyPassword(currentPassword, user.password))) {
+            return res.status(400).json(new ApiResponse(400, "", "Your current password is not correct."));
+        }
+    }
+
+    user.password = await hashPassword(newPassword);
+    user.authProvider = 'password';
+    user.refreshTokens = [];
+    await user.save();
+
+    const [AccessToken, RefreshToken] = await Promise.all([createAccessToken(user._id), createRefreshToken(user._id)]);
+    const option = getHttpsCookieOptions();
+    logger.info(`User ${user._id} changed their password`);
+    return res.status(200)
+        .cookie("IBEXAccessToken", AccessToken, option)
+        .cookie("IBEXRefreshToken", RefreshToken, option)
+        .json(new ApiResponse(200, "", "Password updated. Other devices have been signed out."));
+});
+
 const getAdminClients = asyncHandler(async (req, res) => {
     const adminId = req.adminId;
 
@@ -2173,28 +2139,29 @@ const superAdminUpdateUserPassword = asyncHandler(async (req, res) => {
     }, "User password updated successfully"));
 });
 
+// Sends a new sign-up code. The answer is the same whether or not the address has a pending sign-up (no account discovery),
+// and never contains the code. One code a minute at most.
 const resendOtp = asyncHandler(async (req, res) => {
-    const { email, phone } = req.body;
+    const { email } = req.body;
+    const SENT = "If this email has a sign-up waiting for its code, a new code has been sent.";
 
     const user = await UserModel.findOne({ email });
-    if (!user) {
-        return res.status(404).json(new ApiResponse(404, "", "User not found"));
+    if (!user || user.isVerified !== false) {
+        return res.status(200).json(new ApiResponse(200, "", SENT));
     }
-    const otp = generateOTP();
 
-    user.OTP = otp;
-    await user.save();
-   /* const smsSent = await sendVerificationCode(otp, phone);
-    if (!smsSent) {
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error"));
-    }*/
+    const wait = resendWaitSeconds(user);
+    if (wait > 0) {
+        return res.status(429).json(new ApiResponse(429, { retryAfterSeconds: wait }, `Please wait ${wait} seconds before asking for another code.`));
+    }
 
-    let emailSent = await sendEmail(email, user.firstName, otp);
+    const otp = await issueOtp(user._id);
+    const emailSent = await sendEmail(user.email, user.firstName, otp);
     if (!emailSent) {
         return res.status(500).json(new ApiResponse(500, "", "Internal server error"));
     }
 
-    return res.status(200).json(new ApiResponse(200, { otp }, "OTP sent successfully"));
+    return res.status(200).json(new ApiResponse(200, "", SENT));
 });
 
 /**
@@ -2261,6 +2228,7 @@ module.exports = {
     completeAgencySignup,
     getAdminBillingInfo,
     resendOtp,
+    updateUserPassword,
     // Super Admin endpoints
     superAdminUpdateUserPassword,
     // Analysis status

@@ -447,6 +447,25 @@ const paymentRateLimiter = rateLimit({
 });
 
 /**
+ * Service token rate limiter
+ * POST /app/platform/oauth/token: a few app backends log in here. Generous for them,
+ * tight enough to make guessing client secrets pointless.
+ */
+const serviceTokenRateLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => `rate_limit:service-token:${ipKeyGenerator(req.ip)}`,
+    store: createRedisStore(60 * 1000),
+    handler: (req, res) => {
+        logger.warn(`Service token rate limit exceeded for IP: ${req.ip}`);
+        res.set('Retry-After', '60');
+        res.status(429).json({ error: 'slow_down', error_description: 'Too many token requests. Try again in a minute.' });
+    }
+});
+
+/**
  * Webhook rate limiter (very permissive)
  * Webhooks are already verified by signature, but add light protection
  */
@@ -477,6 +496,7 @@ const webhookRateLimiter = rateLimit({
 });
 
 module.exports = {
+    serviceTokenRateLimiter,
     globalRateLimiter,
     authRateLimiter,
     registerRateLimiter,

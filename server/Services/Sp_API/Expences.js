@@ -234,6 +234,10 @@ async function httpsRequest(options, postData = null, { retryTransient = false }
  * costs one unused access token — against losing an entire chunk's work.
  */
 async function getAccessToken(clientId, clientSecret, refreshToken) {
+  // A refresh token only works with the credential set that made it (Services/Sp_API/config.js). A token made with the
+  // new set gets the new credentials even when a caller passed the old ones; with none passed, the token's own set.
+  const own = await require('./credentialSets.js').credentialsForToken(null, refreshToken);
+  if (own.set === 'new' || !clientId || !clientSecret) ({ clientId, clientSecret } = own);
   const postData = new URLSearchParams({
     grant_type: "refresh_token", refresh_token: refreshToken,
     client_id: clientId, client_secret: clientSecret,

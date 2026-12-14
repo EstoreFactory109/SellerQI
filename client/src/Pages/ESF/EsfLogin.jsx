@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Loader2, AlertCircle, Send, CheckCircle, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../config/axios.config.js';
+import EsfSignInRedirect from '../../Components/Auth/EsfSignInRedirect.jsx';
+import { isEsfLoginEnabled } from '../../utils/esfSession.js';
 
-export default function EsfLogin() {
+function EsfLoginForm() {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
@@ -287,4 +289,9 @@ export default function EsfLogin() {
       </div>
     </div>
   );
+}
+
+/** Once the eStore Factory sign-in page is on (VITE_ESF_URL), it is the one login for everyone; this screen sends people there. */
+export default function EsfLogin() {
+  return isEsfLoginEnabled() ? <EsfSignInRedirect /> : <EsfLoginForm />;
 }

@@ -165,6 +165,18 @@ const userSchema = new mongoose.Schema(
         type: Boolean,
         default: false,
       },
+      // This person's id across eStore Factory and its apps (BidBison, Refunzo): the subject of the
+      // shared sign-in and the key of their eStore Factory billing (server/esf). Set when they sign
+      // up on eStore Factory's pages, or the first time an older account signs in there.
+      sfUserId: {
+        type: String,
+        default: null,
+      },
+      // The Google account (its `sub`) this person signs in with on the eStore Factory pages. Null until they use Google there.
+      googleSub: {
+        type: String,
+        default: null,
+      },
       // Made an ESF client by buying a Fix it package (not by staff): dropped back to a
       // normal seller when their Fix it ends (Services/Stripe/FixItEsfClient.js).
       esfViaFixIt: {
@@ -354,10 +366,17 @@ const userSchema = new mongoose.Schema(
         ref:'Seller',
         require:false
       },
+      // The sign-up code, hashed (Services/User/OtpService.js): valid until otpExpiresAt, otpAttempts tries.
       OTP: {
         type: String,
         required: false,
       },
+      otpExpiresAt: { type: Date, default: null },
+      otpAttempts: { type: Number, default: 0 },
+      otpSentAt: { type: Date, default: null },
+      // sha256 of the sign-up browser's sqi_signup cookie (Services/User/SignupBrowser.js): the password set at sign-up is
+      // kept only when the code is entered in that browser, so nobody can re-register someone else's address with their password.
+      signupNonceHash: { type: String, default: null, select: false },
       isVerified: {
         type: Boolean,
         default: false,
@@ -462,6 +481,15 @@ const userSchema = new mongoose.Schema(
 userSchema.index(
   { phone: 1 },
   { unique: true, name: "phone_1", partialFilterExpression: { phone: { $type: "string" } } }
+);
+// One SellerQI account per eStore Factory person (partial: most accounts have none).
+userSchema.index(
+  { sfUserId: 1 },
+  { unique: true, name: "sfUserId_1", partialFilterExpression: { sfUserId: { $type: "string" } } }
+);
+userSchema.index(
+  { googleSub: 1 },
+  { unique: true, name: "googleSub_1", partialFilterExpression: { googleSub: { $type: "string" } } }
 );
 userSchema.index({ packageType: 1 });
 userSchema.index({ subscriptionStatus: 1 });

@@ -22,13 +22,14 @@ jest.mock('../../../Services/Calculations/ActualFeesCalculations.js', () => ({ c
 jest.mock('../../../Services/Finance/LedgerSummaryViewService.js', () => ({ getLedgerSummaryViewData: jest.fn() }));
 jest.mock('../../../Services/inventory/ProductWiseFBADataService.js', () => ({ getProductWiseFBAData: jest.fn() }));
 jest.mock('../../../Services/Finance/FBAReimbursementsService.js', () => ({ getFBAReimbursementsData: jest.fn() }));
-jest.mock('../../../Services/Finance/LedgerDetailViewService.js', () => ({ getLedgerDetailViewData: jest.fn() }));
+jest.mock('../../../Services/Finance/LedgerDetailViewService.js', () => ({ getLedgerDetailRowsByReason: jest.fn() }));
 
 const Seller = require('../../../models/user-auth/sellerCentralModel.js');
 const { getLedgerSummaryViewData } = require('../../../Services/Finance/LedgerSummaryViewService.js');
 const { getProductWiseFBAData } = require('../../../Services/inventory/ProductWiseFBADataService.js');
 const { getFBAReimbursementsData } = require('../../../Services/Finance/FBAReimbursementsService.js');
-const { getLedgerDetailViewData } = require('../../../Services/Finance/LedgerDetailViewService.js');
+const { getLedgerDetailRowsByReason } = require('../../../Services/Finance/LedgerDetailViewService.js');
+const LEDGER_REASONS = ['6', '7', 'E', 'H', 'K', 'U', 'D'];
 const logger = require('../../../utils/Logger.js');
 
 const {
@@ -108,8 +109,9 @@ describe('Reimbursement calculators read their reports through the finance servi
     });
 
     test('damaged: unreconciled quantity on reason codes 6/7/E/H/K/U only', async () => {
-        getLedgerDetailViewData.mockResolvedValue({
-            data: [
+        getLedgerDetailRowsByReason.mockResolvedValue({
+            hasBatch: true,
+            rows: [
                 { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'E', reference_id: 'R1', unreconciled_quantity: '2', quantity: '-2' },
                 { date_and_time: '2026-09-02', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: '6', reference_id: 'R2', unreconciled_quantity: '1', quantity: '-1' },
                 // Duplicate incident: same reference id, asin and fnsku is counted once.
@@ -121,7 +123,7 @@ describe('Reimbursement calculators read their reports through the finance servi
 
         const result = await calculateDamagedInventoryReimbursement(USER, COUNTRY, REGION);
 
-        expect(getLedgerDetailViewData).toHaveBeenCalledWith(USER, COUNTRY, REGION);
+        expect(getLedgerDetailRowsByReason).toHaveBeenCalledWith(USER, COUNTRY, REGION, LEDGER_REASONS);
         expect(result.success).toBe(true);
         expect(result.totalExpectedAmount).toBeGreaterThan(0);
         expect(result.totalDamagedUnits).toBe(3);
@@ -130,7 +132,7 @@ describe('Reimbursement calculators read their reports through the finance servi
     });
 
     test('damaged: falls back to the ledger summary when there is no detail data', async () => {
-        getLedgerDetailViewData.mockResolvedValue({ data: [] });
+        getLedgerDetailRowsByReason.mockResolvedValue({ hasBatch: false, rows: [] });
         getLedgerSummaryViewData.mockResolvedValue({
             data: [{ asin: 'B0TESTASIN', fnsku: 'X00TESTFN', damaged: '2' }],
         });
@@ -142,8 +144,9 @@ describe('Reimbursement calculators read their reports through the finance servi
     });
 
     test('disposed: |quantity| on reason D with an eligible disposition', async () => {
-        getLedgerDetailViewData.mockResolvedValue({
-            data: [
+        getLedgerDetailRowsByReason.mockResolvedValue({
+            hasBatch: true,
+            rows: [
                 { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'D', disposition: 'SELLABLE', reference_id: 'D1', quantity: '-3' },
                 { date_and_time: '2026-09-02', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'D', disposition: 'EXPIRED', reference_id: 'D2', quantity: '-1' },
                 // Ineligible disposition.
@@ -155,7 +158,7 @@ describe('Reimbursement calculators read their reports through the finance servi
 
         const result = await calculateDisposedInventoryReimbursement(USER, COUNTRY, REGION);
 
-        expect(getLedgerDetailViewData).toHaveBeenCalledWith(USER, COUNTRY, REGION);
+        expect(getLedgerDetailRowsByReason).toHaveBeenCalledWith(USER, COUNTRY, REGION, LEDGER_REASONS);
         expect(result.success).toBe(true);
         expect(result.totalExpectedAmount).toBeGreaterThan(0);
         expect(result.totalDisposedUnits).toBe(4);
@@ -164,7 +167,7 @@ describe('Reimbursement calculators read their reports through the finance servi
     });
 
     test('disposed: falls back to the ledger summary when there is no detail data', async () => {
-        getLedgerDetailViewData.mockResolvedValue(null);
+        getLedgerDetailRowsByReason.mockResolvedValue({ hasBatch: false, rows: [] });
         getLedgerSummaryViewData.mockResolvedValue({
             data: [{ asin: 'B0TESTASIN', fnsku: 'X00TESTFN', disposed: '2' }],
         });
@@ -175,8 +178,24 @@ describe('Reimbursement calculators read their reports through the finance servi
         expect(result.totalExpectedAmount).toBe(40);
     });
 
+    test('a report with no matching rows gives 0 and does not fall back to the summary', async () => {
+        getLedgerDetailRowsByReason.mockResolvedValue({ hasBatch: true, rows: [] });
+        getLedgerSummaryViewData.mockResolvedValue({
+            data: [{ asin: 'B0TESTASIN', fnsku: 'X00TESTFN', damaged: '2', disposed: '2' }],
+        });
+
+        const [damaged, disposed] = await Promise.all([
+            calculateDamagedInventoryReimbursement(USER, COUNTRY, REGION),
+            calculateDisposedInventoryReimbursement(USER, COUNTRY, REGION),
+        ]);
+
+        expect(getLedgerSummaryViewData).not.toHaveBeenCalled();
+        expect(damaged).toEqual(expect.objectContaining({ success: true, totalExpectedAmount: 0, data: [] }));
+        expect(disposed).toEqual(expect.objectContaining({ success: true, totalExpectedAmount: 0, data: [] }));
+    });
+
     test('a failure is logged with the function name and the stack', async () => {
-        getLedgerDetailViewData.mockRejectedValue(new Error('boom'));
+        getLedgerDetailRowsByReason.mockRejectedValue(new Error('boom'));
 
         const result = await calculateDamagedInventoryReimbursement(USER, COUNTRY, REGION);
 
@@ -210,7 +229,7 @@ describe('Reimbursement.js has no undefined identifiers', () => {
 
 describe('the seller document is read lightly, once per visit', () => {
     const summaryRows = { data: [{ date: '09/2026', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', title: 'Widget', lost: '-5', found: '1', damaged: '2' }] };
-    const detailRows = { data: [
+    const detailRows = { hasBatch: true, rows: [
         { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'E', reference_id: 'R1', unreconciled_quantity: '2', quantity: '-2' },
         { date_and_time: '2026-09-01', asin: 'B0TESTASIN', fnsku: 'X00TESTFN', reason: 'D', disposition: 'SELLABLE', reference_id: 'D1', quantity: '-3' },
     ] };
@@ -230,7 +249,7 @@ describe('the seller document is read lightly, once per visit', () => {
 
     test('calculations run together share one load', async () => {
         getLedgerSummaryViewData.mockResolvedValue(summaryRows);
-        getLedgerDetailViewData.mockResolvedValue(detailRows);
+        getLedgerDetailRowsByReason.mockResolvedValue(detailRows);
         getFBAReimbursementsData.mockResolvedValue({ data: [] });
         const results = await Promise.all([
             calculateLostInventoryReimbursement(USER, COUNTRY, REGION),

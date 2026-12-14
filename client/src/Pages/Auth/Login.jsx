@@ -11,6 +11,7 @@ import { isSpApiConnected, isAdsAccountConnected, getAdsAccountWithoutProfileId 
 import GoogleSignupStep from '../../Components/Auth/GoogleSignupStep.jsx';
 import PhoneRequiredModal from '../../Components/PhoneUpdate/PhoneRequiredModal.jsx';
 import { useGoogleSignup } from '../../hooks/useGoogleSignup.js';
+import { checkSharedSession, isEsfLoginEnabled, esfSignInUrl, signedOutDestination } from '../../utils/esfSession.js';
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -30,6 +31,28 @@ export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { pendingSignup, registerWithGoogle, finishSignup } = useGoogleSignup({ onError: setErrorMessage });
+  // Common login (eStore Factory): people sign in on eStore Factory's pages, which also set SellerQI's
+  // session cookies. 'checking' while the server is asked who is signed in; nobody → eStore Factory's sign-in.
+  const [esfState] = useState(isEsfLoginEnabled() ? 'checking' : 'idle');
+
+  const signInWithEsf = async () => {
+    const result = await checkSharedSession();
+    if (!result.ok) {
+      window.location.replace(signedOutDestination());
+      return false;
+    }
+    // The admin and eStore Factory staff signed in on the same page: their own areas (PortalGate sets their flags).
+    if (result.kind === 'admin') { navigate('/manage-accounts'); return true; }
+    if (result.kind === 'esf') { navigate('/esf/clients'); return true; }
+    clearAuthCache();
+    localStorage.setItem('isAuth', 'true');
+    const isSuperAdmin = result.user?.accessType === 'superAdmin';
+    if (isSuperAdmin) localStorage.setItem('userAccessType', 'superAdmin');
+    else localStorage.removeItem('userAccessType');
+    dispatch(loginSuccess({ user: result.user, token: 'stored_in_cookies' }));
+    navigate(isSuperAdmin ? '/manage-accounts' : '/analyse-account');
+    return true;
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -54,7 +77,12 @@ export default function Login() {
         // Regular user → redirect to analyse-account page - it will handle dashboard access based on analysis status
         navigate('/analyse-account');
       }
+      return;
     }
+
+    // Not signed in here: the eStore Factory session signs them in, or they go to its sign-in.
+    if (isEsfLoginEnabled()) signInWithEsf();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   // Explain the redirect when the interceptor signed the user out mid-session.
@@ -366,6 +394,12 @@ export default function Login() {
               </p>
             </div>
 
+            {esfState === 'checking' && (
+              <div className="flex items-center justify-center gap-2 mb-4 text-sm text-gray-400" role="status">
+                <Loader2 className="w-4 h-4 animate-spin" /> Checking your eStore Factory sign-in…
+              </div>
+            )}
+
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email Field */}
@@ -498,6 +532,15 @@ export default function Login() {
                     </>
                   )}
                 </button>
+
+                {isEsfLoginEnabled() && (
+                  <a
+                    href={esfSignInUrl()}
+                    className="w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-[#30363d] rounded-lg transition-all duration-300 font-medium text-sm bg-[#21262d] hover:bg-[#1c2128] hover:border-gray-500 text-gray-300"
+                  >
+                    Continue with eStore Factory
+                  </a>
+                )}
 
                 {/*<button
                   type="button"

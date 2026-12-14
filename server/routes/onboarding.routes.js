@@ -7,9 +7,7 @@ const {
     requireEnabled,
     getChecklist,
     createOauthState,
-    sellerCentralCallback,
     confirmMarketplaces,
-    adsCallback,
     saveAdsProfiles,
     startFetches,
 } = require('../controllers/user-auth/OnboardingMarketplacesController.js');
@@ -23,10 +21,9 @@ const {
  * point the session at the main marketplace skip a cookie that is already right.
  */
 router.get('/marketplaces', auth, getChecklist);
+// The Amazon approval itself comes back to GET /auth/callback (controllers/user-auth/AmazonConnectController.js).
 router.post('/oauth-state', auth, requireEnabled, createOauthState);
-router.post('/spapi/callback', auth, requireEnabled, sellerCentralCallback);
 router.post('/marketplaces', auth, requireEnabled, getLocationOptional, confirmMarketplaces);
-router.post('/ads/callback', auth, requireEnabled, adsCallback);
 router.post('/ads/profiles', auth, requireEnabled, saveAdsProfiles);
 router.post('/start', auth, requireEnabled, getLocationOptional, startFetches);
 

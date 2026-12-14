@@ -21,6 +21,7 @@ import axiosInstance from '../../config/axios.config.js';
 import { devLog } from '../../utils/devLogger.js';
 import PhoneRequiredModal from '../../Components/PhoneUpdate/PhoneRequiredModal.jsx';
 import PasswordCriteriaList from '../../Components/Shared/PasswordCriteriaList.jsx';
+import { isEsfLoginEnabled, esfSignUpUrl } from '../../utils/esfSession.js';
 import { isPasswordValid, passwordErrorMessage, extractServerError } from '../../utils/passwordCriteria.js';
 
 // Helper function to get country flag from ISO code
@@ -671,4 +672,12 @@ const SignUp = () => {
   );
 };
 
-export default SignUp;
+// With the common login on, new people sign up on eStore Factory's pages instead.
+const EsfSignUpRedirect = () => {
+  useEffect(() => { window.location.replace(esfSignUpUrl()); }, []);
+  return null;
+};
+
+const SignUpPage = (props) => (isEsfLoginEnabled() ? <EsfSignUpRedirect /> : <SignUp {...props} />);
+
+export default SignUpPage;

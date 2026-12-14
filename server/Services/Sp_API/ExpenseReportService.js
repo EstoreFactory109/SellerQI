@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const logger = require('../../utils/Logger.js');
+const { credentialsForToken } = require('./credentialSets.js');
 const { getDefaultExpenseFinanceDaysBack } = require('../../config/expenseFinanceDaysBack.js');
 
 const ExpenseReportRun = require('../../models/finance/ExpenseReportRunModel.js');
@@ -166,9 +167,12 @@ async function fetchPersistAndReturnExpenseReport({
   // Optional exact date-range override (YYYY-MM-DD)
   from,
   to,
-  clientId = process.env.SPAPI_CLIENT_ID,
-  clientSecret = process.env.SPAPI_CLIENT_SECRET,
+  clientId = null,
+  clientSecret = null,
 }) {
+  // No credentials passed: the token's own set (Services/Sp_API/credentialSets.js). A token only works with the
+  // credentials that created it.
+  if (!clientId || !clientSecret) ({ clientId, clientSecret } = await credentialsForToken(userId, refreshToken));
   const regionInternal = internalRegionFromModel(regionModel);
   if (!regionInternal) throw new Error(`Invalid regionModel: ${regionModel}. Expected NA, EU, FE.`);
   logger.info('[ExpenseReportService] Starting expense report flow ...', {

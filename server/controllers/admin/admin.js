@@ -13,6 +13,7 @@ const AccountMember = require('../../models/user-auth/AccountMemberModel.js');
 const PaymentLogs = require('../../models/system/PaymentLogsModel.js');
 const Subscription = require('../../models/user-auth/SubscriptionModel.js');
 const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
+const { endAllSessions } = require('../../Services/User/sessionCookies.js');
 const {
     PAID_CAPABLE_PLANS,
     resolveAccountStatus,
@@ -188,39 +189,10 @@ const adminLogin = asyncHandler(async (req, res) => {
  * Handles logout for superAdmin users by clearing cookies
  */
 const adminLogout = asyncHandler(async (req, res) => {
-    const adminId = req.SuperAdminId; // Should be set by admin auth middleware
-
-    if (!adminId) {
-        logger.error(new ApiError(401, "Admin not authenticated"));
-        return res.status(401).json(new ApiResponse(401, "", "Admin not authenticated"));
-    }
-
-    // Verify admin exists
-    const admin = await UserModel.findById(adminId);
-    if (!admin) {
-        logger.error(new ApiError(404, "Admin user not found"));
-        return res.status(404).json(new ApiResponse(404, "", "Admin user not found"));
-    }
-
-    // If the admin was impersonating someone, the IBEX refresh cookie belongs to
-    // that user, not the admin. Revoke it here or the impersonation session stays
-    // valid on their account after the admin logs out.
-    const impersonatedRefreshToken = req.cookies.IBEXRefreshToken;
-    if (impersonatedRefreshToken) {
-        await revokeRefreshToken(impersonatedRefreshToken);
-    }
-
-    // Set secure cookie options for clearing
-    const cookieOptions = getHttpsCookieOptions();
-
-    logger.info(`Admin ${admin.accessType} ${adminId} logged out successfully`);
-
-    // Clear superAdmin token cookie
-    res.clearCookie("SuperAdminToken", cookieOptions);
-    res.clearCookie("IBEXAccessToken", cookieOptions);
-    res.clearCookie("IBEXRefreshToken", cookieOptions);
-    res.clearCookie("IBEXLocationToken", cookieOptions);
-    
+    // The same sign-out as everyone's: it also ends a client account opened from here (its IBEX refresh token is revoked,
+    // or the impersonation would stay valid on their account) and the eStore Factory portal, which shares this session.
+    await endAllSessions(req, res);
+    logger.info(`Admin ${req.SuperAdminId} logged out`);
     res.status(200).json(new ApiResponse(200, "", "Admin logout successful"));
 });
 

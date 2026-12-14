@@ -141,6 +141,10 @@ jest.mock('bullmq', () => ({
     on: jest.fn(),
     close: jest.fn().mockResolvedValue(undefined),
   })),
+  // Thrown by a job that must not be retried (Services/Platform/AppSync.js).
+  UnrecoverableError: class UnrecoverableError extends Error {
+    constructor(message) { super(message); this.name = 'UnrecoverableError'; }
+  },
 }));
 
 // Mock Twilio

@@ -111,6 +111,7 @@ const clearAllRefreshTokensForAccount = async (userId, country, region) => {
 
   // Explicitly clear only the refresh-token–related fields
   sellerAccount.spiRefreshToken = null;
+  sellerAccount.spApiCredentials = undefined;
   sellerAccount.adsRefreshToken = null;
 
   await sellerCentral.save();

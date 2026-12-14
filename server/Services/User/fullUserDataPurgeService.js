@@ -158,6 +158,14 @@ const FixItPurchase = require('../../models/system/FixItPurchaseModel.js');
 const FixItSubscription = require('../../models/system/FixItSubscriptionModel.js');
 const FixItWorkOrder = require('../../models/system/FixItWorkOrderModel.js');
 const FixItSubtask = require('../../models/system/FixItSubtaskModel.js');
+// eStore Factory billing (BidBison plans, Refunzo commission, the one Stripe customer and card).
+const BillingAccount = require('../../models/billing/BillingAccountModel.js');
+const ProductSubscription = require('../../models/billing/ProductSubscriptionModel.js');
+const CustomerInvoice = require('../../models/billing/CustomerInvoiceModel.js');
+const RefunzoUsage = require('../../models/billing/RefunzoUsageModel.js');
+const CommissionInvoice = require('../../models/billing/CommissionInvoiceModel.js');
+const AppAccount = require('../../models/platform/AppAccountModel.js');
+const IntegrationOutbox = require('../../models/platform/IntegrationOutboxModel.js');
 
 /** @type {{ model: import('mongoose').Model, key: string }[]} Collections with User (ObjectId) */
 const collectionsWithUser = [
@@ -310,6 +318,10 @@ const collectionsWithUserId = [
     { model: UserPageView, key: 'userId' },
     { model: ListingFixStatus, key: 'userId' },
     { model: WhatsAppLink, key: 'userId' },
+    // eStore Factory: whether the person has an account in BidBison / Refunzo, and the messages
+    // still waiting to be sent to those apps about them.
+    { model: AppAccount, key: 'userId' },
+    { model: IntegrationOutbox, key: 'userId' },
 ];
 
 /**
@@ -325,6 +337,12 @@ const billingHistoryCollections = [
     { model: FixItSubscription, key: 'userId' },
     { model: FixItWorkOrder, key: 'userId' },
     { model: FixItSubtask, key: 'userId' },
+    // eStore Factory billing: its plans, invoices and Refunzo commission are payments as well.
+    { model: BillingAccount, key: 'userId' },
+    { model: ProductSubscription, key: 'userId' },
+    { model: CustomerInvoice, key: 'userId' },
+    { model: RefunzoUsage, key: 'userId' },
+    { model: CommissionInvoice, key: 'userId' },
 ];
 
 /** EmailLogs uses receiverId */

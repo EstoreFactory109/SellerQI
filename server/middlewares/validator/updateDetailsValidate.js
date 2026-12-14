@@ -5,17 +5,19 @@ const { body, validationResult } = require("express-validator");
  * All fields are optional - user can update any combination of fields
  */
 const validateUpdateDetails = [
-    body("firstname")
+    // The handler and both front-ends use firstName / lastName (this used to check "firstname", which is never sent).
+    // Same name rule as sign-up: letters in any language, spaces, apostrophes and hyphens.
+    body("firstName")
         .optional()
         .trim()
-        .isAlpha().withMessage("First name must contain only letters")
-        .isLength({ min: 2, max: 50 }).withMessage("First name must be between 2 to 50 characters"),
+        .isLength({ min: 2, max: 50 }).withMessage("First name must be between 2 to 50 characters")
+        .matches(/^\p{L}[\p{L}\p{M}' -]*$/u).withMessage("First name can only contain letters, spaces, apostrophes and hyphens"),
 
-    body("lastname")
+    body("lastName")
         .optional()
         .trim()
-        .isAlpha().withMessage("Last name must contain only letters")
-        .isLength({ min: 2, max: 50 }).withMessage("Last name must be between 2 to 50 characters"),
+        .isLength({ min: 2, max: 50 }).withMessage("Last name must be between 2 to 50 characters")
+        .matches(/^\p{L}[\p{L}\p{M}' -]*$/u).withMessage("Last name can only contain letters, spaces, apostrophes and hyphens"),
 
     // Same rules as registerValidate.js. These used to require exactly 10 bare
     // digits, which rejected every number stored with its country code - so a

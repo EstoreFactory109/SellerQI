@@ -97,7 +97,8 @@ async function getCredentialsFromRefreshToken(refreshToken, region) {
 
         // Generate access token directly from refresh token
         const axios = require('axios');
-        const credentials = require('../Sp_API/config.js');
+        // The refresh token's own credential set (old or new): a token only works with the credentials that made it.
+        const credentials = await require('../Sp_API/credentialSets.js').credentialsForToken(null, refreshToken);
         
         if (!credentials || !credentials.clientId || !credentials.clientSecret) {
             throw new ApiError(500, 'SP-API credentials not configured');

@@ -4,13 +4,15 @@ const validateSignup = [
     body("firstname")
         .trim()
         .notEmpty().withMessage("First name is required")
-        .isAlpha().withMessage("First name must contain only letters")
+        // Letters in any language, with spaces, apostrophes and hyphens (O'Brien, Anne-Marie, José).
+        .matches(/^\p{L}[\p{L}\p{M}' -]*$/u).withMessage("First name must contain only letters")
         .isLength({ min: 2, max: 50 }).withMessage("First name must be between 2 to 50 characters"),
         
     body("lastname")
         .trim()
         .notEmpty().withMessage("Last name is required")
-        .isAlpha().withMessage("Last name must contain only letters")
+        // Letters in any language, with spaces, apostrophes and hyphens (O'Brien, Anne-Marie, José).
+        .matches(/^\p{L}[\p{L}\p{M}' -]*$/u).withMessage("Last name must contain only letters")
         .isLength({ min: 2, max: 50 }).withMessage("Last name must be between 2 to 50 characters"),
         
     body("phone")
@@ -55,11 +57,16 @@ const validateSignup = [
         .trim()
         .notEmpty().withMessage("Password is required")
         .isLength({ min: 8 }).withMessage("Password must be at least 8 characters long")
+        .custom((v) => Buffer.byteLength(v, 'utf8') <= 72).withMessage("Password must be at most 72 characters long")
         .matches(/[A-Z]/).withMessage("Password must contain at least one uppercase letter")
         .matches(/[a-z]/).withMessage("Password must contain at least one lowercase letter")
         .matches(/[0-9]/).withMessage("Password must contain at least one number")
         .matches(/[!@#$%^&*(),.?":{}|<>]/).withMessage("Password must contain at least one special character"),
         
+    body("allTermsAndConditionsAgreed")
+        .customSanitizer((v) => v === true || v === 'true')
+        .custom((v) => v === true).withMessage("You must agree to the Terms of Use and Privacy Policy"),
+
     (req, res, next) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {

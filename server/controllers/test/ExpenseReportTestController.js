@@ -85,8 +85,7 @@ async function testExpenseReport(req, res) {
       daysBack: Number(daysBack) || getDefaultExpenseFinanceDaysBack(),
       from: from || undefined,
       to: to || undefined,
-      clientId: process.env.SPAPI_CLIENT_ID,
-      clientSecret: process.env.SPAPI_CLIENT_SECRET,
+      // No clientId/clientSecret: the refresh token's own credential set is used.
     });
 
     return res.status(200).json({

@@ -1,0 +1,112 @@
+/**
+ * What each outbox message sends, built when it is sent (from the state then). Keys are "<app>:<type>", or "<type>"
+ * for a message every app understands. A builder returns { path, scope, body } for a signed POST to the app's internal
+ * API, or null when there is nothing to send any more (the person or their plan is gone).
+ *
+ * The apps know a person by their eStore Factory id (sfUserId); messages are stored against SellerQI's user id.
+ */
+const User = require('../../models/user-auth/userModel.js');
+const { ensureSfUserId } = require('./PlatformToken.js');
+const AppAccounts = require('./AppAccounts.js');
+const { listAccountsWithTokens, amazonOf } = require('./AmazonConnection.js');
+const { appPaymentStatus } = require('../Billing/bidbisonPlans.js');
+const logger = require('../../utils/Logger.js');
+
+const unix = (value) => (value ? Math.floor(new Date(value).getTime() / 1000) : null);
+
+/** The person as the apps take them, or null if they are gone. */
+const personOf = async (userId) => {
+    const user = await User.findById(userId).select('sfUserId email firstName lastName phone').lean();
+    if (!user) return null;
+    const sfUserId = user.sfUserId || await ensureSfUserId(user);
+    return { sfUserId, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: user.phone || null };
+};
+
+/** BidBison's copy of the plan, in the shape its billing-state API takes. */
+const bidbisonBillingOf = (row, seq) => {
+    const paymentStatus = appPaymentStatus({ status: row.status, cancelAtPeriodEnd: row.cancelAtPeriodEnd });
+    return {
+        seq,
+        paymentStatus,
+        // The day BidBison shows as "renews on" / "trial ends on".
+        renewalDate: unix(paymentStatus === 'trialing' ? row.trialEnd ?? row.currentPeriodEnd : row.currentPeriodEnd),
+        planKey: row.planKey,
+        priceId: row.priceId,
+        interval: row.billingInterval,
+        stripeSubscriptionId: row.stripeSubscriptionId,
+        stripeCustomerId: row.stripeCustomerId,
+        stripeStatus: row.status,
+        amountCents: row.amountCents,
+        currency: row.currency,
+        currentPeriodStart: unix(row.currentPeriodStart),
+        currentPeriodEnd: unix(row.currentPeriodEnd),
+        trialStart: unix(row.trialStart),
+        trialEnd: unix(row.trialEnd),
+        cancelAtPeriodEnd: row.cancelAtPeriodEnd,
+        canceledAt: unix(row.canceledAt),
+    };
+};
+
+/** The app's answer to account.provision: { data: { appUserRef } }. From now on the person can be sent into it. */
+const markReadyFrom = (app) => async (row, response) => {
+    if (!row.userId) return;
+    const ref = response?.data?.appUserRef;
+    const appUserRef = ref === undefined || ref === null ? null : String(ref).slice(0, 64);
+    await AppAccounts.markReady(row.userId, app, appUserRef);
+    logger.info(`[Platform] ${app} account of ${row.userId} is ready (${appUserRef ?? 'no ref'})`);
+};
+
+/**
+ * deps: { latestBidBisonPlan(userId), refunzoBillingState(userId), person(userId), amazon(userId) } (tests give fakes).
+ */
+const buildMessages = (deps) => ({
+    'bidbison:account.provision': {
+        build: async (row) => {
+            const user = row.userId && await deps.person(row.userId);
+            const plan = user && await deps.latestBidBisonPlan(row.userId);
+            if (!plan) return null;
+            return { path: '/accounts', scope: 'accounts:write', body: { user, billing: bidbisonBillingOf(plan, Number(row.seq)), amazon: amazonOf(await deps.amazon(row.userId)) } };
+        },
+        onAccepted: markReadyFrom('bidbison'),
+    },
+    'bidbison:billing.state': {
+        build: async (row) => {
+            const user = row.userId && await deps.person(row.userId);
+            const plan = user && await deps.latestBidBisonPlan(row.userId);
+            if (!plan) return null;
+            return { path: '/billing-state', scope: 'billing:write', body: { sfUserId: user.sfUserId, billing: bidbisonBillingOf(plan, Number(row.seq)) } };
+        },
+    },
+    // The person and their Seller Central connection. Refunzo creates (or links) the person, stores a token per region and starts the first fetch.
+    'refunzo:account.provision': {
+        build: async (row) => {
+            const user = row.userId && await deps.person(row.userId);
+            if (!user) return null;
+            const { spApi } = amazonOf(await deps.amazon(row.userId));
+            return { path: '/accounts', scope: 'accounts:write', body: { user, amazon: { spApi } } };
+        },
+        onAccepted: markReadyFrom('refunzo'),
+    },
+    // Whether the commission is paid up: payment_failed = Refunzo pauses the account; active = it resumes it.
+    'refunzo:billing.state': {
+        build: async (row) => {
+            const user = row.userId && await deps.person(row.userId);
+            if (!user) return null;
+            const state = await deps.refunzoBillingState(row.userId);
+            return { path: '/billing-state', scope: 'billing:write', body: { sfUserId: user.sfUserId, seq: Number(row.seq), ...state } };
+        },
+    },
+    // Proves the whole path (outbox -> queue -> signed call -> app) works. The app answers 2xx on POST <internal>/ping.
+    'system.ping': {
+        build: async (row) => ({ path: '/ping', scope: 'system:ping', body: { message: String(row.data?.message || 'ping') } }),
+    },
+});
+
+const messages = () => buildMessages({
+    person: personOf,
+    amazon: listAccountsWithTokens,
+    latestBidBisonPlan: (userId) => require('../../models/billing/ProductSubscriptionModel.js').findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
+    refunzoBillingState: (userId) => require('../Billing/index.js').refunzoCommission().billingState(userId),
+});
+
+module.exports = { buildMessages, messages, bidbisonBillingOf, personOf };

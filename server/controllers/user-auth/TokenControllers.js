@@ -1,13 +1,11 @@
 const User = require('../../models/user-auth/userModel.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js')
-const { generateRefreshToken, generateAdsRefreshToken } = require('../../Services/Sp_API/GenerateTokens');
 const { ApiError } = require('../../utils/ApiError');
 const { ApiResponse } = require('../../utils/ApiResponse');
 const asyncHandler = require('../../utils/AsyncHandler');
 const { createLocationToken } = require('../../utils/Tokens.js');
 const logger = require('../../utils/Logger.js');
 const { UserSchedulingService } = require('../../Services/BackgroundJobs/UserSchedulingService.js');
-const { clearRevocation } = require('../../Services/BackgroundJobs/accountCredentials.js');
 const { v4: uuidv4 } = require('uuid');
 const { getHttpCookieOptions } = require('../../utils/cookieConfig.js');
 const {
@@ -243,196 +241,7 @@ const addNewSellerCentralAccount = asyncHandler(async (req, res) => {
 })
 
 
-const generateSPAPITokens = asyncHandler(async (req, res) => {
-    const { authCode, sellingPartnerId } = req.body;
-    const userId = req.userId;
-    const region = req.region;
-    const country = req.country;
-
-    if (!region || !country) {
-        return res.status(400).json(new ApiResponse(400, "", "Region and country are missing"));
-    }
-    if (!authCode || !sellingPartnerId) {
-        return res.status(400).json(new ApiResponse(400, "", "Authorization code and selling partner id are missing"));
-    }
-
-    try {
-        // Call generateRefreshToken with proper error handling
-        const tokenData = await generateRefreshToken(authCode, region);
-
-        if (!tokenData || !tokenData.refreshToken) {
-            logger.error("No refresh token received from generateRefreshToken function");
-            return res.status(500).json(new ApiResponse(500, "", "Failed to generate refresh token - no token data received"));
-        }
-
-        const refreshToken = tokenData.refreshToken;
-
-        const sellerCentral = await Seller.findOne({ User: userId }).sort({ createdAt: -1 });
-        if (!sellerCentral) {
-            return res.status(404).json(new ApiResponse(404, "", "SellerCentral not found"));
-        }
-
-        
-        // Find the seller account that matches the current region and country
-        const sellerAccount = sellerCentral.sellerAccount.find(account =>
-            account.country === country && account.region === region
-        );
-
-        if (!sellerAccount) {
-            return res.status(404).json(new ApiResponse(404, "", "Seller account not found for the specified region and country"));
-        }
-
-        // Store the refresh token in the seller account
-        sellerAccount.spiRefreshToken = refreshToken;
-        sellerAccount.selling_partner_id = sellingPartnerId;
-        // A new grant supersedes any recorded revocation of the old one.
-        clearRevocation(sellerAccount, 'sp');
-
-        await sellerCentral.save();
-
-        return res.status(200).json(new ApiResponse(200, sellerCentral, "Tokens generated successfully"));
-
-    } catch (error) {
-        // Handle specific errors from generateRefreshToken
-        logger.error(`Error in generateSPAPITokens: ${error.message}`);
-
-        // If it's an ApiError, preserve the status code and message
-        if (error.statusCode) {
-            return res.status(error.statusCode).json(new ApiResponse(error.statusCode, "", error.message));
-        }
-
-        // For other errors, return a generic 500
-        return res.status(500).json(new ApiResponse(500, "", `Failed to generate refresh token: ${error.message}`));
-    }
-})
-
-const generateAmazonAdsTokens = asyncHandler(async (req, res) => {
-    const { authCode } = req.body;
-    const userId = req.userId;
-    const region = req.region;
-    const country = req.country;
-
-    if (!region || !country) {
-        return res.status(400).json(new ApiResponse(400, "", "Region and country are missing"));
-    }
-    if (!authCode) {
-        return res.status(400).json(new ApiResponse(400, "", "Authorization code is missing"));
-    }
-
-    try {
-        // Call generateAdsRefreshToken with proper error handling
-        const tokenData = await generateAdsRefreshToken(authCode, region);
-
-        if (!tokenData || !tokenData.refreshToken) {
-            logger.error("No refresh token received from generateAdsRefreshToken function");
-            return res.status(500).json(new ApiResponse(500, "", "Failed to generate ads refresh token - no token data received"));
-        }
-
-        const refreshToken = tokenData.refreshToken;
-
-        const sellerCentral = await Seller.findOne({ User: userId }).sort({ createdAt: -1 });
-        if (!sellerCentral) {
-            return res.status(404).json(new ApiResponse(404, "", "SellerCentral not found"));
-        }
-
-        // Find the seller account that matches the current region and country
-        const sellerAccount = sellerCentral.sellerAccount.find(account =>
-            account.country === country && account.region === region
-        );
-
-        if (!sellerAccount) {
-            return res.status(404).json(new ApiResponse(404, "", "Seller account not found for the specified region and country"));
-        }
-
-        // Store the refresh token in the seller account
-        sellerAccount.adsRefreshToken = refreshToken;
-        clearRevocation(sellerAccount, 'ads');
-
-        await sellerCentral.save();
-        return res.status(200).json(new ApiResponse(200, sellerAccount, "Amazon Ads tokens generated successfully"));
-
-    } catch (error) {
-        // Handle specific errors from generateAdsRefreshToken
-        logger.error(`Error in generateAmazonAdsTokens: ${error.message}`);
-
-        // If it's an ApiError, preserve the status code and message
-        if (error.statusCode) {
-            return res.status(error.statusCode).json(new ApiResponse(error.statusCode, "", error.message));
-        }
-
-        // For other errors, return a generic 500
-        return res.status(500).json(new ApiResponse(500, "", `Failed to generate ads refresh token: ${error.message}`));
-    }
-})
-
-/**
- * Agency-safe version of generateAmazonAdsTokens.
- * Authenticates via AdminToken (agency owner) instead of IBEXAccessToken/IBEXLocationToken.
- * Accepts clientId, country, and region explicitly in the request body.
- * Pro user flow is completely untouched — this endpoint is agency-only.
- */
-const generateAdsTokensForClient = asyncHandler(async (req, res) => {
-    const agencyOwnerId = req.adminId;
-    const { authCode, clientId, country, region } = req.body;
-
-    if (!agencyOwnerId) {
-        return res.status(401).json(new ApiResponse(401, "", "AdminToken is required for this endpoint"));
-    }
-    if (!authCode) {
-        return res.status(400).json(new ApiResponse(400, "", "Authorization code is missing"));
-    }
-    if (!clientId || !country || !region) {
-        return res.status(400).json(new ApiResponse(400, "", "clientId, country, and region are required"));
-    }
-
-    const UserModel = require('../../models/user-auth/userModel.js');
-
-    const agencyOwner = await UserModel.findById(agencyOwnerId);
-    if (!agencyOwner || agencyOwner.packageType !== 'AGENCY') {
-        return res.status(403).json(new ApiResponse(403, "", "Only agency accounts can use this endpoint"));
-    }
-
-    const client = await UserModel.findOne({
-        _id: clientId,
-        $or: [{ agencyId: agencyOwnerId }, { adminId: agencyOwnerId }]
-    });
-    if (!client) {
-        return res.status(404).json(new ApiResponse(404, "", "Client not found or does not belong to your agency"));
-    }
-
-    try {
-        const tokenData = await generateAdsRefreshToken(authCode, region);
-        if (!tokenData || !tokenData.refreshToken) {
-            logger.error("No refresh token received from generateAdsRefreshToken (agency flow)");
-            return res.status(500).json(new ApiResponse(500, "", "Failed to generate ads refresh token"));
-        }
-
-        const sellerCentral = await Seller.findOne({ User: clientId }).sort({ createdAt: -1 });
-        if (!sellerCentral) {
-            return res.status(404).json(new ApiResponse(404, "", "SellerCentral not found for this client"));
-        }
-
-        const sellerAccount = sellerCentral.sellerAccount.find(
-            account => account.country === country && account.region === region
-        );
-        if (!sellerAccount) {
-            return res.status(404).json(new ApiResponse(404, "", "Seller account not found for the specified region and country"));
-        }
-
-        sellerAccount.adsRefreshToken = tokenData.refreshToken;
-        clearRevocation(sellerAccount, 'ads');
-        await sellerCentral.save();
-
-        logger.info(`Agency ${agencyOwnerId} connected Ads for client ${clientId} (${country}/${region})`);
-        return res.status(200).json(new ApiResponse(200, sellerAccount, "Amazon Ads tokens generated successfully"));
-    } catch (error) {
-        logger.error(`Error in generateAdsTokensForClient: ${error.message}`);
-        if (error.statusCode) {
-            return res.status(error.statusCode).json(new ApiResponse(error.statusCode, "", error.message));
-        }
-        return res.status(500).json(new ApiResponse(500, "", `Failed to generate ads refresh token: ${error.message}`));
-    }
-});
+// Seller Central and Ads approvals are saved by the backend's /auth/callback (AmazonConnectController.js).
 
 // Delete only Amazon Ads refresh token for the current location
 const deleteAmazonAdsRefreshToken = asyncHandler(async (req, res) => {
@@ -476,12 +285,9 @@ const deleteAllSellerRefreshTokens = asyncHandler(async (req, res) => {
 
 
 module.exports = {
-    generateSPAPITokens,
     SaveAllDetails,
     addNewSellerCentralAccount,
     saveDetailsOfOtherAccounts,
-    generateAmazonAdsTokens,
-    generateAdsTokensForClient,
     deleteAmazonAdsRefreshToken,
     deleteAllSellerRefreshTokens
 }

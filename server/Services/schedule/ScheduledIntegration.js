@@ -1631,8 +1631,7 @@ class ScheduledIntegration {
                         regionModel: Region,
                         refreshToken: RefreshToken,
                         accessToken: AccessToken,
-                        clientId: process.env.SPAPI_CLIENT_ID,
-                        clientSecret: process.env.SPAPI_CLIENT_SECRET,
+                        // No clientId/clientSecret: syncFinanceData uses the refresh token's own credential set.
                         ...FINANCE_DAILY_SYNC_OPTS,
                     })
                         .then(result => {
@@ -3520,8 +3519,8 @@ class ScheduledIntegration {
                 return { success: false, error: 'SP-API tokens unavailable', dataForNextPhase: { apiResults: { ...(phaseData.apiResults || {}), financeSync } } };
             }
 
-            const clientId = process.env.SPAPI_CLIENT_ID;
-            const clientSecret = process.env.SPAPI_CLIENT_SECRET;
+            // The refresh token's own credential set (old or new): a token only works with the credentials that made it.
+            const { clientId, clientSecret } = await require('../Sp_API/credentialSets.js').credentialsForToken(userId, ctx.RefreshToken);
             const tokenManager = createTokenManager({
                 accessToken: ctx.AccessToken, refreshToken: ctx.RefreshToken, clientId, clientSecret,
             });
@@ -4069,8 +4068,7 @@ class ScheduledIntegration {
                 regionModel: Region,
                 refreshToken: ctx.RefreshToken,
                 accessToken: ctx.AccessToken,
-                clientId: process.env.SPAPI_CLIENT_ID,
-                clientSecret: process.env.SPAPI_CLIENT_SECRET,
+                // No clientId/clientSecret: syncFinanceData uses the refresh token's own credential set.
                 forceDates: [forceStart, forceEnd],
             });
 

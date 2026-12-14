@@ -90,7 +90,6 @@ axiosInstance.interceptors.response.use(
     // Check if we're on pages that handle their own auth errors
     const isFromConnectAccounts = currentPath.includes('/connect-accounts') || 
                                   currentPath.includes('/connect-to-amazon') ||
-                                  currentPath.includes('/auth/callback') ||
                                   currentPath.startsWith('/agency/') ||
                                   currentPath.startsWith('/manage-agency') ||
                                   // ESF portal has its own ESFToken cookie — refreshing the

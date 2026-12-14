@@ -39,6 +39,8 @@ const ESF_OWNER_EMAIL = (process.env.ESF_OWNER_EMAIL || 'estorefactory@portal.co
  */
 const isEsfOwner = (user) => {
     if (!user) return false;
+    // The SellerQI super admin is the eStore Factory owner: one credential for both.
+    if (user.accessType === 'superAdmin') return true;
     if (user.esfRole === ESF_ROLES.OWNER) return true;
     return typeof user.email === 'string' && user.email.trim().toLowerCase() === ESF_OWNER_EMAIL;
 };

@@ -9,6 +9,9 @@ const app=express();
 // would let a client spoof X-Forwarded-For to evade both.
 app.set('trust proxy', 1);
 
+// eStore Factory: a page visit on an old dashboard address (ESF_LEGACY_DASHBOARD_HOSTS) moves to the dashboard.
+app.use(require('../middlewares/legacyDashboardRedirect.js').legacyDashboardRedirect);
+
 const path=require('path')
 const fs=require('fs')
 const _dirname=path.resolve()
@@ -104,7 +107,10 @@ const testRoutesEnabled =
 // No allowedHeaders list, so the browser's requested headers (incl. the per-page X-Marketplace)
 // are reflected back. A custom header makes every API call preflighted; maxAge lets the browser
 // cache that preflight for 10 minutes instead of sending one before each request.
-app.use(cors({origin:process.env.CORS_ORIGIN_DOMAIN,credentials:true,maxAge:600}))
+// SellerQI's front-end, the eStore Factory pages, and the products that read the shared sign-in (config/estorefactory.js).
+const { estorefactory } = require('../config/estorefactory.js')
+const corsOrigins = estorefactory().allowedOrigins
+app.use(cors({origin:corsOrigins.length ? corsOrigins : process.env.CORS_ORIGIN_DOMAIN,credentials:true,maxAge:600}))
 app.use(cookieParser());
 
 // Helmet security headers - configured to work with existing setup
@@ -203,6 +209,11 @@ app.use('/app/razorpay',razorpayRoute)
 app.use('/app/support',supportTicketRoute)
 app.use('/app/auth',adminRoute)
 app.use('/app/esf',esfRoute)
+// eStore Factory's shared sign-in, for BidBison and Refunzo (keys, refresh, logout).
+app.use('/app/platform',require('../routes/platform.routes.js'))
+app.use('/app/billing',require('../routes/billing.routes.js'))
+// eStore Factory's services page opening BidBison, Refunzo and the dashboard.
+app.use('/app/apps',require('../routes/apps.routes.js'))
 // Members of a seller account ("Add member" in the seller sidebar).
 app.use('/app/members',membersRoute)
 app.use('/app/getUserDetails',userDetailsRoute)
@@ -254,6 +265,9 @@ app.use('/api/qmate',esfPageGuard,memberPageGuard,qmateRoute)
 app.use('/api/whatsapp',whatsappRoute)
 app.use('/api/ai',rankingContentAIRoute)
 app.use('/api/review',reviewRoute)
+
+// Amazon's return address (registered with Amazon): the backend saves the approval, then redirects to the next screen.
+app.get('/auth/callback',require('../controllers/user-auth/AmazonConnectController.js').amazonCallback)
 
 app.use(express.static(path.join(_dirname,'/client/dist')))
  
@@ -321,6 +335,13 @@ const initializeServices = async () => {
         
         // Step 4: Initialize background jobs (after DB is connected)
         await initializeBackgroundJobs();
+
+        // Step 5: eStore Factory's background work (messages to BidBison and Refunzo, Refunzo's commission), when it is on.
+        // ESF_RUN_WORKER=false on API processes that should not run it.
+        if (require('../config/estorefactory.js').estorefactory().enabled && process.env.ESF_RUN_WORKER !== 'false') {
+            await require('../Services/Platform/PlatformWorker.js').startPlatformWorker()
+                .catch((error) => logger.error(`eStore Factory worker could not start (is the queue Redis up?): ${error.message}`));
+        }
         
     } catch (err) {
         logger.error(`Error in connecting to database: ${err}`);

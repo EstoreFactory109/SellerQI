@@ -190,7 +190,7 @@ describe('registerValidate', () => {
 
   describe('middleware integration', () => {
     it('should call next() when all validations pass', async () => {
-      const req = { body: { firstname: 'John', lastname: 'Doe', phone: '+11234567890', email: 'test@test.com', password: 'Password1!' } };
+      const req = { body: { firstname: 'John', lastname: 'Doe', phone: '+11234567890', email: 'test@test.com', password: 'Password1!', allTermsAndConditionsAgreed: true } };
       const res = {
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
@@ -204,6 +204,16 @@ describe('registerValidate', () => {
 
       expect(next).toHaveBeenCalled();
       expect(res.status).not.toHaveBeenCalled();
+    });
+
+    it('should return 400 when the terms are not accepted', async () => {
+      const req = { body: { firstname: 'José', lastname: "O'Brien-Smith", phone: '+11234567890', email: 'test@test.com', password: 'Password1!' } };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+      const next = jest.fn();
+      for (const middleware of validateSignup) {
+        await middleware(req, res, next);
+      }
+      expect(res.status).toHaveBeenCalledWith(400);
     });
 
     it('should return 400 when validation fails', async () => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, useLocation, useNavigate, NavLink } from 'react-router-dom';
-import { Users, UserCog, LogOut, Menu, User, Key, HelpCircle, Building2, MessageSquare, ClipboardList, Radio, ListChecks, HardDrive } from 'lucide-react';
+import { Users, UserCog, LogOut, Menu, User, Key, HelpCircle, Building2, MessageSquare, ClipboardList, Radio, ListChecks, HardDrive, Shield } from 'lucide-react';
+import { isEsfLoginEnabled, signedOutDestination } from '../utils/esfSession.js';
 import { canViewClientActivity } from '../utils/esfActivityAccess.js';
 import axiosInstance from '../config/axios.config.js';
 import { useEsfUser } from '../contexts/EsfUserContext.js';
@@ -41,10 +42,16 @@ const EsfLayout = () => {
       localStorage.removeItem('isEsfAuth');
       localStorage.removeItem('loggedInAsClient');
       localStorage.removeItem('isAuth');
+      // One sign-out for every area: the admin's session ends too.
+      localStorage.removeItem('isAdminAuth');
+      localStorage.removeItem('adminAccessType');
+      localStorage.removeItem('adminId');
       // Drop the clients list cached for this tab (see EsfClients.jsx).
       try { sessionStorage.removeItem('esfClientsViewState'); } catch { /* storage blocked */ }
       setIsLoggingOut(false);
-      navigate('/esf-login');
+      // Everyone signs in on the eStore Factory sign-in page.
+      if (isEsfLoginEnabled()) window.location.replace(signedOutDestination());
+      else navigate('/esf-login');
     }
   };
 
@@ -83,6 +90,13 @@ const EsfLayout = () => {
           </div>
 
           <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+            {/* The super admin (the eStore Factory owner) switches between this portal and SellerQI's Manage accounts. */}
+            {esfUser?.accessType === 'superAdmin' && (
+            <button type="button" onClick={() => navTo('/manage-accounts')} className={navItemClass(false)}>
+              <Shield className="w-5 h-5 shrink-0" />
+              <span className="text-sm font-medium">Admin dashboard</span>
+            </button>
+            )}
             <button type="button" onClick={() => navTo('/esf/clients')} className={navItemClass(isClients)}>
               <Users className="w-5 h-5 shrink-0" />
               <span className="text-sm font-medium">Manage client</span>
