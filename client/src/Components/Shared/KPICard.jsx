@@ -44,8 +44,13 @@ const KPICard = ({
   if (loading) {
     return (
       <div className={baseClasses} style={baseStyle} aria-busy="true">
-        <SkeletonLine width="60%" height={13} />
-        <SkeletonLine width="45%" height={compact ? 26 : 38} />
+        {/* The card's name and "Loading…" in words: a box of grey bars read as missing data. */}
+        {typeof label === 'string' && label ? (
+          <div className={`${compact ? 'text-[11px]' : 'text-sm'} font-semibold uppercase tracking-wide`} style={{ color: COLORS.textSecondary }}>{label}</div>
+        ) : (
+          <SkeletonLine width="60%" height={13} />
+        )}
+        <div className={`${compact ? 'text-sm' : 'text-base'} animate-pulse`} style={{ color: COLORS.textMuted }}>Loading…</div>
         {!compact && <SkeletonLine width="35%" height={20} />}
       </div>
     );
