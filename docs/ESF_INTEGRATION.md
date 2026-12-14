@@ -15,15 +15,14 @@ This guide is for the person who deploys it. Do the sections in order and tick t
   - **Opening BidBison and Refunzo:** `/app/apps/...` (`Services/Platform/`, `models/platform/`).
   - **What BidBison and Refunzo call:** `/app/platform/...` (the public sign-in key, the sign-in refresh, their service login and Refunzo's internal API).
   - **Background work** (sending account and billing updates to BidBison and Refunzo, billing the Refunzo commission) runs inside the API process. Nothing extra runs.
-- **The eStore Factory pages are on `access.estorefactory.com` for testing**, a static site on Netlify. They live in the website's repository, `estorefactory.com`, next to the website's own pages; `access` is a second Netlify site built from it. They move to `www.estorefactory.com` once tested (see that repository's guide) (folders `sign-in/`, `sign-up/`, `service-selection/`, `account/` and so on). The old `estorefactory-site` repository is replaced by it and is **not deployed any more**.
+- **The whole eStore Factory website, with the eStore Factory pages, is on `access.estorefactory.com` for now**, a static site on Netlify, because the pages are not final and sign-up and sign-in are being tested. It moves to `www.estorefactory.com` later (see that repository's guide). The pages live in the website's repository, `estorefactory.com` (folders `sign-in/`, `sign-up/`, `service-selection/`, `account/`, `admin/` and so on). The old `estorefactory-site` repository is **not deployed any more**.
 - **One list of people.** SellerQI's `User` is the only place a person is stored. An existing SellerQI customer signs in on the eStore Factory pages with their current email and password.
 - **One copy of the Amazon connection.** It is saved once, in SellerQI's `Seller` and `RegionGrant`, exactly as SellerQI's own onboarding saves it.
 - **Two addresses for eStore Factory and SellerQI, plus the two other products, all on one domain.**
 
   | Address | Hosted on | What it is |
   |---|---|---|
-  | `access.estorefactory.com` | Netlify | The eStore Factory pages, for now: sign-up, sign-in, OTP, forgot password, marketplaces, Amazon connect, Ads profile, services page, admin page, billing, profile. |
-  | `www.estorefactory.com` | Netlify | The website, unchanged while the pages are tested. |
+  | `access.estorefactory.com` | Netlify | The whole website for now, with the eStore Factory pages: sign-up, sign-in, OTP, forgot password, marketplaces, Amazon connect, Ads profile, services page, admin page, billing, profile. |
   | `dashboard.estorefactory.com` | EC2 | SellerQI: its React app (the person's dashboard) **and** its backend. The pages call its `/app/...` endpoints; BidBison and Refunzo call its `/app/platform/...`. |
   | `bidbison.estorefactory.com` | BidBison's servers | BidBison. |
   | `refunzo.estorefactory.com` | Refunzo's servers | Refunzo. |
@@ -251,7 +250,7 @@ Add these addresses. Keep the old ones until the move is finished.
 The pages are in the `estorefactory.com` repository, branch `feature/esf-one-backend`. Full steps: that repository's `docs/ESTOREFACTORY_DEPLOYMENT_GUIDE.md`. In short:
 1. Test on a Netlify branch deploy of `feature/esf-one-backend` first (the pages show, but the backend only accepts calls from `ESF_PAGES_ORIGIN`, so sign-in works only on `access` or locally).
 2. Leave the build settings empty: `netlify.toml` publishes the repository root with no build step.
-3. The pages are a second Netlify site of the `estorefactory.com` repository: branch `feature/esf-one-backend`, custom domain `access.estorefactory.com`, HTTPS on, and the environment variable `ESF_NOINDEX=true` so search engines list nothing there. The `www` website stays on `main`.
+3. The Netlify site already on `access.estorefactory.com` deploys the `estorefactory.com` repository. Point it at the branch `feature/esf-one-backend` (or merge that branch into the one it deploys), keep HTTPS on, and set the environment variable `ESF_NOINDEX=true` while the site is not final, so search engines list nothing.
 4. The pages call SellerQI's backend at `https://dashboard.estorefactory.com`. That address is in the website's `assets/js/config.js` (`apiBase`) and in the `connect-src` of each app folder's policy in `_headers`. Change both if it ever moves.
 5. Nothing secret goes in Netlify.
 
@@ -263,7 +262,7 @@ What the Netlify files set up:
 ## 6. Deploy, step by step
 
 1. **DNS.**
-   - `access.estorefactory.com` → the `access` Netlify site (a `CNAME` to its `.netlify.app` address). `www` and `estorefactory.com` stay as they are.
+   - `access.estorefactory.com` → the Netlify site (already set up).
    - `dashboard.estorefactory.com` at the SellerQI server on EC2.
    - `bidbison.estorefactory.com` and `refunzo.estorefactory.com` at BidBison and Refunzo.
    - Keep `members.sellerqi.com` pointing at the SellerQI server too.
@@ -288,7 +287,7 @@ Use a test account, and Stripe test cards if you are on test keys.
 3. **Dashboard:** click "Open my dashboard". You land in SellerQI, already signed in.
 4. **Sign out** in the dashboard. You land on the eStore Factory sign-in page, and BidBison and Refunzo are signed out too.
 5. **Existing SellerQI customer:** sign in on `access.estorefactory.com` with their old password. They land in their dashboard with their data.
-5a. **Admin:** sign in on the same page with the super admin's credentials. You land on `access.estorefactory.com/admin/`. "Admin dashboard" opens Manage accounts; "Our clients" opens the portal with every client and the Team members page. Each has a link to the other. Sign out: you are back on the www sign-in.
+5a. **Admin:** sign in on the same page with the super admin's credentials. You land on `access.estorefactory.com/admin/`. "Admin dashboard" opens Manage accounts; "Our clients" opens the portal with every client and the Team members page. Each has a link to the other. Sign out: you are back on the sign-in page.
 5b. **Account manager:** sign in on the same page with a staff account that has assigned clients. You land in the portal and see only those clients. A staff account without a password: "Email me a sign-in link", then open the link.
 6. **BidBison:** pick a plan. A card is asked for, then the 14-day trial starts, and "Open BidBison" opens it signed in.
 7. **Refunzo:** click "Start with Refunzo". A card is asked for, then Refunzo opens signed in.
