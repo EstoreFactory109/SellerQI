@@ -79,7 +79,13 @@ describe('registerValidate', () => {
       expect(errors.array().find(e => e.path === 'phone')).toBeDefined();
     });
 
-    it('should fail with phone less than 10 digits', async () => {
+    it('should pass a small territory number (Niue: +683 and 4 digits)', async () => {
+      const req = { body: { firstname: 'John', lastname: 'Doe', phone: '+683 1234', email: 'test@test.com', password: 'Password1!' } };
+      const errors = await runValidation(req);
+      expect(errors.array().find(e => e.path === 'phone')).toBeUndefined();
+    });
+
+    it('should fail with phone less than 7 digits', async () => {
       const req = { body: { firstname: 'John', lastname: 'Doe', phone: '12345', email: 'test@test.com', password: 'Password1!' } };
       const errors = await runValidation(req);
       expect(errors.array().find(e => e.path === 'phone')).toBeDefined();

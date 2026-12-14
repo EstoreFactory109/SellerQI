@@ -48,10 +48,16 @@ describe('updatePhoneValidate', () => {
       expect(errors.array().find(e => e.path === 'phone')).toBeDefined();
     });
 
-    it('should fail with fewer than 10 digits', async () => {
-      const req = { body: { phone: '+91 98765' } };
+    it('should fail with fewer than 7 digits in all', async () => {
+      const req = { body: { phone: '+91 987' } };
       const errors = await runValidation(req);
       expect(errors.array().find(e => e.path === 'phone')).toBeDefined();
+    });
+
+    it('should pass a small territory number (Tonga: +676 and 5 digits)', async () => {
+      const req = { body: { phone: '+676 12345' } };
+      const errors = await runValidation(req);
+      expect(errors.array().find(e => e.path === 'phone')).toBeUndefined();
     });
 
     it('should fail with more than 15 digits', async () => {
