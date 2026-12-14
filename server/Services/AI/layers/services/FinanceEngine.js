@@ -224,6 +224,9 @@ async function resolveFinanceDateRange(interpretation, userContext, requestDateR
       mode: 'custom',
       source: 'user_explicit',
       dayCount: dayCountInclusive(startDate, endDate),
+      // What the seller typed, so the answer can say when it covers less.
+      requested: { startDate: trStart, endDate: trEnd },
+      adjustedReason: endDate !== trEnd ? `Data is only available up to ${endDate}.` : null,
     };
     logger.info('[FinanceEngine] Date range resolved from explicit user dates', resolved);
     return resolved;
@@ -1981,7 +1984,9 @@ ABSOLUTE RULES:
 10. If the result type is 'why_analysis', structure your answer as: 1) State what changed, 2) List drivers by impact, 3) List specific products contributing, 4) Actionable next steps from the actionableItems field.
 11. When the result has chart data, mention that a chart is displayed but do NOT describe the chart data points in text — the chart speaks for itself.
 12. For result type 'top_bottom_products' when 'profitableInListShortfall' is true: the user asked for the top N by profit, but only 'profitableCount' products are actually profitable. LEAD with that fact (e.g. "Only 2 of your products were profitable in this period"), then list the products. Clearly flag any listed product with zero or negative profit as break-even or loss-making — do NOT present a product with $0.00 or negative profit as a "top" performer.
-13. For result type 'no_finance_data': say there is no finance data for that period yet. Do NOT state any amount, and never say sales or profit were $0.00.`;
+13. For result type 'no_finance_data': say there is no finance data for that period yet. Do NOT state any amount, and never say sales or profit were $0.00.
+14. DATES: state the period ONLY from result.dateRange.startDate/endDate. NEVER copy dates from the user's question. If result.dateRange.requested exists and differs, or result.dateRange.adjustedReason is set, say plainly that the figures cover the shorter period and why.
+15. UNITS: totalUnits is ALL units ordered — call it 'units sold' or 'units ordered'. Never call an ad-attributed unit count 'units sold'.`;
 
 /** Currency formatter: $1,234.56 */
 function fmtMoney(n) {

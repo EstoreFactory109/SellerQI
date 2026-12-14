@@ -430,7 +430,12 @@ async function interpretPrompt(params) {
     if (regexEntities.timeRange) {
       entities.timeRange = regexEntities.timeRange;
     } else if (llmEntities.timeRange && llmEntities.timeRange.type && llmEntities.timeRange.type !== "none") {
-      entities.timeRange = llmEntities.timeRange;
+      // The LLM gives free text ({ type: "explicit", value: "1 Nov 2026 to 30 Nov 2026" }),
+      // but every engine needs startDate/endDate, so without this the typed dates
+      // were dropped and the Dashboard's range used instead. Run it through the
+      // same parser; keep the LLM's value only when it is not a date range.
+      const parsed = EntityExtractor.parseAbsoluteRange(String(llmEntities.timeRange.value || ""));
+      entities.timeRange = parsed || llmEntities.timeRange;
     }
 
     classification = {
