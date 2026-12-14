@@ -73,6 +73,10 @@ function readPortalStyle(anchorRef, dropdownEl) {
   return { ...base, left, right: 'auto' };
 }
 
+// Only the newest range's background reply may write to the store: an older reply arriving after
+// the seller picked another range would put the old window back.
+let rangeRequestSeq = 0;
+
 export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorRef }) {
   const navigate=useNavigate();
   const location = useLocation();
@@ -80,6 +84,13 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   const [Loader,setLoader]=useState(false);
   const isDemoRoute = location.pathname.includes('/seller-central-checker-demo');
   const isProfitabilityRoute = location.pathname.includes('profitibility');
+  // The main Dashboard: every card fetches its own figures for the window, and the page reads only
+  // the dates from the Redux state. So a new range is applied at once and the cards start loading;
+  // the old request (getDataFromDate, or /pagewise/dashboard for "Last 30 days", 13 MB on a big
+  // account) still runs, in the background, for the pages that read its other fields (Reports, the
+  // PPC dashboard, the issues product table).
+  const isMainDashboardRoute = /\/seller-central-checker\/dashboard\/?$/.test(location.pathname);
+  const phase1Window = useSelector(state => state.pageData?.dashboardPhase1?.data);
   
   // Get createdAccountDate from Redux
   const dashboardInfo = useSelector(state => state.Dashboard?.DashBoardInfo);
@@ -385,6 +396,43 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
   };
 
   const applyDefaultDateRange = async () => {
+    const seq = ++rangeRequestSeq;
+    if (isMainDashboardRoute && phase1Window?.startDate && phase1Window?.endDate) {
+      dispatch(setDashboardDateRange({
+        startDate: phase1Window.startDate,
+        endDate: phase1Window.endDate,
+        calendarMode: 'default',
+      }));
+      setSelectedRange({
+        startDate: parseLocalDate(phase1Window.startDate),
+        endDate: parseLocalDate(phase1Window.endDate),
+        key: 'selection',
+      });
+      setOpenCalender(false);
+      axios.get(`${import.meta.env.VITE_BASE_URI}/api/pagewise/dashboard`, { withCredentials: true })
+        .then((response) => {
+          if (seq !== rangeRequestSeq || response.status !== 200) return;
+          const dashboardData = response.data?.data?.dashboardData;
+          if (!dashboardData) return;
+          const existingDashboard = dashboardInfo || {};
+          dispatch(setDashboardInfo({
+            ...dashboardData,
+            // The window was set above; keep it even if this reply's dates are formatted differently.
+            startDate: phase1Window.startDate,
+            endDate: phase1Window.endDate,
+            calendarMode: 'default',
+            first: existingDashboard.first ?? dashboardData?.first ?? null,
+            second: existingDashboard.second ?? dashboardData?.second ?? null,
+            third: existingDashboard.third ?? dashboardData?.third ?? null,
+            fourth: existingDashboard.fourth ?? dashboardData?.fourth ?? null,
+            topPriorityProductsSales: existingDashboard.topPriorityProductsSales ?? []
+          }));
+          if (dashboardData?.Brand) dispatch(addBrand(dashboardData.Brand));
+        })
+        .catch((error) => console.warn('Background dashboard refresh failed:', error?.message));
+      return;
+    }
+
     setLoader(true);
     
     try {
@@ -488,9 +536,42 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
       return;
     }
     
+    const seq = ++rangeRequestSeq;
+    const rangeUrl = `${import.meta.env.VITE_BASE_URI}/app/analyse/getDataFromDate?startDate=${encodeURIComponent(formattedStartDate)}&endDate=${encodeURIComponent(formattedEndDate)}${periodType ? `&periodType=${periodType}` : ''}`;
+
+    if (isMainDashboardRoute) {
+      let calendarMode = 'custom';
+      if (periodType === 'last7') calendarMode = 'last7';
+      else if (periodType === 'last14') calendarMode = 'last14';
+      else if (periodType === 'last30' || periodType === 'last31') calendarMode = 'default';
+      dispatch(setDashboardDateRange({ startDate: formattedStartDate, endDate: formattedEndDate, calendarMode }));
+      dispatch(setCalendarMode(calendarMode));
+      setLoader(false);
+      setOpenCalender(false);
+      axios.get(rangeUrl, { withCredentials: true })
+        .then((dateResponse) => {
+          if (seq !== rangeRequestSeq || dateResponse.status !== 200) return;
+          const d = dateResponse.data?.data || {};
+          dispatch(UpdateDashboardInfo({
+            // The window the cards already use: the reply only adds the other fields.
+            startDate: formattedStartDate,
+            endDate: formattedEndDate,
+            financeData: d.FinanceData,
+            reimburstmentData: d.reimburstmentData,
+            WeeklySales: d.TotalSales?.totalSales ?? null,
+            TotalSales: d.TotalSales?.dateWiseSales,
+            GetOrderData: d.GetOrderData,
+            calendarMode,
+            createdAccountDate: createdAccountDate
+          }));
+        })
+        .catch((error) => console.warn('Background range refresh failed:', error?.message));
+      return;
+    }
+
     try {
       // Add periodType as query parameter - properly encode dates
-      const url = `${import.meta.env.VITE_BASE_URI}/app/analyse/getDataFromDate?startDate=${encodeURIComponent(formattedStartDate)}&endDate=${encodeURIComponent(formattedEndDate)}${periodType ? `&periodType=${periodType}` : ''}`;
+      const url = rangeUrl;
       const dateResponse = await axios.get(url, {withCredentials: true});
 
       if (dateResponse.status !== 200) {

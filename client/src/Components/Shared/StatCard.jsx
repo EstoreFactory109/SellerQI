@@ -97,9 +97,14 @@ const StatCard = ({
     return (
       <div className={base} style={style} aria-busy="true">
         <div className="flex justify-between gap-3">
-          <div className="flex-1 flex flex-col gap-2">
-            <div className="h-3 w-20 rounded animate-pulse" style={{ background: COLORS.border }} />
-            <div className="h-5 w-24 rounded animate-pulse" style={{ background: COLORS.border }} />
+          {/* The card's name and "Loading…" in words: a box of grey bars read as missing data. */}
+          <div className="flex-1 flex flex-col gap-2 min-w-0">
+            {typeof label === 'string' && label ? (
+              <div className="text-xs leading-3 truncate" style={{ color: COLORS.textSecondary }}>{label}</div>
+            ) : (
+              <div className="h-3 w-20 rounded animate-pulse" style={{ background: COLORS.border }} />
+            )}
+            <div className="text-[0.8125rem] leading-5 animate-pulse" style={{ color: COLORS.textMuted }}>Loading…</div>
           </div>
           <div className="w-8 h-8 rounded-lg animate-pulse" style={{ background: COLORS.border }} />
         </div>
