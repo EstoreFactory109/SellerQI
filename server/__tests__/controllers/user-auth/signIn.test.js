@@ -18,6 +18,7 @@ const { sendEmailResetLink } = require('../../../Services/Email/SendResetLink.js
 const { checkOtp, OTP_MAX_ATTEMPTS } = require('../../../Services/User/OtpService.js');
 const { verifyPlatformToken } = require('../../../Services/Platform/PlatformToken.js');
 const { hashPassword } = require('../../../utils/HashPassword.js');
+const { createAccessToken } = require('../../../utils/Tokens.js');
 const platform = require('../../../controllers/platform/PlatformAuthController.js');
 
 let replset;
@@ -214,6 +215,23 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         const out = await call(platform.logout, { cookies: { IBEXRefreshToken: session } });
         assert.ok(out.cleared.includes('esf_at') && out.cleared.includes('IBEXRefreshToken'));
         assert.equal((await call(platform.refresh, { cookies: { IBEXRefreshToken: session } })).statusCode, 401);
+    });
+
+    it('the admin (no refresh cookie) renews esf_at from SuperAdminToken; a seller\'s token in that cookie does not', async () => {
+        const admin = await UserModel.create({ firstName: 'Ada', lastName: 'Admin', phone: '+15550102031', whatsapp: '+15550102031', email: 'boss@example.com',
+            password: await hashPassword('Password1!'), isVerified: true, accessType: 'superAdmin', sfUserId: 'sf-boss', allTermsAndConditionsAgreed: true });
+        const seller = await UserModel.create({ firstName: 'Sel', lastName: 'Ler', phone: '+15550102032', whatsapp: '+15550102032', email: 'seller2@example.com',
+            password: await hashPassword('Password1!'), isVerified: true, sfUserId: 'sf-seller2', allTermsAndConditionsAgreed: true });
+        const renewed = await call(platform.refresh, { cookies: { SuperAdminToken: await createAccessToken(admin._id) } });
+        assert.equal(renewed.statusCode, 200);
+        const claims = verifyPlatformToken(renewed.cookies.esf_at.value);
+        assert.equal(claims.sub, 'sf-boss');
+        assert.equal(claims.role, 'admin');
+        const refused = await call(platform.refresh, { cookies: { SuperAdminToken: await createAccessToken(seller._id) } });
+        assert.equal(refused.statusCode, 401);
+        assert.ok(refused.cleared.includes('esf_at'));
+        const out = await call(platform.logout, { cookies: {} });
+        assert.ok(out.cleared.includes('SuperAdminToken') && out.cleared.includes('ESFToken'));
     });
 
     it('forgot password gives the same answer for an unknown address and sends nothing', async () => {
