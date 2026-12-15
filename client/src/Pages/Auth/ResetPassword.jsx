@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import EsfSignInRedirect from '../../Components/Auth/EsfSignInRedirect.jsx';
+import { isEsfLoginEnabled, esfResetPasswordUrl } from '../../utils/esfSession.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Eye, EyeOff, Shield, Key, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -387,4 +389,13 @@ const ResetPassword = () => {
     );
 };
 
-export default ResetPassword;
+// The emailed link keeps its code on eStore Factory's reset page.
+const EsfResetRedirect = () => {
+  const { code } = useParams();
+  return <EsfSignInRedirect to={esfResetPasswordUrl(code)} />;
+};
+
+// With the common login on, password resets happen on eStore Factory's pages.
+const ResetPasswordPage = (props) => (isEsfLoginEnabled() ? <EsfResetRedirect /> : <ResetPassword {...props} />);
+
+export default ResetPasswordPage;
