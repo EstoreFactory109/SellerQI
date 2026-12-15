@@ -8,6 +8,7 @@ const asyncHandler = require('../../utils/AsyncHandler.js');
 const logger = require('../../utils/Logger.js');
 const { AppLaunchService } = require('../../Services/Platform/AppLaunchService.js');
 const { setPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
+const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
 
 const launcher = new AppLaunchService();
 
@@ -41,4 +42,10 @@ const status = answer(async (req) => {
     return { data: { status: accountStatus, data: await launcher.data(req.userId, app) } };
 });
 
-module.exports = { launch, status, launcher };
+/** Customers moved from BidBison: whether to ask "Want your eStore Factory dashboard too?" ({ offer, marketplaces }). */
+const dashboardAccess = answer(async (req) => ({ data: await movedDashboard.offerFor(req.userId) }));
+
+/** They said yes: their BidBison Amazon connections are used here and the first fetch starts. */
+const acceptDashboardAccess = answer(async (req) => ({ data: await movedDashboard.accept(req.userId) }));
+
+module.exports = { launch, status, launcher, dashboardAccess, acceptDashboardAccess };

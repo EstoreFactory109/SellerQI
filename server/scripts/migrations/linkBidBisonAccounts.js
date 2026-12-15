@@ -10,6 +10,10 @@
  *     is BidBison's bcrypt hash as it is; the phone is a placeholder the dashboard asks them to replace.
  *   - BidBison is told the link (POST <BidBison internal>/accounts/link: sets only its sf_user_id, never billing), and
  *     an AppAccount row (bidbison, ready) makes Open tool work at once.
+ *   - Their Amazon connections (Seller Central + Ads) are copied from BidBison (POST .../accounts/connections) into
+ *     MovedConnection, unless SellerQI already has a Seller Central connection for them. Nothing is fetched: the
+ *     services page asks if they want the dashboard, and only on yes is it switched on
+ *     (Services/Platform/MovedDashboardAccess.js). Needs BIDBISON_SPAPI_CLIENT_ID / _SECRET before anyone says yes.
  * Billing does not move: whoever pays BidBison directly keeps paying it there.
  *
  * Safe to run again: an account already linked on both sides is left alone. A failure on one account is listed and the
@@ -28,6 +32,7 @@ const mongoose = require('mongoose');
 
 const User = require('../../models/user-auth/userModel.js');
 const AppAccount = require('../../models/platform/AppAccountModel.js');
+const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
 
 const PAGE = 100;
 
@@ -76,6 +81,12 @@ function bidbisonMoveClient({ internalUrl, mintToken, fetchImpl = fetch, timeout
             if (r.ok) return { ok: true };
             return { ok: false, status: r.status, message: r.message ?? `HTTP ${r.status}` };
         },
+        /** The linked person's Amazon connections (refresh tokens: never printed). */
+        async connections({ appUserRef, sfUserId }) {
+            const r = await post('/accounts/connections', 'accounts:export', { appUserRef, sfUserId });
+            if (!r.ok) throw new Error(`BidBison connections refused: HTTP ${r.status} ${r.message ?? ''}`.trim());
+            return r.data;
+        },
     };
 }
 
@@ -89,6 +100,11 @@ const emptyReport = (apply) => ({
     clashes: [],
     failed: [],
     paysBidBison: [],
+    // Amazon connections (with --apply): copied for the dashboard offer, none to copy, already connected in SellerQI, failed.
+    connectionsCopied: [],
+    connectionsNone: [],
+    connectionsOwn: [],
+    connectionsFailed: [],
 });
 
 /**
@@ -106,9 +122,9 @@ async function moveBidBisonAccounts({ client, apply = false, log = () => {} }) {
             try {
                 const outcome = await moveOne(account, { client, apply });
                 report[outcome.list].push(outcome.note ? `${account.email} (${outcome.note})` : account.email);
-                if (account.paysBidBison && ['created', 'linkedExisting', 'already'].includes(outcome.list)) {
-                    report.paysBidBison.push(account.email);
-                }
+                const moved = ['created', 'linkedExisting', 'already'].includes(outcome.list);
+                if (account.paysBidBison && moved) report.paysBidBison.push(account.email);
+                if (apply && moved && outcome.userId) await copyConnections(account, outcome, { client, report });
             } catch (error) {
                 report.failed.push(`${account.email} (${String(error.message).split('\n')[0].slice(0, 160)})`);
             }
@@ -118,6 +134,19 @@ async function moveBidBisonAccounts({ client, apply = false, log = () => {} }) {
         afterId = page.nextAfterId;
     }
     return report;
+}
+
+/** Copies one moved person's Amazon connections for the dashboard offer. A failure is listed; the move itself stands. */
+async function copyConnections(account, outcome, { client, report }) {
+    try {
+        const connections = await client.connections({ appUserRef: String(account.appUserRef), sfUserId: outcome.sfUserId });
+        const result = await movedDashboard.storeConnections({ userId: outcome.userId, appUserRef: account.appUserRef, connections });
+        if (result === 'stored') report.connectionsCopied.push(account.email);
+        else if (result === 'has_own') report.connectionsOwn.push(account.email);
+        else if (result === 'none') report.connectionsNone.push(account.email);
+    } catch (error) {
+        report.connectionsFailed.push(`${account.email} (${String(error.message).split('\n')[0].slice(0, 160)})`);
+    }
 }
 
 async function markAppAccount(userId, appUserRef) {
@@ -144,7 +173,7 @@ async function moveOne(account, { client, apply }) {
         const app = await AppAccount.findOne({ userId: person._id, app: 'bidbison' }).lean();
         if (app && app.appUserRef && app.appUserRef !== ref) return { list: 'clashes', note: 'SellerQI account already has another BidBison account' };
         if (apply && (!app || app.status !== 'ready')) await markAppAccount(person._id, ref);
-        return { list: 'already' };
+        return { list: 'already', userId: person._id, sfUserId: account.sfUserId };
     }
 
     const existing = await User.findOne({ email }).select('_id accessType sfUserId').lean();
@@ -162,7 +191,7 @@ async function moveOne(account, { client, apply }) {
         const linked = await client.link({ appUserRef: ref, email, sfUserId });
         if (!linked.ok) return { list: linked.status === 409 ? 'clashes' : 'failed', note: linked.message };
         await markAppAccount(existing._id, ref);
-        return { list: 'linkedExisting' };
+        return { list: 'linkedExisting', userId: existing._id, sfUserId };
     }
 
     if (!account.passwordHash || !/^\$2[aby]\$\d{2}\$/.test(account.passwordHash)) {
@@ -193,7 +222,7 @@ async function moveOne(account, { client, apply }) {
         return { list: linked.status === 409 ? 'clashes' : 'failed', note: linked.message };
     }
     await markAppAccount(created._id, ref);
-    return { list: 'created' };
+    return { list: 'created', userId: created._id, sfUserId };
 }
 
 function printReport(report) {
@@ -210,6 +239,14 @@ function printReport(report) {
     line('Clashes (need a person)', report.clashes);
     line('Failed', report.failed);
     line('Still paying BidBison directly (keep their BidBison billing)', report.paysBidBison);
+    if (report.applied) {
+        line('Amazon connections copied (asked about the dashboard on the services page)', report.connectionsCopied);
+        line('No Amazon connection in BidBison to copy', report.connectionsNone);
+        line('Already connected in SellerQI (nothing copied)', report.connectionsOwn);
+        line('Amazon connections not copied (try the move again)', report.connectionsFailed);
+    } else {
+        console.log('Amazon connections are copied with --apply, after each account is linked (nothing is fetched until the customer says yes).');
+    }
 }
 
 if (require.main === module) {

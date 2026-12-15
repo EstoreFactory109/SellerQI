@@ -323,14 +323,27 @@ Use a test account, and Stripe test cards if you are on test keys.
 
 BidBison's sign-in sends everyone to `access.estorefactory.com`, which only knows SellerQI accounts. This one-time script gives every BidBison customer (sellers and the agency; not the agency's clients) a SellerQI account with the **same password**, linked to their BidBison account. Nobody is emailed. People who pay BidBison directly keep paying it there; the services page shows their plan as "Billed by BidBison" and Open tool works.
 
-Needs the BidBison code with `/internal/v1/accounts/export` and `/accounts/link` deployed first.
+Needs the BidBison code with `/internal/v1/accounts/export`, `/accounts/link` and `/accounts/connections` deployed first.
+
+Add to SellerQI's `.env` before anyone turns the dashboard on (BidBison's own SP-API app, the same values as BidBison's `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET` / `LWA_APPLICATION_ID`):
+
+```
+BIDBISON_SPAPI_CLIENT_ID=
+BIDBISON_SPAPI_CLIENT_SECRET=
+BIDBISON_SPAPI_APPLICATION_ID=
+```
 
 1. Preview on the SellerQI server (writes nothing, lists emails only):
    `cd ~/SellerQI && node server/scripts/migrations/linkBidBisonAccounts.js`
 2. Check the lists: new accounts, linked to an existing SellerQI account, staff skipped, clashes, still paying BidBison.
-3. Apply: `node server/scripts/migrations/linkBidBisonAccounts.js --apply`. Safe to run again.
+3. Apply: `node server/scripts/migrations/linkBidBisonAccounts.js --apply`. Safe to run again. With `--apply` it also copies each moved person's Amazon connections (Seller Central and Ads) from BidBison and lists: copied, nothing to copy, already connected in SellerQI, not copied (run it again for those).
 
-After it, a moved customer signs in on `access.estorefactory.com` with their BidBison password, lands on the services page, and is asked to connect Amazon to unlock the dashboard.
+After it, a moved customer signs in on `access.estorefactory.com` with their BidBison password and lands on the services page. **SellerQI fetches nothing for them on its own.** The page asks "Want your eStore Factory dashboard too?":
+- **Yes** (`POST /app/apps/dashboard-access/accept`): their BidBison connection is used here (no reconnecting), the first audit starts, and "Open my dashboard" unlocks when it lands.
+- No answer: nothing happens; their tools keep working.
+- People with nothing to copy (or a connection that could not be used) are asked to connect Amazon instead.
+
+Copied Seller Central tokens are marked `bidbison` (made with BidBison's own app), so SellerQI refreshes them with `BIDBISON_SPAPI_*`. They are not sent to Refunzo, which does not hold that app: Refunzo asks those people to connect Seller Central itself.
 
 ## 9. Close the door (only after sections 7 and 8 are all good)
 

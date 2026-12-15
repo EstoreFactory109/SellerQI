@@ -14,6 +14,10 @@ const UserModel = require('../../models/user-auth/userModel.js');
 const AppAccount = require('../../models/platform/AppAccountModel.js');
 const { loginUser } = require('../../controllers/user-auth/UserController.js');
 const { moveBidBisonAccounts, bidbisonMoveClient, namesOf } = require('../../scripts/migrations/linkBidBisonAccounts.js');
+const MovedConnection = require('../../models/platform/MovedConnectionModel.js');
+const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const RegionGrant = require('../../models/user-auth/RegionGrantModel.js');
+const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
 
 let replset;
 let ready = false;
@@ -53,8 +57,25 @@ function fakeBidBison(accounts) {
             links.set(appUserRef, sfUserId);
             return { ok: true };
         },
+        async connections({ appUserRef, sfUserId }) {
+            const a = accounts.find((x) => x.appUserRef === appUserRef);
+            if (!a || links.get(appUserRef) !== sfUserId) throw new Error('BidBison connections refused: HTTP 404');
+            if (a.connectionsFail) throw new Error('BidBison connections refused: HTTP 500');
+            return a.connections ?? { spApi: [], ads: [] };
+        },
     };
 }
+
+/** BidBison's answer for a US + Canada seller: Seller Central on both (made with BidBison's client), Ads on the US. */
+const amazonConnections = () => ({
+    spApi: [
+        { marketplaceId: 'ATVPDKIKX0DER', countryCode: 'US', sellingPartnerId: 'A1SELLER', sellerName: 'Sam Co', refreshToken: 'Atzr|bb-sp-us', credentials: 'bidbison', isPrimary: true, needsReconnect: false },
+        { marketplaceId: 'A2EUQ1WTGCTBG2', countryCode: 'CA', sellingPartnerId: 'A1SELLER', sellerName: 'Sam Co', refreshToken: 'Atzr|bb-sp-us', credentials: 'bidbison', isPrimary: false, needsReconnect: false },
+    ],
+    ads: [
+        { marketplaceId: 'ATVPDKIKX0DER', countryCode: 'US', profileId: '111', currencyCode: 'USD', timezone: 'America/Los_Angeles', accountInfoId: 'A1SELLER', accountName: 'Sam Co', accountType: 'seller', refreshToken: 'Atzr|bb-ads', needsReconnect: false },
+    ],
+});
 
 const bb = (ref, email, over = {}) => ({
     appUserRef: String(ref), email, name: 'Sam Lee', firstName: '', lastName: '', countryCode: 'US',
@@ -77,6 +98,9 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         if (!ready) return;
         await UserModel.deleteMany({});
         await AppAccount.deleteMany({});
+        await MovedConnection.deleteMany({});
+        await Seller.deleteMany({});
+        await RegionGrant.deleteMany({});
     });
 
     it('preview writes nothing and says what would happen', async () => {
@@ -150,6 +174,98 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         assert.equal(report.failed.length, 1);
         assert.deepEqual(report.created, ['b@example.com']);
     });
+    it('copies Amazon connections with the move, and starts nothing', async () => {
+        const client = fakeBidBison([
+            bb(1, 'sam@example.com', { connections: amazonConnections() }),
+            bb(2, 'none@example.com'),
+            bb(3, 'own@example.com', { connections: amazonConnections() }),
+            bb(4, 'broken@example.com', { connectionsFail: true }),
+        ]);
+        const own = await UserModel.create({ firstName: 'Own', lastName: 'Account', phone: '+15550000003', whatsapp: '+15550000003', email: 'own@example.com', isVerified: true, allTermsAndConditionsAgreed: true });
+        await Seller.create({ User: own._id, selling_partner_id: 'own-sp', sellerAccount: [{ selling_partner_id: 'own-sp-us', country: 'US', region: 'NA', spiRefreshToken: 'Atzr|own' }] });
+
+        const report = await moveBidBisonAccounts({ client, apply: true });
+        assert.deepEqual(report.connectionsCopied, ['sam@example.com']);
+        assert.deepEqual(report.connectionsNone, ['none@example.com']);
+        assert.deepEqual(report.connectionsOwn, ['own@example.com']);
+        assert.equal(report.connectionsFailed.length, 1);
+        assert.match(report.connectionsFailed[0], /^broken@example.com \(BidBison connections refused: HTTP 500\)$/);
+        assert.equal(report.created.length, 3); // a copy that failed does not undo the move
+
+        const sam = await UserModel.findOne({ email: 'sam@example.com' }).lean();
+        const held = await MovedConnection.findOne({ userId: sam._id }).select('+marketplaces').lean();
+        assert.equal(held.status, 'offered');
+        assert.deepEqual(held.summary.map((m) => [m.country, m.region, m.primary, m.ads]), [['US', 'NA', true, true], ['CA', 'NA', false, false]]);
+        assert.equal(held.marketplaces[0].spApiCredentials, 'bidbison');
+        // Nothing SellerQI fetches from: no seller document, no region grant.
+        assert.equal(await Seller.countDocuments({ User: sam._id }), 0);
+        assert.equal(await RegionGrant.countDocuments({ User: sam._id }), 0);
+        // The offer never shows tokens.
+        const offer = await movedDashboard.offerFor(sam._id);
+        assert.equal(offer.offer, true);
+        assert.equal(JSON.stringify(offer).includes('Atzr'), false);
+
+        // Run again: still one copy.
+        await moveBidBisonAccounts({ client, apply: true });
+        assert.equal(await MovedConnection.countDocuments({ userId: sam._id }), 1);
+    });
+
+    it('on yes, writes the connections where SellerQI reads them and starts the first fetch', async () => {
+        process.env.BIDBISON_SPAPI_CLIENT_ID = 'bb-client';
+        process.env.BIDBISON_SPAPI_CLIENT_SECRET = 'bb-secret';
+        const client = fakeBidBison([bb(1, 'sam@example.com', { connections: amazonConnections() })]);
+        await moveBidBisonAccounts({ client, apply: true });
+        const sam = await UserModel.findOne({ email: 'sam@example.com' }).lean();
+        const startFetches = jest.fn(async () => ({ started: ['US', 'CA'] }));
+        const updateUserSellerAccounts = jest.fn(async () => undefined);
+        const onboarding = { ...require('../../Services/Onboarding/multiMarketplaceOnboarding.js'), startFetches };
+
+        const out = await movedDashboard.accept(sam._id, { onboarding, scheduling: { updateUserSellerAccounts } });
+        assert.deepEqual(out.connected, ['US', 'CA']);
+        assert.deepEqual(out.started, ['US', 'CA']);
+        assert.equal(startFetches.mock.calls[0][0].scope, 'all');
+        assert.equal(updateUserSellerAccounts.mock.calls.length, 1);
+
+        const seller = await Seller.findOne({ User: sam._id }).lean();
+        const us = seller.sellerAccount.find((a) => a.country === 'US');
+        const ca = seller.sellerAccount.find((a) => a.country === 'CA');
+        assert.equal(us.spiRefreshToken, 'Atzr|bb-sp-us');
+        assert.equal(us.spApiCredentials, 'bidbison');
+        assert.equal(us.adsRefreshToken, 'Atzr|bb-ads');
+        assert.equal(us.ProfileId, '111');
+        assert.equal(us.countryCode, 'USD');
+        assert.equal(ca.adsRefreshToken, undefined);
+        const grant = await RegionGrant.findOne({ User: sam._id, region: 'NA' }).select('+spiRefreshToken +adsRefreshToken').lean();
+        assert.equal(grant.primaryCountry, 'US');
+        assert.equal(grant.spApiCredentials, 'bidbison');
+        assert.equal(grant.adsProfiles[0].profileId, '111');
+
+        // The copy's tokens are gone; the offer is over; asking again changes nothing.
+        const held = await MovedConnection.findOne({ userId: sam._id }).select('+marketplaces').lean();
+        assert.equal(held.status, 'accepted');
+        assert.equal(held.marketplaces.length, 0);
+        assert.equal((await movedDashboard.offerFor(sam._id)).offer, false);
+        const again = await movedDashboard.accept(sam._id, { onboarding, scheduling: { updateUserSellerAccounts } });
+        assert.equal(again.status, 'accepted');
+        assert.equal(startFetches.mock.calls.length, 2); // asking again only restarts a first fetch that is not running
+        assert.equal((await Seller.findOne({ User: sam._id }).lean()).sellerAccount.length, 2);
+    });
+
+    it('will not turn the dashboard on without BidBison\'s client set, and keeps the offer', async () => {
+        delete process.env.BIDBISON_SPAPI_CLIENT_ID;
+        const client = fakeBidBison([bb(1, 'sam@example.com', { connections: amazonConnections() })]);
+        await moveBidBisonAccounts({ client, apply: true });
+        const sam = await UserModel.findOne({ email: 'sam@example.com' }).lean();
+        await assert.rejects(movedDashboard.accept(sam._id, { scheduling: { updateUserSellerAccounts: jest.fn() } }), (e) => e.statusCode === 503);
+        assert.equal((await movedDashboard.offerFor(sam._id)).offer, true);
+        assert.equal(await Seller.countDocuments({ User: sam._id }), 0);
+    });
+
+    it('a person who never had an offer gets none, and yes is refused', async () => {
+        const user = await UserModel.create({ firstName: 'No', lastName: 'Offer', phone: '+15550000009', whatsapp: '+15550000009', email: 'no@example.com', isVerified: true, allTermsAndConditionsAgreed: true });
+        assert.deepEqual(await movedDashboard.offerFor(user._id), { offer: false, status: null, marketplaces: [] });
+        await assert.rejects(movedDashboard.accept(user._id), (e) => e.statusCode === 404);
+    });
 });
 
 describe('BidBison move helpers', () => {
@@ -170,5 +286,29 @@ describe('BidBison move helpers', () => {
         assert.equal(calls[0].init.headers.authorization, 'Bearer bidbison:accounts:export');
         assert.equal(calls[1].init.headers.authorization, 'Bearer bidbison:accounts:write');
         assert.equal(calls[0].init.redirect, 'error');
+    });
+
+});
+
+describe('toMarketplaces (BidBison connections in SellerQI\'s shape)', () => {
+    global.it('keeps marketplaces with Seller Central, joins their Ads profile and names one main marketplace', () => {
+        const { marketplaces, skipped } = movedDashboard.toMarketplaces({
+            spApi: [
+                { marketplaceId: 'A1F83G8C2ARO7P', refreshToken: 'Atzr|uk', credentials: 'new', isPrimary: false },
+                { marketplaceId: 'A1PA6795UKMFR9', refreshToken: 'Atzr|de', credentials: 'weird', isPrimary: false, needsReconnect: true },
+                { marketplaceId: 'NOT-A-MARKETPLACE', refreshToken: 'Atzr|x' },
+                { marketplaceId: 'A1F83G8C2ARO7P', refreshToken: 'Atzr|uk-again' },
+            ],
+            ads: [
+                { marketplaceId: 'A1F83G8C2ARO7P', profileId: 9, countryCode: 'GB', currencyCode: 'GBP', refreshToken: 'Atzr|ads' },
+                { marketplaceId: 'ATVPDKIKX0DER', profileId: '1', refreshToken: 'Atzr|ads-us' },
+            ],
+        });
+        assert.deepEqual(marketplaces.map((m) => [m.country, m.region, m.primary, m.spApiCredentials, m.spNeedsReconnect, m.adsProfile?.countryCode ?? null]),
+            [['UK', 'EU', true, 'new', false, 'UK'], ['DE', 'EU', false, 'bidbison', true, null]]);
+        assert.deepEqual(skipped, [
+            { country: 'NOT-A-MARKETPLACE', reason: 'marketplace not supported here' },
+            { country: 'US', reason: 'Amazon Ads without Seller Central' },
+        ]);
     });
 });

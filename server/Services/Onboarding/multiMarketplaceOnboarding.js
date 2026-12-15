@@ -167,7 +167,7 @@ const confirmMarketplaces = async ({ userId, region, countries }) => {
         for (const country of wanted) {
             await upsertMarketplace(seller._id, country, region, {
                 spiRefreshToken: grant.spiRefreshToken,
-                spApiCredentials: grant.spApiCredentials === 'new' ? 'new' : 'old',
+                spApiCredentials: grant.spApiCredentials === 'new' || grant.spApiCredentials === 'bidbison' ? grant.spApiCredentials : 'old',
                 ...(grant.sellingPartnerId ? { selling_partner_id: grant.sellingPartnerId } : {}),
             });
         }

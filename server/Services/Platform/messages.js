@@ -82,7 +82,7 @@ const buildMessages = (deps) => ({
         build: async (row) => {
             const user = row.userId && await deps.person(row.userId);
             if (!user) return null;
-            const { spApi } = amazonOf(await deps.amazon(row.userId));
+            const { spApi } = amazonOf(await deps.amazon(row.userId), { app: 'refunzo' });
             return { path: '/accounts', scope: 'accounts:write', body: { user, amazon: { spApi } } };
         },
         onAccepted: markReadyFrom('refunzo'),
