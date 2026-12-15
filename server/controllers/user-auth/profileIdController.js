@@ -1,3 +1,4 @@
+const { resendAmazonConnection } = require('../../Services/Platform/AmazonResync.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
@@ -135,6 +136,7 @@ const saveProfileId=asyncHandler(async(req,res)=>{
     sellerAccount.ProfileId=profileId;
     sellerAccount.countryCode=currencyCode;
     await sellerCentral.save();
+    await resendAmazonConnection(userId);
     return res.status(200).json(new ApiResponse(200,profileId,'Profile ID saved successfully'));
 });
 

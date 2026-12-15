@@ -139,7 +139,8 @@ There is no separate refresh secret: sign-in uses SellerQI's own session (`JWT_R
 - Each marketplace remembers which set made its token (`spApiCredentials`: `old` or `new`; missing means old). Every refresh uses that set, so one seller can have an old region and a reconnected new one.
 - **Mark existing connections once:** `node server/scripts/migrations/markSpApiCredentialsOld.js` (a dry run that only counts), then again with `--apply`. It only adds `old` where there is no marker, so it is safe to run at any time and more than once. Nothing breaks without it, because no marker already means old.
 - **Register the callback in the new set's Amazon app** too: `https://dashboard.estorefactory.com/auth/callback`.
-- BidBison gets each token's set from SellerQI and uses the same rule (section 5.4). Refunzo needs nothing: the new set is its own.
+- **The new set is Refunzo's SP-API client** (its client id, secret and application id).
+- SellerQI sends each token's set to BidBison and Refunzo. Both renew a token with the client that made it, so both need **SellerQI's old set** as `SELLERQI_OLD_LWA_CLIENT_ID` / `SELLERQI_OLD_LWA_CLIENT_SECRET` (sections 5.4 and 5.5). Without it they refuse a push holding an old token (503), and nothing is saved.
 - Notifications (the SQS destinations) keep using the old set. If the new set is a different Amazon app, its destinations must be created separately.
 
 **Google sign-in:**
@@ -202,7 +203,8 @@ Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashb
 | `ESF_BILLING_URL` | `https://access.estorefactory.com/account/` |
 | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
 | `LWA_NEW_CLIENT_ID`, `LWA_NEW_CLIENT_SECRET` | The new SP-API credentials (the same as SellerQI's `SPAPI_NEW_*`). Set them in BidBison's `.env` (not in its `app_configuration` table). Keep the old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: existing connections keep them. |
-| `LWA_NEW_APPLICATION_ID` | Only if the new credentials belong to a different application id. |
+| `LWA_NEW_APPLICATION_ID` | **Refunzo's application id**: the new credentials belong to Refunzo's app. |
+| `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. These are not BidBison's own old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: that is a different client, and BidBison's own connections keep it. |
 
 Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/app/platform` (it renews the sign-in at `…/auth/refresh` there). BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
 
@@ -222,6 +224,8 @@ Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF
    | `ESF_CLIENT_ID`, `ESF_CLIENT_SECRET` | From step 1. Needed to send the recovered-refund amounts the commission is billed on. |
    | `ESF_SHARED_LOGIN` | `true` |
    | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
+   | `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. Refunzo's own `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET` stay as they are: they are the new set. |
+3. Before deploying, run the database change once: `server/sql/migrations/009_token_credential_set.sql` (the file says how). It records which client made each token; every existing token is marked as Refunzo's own.
 
 Refunzo's own address must be `refunzo.estorefactory.com`.
 
@@ -256,6 +260,7 @@ Add these addresses. Keep the old ones until the move is finished.
 | Where | Add |
 |---|---|
 | SP-API app (Seller Central developer console), OAuth redirect URIs | Add `https://dashboard.estorefactory.com/auth/callback`. Keep `https://members.sellerqi.com/auth/callback` next to it until the switch is tested. |
+| Refunzo's SP-API app (the new set), OAuth redirect URIs | `https://dashboard.estorefactory.com/auth/callback` (SellerQI's new connections), and BidBison's own Seller Central return address (BidBison's new connections and reconnects use this app too). |
 | Login with Amazon security profile (Ads), allowed return URLs | Add `https://dashboard.estorefactory.com/auth/callback`. Keep the old address next to it until the switch is tested. |
 | Google Cloud console, authorised JavaScript origins | `https://access.estorefactory.com` and `https://dashboard.estorefactory.com` |
 

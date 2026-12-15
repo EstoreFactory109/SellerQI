@@ -27,6 +27,7 @@ const grants = require('../../Services/Onboarding/amazonGrants.js');
 const onboarding = require('../../Services/Onboarding/multiMarketplaceOnboarding.js');
 const { invalidateMarketplaceAccess } = require('../../utils/marketplaceAccess.js');
 const { estorefactory } = require('../../config/estorefactory.js');
+const { resendAmazonConnection } = require('../../Services/Platform/AmazonResync.js');
 
 const fail = (res, error, fallback) => {
     if (error instanceof ApiError) {
@@ -196,6 +197,8 @@ const amazonCallback = async (req, res) => {
         }
 
         await saveGrant(trip, codes);
+        // BidBison / Refunzo keep their own copy of the tokens: send them the new ones (never throws)
+        await resendAmazonConnection(trip.userId);
         return go(nextScreen(trip));
     } catch (error) {
         const status = error instanceof ApiError ? error.statusCode : 502;
