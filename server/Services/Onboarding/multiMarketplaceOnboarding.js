@@ -312,10 +312,15 @@ const getChecklist = async (userId) => {
     ]);
     const grantFor = new Map(grants.map((g) => [g.region, g]));
     const primaryGrant = grants.find((g) => g.primaryCountry);
-    const primary = primaryGrant ? { country: primaryGrant.primaryCountry, region: primaryGrant.region } : null;
     const planned = primaryGrant?.plannedCountries || [];
 
     const accounts = (seller?.sellerAccount || []).filter((a) => a?.country && a?.region);
+    // Accounts connected before this flow have no region grant: their first connected Seller Central account is
+    // their main marketplace, so they are not sent back to connect what they already have.
+    const legacyMain = primaryGrant ? null : accounts.find((a) => a.spiRefreshToken);
+    const primary = primaryGrant
+        ? { country: primaryGrant.primaryCountry, region: primaryGrant.region }
+        : legacyMain ? { country: legacyMain.country, region: legacyMain.region } : null;
     const marketplaces = await Promise.all(accounts.map(async (a) => ({
         country: a.country,
         region: a.region,
@@ -337,7 +342,7 @@ const getChecklist = async (userId) => {
             // this Amazon account turns out not to have).
             planned: planned.filter((country) => regionOf(country) === region),
             sellerCentral: Boolean(grant?.spiRefreshToken) || accounts.some((a) => a.region === region && a.spiRefreshToken),
-            ads: Boolean(grant?.adsRefreshToken),
+            ads: Boolean(grant?.adsRefreshToken) || accounts.some((a) => a.region === region && a.adsRefreshToken),
             discoveryFailed: Boolean(grant?.discoveryFailed),
             available: grant
                 ? (grant.discoveryFailed ? countriesInRegion(region).map((country) => ({ country })) : grant.participations)
