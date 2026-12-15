@@ -390,6 +390,60 @@ describe('eStore Factory billing', () => {
             assert.deepEqual(page.paymentMethod, { brand: 'visa', last4: '4242', expMonth: 1, expYear: 2030 });
             assert.deepEqual(page.invoices.map((i) => [i.app, i.amount]), [['sellerqi', 199]]);
         });
+
+        describe('a BidBison customer moved to the eStore Factory sign-in', () => {
+            const AppAccount = require('../../../models/platform/AppAccountModel.js');
+            const { _directCache } = require('../../../Services/Billing/BillingOverview.js');
+            const moved = async () => {
+                const userId = await newPerson();
+                await AppAccount.create({ userId, app: 'bidbison', status: 'ready', appUserRef: '7', readyAt: new Date(), dataReadyAt: new Date() });
+                return userId;
+            };
+            beforeEach(() => _directCache.clear());
+            const bidbisonOf = (page) => page.subscriptions.find((s) => s.app === 'bidbison');
+
+            it('who pays BidBison directly is listed as active, billed by BidBison', async () => {
+                const userId = await moved();
+                const page = await overview(userId, { directCheck: async () => ({ selfServe: true, status: 'active', renewalDate: 1_800_000_000 }) });
+                const entry = bidbisonOf(page);
+                assert.equal(entry.status, 'active');
+                assert.equal(entry.billedBy, 'bidbison');
+                assert.equal(entry.plan, 'Billed by BidBison');
+                assert.equal(entry.price, null);
+                assert.equal(entry.renewsAt.getTime(), 1_800_000_000_000);
+            });
+
+            it('who pays nobody is not subscribed', async () => {
+                const userId = await moved();
+                const page = await overview(userId, { directCheck: async () => ({ selfServe: false }) });
+                assert.equal(bidbisonOf(page), undefined);
+            });
+
+            it('BidBison not answering: listed as unavailable, never as not subscribed, and asked again next time', async () => {
+                const userId = await moved();
+                let calls = 0;
+                const down = async () => { calls += 1; throw new Error('unreachable'); };
+                assert.equal(bidbisonOf(await overview(userId, { directCheck: down })).plan, 'Plan status unavailable');
+                await overview(userId, { directCheck: down });
+                assert.equal(calls, 2);
+            });
+
+            it('an eStore Factory plan wins, and BidBison is not asked', async () => {
+                const userId = await moved();
+                await ProductSubscription.create({ userId, product: 'bidbison', stripeCustomerId: `cus_${userId}`, stripeSubscriptionId: `sub_${userId}`, status: 'active', planKey: 'growth', amountCents: 7900, currency: 'USD' });
+                let asked = false;
+                const page = await overview(userId, { directCheck: async () => { asked = true; return { selfServe: true, status: 'active' }; } });
+                assert.equal(bidbisonOf(page).plan, 'Growth');
+                assert.equal(asked, false);
+            });
+
+            it('someone without a BidBison account is never asked', async () => {
+                const userId = await newPerson();
+                let asked = false;
+                await overview(userId, { directCheck: async () => { asked = true; return { selfServe: true, status: 'active' }; } });
+                assert.equal(asked, false);
+            });
+        });
     });
 });
 

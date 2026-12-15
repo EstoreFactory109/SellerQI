@@ -89,6 +89,29 @@ describe('which set', () => {
         ]);
         assert.deepEqual(out.spApi.map((e) => e.credentials), ['new', 'old']);
     });
+
+    it("a moved customer's BidBison token goes back to BidBison marked bidbison, and is not sent to Refunzo", () => {
+        const accounts = [
+            { country: 'US', region: 'NA', marketplaceId: 'ATVPDKIKX0DER', spApiRefreshToken: 'a', spApiCredentials: 'bidbison' },
+            { country: 'UK', region: 'EU', marketplaceId: 'A1F83G8C2ARO7P', spApiRefreshToken: 'b', spApiCredentials: 'new' },
+        ];
+        assert.deepEqual(amazonOf(accounts).spApi.map((e) => e.credentials), ['bidbison', 'new']);
+        assert.deepEqual(amazonOf(accounts, { app: 'refunzo' }).spApi.map((e) => e.country), ['UK']);
+    });
+
+    it("BidBison's own client is a third set, used only for tokens marked bidbison", () => {
+        process.env.BIDBISON_SPAPI_CLIENT_ID = 'bb-id';
+        process.env.BIDBISON_SPAPI_CLIENT_SECRET = 'bb-secret';
+        process.env.BIDBISON_SPAPI_APPLICATION_ID = 'bb-app';
+        assert.deepEqual(spApi.SETS, ['old', 'new', 'bidbison']);
+        assert.equal(spApi.setOf('bidbison'), 'bidbison');
+        assert.equal(spApi.setOf('something else'), 'old');
+        assert.deepEqual(spApi.credentialSet('bidbison'), { set: 'bidbison', clientId: 'bb-id', clientSecret: 'bb-secret', applicationId: 'bb-app', beta: false });
+        assert.equal(spApi.bidbisonConfigured(), true);
+        assert.notEqual(spApi.setForNewConnections(), 'bidbison');
+        delete process.env.BIDBISON_SPAPI_CLIENT_SECRET;
+        assert.equal(spApi.bidbisonConfigured(), false);
+    });
 });
 
 describe('refreshing a token uses the set that made it', () => {

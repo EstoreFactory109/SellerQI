@@ -31,7 +31,8 @@ const listAccountsWithTokens = async (userId) => {
             sellingPartnerId: grant?.sellingPartnerId || null,
             spApiRefreshToken: a.spiRefreshToken || null,
             // Which SP-API credential set made the token (Services/Sp_API/config.js): BidBison refreshes it with that set.
-            spApiCredentials: a.spApiCredentials === 'new' ? 'new' : 'old',
+            // bidbison = BidBison's own client (a moved customer's connection, copied from BidBison).
+            spApiCredentials: a.spApiCredentials === 'new' || a.spApiCredentials === 'bidbison' ? a.spApiCredentials : 'old',
             adsRefreshToken: a.adsRefreshToken || null,
             adsProfileId: a.ProfileId || null,
             adsProfileName: profile?.name || null,
@@ -44,11 +45,16 @@ const listAccountsWithTokens = async (userId) => {
     });
 };
 
-/** The connection as BidBison and Refunzo take it: one entry per marketplace. Refresh tokens only travel in the signed HTTPS call. */
-const amazonOf = (accounts) => {
+/**
+ * The connection as BidBison and Refunzo take it: one entry per marketplace. Refresh tokens only travel in the signed
+ * HTTPS call. Refunzo (`{ app: 'refunzo' }`) holds only SellerQI's two clients, so it is not sent a token made with
+ * BidBison's own client (a moved customer's copied connection); it asks them to connect Seller Central itself.
+ */
+const amazonOf = (accounts, { app = 'bidbison' } = {}) => {
     const connected = accounts.filter((a) => a.spApiRefreshToken);
+    const spUsable = app === 'refunzo' ? connected.filter((a) => a.spApiCredentials !== 'bidbison') : connected;
     return {
-        spApi: connected.map((a) => ({
+        spApi: spUsable.map((a) => ({
             country: a.country, region: a.region, marketplaceId: a.marketplaceId, isPrimary: a.isPrimary,
             sellingPartnerId: a.sellingPartnerId, refreshToken: a.spApiRefreshToken, credentials: a.spApiCredentials,
         })),

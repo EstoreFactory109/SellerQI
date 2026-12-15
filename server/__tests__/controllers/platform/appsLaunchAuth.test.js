@@ -6,7 +6,7 @@ jest.mock('../../../middlewares/Auth/superAdminAuth.js', () => jest.fn((req, res
     req.SuperAdminId = 'admin-1';
     return next();
 }));
-jest.mock('../../../controllers/platform/AppsController.js', () => ({ launch: jest.fn((req, res) => res.json({ userId: req.userId })), status: jest.fn() }));
+jest.mock('../../../controllers/platform/AppsController.js', () => ({ launch: jest.fn((req, res) => res.json({ userId: req.userId })), status: jest.fn(), dashboardAccess: jest.fn(), acceptDashboardAccess: jest.fn() }));
 
 const assert = require('assert/strict');
 const auth = require('../../../middlewares/Auth/auth.js');
