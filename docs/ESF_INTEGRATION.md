@@ -24,7 +24,7 @@ This guide is for the person who deploys it. Do the sections in order and tick t
   |---|---|---|
   | `access.estorefactory.com` | Netlify | The whole website for now, with the eStore Factory pages: sign-up, sign-in, OTP, forgot password, marketplaces, Amazon connect, Ads profile, services page, admin page, billing, profile. |
   | `dashboard.estorefactory.com` | EC2 | SellerQI: its React app (the person's dashboard) **and** its backend. The pages call its `/app/...` endpoints; BidBison and Refunzo call its `/app/platform/...`. |
-  | `bidbison.estorefactory.com` | BidBison's servers | BidBison. |
+  | `advertising.estorefactory.com` | BidBison's servers | BidBison. |
   | `refunzo.estorefactory.com` | Refunzo's servers | Refunzo. |
 
   It doesn't matter where each one is hosted. They are all on `estorefactory.com`, so the browser sends the sign-in cookie to all of them: **one sign-in works everywhere**, and signing out ends it everywhere.
@@ -165,8 +165,8 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 
 | Setting | What to put |
 |---|---|
-| `APP_<APP>_URL` | Leave empty for the defaults: `https://bidbison.estorefactory.com` and `https://refunzo.estorefactory.com/app`. |
-| `APP_<APP>_INTERNAL_URL` | The app's internal API, for example `https://bidbison.estorefactory.com/internal/v1`. **Without it, nothing is sent to that app, and BidBison's "already paying BidBison directly" check is skipped.** |
+| `APP_<APP>_URL` | Leave empty for the defaults: `https://advertising.estorefactory.com` and `https://refunzo.estorefactory.com/app`. |
+| `APP_<APP>_INTERNAL_URL` | The app's internal API, for example `https://advertising.estorefactory.com/internal/v1`. **Without it, nothing is sent to that app, and BidBison's "already paying BidBison directly" check is skipped.** |
 | `APP_<APP>_SHARED_LOGIN` | `true`. **Without it, "Open app" refuses to open that app.** |
 
 **Optional:**
@@ -206,7 +206,7 @@ Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashb
 | `LWA_NEW_APPLICATION_ID` | **Refunzo's application id**: the new credentials belong to Refunzo's app. |
 | `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. These are not BidBison's own old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: that is a different client, and BidBison's own connections keep it. |
 
-Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/app/platform` (it renews the sign-in at `…/auth/refresh` there). BidBison's own address must be `bidbison.estorefactory.com`, and its CORS settings must allow it.
+Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF_API_URL=https://dashboard.estorefactory.com/app/platform` (it renews the sign-in at `…/auth/refresh` there). BidBison's own address must be `advertising.estorefactory.com`, and its CORS settings must allow it.
 
 ### 5.5 Refunzo
 
@@ -284,7 +284,7 @@ What the Netlify files set up:
 1. **DNS.**
    - `access.estorefactory.com` → the Netlify site (already set up).
    - `dashboard.estorefactory.com` at the SellerQI server on EC2.
-   - `bidbison.estorefactory.com` and `refunzo.estorefactory.com` at BidBison and Refunzo.
+   - `advertising.estorefactory.com` and `refunzo.estorefactory.com` at BidBison and Refunzo.
    - Keep `members.sellerqi.com` pointing at the SellerQI server too.
 2. **HTTPS certificates** for all four names.
 3. **Amazon, Google and Stripe** from 5.6 and 5.7.

@@ -368,7 +368,7 @@ describe('eStore Factory platform links', () => {
             answer = { state: 'ready', done: 100, total: 100 };
             assert.equal((await l.data(userId, 'bidbison')).state, 'ready');
             const before = asked;
-            assert.deepEqual(await l.launch(userId, 'bidbison', false), { url: 'https://bidbison.estorefactory.com' });
+            assert.deepEqual(await l.launch(userId, 'bidbison', false), { url: 'https://advertising.estorefactory.com' });
             assert.equal(asked, before);
             assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
         });
