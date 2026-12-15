@@ -12,7 +12,7 @@ const list = (value) => String(value || '').split(',').map((v) => v.trim()).filt
 
 // The products that read the shared sign-in. SellerQI is this backend itself.
 const APP_DEFAULTS = {
-    bidbison: { url: 'https://bidbison.estorefactory.com', adminUrl: 'https://bidbison.estorefactory.com/manage-user' },
+    bidbison: { url: 'https://advertising.estorefactory.com', adminUrl: 'https://advertising.estorefactory.com/manage-user' },
     refunzo: { url: 'https://refunzo.estorefactory.com/app', adminUrl: 'https://refunzo.estorefactory.com/admin/' },
 };
 const appConfig = (id) => {
@@ -22,7 +22,8 @@ const appConfig = (id) => {
     return {
         id,
         url,
-        adminUrl: process.env[`APP_${key}_ADMIN_URL`] || (customUrl ? `${customUrl}/admin` : APP_DEFAULTS[id].adminUrl),
+        // A custom address that is just the default keeps the default admin page (Bid Bison's is /manage-user, not /admin).
+        adminUrl: process.env[`APP_${key}_ADMIN_URL`] || (customUrl && customUrl !== APP_DEFAULTS[id].url ? `${customUrl}/admin` : APP_DEFAULTS[id].adminUrl),
         // The app reads the shared sign-in cookie (esf_at). Until then it can't be launched.
         sharedLogin: process.env[`APP_${key}_SHARED_LOGIN`] === 'true',
         // Base URL of the app's internal API that account and billing changes are pushed to. Unset = they wait.
