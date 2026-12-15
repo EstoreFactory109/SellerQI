@@ -43,7 +43,9 @@ const GmailClient = require('./GmailClient.js');
 const { buildMimeMessage, generateMessageId } = require('./mimeBuilder.js');
 const { buildIdentityBundle, redactAll } = require('../Email/identityRedaction.js');
 const { toPlainLabel } = require('../Email/emailRichText.js');
-const { getCredentials, isMessagingEnabled, ORIGIN_HEADER } = require('./config.js');
+const {
+    getCredentials, isMessagingEnabled, areAutoRepliesEnabled, ORIGIN_HEADER,
+} = require('./config.js');
 const { MAX_TOTAL_BYTES } = require('../../middlewares/multer/gmailUpload.js');
 
 /** The name the client sees on every reply. Never an individual. */
@@ -457,6 +459,11 @@ const sendStaffReply = async ({ threadId, body, staffUserId = null, files = [] }
  * back as an inbound message it would be a request describing our own question.
  */
 const sendAutomatedReply = async ({ threadId, body }) => {
+    // Switched off by default — see areAutoRepliesEnabled. Nothing is sent or recorded.
+    if (!areAutoRepliesEnabled()) {
+        logger.info(`[GmailSend] automated reply on thread ${threadId} not sent: auto-replies are off`);
+        return { skipped: true };
+    }
     const text = assertSendable(body);
     const { inboxAddress } = getCredentials();
     const thread = await loadThreadForSend(threadId);
@@ -678,7 +685,8 @@ const startClientTicket = async ({ subject, body, user, files = [] }) => {
      * It is logged, because its absence is what pushes the client back to composing a
      * fresh email — which arrives as a second ticket.
      */
-    try {
+    // Switched off by default — see areAutoRepliesEnabled.
+    if (areAutoRepliesEnabled()) try {
         const ackMessageId = await acknowledgeTicket({
             thread,
             rawSubject,
