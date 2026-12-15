@@ -7,12 +7,13 @@ const { ApiError } = require('../../utils/ApiError.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const logger = require('../../utils/Logger.js');
 const { AppLaunchService } = require('../../Services/Platform/AppLaunchService.js');
+const { setPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
 
 const launcher = new AppLaunchService();
 
 const answer = (fn) => asyncHandler(async (req, res) => {
     try {
-        const { status = 200, data } = await fn(req);
+        const { status = 200, data } = await fn(req, res);
         return res.status(status).json(new ApiResponse(status, data, 'OK'));
     } catch (error) {
         const status = error?.statusCode;
@@ -25,8 +26,11 @@ const answer = (fn) => asyncHandler(async (req, res) => {
 });
 
 /** 200 { url } to open now; 202 { status: 'provisioning' } while the account inside the app is being set up. */
-const launch = answer(async (req) => {
-    const result = await launcher.launch(req.userId, String(req.params.app), req.body?.admin === true);
+const launch = answer(async (req, res) => {
+    const asAdmin = req.body?.admin === true;
+    const result = await launcher.launch(req.userId, String(req.params.app), asAdmin);
+    // The app reads the 15-minute sign-in cookie: hand the admin a fresh one with every launch (launch checked the role).
+    if (asAdmin && result.url) await setPlatformCookie(res, req.userId);
     return { status: result.url ? 200 : 202, data: result };
 });
 
