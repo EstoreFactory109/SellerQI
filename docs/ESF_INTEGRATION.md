@@ -177,7 +177,7 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 | `ESF_RUN_WORKER` | The background worker (sends account and billing updates to BidBison and Refunzo, bills the Refunzo commission) runs **inside the API process** and uses the queue Redis. Set `false` to turn it off, for example on all but one copy if you run several API copies. |
 | `ESF_CORS_ORIGINS` | Extra addresses allowed to call the backend with cookies, comma-separated. Usually not needed. |
 | `ESF_DASHBOARD_ADMIN_URL` | Where a super admin lands. The default is the dashboard's `/manage-accounts`. |
-| `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
+| `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 9. |
 
 **Old settings you can remove** from SellerQI's server, if an earlier test set them: `ESF_BASE_URL`, `ESF_CLIENT_ID`, `ESF_CLIENT_SECRET`, `ESF_API_URL`, `ESF_JWT_REFRESH_SECRET`, `ESF_PORTAL_HOST`, `ESF_PORTAL_ORIGIN`, `ESF_STRIPE_*`, `ESF_GOOGLE_*`, `ESF_FROM_EMAIL`, `ESF_REPLY_TO`. Nothing reads them any more.
 
@@ -201,7 +201,7 @@ Remove `VITE_ESF_API_URL`, `VITE_APP_ID` and `VITE_ADS_CLIENT_ID` from the dashb
 | `ESF_BASE_URL` | `https://dashboard.estorefactory.com/app/platform` (SellerQI's backend; not the pages) |
 | `ESF_SIGNUP_URL` | `https://access.estorefactory.com/sign-up/` |
 | `ESF_BILLING_URL` | `https://access.estorefactory.com/account/` |
-| `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
+| `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 9. |
 | `LWA_NEW_CLIENT_ID`, `LWA_NEW_CLIENT_SECRET` | The new SP-API credentials (the same as SellerQI's `SPAPI_NEW_*`). Set them in BidBison's `.env` (not in its `app_configuration` table). Keep the old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: existing connections keep them. |
 | `LWA_NEW_APPLICATION_ID` | **Refunzo's application id**: the new credentials belong to Refunzo's app. |
 | `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. These are not BidBison's own old `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET`: that is a different client, and BidBison's own connections keep it. |
@@ -223,7 +223,7 @@ Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF
    | `ESF_APP_URL` | `https://access.estorefactory.com`, where Refunzo sends people to sign up or manage billing. |
    | `ESF_CLIENT_ID`, `ESF_CLIENT_SECRET` | From step 1. Needed to send the recovered-refund amounts the commission is billed on. |
    | `ESF_SHARED_LOGIN` | `true` |
-   | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 8. |
+   | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 9. |
    | `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. Refunzo's own `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET` stay as they are: they are the new set. |
 3. Before deploying, run the database change once: `server/sql/migrations/009_token_credential_set.sql` (the file says how). It records which client made each token; every existing token is marked as Refunzo's own.
 
@@ -319,13 +319,26 @@ Use a test account, and Stripe test cards if you are on test keys.
 12. **Old address:** `https://members.sellerqi.com/seller-central-checker/tasks` goes to the same page on `dashboard.estorefactory.com`.
 13. **Logs:** no repeating `[Platform]` errors (the queues are `esf-app-sync`, `esf-outbox-dispatch` and `esf-refunzo-commission`).
 
-## 8. Close the door (only after section 7 is all good)
+## 8. Move BidBison's customers to the one sign-in (once, before closing the door)
+
+BidBison's sign-in sends everyone to `access.estorefactory.com`, which only knows SellerQI accounts. This one-time script gives every BidBison customer (sellers and the agency; not the agency's clients) a SellerQI account with the **same password**, linked to their BidBison account. Nobody is emailed. People who pay BidBison directly keep paying it there; the services page shows their plan as "Billed by BidBison" and Open tool works.
+
+Needs the BidBison code with `/internal/v1/accounts/export` and `/accounts/link` deployed first.
+
+1. Preview on the SellerQI server (writes nothing, lists emails only):
+   `cd ~/SellerQI && node server/scripts/migrations/linkBidBisonAccounts.js`
+2. Check the lists: new accounts, linked to an existing SellerQI account, staff skipped, clashes, still paying BidBison.
+3. Apply: `node server/scripts/migrations/linkBidBisonAccounts.js --apply`. Safe to run again.
+
+After it, a moved customer signs in on `access.estorefactory.com` with their BidBison password, lands on the services page, and is asked to connect Amazon to unlock the dashboard.
+
+## 9. Close the door (only after sections 7 and 8 are all good)
 
 When you set `ESF_SELF_SERVE_CLOSED=true` in SellerQI, BidBison and Refunzo, new sign-ups and new purchases inside those apps are refused and people are sent to `access.estorefactory.com`. People who already pay an app directly keep their renewals, cancellations and card updates.
 
 To open it again, set it back to `false` and restart. No code change is needed.
 
-## 9. If something goes wrong
+## 10. If something goes wrong
 
 | What you see | Likely cause | Fix |
 |---|---|---|
@@ -344,7 +357,7 @@ To open it again, set it back to `false` and restart. No code change is needed.
 | "Saving a card is not available right now" | `STRIPE_PUBLISHABLE_KEY` is not set on the server | Set it to the same Stripe account's publishable key and restart. |
 | Refunzo commission is never billed | Refunzo's `ESF_CLIENT_ID`/`ESF_CLIENT_SECRET` are missing or from the old server | Make new ones (5.5). |
 
-## 10. Checklist
+## 11. Checklist
 
 - [ ] SellerQI database backup taken
 - [ ] DNS for `access.` (Netlify), `dashboard.` (EC2), `bidbison.`, `refunzo.estorefactory.com`, with HTTPS

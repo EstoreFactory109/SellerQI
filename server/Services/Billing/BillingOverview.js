@@ -9,6 +9,7 @@ const FixItSubscription = require('../../models/system/FixItSubscriptionModel.js
 const BillingAccounts = require('./BillingAccounts.js');
 const InvoiceLedger = require('./InvoiceLedger.js');
 const plans = require('./bidbisonPlans.js');
+const AppAccounts = require('../Platform/AppAccounts.js');
 
 // The small status the page's cards understand.
 const pageStatus = (status) => ({ trialing: 'trial', canceling: 'active', unpaid: 'past_due', incomplete_expired: 'canceled' }[status] || status);
@@ -28,6 +29,63 @@ const bidbisonEntry = (row) => {
         startedAt: row.createdAt,
         renewsAt: status === 'trialing' ? row.trialEnd ?? row.currentPeriodEnd : row.currentPeriodEnd,
     };
+};
+
+// A BidBison customer moved to the eStore Factory sign-in keeps paying BidBison directly until that plan ends.
+const directBidBisonEntry = (answer) => ({
+    app: 'bidbison',
+    plan: answer ? 'Billed by BidBison' : 'Plan status unavailable',
+    price: null,
+    currency: 'USD',
+    interval: 'month',
+    status: answer ? pageStatus(answer.status) : 'active',
+    cancelAtPeriodEnd: answer?.status === 'canceling',
+    features: answer ? ['Paid directly to BidBison', 'Change or cancel it in BidBison, under Plans & Billing'] : ['We could not reach BidBison just now'],
+    startedAt: null,
+    renewsAt: answer?.renewalDate ? new Date(answer.renewalDate * 1000) : null,
+    billedBy: 'bidbison',
+});
+
+const DIRECT_CACHE_MS = 10 * 60 * 1000;
+const directCache = new Map();
+
+/** Asks BidBison (cached 10 minutes) whether the person pays it directly. -> { selfServe, status?, renewalDate? } | null */
+const defaultDirectCheck = (userId) => {
+    const { bidbisonSelfServeChecker } = require('../Platform/BidBisonSelfServe.js');
+    const { serviceTokens } = require('../Platform/ServiceTokens.js');
+    const { estorefactory } = require('../../config/estorefactory.js');
+    const User = require('../../models/user-auth/userModel.js');
+    const { sfIdOf } = require('./people.js');
+    const check = bidbisonSelfServeChecker({
+        internalUrl: () => estorefactory().apps.bidbison.internalUrl,
+        mintToken: (app, scopes) => serviceTokens().mintAppToken(app, scopes),
+    });
+    return (async () => {
+        const user = await User.findById(userId).select('email').lean();
+        return check({ sfUserId: await sfIdOf(userId), email: user?.email });
+    })();
+};
+
+/**
+ * BidBison for someone with a BidBison account but no live eStore Factory plan: listed as active when they pay BidBison
+ * directly (so the services page says Open tool, never Subscribe, and nobody pays twice). BidBison not answering =
+ * listed as unavailable, never as "not subscribed".
+ */
+const directBidBison = async (userId, check) => {
+    if ((await AppAccounts.status(userId, 'bidbison')) !== 'ready') return null;
+    const key = String(userId);
+    const cached = directCache.get(key);
+    if (cached && Date.now() - cached.at < DIRECT_CACHE_MS) return cached.entry;
+    let entry;
+    try {
+        const answer = await check(userId);
+        if (!answer) return null; // BidBison's internal API is not set up here
+        entry = answer.selfServe ? directBidBisonEntry(answer) : null;
+    } catch {
+        return directBidBisonEntry(null); // not cached: asked again on the next load
+    }
+    directCache.set(key, { at: Date.now(), entry });
+    return entry;
 };
 
 const fixItEntry = (row) => ({
@@ -56,7 +114,7 @@ const refunzoEntry = (unpaid) => ({
     renewsAt: null,
 });
 
-const overview = async (userId) => {
+const overview = async (userId, { directCheck = defaultDirectCheck } = {}) => {
     const [bidbison, fixIt, account, invoices, usage, unpaid] = await Promise.all([
         ProductSubscription.findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
         FixItSubscription.find({ userId, status: { $in: FixItSubscription.LIVE_STATUSES } }).sort({ createdAt: -1 }).lean(),
@@ -65,8 +123,10 @@ const overview = async (userId) => {
         RefunzoUsage.exists({ userId }),
         CommissionInvoice.exists({ userId, status: 'failed' }),
     ]);
+    const esfPlan = bidbison ? bidbisonEntry(bidbison) : null;
+    const direct = !esfPlan || esfPlan.status === 'canceled' ? await directBidBison(userId, directCheck) : null;
     const subscriptions = [
-        ...(bidbison ? [bidbisonEntry(bidbison)] : []),
+        ...(direct ? [direct] : esfPlan ? [esfPlan] : []),
         ...fixIt.map(fixItEntry),
         ...(usage ? [refunzoEntry(Boolean(unpaid))] : []),
     ];
@@ -81,4 +141,4 @@ const overview = async (userId) => {
     };
 };
 
-module.exports = { overview };
+module.exports = { overview, _directCache: directCache };
