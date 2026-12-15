@@ -188,6 +188,22 @@ describe('eStore Factory platform links', () => {
             assert.equal(acc.attempts, 1);
         });
 
+        it('waits 60 s for an account to be set up and 15 s for anything else', async () => {
+            const spy = jest.spyOn(AbortSignal, 'timeout');
+            try {
+                const userId = await newPerson();
+                await AppAccounts.ensure(userId, 'bidbison');
+                const provision = await Outbox.add({ app: 'bidbison', type: 'account.provision', userId });
+                await sendMessage(provision, first, deps(fakeFetch(201, [], { data: { appUserRef: 1 } })));
+                assert.equal(spy.mock.calls.at(-1)[0], 60_000);
+                const billingState = await Outbox.add({ app: 'bidbison', type: 'billing.state', userId });
+                await sendMessage(billingState, first, deps(fakeFetch(200)));
+                assert.equal(spy.mock.calls.at(-1)[0], 15_000);
+            } finally {
+                spy.mockRestore();
+            }
+        });
+
         it('on the last attempt the message is failed (never left queued) and the account can be asked again', async () => {
             const userId = await newPerson();
             await AppAccounts.ensure(userId, 'refunzo');

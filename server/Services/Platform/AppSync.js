@@ -18,10 +18,12 @@ const RETRYABLE_4XX = new Set([408, 425, 429]);
  * deps: { store (Services/Platform/Outbox), accounts (AppAccounts), builders, internalUrl(app), mintToken(app, scopes), fetch?, timeoutMs? }
  */
 const sendMessage = async (outboxId, attempt, deps) => {
-    const { store, accounts, builders, internalUrl, mintToken, timeoutMs = 15_000 } = deps;
+    const { store, accounts, builders, internalUrl, mintToken } = deps;
     const doFetch = deps.fetch ?? fetch;
     const row = await store.find(outboxId);
     if (!row || row.status === 'sent' || row.status === 'dead') return 'skipped';
+    // Setting up an account (a new database, the plan, every Amazon token checked with Amazon) takes BidBison ~30 s.
+    const timeoutMs = deps.timeoutMs ?? (row.type === 'account.provision' ? 60_000 : 15_000);
     const id = String(row._id);
     const label = `${row.app} ${row.type} ${id}`;
     const accountGaveUp = async (reason) => {
