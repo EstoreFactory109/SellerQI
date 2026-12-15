@@ -50,4 +50,7 @@ const markFailed = (userId, app, reason) => AppAccount.updateOne(
     { $set: { status: 'failed', lastError: String(reason || '').slice(0, 255) }, $inc: { attempts: 1 } }
 );
 
-module.exports = { PUSHED_APPS, MAX_PROVISIONING_ATTEMPTS, find, status, request, ensure, markReady, markFailed };
+/** The app has the person's data (BidBison's first Amazon fetch arrived). Set once. */
+const markDataReady = (userId, app) => AppAccount.updateOne({ userId, app, dataReadyAt: null }, { $set: { dataReadyAt: new Date() } });
+
+module.exports = { PUSHED_APPS, MAX_PROVISIONING_ATTEMPTS, find, status, request, ensure, markReady, markFailed, markDataReady };

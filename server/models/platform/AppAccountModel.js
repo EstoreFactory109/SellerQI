@@ -16,6 +16,8 @@ const appAccountSchema = new mongoose.Schema(
         appUserRef: { type: String, default: null, maxlength: 64 },
         requestedAt: { type: Date, default: Date.now },
         readyAt: { type: Date, default: null },
+        // BidBison: when the person's first Amazon fetch had arrived (Open tool unlocks; never asked again after).
+        dataReadyAt: { type: Date, default: null },
     },
     { timestamps: true }
 );

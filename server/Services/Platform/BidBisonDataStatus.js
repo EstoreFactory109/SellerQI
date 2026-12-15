@@ -1,0 +1,36 @@
+/**
+ * Asks BidBison whether a person's first Amazon fetch has arrived (POST <BidBison internal>/accounts/data-status), so the
+ * services page keeps "Open tool" locked until there is data to show. -> { state: 'loading'|'ready'|'delayed', done, total },
+ * or null when BidBison cannot answer (the caller keeps it locked and asks again later). Skipped (null) while
+ * APP_BIDBISON_INTERNAL_URL is unset.
+ */
+const logger = require('../../utils/Logger.js');
+
+const STATES = new Set(['loading', 'ready', 'delayed']);
+
+/** deps: { internalUrl(), mintToken(app, scopes), fetch?, timeoutMs? } -> async (sfUserId) => status | null */
+const bidbisonDataStatusChecker = (deps) => async (sfUserId) => {
+    const base = deps.internalUrl();
+    if (!base || !sfUserId) return null;
+    try {
+        const response = await (deps.fetch ?? fetch)(`${base}/accounts/data-status`, {
+            method: 'POST',
+            redirect: 'error',
+            signal: AbortSignal.timeout(deps.timeoutMs ?? 8000),
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${deps.mintToken('bidbison', ['accounts:read'])}` },
+            body: JSON.stringify({ sfUserId }),
+        });
+        if (!response.ok) {
+            logger.warn(`[Platform] BidBison data status refused: HTTP ${response.status}`);
+            return null;
+        }
+        const data = (await response.json().catch(() => ({}))).data;
+        if (!data || !STATES.has(data.state)) return null;
+        return { state: data.state, done: Number(data.done) || 0, total: Number(data.total) || 0 };
+    } catch (error) {
+        logger.warn(`[Platform] BidBison data status failed: ${error.message}`);
+        return null;
+    }
+};
+
+module.exports = { bidbisonDataStatusChecker };

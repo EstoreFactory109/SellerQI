@@ -351,6 +351,36 @@ describe('eStore Factory platform links', () => {
             assert.equal(await open(userId, 'bidbison'), true);
         });
 
+        it('BidBison stays locked until its first Amazon fetch is in, then remembers it', async () => {
+            on();
+            const userId = await newPerson();
+            let answer = { state: 'loading', done: 10, total: 100 };
+            let asked = 0;
+            const l = launcher({ bidbisonDataStatus: async () => { asked += 1; return answer; } });
+            assert.deepEqual(await l.data(userId, 'bidbison'), { state: 'setup', done: 0, total: 0 });
+            await AppAccounts.ensure(userId, 'bidbison');
+            await AppAccounts.markReady(userId, 'bidbison', '678');
+            assert.deepEqual(await l.data(userId, 'bidbison'), answer);
+            await assert.rejects(l.launch(userId, 'bidbison', false), { statusCode: 409, code: 'DATA_NOT_READY' });
+            answer = null;
+            assert.equal((await l.data(userId, 'bidbison')).state, 'loading');
+            await assert.rejects(l.launch(userId, 'bidbison', false), { code: 'DATA_NOT_READY' });
+            answer = { state: 'ready', done: 100, total: 100 };
+            assert.equal((await l.data(userId, 'bidbison')).state, 'ready');
+            const before = asked;
+            assert.deepEqual(await l.launch(userId, 'bidbison', false), { url: 'https://bidbison.estorefactory.com' });
+            assert.equal(asked, before);
+            assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
+        });
+
+        it('a BidBison set-up that failed is reported as such', async () => {
+            on();
+            const userId = await newPerson();
+            await AppAccounts.ensure(userId, 'bidbison');
+            await AppAccounts.markFailed(userId, 'bidbison', 'refused');
+            assert.equal((await launcher({ bidbisonDataStatus: async () => null }).data(userId, 'bidbison')).state, 'setup_failed');
+        });
+
         it('without the app\'s internal URL the account waits and nothing is queued', async () => {
             on();
             delete process.env.APP_REFUNZO_INTERNAL_URL;
