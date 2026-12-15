@@ -349,6 +349,15 @@ export default function Login() {
     }
   };
 
+  // Common login on: never show SellerQI's own form; the effect above signs them in here or sends them to eStore Factory.
+  if (esfState === 'checking') {
+    return (
+      <div className="min-h-screen flex items-center justify-center gap-2 bg-[#0d1117] text-sm text-gray-400" role="status">
+        <Loader2 className="w-4 h-4 animate-spin" /> Checking your eStore Factory sign-in…
+      </div>
+    );
+  }
+
   return (
     <div className="auth-shell min-h-screen bg-[#0E1116] flex items-center justify-center">
       {googleSignupPrompt && !pendingSignup && (

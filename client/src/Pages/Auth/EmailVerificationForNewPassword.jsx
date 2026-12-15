@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import EsfSignInRedirect from '../../Components/Auth/EsfSignInRedirect.jsx';
+import { isEsfLoginEnabled, esfForgotPasswordUrl } from '../../utils/esfSession.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, ArrowRight, Loader2, Shield, Key, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -298,4 +300,7 @@ const EmailVerificationForNewPassword = () => {
     );
 };
 
-export default EmailVerificationForNewPassword;
+// With the common login on, password resets happen on eStore Factory's pages.
+const EmailVerificationForNewPasswordPage = (props) => (isEsfLoginEnabled() ? <EsfSignInRedirect to={esfForgotPasswordUrl()} /> : <EmailVerificationForNewPassword {...props} />);
+
+export default EmailVerificationForNewPasswordPage;

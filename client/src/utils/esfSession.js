@@ -14,6 +14,9 @@ export const isEsfLoginEnabled = () => Boolean(ESF_URL);
 
 export const esfSignInUrl = () => `${ESF_URL}/sign-in/`;
 export const esfSignUpUrl = () => `${ESF_URL}/sign-up/`;
+export const esfForgotPasswordUrl = () => `${ESF_URL}/forgot-password/`;
+/** The emailed reset link's page on eStore Factory: /reset-password/<code>. */
+export const esfResetPasswordUrl = (code) => `${ESF_URL}/reset-password/${encodeURIComponent(code || '')}`;
 
 const api = (path) => `${trim(import.meta.env.VITE_BASE_URI)}${path}`;
 
