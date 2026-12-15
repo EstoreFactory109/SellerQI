@@ -15,6 +15,7 @@ const { getHttpCookieOptions } = require('../../utils/cookieConfig.js');
 const { createState, KINDS } = require('../../Services/Onboarding/oauthState.js');
 const { isRegion, regionOf } = require('../../Services/Onboarding/marketplaces.js');
 const { consentUrl } = require('../../Services/Onboarding/amazonConsent.js');
+const { resendAmazonConnection } = require('../../Services/Platform/AmazonResync.js');
 const onboarding = require('../../Services/Onboarding/multiMarketplaceOnboarding.js');
 const logger = require('../../utils/Logger.js');
 
@@ -100,6 +101,7 @@ const confirmMarketplaces = asyncHandler(async (req, res) => {
             countries: req.body?.countries,
         });
         await followPrimary(req, res, checklist);
+        await resendAmazonConnection(req.userId);
         return res.status(200).json(new ApiResponse(200, checklist, 'Marketplaces saved'));
     } catch (error) {
         return fail(res, error, 'Could not save your marketplaces');
@@ -114,6 +116,7 @@ const saveAdsProfiles = asyncHandler(async (req, res) => {
             region: req.body?.region,
             mapping: req.body?.mapping,
         });
+        await resendAmazonConnection(req.userId);
         return res.status(200).json(new ApiResponse(200, checklist, 'Ads profiles saved'));
     } catch (error) {
         return fail(res, error, 'Could not save your Ads profiles');
