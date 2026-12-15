@@ -6,6 +6,7 @@ import { logout } from '../../redux/slices/authSlice.js'
 import { clearCogsData } from '../../redux/slices/cogsSlice.js'
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { isEsfLoginEnabled, esfAccountUrl } from '../../utils/esfSession.js';
 import BeatLoader from "react-spinners/BeatLoader";
 import { useSelector,useDispatch } from 'react-redux';
 import {setPosition} from '../../redux/slices/MobileMenuSlice.js'
@@ -155,6 +156,8 @@ const LeftNavSection = () => {
     const isEsfClient = user?.isEsfClient === true;
     const userPlan = user?.packageType || 'LITE';
     const isAgencyUser = userPlan === 'AGENCY';
+    // Common login on: a seller's Account & Settings are on eStore Factory's account page (the account box at the bottom).
+    const useEsfAccount = isEsfLoginEnabled() && !isAgencyUser;
 
     // Real Account Issues count for the sidebar badge - same source Account.jsx uses.
     const legacyAccountInfo = useSelector((state) => state.Dashboard.DashBoardInfo);
@@ -383,7 +386,7 @@ const LeftNavSection = () => {
                         )}
 
                         {/* Account & Settings — hidden for an agency admin viewing a client */}
-                        {!isAgencyAdminViewingClient && (
+                        {!isAgencyAdminViewingClient && !useEsfAccount && (
                             <NavDropdown icon={KiSettings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                 <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} onNavigate={closeMenu} />
                                 {!isLiteUser && !isAgencyUser && (
@@ -439,8 +442,14 @@ const LeftNavSection = () => {
             </div>
             )}
 
-            {/* Account/plan identity box - pinned at the very bottom, unlike the nav above */}
-            <div className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5" style={{ borderTop: `1px solid ${COLORS.border}` }}>
+            {/* Account/plan identity box - pinned at the very bottom, unlike the nav above. With the common login on it
+                opens eStore Factory's account page (Account & Settings), marked by the gear. */}
+            {React.createElement(useEsfAccount && !isAgencyAdminViewingClient ? 'a' : 'div', {
+                href: useEsfAccount && !isAgencyAdminViewingClient ? esfAccountUrl('account') : undefined,
+                'aria-label': useEsfAccount && !isAgencyAdminViewingClient ? 'Account & Settings' : undefined,
+                className: 'flex-shrink-0 flex items-center gap-2.5 px-4 py-3.5',
+                style: { borderTop: `1px solid ${COLORS.border}` },
+            }, <>
                 <div
                     className="w-[27px] h-[27px] rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-semibold"
                     style={{ background: COLORS.surfaceElevated, border: `1px solid ${COLORS.border}`, color: COLORS.textSecondary }}
@@ -454,7 +463,8 @@ const LeftNavSection = () => {
                         {nextBillingDate && ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
                     </div>
                 </div>
-            </div>
+                {useEsfAccount && !isAgencyAdminViewingClient && <Settings className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted }} />}
+            </>)}
         </aside>
         </>
     );

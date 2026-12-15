@@ -5,6 +5,7 @@ import { setPosition } from '../../redux/slices/MobileMenuSlice.js'
 import { markAsRead, markAllAsRead, setAlertsFromApi } from '../../redux/slices/notificationsSlice.js'
 import { setCurrency } from '../../redux/slices/currencySlice.js'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { isEsfLoginEnabled, esfAccountUrl } from '../../utils/esfSession.js'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Building, Plus, ChevronRight, ChevronDown, Bell, User, Menu, ArrowLeftRight, Calendar, RefreshCw } from 'lucide-react'
 import axios from 'axios'
@@ -421,7 +422,23 @@ const TopNav = () => {
             */}
 
             <div className='flex-1 flex items-center justify-between gap-2 h-full'>
-              <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-2 min-w-0'>
+                {/* The seller's brand, first in the bar: a monogram tile in the brand red and the name beside it. */}
+                {user?.brand && (
+                    <div className="flex items-center gap-2.5 min-w-0 mr-1 lg:mr-2 lg:pr-4 lg:border-r lg:border-[#2E3542]" title={user.brand}>
+                        <span
+                            aria-hidden
+                            className="w-8 h-8 rounded-[10px] flex-shrink-0 flex items-center justify-center text-[0.8125rem] font-extrabold tracking-tight text-white"
+                            style={{ background: 'linear-gradient(135deg, #E5484D 0%, #F2686C 100%)', boxShadow: '0 4px 14px rgba(229,72,77,.28), inset 0 1px 0 rgba(255,255,255,.18)' }}
+                        >
+                            {user.brand.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+                        </span>
+                        <span className="flex flex-col min-w-0 leading-tight">
+                            <span className="hidden lg:block text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-[#6F7887]">Brand</span>
+                            <span className="text-[0.9375rem] font-bold text-[#F8FAFC] truncate max-w-[10rem] lg:max-w-[14rem]">{user.brand}</span>
+                        </span>
+                    </div>
+                )}
                 {pageTitle && (
                     <h1 className="hidden lg:block mr-2 mb-0 text-[1.35rem] leading-none font-bold capitalize whitespace-nowrap" style={{ color: 'var(--color-text-primary)' }}>
                         {pageTitle}
@@ -539,7 +556,9 @@ const TopNav = () => {
                                             className="group min-w-[13rem] bg-[#151922] hover:bg-[#2E3542] cursor-pointer rounded-lg text-xs lg:text-sm p-3 border border-dashed border-[#2E3542] hover:border-[#12B76A]/50 transition-colors duration-200"
                                             onClick={() => {
                                                 setOpenDropDown(false);
-                                                navigate('/seller-central-checker/settings?tab=account-integration');
+                                                // Common login on: Amazon accounts are managed on eStore Factory's account page.
+                                                if (isEsfLoginEnabled() && user?.packageType !== 'AGENCY') window.location.href = esfAccountUrl('amazon');
+                                                else navigate('/seller-central-checker/settings?tab=account-integration');
                                             }}
                                         >
                                             <div className="flex items-center gap-3">

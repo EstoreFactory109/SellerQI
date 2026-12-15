@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import EsfSignInRedirect from '../../Components/Auth/EsfSignInRedirect.jsx';
+import { isEsfLoginEnabled, esfAccountUrl } from '../../utils/esfSession.js';
 
 import Profile from '../../Components/settings/UserProfile/Profile.jsx';
 import Security from '../../Components/settings/Security/Security.jsx';
@@ -69,4 +72,15 @@ const Settings = () => {
   );
 };
 
-export default Settings;
+// Common login on: a seller's profile, Amazon accounts and support are on eStore Factory's account page. Other tabs
+// (members, plans) stay here.
+const ESF_TABS = { profile: 'account', 'account-integration': 'amazon', support: 'support' };
+const SettingsPage = () => {
+  const [searchParams] = useSearchParams();
+  const user = useSelector((state) => state.Auth?.user);
+  const esfTab = ESF_TABS[searchParams.get('tab') || 'profile'];
+  if (isEsfLoginEnabled() && esfTab && user?.packageType !== 'AGENCY') return <EsfSignInRedirect to={esfAccountUrl(esfTab)} />;
+  return <Settings />;
+};
+
+export default SettingsPage;
