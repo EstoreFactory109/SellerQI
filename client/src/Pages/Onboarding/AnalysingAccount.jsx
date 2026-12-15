@@ -18,6 +18,7 @@ import {
   LogOut,
 } from "lucide-react";
 import axiosInstance from "../../config/axios.config.js";
+import { isEsfLoginEnabled, esfServicesUrl } from "../../utils/esfSession.js";
 import { coordinatedAuthCheck, clearAuthCache } from "../../utils/authCoordinator.js";
 import { loginSuccess, logout } from "../../redux/slices/authSlice.js";
 import OnboardingShell from "../../Components/Onboarding/OnboardingShell.jsx";
@@ -128,6 +129,12 @@ const AnalysingAccount = () => {
   const checkAnalysisStatus = useCallback(async () => {
     try {
       const response = await axiosInstance.get('/app/check-first-analysis-status');
+      // Common login on: eStore Factory's services page is the analysis page. Done → the dashboard; not yet → there.
+      if (isEsfLoginEnabled()) {
+        if (response.data?.data?.firstAnalysisDone) navigate('/seller-central-checker/dashboard', { replace: true });
+        else window.location.replace(esfServicesUrl());
+        return;
+      }
       if (response.data?.data?.firstAnalysisDone) {
         setAnalysisComplete(true);
         // Clear the polling interval once analysis is complete
@@ -138,11 +145,13 @@ const AnalysingAccount = () => {
       }
     } catch (error) {
       console.error('Error checking analysis status:', error);
+      // eStore Factory's services page keeps checking by itself.
+      if (isEsfLoginEnabled()) { window.location.replace(esfServicesUrl()); return; }
       // Don't stop polling on error, just log it
     } finally {
       setIsChecking(false);
     }
-  }, []);
+  }, [navigate]);
 
   // Check analysis status on mount and set up polling (only after authentication is confirmed)
   useEffect(() => {
@@ -166,7 +175,7 @@ const AnalysingAccount = () => {
 
   // Per-marketplace progress (multi-marketplace onboarding only).
   useEffect(() => {
-    if (!isAuthenticated || isAuthChecking) return undefined;
+    if (!isAuthenticated || isAuthChecking || isEsfLoginEnabled()) return undefined;
     let timer = null;
     let cancelled = false;
     const refresh = async () => {
@@ -202,8 +211,8 @@ const AnalysingAccount = () => {
     navigate('/', { replace: true });
   };
 
-  // Show loading state while checking authentication
-  if (isAuthChecking) {
+  // Show loading state while checking authentication (and, with the common login on, while handing over)
+  if (isAuthChecking || isEsfLoginEnabled()) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center" style={{ background: COLORS.bgBase }}>
         <div className="flex flex-col items-center gap-4">
