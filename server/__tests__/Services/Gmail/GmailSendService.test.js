@@ -66,6 +66,8 @@ beforeEach(() => {
     jest.clearAllMocks();
     process.env.GMAIL_INBOX_ADDRESS = INBOX;
     process.env.GMAIL_MESSAGING_ENABLED = 'true';
+    // Most tests here cover the replies themselves; the off switch has its own block.
+    process.env.GMAIL_AUTO_REPLIES_ENABLED = 'true';
 
     mockThreadFindOne.mockReturnValue({
         select: function () { return this; },
@@ -398,6 +400,34 @@ describe('the acknowledgement back to the client', () => {
 
         const update = mockThreadUpdateOne.mock.calls.at(-1)[1];
         expect(update.$set.rfc822MessageIdOfLast).toMatch(/^<[0-9a-f-]+@estorefactory\.com>$/);
+    });
+});
+
+describe('automatic replies are off unless switched on', () => {
+    beforeEach(() => { process.env.GMAIL_AUTO_REPLIES_ENABLED = 'false'; });
+    afterAll(() => { delete process.env.GMAIL_AUTO_REPLIES_ENABLED; });
+
+    test('a new ticket still reaches our inbox, but the client gets no acknowledgement', async () => {
+        await GmailSend.startClientTicket({ subject: 'Listing issue', body: 'The title is wrong.', user: CLIENT });
+
+        expect(mockSendMessage).toHaveBeenCalledTimes(1);
+        expect(decodeRaw(mockSendMessage.mock.calls[0][0].raw)).toContain('To: hello@estorefactory.com');
+    });
+
+    test('sendAutomatedReply sends and records nothing', async () => {
+        const result = await GmailSend.sendAutomatedReply({ threadId: 't1', body: 'Thanks' });
+
+        expect(result).toEqual({ skipped: true });
+        expect(mockSendMessage).not.toHaveBeenCalled();
+        expect(mockMsgUpdateOne).not.toHaveBeenCalled();
+    });
+
+    test('off is the default when the setting is missing', async () => {
+        delete process.env.GMAIL_AUTO_REPLIES_ENABLED;
+
+        await expect(GmailSend.sendAutomatedReply({ threadId: 't1', body: 'Thanks' }))
+            .resolves.toEqual({ skipped: true });
+        expect(mockSendMessage).not.toHaveBeenCalled();
     });
 });
 

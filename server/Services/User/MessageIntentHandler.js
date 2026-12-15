@@ -27,6 +27,7 @@ const { MAX_PENDING_REQUESTS } = require('../../models/system/TaskRequestModel.j
 const { buildIdentityBundle, redactAll } = require('../Email/identityRedaction.js');
 const { toPlainLabel } = require('../Email/emailRichText.js');
 const MessageIntent = require('../AI/MessageIntentService.js');
+const { areAutoRepliesEnabled } = require('../Gmail/config.js');
 
 /**
  * Read a client's message for a new request, and queue it if there is one.
@@ -188,6 +189,9 @@ const fillGaps = async ({ existing, rawText, user, thread }) => {
  */
 const askForMissingDetails = async ({ request, thread }) => {
     if (request.detailsRequestedAt) return;
+    // Auto-replies are off by default. Not marking detailsRequestedAt keeps the one
+    // allowed question available if they are switched back on.
+    if (!areAutoRepliesEnabled()) return;
 
     const question = MessageIntent.missingDetailsQuestion(request.missingDetails);
     if (!question) return;
@@ -222,6 +226,7 @@ const askForMissingDetails = async ({ request, thread }) => {
  * point — exactly how it behaved before this check existed.
  */
 const notifyAlreadyInProgress = async ({ thread, taskName }) => {
+    if (!areAutoRepliesEnabled()) return; // off by default, see areAutoRepliesEnabled
     try {
         const { sendAutomatedReply } = require('../Gmail/GmailSendService.js');
 
