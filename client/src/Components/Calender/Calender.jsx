@@ -919,6 +919,10 @@ export default function DateFilter({ setOpenCalender, setSelectedPeriod, anchorR
                   color="#E5484D"
                   months={2}
                   direction="horizontal"
+                  // Keep both months where they are while a range is being picked. Without this the
+                  // calendars re-centre on the first clicked day, so the second click lands elsewhere.
+                  calendarFocus="forwards"
+                  preventSnapRefocus
                   minDate={minimumDate}
                   maxDate={parseLocalDate(latestSelectableYmd)}
                   showDateDisplay={false}
