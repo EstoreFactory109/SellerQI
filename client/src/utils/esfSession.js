@@ -16,6 +16,8 @@ export const esfSignInUrl = () => `${ESF_URL}/sign-in/`;
 export const esfSignUpUrl = () => `${ESF_URL}/sign-up/`;
 /** eStore Factory's services page: it shows the first analysis and unlocks "Open my dashboard" when it is done. */
 export const esfServicesUrl = () => `${ESF_URL}/service-selection/`;
+/** eStore Factory's account page, on one of its tabs: account (profile), amazon, subscription, support. */
+export const esfAccountUrl = (tab) => `${ESF_URL}/account/${tab ? `#${tab}` : ''}`;
 export const esfForgotPasswordUrl = () => `${ESF_URL}/forgot-password/`;
 /** The emailed reset link's page on eStore Factory: /reset-password/<code>. */
 export const esfResetPasswordUrl = (code) => `${ESF_URL}/reset-password/${encodeURIComponent(code || '')}`;

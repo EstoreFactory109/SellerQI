@@ -8,6 +8,7 @@ import { logout } from '../../redux/slices/authSlice.js'
 import { clearCogsData } from '../../redux/slices/cogsSlice.js'
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { isEsfLoginEnabled, esfAccountUrl } from '../../utils/esfSession.js';
 import BeatLoader from "react-spinners/BeatLoader";
 import { AnimatePresence, motion } from "framer-motion";
 import esfLogo from '../../assets/Logo/esf-logo-white.svg';
@@ -195,7 +196,7 @@ const dropdownItemClass = "flex items-center gap-2 px-2.5 py-1.5 rounded-lg text
 // The profile row at the foot of the sidebar: photo, name, email and a gear. It opens a small card
 // (My Profile, Account Settings, Sign Out). The card is drawn in a portal because the sidebar clips
 // whatever sticks out of it.
-const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, signingOut }) => {
+const SidebarProfile = ({ collapsed, user, pic, planText, canManage, esfAccount, onSignOut, signingOut }) => {
     const navigate = useNavigate();
     const buttonRef = useRef(null);
     const [open, setOpen] = useState(false);
@@ -271,7 +272,18 @@ const SidebarProfile = ({ collapsed, user, pic, planText, canManage, onSignOut, 
                             </div>
                         </div>
                         {(canManage || onSignOut) && <div className="my-1" style={{ borderTop: `1px dashed ${COLORS.border}` }} />}
-                        {canManage && (
+                        {canManage && esfAccount && (
+                            // Account & Settings live on eStore Factory's account page, one tab per row.
+                            <div className="px-2">
+                                {[['account', User, 'My Profile'], ['amazon', Link2, 'Amazon Accounts'], ['subscription', CreditCard, 'Plans & Billing'], ['support', LifeBuoy, 'Support']].map(([tab, Icon, label]) => (
+                                    <a key={tab} role="menuitem" href={esfAccountUrl(tab)} className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => setOpen(false)}>
+                                        <Icon className="w-4 h-4 flex-shrink-0" style={{ color: COLORS.textMuted }} />
+                                        {label}
+                                    </a>
+                                ))}
+                            </div>
+                        )}
+                        {canManage && !esfAccount && (
                             <div className="px-2">
                                 <button type="button" role="menuitem" className={menuRow} style={{ color: COLORS.textSecondary }} onClick={() => go('/seller-central-checker/settings?tab=profile')}>
                                     My Profile
@@ -329,6 +341,8 @@ const LeftNavSection = () => {
     const isEsfClient = user?.isEsfClient === true;
     const userPlan = user?.packageType || 'LITE';
     const isAgencyUser = userPlan === 'AGENCY';
+    // Common login on: a seller's Account & Settings are on eStore Factory's account page, reached from the gear below.
+    const useEsfAccount = isEsfLoginEnabled() && !isAgencyUser;
 
     // Real Account Issues count for the sidebar badge - same source Account.jsx uses.
     // Fetch is cache-guarded (see fetchAccountIssues thunk), so mounting this on every
@@ -612,7 +626,7 @@ const LeftNavSection = () => {
                             )}
 
                             {/* Account & Settings — hidden for an agency admin viewing a client */}
-                            {!isAgencyAdminViewingClient && (
+                            {!isAgencyAdminViewingClient && !useEsfAccount && (
                                 <NavDropdown icon={KiSettings} label="Account & Settings" open={openGroup === 'account'} onToggle={() => toggleGroup('account')} isActive={isSettingsPage && !isMembersPage}>
                                     <NavItem to="/seller-central-checker/settings?tab=profile" icon={User} label="User Profile" isActive={isSettingsPage && currentSettingsTab === 'profile'} />
 
@@ -679,6 +693,7 @@ const LeftNavSection = () => {
                 pic={profilePic}
                 planText={`${PLAN_LABELS[userPlan] || userPlan}${nextBillingDate ? ` · renews ${new Date(nextBillingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`}
                 canManage={!isAgencyAdminViewingClient}
+                esfAccount={useEsfAccount}
                 onSignOut={isAgencyAdminViewingClient ? null : logoutUser}
                 signingOut={loader}
             />
