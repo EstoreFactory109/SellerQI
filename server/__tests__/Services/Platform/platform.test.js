@@ -188,6 +188,22 @@ describe('eStore Factory platform links', () => {
             assert.equal(acc.attempts, 1);
         });
 
+        it('waits 60 s for an account to be set up and 15 s for anything else', async () => {
+            const spy = jest.spyOn(AbortSignal, 'timeout');
+            try {
+                const userId = await newPerson();
+                await AppAccounts.ensure(userId, 'bidbison');
+                const provision = await Outbox.add({ app: 'bidbison', type: 'account.provision', userId });
+                await sendMessage(provision, first, deps(fakeFetch(201, [], { data: { appUserRef: 1 } })));
+                assert.equal(spy.mock.calls.at(-1)[0], 60_000);
+                const billingState = await Outbox.add({ app: 'bidbison', type: 'billing.state', userId });
+                await sendMessage(billingState, first, deps(fakeFetch(200)));
+                assert.equal(spy.mock.calls.at(-1)[0], 15_000);
+            } finally {
+                spy.mockRestore();
+            }
+        });
+
         it('on the last attempt the message is failed (never left queued) and the account can be asked again', async () => {
             const userId = await newPerson();
             await AppAccounts.ensure(userId, 'refunzo');
@@ -333,6 +349,36 @@ describe('eStore Factory platform links', () => {
             assert.equal(await open(userId, 'bidbison'), false);
             assert.deepEqual(await launcher().launch(userId, 'bidbison', false), { status: 'provisioning' });
             assert.equal(await open(userId, 'bidbison'), true);
+        });
+
+        it('BidBison stays locked until its first Amazon fetch is in, then remembers it', async () => {
+            on();
+            const userId = await newPerson();
+            let answer = { state: 'loading', done: 10, total: 100 };
+            let asked = 0;
+            const l = launcher({ bidbisonDataStatus: async () => { asked += 1; return answer; } });
+            assert.deepEqual(await l.data(userId, 'bidbison'), { state: 'setup', done: 0, total: 0 });
+            await AppAccounts.ensure(userId, 'bidbison');
+            await AppAccounts.markReady(userId, 'bidbison', '678');
+            assert.deepEqual(await l.data(userId, 'bidbison'), answer);
+            await assert.rejects(l.launch(userId, 'bidbison', false), { statusCode: 409, code: 'DATA_NOT_READY' });
+            answer = null;
+            assert.equal((await l.data(userId, 'bidbison')).state, 'loading');
+            await assert.rejects(l.launch(userId, 'bidbison', false), { code: 'DATA_NOT_READY' });
+            answer = { state: 'ready', done: 100, total: 100 };
+            assert.equal((await l.data(userId, 'bidbison')).state, 'ready');
+            const before = asked;
+            assert.deepEqual(await l.launch(userId, 'bidbison', false), { url: 'https://bidbison.estorefactory.com' });
+            assert.equal(asked, before);
+            assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
+        });
+
+        it('a BidBison set-up that failed is reported as such', async () => {
+            on();
+            const userId = await newPerson();
+            await AppAccounts.ensure(userId, 'bidbison');
+            await AppAccounts.markFailed(userId, 'bidbison', 'refused');
+            assert.equal((await launcher({ bidbisonDataStatus: async () => null }).data(userId, 'bidbison')).state, 'setup_failed');
         });
 
         it('without the app\'s internal URL the account waits and nothing is queued', async () => {

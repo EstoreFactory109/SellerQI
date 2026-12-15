@@ -30,6 +30,11 @@ const launch = answer(async (req) => {
     return { status: result.url ? 200 : 202, data: result };
 });
 
-const status = answer(async (req) => ({ data: { status: await launcher.status(req.userId, String(req.params.app)) } }));
+/** { status: account state, data: { state, done, total } } (data: BidBison's first Amazon fetch; ready for the others). */
+const status = answer(async (req) => {
+    const app = String(req.params.app);
+    const accountStatus = await launcher.status(req.userId, app);
+    return { data: { status: accountStatus, data: await launcher.data(req.userId, app) } };
+});
 
 module.exports = { launch, status, launcher };

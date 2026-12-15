@@ -130,6 +130,15 @@ const getPubSubConfig = () => ({
  */
 const isMessagingEnabled = () => process.env.GMAIL_MESSAGING_ENABLED === 'true';
 
+/**
+ * Emails the system writes to a client BY ITSELF: "we have noted this down", "this
+ * already looks like something your team is working on", and the ticket
+ * acknowledgement. Default OFF (Dec 2026): clients were getting these on almost every
+ * email. Requests are still detected and queued for staff; only the client-facing
+ * email is held back. Set GMAIL_AUTO_REPLIES_ENABLED=true to turn them back on.
+ */
+const areAutoRepliesEnabled = () => process.env.GMAIL_AUTO_REPLIES_ENABLED === 'true';
+
 /** All paths are relative to the authenticated user, which is always the shared inbox. */
 const PATHS = {
     profile: () => '/users/me/profile',
@@ -192,6 +201,7 @@ module.exports = {
     getCredentials,
     getPubSubConfig,
     isMessagingEnabled,
+    areAutoRepliesEnabled,
     getPollMinutes,
     SCOPES,
     AUTH_ENDPOINT,

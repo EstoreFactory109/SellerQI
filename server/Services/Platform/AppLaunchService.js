@@ -33,7 +33,21 @@ const defaults = {
         const row = await ProductSubscription.findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean();
         return Boolean(row && plans.hasAccess(plans.appPaymentStatus(row)));
     },
+    // BidBison's first Amazon fetch: { state, done, total } or null when BidBison cannot answer.
+    bidbisonDataStatus: async (userId) => {
+        const { bidbisonDataStatusChecker } = require('./BidBisonDataStatus.js');
+        const { serviceTokens } = require('./ServiceTokens.js');
+        const { sfIdOf } = require('../Billing/people.js');
+        const check = bidbisonDataStatusChecker({
+            internalUrl: () => estorefactory().apps.bidbison.internalUrl,
+            mintToken: (app, scopes) => serviceTokens().mintAppToken(app, scopes),
+        });
+        return check(await sfIdOf(userId));
+    },
 };
+
+// The services page keeps BidBison's Open tool locked until the person's Amazon data is in, so nobody lands on empty pages.
+const notReadyYet = () => refuse(409, 'We are still loading your Amazon data into BidBison. It opens as soon as it is ready.', 'DATA_NOT_READY');
 
 class AppLaunchService {
     constructor(deps = {}) {
@@ -77,6 +91,7 @@ class AppLaunchService {
             throw refuse(402, 'Add a card to start this service. Nothing is charged now.', 'CARD_REQUIRED');
         }
         if (!(await this.ensureAccount(userId, appId))) return { status: 'provisioning' };
+        if (appId === 'bidbison' && (await this.data(userId, appId)).state !== 'ready') throw notReadyYet();
         logger.info(`[Platform] ${userId} opened ${appId}`);
         return { url: app.url };
     }
@@ -85,6 +100,26 @@ class AppLaunchService {
     async status(userId, appId) {
         if (!isAppId(appId)) throw new ApiError(404, 'Unknown app.');
         return appId === 'sellerqi' ? 'ready' : AppAccounts.status(userId, appId);
+    }
+
+    /**
+     * BidBison only: whether the person's Amazon data is in. -> { state, done, total } with state
+     * 'setup' (account on its way) | 'setup_failed' | 'loading' | 'delayed' | 'ready'. Once BidBison says ready it is
+     * remembered and never asked again. BidBison not answering = 'loading' (locked; the page asks again later).
+     */
+    async data(userId, appId) {
+        if (appId !== 'bidbison') return { state: 'ready', done: 0, total: 0 };
+        const account = await AppAccounts.find(userId, appId);
+        if (account?.dataReadyAt) return { state: 'ready', done: 0, total: 0 };
+        if (!account || account.status === 'pending') return { state: 'setup', done: 0, total: 0 };
+        if (account.status === 'failed') return { state: 'setup_failed', done: 0, total: 0 };
+        const answer = await this.deps.bidbisonDataStatus(userId);
+        if (!answer) return { state: 'loading', done: 0, total: 0 };
+        if (answer.state === 'ready') {
+            await AppAccounts.markDataReady(userId, appId);
+            logger.info(`[Platform] BidBison data of ${userId} is in; Open tool unlocked`);
+        }
+        return answer;
     }
 }
 
