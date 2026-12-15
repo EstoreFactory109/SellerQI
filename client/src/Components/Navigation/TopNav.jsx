@@ -375,8 +375,10 @@ const TopNav = () => {
         if (leaf === 'settings') return SETTINGS_TITLES[new URLSearchParams(location.search).get('tab') || 'profile'] || 'Settings'
         if (PAGE_TITLES[leaf]) return PAGE_TITLES[leaf]
         if (segs.length === 2 && !staticSellerCheckerSegments.has(leaf)) return 'Product Details'
-        return leaf.replace(/[-_]+/g, ' ')
+        return leaf.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
     })()
+    // "Growth Team · Status" → a small section label above the page name.
+    const [titleSection, titleName] = pageTitle.includes(' · ') ? pageTitle.split(' · ') : [null, pageTitle]
 
     return (
         <nav className="bb-header w-full lg:h-14 h-[8vh] flex items-center justify-between px-4 lg:px-5 fixed top-0 z-50 lg:static">
@@ -439,10 +441,17 @@ const TopNav = () => {
                         </span>
                     </div>
                 )}
+                {/* The page name: matches the brand block beside it (same type scale), with the section above it when the
+                    page belongs to one. */}
                 {pageTitle && (
-                    <h1 className="hidden lg:block mr-2 mb-0 text-[1.35rem] leading-none font-bold capitalize whitespace-nowrap" style={{ color: 'var(--color-text-primary)' }}>
-                        {pageTitle}
-                    </h1>
+                    <div className="hidden lg:flex flex-col justify-center min-w-0 mr-2 leading-tight">
+                        {titleSection && (
+                            <span className="text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-[#6F7887] whitespace-nowrap">{titleSection}</span>
+                        )}
+                        <h1 className="m-0 text-[1.0625rem] font-semibold tracking-[-0.01em] text-[#F8FAFC] whitespace-nowrap truncate">
+                            {titleName}
+                        </h1>
+                    </div>
                 )}
                 {/* Demo CTA: show only on /seller-central-checker-demo/* */}
                 {isDemoSellerCentralChecker && (
