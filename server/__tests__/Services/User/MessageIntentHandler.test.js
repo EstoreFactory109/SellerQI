@@ -88,6 +88,8 @@ const foundRequest = (doc) => ({
 
 beforeEach(() => {
     jest.clearAllMocks();
+    // Most tests here cover the replies themselves; the off switch has its own block.
+    process.env.GMAIL_AUTO_REPLIES_ENABLED = 'true';
     mockFindOne.mockReturnValue(foundRequest(null));
     mockCount.mockResolvedValue(0);
     mockClassifyFollowUp.mockResolvedValue({ relation: 'answers', confidence: 0.9, actionable: false });
@@ -300,6 +302,38 @@ describe('a request for work already in progress is never queued', () => {
         await inbound();
 
         expect(mockCreate).toHaveBeenCalled();
+    });
+});
+
+describe('automatic replies are off unless switched on', () => {
+    beforeEach(() => { delete process.env.GMAIL_AUTO_REPLIES_ENABLED; });
+    afterAll(() => { delete process.env.GMAIL_AUTO_REPLIES_ENABLED; });
+
+    test('a request with missing details is still queued, but the client is not emailed', async () => {
+        mockDetectTaskRequest.mockResolvedValue(detected({ missing: ['timing'] }));
+
+        await inbound();
+
+        expect(mockCreate).toHaveBeenCalled();
+        expect(mockSendAutomatedReply).not.toHaveBeenCalled();
+    });
+
+    test('the one allowed question is kept for when replies are switched back on', async () => {
+        mockDetectTaskRequest.mockResolvedValue(detected({ missing: ['timing'] }));
+
+        const request = await inbound();
+
+        expect(request.detailsRequestedAt).toBeUndefined();
+        expect(request.save).not.toHaveBeenCalled();
+    });
+
+    test('work already in progress is not queued and the client is not emailed', async () => {
+        mockFindInProgressMatch.mockResolvedValue({ inProgress: true, taskId: 'z1', taskName: 'Content Phase 1' });
+
+        await inbound();
+
+        expect(mockCreate).not.toHaveBeenCalled();
+        expect(mockSendAutomatedReply).not.toHaveBeenCalled();
     });
 });
 
