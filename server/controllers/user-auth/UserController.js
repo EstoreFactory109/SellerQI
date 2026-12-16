@@ -3,7 +3,7 @@ const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const { createAccessToken, createRefreshToken, createLocationToken, refreshAccess, revokeRefreshToken } = require('../../utils/Tokens.js');
-const { verifyPassword, hashPassword } = require('../../utils/HashPassword.js');
+const { verifyPassword, hashPassword, upgradeHashIfNeeded } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
 const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
 const { newSignupNonce, setSignupCookie, clearSignupCookie, isSignupBrowser } = require('../../Services/User/SignupBrowser.js');
@@ -436,6 +436,7 @@ const loginUser = asyncHandler(async (req, res) => {
         logger.error(new ApiError(401, `Password not matched for ${checkUserIfExists.email}`))
         return res.status(401).json(new ApiResponse(401, "", "Incorrect email or password"));
     }
+    await upgradeHashIfNeeded(checkUserIfExists._id, password, checkUserIfExists.password);
 
     // One sign-in page for everyone: the super admin (also the eStore Factory owner) and eStore Factory staff get their
     // portal session here, after the password check, and never a seller session.

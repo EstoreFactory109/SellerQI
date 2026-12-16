@@ -49,6 +49,19 @@ const usageInput = (input) => {
     return { period: body.period, region, currency, totalReimbursed: total, reportId: String(reportId).trim() };
 };
 
+/** A card was saved: the person's commission invoices waiting for one are due now. -> how many. */
+async function releaseAwaitingCard(userId, now = new Date()) {
+    const res = await CommissionInvoice.updateMany(
+        { userId, status: 'awaiting_card' },
+        { $set: { status: 'draft', chargeAfter: now, lastError: null } }
+    );
+    if (res.modifiedCount) logger.info(`[Refunzo billing] ${res.modifiedCount} invoice(s) of ${userId} are due now that a card is saved`);
+    return res.modifiedCount;
+}
+
+/** Whether the person has Refunzo commission waiting for a card (the account page asks them to add one). */
+const cardNeeded = async (userId) => Boolean(await CommissionInvoice.exists({ userId, status: 'awaiting_card' }));
+
 class RefunzoCommissionService {
     /**
      * @param {object} deps
@@ -185,6 +198,14 @@ class RefunzoCommissionService {
 
     async charge(row) {
         if (!row.stripeInvoiceId) return false; // still being drawn up; the next run finishes it
+        // No card on eStore Factory yet (customers moved from Refunzo): the draft waits for one. It is not finalized,
+        // not a failure, and the person is not paused; saving a card makes it due again (releaseAwaitingCard).
+        if (row.status === 'draft' && !(await BillingAccounts.savedCard(row.userId))?.stripePaymentMethodId) {
+            if (await this.transition(row._id, ['draft'], { status: 'awaiting_card', chargeAfter: null, lastError: 'Waiting for a card on eStore Factory.' })) {
+                logger.info(`[Refunzo billing] invoice ${row._id} for ${row.userId} waits for a card`);
+            }
+            return false;
+        }
         const gateway = this.stripe();
         const attempts = row.attempts + 1;
         if (!(await this.transition(row._id, [row.status], { status: 'open', attempts }))) return false; // someone else has it
@@ -228,6 +249,8 @@ class RefunzoCommissionService {
         return false;
     }
 
+    releaseAwaitingCard(userId) { return releaseAwaitingCard(userId, new Date(this.now())); }
+
     // ---- 4. What Refunzo is told ----
     async billingState(userId) {
         const unpaid = await CommissionInvoice.find({ userId, status: 'failed' }).sort({ createdAt: 1 }).lean();
@@ -260,4 +283,4 @@ class RefunzoCommissionService {
     }
 }
 
-module.exports = { RefunzoCommissionService, PRODUCT, OUTBOX_BILLING_STATE, minorUnits, formatMoney };
+module.exports = { RefunzoCommissionService, PRODUCT, OUTBOX_BILLING_STATE, minorUnits, formatMoney, releaseAwaitingCard, cardNeeded };

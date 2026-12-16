@@ -53,6 +53,14 @@ const saveCard = async (userId, card, stripePaymentMethodId = null) => {
             },
         },
     });
+    // Refunzo commission that was waiting for a card is due now.
+    if (stripePaymentMethodId || keepId) {
+        try {
+            await require('./RefunzoCommissionService.js').releaseAwaitingCard(userId);
+        } catch (error) {
+            require('../../utils/Logger.js').warn(`[Billing] could not release Refunzo invoices waiting for a card of ${userId}: ${error.message}`);
+        }
+    }
 };
 
 module.exports = { forUser, forCustomer, ensureCustomer, publicCard, savedCard, saveCard };

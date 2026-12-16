@@ -5,6 +5,8 @@
  *
  *   draft -> open (being charged) -> paid
  *                                 -> failed (retried every few days, a few times) -> paid
+ *   draft -> awaiting_card (no card saved on eStore Factory yet, e.g. a customer moved from Refunzo: not finalized,
+ *            not a failure, the person is not paused) -> draft again, due at once, when a card is saved
  *   any of those -> void (voided or written off in Stripe)
  */
 const mongoose = require('mongoose');
@@ -15,7 +17,7 @@ const commissionInvoiceSchema = new mongoose.Schema(
         period: { type: String, required: true }, // YYYY-MM
         currency: { type: String, required: true },
         amountMinor: { type: Number, default: 0 },
-        status: { type: String, enum: ['draft', 'open', 'failed', 'paid', 'void'], default: 'draft' },
+        status: { type: String, enum: ['draft', 'awaiting_card', 'open', 'failed', 'paid', 'void'], default: 'draft' },
         stripeInvoiceId: { type: String, default: null },
         number: { type: String, default: null },
         hostedUrl: { type: String, default: null },

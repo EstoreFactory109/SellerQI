@@ -2,9 +2,10 @@
  * "Open BidBison / Refunzo / my dashboard" on the services page. Every product reads the shared sign-in (esf_at), so
  * opening one is a plain redirect once the person has an account there:
  *   - SellerQI is this backend: the person is its user, so it always opens (their dashboard, or the admin side).
- *   - Refunzo: the first open needs a saved card (its commission is charged on it); then the account is pushed and
- *     the page waits (202) until Refunzo confirms it.
+ *   - Refunzo: every open needs a saved card (its commission is charged on it; customers moved from Refunzo are asked
+ *     once); the account is pushed and the page waits (202) until Refunzo confirms it.
  *   - BidBison: the account is pushed when the plan starts. Opening it again pushes it again only if that push was lost.
+ * Both stay locked (409 DATA_NOT_READY) until the app has the person's first Amazon fetch, so nobody lands on empty pages.
  */
 const User = require('../../models/user-auth/userModel.js');
 const { estorefactory } = require('../../config/estorefactory.js');
@@ -16,8 +17,10 @@ const logger = require('../../utils/Logger.js');
 
 const APP_IDS = ['sellerqi', 'bidbison', 'refunzo'];
 const OUTBOX_PROVISION = 'account.provision';
-// Apps that bill the saved card: starting one needs a card on file (nothing is charged when it is saved).
+// Apps that bill the saved card: opening one needs a card on file (nothing is charged when it is saved).
 const NEEDS_CARD_TO_START = new Set(['refunzo']);
+// Apps whose "Open tool" waits for the person's first Amazon fetch.
+const DATA_GATED = new Set(['bidbison', 'refunzo']);
 
 const isAppId = (value) => APP_IDS.includes(value);
 const refuse = (status, message, code) => Object.assign(new ApiError(status, message), { code });
@@ -33,21 +36,22 @@ const defaults = {
         const row = await ProductSubscription.findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean();
         return Boolean(row && plans.hasAccess(plans.appPaymentStatus(row)));
     },
-    // BidBison's first Amazon fetch: { state, done, total } or null when BidBison cannot answer.
-    bidbisonDataStatus: async (userId) => {
-        const { bidbisonDataStatusChecker } = require('./BidBisonDataStatus.js');
+    // The app's first Amazon fetch: { state, done, total } or null when the app cannot answer.
+    appDataStatus: async (userId, appId) => {
+        const { appDataStatusChecker } = require('./AppDataStatus.js');
         const { serviceTokens } = require('./ServiceTokens.js');
         const { sfIdOf } = require('../Billing/people.js');
-        const check = bidbisonDataStatusChecker({
-            internalUrl: () => estorefactory().apps.bidbison.internalUrl,
+        const check = appDataStatusChecker(appId)({
+            internalUrl: () => estorefactory().apps[appId].internalUrl,
             mintToken: (app, scopes) => serviceTokens().mintAppToken(app, scopes),
         });
         return check(await sfIdOf(userId));
     },
 };
 
-// The services page keeps BidBison's Open tool locked until the person's Amazon data is in, so nobody lands on empty pages.
-const notReadyYet = () => refuse(409, 'We are still loading your Amazon data into BidBison. It opens as soon as it is ready.', 'DATA_NOT_READY');
+const APP_NAMES = { bidbison: 'BidBison', refunzo: 'Refunzo' };
+// The services page keeps Open tool locked until the person's Amazon data is in, so nobody lands on empty pages.
+const notReadyYet = (appId) => refuse(409, `We are still loading your Amazon data into ${APP_NAMES[appId]}. It opens as soon as it is ready.`, 'DATA_NOT_READY');
 
 class AppLaunchService {
     constructor(deps = {}) {
@@ -85,13 +89,12 @@ class AppLaunchService {
         const app = esf.apps[appId];
         if (!app.sharedLogin) throw refuse(501, `Signing in to ${appId} from eStore Factory is not set up yet.`, 'APP_LOGIN_NOT_CONFIGURED');
         if (asAdmin) return { url: app.adminUrl || app.url };
-        // The first start of an app that bills the card needs one saved (once the account exists, opening it never does).
-        if (NEEDS_CARD_TO_START.has(appId) && this.deps.cardsRequired() && (await AppAccounts.status(userId, appId)) !== 'ready'
-            && !(await this.deps.hasCard(userId))) {
+        // An app that bills the card needs one saved, on every open: customers moved from the app with their card left behind are asked once.
+        if (NEEDS_CARD_TO_START.has(appId) && this.deps.cardsRequired() && !(await this.deps.hasCard(userId))) {
             throw refuse(402, 'Add a card to start this service. Nothing is charged now.', 'CARD_REQUIRED');
         }
         if (!(await this.ensureAccount(userId, appId))) return { status: 'provisioning' };
-        if (appId === 'bidbison' && (await this.data(userId, appId)).state !== 'ready') throw notReadyYet();
+        if (DATA_GATED.has(appId) && (await this.data(userId, appId)).state !== 'ready') throw notReadyYet(appId);
         logger.info(`[Platform] ${userId} opened ${appId}`);
         return { url: app.url };
     }
@@ -103,24 +106,27 @@ class AppLaunchService {
     }
 
     /**
-     * BidBison only: whether the person's Amazon data is in. -> { state, done, total } with state
-     * 'setup' (account on its way) | 'setup_failed' | 'loading' | 'delayed' | 'ready'. Once BidBison says ready it is
-     * remembered and never asked again. BidBison not answering = 'loading' (locked; the page asks again later).
+     * BidBison and Refunzo: whether the person's Amazon data is in. -> { state, done, total } with state
+     * 'start' (Refunzo, not started yet: its button starts it) | 'setup' (account on its way) | 'setup_failed' | 'loading'
+     * | 'delayed' | 'ready'. Once the app says ready it is remembered and never asked again. The app not answering =
+     * 'loading' (locked; the page asks again later). Other apps are always 'ready'.
      */
     async data(userId, appId) {
-        if (appId !== 'bidbison') return { state: 'ready', done: 0, total: 0 };
+        if (!DATA_GATED.has(appId)) return { state: 'ready', done: 0, total: 0 };
         const account = await AppAccounts.find(userId, appId);
         if (account?.dataReadyAt) return { state: 'ready', done: 0, total: 0 };
+        // Refunzo has no plan: it is started from its card, which asks for the account.
+        if (!account && appId === 'refunzo') return { state: 'start', done: 0, total: 0 };
         if (!account || account.status === 'pending') return { state: 'setup', done: 0, total: 0 };
         if (account.status === 'failed') return { state: 'setup_failed', done: 0, total: 0 };
-        const answer = await this.deps.bidbisonDataStatus(userId);
+        const answer = await this.deps.appDataStatus(userId, appId);
         if (!answer) return { state: 'loading', done: 0, total: 0 };
         if (answer.state === 'ready') {
             await AppAccounts.markDataReady(userId, appId);
-            logger.info(`[Platform] BidBison data of ${userId} is in; Open tool unlocked`);
+            logger.info(`[Platform] ${APP_NAMES[appId]} data of ${userId} is in; Open tool unlocked`);
         }
         return answer;
     }
 }
 
-module.exports = { APP_IDS, OUTBOX_PROVISION, NEEDS_CARD_TO_START, isAppId, AppLaunchService };
+module.exports = { APP_IDS, OUTBOX_PROVISION, NEEDS_CARD_TO_START, DATA_GATED, isAppId, AppLaunchService };

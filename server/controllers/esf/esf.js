@@ -24,7 +24,7 @@ const { getLinkableUsers, linkUsersToEsf } = require('../../Services/User/esfLin
 const {
     createAccessToken, createLocationToken, verifyAccessToken, revokeRefreshToken,
 } = require('../../utils/Tokens.js');
-const { hashPassword, verifyPassword } = require('../../utils/HashPassword.js');
+const { hashPassword, verifyPassword, upgradeHashIfNeeded } = require('../../utils/HashPassword.js');
 const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
 const { endAllSessions } = require('../../Services/User/sessionCookies.js');
 const { ApiError } = require('../../utils/ApiError.js');
@@ -148,6 +148,7 @@ const esfLogin = asyncHandler(async (req, res) => {
         logger.error(new ApiError(401, 'Invalid ESF credentials'));
         return res.status(401).json(new ApiResponse(401, '', 'Invalid email or password'));
     }
+    await upgradeHashIfNeeded(user._id, password, user.password);
 
     const esfToken = await createAccessToken(user._id);
     if (!esfToken) {
