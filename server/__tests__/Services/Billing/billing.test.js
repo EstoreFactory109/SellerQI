@@ -138,6 +138,16 @@ describe('eStore Factory billing', () => {
             await BillingAccounts.saveCard(userId, { brand: 'mastercard', last4: '4444' });
             assert.equal((await BillingAccounts.savedCard(userId)).stripePaymentMethodId, null);
         });
+
+        it('keeps Stripe Link (no number) and a bank account as the saved payment method', async () => {
+            const stripe = fakeStripe();
+            const userId = await newPerson();
+            await BillingAccounts.ensureCustomer(stripe.gateway, userId);
+            await BillingAccounts.saveCard(userId, { brand: 'link', last4: '', expMonth: null, expYear: null }, 'pm_link');
+            assert.deepEqual(await BillingAccounts.savedCard(userId), { brand: 'link', last4: '', expMonth: null, expYear: null, stripePaymentMethodId: 'pm_link' });
+            await BillingAccounts.saveCard(userId, { brand: 'bank', last4: '6789', expMonth: null, expYear: null }, 'pm_bank');
+            assert.equal((await BillingAccounts.savedCard(userId)).last4, '6789');
+        });
     });
 
     describe('the ledger and the eStore Factory invoice', () => {
@@ -497,6 +507,17 @@ describe('eStore Factory billing', () => {
     });
 });
 
+
+describe('Stripe gateway: the saved payment method', () => {
+    const { toCard } = require('../../../Services/Billing/StripeGateway.js');
+    global.it('reads a card, Stripe Link and a US bank account (customers moved from BidBison), nothing else', () => {
+        assert.deepEqual(toCard({ type: 'card', card: { brand: 'visa', last4: '4242', exp_month: 8, exp_year: 2028 } }), { brand: 'visa', last4: '4242', expMonth: 8, expYear: 2028 });
+        assert.deepEqual(toCard({ type: 'link', link: { email: 'a@b.c' } }), { brand: 'link', last4: '', expMonth: null, expYear: null });
+        assert.deepEqual(toCard({ type: 'us_bank_account', us_bank_account: { last4: '6789', bank_name: 'X' } }), { brand: 'bank', last4: '6789', expMonth: null, expYear: null });
+        assert.equal(toCard({ type: 'sepa_debit', sepa_debit: {} }), null);
+        assert.equal(toCard('pm_123'), null);
+    });
+});
 
 describe('Stripe gateway: starting a BidBison plan', () => {
     const { StripeGateway } = require('../../../Services/Billing/StripeGateway.js');

@@ -15,9 +15,17 @@ const PLATFORM = 'estorefactory';
 const BRAND = 'eStore Factory';
 
 const idOf = (value) => (typeof value === 'string' ? value : value?.id ?? null);
+/**
+ * The saved payment method as the pages show it. Mostly a card; customers moved from BidBison may pay with Stripe Link
+ * (brand 'link', no number) or a US bank account (brand 'bank', the account's last 4 digits), neither of which expires.
+ */
 const toCard = (pm) => {
-    const card = pm && typeof pm === 'object' ? pm.card : null;
-    return card ? { brand: String(card.brand), last4: String(card.last4), expMonth: Number(card.exp_month), expYear: Number(card.exp_year) } : null;
+    if (!pm || typeof pm !== 'object') return null;
+    const card = pm.card;
+    if (card) return { brand: String(card.brand), last4: String(card.last4), expMonth: Number(card.exp_month), expYear: Number(card.exp_year) };
+    if (pm.type === 'link') return { brand: 'link', last4: '', expMonth: null, expYear: null };
+    if (pm.type === 'us_bank_account' && pm.us_bank_account) return { brand: 'bank', last4: String(pm.us_bank_account.last4 || ''), expMonth: null, expYear: null };
+    return null;
 };
 const toSub = (s) => {
     const item = s.items?.data?.[0];
@@ -236,4 +244,4 @@ class StripeGateway {
     }
 }
 
-module.exports = { StripeGateway, PLATFORM, BRAND, platformMetadata, parseEvent, toSub, toInvoice };
+module.exports = { StripeGateway, PLATFORM, BRAND, platformMetadata, parseEvent, toSub, toInvoice, toCard };
