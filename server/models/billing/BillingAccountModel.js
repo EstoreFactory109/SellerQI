@@ -9,8 +9,10 @@ const mongoose = require('mongoose');
 
 const cardSchema = new mongoose.Schema(
     {
+        // A card's brand, or 'link' (Stripe Link) / 'bank' (US bank account) for customers moved from BidBison.
         brand: { type: String, required: true },
-        last4: { type: String, required: true },
+        // Empty for Stripe Link, which shows no number.
+        last4: { type: String, default: '' },
         expMonth: { type: Number, default: null },
         expYear: { type: Number, default: null },
         // Known when the card was saved on the card page; a card copied from a subscription may not carry it.
