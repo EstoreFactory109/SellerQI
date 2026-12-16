@@ -8,7 +8,7 @@ const logger = require('../../utils/Logger.js');
 const { newOtp, issueOtp, resendWaitSeconds, OTP_MESSAGES } = require('../../Services/User/OtpService.js');
 const { newSignupNonce, setSignupCookie, clearSignupCookie, isSignupBrowser } = require('../../Services/User/SignupBrowser.js');
 const { setPlatformCookie, clearPlatformCookie } = require('../../Services/Platform/PlatformToken.js');
-const { clearSessionCookies, endAllSessions, sellerKindFor, isPortalAccount, issuePortalSession } = require('../../Services/User/sessionCookies.js');
+const { clearSessionCookies, endAllSessions, leaveClientSession, sellerKindFor, isPortalAccount, issuePortalSession } = require('../../Services/User/sessionCookies.js');
 const { estorefactory } = require('../../config/estorefactory.js');
 const { sendEmail } = require('../../Services/Email/SendOtp.js');
 const UserModel = require('../../models/user-auth/userModel.js');
@@ -628,6 +628,13 @@ const logoutUser = asyncHandler(async (req, res) => {
     // Revokes only the session presented by this request, so the person's other devices stay signed in.
     await endAllSessions(req, res);
     res.status(200).json(new ApiResponse(200, "", "User logged out successfully"));
+})
+
+// An admin or eStore Factory staff member going back from a client account they opened: ends only the client's session,
+// so they stay signed in to their own pages (Manage accounts / the portal).
+const leaveClient = asyncHandler(async (req, res) => {
+    await leaveClientSession(req, res);
+    res.status(200).json(new ApiResponse(200, "", "Left the client account"));
 })
 
 // Refresh access token using refresh token from cookie
@@ -2196,6 +2203,7 @@ const checkFirstAnalysisStatus = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+    leaveClient,
     registerUser,
     registerAgencyClient,
     verifyUser,

@@ -32,6 +32,21 @@ const endAllSessions = async (req, res) => {
     clearPlatformCookie(res);
 };
 
+/** The cookies of a client account that an admin or eStore Factory staff member opened (Login as user / open client). */
+const CLIENT_COOKIES = ['IBEXAccessToken', 'IBEXRefreshToken', 'IBEXLocationToken'];
+
+/**
+ * Leave the client account an admin or staff member opened, and only that: its refresh token is revoked and its cookies cleared.
+ * The admin's or staff member's own session (SuperAdminToken / ESFToken) and the shared sign-in (esf_at) stay, so they land back
+ * on their own pages still signed in. A seller's own sign-out still uses endAllSessions.
+ */
+const leaveClientSession = async (req, res) => {
+    const refreshToken = req.cookies?.IBEXRefreshToken;
+    if (refreshToken) await revokeRefreshToken(refreshToken);
+    const options = getHttpsCookieOptions();
+    for (const name of CLIENT_COOKIES) res.clearCookie(name, options);
+};
+
 /** The session kind a seller-style sign-in (AdminToken + IBEX*) gives this person. */
 const sellerKindFor = (user) => (user?.accessType === 'enterpriseAdmin' ? SESSION_KINDS.AGENCY : SESSION_KINDS.USER);
 
@@ -60,4 +75,4 @@ const issuePortalSession = async (res, user) => {
     return admin ? SESSION_KINDS.ADMIN : SESSION_KINDS.ESF;
 };
 
-module.exports = { SESSION_COOKIES, clearSessionCookies, endAllSessions, sellerKindFor, isPortalAccount, issuePortalSession };
+module.exports = { SESSION_COOKIES, CLIENT_COOKIES, clearSessionCookies, endAllSessions, leaveClientSession, sellerKindFor, isPortalAccount, issuePortalSession };

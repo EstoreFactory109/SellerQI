@@ -48,6 +48,8 @@ router.get('/logout', logoutUser);
 // POST; the nav sections and onboarding pages GET). The POSTs were silently
 // 404ing, so those logouts never reached the server to revoke the session.
 router.post('/logout', logoutUser);
+// Back from a client account an admin or staff member opened: only the client's cookies go (TopNav's switch-account buttons).
+router.post('/leave-client', leaveClient);
 router.put('/updateProfilePic', auth, ownerOnly, upload.single('avatar'), updateProfilePic);
 router.put('/updateDetails', auth, ownerOnly, validateUpdateDetails, updateDetails);
 router.put('/update-phone', auth, ownerOnly, validateUpdatePhone, updateUserPhone); // phone-collection modal

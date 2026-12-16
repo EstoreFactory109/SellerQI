@@ -8,10 +8,10 @@ const assert = require('assert/strict');
 const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const UserModel = require('../../../models/user-auth/userModel.js');
-const { loginUser, logoutUser } = require('../../../controllers/user-auth/UserController.js');
+const { loginUser, logoutUser, leaveClient } = require('../../../controllers/user-auth/UserController.js');
 const { resolveActiveSession } = require('../../../Services/User/activeSession.js');
 const { resolveEsfRole } = require('../../../Services/User/esfRoles.js');
-const { createAccessToken } = require('../../../utils/Tokens.js');
+const { createAccessToken, createRefreshToken, refreshAccess } = require('../../../utils/Tokens.js');
 const { hashPassword } = require('../../../utils/HashPassword.js');
 const esfAuth = require('../../../middlewares/Auth/esfAuth.js');
 const superAdminAuth = require('../../../middlewares/Auth/superAdminAuth.js');
@@ -121,5 +121,15 @@ describe('one sign-in page: seller, admin and eStore Factory staff', () => {
         const out = await call(logoutUser, { cookies: {} });
         assert.equal(out.statusCode, 200);
         for (const name of [...ALL, 'esf_at']) assert.ok(out.cleared.includes(name), name);
+    });
+
+    it('going back from a client account an admin opened ends only that client session; the admin stays signed in', async () => {
+        const seller = await person('opened-by-admin@seller.test');
+        const refresh = await createRefreshToken(seller._id);
+        assert.ok(await refreshAccess(refresh), 'the client session works before');
+        const out = await call(leaveClient, { cookies: { SuperAdminToken: 'kept', ESFToken: 'kept', esf_at: 'kept', IBEXRefreshToken: refresh } });
+        assert.equal(out.statusCode, 200);
+        assert.deepEqual(out.cleared.sort(), ['IBEXAccessToken', 'IBEXLocationToken', 'IBEXRefreshToken']);
+        assert.ok(!(await refreshAccess(refresh)), 'the client refresh token is revoked');
     });
 });
