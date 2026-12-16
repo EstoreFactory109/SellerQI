@@ -140,8 +140,9 @@ const TopNav = () => {
         try {
             setIsLoading(true);
             
-            // First logout the current logged-in user
-            await axios.post(`${import.meta.env.VITE_BASE_URI}/app/logout`, {}, {
+            // Leave the user's account only: the admin's own session (SuperAdminToken) stays, so Manage accounts opens signed in.
+            // (/app/logout would end every session, the admin's too, and send them to the sign-in page.)
+            await axios.post(`${import.meta.env.VITE_BASE_URI}/app/leave-client`, {}, {
                 withCredentials: true
             });
             
@@ -162,13 +163,13 @@ const TopNav = () => {
         }
     }
 
-    // Same handshake as handleSwitchToAdmin: end the client session (the ESFToken
+    // Same handshake as handleSwitchToAdmin: end only the client session (the ESFToken
     // cookie is untouched, so the staff member stays signed in to the portal) and
     // go back to the client list.
     const handleSwitchToEsfClients = async () => {
         setIsLoading(true);
         try {
-            await axios.post(`${import.meta.env.VITE_BASE_URI}/app/logout`, {}, { withCredentials: true });
+            await axios.post(`${import.meta.env.VITE_BASE_URI}/app/leave-client`, {}, { withCredentials: true });
         } catch (error) {
             console.error('Error leaving the client account:', error);
         } finally {
