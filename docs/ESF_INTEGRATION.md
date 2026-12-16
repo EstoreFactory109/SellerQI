@@ -355,12 +355,12 @@ The same for Refunzo: every active Refunzo customer gets a SellerQI account with
 
 Needs the Refunzo code with `/internal/v1/accounts/export`, `/accounts/link` and `/accounts/connections` deployed first, its migration `010_sf_linked_at.sql` run, and `APP_REFUNZO_INTERNAL_URL` set in SellerQI.
 
-1. In Refunzo, turn the old-style passwords into the new format first (people with only an old one cannot be moved):
-   `npm run rehash:passwords -- --dry-run`, then `npm run rehash:passwords` (in Refunzo's `server/`).
-2. Preview on the SellerQI server (writes nothing, lists emails only):
+No password step is needed in Refunzo: for anyone who still has only Refunzo's old encrypted password, the export makes a new-style hash in memory. Refunzo's own rows are not changed.
+
+1. Preview on the SellerQI server (writes nothing, lists emails only):
    `cd ~/SellerQI && node server/scripts/migrations/linkRefunzoAccounts.js`
-3. Check the lists: new accounts, linked to an existing SellerQI account, staff skipped, clashes, no new-style password.
-4. Apply: `node server/scripts/migrations/linkRefunzoAccounts.js --apply`. Safe to run again. It also copies each person's Seller Central connections for the dashboard offer, unless they already have one (moved from BidBison, with Ads too: that one is kept).
+2. Check the lists: new accounts, linked to an existing SellerQI account, staff skipped, clashes, password not readable.
+3. Apply: `node server/scripts/migrations/linkRefunzoAccounts.js --apply`. Safe to run again. It also copies each person's Seller Central connections for the dashboard offer, unless they already have one (moved from BidBison, with Ads too: that one is kept).
 
 After it:
 - A moved customer signs in on `access.estorefactory.com` with their Refunzo password (it is saved in SellerQI's own format at the first sign-in) and Open tool works at once.

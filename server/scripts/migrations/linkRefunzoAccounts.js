@@ -7,8 +7,8 @@
  *     staff accounts are skipped and listed.
  *   - Otherwise an account is created directly with the model: no emails, no schedules, no admin notice. The password
  *     is Refunzo's argon2id hash as it is (utils/HashPassword.js checks it, and saves it as bcrypt at the first sign-in);
- *     the phone is a placeholder the dashboard asks them to replace. A person with only Refunzo's old encrypted password
- *     is listed: run Refunzo's `npm run rehash:passwords` first, then this again.
+ *     the phone is a placeholder the dashboard asks them to replace. Refunzo makes that hash in memory for people who
+ *     still have only its old encrypted password (their Refunzo row is not changed); anyone left without one is listed.
  *   - Refunzo is told the link (POST <Refunzo internal>/accounts/link: sets only its SfUserId and SfLinkedAt), and an
  *     AppAccount row (refunzo, ready, data in) makes Open tool work at once.
  *   - Their Seller Central connections are copied from Refunzo (POST .../accounts/connections) into MovedConnection for
@@ -139,7 +139,7 @@ async function moveOne(account, { client, apply }) {
     }
 
     if (!account.passwordHash || !ARGON2ID.test(account.passwordHash)) {
-        return { list: 'noPassword', note: 'only the old Refunzo password: run rehash:passwords in Refunzo first' };
+        return { list: 'noPassword', note: 'Refunzo could not read their password: they can use Forgot password after the move' };
     }
     if (!apply) return { list: 'created' };
 
@@ -177,7 +177,7 @@ function printReport(report) {
     printList('Already moved', report.already);
     printList('Skipped: staff account in SellerQI', report.skippedStaff);
     printList('Clashes (need a person)', report.clashes);
-    printList('Not moved: no new-style Refunzo password', report.noPassword);
+    printList('Not moved: Refunzo could not read their password', report.noPassword);
     printList('Failed', report.failed);
     if (report.applied) {
         printList('Seller Central connections copied (asked about the dashboard on the services page)', report.connectionsCopied);

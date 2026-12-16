@@ -102,7 +102,7 @@ describe('Refunzo move to the eStore Factory sign-in', () => {
         const report = await moveRefunzoAccounts({ client });
         assert.deepEqual(report.created, ['new@example.com']);
         assert.equal(report.noPassword.length, 1);
-        assert.match(report.noPassword[0], /^old@example\.com \(.*rehash/);
+        assert.match(report.noPassword[0], /^old@example\.com \(.*Forgot password/);
         assert.equal(await UserModel.countDocuments({}), 0);
         assert.equal(client.links.size, 0);
     });
