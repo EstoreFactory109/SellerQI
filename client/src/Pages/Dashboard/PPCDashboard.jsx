@@ -64,6 +64,7 @@ import CampaignAuditKpis, { useCampaignAuditKpis } from '../../Components/Dashbo
 
 import { parseLocalDate } from '../../utils/dateUtils.js';
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js';
+import { isEsfLoginEnabled, esfServicesUrl } from '../../utils/esfSession.js';
 import { getAdsPerformanceVerdict } from '../../utils/adsPerformanceVerdict.js';
 import { usePPCData } from '../../hooks/usePageData.js';
 import { fetchDashboardPhase1, fetchAdsKeywordsPerformance } from '../../redux/slices/PageDataSlice.js';
@@ -2117,7 +2118,7 @@ const PPCDashboard = () => {
             <p className='m-0' style={{ color: COLORS.textSecondary, fontSize: '0.7719rem' }}>For ads automation please subscribe to Bidbison — Save hours managing campaigns with intelligent automation & AI-powered insights</p>
           </div>
           <button
-            onClick={() => window.open('https://bidbison.com/', '_blank')}
+            onClick={() => { if (isEsfLoginEnabled()) window.location.href = esfServicesUrl(); else window.open('https://bidbison.com/', '_blank'); }}
             className='px-5 py-2.5 rounded-lg font-semibold text-[0.875rem] whitespace-nowrap transition-colors hover:!bg-[#DC3E42]'
             style={{ background: COLORS.accent, color: '#fff' }}
           >
