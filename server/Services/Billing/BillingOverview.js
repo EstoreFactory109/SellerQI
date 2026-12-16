@@ -115,22 +115,26 @@ const refunzoEntry = (unpaid) => ({
 });
 
 const overview = async (userId, { directCheck = defaultDirectCheck } = {}) => {
-    const [bidbison, fixIt, account, invoices, usage, unpaid] = await Promise.all([
+    const [bidbison, fixIt, account, invoices, usage, unpaid, refunzoAccount] = await Promise.all([
         ProductSubscription.findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
         FixItSubscription.find({ userId, status: { $in: FixItSubscription.LIVE_STATUSES } }).sort({ createdAt: -1 }).lean(),
         BillingAccounts.forUser(userId),
         InvoiceLedger.list(userId),
         RefunzoUsage.exists({ userId }),
         CommissionInvoice.exists({ userId, status: 'failed' }),
+        AppAccounts.status(userId, 'refunzo'),
     ]);
     // Refunzo commission waiting for a card (customers moved from Refunzo): the account page asks for one.
     const cardNeeded = Boolean(await CommissionInvoice.exists({ userId, status: 'awaiting_card' })) && !account?.card?.stripePaymentMethodId;
     const esfPlan = bidbison ? bidbisonEntry(bidbison) : null;
     const direct = !esfPlan || esfPlan.status === 'canceled' ? await directBidBison(userId, directCheck) : null;
+    // Refunzo has no plan to buy: a Refunzo account plus a saved card (so the commission can be charged when money is
+    // recovered) is a subscription, as is anyone already charged commission.
+    const refunzoOn = Boolean(usage) || (refunzoAccount === 'ready' && Boolean(account?.card?.stripePaymentMethodId));
     const subscriptions = [
         ...(direct ? [direct] : esfPlan ? [esfPlan] : []),
         ...fixIt.map(fixItEntry),
-        ...(usage ? [refunzoEntry(Boolean(unpaid))] : []),
+        ...(refunzoOn ? [refunzoEntry(Boolean(unpaid))] : []),
     ];
     const card = account?.card;
     return {

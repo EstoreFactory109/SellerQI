@@ -426,6 +426,21 @@ describe('eStore Factory billing', () => {
             assert.deepEqual(page.invoices.map((i) => [i.app, i.amount]), [['sellerqi', 199]]);
         });
 
+        it('Refunzo: subscribed with a Refunzo account and a saved card, not before', async () => {
+            const AppAccount = require('../../../models/platform/AppAccountModel.js');
+            const stripe = fakeStripe();
+            const userId = await newPerson();
+            const refunzoOf = async () => (await overview(userId)).subscriptions.find((s) => s.app === 'refunzo');
+            assert.equal(await refunzoOf(), undefined);
+            await AppAccount.create({ userId, app: 'refunzo', status: 'ready', appUserRef: `rz-${userId}` });
+            assert.equal(await refunzoOf(), undefined, 'no card yet: nothing can be charged');
+            await BillingAccounts.ensureCustomer(stripe.gateway, userId);
+            await BillingAccounts.saveCard(userId, { brand: 'visa', last4: '4242', expMonth: 1, expYear: 2030 }, 'pm_rz');
+            assert.deepEqual((({ plan, status }) => ({ plan, status }))(await refunzoOf()), { plan: '15% commission', status: 'active' });
+            await CommissionInvoice.create({ userId, period: '2026-11', currency: 'USD', status: 'failed', amountMinor: 15 });
+            assert.equal((await refunzoOf()).status, 'past_due');
+        });
+
         describe('a BidBison customer moved to the eStore Factory sign-in', () => {
             const AppAccount = require('../../../models/platform/AppAccountModel.js');
             const { _directCache } = require('../../../Services/Billing/BillingOverview.js');
