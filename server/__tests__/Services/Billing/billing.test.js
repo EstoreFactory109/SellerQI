@@ -328,6 +328,7 @@ describe('eStore Factory billing', () => {
             const ctx = await setup();
             await ctx.svc.recordUsage(ctx.userId, report('r-f', 100));
             await BillingAccounts.ensureCustomer(ctx.stripe.gateway, ctx.userId);
+            await BillingAccounts.saveCard(ctx.userId, { brand: 'visa', last4: '0002' }, 'pm_declines');
             ctx.stripe.payFails = true;
             await ctx.svc.run();
             ctx.later(6);
@@ -341,6 +342,40 @@ describe('eStore Factory billing', () => {
             ctx.later(4);
             assert.deepEqual(await ctx.svc.run(), { invoiced: 0, charged: 1 });
             assert.equal((await ctx.svc.billingState(ctx.userId)).status, 'active');
+        });
+    });
+
+    describe('Refunzo commission without a card (customers moved from Refunzo)', () => {
+        beforeEach(async () => { if (ready) await Promise.all([RefunzoUsage.deleteMany({}), CommissionInvoice.deleteMany({})]); });
+
+        it('waits for a card: not charged, not failed, nobody paused; saving a card makes it due and it is charged', async () => {
+            const stripe = fakeStripe();
+            const apps = fakeApps();
+            let now = Date.parse('2026-11-10T00:00:00Z');
+            const svc = new RefunzoCommissionService({ gateway: stripe.gateway, rate: 0.15, noticeDays: 5, apps: apps.api, now: () => now });
+            const userId = await newPerson();
+            await svc.recordUsage(userId, { period: '2026-10', region: 'NA', currency: 'USD', totalReimbursed: 400, reportId: 'r-w' });
+            await BillingAccounts.ensureCustomer(stripe.gateway, userId);
+            await svc.run();
+            now += 6 * DAY;
+            assert.deepEqual(await svc.run(), { invoiced: 0, charged: 0 });
+            const row = await CommissionInvoice.findOne({ userId }).lean();
+            assert.deepEqual([row.status, row.chargeAfter, row.attempts], ['awaiting_card', null, 0]);
+            assert.equal(stripe.invoices.get(row.stripeInvoiceId).status ?? 'draft', 'draft');
+            assert.deepEqual(await svc.billingState(userId), { status: 'active', unpaid: [] });
+            assert.deepEqual(apps.pushed, []);
+            assert.equal((await overview(userId)).cardNeeded, true);
+            // later runs leave it alone
+            now += 10 * DAY;
+            assert.deepEqual(await svc.run(), { invoiced: 0, charged: 0 });
+
+            await BillingAccounts.saveCard(userId, { brand: 'visa', last4: '4242' }, 'pm_ok');
+            const released = await CommissionInvoice.findOne({ userId }).lean();
+            assert.equal(released.status, 'draft');
+            assert.equal((await overview(userId)).cardNeeded, false);
+            now = Date.now() + 1000; // released as due at the real time of saving
+            assert.deepEqual(await svc.run(), { invoiced: 0, charged: 1 });
+            assert.equal((await CommissionInvoice.findById(row._id).lean()).status, 'paid');
         });
     });
 

@@ -173,10 +173,10 @@ const userSchema = new mongoose.Schema(
         default: null,
       },
       // Set when the account was copied from another app so the person keeps one sign-in (the one-time BidBison move,
-      // scripts/migrations/linkBidBisonAccounts.js). Null for everyone who signed up here.
+      // scripts/migrations/linkBidBisonAccounts.js and linkRefunzoAccounts.js). Null for everyone who signed up here.
       movedFrom: {
         type: String,
-        enum: ["bidbison", null],
+        enum: ["bidbison", "refunzo", null],
         default: null,
       },
       // The Google account (its `sub`) this person signs in with on the eStore Factory pages. Null until they use Google there.

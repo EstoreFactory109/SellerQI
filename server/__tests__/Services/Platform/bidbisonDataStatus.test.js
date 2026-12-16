@@ -3,6 +3,17 @@ const assert = require('node:assert/strict');
 const { bidbisonDataStatusChecker } = require('../../../Services/Platform/BidBisonDataStatus.js');
 
 const deps = (fetchImpl, url = 'https://bidbison.test/internal/v1') => ({ internalUrl: () => url, mintToken: () => 'tok', fetch: fetchImpl });
+
+describe('Refunzo data status', () => {
+    it('asks Refunzo with a token for Refunzo', async () => {
+        const { appDataStatusChecker } = require('../../../Services/Platform/AppDataStatus.js');
+        const seen = [];
+        const check = appDataStatusChecker('refunzo')({ internalUrl: () => 'https://refunzo.test/internal/v1', mintToken: (app, scopes) => `${app}:${scopes.join(' ')}`,
+            fetch: async (url, init) => { seen.push({ url, auth: init.headers.authorization }); return reply(200, { data: { state: 'ready', done: 4, total: 4 } })(); } });
+        assert.deepEqual(await check('sf-2'), { state: 'ready', done: 4, total: 4 });
+        assert.deepEqual(seen, [{ url: 'https://refunzo.test/internal/v1/accounts/data-status', auth: 'Bearer refunzo:accounts:read' }]);
+    });
+});
 const reply = (status, body) => async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 describe('BidBison data status', () => {

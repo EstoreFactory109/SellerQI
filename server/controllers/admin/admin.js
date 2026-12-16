@@ -6,7 +6,7 @@ const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
 const { createAccessToken, createRefreshToken, createLocationToken, revokeRefreshToken } = require('../../utils/Tokens.js');
-const { verifyPassword } = require('../../utils/HashPassword.js');
+const { verifyPassword, upgradeHashIfNeeded } = require('../../utils/HashPassword.js');
 const logger = require('../../utils/Logger.js');
 const UserModel = require('../../models/user-auth/userModel.js');
 const AccountMember = require('../../models/user-auth/AccountMemberModel.js');
@@ -155,6 +155,7 @@ const adminLogin = asyncHandler(async (req, res) => {
         logger.error(new ApiError(401, "Invalid credentials"));
         return res.status(401).json(new ApiResponse(401, "", "Invalid credentials"));
     }
+    await upgradeHashIfNeeded(user._id, password, user.password);
 
     // Create admin access token
     const adminToken = await createAccessToken(user._id);

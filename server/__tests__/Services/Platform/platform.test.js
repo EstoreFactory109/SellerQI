@@ -322,14 +322,44 @@ describe('eStore Factory platform links', () => {
             assert.equal(await AppAccounts.status(userId, 'refunzo'), 'none');
         });
 
-        it('Refunzo: asks for the account once and waits; once the app confirms, it opens (and never asks for a card again)', async () => {
+        it('Refunzo: asks for the account once and waits; once the app confirms and its data is in, it opens', async () => {
             on();
             const userId = await newPerson();
-            assert.deepEqual(await launcher().launch(userId, 'refunzo', false), { status: 'provisioning' });
-            await launcher().launch(userId, 'refunzo', false);
+            const ready = launcher({ appDataStatus: async () => ({ state: 'ready', done: 5, total: 5 }) });
+            assert.deepEqual(await ready.launch(userId, 'refunzo', false), { status: 'provisioning' });
+            await ready.launch(userId, 'refunzo', false);
             assert.equal(await IntegrationOutbox.countDocuments({ userId, app: 'refunzo', type: 'account.provision' }), 1);
             await AppAccounts.markReady(userId, 'refunzo', 'r1');
-            assert.deepEqual(await launcher({ hasCard: async () => false }).launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
+            assert.deepEqual(await ready.launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
+        });
+
+        it('Refunzo asks for a card on every open (moved customers left theirs behind)', async () => {
+            on();
+            const userId = await newPerson();
+            await AppAccounts.ensure(userId, 'refunzo');
+            await AppAccounts.markReady(userId, 'refunzo', 'r1');
+            await AppAccounts.markDataReady(userId, 'refunzo');
+            await assert.rejects(launcher({ hasCard: async () => false }).launch(userId, 'refunzo', false), { statusCode: 402, code: 'CARD_REQUIRED' });
+            assert.deepEqual(await launcher().launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
+        });
+
+        it('Refunzo: start, then locked until its first fetch is in, then remembered', async () => {
+            on();
+            const userId = await newPerson();
+            let answer = { state: 'loading', done: 2, total: 8 };
+            let asked = 0;
+            const l = launcher({ appDataStatus: async (u, app) => { asked += 1; assert.equal(app, 'refunzo'); return answer; } });
+            assert.deepEqual(await l.data(userId, 'refunzo'), { state: 'start', done: 0, total: 0 });
+            await AppAccounts.ensure(userId, 'refunzo');
+            assert.equal((await l.data(userId, 'refunzo')).state, 'setup');
+            await AppAccounts.markReady(userId, 'refunzo', 'r1');
+            assert.deepEqual(await l.data(userId, 'refunzo'), answer);
+            await assert.rejects(l.launch(userId, 'refunzo', false), { statusCode: 409, code: 'DATA_NOT_READY', message: /Refunzo/ });
+            answer = { state: 'ready', done: 8, total: 8 };
+            assert.deepEqual(await l.launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
+            const before = asked;
+            assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
+            assert.equal(asked, before);
         });
 
         it('a set-up the app refused is asked again on the next open (the old one never sat stuck)', async () => {
@@ -356,12 +386,12 @@ describe('eStore Factory platform links', () => {
             const userId = await newPerson();
             let answer = { state: 'loading', done: 10, total: 100 };
             let asked = 0;
-            const l = launcher({ bidbisonDataStatus: async () => { asked += 1; return answer; } });
+            const l = launcher({ appDataStatus: async () => { asked += 1; return answer; } });
             assert.deepEqual(await l.data(userId, 'bidbison'), { state: 'setup', done: 0, total: 0 });
             await AppAccounts.ensure(userId, 'bidbison');
             await AppAccounts.markReady(userId, 'bidbison', '678');
             assert.deepEqual(await l.data(userId, 'bidbison'), answer);
-            await assert.rejects(l.launch(userId, 'bidbison', false), { statusCode: 409, code: 'DATA_NOT_READY' });
+            await assert.rejects(l.launch(userId, 'bidbison', false), { statusCode: 409, code: 'DATA_NOT_READY', message: /BidBison/ });
             answer = null;
             assert.equal((await l.data(userId, 'bidbison')).state, 'loading');
             await assert.rejects(l.launch(userId, 'bidbison', false), { code: 'DATA_NOT_READY' });
@@ -370,7 +400,6 @@ describe('eStore Factory platform links', () => {
             const before = asked;
             assert.deepEqual(await l.launch(userId, 'bidbison', false), { url: 'https://advertising.estorefactory.com' });
             assert.equal(asked, before);
-            assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
         });
 
         it('a BidBison set-up that failed is reported as such', async () => {
@@ -378,7 +407,7 @@ describe('eStore Factory platform links', () => {
             const userId = await newPerson();
             await AppAccounts.ensure(userId, 'bidbison');
             await AppAccounts.markFailed(userId, 'bidbison', 'refused');
-            assert.equal((await launcher({ bidbisonDataStatus: async () => null }).data(userId, 'bidbison')).state, 'setup_failed');
+            assert.equal((await launcher({ appDataStatus: async () => null }).data(userId, 'bidbison')).state, 'setup_failed');
         });
 
         it('without the app\'s internal URL the account waits and nothing is queued', async () => {

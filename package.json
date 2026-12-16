@@ -26,6 +26,7 @@
     "@aws-sdk/client-sns": "^3.1045.0",
     "@aws-sdk/client-sqs": "^3.1045.0",
     "@aws-sdk/client-sts": "^3.758.0",
+    "@node-rs/argon2": "^2.2.2",
     "@react-email/components": "^0.0.41",
     "amazon-sp-api": "^1.1.5",
     "archiver": "^7.0.1",

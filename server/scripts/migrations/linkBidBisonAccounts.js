@@ -34,61 +34,10 @@ const User = require('../../models/user-auth/userModel.js');
 const AppAccount = require('../../models/platform/AppAccountModel.js');
 const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
 
-const PAGE = 100;
-
-/** A name part that fits the model (2 to 50 characters), else the fallback. */
-const fit = (value, fallback) => {
-    const v = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 50).trim();
-    return v.length >= 2 ? v : fallback;
-};
-
-/** First and last name from BidBison's first/last name, else its one `name`, else the email. */
-function namesOf(account) {
-    const words = String(account.name ?? '').trim().split(/\s+/).filter(Boolean);
-    const local = String(account.email).split('@')[0].replace(/[^a-zA-Z0-9]+/g, ' ').trim();
-    const first = fit(account.firstName || words[0] || local, 'Customer');
-    const last = fit(account.lastName || words.slice(1).join(' '), '--');
-    return { firstName: first, lastName: last };
-}
-
-/** Unique placeholder numbers (the phone index is unique); needsPhoneUpdate makes the dashboard ask for the real one. */
-const placeholderPhones = (appUserRef) => {
-    const ref = String(appUserRef).padStart(7, '0');
-    return { phone: `000${ref}`, whatsapp: `001${ref}` };
-};
+const { namesOf, placeholderPhones, appMoveClient, markAppAccount: markApp, printList } = require('./lib/appMove.js');
 
 /** Talks to BidBison's internal API with a signed, short-lived service token. */
-function bidbisonMoveClient({ internalUrl, mintToken, fetchImpl = fetch, timeoutMs = 20000 }) {
-    const post = async (route, scope, body) => {
-        const response = await fetchImpl(`${internalUrl}${route}`, {
-            method: 'POST',
-            redirect: 'error',
-            signal: AbortSignal.timeout(timeoutMs),
-            headers: { 'content-type': 'application/json', authorization: `Bearer ${mintToken('bidbison', [scope])}` },
-            body: JSON.stringify(body),
-        });
-        const json = await response.json().catch(() => ({}));
-        return { status: response.status, ok: response.ok, data: json.data, message: json.message };
-    };
-    return {
-        async exportPage(afterId) {
-            const r = await post('/accounts/export', 'accounts:export', { afterId, limit: PAGE });
-            if (!r.ok) throw new Error(`BidBison export refused: HTTP ${r.status} ${r.message ?? ''}`.trim());
-            return r.data;
-        },
-        async link({ appUserRef, email, sfUserId }) {
-            const r = await post('/accounts/link', 'accounts:write', { appUserRef, email, sfUserId });
-            if (r.ok) return { ok: true };
-            return { ok: false, status: r.status, message: r.message ?? `HTTP ${r.status}` };
-        },
-        /** The linked person's Amazon connections (refresh tokens: never printed). */
-        async connections({ appUserRef, sfUserId }) {
-            const r = await post('/accounts/connections', 'accounts:export', { appUserRef, sfUserId });
-            if (!r.ok) throw new Error(`BidBison connections refused: HTTP ${r.status} ${r.message ?? ''}`.trim());
-            return r.data;
-        },
-    };
-}
+const bidbisonMoveClient = (options) => appMoveClient('bidbison', { name: 'BidBison', ...options });
 
 const emptyReport = (apply) => ({
     applied: apply,
@@ -149,17 +98,7 @@ async function copyConnections(account, outcome, { client, report }) {
     }
 }
 
-async function markAppAccount(userId, appUserRef) {
-    const now = new Date();
-    await AppAccount.updateOne(
-        { userId, app: 'bidbison' },
-        {
-            $set: { status: 'ready', appUserRef, readyAt: now, dataReadyAt: now, lastError: null },
-            $setOnInsert: { requestedAt: now, attempts: 0 },
-        },
-        { upsert: true }
-    );
-}
+const markAppAccount = (userId, appUserRef) => markApp(userId, 'bidbison', appUserRef);
 
 /** One account: which list it lands in, and (with apply) the writes. */
 async function moveOne(account, { client, apply }) {
@@ -226,10 +165,7 @@ async function moveOne(account, { client, apply }) {
 }
 
 function printReport(report) {
-    const line = (label, list) => {
-        console.log(`${label}: ${list.length}`);
-        for (const item of list) console.log(`  - ${item}`);
-    };
+    const line = printList;
     console.log(report.applied ? '\n=== BidBison move: APPLIED ===' : '\n=== BidBison move: PREVIEW (nothing written; run with --apply) ===');
     console.log(`BidBison accounts seen: ${report.seen}`);
     line('New SellerQI account (same password)', report.created);

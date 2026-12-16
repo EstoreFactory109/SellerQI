@@ -225,7 +225,11 @@ Its website build: `VITE_ESF_URL=https://access.estorefactory.com` and `VITE_ESF
    | `ESF_SHARED_LOGIN` | `true` |
    | `ESF_SELF_SERVE_CLOSED` | Leave **off** until section 9. |
    | `SELLERQI_OLD_LWA_CLIENT_ID`, `SELLERQI_OLD_LWA_CLIENT_SECRET` | SellerQI's **old** set: the same values as SellerQI's `SPAPI_CLIENT_ID` / `SPAPI_CLIENT_SECRET`. Used only for tokens SellerQI sends marked old. Refunzo's own `LWA_CLIENT_ID` / `LWA_CLIENT_SECRET` stay as they are: they are the new set. |
-3. Before deploying, run the database change once: `server/sql/migrations/009_token_credential_set.sql` (the file says how). It records which client made each token; every existing token is marked as Refunzo's own.
+   | `ESF_ADMIN_PERSON_ID` | Optional. The Refunzo back-office admin that eStore Factory's admin opens. Empty = the active Refunzo admin with the same email. |
+3. Before deploying, run the database changes once: `server/sql/migrations/009_token_credential_set.sql` and `010_sf_linked_at.sql` (each file says how). 009 records which client made each token (every existing token is marked as Refunzo's own); 010 records when a person was linked to eStore Factory, so commission is only sent for reports made after it.
+4. In SellerQI's `.env`, `APP_REFUNZO_ADMIN_URL` can stay empty: "Open Refunzo admin" opens `https://refunzo.estorefactory.com/admin/?esf=1`, which signs eStore Factory's admin in on its own.
+
+"Open tool" for Refunzo stays locked (409 `DATA_NOT_READY`) until Refunzo's first data fetch for the person has finished; the services page shows the progress and checks again. Refunzo asks for a saved card on every open.
 
 Refunzo's own address must be `refunzo.estorefactory.com`.
 
@@ -345,6 +349,24 @@ After it, a moved customer signs in on `access.estorefactory.com` with their Bid
 
 Copied Seller Central tokens are marked `bidbison` (made with BidBison's own app), so SellerQI refreshes them with `BIDBISON_SPAPI_*`. They are not sent to Refunzo, which does not hold that app: Refunzo asks those people to connect Seller Central itself.
 
+### 8b. Move Refunzo's customers to the one sign-in (once, before closing the door)
+
+The same for Refunzo: every active Refunzo customer gets a SellerQI account with the **same password**, linked to their Refunzo account. Nobody is emailed.
+
+Needs the Refunzo code with `/internal/v1/accounts/export`, `/accounts/link` and `/accounts/connections` deployed first, its migration `010_sf_linked_at.sql` run, and `APP_REFUNZO_INTERNAL_URL` set in SellerQI.
+
+1. In Refunzo, turn the old-style passwords into the new format first (people with only an old one cannot be moved):
+   `npm run rehash:passwords -- --dry-run`, then `npm run rehash:passwords` (in Refunzo's `server/`).
+2. Preview on the SellerQI server (writes nothing, lists emails only):
+   `cd ~/SellerQI && node server/scripts/migrations/linkRefunzoAccounts.js`
+3. Check the lists: new accounts, linked to an existing SellerQI account, staff skipped, clashes, no new-style password.
+4. Apply: `node server/scripts/migrations/linkRefunzoAccounts.js --apply`. Safe to run again. It also copies each person's Seller Central connections for the dashboard offer, unless they already have one (moved from BidBison, with Ads too: that one is kept).
+
+After it:
+- A moved customer signs in on `access.estorefactory.com` with their Refunzo password (it is saved in SellerQI's own format at the first sign-in) and Open tool works at once.
+- **Billing moves to eStore Factory.** Refunzo sends commission only for reports made after the move; eStore Factory charges it to the card saved on eStore Factory. Until they save one, the month's invoice waits (status `awaiting_card`): it is not a failure and Refunzo is not paused. The account page asks for a card, and Refunzo asks once on the next open. Saving the card makes the waiting invoices due at once.
+- The services page asks "Want your eStore Factory dashboard too?", the same as for BidBison. Refunzo has no Ads, so the dashboard asks them to connect Ads.
+
 ## 9. Close the door (only after sections 7 and 8 are all good)
 
 When you set `ESF_SELF_SERVE_CLOSED=true` in SellerQI, BidBison and Refunzo, new sign-ups and new purchases inside those apps are refused and people are sent to `access.estorefactory.com`. People who already pay an app directly keep their renewals, cancellations and card updates.
@@ -386,5 +408,6 @@ To open it again, set it back to `false` and restart. No code change is needed.
 - [ ] Website deployed on Netlify from estorefactory.com `feature/esf-one-backend`, no CSP or CORS errors in the console
 - [ ] All checks in section 7 pass
 - [ ] Old-address redirect turned on
+- [ ] BidBison customers moved (section 8) and Refunzo customers moved (section 8b)
 - [ ] (Later) `ESF_SELF_SERVE_CLOSED=true` in all three apps
 - [ ] (After everything is proven) branches reviewed and merged into `main`

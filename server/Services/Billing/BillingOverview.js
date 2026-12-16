@@ -123,6 +123,8 @@ const overview = async (userId, { directCheck = defaultDirectCheck } = {}) => {
         RefunzoUsage.exists({ userId }),
         CommissionInvoice.exists({ userId, status: 'failed' }),
     ]);
+    // Refunzo commission waiting for a card (customers moved from Refunzo): the account page asks for one.
+    const cardNeeded = Boolean(await CommissionInvoice.exists({ userId, status: 'awaiting_card' })) && !account?.card?.stripePaymentMethodId;
     const esfPlan = bidbison ? bidbisonEntry(bidbison) : null;
     const direct = !esfPlan || esfPlan.status === 'canceled' ? await directBidBison(userId, directCheck) : null;
     const subscriptions = [
@@ -134,6 +136,7 @@ const overview = async (userId, { directCheck = defaultDirectCheck } = {}) => {
     return {
         subscriptions,
         paymentMethod: card ? { brand: card.brand, last4: card.last4, expMonth: card.expMonth, expYear: card.expYear } : null,
+        cardNeeded,
         invoices: invoices.map((i) => {
             const pub = InvoiceLedger.publicInvoice(i);
             return { ...pub, app: pub.product };
