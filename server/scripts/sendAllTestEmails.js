@@ -26,8 +26,9 @@ const onlyIdx = args.indexOf('--only');
 const only = onlyIdx >= 0 ? String(args[onlyIdx + 1] || '').split(',').filter(Boolean) : null;
 const TARGET = args.find((a, i) => /@/.test(a) && i !== onlyIdx + 1) || 'ayanm102435@gmail.com';
 
-// Team-notification recipients: point them all at the test address.
-process.env.ADMIN_EMAIL_ID = TARGET;
+// Team-notification recipients: point them at the test address. ADMIN_EMAIL_ID is
+// left alone on purpose: some mails use its first entry as the From address, which
+// must stay a verified sender. Recipients are forced to TARGET by the transport wrapper below.
 process.env.FIXIT_PURCHASE_NOTIFY_EMAIL = TARGET;
 
 // ---------- stubs (no database) ----------
