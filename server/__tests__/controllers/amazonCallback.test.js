@@ -31,6 +31,8 @@ jest.mock('../../Services/Onboarding/amazonGrants.js', () => ({
 jest.mock('../../Services/Onboarding/multiMarketplaceOnboarding.js', () => ({
     connectSellerCentral: jest.fn(async () => ({})),
     connectAds: jest.fn(async () => ({})),
+    getChecklist: jest.fn(async () => ({})),
+    needsProfileChoice: jest.fn(() => true),
 }));
 jest.mock('../../utils/marketplaceAccess.js', () => ({ invalidateMarketplaceAccess: jest.fn() }));
 
@@ -113,6 +115,25 @@ describe('GET /auth/callback: multi-marketplace onboarding', () => {
         const ads = await createState({ userId: SELLER, kind: 'ads', region: 'FE', returnTo: 'pages' });
         assert.equal((await callback({ state: ads, code: 'ads-code' })).location, 'https://access.estorefactory.com/profile-selection/?region=FE');
         assert.deepEqual(onboarding.connectAds.mock.calls[0][0], { userId: SELLER, region: 'FE', authCode: 'ads-code' });
+    });
+
+    it('eStore Factory pages: Ads skips the profile page when every profile was picked by itself', async () => {
+        const checklist = { regions: [{ region: 'NA' }] };
+        onboarding.getChecklist.mockResolvedValueOnce(checklist);
+        onboarding.needsProfileChoice.mockReturnValueOnce(false);
+        const ads = await createState({ userId: SELLER, kind: 'ads', region: 'NA', returnTo: 'pages' });
+        assert.equal((await callback({ state: ads, code: 'ads-code' })).location,
+            'https://access.estorefactory.com/connect-accounts/?connected=ads&region=NA');
+        assert.equal(onboarding.getChecklist.mock.calls[0][0], SELLER);
+        const [given, region] = onboarding.needsProfileChoice.mock.calls[0];
+        assert.equal(given, checklist);
+        assert.equal(region, 'NA');
+    });
+
+    it('eStore Factory pages: Ads goes to the profile page when the check fails', async () => {
+        onboarding.getChecklist.mockRejectedValueOnce(new Error('db down'));
+        const ads = await createState({ userId: SELLER, kind: 'ads', region: 'EU', returnTo: 'pages' });
+        assert.equal((await callback({ state: ads, code: 'ads-code' })).location, 'https://access.estorefactory.com/profile-selection/?region=EU');
     });
 
     it('a pages trip falls back to the React checklist when the pages are switched off', async () => {
