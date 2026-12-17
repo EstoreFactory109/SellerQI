@@ -57,7 +57,7 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
     // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
     const adminEmail = process.env.ADMIN_EMAIL_ID
         ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com';
+        : 'support@estorefactory.com';
 
     // Use SELF_MAIL_ID or first admin email as sender
     const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
@@ -89,12 +89,12 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
         }
 
         const subject = "Your One-Time Password (OTP) for Verification";
-        const text = `Hi ${firstName || 'User'},\n\nThanks for signing up with SellerQI. Your one-time verification code is: ${otp}\n\nThis code is valid for 10 minutes. Please do not share it with anyone. Our team will never ask you for your verification code.\n\nIf you did not request this code, please ignore this email.\n\nWelcome aboard,\nThe SellerQI Team\n\nNeed help? Contact us at support@sellerqi.com`;
+        const text = `Hi ${firstName || 'User'},\n\nThanks for signing up with eStore Factory. Your one-time verification code is: ${otp}\n\nThis code is valid for 10 minutes. Please do not share it with anyone. Our team will never ask you for your verification code.\n\nIf you did not request this code, please ignore this email.\n\nWelcome aboard,\nThe eStore Factory Team\n\nNeed help? Contact us at support@estorefactory.com`;
 
         // Send mail with defined transport object
         const info = await transporter.sendMail({
-            from: `SellerQI <${senderEmail}>`,    // Display name + email
-            replyTo: 'support@sellerqi.com',       // Reply-to header
+            from: `eStore Factory <${senderEmail}>`, // Display name + email: sent by eStore Factory, like the portal's own codes
+            replyTo: 'support@estorefactory.com', // Reply-to header
             to: email,
             subject: subject,
             text: text,

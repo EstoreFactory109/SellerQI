@@ -93,7 +93,7 @@ const sendAuthLinkEmail = async ({ email, subject, title, subtitle, intro, butto
         const text = `${title}\n\n${intro}\n\n${buttonLabel}: ${link}\n\n${note}\n\nNeed help? Contact support@sellerqi.com`;
 
         const info = await transporter.sendMail({
-            from: `${APP_NAME} <${senderEmail}>`,
+            from: `eStore Factory <${senderEmail}>`,
             replyTo: 'support@sellerqi.com',
             to: email,
             subject,

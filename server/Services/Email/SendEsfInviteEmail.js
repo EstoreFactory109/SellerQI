@@ -100,7 +100,7 @@ const sendEsfInviteEmail = async ({ email, role, inviterName, inviteLink, expire
             `Need help? Contact support@sellerqi.com`;
 
         const info = await transporter.sendMail({
-            from: `${APP_NAME} <${senderEmail}>`,
+            from: `eStore Factory <${senderEmail}>`,
             replyTo: 'support@sellerqi.com',
             to: email,
             subject: `You have been invited to join the ${PORTAL_NAME}`,
