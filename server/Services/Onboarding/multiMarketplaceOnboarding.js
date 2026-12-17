@@ -183,6 +183,8 @@ const confirmMarketplaces = async ({ userId, region, countries }) => {
     } catch (error) {
         logger.error(`[Onboarding] schedule update failed for ${userId}: ${error.message}`);
     }
+    // A marketplace added after Ads was connected gets its profile now when there is only one.
+    await applySingleProfiles(userId, region);
     return getChecklist(userId);
 };
 
@@ -224,7 +226,47 @@ const connectAds = async ({ userId, region, authCode, redirectUri }) => {
         { $set: { adsRefreshToken: refreshToken, adsProfiles } },
         { upsert: true }
     );
+    await applySingleProfiles(userId, region);
     return getChecklist(userId);
+};
+
+/** The Ads fields of a marketplace linked to `profile` (shared by the automatic pick and saveAdsProfiles). */
+const adsFields = (adsRefreshToken, profile) => ({
+    adsRefreshToken,
+    ProfileId: profile.profileId,
+    // Historical name: this field holds the Ads currency (see saveProfileId).
+    countryCode: profile.currencyCode,
+});
+
+/**
+ * Link every marketplace of the region that has no Ads profile yet and exactly ONE profile to pick
+ * from: there is nothing for the seller to choose. Two or more stay for the profile page; a
+ * marketplace that already has a profile is never changed. Returns the countries it linked.
+ */
+const applySingleProfiles = async (userId, region) => {
+    const grant = await RegionGrant.findOne({ User: userId, region }).select('+adsRefreshToken').lean();
+    if (!grant?.adsRefreshToken) return [];
+    const seller = await Seller.findOne({ User: userId }).sort({ createdAt: -1 })
+        .select('_id sellerAccount.country sellerAccount.region sellerAccount.ProfileId').lean();
+    const accounts = (seller?.sellerAccount || []).filter((a) => a?.region === region && a.country);
+    const open = accounts.filter((a) => !a.ProfileId).map((a) => a.country);
+    if (!seller || !open.length) return [];
+
+    const linked = [];
+    for (const row of proposeProfileMapping(open, grant.adsProfiles || [], grant.sellingPartnerId)) {
+        if (row.candidates.length !== 1) continue;
+        await upsertMarketplace(seller._id, row.country, region, adsFields(grant.adsRefreshToken, row.candidates[0]));
+        linked.push(row.country);
+    }
+    if (linked.length) logger.info(`[Onboarding] Ads profile picked automatically for ${userId} ${region}: ${linked.join(', ')}`);
+    return linked;
+};
+
+/** True when a marketplace of the region still needs the seller to choose between two or more Ads profiles. */
+const needsProfileChoice = (checklist, region) => {
+    const r = (checklist?.regions || []).find((x) => x.region === region);
+    const linked = new Set((checklist?.marketplaces || []).filter((m) => m.region === region && m.ads).map((m) => m.country));
+    return Boolean(r && (r.adsMapping || []).some((m) => !linked.has(m.country) && (m.candidates || []).length > 1));
 };
 
 /**
@@ -246,12 +288,7 @@ const saveAdsProfiles = async ({ userId, region, mapping }) => {
         if (row.profileId == null) continue;
         const profile = profiles.get(String(row.profileId));
         if (!profile) throw new ApiError(400, `Unknown Ads profile for ${country}`);
-        await upsertMarketplace(seller._id, country, region, {
-            adsRefreshToken: grant.adsRefreshToken,
-            ProfileId: profile.profileId,
-            // Historical name: this field holds the Ads currency (see saveProfileId).
-            countryCode: profile.currencyCode,
-        });
+        await upsertMarketplace(seller._id, country, region, adsFields(grant.adsRefreshToken, profile));
     }
     return getChecklist(userId);
 };
@@ -364,6 +401,8 @@ module.exports = {
     startFetches,
     getChecklist,
     proposeProfileMapping,
+    applySingleProfiles,
+    needsProfileChoice,
     PRIMARY_PRIORITY,
     SECONDARY_PRIORITY,
     ensureSellerDoc,

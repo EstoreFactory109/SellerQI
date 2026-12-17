@@ -87,14 +87,17 @@ const withQuery = (path, params) => { const q = query(params); return q ? `${pat
 const toPages = (trip) => trip?.flow === 'onboarding' && trip.returnTo === 'pages' && estorefactory().enabled;
 const pagesUrl = (path, params) => withQuery(`${estorefactory().pagesOrigin}${path}`, params);
 
-/** Where a finished trip goes next. */
-const nextScreen = (trip) => {
+/**
+ * Where a finished trip goes next. `profileChoice: false` (an Ads trip where every marketplace's profile was picked
+ * by itself, see applySingleProfiles) skips the profile page: there is nothing to choose.
+ */
+const nextScreen = (trip, { profileChoice = true } = {}) => {
     const { kind, region, country } = trip;
     if (trip.flow === 'onboarding') {
         if (toPages(trip)) {
             return kind === 'spapi'
                 ? pagesUrl('/connect-accounts/', { connected: 'spapi', region })
-                : pagesUrl('/profile-selection/', { region });
+                : (profileChoice ? pagesUrl('/profile-selection/', { region }) : pagesUrl('/connect-accounts/', { connected: 'ads', region }));
         }
         return withQuery('/connect-marketplaces', { connected: kind, region });
     }
@@ -102,6 +105,17 @@ const nextScreen = (trip) => {
     return kind === 'spapi'
         ? withQuery(`${base}/connect-accounts`, { country, region, spApiConnected: 'true' })
         : withQuery(`${base}/profile-selection`, { region });
+};
+
+/** After Ads on the pages: is a marketplace still waiting for the seller to pick between profiles? Unsure → yes. */
+const profileChoiceLeft = async (trip) => {
+    if (!(toPages(trip) && trip.kind === 'ads')) return true;
+    try {
+        return onboarding.needsProfileChoice(await onboarding.getChecklist(trip.userId), trip.region);
+    } catch (error) {
+        logger.warn(`[AmazonConnect] profile check failed for ${trip.userId}: ${error?.message}`);
+        return true;
+    }
 };
 
 /** Where a failed trip goes; `trip` is null when the state is unknown. */
@@ -199,7 +213,7 @@ const amazonCallback = async (req, res) => {
         await saveGrant(trip, codes);
         // BidBison / Refunzo keep their own copy of the tokens: send them the new ones (never throws)
         await resendAmazonConnection(trip.userId);
-        return go(nextScreen(trip));
+        return go(nextScreen(trip, { profileChoice: await profileChoiceLeft(trip) }));
     } catch (error) {
         const status = error instanceof ApiError ? error.statusCode : 502;
         if (!(error instanceof ApiError)) logger.error(`[AmazonConnect] callback failed: ${error?.message}`);

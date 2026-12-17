@@ -131,6 +131,69 @@ describe('proposeProfileMapping', () => {
   });
 });
 
+describe('a single Ads profile is picked by itself', () => {
+  const Seller = require('../../../models/user-auth/sellerCentralModel.js');
+  const p = (profileId, countryCode, currencyCode = 'GBP') => ({ profileId, countryCode, currencyCode, type: 'seller' });
+  const lean = (value) => ({ select: () => ({ lean: async () => value }) });
+  let updates;
+  beforeEach(() => {
+    updates = [];
+    jest.spyOn(Seller, 'updateOne').mockImplementation(async (filter, update, opts) => { updates.push({ filter, update, opts }); });
+  });
+  afterEach(() => jest.restoreAllMocks());
+  const setup = (adsProfiles, accounts) => {
+    RegionGrant.findOne.mockReturnValue(lean({ adsRefreshToken: 'ads-rt', adsProfiles, sellingPartnerId: null }));
+    jest.spyOn(Seller, 'findOne').mockReturnValue({ sort: () => ({ select: () => ({ lean: async () => ({ _id: 'seller1', sellerAccount: accounts }) }) }) });
+  };
+  const linkedTo = (country) => updates.filter((u) => u.update.$set && u.opts?.arrayFilters?.[0]['acct.country'] === country).map((u) => u.update.$set);
+
+  it('links a marketplace with exactly one profile, with its token and currency', async () => {
+    setup([p('1', 'UK')], [{ country: 'UK', region: 'EU' }]);
+    expect(await onboarding.applySingleProfiles('u1', 'EU')).toEqual(['UK']);
+    expect(linkedTo('UK')).toEqual([{
+      'sellerAccount.$[acct].adsRefreshToken': 'ads-rt',
+      'sellerAccount.$[acct].ProfileId': '1',
+      'sellerAccount.$[acct].countryCode': 'GBP',
+    }]);
+  });
+
+  it('leaves two or more profiles, and no profile, for the seller', async () => {
+    setup([p('1', 'UK'), p('2', 'UK')], [{ country: 'UK', region: 'EU' }, { country: 'DE', region: 'EU' }]);
+    expect(await onboarding.applySingleProfiles('u1', 'EU')).toEqual([]);
+    expect(updates).toHaveLength(0);
+  });
+
+  it('never changes a marketplace that already has a profile, nor another region', async () => {
+    setup([p('1', 'UK'), p('3', 'DE', 'EUR'), p('9', 'US', 'USD')],
+      [{ country: 'UK', region: 'EU', ProfileId: '7' }, { country: 'DE', region: 'EU' }, { country: 'US', region: 'NA' }]);
+    expect(await onboarding.applySingleProfiles('u1', 'EU')).toEqual(['DE']);
+    expect(linkedTo('UK')).toEqual([]);
+    expect(linkedTo('US')).toEqual([]);
+    expect(linkedTo('DE')[0]['sellerAccount.$[acct].ProfileId']).toBe('3');
+  });
+
+  it('does nothing before Ads is connected', async () => {
+    RegionGrant.findOne.mockReturnValue(lean(null));
+    expect(await onboarding.applySingleProfiles('u1', 'EU')).toEqual([]);
+    expect(updates).toHaveLength(0);
+  });
+});
+
+describe('needsProfileChoice', () => {
+  const checklist = (mapping, linked = []) => ({
+    regions: [{ region: 'EU', adsMapping: mapping }],
+    marketplaces: linked.map((country) => ({ country, region: 'EU', ads: true })),
+  });
+  const two = [{ profileId: '1' }, { profileId: '2' }];
+
+  it('is true only while a marketplace without a profile has two or more to pick from', () => {
+    expect(onboarding.needsProfileChoice(checklist([{ country: 'UK', candidates: two }]), 'EU')).toBe(true);
+    expect(onboarding.needsProfileChoice(checklist([{ country: 'UK', candidates: two }], ['UK']), 'EU')).toBe(false);
+    expect(onboarding.needsProfileChoice(checklist([{ country: 'UK', candidates: [{ profileId: '1' }] }, { country: 'DE', candidates: [] }], ['UK']), 'EU')).toBe(false);
+    expect(onboarding.needsProfileChoice(checklist([{ country: 'UK', candidates: two }]), 'NA')).toBe(false);
+  });
+});
+
 describe('proposeProfileMapping with a shared Ads login', () => {
   const owned = (profileId, countryCode, sellerId, type = 'seller') => ({ profileId, countryCode, type, sellerId });
   const ME = 'A14Q65RZJVX0SB';
