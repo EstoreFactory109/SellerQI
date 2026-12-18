@@ -148,3 +148,16 @@ describe('sign-in mails are sent by eStore Factory, not here', () => {
     expect(mockSendMail).not.toHaveBeenCalled();
   });
 });
+
+describe('emails carry no emojis', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2705}\u{2728}\u{274C}\u{2B50}\u{FE0F}]|&#(?:x1F[0-9A-Fa-f]{3}|x2[67][0-9A-Fa-f]{2}|1[23][0-9]{4}|9[0-9]{3}|65039);/u;
+    const files = [
+        ...fs.readdirSync(path.join(__dirname, '..', '..', '..', 'Emails')).filter((f) => f.endsWith('.html')).map((f) => path.join(__dirname, '..', '..', '..', 'Emails', f)),
+        ...fs.readdirSync(path.join(__dirname, '..', '..', '..', 'Services', 'Email')).filter((f) => /^Send.*\.js$|^send.*\.js$|^Reminder.*\.js$/.test(f)).map((f) => path.join(__dirname, '..', '..', '..', 'Services', 'Email', f)),
+    ];
+    it.each(files.map((f) => [path.basename(f), f]))('%s has no emoji', (_name, file) => {
+        expect(emoji.test(fs.readFileSync(file, 'utf8'))).toBe(false);
+    });
+});

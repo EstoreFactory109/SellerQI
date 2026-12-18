@@ -63,9 +63,9 @@ const sendAnalysisReadyEmail = async (email, firstName, loginUrl, userId = null)
             We noticed you haven't connected your Amazon account yet. Connect now to start getting insights for your business.
 
             Need help? Contact us:
-            📧 Email: support@estorefactory.com
-            📞 Phone: +1 818 350 5203
-            💬 Live Chat: Available Mon-Fri, 9 AM - 6 PM EST
+            Email: support@estorefactory.com
+            Phone: +1 818 350 5203
+            Live Chat: Available Mon-Fri, 9 AM - 6 PM EST
 
             Best regards,  
             The eStore Factory team

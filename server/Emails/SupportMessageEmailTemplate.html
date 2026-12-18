@@ -124,7 +124,7 @@
         }
         
         .section-title::before {
-            content: '💬';
+            content: '';
             margin-right: 10px;
             font-size: 20px;
         }
@@ -207,26 +207,26 @@
     <div class="email-container">
         <div class="header">
             <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0 auto 20px auto;">
-            <h1>🎧 Support Request</h1>
+            <h1>Support Request</h1>
             <p class="subtitle">New message from your client</p>
         </div>
         
         <div class="content">
             <div class="message-info">
                 <div class="info-row">
-                    <span class="info-label">👤 Name:</span>
+                    <span class="info-label">Name:</span>
                     <span class="info-value">{{clientName}}</span>
                 </div>
                 
                 <div class="info-row">
-                    <span class="info-label">📧 Email:</span>
+                    <span class="info-label">Email:</span>
                     <span class="info-value">
                         <a href="mailto:{{clientEmail}}" class="client-email">{{clientEmail}}</a>
                     </span>
                 </div>
                 
                 <div class="info-row">
-                    <span class="info-label">🏷️ Topic:</span>
+                    <span class="info-label">Topic:</span>
                     <span class="info-value">
                         <span class="topic-badge">{{topic}}</span>
                     </span>
@@ -241,7 +241,7 @@
             </div>
             
             <div class="timestamp">
-                📅 Received on {{timestamp}}
+                Received on {{timestamp}}
             </div>
         </div>
         
