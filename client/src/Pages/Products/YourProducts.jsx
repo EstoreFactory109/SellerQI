@@ -947,6 +947,7 @@ const YourProducts = () => {
                 sold={soldProducts}
                 period={soldPeriod}
                 notListed={summary.soldNotInListings}
+                fixedPeriod
               />
               {currentCountry ? <span className="text-xs">({currentCountry.toUpperCase()})</span> : null}
             </p>

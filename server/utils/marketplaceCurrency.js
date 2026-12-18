@@ -110,15 +110,22 @@ function getCurrencySymbol(country) {
 /**
  * Format a money figure for user-visible prose generated on the server.
  * Uses the ISO code rather than the symbol because several marketplaces share
- * "$" — "AUD 572.57" is unambiguous where "$572.57" is not.
+ * "$" — "AUD 572.57" is unambiguous where "$572.57" is not. US dollars are written
+ * "$498.09", the way every other amount in the app shows them (Basecamp: "USD 498.09
+ * recoverable" stood out next to "$498.09" on the same page).
  *
  * @param {number} amount
  * @param {string} country
- * @returns {string} e.g. "AUD 572.57"
+ * @returns {string} e.g. "AUD 572.57", "$1,498.09"
  */
 function formatMoneyForProse(amount, country) {
     const value = Number(amount) || 0;
-    return `${getCurrencyCode(country)} ${value.toFixed(2)}`;
+    const code = getCurrencyCode(country);
+    if (code === 'USD') {
+        const text = Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${value < 0 ? '-' : ''}$${text}`;
+    }
+    return `${code} ${value.toFixed(2)}`;
 }
 
 module.exports = {

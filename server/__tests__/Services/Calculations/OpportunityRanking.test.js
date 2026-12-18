@@ -335,8 +335,9 @@ describe('TopOpportunitiesService', () => {
   // Amazon reports money in the marketplace's own currency. The fallback copy is
   // stored in the DB and rendered verbatim, so it must not hardcode dollars.
   describe('currency handling in generated prose', () => {
+    // US dollars read "$500.00", like every other amount in the app; the code is kept where "$" is ambiguous.
     it.each([
-      ['US', 'USD'],
+      ['US', '$'],
       ['UK', 'GBP'],
       ['GB', 'GBP'],
       ['DE', 'EUR'],
@@ -359,11 +360,11 @@ describe('TopOpportunitiesService', () => {
       });
     });
 
-    it('falls back to USD for an unknown/missing marketplace rather than throwing', () => {
+    it('falls back to US dollars for an unknown/missing marketplace rather than throwing', () => {
       expect(() => buildDeterministicSelections([candidates[0]], 1, 'ZZ')).not.toThrow();
-      expect(buildDeterministicSelections([candidates[0]], 1, 'ZZ')[0].why).toContain('USD');
-      expect(buildDeterministicSelections([candidates[0]], 1, null)[0].why).toContain('USD');
-      expect(buildDeterministicSelections([candidates[0]], 1, undefined)[0].why).toContain('USD');
+      expect(buildDeterministicSelections([candidates[0]], 1, 'ZZ')[0].why).toContain('$500.00');
+      expect(buildDeterministicSelections([candidates[0]], 1, null)[0].why).toContain('$500.00');
+      expect(buildDeterministicSelections([candidates[0]], 1, undefined)[0].why).toContain('$500.00');
     });
 
     it('is case-insensitive on the country code', () => {

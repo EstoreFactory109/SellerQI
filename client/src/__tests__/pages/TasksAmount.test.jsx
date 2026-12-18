@@ -538,6 +538,19 @@ describe('Tasks page - urgency card', () => {
     expect(card).not.toHaveTextContent(/suspended/);
   });
 
+  // Basecamp, 8 Dec: the Tasks banner said 1 account issue while Account Issues said 2.
+  it('says how many account issues are open in all when some are below the risk line', () => {
+    renewal.accountHealth = { status: 'Healthy', ahrScore: 336, accountStatus: 'NORMAL' };
+    renderTasks([
+      ...TASKS,
+      makeTask({ taskId: 'acct', asin: 'ACCOUNT', errorCategory: 'account', errorType: 'PolicyViolations', impactWeight: 90 }),
+      makeTask({ taskId: 'acct2', asin: 'ACCOUNT', errorCategory: 'account', errorType: 'negativeFeedbacks', impactWeight: 20 }),
+    ]);
+    const risk = within(screen.getByRole('region', { name: 'Potential profit impact from open tasks' })).getByRole('alert');
+    expect(risk).toHaveTextContent('1 account issue needs attention');
+    expect(within(risk).getByTestId('account-open-total')).toHaveTextContent('2 open on Account Issues in all; the other one is smaller.');
+  });
+
   it('says "account at risk" when Amazon does', () => {
     renewal.accountHealth = { status: 'At Risk', ahrScore: 150, accountStatus: 'AT_RISK' };
     renderTasks([
@@ -558,7 +571,8 @@ describe('Tasks page - urgency card', () => {
   it('anchors the trial price against the top tasks individual impact (USD only)', () => {
     renderTasks([makeTask({ taskId: 'u1', asin: 'B1', amount: 900 }), makeTask({ taskId: 'u2', asin: 'B2', amount: 600 })], { currency: '$' });
     const anchor = screen.getByTestId('price-anchor');
-    expect(anchor).toHaveTextContent('Your top 2 tasks show ~$1,500 in individual task impact. Our team will fix them for $25.');
+    // Names which two tasks it means, by their amounts, so the seller can find them (Basecamp, 8 Dec).
+    expect(anchor).toHaveTextContent('Your 2 tasks with the biggest monthly profit amounts ($900.00 and $600.00) show ~$1,500 in individual task impact. Our team will fix them for $25.');
   });
 
   it('uses a plain price line for non-USD marketplaces', () => {

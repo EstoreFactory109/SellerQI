@@ -4,6 +4,12 @@ import { render, screen } from '@testing-library/react';
 import ProductCountsNote from '../../Components/Costs/ProductCountsNote.jsx';
 
 describe('ProductCountsNote', () => {
+  // Basecamp, 8 Dec: Your Products said "26 sold in 7 Nov – 6 Dec" with 1–6 Dec picked at the top.
+  it('says a fixed period is not the dates picked at the top', () => {
+    render(<ProductCountsNote total={40} sold={26} period="7 Nov – 6 Dec" fixedPeriod />);
+    expect(screen.getByTestId('product-counts-note')).toHaveTextContent('26 sold in 7 Nov – 6 Dec (default period, not the dates picked at the top)');
+  });
+
   it('says the total and the number that sold in the period', () => {
     render(<ProductCountsNote total={36} sold={29} />);
     expect(screen.getByTestId('product-counts-note')).toHaveTextContent('36 products in this marketplace · 29 sold in this period');

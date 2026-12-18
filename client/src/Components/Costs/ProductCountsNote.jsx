@@ -8,7 +8,7 @@ const plural = (n, one, many) => `${Number(n).toLocaleString()} ${Number(n) === 
  * numbers differ and sellers kept asking which is which. Products are counted once each (ASIN),
  * not per listing/SKU. `sold` is hidden until it is known (finance data still loading / none).
  */
-export default function ProductCountsNote({ total: totalProp, sold, listings, showMarketplace = true, period = '', notListed = 0 }) {
+export default function ProductCountsNote({ total: totalProp, sold, listings, showMarketplace = true, period = '', notListed = 0, fixedPeriod = false }) {
   const hasSold = Number.isFinite(Number(sold)) && sold != null;
   let total = Number.isFinite(Number(totalProp)) && totalProp != null ? Number(totalProp) : null;
   // A "0 products" next to products that sold only means the product list has not been loaded for
@@ -35,6 +35,8 @@ export default function ProductCountsNote({ total: totalProp, sold, listings, sh
           <>
             <strong style={{ color: COLORS.textPrimary }}>{Number(sold).toLocaleString()}</strong>
             {period ? ` sold in ${period}` : ' sold in this period'}
+            {/* A page without a date picker (Your Products): its period is not the dates picked at the top. */}
+            {fixedPeriod && period ? ' (default period, not the dates picked at the top)' : ''}
             {soldBeyondList && Number(notListed) > 0 ? ` (${Number(notListed).toLocaleString()} not in your listings)` : ''}
           </>
         )}

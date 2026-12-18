@@ -73,6 +73,8 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, openTasks
   const hasMoney = urgency.monthlyRecoverable > 0;
   const risks = urgency.accountRisks || [];
   const hasRisk = risks.length > 0;
+  // Every open account task (the Account Issues page and its menu badge), not only the risky ones.
+  const accountOpen = Number(openSummary?.openByCategory?.account) || 0;
   // Kulture Games read "account at risk" over a product safety issue while Amazon
   // rated it Healthy (rating 336). The issues are still listed; only the claim changes.
   const amazonSaysHealthy = !!accountHealth
@@ -105,6 +107,10 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, openTasks
   // different kinds of money and are not added into "individual task impact".
   const pricedCount = Number(openSummary.pricedProfitCount) || 0;
   const trial = packageValueFromAmounts(openSummary.topProfitAmounts || [], TRIAL_TASKS);
+  // Which tasks the anchor means: the ones with the biggest monthly profit amounts, named by their amounts so
+  // the seller can find them in the list (Basecamp: "top 2 tasks show ~$281" matched nothing on the page).
+  const trialAmounts = [...(openSummary.topProfitAmounts || [])]
+    .map(Number).filter((a) => a > 0).sort((a, b) => b - a).slice(0, trial.covered);
   const salesParts = partsFor(urgency.leaks, MONEY_KIND.REVENUE);
   const claimParts = partsFor(urgency.leaks, MONEY_KIND.ONE_TIME);
   const byCategory = new Map(Object.entries(openSummary.openByCategory || {}).filter(([, n]) => n > 0));
@@ -246,6 +252,13 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, openTasks
                   ? <>{risks.length} {risks.length === 1 ? 'issue puts' : 'issues put'} your selling account at risk</>
                   : <>{risks.length} account {risks.length === 1 ? 'issue needs' : 'issues need'} attention</>}
               </div>
+              {/* The Account Issues page lists every open account task, the smaller ones too (Basecamp: "1 account
+                  issue" here, "2 metrics" there). Say how the two numbers relate. */}
+              {accountOpen > risks.length && (
+                <div className="mt-1 text-[0.75rem]" style={{ color: '#FDA29B' }} data-testid="account-open-total">
+                  {accountOpen} open on Account Issues in all; the other {accountOpen - risks.length === 1 ? 'one is' : `${accountOpen - risks.length} are`} smaller.
+                </div>
+              )}
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {riskLabels.slice(0, MAX_RISK_LABELS).map((label) => (
                   <span key={label} className="px-2 py-0.5 rounded-md text-[0.75rem] font-medium" style={{ background: 'rgba(229, 72, 77,.18)', color: '#FDA29B' }}>
@@ -275,7 +288,9 @@ const FixItUrgencyCard = ({ urgency, openSummary = {}, totalTasks = 0, openTasks
         <div className="text-[0.875rem]" style={{ color: COLORS.textSecondary }} data-testid="price-anchor">
           {usd && trial.monthlyValue > 0 ? (
             <>
-              Your top {trial.covered} {trial.covered === 1 ? 'task shows' : 'tasks show'}{' '}
+              Your {trial.covered === 1 ? 'task' : `${trial.covered} tasks`} with the biggest monthly profit amount{trial.covered === 1 ? '' : 's'}
+              {trialAmounts.length > 1 && <> ({joinList(trialAmounts.map((a) => fmt(a, currency, 2)))})</>}{' '}
+              {trial.covered === 1 ? 'shows' : 'show'}{' '}
               <strong style={{ color: COLORS.good }}>~{fmt(trial.monthlyValue, currency)}</strong> in individual task impact.{' '}
               Our team will fix {trial.covered === 1 ? 'it' : 'them'} for <strong style={{ color: COLORS.textPrimary }}>${TRIAL_PRICE}</strong>
               .
