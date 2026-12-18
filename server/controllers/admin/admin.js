@@ -22,6 +22,10 @@ const {
 } = require('../../utils/accountStatus.js');
 const RazorpayService = require('../../Services/Razorpay/RazorpayService.js');
 const StripeService = require('../../Services/Stripe/StripeService.js');
+const { LISTED_ACCOUNTS_MATCH, pickCountry, mapLimit } = require('../../utils/adminAccountCounts.js');
+
+// Last card-issuer country seen per Stripe customer, for the Users by Country chart (see getCountryStats).
+const cardCountryCache = new Map();
 
 /**
  * Export all accounts as CSV
@@ -540,7 +544,14 @@ const getAccountsStats = async (proCardMapPromise) => {
             {
                 $group: {
                     _id: null,
-                    total: { $sum: 1 },
+                    // Total: the accounts the default list shows ("Showing all N users") and the country chart
+                    // counts, so the page has one total. Agencies have their own chip; their clients sit under them.
+                    total: {
+                        $sum: {
+                            $cond: [{ $and: [{ $ne: ['$packageType', 'AGENCY'] }, { $ne: ['$isAgencyClient', true] }] }, 1, 0]
+                        }
+                    },
+                    allAccounts: { $sum: 1 },
                     verified: { $sum: { $cond: ['$isVerified', 1, 0] } },
                     unverified: { $sum: { $cond: ['$isVerified', 0, 1] } },
                     inactiveSubscriptions: { $sum: { $cond: [{ $eq: ['$subscriptionStatus', 'inactive'] }, 1, 0] } },
@@ -574,6 +585,7 @@ const getAccountsStats = async (proCardMapPromise) => {
 
     return {
         total: stats?.total || 0,
+        allAccounts: stats?.allAccounts || 0,
         verified: stats?.verified || 0,
         unverified: stats?.unverified || 0,
         activeSubscriptions,
@@ -934,6 +946,8 @@ const getCountryStats = asyncHandler(async (req, res) => {
     try {
         const [allUsers, paymentSubs] = await Promise.all([
             UserModel.aggregate([
+                // The same accounts as the Total chip and the default list, so the page shows one total.
+                { $match: LISTED_ACCOUNTS_MATCH },
                 {
                     $lookup: {
                         from: 'sellers',
@@ -961,33 +975,41 @@ const getCountryStats = asyncHandler(async (req, res) => {
                     { paymentGateway: 'stripe', stripeCustomerId: { $ne: null } },
                     { paymentGateway: { $regex: /^razorpay$/i } }
                 ]
-            }).select('userId paymentGateway stripeCustomerId').lean()
+            }).select('userId paymentGateway stripeCustomerId createdAt').sort({ createdAt: -1, _id: -1 }).lean()
         ]);
 
-        // Resolve Stripe card-issuer country (live) and Razorpay (assumed India) per user
-        const paymentCountryByUserId = new Map();
-        await Promise.all(paymentSubs.map(async (sub) => {
-            const gateway = sub.paymentGateway?.toLowerCase();
-            if (gateway === 'razorpay') {
-                paymentCountryByUserId.set(String(sub.userId), 'IN');
-                return;
+        // Card-issuer country per Stripe customer, a few calls at a time. A failed call reuses the last answer,
+        // so one Stripe hiccup does not move an account to another country between loads.
+        const customerIds = [...new Set(paymentSubs
+            .filter((sub) => sub.paymentGateway?.toLowerCase() === 'stripe' && sub.stripeCustomerId)
+            .map((sub) => sub.stripeCustomerId))];
+        const cardCountryByCustomer = new Map();
+        await mapLimit(customerIds, 10, async (customerId) => {
+            try {
+                const cardStatus = await StripeService.getCardConnectionStatus(customerId);
+                cardCountryCache.set(customerId, cardStatus.country || null);
+            } catch (error) {
+                logger.error(`Failed to fetch card country for stripeCustomerId ${customerId}: ${error.message}`);
             }
-            if (gateway === 'stripe' && sub.stripeCustomerId) {
-                try {
-                    const cardStatus = await StripeService.getCardConnectionStatus(sub.stripeCustomerId);
-                    if (cardStatus.country) {
-                        paymentCountryByUserId.set(String(sub.userId), cardStatus.country);
-                    }
-                } catch (error) {
-                    logger.error(`Failed to fetch card country for stripeCustomerId ${sub.stripeCustomerId}: ${error.message}`);
-                }
-            }
-        }));
+            cardCountryByCustomer.set(customerId, cardCountryCache.get(customerId) || null);
+        });
+
+        // Each account's payment records, newest first (the query is sorted), so the pick is the same every load.
+        const subsByUserId = new Map();
+        paymentSubs.forEach((sub) => {
+            const key = String(sub.userId);
+            if (!subsByUserId.has(key)) subsByUserId.set(key, []);
+            subsByUserId.get(key).push(sub);
+        });
 
         const countryCounts = {};
         let uncategorized = 0;
         allUsers.forEach((user) => {
-            const country = paymentCountryByUserId.get(String(user._id)) || user.sellerCountry || null;
+            const country = pickCountry(
+                subsByUserId.get(String(user._id)) || [],
+                (sub) => cardCountryByCustomer.get(sub.stripeCustomerId),
+                user.sellerCountry,
+            );
             if (country) {
                 countryCounts[country] = (countryCounts[country] || 0) + 1;
             } else {

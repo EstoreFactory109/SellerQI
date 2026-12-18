@@ -1573,6 +1573,10 @@ const ManageAccounts = () => {
                   Login
                 </button>
                 )}
+                {/* Changes to the customer's account, kept apart from Login so a slip doesn't land on them.
+                    Each one asks for confirmation before anything happens. */}
+                <div role="separator" className="my-1 border-t border-[#3A4352]" />
+                <p className="m-0 px-3 pt-1 pb-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500">Account changes (asks first)</p>
                 {canCancel && (
                   <button
                     type="button"
@@ -1773,7 +1777,7 @@ const ManageAccounts = () => {
                     <div className="text-[0.8125rem] text-gray-400">
                       {searchQuery || filterType !== 'all' || statusCardFilter !== 'all' || startDate || endDate || spApiFilter !== 'all' || adsFilter !== 'all'
                         ? `${pagination.totalCount} match filters`
-                        : `Showing all ${pagination.totalCount} users`}
+                        : `Showing all ${pagination.totalCount} users (agencies and their clients are under Agency)`}
                     </div>
                   )}
                 </div>
@@ -1889,7 +1893,7 @@ const ManageAccounts = () => {
                         <th className="text-center">SpAPI</th>
                         <th className="text-center">Ads</th>
                         <th className="text-center">Card</th>
-                        <th className="text-center whitespace-nowrap">Last active</th>
+                        <th className="text-center whitespace-nowrap" title="When the seller last used the app. Admin Login sessions are not counted.">Last active (seller)</th>
                         <th className="text-center whitespace-nowrap">Joining Date</th>
                         <th className="text-center whitespace-nowrap">Renewal Date</th>
                         <th className="text-center">Actions</th>
