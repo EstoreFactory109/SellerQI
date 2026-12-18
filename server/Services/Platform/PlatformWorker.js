@@ -79,7 +79,7 @@ const startPlatformWorker = async (options = {}) => {
     // Shared report files (central fetch) are deleted after SharedReports.KEEP_DAYS, checked at most once an hour.
     let lastPurge = 0;
     const purgeSharedReports = () => {
-        if (Date.now() - lastPurge < 3600 * 1000 || !require('./SharedReports.js').enabledFor('orders')) return;
+        if (Date.now() - lastPurge < 3600 * 1000 || !require('./SharedReports.js').anyEnabled()) return;
         lastPurge = Date.now();
         require('./SharedReports.js').purgeExpired()
             .then((n) => n && logger.info(`[Platform] deleted ${n} shared report files older than the keep time`))

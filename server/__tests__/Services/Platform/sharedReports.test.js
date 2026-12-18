@@ -113,6 +113,41 @@ describe('shared reports (central fetch)', () => {
         assert.equal(denied.statusCode, 401);
     });
 
+    it('sends listings only to BidBison and fees only to Refunzo, each switched on by itself', async () => {
+        const uid = userId();
+        await AppAccount.create({ userId: uid, app: 'refunzo', status: 'ready' });
+        await AppAccount.create({ userId: uid, app: 'bidbison', status: 'ready' });
+        const snap = { from: '2026-12-18T05:00:00.000Z', to: '2026-12-18T05:00:00.000Z', text: undefined, rows: undefined };
+        // Switched on for orders only: listings and fees are not shared.
+        assert.equal(await SharedReports.keep(report(uid, { ...snap, type: 'listings', buffer: Buffer.from('sku\tasin1\nA\tB0\n') })), null);
+        process.env.ESF_SHARE_REPORTS = 'orders, listings,fees';
+        const listingsId = await SharedReports.keep(report(uid, { ...snap, type: 'listings', buffer: Buffer.from('sku\tasin1\nA\tB0\nC\tB1\n') }));
+        const feesId = await SharedReports.keep(report(uid, { ...snap, type: 'fees', buffer: zlib.gzipSync(Buffer.from('sku\tasin\nA\tB0\n')) }));
+        const rows = await IntegrationOutbox.find({}).sort({ _id: 1 }).lean();
+        assert.deepEqual(rows.map((r) => [r.app, r.data.documentId]), [['bidbison', listingsId], ['refunzo', feesId]]);
+        // Rows are counted from the file when not given; a gzipped file is kept as its plain bytes.
+        assert.equal((await SharedReports.find(listingsId)).metadata.rows, 2);
+        const res = fakeRes();
+        const msg = await SharedReports.messageFor('refunzo', feesId, 'sf-1');
+        await downloadSharedReport({ params: { id: feesId }, headers: { authorization: `Bearer ${msg.token}` } }, res);
+        await res.done;
+        assert.equal(zlib.gunzipSync(res.bytes()).toString('utf8'), 'sku\tasin\nA\tB0\n');
+    });
+
+    it('keeps a file in another encoding byte for byte, and never shares a header-only file', async () => {
+        const uid = userId();
+        await AppAccount.create({ userId: uid, app: 'bidbison', status: 'ready' });
+        process.env.ESF_SHARE_REPORTS = 'listings';
+        const latin1 = Buffer.from('sku\titem-name\nA\tH\xe4ndler\n', 'latin1');
+        const id = await SharedReports.keep(report(uid, { type: 'listings', text: undefined, rows: undefined, buffer: latin1 }));
+        const msg = await SharedReports.messageFor('bidbison', id, 'sf-1');
+        const res = fakeRes();
+        await downloadSharedReport({ params: { id }, headers: { authorization: `Bearer ${msg.token}` } }, res);
+        await res.done;
+        assert.deepEqual(zlib.gunzipSync(res.bytes()), latin1);
+        assert.equal(await SharedReports.keep(report(uid, { type: 'listings', text: undefined, rows: undefined, buffer: Buffer.from('sku\titem-name\n') })), null);
+    });
+
     it('builds the outbox message for the reader, and none once the file is gone', async () => {
         const uid = userId();
         await AppAccount.create({ userId: uid, app: 'bidbison', status: 'ready' });

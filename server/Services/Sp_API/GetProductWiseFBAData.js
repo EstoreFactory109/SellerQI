@@ -50,6 +50,13 @@ const parseFeeRows = async (buffer) => {
     });
 };
 
+/** Central fetch: hand Amazon's own fees file to Refunzo (only when switched on; never throws). */
+const share = (userId, country, region, marketplaceIds, body, buffer, rows) => require('../Platform/SharedReports.js').keep({
+    userId, type: 'fees', country, region,
+    marketplaceId: Array.isArray(marketplaceIds) ? marketplaceIds[0] : marketplaceIds,
+    from: body.dataStartTime, to: body.dataEndTime, buffer, rows,
+});
+
 const save = async (userId, country, region, rows) => {
     if (rows.length === 0) {
         logger.info(`[${REPORT_TYPE}] report contains no rows`, { userId, country, region });
@@ -74,7 +81,8 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
         return { success: false, message: "Credentials are missing" };
     }
 
-    const result = await runSpApiReportInline({ accessToken, baseuri, body: requestBody(marketplaceIds), retries: 1 });
+    const body = requestBody(marketplaceIds);
+    const result = await runSpApiReportInline({ accessToken, baseuri, body, retries: 1 });
     if (result.status === 'FAILED') {
         logger.error(`${REPORT_TYPE} failed: ${result.note}`, { userId, country, region });
         return { success: false, message: result.note };
@@ -82,6 +90,7 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
 
     try {
         const rows = result.status === 'NO_DATA' ? [] : await parseFeeRows(result.buffer);
+        if (rows.length > 0) await share(userId, country, region, marketplaceIds, body, result.buffer, rows.length);
         return await save(userId, country, region, rows);
     } catch (error) {
         logger.error(`${REPORT_TYPE} could not be parsed or stored: ${error.message}`, { userId, country, region });
@@ -106,6 +115,7 @@ getReport.spApiAsync = {
                 if (!handle?.reportDocumentId) return { empty: true };
                 const buffer = await downloadSpApiDocument(accessToken, handle.reportDocumentId, baseuri);
                 const rows = await parseFeeRows(buffer);
+                if (rows.length > 0) await share(userId, country, region, marketplaceIds, body, buffer, rows.length);
                 await save(userId, country, region, rows);
                 return { empty: rows.length === 0 };
             },

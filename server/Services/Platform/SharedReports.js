@@ -8,7 +8,10 @@
  *   account in (data-only or not) gets the outbox message `data.document` naming it.
  * - The message carries a token signed with eStore Factory's key (audience `shared-report:<app>`, subject = the file id),
  *   so the reader downloads GET <ESF_BASE_URL>/internal/v1/data/documents/<id> with no login of its own.
- * - Which report types are shared: ESF_SHARE_REPORTS (comma-separated, e.g. `orders`). Unset = nothing is shared.
+ * - Which report types are shared: ESF_SHARE_REPORTS (comma-separated: `orders`, `listings`, `fees`). Unset = nothing
+ *   is shared. Each type goes only to the apps that read it (READERS_BY_TYPE): orders to both, listings
+ *   (GET_MERCHANT_LISTINGS_ALL_DATA) to BidBison, fees (GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA) to Refunzo.
+ * - The file is kept byte for byte as Amazon sent it (only gzipped), so a report in another encoding stays readable.
  * - A report with no rows is never shared: a transiently empty report must not make a reader delete its rows.
  */
 const zlib = require('zlib');
@@ -21,25 +24,44 @@ const { estorefactory } = require('../../config/estorefactory.js');
 const { signingKeys } = require('./signingKeys.js');
 
 const gzip = promisify(zlib.gzip);
+const gunzip = promisify(zlib.gunzip);
 const BUCKET = 'sharedReports';
 const KEEP_DAYS = 3;
 const TOKEN_TTL_SEC = KEEP_DAYS * 24 * 3600;
 const READERS = ['bidbison', 'refunzo'];
-const TYPES = new Set(['orders']);
+const READERS_BY_TYPE = { orders: ['bidbison', 'refunzo'], listings: ['bidbison'], fees: ['refunzo'] };
+const TYPES = new Set(Object.keys(READERS_BY_TYPE));
 
 const sharedTypes = () => new Set(String(process.env.ESF_SHARE_REPORTS || '')
     .split(',').map((t) => t.trim().toLowerCase()).filter((t) => TYPES.has(t)));
 
 const enabledFor = (type) => sharedTypes().has(type);
+const anyEnabled = () => sharedTypes().size > 0;
+
+const isGzip = (b) => Buffer.isBuffer(b) && b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
+
+/** Amazon's bytes, decompressed when Amazon sent them gzipped. */
+async function rawBytes(r) {
+    if (Buffer.isBuffer(r.buffer)) return isGzip(r.buffer) ? gunzip(r.buffer) : r.buffer;
+    if (r.buffer instanceof ArrayBuffer) return rawBytes({ buffer: Buffer.from(r.buffer) });
+    return Buffer.from(String(r.text || ''), 'utf8');
+}
+
+/** Lines after the header line that hold something. */
+const countRows = (bytes) => {
+    let rows = -1;
+    for (const line of bytes.toString('latin1').split('\n')) if (line.trim()) rows++;
+    return Math.max(rows, 0);
+};
 
 const bucket = () => new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: BUCKET });
 
 const audienceFor = (app) => `shared-report:${app}`;
 
 /** The apps that should receive this person's reports: an account there (data-only included) and an internal API set. */
-async function readersOf(userId) {
+async function readersOf(userId, type) {
     const out = [];
-    for (const app of READERS) {
+    for (const app of READERS_BY_TYPE[type] || []) {
         if (!estorefactory().apps[app]?.internalUrl) continue;
         const status = await AppAccounts.status(userId, app).catch(() => 'none');
         if (status === 'ready' || status === 'pending') out.push(app);
@@ -49,16 +71,22 @@ async function readersOf(userId) {
 
 /**
  * Keeps one downloaded report and tells the readers. Never throws: sharing must not break SellerQI's own fetch.
- * @param {{userId:string, type:string, country:string, region:string, marketplaceId:string, from:string, to:string, text:string, rows:number}} r
- *   from/to: the exact times SellerQI asked Amazon for (ISO 8601).
+ * @param {{userId:string, type:string, country:string, region:string, marketplaceId:string, from:string, to:string, text?:string, buffer?:Buffer, rows?:number}} r
+ *   from/to: the exact times SellerQI asked Amazon for (ISO 8601); a snapshot report gives the time it was asked for twice.
+ *   text or buffer: the report (buffer = Amazon's bytes, gzipped or not). rows: counted from the file when not given.
  * @returns {Promise<string|null>} the file id, or null when nothing was shared
  */
 async function keep(r) {
     try {
-        if (!r || !enabledFor(r.type) || !r.userId || !(r.rows > 0) || !r.text) return null;
-        const readers = await readersOf(r.userId);
+        if (!r || !enabledFor(r.type) || !r.userId || !(r.text || r.buffer)) return null;
+        if (r.rows !== undefined && !(r.rows > 0)) return null;
+        const readers = await readersOf(r.userId, r.type);
         if (readers.length === 0) return null;
-        const body = await gzip(Buffer.from(r.text, 'utf8'));
+        const bytes = await rawBytes(r);
+        const rows = r.rows !== undefined ? r.rows : countRows(bytes);
+        if (!(rows > 0)) return null;
+        r = { ...r, rows };
+        const body = await gzip(bytes);
         const metadata = {
             userId: String(r.userId), type: r.type, country: r.country, region: r.region,
             marketplaceId: r.marketplaceId, from: r.from, to: r.to, rows: r.rows, readers,
@@ -125,4 +153,4 @@ async function purgeExpired(now = new Date()) {
     return old.length;
 }
 
-module.exports = { keep, find, messageFor, readerFor, openDownload, purgeExpired, enabledFor, KEEP_DAYS, audienceFor };
+module.exports = { keep, find, messageFor, readerFor, openDownload, purgeExpired, enabledFor, anyEnabled, countRows, KEEP_DAYS, audienceFor, READERS_BY_TYPE };
