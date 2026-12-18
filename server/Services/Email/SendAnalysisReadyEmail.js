@@ -22,7 +22,7 @@ const sendAnalysisReadyEmail = async (email, firstName, dashboardUrl, userId = n
         receiverEmail: email,
         receiverId: userId,
         status: 'PENDING',
-        subject: "Your eStore Factory Account is Ready! 🎉",
+        subject: "Your eStore Factory Account is Ready",
         emailContent: 'Your eStore Factory account analysis is complete and your dashboard is ready.',
         emailProvider: 'AWS_SES'
     });
@@ -65,7 +65,7 @@ const sendAnalysisReadyEmail = async (email, firstName, dashboardUrl, userId = n
             },
         });
 
-        const subject = "Your eStore Factory Account is Ready! 🎉";
+        const subject = "Your eStore Factory Account is Ready";
         const text = `
             Dear ${firstName},
 
@@ -80,9 +80,9 @@ const sendAnalysisReadyEmail = async (email, firstName, dashboardUrl, userId = n
             Access your dashboard: ${dashboardUrl}
 
             Need help? Contact us:
-            📧 Email: support@estorefactory.com
-            📞 Phone: +1 818 350 5203
-            💬 Live Chat: Available Mon-Fri, 9 AM - 6 PM EST
+            Email: support@estorefactory.com
+            Phone: +1 818 350 5203
+            Live chat: Available Mon-Fri, 9 AM - 6 PM EST
 
             Best regards,  
             The eStore Factory team
