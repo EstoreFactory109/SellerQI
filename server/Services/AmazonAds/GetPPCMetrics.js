@@ -1641,6 +1641,12 @@ module.exports = {
     // buildDailyMetricsDocuments fills in, and that is only provable by driving these directly.
     buildDailyMetricsDocuments,
     mergeDailyMetricsDoc,
+    // Central fetch step 3: Platform/OwnerAds.js builds the same daily documents from Bid Bison's stored rows.
+    processReportData,
+    emptyBreakdown,
+    emptySummaries,
+    CAMPAIGN_TYPE_MAP,
+    ALL_CAMPAIGN_TYPE_KEYS,
     upsertDailyMetricsDocs,
     summariseBreakdown,
     // The canonical revocation matcher — deliberately ONE definition. Its precision is the whole
