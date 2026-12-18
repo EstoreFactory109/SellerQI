@@ -8,6 +8,9 @@
  * the catch-up re-fetches [window start .. marketplace yesterday], finance and the orders report, and rewrites those
  * days with the same calculation as today, so already-stored days come back the same.
  *
+ * Resumable: holes of GAP_DAYS+ days inside the window (a top-up that stopped half way) are found too, and the catch-up
+ * starts again from the first one.
+ *
  * Paced: jobs are queued with a delay so about --per-hour accounts (default 20) start each hour, at the catch-up
  * priority (below the daily pipeline). Skips accounts with no Seller Central token, accounts whose last finance
  * attempt was refused by Amazon (they must reconnect first), inactive accounts, and accounts with no finance at all
@@ -54,17 +57,38 @@ function parseArgs(argv) {
 /** The first day of a window of `days` days ending on `yesterday` (both included). */
 const windowStart = (yesterday, days) => addDays(yesterday, -(days - 1));
 
+/** A run of at least this many days with no stored finance inside the window is taken as a hole (a stopped top-up), not quiet days. */
+const GAP_DAYS = 14;
+
+/**
+ * Pure: the first day of the longest-ago hole in the stored days of the window, or null. storedDays: the window's stored days,
+ * sorted. A hole is the run before the oldest stored day, or a run of GAP_DAYS+ days between two stored days (a top-up that
+ * stopped half way leaves one; re-running this script then fetches again from there, so it resumes).
+ */
+function firstHole(storedDays, start) {
+    if (!storedDays.length) return null;
+    if (storedDays[0] > start) return start;
+    for (let i = 1; i < storedDays.length; i++) {
+        const gap = Math.round((Date.parse(storedDays[i]) - Date.parse(storedDays[i - 1])) / 86400000) - 1;
+        if (gap >= GAP_DAYS) return addDays(storedDays[i - 1], 1);
+    }
+    return null;
+}
+
 /**
  * Pure: what to do for one account + marketplace.
- * oldest = oldest stored finance day (null = none), yesterday = marketplace yesterday.
+ * oldest = oldest stored finance day (null = none), yesterday = marketplace yesterday, storedDays = the stored days inside the
+ * window (sorted; when given, holes inside the window are found too).
  */
-function planAccount({ oldest, yesterday, days, authDenied }) {
+function planAccount({ oldest, yesterday, days, authDenied, storedDays = null }) {
     if (!yesterday) return { action: 'skip', reason: 'unknown_marketplace' };
     if (!oldest) return { action: 'skip', reason: 'no_history' };
     const start = windowStart(yesterday, days);
-    if (oldest <= start) return { action: 'skip', reason: 'already_full' };
+    const from = storedDays ? firstHole(storedDays, start) : (oldest > start ? start : null);
+    if (!from) return { action: 'skip', reason: 'already_full' };
     if (authDenied) return { action: 'skip', reason: 'auth_denied' };
-    return { action: 'queue', start, missingDays: Math.round((Date.parse(oldest) - Date.parse(start)) / 86400000) };
+    const to = oldest > start ? oldest : storedDays.find((d) => d > from) || yesterday;
+    return { action: 'queue', start: from, missingDays: Math.round((Date.parse(to) - Date.parse(from)) / 86400000) };
 }
 
 const jobIdOf = (userId, country, region, start, end) => `history-extend-${userId}-${country}-${region}-${start}_${end}`;
@@ -99,11 +123,14 @@ async function extendHistory(options, deps) {
             try {
                 const first = await deps.DailySkuFinance.findOne({ User: seller.User, country, region }, { date: 1, _id: 0 }).sort({ date: 1 }).lean();
                 const yesterday = deps.yesterdayOf(country);
+                const storedDays = first && yesterday && deps.DailySkuFinance.distinct
+                    ? (await deps.DailySkuFinance.distinct('date', { User: seller.User, country, region, date: { $gte: windowStart(yesterday, days), $lte: yesterday } })).sort()
+                    : null;
                 let authDenied = false;
-                if (first && yesterday && first.date > windowStart(yesterday, days)) {
+                if (first && yesterday && firstHole(storedDays || [first.date], windowStart(yesterday, days))) {
                     try { authDenied = await deps.isAuthDenied(seller.User, country, region); } catch (_) { authDenied = false; }
                 }
-                const plan = planAccount({ oldest: first ? first.date : null, yesterday, days, authDenied });
+                const plan = planAccount({ oldest: first ? first.date : null, yesterday, days, authDenied, storedDays });
                 if (plan.action === 'skip') { skip(plan.reason); continue; }
 
                 const jobId = jobIdOf(uid, country, region, plan.start, yesterday);
@@ -195,4 +222,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { extendHistory, planAccount, parseArgs, windowStart, delayFor, jobIdOf };
+module.exports = { extendHistory, planAccount, firstHole, GAP_DAYS, parseArgs, windowStart, delayFor, jobIdOf };

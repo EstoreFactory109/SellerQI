@@ -101,3 +101,24 @@ describe('extendHistory run', () => {
         expect(report.skipped.over_limit).toBeGreaterThan(0);
     });
 });
+
+describe('resumable top-up: holes inside the window', () => {
+    const { firstHole } = require('../../scripts/migrations/extendHistory.js');
+    const days = (from, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(`${from}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10));
+
+    it('finds the run before the oldest day and a 14+ day hole a stopped run left, not a few quiet days', () => {
+        expect(firstHole(days('2026-01-10', 5), '2026-01-01')).toBe('2026-01-01');
+        const stopped = [...days('2026-01-01', 30), ...days('2026-03-01', 30)];
+        expect(firstHole(stopped, '2026-01-01')).toBe('2026-01-31');
+        const quiet = [...days('2026-01-01', 30), ...days('2026-02-10', 30)];
+        expect(firstHole(quiet, '2026-01-01')).toBeNull();
+    });
+
+    it('queues from the hole when the oldest day already reaches the window start', () => {
+        const stored = [...days('2025-12-18', 31), ...days('2026-06-01', 200)];
+        const plan = planAccount({ oldest: stored[0], yesterday: '2026-12-17', days: 365, authDenied: false, storedDays: stored });
+        expect(plan).toMatchObject({ action: 'queue', start: '2026-01-18' });
+        const full = planAccount({ oldest: '2025-12-18', yesterday: '2026-12-17', days: 365, authDenied: false, storedDays: days('2025-12-18', 365) });
+        expect(full.action).toBe('skip');
+    });
+});

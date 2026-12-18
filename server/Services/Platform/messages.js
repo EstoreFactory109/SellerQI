@@ -136,6 +136,13 @@ const buildMessages = (deps) => {
             return { path: '/billing-state', scope: 'billing:write', body: { sfUserId: user.sfUserId, seq: Number(row.seq), ...state } };
         },
     },
+    // The person was deleted in SellerQI: the app stops fetching for them (it closes only a data-only account, never a
+    // customer's own). Sent after the purge, so it carries the person in its data instead of a user id (DataOnlyAccounts.closeFor).
+    'account.close': {
+        build: async (row) => (row.data && row.data.sfUserId
+            ? { path: '/accounts/close', scope: 'accounts:write', body: { sfUserId: String(row.data.sfUserId) } }
+            : null),
+    },
     // Proves the whole path (outbox -> queue -> signed call -> app) works. The app answers 2xx on POST <internal>/ping.
     'system.ping': {
         build: async (row) => ({ path: '/ping', scope: 'system:ping', body: { message: String(row.data?.message || 'ping') } }),

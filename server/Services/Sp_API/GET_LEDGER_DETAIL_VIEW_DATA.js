@@ -182,7 +182,7 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
         // Central fetch: Refunzo owns this report; read the one it already fetched when ESF_SHARED_REFUNDS is shared.
         const shared = await AppReports.sharedDocument(userId, country, region, 'ledger_detail');
         if (shared) {
-            const done = await AppReports.useShared(shared, (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region));
+            const done = await AppReports.useShared(shared, (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region, { shared: true }));
             if (done) return done;
         }
 
@@ -264,8 +264,10 @@ async function _readLedgerDetailRows(accessToken, reportDocumentId, baseuri) {
         return mappedData;
 }
 
-async function _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region) {
-        const mappedData = await _readLedgerDetailRows(accessToken, reportDocumentId, baseuri);
+async function _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region, options = {}) {
+        let mappedData = await _readLedgerDetailRows(accessToken, reportDocumentId, baseuri);
+        // A report Refunzo fetched covers 12 months: keep SellerQI's own window.
+        if (options.shared) mappedData = AppReports.keepWindow(mappedData);
         try {
             // One document per row instead of the whole report in one — see
             // Services/Finance/LedgerDetailViewService.js. The embedded-array write reached
@@ -383,7 +385,7 @@ getReport.spApiAsync = {
         finalize: async (handle) => {
             if (handle.sharedId) {
                 const done = await AppReports.useSharedById(handle.sharedId, handle.reportDocumentId,
-                    (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region));
+                    (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region, { shared: true }));
                 // Refunzo's document could not be read with SellerQI's token: ask Amazon now, as before
                 if (!done) await getReport(accessToken, marketplaceIds, userId, baseuri, country, region);
                 return { empty: false };

@@ -89,18 +89,24 @@ const defaults = {
     queue: () => require('../BackgroundJobs/queue.js').getQueue(),
     prepare: (userId, region, country) => require('../schedule/ScheduledIntegration.js')._prepareForBatchPhase(userId, region, country, {}),
     tokenManager: () => require('../../utils/TokenManager.js'),
+    clearCache: (userId, country, region) => require('../../middlewares/redisCache.js').clearAnalyseCache(userId, country, region),
     now: () => Date.now(),
 };
 
-/** Queues the one-shot retry job for an account and marketplace, unless one is already waiting. */
+/**
+ * Queues the one-shot retry job for an account and marketplace, unless one is already waiting. A retry that is RUNNING has
+ * already read the steps it re-runs, so steps remembered now (refused again by that retry, or refused elsewhere meanwhile)
+ * get a job of their own, run after it.
+ */
 async function queueRetry(userId, country, region, deps) {
     const queue = deps.queue();
-    const jobId = jobIdOf(userId, country, region);
+    let jobId = jobIdOf(userId, country, region);
     const existing = await queue.getJob(jobId);
     if (existing) {
         const state = await existing.getState();
-        if (['waiting', 'delayed', 'active', 'prioritized', 'waiting-children'].includes(state)) return false;
-        await existing.remove().catch(() => undefined);
+        if (['waiting', 'delayed', 'prioritized', 'waiting-children'].includes(state)) return false;
+        if (state === 'active') jobId = `${jobId}-${deps.now()}`;
+        else await existing.remove().catch(() => undefined);
     }
     await queue.add('process-user-data', {
         userId: String(userId), country, region, phase: PHASE, parentJobId: jobId,
@@ -143,15 +149,23 @@ async function note(userId, country, region, failed, options = {}) {
 async function run(userId, region, country, options = {}) {
     const deps = { ...defaults, ...options.deps };
     const summary = { retried: [], succeeded: [], refusedAgain: [], gaveUp: [], failed: [] };
-    const doc = await deps.store.findOneAndUpdate(
-        { User: userId, country, region },
-        { $set: { steps: {} } },
-        { new: false }
-    ).lean();
+    const doc = await deps.store.findOne({ User: userId, country, region }).lean();
     const steps = Object.entries((doc?.steps instanceof Map ? Object.fromEntries(doc.steps) : doc?.steps) || {}).filter(([name]) => STEPS[name]);
     if (!steps.length) return summary;
 
-    const ctx = { ...(await deps.prepare(userId, region, country)), userId, Region: region, Country: country };
+    // The steps stay remembered until the tokens are ready: a setup that fails counts as one more try, not as losing them.
+    let ctx;
+    try {
+        ctx = { ...(await deps.prepare(userId, region, country)), userId, Region: region, Country: country };
+    } catch (error) {
+        const keep = steps.filter(([, tries]) => tries < MAX_ATTEMPTS);
+        await deps.store.updateOne({ User: userId, country, region }, { $set: { steps: Object.fromEntries(keep.map(([n, t]) => [n, t + 1])) } }).catch(() => undefined);
+        if (keep.length) await queueRetry(userId, country, region, deps).catch(() => undefined);
+        summary.failed.push(...steps.map(([name]) => ({ name, error: `setup failed: ${error.message}` })));
+        logger.warn(`[RefusedSteps] retry setup failed for ${userId} ${country}-${region} (${error.message}): ${keep.length ? 'trying again in 30 minutes' : 'given up'}`);
+        return summary;
+    }
+    await deps.store.updateOne({ User: userId, country, region }, { $unset: Object.fromEntries(steps.map(([name]) => [`steps.${name}`, ''])) });
     const tm = deps.tokenManager();
     const again = [];
     for (const [name, tries] of steps) {
@@ -177,6 +191,10 @@ async function run(userId, region, country, options = {}) {
     // remembered again with their own try count (all equal in practice: they were refused together)
     for (const tries of [...new Set(again.map((a) => a.tries))]) {
         await note(userId, country, region, again.filter((a) => a.tries === tries), { tries, deps: options.deps });
+    }
+    // The pages cache their answers for up to an hour: show what the retry fetched on the next visit.
+    if (summary.succeeded.length) {
+        try { await deps.clearCache(userId, country, region); } catch (error) { logger.warn(`[RefusedSteps] could not clear cached pages: ${error.message}`); }
     }
     logger.info(`[RefusedSteps] retry for ${userId} ${country}-${region}: ${summary.succeeded.length} fetched, ${summary.refusedAgain.length} refused again, ${summary.gaveUp.length} given up, ${summary.failed.length} failed`);
     return summary;

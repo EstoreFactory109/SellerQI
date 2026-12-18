@@ -268,7 +268,7 @@ async function checkReportStatus(reportId, accessToken, profileId, region, token
 
 // Download and parse report data
 async function downloadReportData(location, accessToken, profileId, tokenRefreshCallback = null) {
-    if (SharedAds.isShared(location)) return SharedAds.takeRows(location);
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location, accessToken);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 

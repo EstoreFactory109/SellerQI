@@ -58,17 +58,30 @@ async function askBidBison({ userId, profileId, adProduct, reportTypeId, from, t
 const dayOf = (v) => String(v ?? '').slice(0, 10);
 
 /**
- * Rows of SellerQI's report built from BidBison's reports: rows dated inside [from, to], only SellerQI's columns.
+ * A day's Ads numbers keep changing for a few hours after it ends in the profile's own time zone (down to UTC-12), plus Bid
+ * Bison's 3 settle hours: a report asked for before day + 1, 15:00 UTC may hold a partial day. Bid Bison leaves those out
+ * too; this is the same rule on this side.
+ */
+const SETTLED_AFTER_MS = (24 + 12 + 3) * 3_600_000;
+const settledAt = (day) => Date.parse(`${day}T00:00:00Z`) + SETTLED_AFTER_MS;
+
+/**
+ * Rows of SellerQI's report built from BidBison's reports: only SellerQI's columns, only rows dated inside [from, to] and, when
+ * BidBison names them (`daysPerReport[i]`), only the days that report was picked for: a multi-day report can also hold days
+ * another report was picked for, which would otherwise be counted twice.
  * null when a report cannot be read or a row lacks a column SellerQI asks for (the caller then asks Amazon itself).
  */
-function projectRows(reportsRows, columns, from, to) {
+function projectRows(reportsRows, columns, from, to, daysPerReport = []) {
     const out = [];
-    for (const rows of reportsRows) {
+    for (let i = 0; i < reportsRows.length; i++) {
+        const rows = reportsRows[i];
         if (!Array.isArray(rows)) return null;
+        const only = Array.isArray(daysPerReport[i]) ? new Set(daysPerReport[i]) : null;
         for (const row of rows) {
             if (!row || typeof row !== 'object') return null;
             const day = dayOf(row.date);
             if (!day || day < from || day > to) continue;
+            if (only && !only.has(day)) continue;
             const picked = {};
             for (const column of columns) {
                 if (!Object.prototype.hasOwnProperty.call(row, column)) return null;
@@ -78,6 +91,15 @@ function projectRows(reportsRows, columns, from, to) {
         }
     }
     return out;
+}
+
+/** The rows of a downloaded report, whatever shape it came in (a bare array, or { data | reportData | rows }). */
+function rowsOf(content) {
+    if (Array.isArray(content)) return content;
+    if (content && typeof content === 'object') {
+        for (const k of ['data', 'reportData', 'rows']) if (Array.isArray(content[k])) return content[k];
+    }
+    return null;
 }
 
 /**
@@ -92,20 +114,28 @@ async function sharedRows({ userId, profileId, adProduct, reportTypeId, columns,
         return null;
     }
     const all = [];
+    const daysPerReport = [];
     for (const report of answer.reports) {
+        const days = Array.isArray(report.days) ? report.days : null;
+        const requestedAt = Number(report.requestedAt) * 1000;
+        if (days && requestedAt && days.some((day) => requestedAt < settledAt(day))) {
+            logger.info(`[SharedAds] ${reportTypeId}: BidBison's report ${report.reportId} was asked for before its day settled, asking Amazon`);
+            return null;
+        }
         try {
             const status = await reader.status(report.reportId);
             if (!status || !status.ready || !status.handle?.location) {
                 logger.info(`[SharedAds] ${reportTypeId}: BidBison's report ${report.reportId} cannot be read now, asking Amazon`);
                 return null;
             }
-            all.push(await reader.download(status.handle.location));
+            all.push(rowsOf(await reader.download(status.handle.location)));
+            daysPerReport.push(days);
         } catch (error) {
             logger.info(`[SharedAds] ${reportTypeId}: reading BidBison's report failed (${error.response?.status || error.message}), asking Amazon`);
             return null;
         }
     }
-    const rows = projectRows(all, columns, from, to);
+    const rows = projectRows(all, columns, from, to, daysPerReport);
     if (!rows) logger.info(`[SharedAds] ${reportTypeId}: BidBison's report lacks a column SellerQI needs, asking Amazon`);
     return rows;
 }
@@ -144,7 +174,7 @@ async function compareWithShared(args, ownRows, reader, deps = {}) {
     try {
         const theirs = await sharedRows(args, reader, deps);
         if (!theirs) return null;
-        const own = projectRows([ownRows || []], args.columns, args.from, args.to) || [];
+        const own = projectRows([rowsOf(ownRows) || []], args.columns, args.from, args.to) || [];
         const result = compareRows(own, theirs, args.columns);
         logger.info(`[SharedAds] compare ${result.same ? 'same' : 'DIFFERENT'} ${args.reportTypeId} user ${args.userId} ${args.from}..${args.to}: ` +
             `${result.both} rows in both, ${result.onlyTheirs} only in BidBison's, ${result.onlyOurs} only in SellerQI's`);
@@ -157,24 +187,51 @@ async function compareWithShared(args, ownRows, reader, deps = {}) {
 
 // ---------------------------------------------------------------- one helper for every daily Ads report
 
-// Rows read from BidBison's reports, kept in this process until the report is processed (at most an hour). A report id that
-// starts with SHARED_PREFIX is one of these: status checks answer ready and downloads return the kept rows.
+// A shared report id starts with SHARED_PREFIX and names the request itself (person, profile, region, report, columns, days),
+// never rows held only here: a job finished by another worker, or after a restart, reads BidBison's reports again with the
+// token it has. Rows read at submit are kept here for an hour only to save that second download.
 const SHARED_PREFIX = 'shared-ads:';
 const CACHE_MS = 3_600_000;
 const cache = new Map();
 const isShared = (id) => typeof id === 'string' && id.startsWith(SHARED_PREFIX);
-function keepRows(rows) {
+
+function sharedIdFor(args) {
+    const named = { u: String(args.userId), p: String(args.profileId), r: args.region, a: args.adProduct, t: args.reportTypeId, c: args.columns, f: args.from, to: args.to };
+    const nonce = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    return `${SHARED_PREFIX}${Buffer.from(JSON.stringify(named)).toString('base64url')}.${nonce}`;
+}
+
+/** The request a shared id names, or null. */
+function requestOf(id) {
+    if (!isShared(id)) return null;
+    try {
+        const n = JSON.parse(Buffer.from(id.slice(SHARED_PREFIX.length).split('.')[0], 'base64url').toString('utf8'));
+        if (!n || !n.u || !n.p || !n.t || !Array.isArray(n.c) || !n.f || !n.to) return null;
+        return { userId: n.u, profileId: n.p, region: n.r, adProduct: n.a, reportTypeId: n.t, columns: n.c, from: n.f, to: n.to };
+    } catch {
+        return null;
+    }
+}
+
+function keepRows(id, rows) {
     const now = Date.now();
     for (const [k, v] of cache) if (v.at < now - CACHE_MS) cache.delete(k);
-    const id = `${SHARED_PREFIX}${now.toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     cache.set(id, { rows, at: now });
     return id;
 }
-/** The kept rows of a shared id, or throws (the process restarted: the next run asks again). */
-function takeRows(id) {
+
+/**
+ * The rows of a shared id: kept here, else read from BidBison's reports again with this token. Throws only when they
+ * cannot be read now (the job fails like an Amazon download that failed; the next run asks again).
+ */
+async function takeRows(id, accessToken, deps = {}) {
     const hit = cache.get(id);
-    if (!hit) throw new Error("BidBison's Ads report is no longer held here; the next run reads it again");
-    return hit.rows;
+    if (hit) { cache.delete(id); return hit.rows; }
+    const request = requestOf(id);
+    if (!request) throw new Error('Not a readable shared Ads report id');
+    const rows = await sharedRows(request, deps.reader || amazonReader(accessToken, request.profileId, request.region), deps);
+    if (!rows) throw new Error("BidBison's Ads report could not be read again; the next run asks again");
+    return rows;
 }
 
 /** Reads any Ads v3 report by id with SellerQI's own token (both apps use the same Ads app). */
@@ -210,7 +267,7 @@ async function preload(args, deps = {}) {
     const rows = await sharedRows(args, deps.reader || amazonReader(args.accessToken, args.profileId, args.region), deps);
     if (!rows) return null;
     logger.info(`[SharedAds] ${args.reportTypeId}: used BidBison's reports for ${args.from}..${args.to}`);
-    return keepRows(rows);
+    return keepRows(sharedIdFor(args), rows);
 }
 
 /** compare mode: SellerQI's own downloaded rows against BidBison's. Never throws. */
@@ -232,7 +289,7 @@ function wrapSpec(spec, args, deps = {}) {
             if (mode() === 'compare' && handle?.location && !isShared(handle.location)) {
                 try {
                     const own = await (deps.reader || amazonReader(args.accessToken, args.profileId, args.region)).download(handle.location);
-                    await compareOwn(args, Array.isArray(own) ? own : [], deps);
+                    await compareOwn(args, rowsOf(own) || [], deps);
                 } catch (error) {
                     logger.warn(`[SharedAds] compare download failed: ${error.message}`);
                 }
@@ -244,5 +301,5 @@ function wrapSpec(spec, args, deps = {}) {
 
 module.exports = {
     mode, askBidBison, projectRows, sharedRows, compareRows, compareWithShared,
-    SHARED_PREFIX, isShared, keepRows, takeRows, amazonReader, preload, compareOwn, wrapSpec,
+    SHARED_PREFIX, isShared, sharedIdFor, requestOf, keepRows, takeRows, rowsOf, settledAt, amazonReader, preload, compareOwn, wrapSpec,
 };

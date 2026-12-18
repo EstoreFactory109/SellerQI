@@ -51,15 +51,20 @@ function throughOf(kinds, yesterday) {
 async function kindsFor(userId, country, region, deps = {}) {
     const DailySkuFinance = deps.DailySkuFinance || require('../../models/finance/DailySkuFinanceModel.js');
     const PPCMetrics = deps.PPCMetrics || require('../../models/amazon-ads/PPCMetricsModel.js');
+    const LedgerSummaryViewItem = deps.LedgerSummaryViewItem || require('../../models/finance/LedgerSummaryViewItemModel.js');
     const LedgerSummaryView = deps.LedgerSummaryView || require('../../models/finance/LedgerSummaryViewModel.js');
     const { toMarketplaceDateStr } = require('../../utils/marketplaceTimezone.js');
-    const [fin, ads, ledger] = await Promise.all([
+    // The ledger rows live in LedgerSummaryViewItem (one document per row, newest batch = newest report); the old one-document
+    // LedgerSummaryView is read only for accounts not moved to items yet.
+    const [fin, ads, item] = await Promise.all([
         DailySkuFinance.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
         PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
-        LedgerSummaryView.findOne({ User: userId, country, region }).sort({ updatedAt: -1 }).select('updatedAt').lean(),
+        LedgerSummaryViewItem.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).select('createdAt').lean(),
     ]);
+    const ledgerAt = item?.createdAt
+        || (await LedgerSummaryView.findOne({ User: userId, country, region }).sort({ updatedAt: -1 }).select('updatedAt').lean())?.updatedAt;
     // A ledger report fetched on a day covers up to the day before it.
-    const refunds = ledger?.updatedAt ? addDays(toMarketplaceDateStr(ledger.updatedAt, country), -1) : null;
+    const refunds = ledgerAt ? addDays(toMarketplaceDateStr(ledgerAt, country), -1) : null;
     return { finance: fin?.date || null, ads: ads?.metricDate || null, refunds };
 }
 
@@ -78,6 +83,36 @@ function kindsInStep(kinds, maxGapDays = 1) {
 
 /** ESF_TASKS_WAIT_FOR_DATA=true: hold a task rebuild while the seller's data kinds are not in step (kindsInStep). Off = as before. */
 const tasksWaitForData = () => String(process.env.ESF_TASKS_WAIT_FOR_DATA || '').trim().toLowerCase() === 'true';
+
+/** A hold never lasts longer than this: after it, tasks are built from what there is (the late kind is logged). */
+const MAX_TASK_HOLD_MS = 48 * 3_600_000;
+
+/**
+ * Should this task rebuild wait for the seller's data to be complete for the same days? Applies to every rebuild, the forced daily
+ * one included. Never holds an account with no tasks yet (a first fetch shows tasks at once) and never longer than MAX_TASK_HOLD_MS
+ * from the first hold (kept on PlatformDataState.tasksHeldSince, cleared once the data is in step). -> { hold, kinds, reason }
+ */
+async function holdTasks(userId, country, region, deps = {}) {
+    if (!tasksWaitForData() && !deps.force) return { hold: false, reason: 'off' };
+    const State = deps.State || require('../../models/platform/PlatformDataStateModel.js');
+    const Task = deps.Task || require('../../models/MCP/TaskModel.js');
+    const now = deps.now ? deps.now() : Date.now();
+    const kinds = await kindsFor(userId, country, region, deps);
+    const key = { userId, country, region };
+    if (kindsInStep(kinds)) {
+        await State.updateOne(key, { $set: { tasksHeldSince: null } }).catch(() => undefined);
+        return { hold: false, kinds, reason: 'in_step' };
+    }
+    if (!(await Task.exists({ userId, country, region }))) return { hold: false, kinds, reason: 'no_tasks_yet' };
+    const state = await State.findOne(key).select('tasksHeldSince').lean();
+    const since = state?.tasksHeldSince ? new Date(state.tasksHeldSince).getTime() : null;
+    if (since === null) {
+        await State.updateOne(key, { $set: { tasksHeldSince: new Date(now) } }, { upsert: true });
+        return { hold: true, kinds, reason: 'waiting' };
+    }
+    if (now - since >= MAX_TASK_HOLD_MS) return { hold: false, kinds, reason: 'waited_too_long' };
+    return { hold: true, kinds, reason: 'waiting' };
+}
 
 /** The `data.state` message body for one app. */
 function stateBody(sfUserId, row) {
@@ -131,4 +166,4 @@ async function sweep(deps = {}) {
     return { checked, sent };
 }
 
-module.exports = { WINDOW_DAYS, STALE_DAYS, enabled, windows, throughOf, kindsFor, kindsInStep, tasksWaitForData, stateBody, sweep };
+module.exports = { WINDOW_DAYS, STALE_DAYS, MAX_TASK_HOLD_MS, enabled, windows, throughOf, kindsFor, kindsInStep, tasksWaitForData, holdTasks, stateBody, sweep };

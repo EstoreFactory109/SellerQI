@@ -153,3 +153,21 @@ describe('compareRows', () => {
         assert.deepEqual(AppReports.compareRows([row], [row, row]).onlyShared, 1);
     });
 });
+
+describe('AppReports.keepWindow (a 12-month Refunzo report keeps SellerQI\'s own window)', () => {
+    global.it('drops rows dated before the window start, keeps undated rows, follows ESF_REFUNDS_WINDOW_MONTHS', () => {
+        const savedMonths = process.env.ESF_REFUNDS_WINDOW_MONTHS;
+        try {
+            delete process.env.ESF_REFUNDS_WINDOW_MONTHS;
+            const now = new Date(2026, 11, 18, 12);
+            assert.equal(AppReports.windowStartDay(now), '2026-03-18');
+            const rows = [{ 'approval-date': '2026-03-17T10:00:00Z', id: 1 }, { 'approval-date': '2026-03-18T10:00:00Z', id: 2 }, { 'approval-date': '', id: 3 }];
+            assert.deepEqual(AppReports.keepWindow(rows, now).map((r) => r.id), [2, 3]);
+            assert.deepEqual(AppReports.keepWindow([{ date: '01/05/2026', id: 4 }, { date: '12/01/2026', id: 5 }], now).map((r) => r.id), [5]);
+            process.env.ESF_REFUNDS_WINDOW_MONTHS = '12';
+            assert.deepEqual(AppReports.keepWindow(rows, now).map((r) => r.id), [1, 2, 3]);
+        } finally {
+            if (savedMonths === undefined) delete process.env.ESF_REFUNDS_WINDOW_MONTHS; else process.env.ESF_REFUNDS_WINDOW_MONTHS = savedMonths;
+        }
+    });
+});

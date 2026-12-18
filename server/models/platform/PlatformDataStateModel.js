@@ -11,6 +11,7 @@ const platformDataStateSchema = new mongoose.Schema(
         through: { type: String, default: null }, // YYYY-MM-DD, the marketplace's day
         kinds: { type: mongoose.Schema.Types.Mixed, default: null }, // { finance, ads, refunds }: each kind's own newest complete day
         sentAt: { type: Date, default: null },
+        tasksHeldSince: { type: Date, default: null }, // first task rebuild held for incomplete data (DataState.holdTasks); null = not held
     },
     { timestamps: true },
 );

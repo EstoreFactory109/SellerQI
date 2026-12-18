@@ -81,4 +81,32 @@ const peopleMissingAnAccount = async () => {
     return users.filter((u) => !full.has(u));
 };
 
-module.exports = { enabled, perHour, fetchableIn, wantFor, backfill, peopleMissingAnAccount };
+/**
+ * The person is being deleted: tell every app that holds an account for them to stop fetching. Each app closes only a
+ * data-only account and keeps a customer's own. The messages carry no user id, so the purge (which deletes the person's
+ * outbox rows) leaves them, and they name the person by sfUserId. Call BEFORE the user is removed. -> the apps told. Never throws.
+ */
+const closeFor = async (userId, deps = {}) => {
+    const d = {
+        user: (id) => require('../../models/user-auth/userModel.js').findById(id).select('sfUserId').lean(),
+        appAccounts: (id) => require('../../models/platform/AppAccountModel.js').find({ userId: id }).select('app').lean(),
+        outbox: Outbox,
+        ...deps,
+    };
+    const told = [];
+    try {
+        const user = await d.user(userId);
+        if (!user || !user.sfUserId) return told;
+        const apps = [...new Set((await d.appAccounts(userId)).map((a) => a.app))].filter((app) => AppAccounts.PUSHED_APPS.includes(app));
+        for (const app of apps) {
+            await d.outbox.add({ app, type: 'account.close', userId: null, data: { sfUserId: user.sfUserId } });
+            told.push(app);
+        }
+        if (told.length) logger.info(`[Platform] ${userId} is being deleted: told ${told.join(', ')} to stop fetching`);
+    } catch (error) {
+        logger.error(`[Platform] could not tell the apps that ${userId} is deleted: ${error.message}`);
+    }
+    return told;
+};
+
+module.exports = { enabled, perHour, fetchableIn, wantFor, backfill, peopleMissingAnAccount, closeFor };

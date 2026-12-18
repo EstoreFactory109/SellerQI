@@ -133,6 +133,28 @@ const dayOf = (v) => {
     return m[1].length === 4 ? `${m[1]}-${m[2]}-${m[3]}` : `${m[3]}-${m[1]}-${m[2]}`;
 };
 
+/** The first day SellerQI's own fetch covers (the same start its own report request uses). */
+function windowStartDay(now = new Date()) {
+    const start = new Date(now);
+    start.setMonth(start.getMonth() - windowMonths());
+    start.setHours(0, 0, 0, 0);
+    return `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Rows of a shared Refunzo report limited to SellerQI's own window: Refunzo asks 12 months, SellerQI 9 unless widened, and
+ * lost-inventory and reimbursement totals add up every stored row, so the older months would change them. Undated rows stay.
+ */
+function keepWindow(rows, now = new Date()) {
+    if (!Array.isArray(rows) || !rows.length) return rows;
+    const key = dateKeyOf(rows);
+    if (!key) return rows;
+    const first = windowStartDay(now);
+    const kept = rows.filter((row) => { const day = dayOf(row[key]); return !day || day >= first; });
+    if (kept.length !== rows.length) logger.info(`[AppReports] left out ${rows.length - kept.length} rows dated before ${first} (SellerQI's ${windowMonths()}-month window)`);
+    return kept;
+}
+
 /**
  * Compares SellerQI's own rows with the shared document's rows, whole rows, counted both ways. Only the days both files cover
  * count (Refunzo asks 12 months, SellerQI 9 unless widened): rows dated before the later start are left out of both.
@@ -186,6 +208,7 @@ async function compareWithShared(userId, country, region, type, ownRows, readRow
 }
 
 module.exports = {
+    keepWindow, windowStartDay,
     TYPES, mode, windowMonths, receive, latest, sharedDocument, useShared, useSharedById, handleOf, isHandle, handleStatus,
     compareRows, compareWithShared, countryOf, FRESH_HOURS,
 };

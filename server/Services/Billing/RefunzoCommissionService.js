@@ -77,6 +77,9 @@ class RefunzoCommissionService {
         this.noticeMs = Math.max(0, deps.noticeDays) * DAY_MS;
         this.apps = deps.apps;
         this.now = deps.now || (() => Date.now());
+        // A data-only Refunzo account (SellerQI fetches through it; the person never picked Refunzo) is never billed.
+        this.isDataOnly = deps.isDataOnly || (async (userId) => Boolean(await require('../../models/platform/AppAccountModel.js')
+            .exists({ userId, app: PRODUCT, dataOnly: true })));
     }
 
     stripe() {
@@ -89,6 +92,10 @@ class RefunzoCommissionService {
         const body = usageInput(input);
         const current = new Date(this.now()).toISOString().slice(0, 7);
         if (body.period > current) throw errorWithCode(400, 'That month has not happened yet.', 'BAD_PERIOD');
+        if (await this.isDataOnly(userId)) {
+            logger.warn(`[Refunzo billing] usage refused for ${userId}, ${body.period} ${body.region}: the Refunzo account is data-only (not picked)`);
+            throw errorWithCode(409, 'This person has not picked Refunzo: nothing is billed.', 'DATA_ONLY');
+        }
         const amountMinor = Math.round(body.totalReimbursed * minorUnits(body.currency));
         const commissionMinor = Math.round(amountMinor * this.rateBps / 10_000);
         const externalRef = `report:${body.reportId}`;

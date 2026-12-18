@@ -9,16 +9,15 @@ function fakeStore() {
         async updateOne(q, update) {
             const k = key(q);
             const doc = docs.get(k) || { User: q.User, country: q.country, region: q.region, steps: {} };
-            for (const [path, v] of Object.entries(update.$set)) {
-                if (path.startsWith('steps.')) doc.steps[path.slice(6)] = v; else doc[path] = v;
+            for (const [path, v] of Object.entries(update.$set || {})) {
+                if (path.startsWith('steps.')) doc.steps[path.slice(6)] = v; else doc[path] = path === 'steps' ? { ...v } : v;
             }
+            for (const path of Object.keys(update.$unset || {})) if (path.startsWith('steps.')) delete doc.steps[path.slice(6)];
             docs.set(k, doc);
         },
-        findOneAndUpdate(q, update) {
-            const k = key(q);
-            const before = docs.get(k) ? { ...docs.get(k), steps: { ...docs.get(k).steps } } : null;
-            if (docs.get(k)) docs.get(k).steps = { ...update.$set.steps };
-            return { lean: async () => before };
+        findOne(q) {
+            const d = docs.get(key(q));
+            return { lean: async () => (d ? { ...d, steps: { ...d.steps } } : null) };
         },
     };
 }
@@ -38,7 +37,8 @@ function fakeQueue() {
 const deps = (over = {}) => {
     const store = fakeStore();
     const queue = fakeQueue();
-    return { store, queue, deps: { store, queue: () => queue, now: () => 0, ...over } };
+    const cleared = [];
+    return { store, queue, cleared, deps: { store, queue: () => queue, now: () => 0, clearCache: async (...a) => { cleared.push(a); }, ...over } };
 };
 
 describe('RefusedSteps.isRefusal', () => {
@@ -75,6 +75,14 @@ describe('RefusedSteps.note', () => {
         await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Ledger Detail', error: '429' }], { deps: d });
         await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'FBA Reimbursements', error: '429' }], { deps: d });
         expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('queues a job of its own when the retry for this account is already running', async () => {
+        const { queue, deps: d } = deps({ now: () => 42 });
+        await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Ledger Detail', error: '429' }], { deps: d });
+        queue.jobs.get(RefusedSteps.jobIdOf('u1', 'US', 'NA')).state = 'active';
+        await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Ledger Detail', error: '429' }], { tries: 2, deps: d });
+        expect([...queue.jobs.keys()]).toEqual([RefusedSteps.jobIdOf('u1', 'US', 'NA'), `${RefusedSteps.jobIdOf('u1', 'US', 'NA')}-42`]);
     });
 
     it('does nothing when nothing was refused, and never throws', async () => {
@@ -115,6 +123,29 @@ describe('RefusedSteps.run', () => {
             expect(store.docs.get('u1|US|NA').steps).toEqual({ 'Finance Sync': 2 });
             expect(queue.jobs.size).toBe(1);
         } finally { s.restore(); }
+    });
+
+    it('clears the cached pages after a step was fetched, not when nothing was', async () => {
+        const { cleared, queue, deps: d } = deps({ prepare: async () => ctx, tokenManager: () => ({}) });
+        await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Ledger Detail', error: '429' }], { deps: d });
+        queue.jobs.clear();
+        let s = withSteps({ 'Ledger Detail': new Error('429') });
+        try { await RefusedSteps.run('u1', 'NA', 'US', { deps: d }); } finally { s.restore(); }
+        expect(cleared).toEqual([]);
+        s = withSteps({ 'Ledger Detail': { success: true } });
+        try { await RefusedSteps.run('u1', 'NA', 'US', { deps: d }); } finally { s.restore(); }
+        expect(cleared).toEqual([['u1', 'US', 'NA']]);
+    });
+
+    it('keeps the steps and tries again when the setup fails', async () => {
+        const { store, queue, deps: d } = deps({ prepare: async () => { throw new Error('token refresh failed'); } });
+        await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Ledger Detail', error: '429' }, { name: 'Finance Sync', error: '429' }], { deps: d });
+        await RefusedSteps.note('u1', 'US', 'NA', [{ name: 'Finance Sync', error: '429' }], { tries: 3, deps: d });
+        queue.jobs.clear();
+        const out = await RefusedSteps.run('u1', 'NA', 'US', { deps: d });
+        expect(out.failed.map((f) => f.name)).toEqual(['Ledger Detail', 'Finance Sync']);
+        expect(store.docs.get('u1|US|NA').steps).toEqual({ 'Ledger Detail': 2 });
+        expect(queue.jobs.size).toBe(1);
     });
 
     it('gives up after 3 retries', async () => {

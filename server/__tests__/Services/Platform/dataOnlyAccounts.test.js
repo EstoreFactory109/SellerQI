@@ -117,4 +117,21 @@ describe('data-only accounts (central fetch)', () => {
         await AppAccounts.ensure(id, 'refunzo');
         assert.equal((await b['refunzo:account.provision'].build(row)).body.dataOnly, undefined);
     });
+    it('a deleted person: each app holding an account is told to stop, by sfUserId, in rows the purge leaves', async () => {
+        const id = userId();
+        await AppAccounts.requestDataOnly(id, 'bidbison');
+        await AppAccounts.requestDataOnly(id, 'refunzo');
+        const told = await DataOnly.closeFor(id, { user: async () => ({ sfUserId: 'sf-9' }) });
+        assert.deepEqual(told.sort(), ['bidbison', 'refunzo']);
+        const rows = await IntegrationOutbox.find({ type: 'account.close', 'data.sfUserId': 'sf-9' }).lean();
+        assert.equal(rows.length, 2);
+        assert.ok(rows.every((r) => r.userId === null || r.userId === undefined));
+        const b = buildMessages({ person: async () => null });
+        assert.deepEqual(await b['account.close'].build(rows[0]), { path: '/accounts/close', scope: 'accounts:write', body: { sfUserId: 'sf-9' } });
+        assert.equal(await b['account.close'].build({ data: {} }), null);
+        // no sfUserId, or no app account: nothing is sent; an error never throws
+        assert.deepEqual(await DataOnly.closeFor(userId(), { user: async () => ({ sfUserId: 'sf-0' }) }), []);
+        assert.deepEqual(await DataOnly.closeFor(id, { user: async () => ({}) }), []);
+        assert.deepEqual(await DataOnly.closeFor(id, { user: async () => { throw new Error('down'); } }), []);
+    });
 });

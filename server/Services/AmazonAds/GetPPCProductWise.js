@@ -299,7 +299,7 @@ async function pollReportStatus(reportId, accessToken, profileId, region, tokenR
 
 
 async function downloadReport(location, accessToken, tokenRefreshCallback) {
-    if (SharedAds.isShared(location)) return SharedAds.takeRows(location);
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location, accessToken);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 

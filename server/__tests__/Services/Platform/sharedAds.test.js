@@ -61,6 +61,31 @@ describe('SharedAds', () => {
         assert.equal(await SharedAds.sharedRows(args, reader({}), { ...deps({}), internalUrl: () => '' }), null);
     });
 
+    it('keeps each report\'s rows only for the days it was picked for (no day counted twice)', async () => {
+        const files = {
+            chunk: [{ date: '2026-12-01', campaignId: 1, cost: 1 }, { date: '2026-12-02', campaignId: 1, cost: 9 }],
+            day2: [{ date: '2026-12-02', campaignId: 1, cost: 2 }],
+        };
+        const rows = await SharedAds.sharedRows(args, reader(files), deps({
+            reports: [{ reportId: 'chunk', days: ['2026-12-01'] }, { reportId: 'day2', days: ['2026-12-02'] }], noData: [], missing: [],
+        }));
+        assert.deepEqual(rows, [{ date: '2026-12-01', campaignId: 1, cost: 1 }, { date: '2026-12-02', campaignId: 1, cost: 2 }]);
+    });
+
+    it('asks Amazon itself when a report was asked for before its day settled', async () => {
+        const early = Math.floor(SharedAds.settledAt('2026-12-02') / 1000) - 60;
+        const files = { r1: [{ date: '2026-12-01', campaignId: 1, cost: 1 }, { date: '2026-12-02', campaignId: 1, cost: 2 }] };
+        const answer = (requestedAt) => ({ reports: [{ reportId: 'r1', days: ['2026-12-01', '2026-12-02'], requestedAt }], noData: [], missing: [] });
+        assert.equal(await SharedAds.sharedRows(args, reader(files), deps(answer(early))), null);
+        assert.equal((await SharedAds.sharedRows(args, reader(files), deps(answer(early + 120)))).length, 2);
+    });
+
+    it('reads a report that came wrapped ({ data: [...] })', async () => {
+        const rows = await SharedAds.sharedRows(args, reader({ r1: { data: [{ date: '2026-12-01', campaignId: 1, cost: 2 }] } }),
+            deps({ reports: [{ reportId: 'r1' }], noData: [], missing: [] }));
+        assert.deepEqual(rows, [{ date: '2026-12-01', campaignId: 1, cost: 2 }]);
+    });
+
     it('takes empty days as no rows', async () => {
         const rows = await SharedAds.sharedRows(args, reader({}), deps({ reports: [], noData: ['2026-12-01', '2026-12-02'], missing: [] }));
         assert.deepEqual(rows, []);
@@ -130,7 +155,7 @@ describe('GetPPCMetrics with ESF_SHARED_ADS=shared', () => {
             const id = await spec.submit();
             assert.ok(SharedAds.isShared(id));
             assert.deepEqual(await spec.checkStatusOnce(id), { ready: true, handle: { location: id } });
-            assert.deepEqual(SharedAds.takeRows(id), [
+            assert.deepEqual(await SharedAds.takeRows(id, 't'), [
                 { date: '2026-12-01', campaignId: 'c1', cost: 2 },
                 { date: '2026-12-02', campaignId: 'c1', cost: 3 },
             ]);
@@ -145,8 +170,17 @@ describe('GetPPCMetrics with ESF_SHARED_ADS=shared', () => {
             assert.equal(await spec.submit(), 'own-id');
         });
 
-        it('a shared id no longer held throws, so the next run asks again', () => {
-            assert.throws(() => SharedAds.takeRows('shared-ads:gone'));
+        it('a shared id read by another worker or after a restart reads BidBison\'s reports again', async () => {
+            const id = SharedAds.sharedIdFor({ ...args, region: 'NA' });
+            assert.deepEqual(SharedAds.requestOf(id), { ...args, region: 'NA' });
+            const rows = await SharedAds.takeRows(id, 't', { ...deps(answer), reader: reader(files) });
+            assert.deepEqual(rows, [{ date: '2026-12-01', campaignId: 'c1', cost: 2 }, { date: '2026-12-02', campaignId: 'c1', cost: 3 }]);
+        });
+
+        it('a shared id that cannot be read now throws, so the job fails like a failed download', async () => {
+            await assert.rejects(() => SharedAds.takeRows('shared-ads:gone', 't'));
+            const id = SharedAds.sharedIdFor({ ...args, region: 'NA' });
+            await assert.rejects(() => SharedAds.takeRows(id, 't', { ...deps({ reports: [], noData: [], missing: ['2026-12-01'] }), reader: reader({}) }));
         });
     });
 });

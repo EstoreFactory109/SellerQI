@@ -329,7 +329,7 @@ async function persistDateWiseSpendsPerDay(userId, country, region, reportConten
 }
 
 async function downloadReportData(location, accessToken, profileId, tokenRefreshCallback = null) {
-    if (SharedAds.isShared(location)) return SharedAds.takeRows(location);
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location, accessToken);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 
