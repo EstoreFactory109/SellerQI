@@ -6,6 +6,7 @@ const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel');
 const logger = require('../../utils/Logger');
 const { getAdsReportDateRange } = require('../../utils/reportDateRange');
 const { addDaysToDateStr } = require('../../utils/marketplaceTimezone');
+const SharedAds = require('../Platform/SharedAds.js');
 
 const gunzip = promisify(zlib.gunzip);
 
@@ -1107,8 +1108,23 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
 
         logger.info(`📅 [GetPPCMetrics] Date range: ${calculatedStartDate} to ${calculatedEndDate}`);
 
+        // Central fetch step 4 (ESF_SHARED_ADS=shared): campaign types whose reports BidBison already has for every day
+        // of the window are read from those reports; Amazon is asked only for the others.
+        let campaignTypes = Object.keys(CAMPAIGN_TYPES);
+        const sharedResults = [];
+        if (SharedAds.mode() === 'shared' && userId) {
+            const reader = sharedReader(accessToken, profileId, region);
+            const left = [];
+            for (const campaignType of campaignTypes) {
+                const rows = await SharedAds.sharedRows(sharedArgs(campaignType, userId, profileId, calculatedStartDate, calculatedEndDate), reader);
+                if (rows) sharedResults.push({ campaignType, skipped: false, metrics: await processReportData(rows, campaignType) });
+                else left.push(campaignType);
+            }
+            if (sharedResults.length) logger.info(`[GetPPCMetrics] Used BidBison's reports for ${sharedResults.map((r) => r.campaignType).join(', ')}`);
+            campaignTypes = left;
+        }
+
         // Create reports for all campaign types in parallel
-        const campaignTypes = Object.keys(CAMPAIGN_TYPES);
         const createReportPromises = campaignTypes.map(campaignType =>
             createReport(accessToken, profileId, region, campaignType, calculatedStartDate, calculatedEndDate, tokenRefreshCallback)
                 .then(result => ({ campaignType, ...result }))
@@ -1134,7 +1150,7 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
         logger.info(`📝 [GetPPCMetrics] Created ${reportCreationResults.filter(r => r.reportId).length} reports`);
 
         // Wait for reports and download data
-        const reportResults = [];
+        const reportResults = [...sharedResults];
         let currentToken = accessToken;
 
         for (const reportResult of reportCreationResults) {
@@ -1183,6 +1199,8 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
 
                     // Process the report data
                     const metrics = await processReportData(reportData, reportResult.campaignType);
+                    await SharedAds.compareWithShared(sharedArgs(reportResult.campaignType, userId, profileId, calculatedStartDate, calculatedEndDate),
+                        reportData, sharedReader(currentToken, profileId, region));
                     
                     reportResults.push({
                         campaignType: reportResult.campaignType,
@@ -1334,6 +1352,29 @@ async function getPPCMetrics(accessToken, profileId, userId, country, region, re
 // These functions are Amazon-facing and must be validated in staging.
 // ============================================================================
 
+// Central fetch step 4: what SellerQI asks BidBison for, and how it reads BidBison's reports from Amazon (same Ads app).
+function sharedArgs(campaignType, userId, profileId, from, to) {
+    const config = CAMPAIGN_TYPES[campaignType];
+    return { userId, profileId, adProduct: config.adProduct, reportTypeId: config.reportTypeId, columns: config.columns, from, to };
+}
+function sharedReader(accessToken, profileId, region) {
+    return {
+        status: (reportId) => checkPpcReportStatusOnce(reportId, accessToken, profileId, region),
+        download: (location) => downloadReportData(location, accessToken, profileId, null),
+    };
+}
+// Rows read from BidBison's reports at submit time, kept for finalize (same process, at most an hour).
+const SHARED_HANDLE = 'shared-ads:';
+const sharedRowsCache = new Map();
+const SHARED_CACHE_MS = 3_600_000;
+function keepSharedRows(rows) {
+    const now = Date.now();
+    for (const [k, v] of sharedRowsCache) if (v.at < now - SHARED_CACHE_MS) sharedRowsCache.delete(k);
+    const id = `${SHARED_HANDLE}${now.toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    sharedRowsCache.set(id, { rows, at: now });
+    return id;
+}
+
 const ZERO_METRICS = { totalSales: 0, totalSpend: 0, totalImpressions: 0, totalClicks: 0, totalUnitsSoldClicks1d: 0, dateWiseData: {}, campaigns: [] };
 
 // Default 30-day marketplace-local range ending on the last settled day (identical logic to getPPCMetrics).
@@ -1377,8 +1418,20 @@ async function checkPpcReportStatusOnce(reportId, accessToken, profileId, region
  * `summary` from the MERGED breakdown, so three single-type saves compose into the same document
  * three combined ones did.
  */
-async function finalizePpcReport(handle, accessToken, profileId, campaignType, { userId, country, region } = {}) {
-    const reportData = await downloadReportData(handle.location, accessToken, profileId, null);
+async function finalizePpcReport(handle, accessToken, profileId, campaignType, { userId, country, region, startDate, endDate } = {}) {
+    let reportData;
+    if (handle?.shared) {
+        // Read from BidBison's reports at submit time; if this process no longer holds them, read them again.
+        reportData = sharedRowsCache.get(handle.shared)?.rows
+            || await SharedAds.sharedRows(sharedArgs(campaignType, userId, profileId, startDate, endDate), sharedReader(accessToken, profileId, region));
+        sharedRowsCache.delete(handle.shared);
+        if (!reportData) throw new Error("BidBison's Ads report could not be read again; the next run asks Amazon");
+    } else {
+        reportData = await downloadReportData(handle.location, accessToken, profileId, null);
+        if (startDate && endDate) {
+            await SharedAds.compareWithShared(sharedArgs(campaignType, userId, profileId, startDate, endDate), reportData, sharedReader(accessToken, profileId, region));
+        }
+    }
     const metrics = await processReportData(reportData, campaignType);
     const empty = !metrics || ((metrics.campaigns || []).length === 0 && Object.keys(metrics.dateWiseData || {}).length === 0);
 
@@ -1470,6 +1523,10 @@ function buildPpcMetricsSpecs({ userId, country, accessToken, profileId, region,
         params: { campaignType, startDate: range.startDate, endDate: range.endDate },
         marketplaceId,
         submit: async () => {
+            if (SharedAds.mode() === 'shared' && userId) {
+                const rows = await SharedAds.sharedRows(sharedArgs(campaignType, userId, profileId, range.startDate, range.endDate), sharedReader(accessToken, profileId, region));
+                if (rows) return keepSharedRows(rows);
+            }
             try {
                 const r = await createReport(accessToken, profileId, region, campaignType, range.startDate, range.endDate, null);
                 return (r && r.reportId) ? r.reportId : null; // null → engine marks NO_DATA (e.g. type not enabled)
@@ -1481,10 +1538,12 @@ function buildPpcMetricsSpecs({ userId, country, accessToken, profileId, region,
                 throw err;
             }
         },
-        checkStatusOnce: (reportId) => checkPpcReportStatusOnce(reportId, accessToken, profileId, region),
+        checkStatusOnce: (reportId) => (String(reportId).startsWith(SHARED_HANDLE)
+            ? Promise.resolve({ ready: true, handle: { shared: String(reportId) } })
+            : checkPpcReportStatusOnce(reportId, accessToken, profileId, region)),
         finalize: async (handle) => {
             try {
-                return await finalizePpcReport(handle, accessToken, profileId, campaignType, { userId, country, region });
+                return await finalizePpcReport(handle, accessToken, profileId, campaignType, { userId, country, region, startDate: range.startDate, endDate: range.endDate });
             } catch (err) {
                 if (isAuthRevokedError(err)) err.authRevoked = true;
                 throw err;
