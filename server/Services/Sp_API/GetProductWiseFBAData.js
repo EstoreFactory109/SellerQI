@@ -24,7 +24,12 @@ const {
 } = require('./spApiReportAdapter.js');
 
 const REPORT_TYPE = "GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA";
-const WINDOW_DAYS = 30;
+// Days of fee estimates asked of Amazon. 30 = as before. ESF_FEES_WINDOW_DAYS (up to 365)
+// widens it to the 12 months Refunzo uses, so the file shared with Refunzo lists the same SKUs.
+const WINDOW_DAYS = (() => {
+    const n = Number.parseInt(process.env.ESF_FEES_WINDOW_DAYS || '', 10);
+    return Number.isFinite(n) && n >= 1 ? Math.min(n, 365) : 30;
+})();
 
 const requestBody = (marketplaceIds, now = new Date()) => {
     const end = new Date(now.getTime() - 2 * 60 * 1000);
