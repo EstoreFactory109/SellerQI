@@ -52,6 +52,7 @@ const builders = (over = {}) => buildMessages({
     amazon: async () => over.accounts ?? [account()],
     latestBidBisonPlan: async () => (over.plan === null ? null : plan(over.plan)),
     refunzoBillingState: async () => ({ status: 'active', unpaid: [] }),
+    firstFetchRunning: async () => Boolean(over.firstFetchRunning),
 });
 
 const answer = (status, body = { ok: true }) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -281,6 +282,14 @@ describe('eStore Factory platform links', () => {
             const state = await b['refunzo:billing.state'].build(row);
             assert.deepEqual(state.body, { sfUserId: 'sf-1', seq: 42, status: 'active', unpaid: [] });
             assert.equal(state.scope, 'billing:write');
+        });
+
+        it('Refunzo: holds its first fetch while SellerQI\'s runs, and is told when it is done', async () => {
+            const held = await builders({ firstFetchRunning: true })['refunzo:account.provision'].build(row);
+            assert.equal(held.body.amazon.waitForSellerQi, true);
+            const release = await builders()['refunzo:first-fetch.release'].build(row);
+            assert.deepEqual(release, { path: '/accounts/first-fetch-release', scope: 'accounts:write', body: { sfUserId: 'sf-1' } });
+            assert.equal(await builders({ person: null })['refunzo:first-fetch.release'].build(row), null);
         });
     });
 

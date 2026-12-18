@@ -83,9 +83,20 @@ const buildMessages = (deps) => ({
             const user = row.userId && await deps.person(row.userId);
             if (!user) return null;
             const { spApi } = amazonOf(await deps.amazon(row.userId), { app: 'refunzo' });
-            return { path: '/accounts', scope: 'accounts:write', body: { user, amazon: { spApi } } };
+            // SellerQI's own first fetch still running: Refunzo holds its first report pull until 'first-fetch.release'
+            // (or a few hours), so both do not ask Amazon for the same seller's reports at once.
+            const waitForSellerQi = Boolean(deps.firstFetchRunning && await deps.firstFetchRunning(row.userId));
+            return { path: '/accounts', scope: 'accounts:write', body: { user, amazon: { spApi, ...(waitForSellerQi ? { waitForSellerQi } : {}) } } };
         },
         onAccepted: markReadyFrom('refunzo'),
+    },
+    // SellerQI's first fetch finished: Refunzo starts the first fetch it was holding.
+    'refunzo:first-fetch.release': {
+        build: async (row) => {
+            const user = row.userId && await deps.person(row.userId);
+            if (!user) return null;
+            return { path: '/accounts/first-fetch-release', scope: 'accounts:write', body: { sfUserId: user.sfUserId } };
+        },
     },
     // Whether the commission is paid up: payment_failed = Refunzo pauses the account; active = it resumes it.
     'refunzo:billing.state': {
@@ -104,6 +115,7 @@ const buildMessages = (deps) => ({
 
 const messages = () => buildMessages({
     person: personOf,
+    firstFetchRunning: async (userId) => !(await User.findById(userId).select('FirstAnalysisDone').lean())?.FirstAnalysisDone,
     amazon: listAccountsWithTokens,
     latestBidBisonPlan: (userId) => require('../../models/billing/ProductSubscriptionModel.js').findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
     refunzoBillingState: (userId) => require('../Billing/index.js').refunzoCommission().billingState(userId),

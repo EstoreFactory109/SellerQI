@@ -10,7 +10,7 @@ const AppAccount = require('../../../models/platform/AppAccountModel.js');
 const IntegrationOutbox = require('../../../models/platform/IntegrationOutboxModel.js');
 const AppAccounts = require('../../../Services/Platform/AppAccounts.js');
 const Outbox = require('../../../Services/Platform/Outbox.js');
-const { resendAmazonConnection } = require('../../../Services/Platform/AmazonResync.js');
+const { resendAmazonConnection, releaseRefunzoFirstFetch } = require('../../../Services/Platform/AmazonResync.js');
 
 let replset;
 let ready = false;
@@ -50,6 +50,17 @@ describe('resending the Amazon connection to BidBison and Refunzo', () => {
         assert.equal(await open(id, 'refunzo'), true);
         assert.deepEqual(await resendAmazonConnection(id), []); // the waiting message is built when sent: it carries the latest tokens
         assert.equal(await IntegrationOutbox.countDocuments({ userId: id }), 2);
+    });
+
+    it('tells Refunzo once that SellerQI\'s first fetch is done, only when its account is ready', async () => {
+        const id = userId();
+        assert.equal(await releaseRefunzoFirstFetch(id), false);
+        await AppAccounts.request(id, 'refunzo'); await AppAccounts.markReady(id, 'refunzo', 'ref');
+        assert.equal(await releaseRefunzoFirstFetch(id), true);
+        assert.equal(await releaseRefunzoFirstFetch(id), false); // one waiting message is enough
+        assert.equal(await Outbox.hasOpen(id, 'refunzo', 'first-fetch.release'), true);
+        delete process.env.APP_REFUNZO_INTERNAL_URL;
+        assert.equal(await releaseRefunzoFirstFetch(userId()), false);
     });
 
     it('leaves alone apps the person has no ready account in', async () => {
