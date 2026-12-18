@@ -551,6 +551,7 @@ function buildDateWiseSpecs({ userId, country, region, accessToken, profileId, m
 
 module.exports = {
     getPPCSpendsDateWise,
+    mapDateWiseSpendRow,
     adsAsync: {
         serviceName: 'ppcSpendsDateWise',
         buildSpecs: buildDateWiseSpecs,

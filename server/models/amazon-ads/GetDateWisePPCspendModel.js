@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { toYyyyMmDd, shiftMetricDateKey } = require('../../utils/metricDateKey.js');
+const ownerAds = () => require('../../Services/Platform/OwnerAds.js');
 
 /**
  * Date-wise PPC spend — ONE DOCUMENT PER DAY per (account, country, region).
@@ -136,6 +137,14 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
     }
 
     const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
+    if (dailyDocs.length > 0 && ownerAds().enabled()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
+        // one asked, else the days SellerQI holds (never a longer one).
+        const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;
+        const to = dailyQuery.metricDate?.$lte || dailyDocs[dailyDocs.length - 1].metricDate;
+        const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, from, to, dailyDocs);
+        if (docs) return docs.flatMap((d) => d.dateWisePPCSpends || []);
+    }
     if (dailyDocs.length > 0) {
         return dailyDocs.flatMap((d) => d.dateWisePPCSpends || []);
     }
@@ -150,6 +159,32 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
         .lean();
 
     return legacy?.dateWisePPCSpends || [];
+};
+
+/**
+ * Spend per day (YYYY-MM-DD -> summed cost) of the account's per-day documents from `since` on, as the KPI TACoS series reads
+ * it: from Bid Bison for the days it measured when ESF_SHARED_ADS=owner (the days SellerQI holds, never a longer window), else
+ * SellerQI's own documents. Returns [{ _id: day, cost }] like the aggregation it replaces.
+ */
+getDateWiseSpendsKeywordsSchema.statics.costByDaySince = async function(userId, country, region, since) {
+    const userIdStr = String(userId);
+    const match = { userId: userIdStr, country, region, metricDate: { $type: 'string', $gte: since } };
+    if (ownerAds().enabled()) {
+        const local = await this.find(match).sort({ metricDate: 1 }).lean();
+        if (local.length) {
+            const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, local[0].metricDate, local[local.length - 1].metricDate, local);
+            if (docs) {
+                // $unwind leaves out a day with no rows; so does this.
+                return docs.filter((doc) => (doc.dateWisePPCSpends || []).length)
+                    .map((doc) => ({ _id: doc.metricDate, cost: doc.dateWisePPCSpends.reduce((t, r) => t + (r.cost ?? 0), 0) }));
+            }
+        }
+    }
+    return this.aggregate([
+        { $match: match },
+        { $unwind: '$dateWisePPCSpends' },
+        { $group: { _id: '$metricDate', cost: { $sum: { $ifNull: ['$dateWisePPCSpends.cost', 0] } } } }
+    ]);
 };
 
 /**

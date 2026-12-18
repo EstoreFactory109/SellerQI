@@ -47,6 +47,7 @@ const defaults = {
     ppc: () => require('../AmazonAds/GetPPCMetrics.js'),
     keywords: () => require('../AmazonAds/GetWastedSpendKeywords.js'),
     searchTerms: () => require('../AmazonAds/GetSearchKeywords.js'),
+    dateWise: () => require('../AmazonAds/GetDateWiseSpendKeywords.js'),
     productLocal: (localMatch, days, spec) => productLocalGroups(localMatch, days, spec),
 };
 
@@ -84,6 +85,12 @@ function windowsOf(from, to) {
 }
 
 /** Every row of one report and window from Bid Bison, with its days. Throws when Bid Bison cannot answer. */
+/** Appends every item of `more` to `list` (a spread push passes each row as an argument and overflows the stack past ~100k rows). */
+function appendAll(list, more) {
+    for (const item of more) list.push(item);
+    return list;
+}
+
 async function readReport(d, base, body) {
     const rows = [];
     let after = 0;
@@ -100,7 +107,7 @@ async function readReport(d, base, body) {
         const data = (await response.json().catch(() => ({}))).data;
         if (!data || !Array.isArray(data.rows) || !data.days) throw new Error('Bid Bison answered without rows');
         if (!first) first = data;
-        rows.push(...data.rows);
+        appendAll(rows, data.rows);
         if (!data.next) return { days: first.days, fetchedAt: first.fetchedAt || 0, rows };
         after = data.next;
     }
@@ -119,7 +126,7 @@ async function readFromBidBison(d, userId, country, region, from, to) {
         for (const [start, end] of windowsOf(from, to)) {
             const part = await readReport(d, base, { sfUserId, profileId, adProduct: campaignType, reportTypeId, from: start, to: end });
             entry.measured.push(...part.days.done, ...part.days.noData);
-            entry.rows.push(...part.rows);
+            appendAll(entry.rows, part.rows);
             entry.fetchedAt = Math.max(entry.fetchedAt, part.fetchedAt);
         }
         out.types[campaignType] = entry;
@@ -229,7 +236,7 @@ async function readSpRowsFromBidBison(d, reportTypeId, userId, country, region, 
     for (const [start, end] of windowsOf(from, to)) {
         const part = await readReport(d, base, { sfUserId, profileId, adProduct: 'SPONSORED_PRODUCTS', reportTypeId, from: start, to: end });
         out.measured.push(...part.days.done, ...part.days.noData);
-        out.rows.push(...part.rows);
+        appendAll(out.rows, part.rows);
         out.fetchedAt = Math.max(out.fetchedAt, part.fetchedAt);
     }
     return out;
@@ -289,6 +296,26 @@ async function searchTermDailyDocs(userId, country, region, from, to, localDocs,
     if (!answer) return null;
     const { mapSearchTermRow } = d.searchTerms();
     return mergeDailyDocs(answer, mapSearchTermRow, 'searchTermData', userIdStr, country, region, from, to, localDocs);
+}
+
+/**
+ * SellerQI's GetDateWisePPCspend daily documents of [from, to] (SP campaign rows per day: cost, clicks, impressions, sales7d /
+ * sales14d as text), with Bid Bison's spCampaigns rows mapped by SellerQI's own mapDateWiseSpendRow, as keywordDailyDocs. Row
+ * dates are Dates (midnight UTC), as Mongo returns the stored ones. userId is a string here, as the collection stores it.
+ */
+async function dateWiseDailyDocs(userId, country, region, from, to, localDocs, deps = {}) {
+    if (!enabled() || !userId || !country || !region || !from || !to || from > to) return null;
+    const d = { ...defaults, ...deps };
+    const userIdStr = String(userId);
+    const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
+    const answer = await cachedAnswer(d, 'dw', scope, () => readSpRowsFromBidBison(d, 'spCampaigns', userIdStr, country, region, from, to), `date-wise spend ${country}/${region} ${from}..${to}`);
+    if (!answer) return null;
+    const { mapDateWiseSpendRow } = d.dateWise();
+    const docs = mergeDailyDocs(answer, mapDateWiseSpendRow, 'dateWisePPCSpends', userIdStr, country, region, from, to, localDocs);
+    const measured = new Set(answer.measured);
+    return docs.map((doc) => (measured.has(doc.metricDate)
+        ? { ...doc, dateWisePPCSpends: doc.dateWisePPCSpends.map((r) => ({ ...r, date: new Date(`${r.date}T00:00:00.000Z`) })) }
+        : doc));
 }
 
 // ── Per-product Ads (ProductWiseSponsoredAdsItem) ───────────────────────────────────────────────────────────────────────
@@ -453,4 +480,4 @@ async function productBatchGroups(batchId, groupBy, filters = {}, keepDay = null
 
 const clearMemo = () => memo.clear();
 
-module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };

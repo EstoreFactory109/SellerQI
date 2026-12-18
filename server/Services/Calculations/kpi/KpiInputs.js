@@ -462,11 +462,7 @@ async function loadTacosSeries(userId, country, region, now = new Date()) {
     const DailySkuFinance = require('../../../models/finance/DailySkuFinanceModel.js');
     const since = new Date(now.getTime() - 70 * DAY_MS).toISOString().slice(0, 10);
     const [spendRows, salesRows] = await Promise.all([
-        GetDateWisePPCspendModel.aggregate([
-            { $match: { userId: String(userId), country, region, metricDate: { $type: 'string', $gte: since } } },
-            { $unwind: '$dateWisePPCSpends' },
-            { $group: { _id: '$metricDate', cost: { $sum: { $ifNull: ['$dateWisePPCSpends.cost', 0] } } } }
-        ]),
+        GetDateWisePPCspendModel.costByDaySince(userId, country, region, since),
         DailySkuFinance.aggregate([
             { $match: { User: toObjectId(userId), country, region, date: { $gte: since } } },
             { $group: { _id: '$date', sales: { $sum: { $ifNull: ['$productSales', 0] } } } }
