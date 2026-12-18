@@ -257,6 +257,10 @@ async function ownerCampaignAsinSpend(userId, country, region) {
     if (!OwnerAds.enabled()) return null;
     const uid = toObjectId(userId);
     const days = await ProductWiseSponsoredAdsItem.distinct('date', { userId: uid, country, region });
+    // Plus the newer days Bid Bison measured (SellerQI stops saving days Bid Bison holds).
+    const last = days.filter(Boolean).sort().pop();
+    const theirs = last ? await OwnerAds.newestDay(uid, country, region, OwnerAds.READER_REPORTS.product) : null;
+    if (theirs && theirs > last) days.push(...OwnerAds.daysBetween(last, theirs).slice(1));
     const groups = await OwnerAds.productGroups({ userId: uid, country, region, days, localMatch: { userId: uid, country, region },
         groupBy: ['campaignId', 'campaignName', 'asin'] });
     if (!groups) return null;

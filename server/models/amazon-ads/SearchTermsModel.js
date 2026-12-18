@@ -102,6 +102,16 @@ searchTermsSchema.statics.findMergedSearchTermData = async function(userId, coun
     region,
     metricDate: { $exists: true, $type: 'string', $ne: null }
   };
+  // Central fetch (ESF_SHARED_ADS=owner), newest days asked: the window ends on Bid Bison's newest measured day when it is newer than
+  // this account's own (SellerQI stops saving days Bid Bison holds), with the same length; otherwise it is exactly the window below.
+  let ownerTried = false;
+  if (!(startStr && endStr) && !options.ownDataOnly && ownerAds().enabled()) {
+    ownerTried = true;
+    const docs = await ownerAds().latestDailyDocs({ model: this, query: { userId: userIdStr, country, region }, lookbackDays,
+      reports: ownerAds().READER_REPORTS.searchTerms, userId: userIdStr, country, region,
+      read: (from, to, localDocs) => ownerAds().searchTermDailyDocs(userIdStr, country, region, from, to, localDocs) });
+    if (docs) return docs.flatMap((d) => d.searchTermData || []);
+  }
   if (startStr && endStr) {
     dailyQuery.metricDate = { $gte: startStr, $lte: endStr };
   } else if (Number.isFinite(lookbackDays) && lookbackDays > 0) {
@@ -122,7 +132,7 @@ searchTermsSchema.statics.findMergedSearchTermData = async function(userId, coun
   }
 
   const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
-  if (dailyDocs.length > 0 && !options.ownDataOnly && ownerAds().enabled()) {
+  if (dailyDocs.length > 0 && !ownerTried && !options.ownDataOnly && ownerAds().enabled()) {
     // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
     // one asked, else the days SellerQI holds (never a longer one).
     const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;

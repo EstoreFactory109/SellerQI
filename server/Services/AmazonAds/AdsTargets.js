@@ -178,6 +178,13 @@ function buildSpecs({ userId, country, region, accessToken, profileId, marketpla
             if (newest && Date.now() - new Date(newest.createdAt).getTime() < REFRESH_AFTER_DAYS * 24 * 60 * 60 * 1000) {
                 return null; // this week's targets are already stored
             }
+            // Central fetch (ESF_SHARED_ADS=owner): Bid Bison's daily spTargeting rows of the 14 days, when it has every one of them,
+            // instead of asking Amazon for the report (summed per target the same way). Bids and budget recommendations are still read.
+            const owner = await require('../Platform/OwnerAds.js').targetingRows(userId, country, region, WINDOW_DAYS);
+            if (owner) {
+                await storeSnapshot(owner.rows, owner.window, { userId, country, region, accessToken, profileId });
+                return null;
+            }
             return createTargetingReport(accessToken, profileId, region, window);
         },
         checkStatusOnce: (reportId) => checkStatusOnce(reportId, accessToken, profileId, region),
@@ -185,24 +192,29 @@ function buildSpecs({ userId, country, region, accessToken, profileId, marketpla
             const { downloadReportData } = require('./GetWastedSpendKeywords.js');
             const content = await downloadReportData(handle.location, accessToken, profileId, null);
             const rows = Array.isArray(content) ? content : (content?.data || content?.rows || []);
-            const targets = targetsFromReport(rows);
-            const bids = targets.length ? await listTargetBids(accessToken, profileId, region, targets.map(t => t.targetId)) : new Map();
-            for (const t of targets) t.bid = bids.get(t.targetId)?.bid ?? null;
-            // Budget recommendations ride along weekly; a failure leaves them null.
-            let budgetRecs = null;
-            try {
-                const campaigns = (await listCampaignBudgets(accessToken, profileId, region)).filter(c => c.budgetType === 'DAILY');
-                budgetRecs = campaigns.length ? await readBudgetRecommendations(accessToken, profileId, region, campaigns) : [];
-            } catch (error) {
-                logger.warn('[AdsTargets] budget recommendations unavailable', { userId: String(userId), country, region, error: error.message });
-            }
-            const AdsTargetSnapshot = require('../../models/amazon-ads/AdsTargetSnapshotModel.js');
-            const uid = mongoose.Types.ObjectId.isValid(String(userId)) ? new mongoose.Types.ObjectId(String(userId)) : userId;
-            await AdsTargetSnapshot.create({ userId: uid, country, region, windowStart: window.startDate, windowEnd: window.endDate, targets, targetCount: targets.length, budgetRecs });
-            logger.info('[AdsTargets] stored', { userId: String(userId), country, region, targets: targets.length, withBid: targets.filter(t => t.bid !== null).length });
-            return { empty: targets.length === 0 };
+            return storeSnapshot(rows, window, { userId, country, region, accessToken, profileId });
         }
     }];
+}
+
+/** The weekly snapshot from spTargeting rows of `window`: targets that spent, their bids, and budget recommendations. */
+async function storeSnapshot(rows, window, { userId, country, region, accessToken, profileId }) {
+    const targets = targetsFromReport(rows);
+    const bids = targets.length ? await listTargetBids(accessToken, profileId, region, targets.map(t => t.targetId)) : new Map();
+    for (const t of targets) t.bid = bids.get(t.targetId)?.bid ?? null;
+    // Budget recommendations ride along weekly; a failure leaves them null.
+    let budgetRecs = null;
+    try {
+        const campaigns = (await listCampaignBudgets(accessToken, profileId, region)).filter(c => c.budgetType === 'DAILY');
+        budgetRecs = campaigns.length ? await readBudgetRecommendations(accessToken, profileId, region, campaigns) : [];
+    } catch (error) {
+        logger.warn('[AdsTargets] budget recommendations unavailable', { userId: String(userId), country, region, error: error.message });
+    }
+    const AdsTargetSnapshot = require('../../models/amazon-ads/AdsTargetSnapshotModel.js');
+    const uid = mongoose.Types.ObjectId.isValid(String(userId)) ? new mongoose.Types.ObjectId(String(userId)) : userId;
+    await AdsTargetSnapshot.create({ userId: uid, country, region, windowStart: window.startDate, windowEnd: window.endDate, targets, targetCount: targets.length, budgetRecs });
+    logger.info('[AdsTargets] stored', { userId: String(userId), country, region, targets: targets.length, withBid: targets.filter(t => t.bid !== null).length });
+    return { empty: targets.length === 0 };
 }
 
 module.exports = {

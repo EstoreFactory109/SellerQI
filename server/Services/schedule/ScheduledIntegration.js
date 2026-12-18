@@ -3092,6 +3092,22 @@ class ScheduledIntegration {
      */
     static async executeScheduledAdsPhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:AdsPhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Central fetch (ESF_SHARED_ADS=owner): when Bid Bison already holds every day of the window, its four Ads reports are not
+        // asked again; every reader takes these days from Bid Bison. The weekly targets snapshot still runs (async path).
+        const adsWindow = this._adsResyncWindow(Country);
+        if (await this._adsFromBidBison(userId, Region, Country, phaseData, adsWindow)) {
+            const fromBidBison = this._bidBisonAdsResults();
+            const apiResults = { ...(phaseData.apiResults || {}), ...fromBidBison };
+            if (adsAsyncEnabledFor(userId)) {
+                return this._runAsyncAdsPhase({
+                    userId, Region, Country, phaseData: { ...phaseData, apiResults }, group: 'sched_ads',
+                    services: [require('../AmazonAds/AdsTargets.js').adsAsync], sliceKeys: [SLICE_KEYS.ADS], dateRange: adsWindow,
+                });
+            }
+            await this._logApiResultsToSession(phaseData.sessionId, fromBidBison, userId, Region, Country, phaseData.phase || 'scheduled');
+            await this._writePhaseSlices('sched_ads', [SLICE_KEYS.ADS], { userId, country: Country, region: Region, apiData: fromBidBison });
+            return { success: true, error: null, dataForNextPhase: { apiResults } };
+        }
         // P8: when ADS_ASYNC_ENABLED is set, use the non-blocking path (submit reports,
         // release the worker, re-check on a BullMQ delayed job) so a worker slot is not
         // pinned for the ~minutes-to-hours Amazon takes to generate reports. The inline
@@ -3181,6 +3197,34 @@ class ScheduledIntegration {
                 dataForNextPhase: { apiResults: { ...(phaseData.apiResults || {}), ...failedAdsResults } }
             };
         }
+    }
+
+    /**
+     * Central fetch (ESF_SHARED_ADS=owner): whether this run takes its Ads days from Bid Bison instead of asking Amazon. Only when
+     * SellerQI already holds Ads data for the account (the first fetch is always its own) and Bid Bison measured every day of
+     * `window` for every report these services save (OwnerAds.coversAdsWindow; when it cannot answer, SellerQI fetches its own).
+     * An async run decides on its first tick; later ticks follow that decision (its results carry `source: 'bidbison'`).
+     */
+    static async _adsFromBidBison(userId, Region, Country, phaseData, window) {
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (!OwnerAds.enabled()) return false;
+        if (phaseData.adsAsyncStarted) return phaseData.apiResults?.ppcMetricsAggregated?.source === 'bidbison';
+        try {
+            const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel.js');
+            if (!(await PPCMetrics.exists({ userId: String(userId), country: Country, region: Region }))) return false;
+            const covered = await OwnerAds.coversAdsWindow(userId, Country, Region, window.startDate, window.endDate);
+            logger.info(`[ScheduledIntegration:AdsPhase] Bid Bison ${covered ? 'holds' : 'does not hold'} every Ads day of ${window.startDate}..${window.endDate} for user ${userId}, ${Country}-${Region}${covered ? ': not asked again' : ''}`);
+            return covered;
+        } catch (e) {
+            logger.warn(`[ScheduledIntegration:AdsPhase] Bid Bison coverage check failed for user ${userId}, ${Country}-${Region}; own fetch: ${e.message}`);
+            return false;
+        }
+    }
+
+    /** The four Ads services' results when their days come from Bid Bison (the day counts as fetched). */
+    static _bidBisonAdsResults() {
+        const keys = ['ppcSpendsBySKU', 'adsKeywordsPerformanceData', 'ppcSpendsDateWise', 'ppcMetricsAggregated'];
+        return Object.fromEntries(keys.map((k) => [k, { success: true, error: null, source: 'bidbison' }]));
     }
 
     /**
@@ -3906,6 +3950,11 @@ class ScheduledIntegration {
         const { startDate: rangeStart, endDate: rangeEnd } = range;
         const only = Array.isArray(phaseData?.onlyServices) && phaseData.onlyServices.length ? new Set(phaseData.onlyServices) : null;
         const wants = (name) => !only || only.has(name);
+
+        // Central fetch (ESF_SHARED_ADS=owner): days Bid Bison already holds are not asked again (see _adsFromBidBison).
+        if (!phaseData.adsAsyncStarted && await this._adsFromBidBison(userId, Region, Country, phaseData, range)) {
+            return { success: true, error: null };
+        }
 
         // P8: non-blocking catch-up — same 4 ads services via the async engine, scoped to
         // the catch-up group + the single catchupDate. Re-runs itself via a delayed job and

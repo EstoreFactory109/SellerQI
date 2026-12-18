@@ -117,6 +117,16 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
         region,
         metricDate: { $exists: true, $type: 'string', $ne: null }
     };
+    // Central fetch (ESF_SHARED_ADS=owner), newest days asked: the window ends on Bid Bison's newest measured day when it is newer than
+    // this account's own (SellerQI stops saving days Bid Bison holds), with the same length; otherwise it is exactly the window below.
+    let ownerTried = false;
+    if (!(startStr && endStr) && ownerAds().enabled()) {
+        ownerTried = true;
+        const docs = await ownerAds().latestDailyDocs({ model: this, query: { userId: userIdStr, country, region }, lookbackDays,
+            reports: ownerAds().READER_REPORTS.dateWise, userId: userIdStr, country, region,
+            read: (from, to, localDocs) => ownerAds().dateWiseDailyDocs(userIdStr, country, region, from, to, localDocs) });
+        if (docs) return docs.flatMap((d) => d.dateWisePPCSpends || []);
+    }
     if (startStr && endStr) {
         dailyQuery.metricDate = { $gte: startStr, $lte: endStr };
     } else if (Number.isFinite(lookbackDays) && lookbackDays > 0) {
@@ -137,7 +147,7 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
     }
 
     const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
-    if (dailyDocs.length > 0 && ownerAds().enabled()) {
+    if (dailyDocs.length > 0 && !ownerTried && ownerAds().enabled()) {
         // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
         // one asked, else the days SellerQI holds (never a longer one).
         const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;
@@ -172,7 +182,10 @@ getDateWiseSpendsKeywordsSchema.statics.costByDaySince = async function(userId, 
     if (ownerAds().enabled()) {
         const local = await this.find(match).sort({ metricDate: 1 }).lean();
         if (local.length) {
-            const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, local[0].metricDate, local[local.length - 1].metricDate, local);
+            // Ends on Bid Bison's newest measured day when it is newer than SellerQI's own (SellerQI stops saving days Bid Bison holds).
+            const last = local[local.length - 1].metricDate;
+            const theirs = await ownerAds().newestDay(userIdStr, country, region, ownerAds().READER_REPORTS.dateWise);
+            const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, local[0].metricDate, theirs && theirs > last ? theirs : last, local);
             if (docs) {
                 // $unwind leaves out a day with no rows; so does this.
                 return docs.filter((doc) => (doc.dateWisePPCSpends || []).length)
