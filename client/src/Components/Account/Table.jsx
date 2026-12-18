@@ -7,7 +7,7 @@ import { TablePagination } from '../Shared/index.js';
 import {
   AHR_EXPLANATION,
   comparable,
-  countingChangeIndex,
+  countingChangeIndexIn,
   formatChange,
   ratingText,
   snapshotDetails,
@@ -87,7 +87,8 @@ const AccountSnapshotTable = () => {
   const [openRow, setOpenRow] = useState(null);
 
   const totalPages = Math.max(1, Math.ceil(info.length / ITEMS_PER_PAGE));
-  const changeIndex = useMemo(() => countingChangeIndex(info), [info]);
+  // Found on the whole history, so the change is marked even when it is the first snapshot in the range.
+  const changeIndex = useMemo(() => countingChangeIndexIn(info, allInfo), [info, allInfo]);
 
   // Newest first; each row keeps its position in the date-ordered list so it can be
   // compared with the snapshot before it.
@@ -159,10 +160,16 @@ const AccountSnapshotTable = () => {
           <thead>
             <tr>
               <th className="text-left">Date</th>
-              <th className="text-left" title={AHR_EXPLANATION}>
-                <span className="inline-flex items-center gap-1">
-                  Amazon health rating
-                  <Info className="w-3.5 h-3.5" style={{ color: '#9AA4B2' }} aria-label={AHR_EXPLANATION} />
+              <th className="text-left">
+                {/* A real hover/focus tooltip: the browser's title tip took a long still hover and was missed. */}
+                <span className="group relative inline-flex items-center gap-1">
+                  <span>Amazon health rating</span>
+                  <button type="button" className="inline-flex p-0 border-0 bg-transparent cursor-help" aria-label={AHR_EXPLANATION}>
+                    <Info className="w-3.5 h-3.5" style={{ color: '#9AA4B2' }} aria-hidden="true" />
+                  </button>
+                  <span role="tooltip" className="pointer-events-none absolute left-0 top-full z-20 mt-1.5 hidden w-72 rounded-md border border-[#2E3542] bg-[#1B202A] px-3 py-2 text-left text-xs font-normal normal-case tracking-normal text-gray-200 shadow-lg group-hover:block group-focus-within:block">
+                    {AHR_EXPLANATION}
+                  </span>
                 </span>
               </th>
               <th className="text-left">Products with Issues</th>

@@ -45,6 +45,20 @@ export function countingChangeIndex(entries) {
   return -1;
 }
 
+/**
+ * Pure. The index in `shown` (a date-range slice of the history, oldest first) of the snapshot where the
+ * counting changed, found in the whole history. Found on the whole history so it is still marked when it is
+ * the first snapshot in the range (no older one shown to compare with). -1 when it is not in `shown`.
+ */
+export function countingChangeIndexIn(shown, all) {
+  const list = Array.isArray(shown) ? shown : [];
+  const whole = [...(Array.isArray(all) && all.length ? all : list)].sort((a, b) => new Date(a.Date) - new Date(b.Date));
+  const at = countingChangeIndex(whole);
+  if (at < 0) return -1;
+  const time = new Date(whole[at].Date).getTime();
+  return list.findIndex((entry) => new Date(entry.Date).getTime() === time);
+}
+
 /** True when the two snapshots were counted the same way, so their difference means something. */
 export function comparable(entry, previous) {
   return !!entry && !!previous && countsOpenTasks(entry) === countsOpenTasks(previous);

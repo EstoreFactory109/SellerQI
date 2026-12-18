@@ -44,6 +44,25 @@ describe('AccountSnapshotTable', () => {
     expect(screen.getByText('80% · rating 336')).toBeInTheDocument();
   });
 
+  it('explains the rating in a tooltip on the column heading', () => {
+    renderTable();
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Amazon’s own Account Health Rating/);
+  });
+
+  // Basecamp, 10 Dec: with the top-bar range starting on the change, nothing was marked.
+  it('marks the counting change when it is the first snapshot in the chosen range', () => {
+    const store = configureStore({
+      reducer: {
+        pageData: (s = { accountHistory: { data: { accountHistory: HISTORY } } }) => s,
+        History: (s = { HistoryInfo: [] }) => s,
+        Dashboard: (s = { DashBoardInfo: { startDate: '2026-12-05', endDate: '2026-12-20' } }) => s,
+      },
+    });
+    render(<Provider store={store}><AccountSnapshotTable /></Provider>);
+    expect(screen.queryByText('99 Issues')).not.toBeInTheDocument();
+    expect(screen.getByText('New way of counting')).toBeInTheDocument();
+  });
+
   it('opens a snapshot to show its breakdown', () => {
     renderTable();
     fireEvent.click(screen.getByText('190 Issues'));

@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Activity } from 'lucide-react';
 import { filterHistoryByRange, rangeBounds } from '../../utils/historyRange.js';
-import { comparable, countingChangeIndex } from '../../utils/accountHistory.js';
+import { comparable, countingChangeIndexIn } from '../../utils/accountHistory.js';
 
 const IssuesLineChart = () => {
   // Read from PageDataSlice (new) with fallback to legacy HistorySlice
@@ -48,7 +48,8 @@ const IssuesLineChart = () => {
   const points = chartData.map(item => ({ x: new Date(item.Date).getTime(), y: item.TotalNumberOfIssues }));
 
   // Where the issue total started counting open tasks: the weeks either side are not comparable.
-  const changeAt = countingChangeIndex(chartData);
+  // Found on the whole history, so it is marked even when it is the first snapshot in the chosen range.
+  const changeAt = countingChangeIndexIn(chartData, allInfo);
   const options = {
     chart: {
       type: 'line',
@@ -128,9 +129,10 @@ const IssuesLineChart = () => {
         left: 0
       }
     },
-    annotations: changeAt > 0 ? {
+    annotations: changeAt >= 0 ? {
       xaxis: [{
-        x: categories[changeAt],
+        // The axis is a time axis: a "08 Dec" label string draws nothing, the snapshot's time does.
+        x: points[changeAt].x,
         borderColor: '#f59e0b',
         strokeDashArray: 4,
         label: {

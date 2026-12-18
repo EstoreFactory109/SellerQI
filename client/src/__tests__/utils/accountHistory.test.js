@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import {
   countsOpenTasks,
   countingChangeIndex,
+  countingChangeIndexIn,
   comparable,
   snapshotDetails,
   formatChange,
@@ -49,6 +50,15 @@ describe('how a snapshot was counted', () => {
     expect(countingChangeIndex([new1, new2])).toBe(-1);
     expect(countingChangeIndex([old1, old2])).toBe(-1);
     expect(countingChangeIndex(undefined)).toBe(-1);
+  });
+
+  it('finds the change in the whole history, also when it opens the chosen range', () => {
+    const all = [new2, old1, new1, old2]; // any order
+    expect(countingChangeIndexIn([new1, new2], all)).toBe(0);
+    expect(countingChangeIndexIn([old2, new1, new2], all)).toBe(1);
+    expect(countingChangeIndexIn([new2, new3], all)).toBe(-1);
+    expect(countingChangeIndexIn([old1, old2, new1], undefined)).toBe(2);
+    expect(countingChangeIndexIn(undefined, all)).toBe(-1);
   });
 
   it('only snapshots counted the same way are comparable', () => {
