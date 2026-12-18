@@ -5,6 +5,27 @@ const gunzip = promisify(zlib.gunzip);
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
 const SharedAds = require('../Platform/SharedAds.js');
 const SHARED_COLUMNS = ["date","campaignId","campaignName","adGroupId","adGroupName","searchTerm","keyword","impressions","clicks","cost","sales7d","purchases7d","unitsSoldClicks7d"];
+
+/**
+ * One row of Amazon's spSearchTerm report as SellerQI stores it (SearchTerms.searchTermData). The ids are strings, as the
+ * schema casts them on save, so rows read from Bid Bison compare the same as stored ones.
+ */
+function mapSearchTermRow(item) {
+    const id = (v) => (v === undefined || v === null || v === '' ? '' : String(v));
+    return {
+        date: item.date || null,
+        campaignId: id(item.campaignId),
+        campaignName: item.campaignName || '',
+        adGroupId: id(item.adGroupId),
+        adGroupName: item.adGroupName || item.adGroup || '',
+        searchTerm: item.searchTerm || '',
+        keyword: item.keyword || '',
+        clicks: item.clicks || 0,
+        sales: item.sales7d || 0,
+        spend: item.cost || 0,
+        impressions: item.impressions || 0
+    };
+}
 const { generateAdsAccessToken } = require('./GenerateToken.js');
 const { toYyyyMmDd, getYesterdayMetricDateUtc } = require('../../utils/metricDateKey.js');
 const { resolveReportDateRange } = require('../../utils/reportDateRange.js');
@@ -287,19 +308,7 @@ async function downloadReportData(location, accessToken, profileId, tokenRefresh
                 const chunk = reportJson.slice(i, i + CHUNK_SIZE);
                 
                 for (const item of chunk) {
-                    sponsoredAdsData.push({
-                        date: item.date || null,
-                        campaignId: item.campaignId || '',
-                        campaignName: item.campaignName || '',
-                        adGroupId: item.adGroupId || '',
-                        adGroupName: item.adGroupName || item.adGroup || '',
-                        searchTerm: item.searchTerm || '',
-                        keyword: item.keyword || '',
-                        clicks: item.clicks || 0,
-                        sales: item.sales7d || 0,
-                        spend: item.cost || 0,
-                        impressions: item.impressions || 0
-                    });
+                    sponsoredAdsData.push(mapSearchTermRow(item));
                 }
                 
                 // Yield to event loop after each chunk to allow lock renewal
@@ -432,7 +441,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
                 const snapshotDay = getYesterdayMetricDateUtc();
                 await SearchTerms.upsertSearchTermsForDate(userId, country, region, snapshotDay, []);
 
-                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, {});
+                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, { ownDataOnly: true });
                 return {
                     success: true,
                     message: "No search terms data available for the specified period",
@@ -458,7 +467,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
                     await SearchTerms.upsertSearchTermsForDate(userId, country, region, metricDate, rows);
                 }
 
-                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, {});
+                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, { ownDataOnly: true });
                 logger.info(`✅ Search terms saved per day (${byDay.size} day(s)); merged rows: ${merged.length}`);
                 return {
                     success: true,
@@ -576,6 +585,7 @@ function buildSearchKeywordsSpecs({ userId, country, region, accessToken, profil
 
 module.exports = {
     getSearchKeywords,
+    mapSearchTermRow,
     adsAsync: {
         serviceName: 'searchKeywords',
         buildSpecs: buildSearchKeywordsSpecs,

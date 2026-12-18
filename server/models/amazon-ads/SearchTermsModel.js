@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const { toYyyyMmDd, shiftMetricDateKey } = require('../../utils/metricDateKey.js');
 
+const ownerAds = () => require('../../Services/Platform/OwnerAds.js');
+
 const searchTermsSchema = new mongoose.Schema({
   userId: {
     type: String,
@@ -120,6 +122,14 @@ searchTermsSchema.statics.findMergedSearchTermData = async function(userId, coun
   }
 
   const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
+  if (dailyDocs.length > 0 && !options.ownDataOnly && ownerAds().enabled()) {
+    // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
+    // one asked, else the days SellerQI holds (never a longer one).
+    const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;
+    const to = dailyQuery.metricDate?.$lte || dailyDocs[dailyDocs.length - 1].metricDate;
+    const docs = await ownerAds().searchTermDailyDocs(userIdStr, country, region, from, to, dailyDocs);
+    if (docs) return docs.flatMap((d) => d.searchTermData || []);
+  }
   if (dailyDocs.length > 0) {
     return dailyDocs.flatMap((d) => d.searchTermData || []);
   }
@@ -134,6 +144,19 @@ searchTermsSchema.statics.findMergedSearchTermData = async function(userId, coun
     .lean();
 
   return legacy?.searchTermData || [];
+};
+
+/**
+ * The per-day documents of [startStr, endStr] (YYYY-MM-DD), sorted by day; with ESF_SHARED_ADS=owner each day Bid Bison measured
+ * carries Bid Bison's rows.
+ */
+searchTermsSchema.statics.findDailyDocs = async function(userId, country, region, startStr, endStr) {
+  const userIdStr = userId?.toString?.() || String(userId);
+  const local = await this.find({ userId: userIdStr, country, region, metricDate: { $gte: startStr, $lte: endStr } })
+    .sort({ metricDate: 1 }).lean();
+  if (!ownerAds().enabled()) return local;
+  const docs = await ownerAds().searchTermDailyDocs(userIdStr, country, region, startStr, endStr, local);
+  return docs || local;
 };
 
 searchTermsSchema.statics.upsertSearchTermsForDate = async function(userId, country, region, metricDate, searchTermData) {

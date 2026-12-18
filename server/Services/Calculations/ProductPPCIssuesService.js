@@ -1030,6 +1030,24 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
 
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, zeroSalesPage } = require('../../utils/searchTermGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const rows = rowsByDay(docs).filter((r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId));
+                const groups = groupSearchTermRows(rows).filter((g) => g.clicks >= SEARCH_TERM_MIN_CLICKS && g.sales < 0.01);
+                const pageOut = zeroSalesPage(groups, { skip: (page - 1) * limit, limit });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,
             { userId: userIdStr, country, region },

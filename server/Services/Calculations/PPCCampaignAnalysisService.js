@@ -1044,6 +1044,21 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, negatedKeysOf, zeroSalesPage } = require('../../utils/searchTermGroups.js');
+                const negativesDoc = await loadLatestSnapshotDoc(NegativeKeywords, userIdStr, country, region);
+                const negated = new Set(buildNegatedIndex(negativesDoc?.negativeKeywordsData || []));
+                const groups = groupSearchTermRows(rowsByDay(docs))
+                    .filter((g) => g.clicks >= SEARCH_TERM_MIN_CLICKS && g.sales < 0.01)
+                    .filter((g) => !negatedKeysOf(g).some((k) => negated.has(k)));
+                const pageOut = zeroSalesPage(groups, { skip: (page - 1) * limit, limit });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,
             { userId: userIdStr, country, region },
@@ -1202,6 +1217,22 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
         const startStr = startDate && endDate ? toYyyyMmDd(startDate) : null;
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
+
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, autoInsightsPage, mongoLower } = require('../../utils/searchTermGroups.js');
+                const autoIds = new Set(autoCampaignIds);
+                const manualLower = new Set(manualKeywordsLower);
+                const rows = rowsByDay(docs)
+                    .filter((r) => autoIds.has(r.campaignId))
+                    .filter((r) => !manualLower.has(mongoLower(r.searchTerm ?? '')));
+                const groups = groupSearchTermRows(rows).filter((g) => g.sales > 30);
+                const pageOut = autoInsightsPage(groups, { skip: (page - 1) * limit, limit });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
 
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,

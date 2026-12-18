@@ -46,6 +46,7 @@ const defaults = {
     redis: () => { try { return require('../../config/redisConn.js').getRedisClient(); } catch (_) { return null; } },
     ppc: () => require('../AmazonAds/GetPPCMetrics.js'),
     keywords: () => require('../AmazonAds/GetWastedSpendKeywords.js'),
+    searchTerms: () => require('../AmazonAds/GetSearchKeywords.js'),
 };
 
 const memo = new Map();
@@ -218,19 +219,44 @@ async function ppcDailyDocs(userId, country, region, from, to, localDocs, deps =
 }
 
 /** Bid Bison's SP keyword rows of [from, to]: the days it measured (done + no data), its rows, when it fetched them. */
-async function readKeywordsFromBidBison(d, userId, country, region, from, to) {
+async function readSpRowsFromBidBison(d, reportTypeId, userId, country, region, from, to) {
     const base = d.internalUrl();
     if (!base) return null;
     const [sfUserId, profileId] = await Promise.all([d.sfIdOf(userId), d.profileIdOf(userId, country, region)]);
     if (!sfUserId || !profileId) return null;
     const out = { measured: [], rows: [], fetchedAt: 0 };
     for (const [start, end] of windowsOf(from, to)) {
-        const part = await readReport(d, base, { sfUserId, profileId, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spKeywords', from: start, to: end });
+        const part = await readReport(d, base, { sfUserId, profileId, adProduct: 'SPONSORED_PRODUCTS', reportTypeId, from: start, to: end });
         out.measured.push(...part.days.done, ...part.days.noData);
         out.rows.push(...part.rows);
         out.fetchedAt = Math.max(out.fetchedAt, part.fetchedAt);
     }
     return out;
+}
+
+/**
+ * Daily documents of [from, to] built from Bid Bison's rows: a day Bid Bison measured takes its rows (mapped by `mapRow`, an
+ * empty report = no rows that day) in the `field` array; any other day stays SellerQI's own (`localDocs`). Sorted by day.
+ */
+function mergeDailyDocs(answer, mapRow, field, userId, country, region, from, to, localDocs) {
+    const measured = new Set(answer.measured);
+    const byDay = new Map([...measured].map((day) => [day, []]));
+    for (const row of answer.rows) {
+        const mapped = mapRow(row);
+        if (byDay.has(mapped.date)) byDay.get(mapped.date).push(mapped);
+    }
+    const at = answer.fetchedAt ? new Date(answer.fetchedAt * 1000) : null;
+    const localByDay = new Map((localDocs || []).map((doc) => [doc.metricDate, doc]));
+    const days = [...new Set([...localByDay.keys(), ...measured])].filter((day) => day >= from && day <= to).sort();
+    return days.map((day) => {
+        const local = localByDay.get(day) || null;
+        if (!measured.has(day)) return local;
+        return {
+            ...(local || {}), userId: local?.userId ?? userId, country, region, metricDate: day,
+            [field]: byDay.get(day),
+            createdAt: local?.createdAt || at, updatedAt: at || local?.updatedAt,
+        };
+    });
 }
 
 /**
@@ -243,29 +269,27 @@ async function keywordDailyDocs(userId, country, region, from, to, localDocs, de
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const answer = await cachedAnswer(d, 'kw', scope, () => readKeywordsFromBidBison(d, userIdStr, country, region, from, to), `keywords ${country}/${region} ${from}..${to}`);
+    const answer = await cachedAnswer(d, 'kw', scope, () => readSpRowsFromBidBison(d, 'spKeywords', userIdStr, country, region, from, to), `keywords ${country}/${region} ${from}..${to}`);
     if (!answer) return null;
     const { mapKeywordPerformanceRow } = d.keywords();
-    const measured = new Set(answer.measured);
-    const byDay = new Map([...measured].map((day) => [day, []]));
-    for (const row of answer.rows) {
-        const mapped = mapKeywordPerformanceRow(row);
-        if (byDay.has(mapped.date)) byDay.get(mapped.date).push(mapped);
-    }
-    const at = answer.fetchedAt ? new Date(answer.fetchedAt * 1000) : null;
-    const localByDay = new Map((localDocs || []).map((doc) => [doc.metricDate, doc]));
-    const days = [...new Set([...localByDay.keys(), ...measured])].filter((day) => day >= from && day <= to).sort();
-    return days.map((day) => {
-        const local = localByDay.get(day) || null;
-        if (!measured.has(day)) return local;
-        return {
-            ...(local || {}), userId: local?.userId ?? userId, country, region, metricDate: day,
-            keywordsData: byDay.get(day),
-            createdAt: local?.createdAt || at, updatedAt: at || local?.updatedAt,
-        };
-    });
+    return mergeDailyDocs(answer, mapKeywordPerformanceRow, 'keywordsData', userId, country, region, from, to, localDocs);
+}
+
+/**
+ * SellerQI's SearchTerms daily documents of [from, to], with Bid Bison's search-term rows (mapped by SellerQI's own
+ * mapSearchTermRow), as keywordDailyDocs. userId is a string here, as SearchTerms stores it.
+ */
+async function searchTermDailyDocs(userId, country, region, from, to, localDocs, deps = {}) {
+    if (!enabled() || !userId || !country || !region || !from || !to || from > to) return null;
+    const d = { ...defaults, ...deps };
+    const userIdStr = String(userId);
+    const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
+    const answer = await cachedAnswer(d, 'st', scope, () => readSpRowsFromBidBison(d, 'spSearchTerm', userIdStr, country, region, from, to), `search terms ${country}/${region} ${from}..${to}`);
+    if (!answer) return null;
+    const { mapSearchTermRow } = d.searchTerms();
+    return mergeDailyDocs(answer, mapSearchTermRow, 'searchTermData', userIdStr, country, region, from, to, localDocs);
 }
 
 const clearMemo = () => memo.clear();
 
-module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, clearMemo, CAMPAIGN_REPORTS, windowsOf };
