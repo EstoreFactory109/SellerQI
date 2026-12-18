@@ -40,8 +40,11 @@ const call = (handler, req) => new Promise((resolve, reject) => {
     res.json = (body) => { json(body); resolve(res); return res; };
     handler({ headers: {}, cookies: {}, ip: '127.0.0.1', get: () => undefined, ...req }, res, (err) => (err ? reject(err) : resolve(res)));
 });
+// A phone number belongs to one account (unique index phone_1), so every account here gets its own.
+let phoneSeq = 0;
+const nextPhone = () => `+1555${2000000 + (phoneSeq += 1)}`;
 const signUp = (email, extra = {}) => ({
-    firstname: 'José', lastname: "O'Brien-Smith", phone: '+15550102030', email, password: 'Password1!', allTermsAndConditionsAgreed: true, ...extra,
+    firstname: 'José', lastname: "O'Brien-Smith", phone: nextPhone(), email, password: 'Password1!', allTermsAndConditionsAgreed: true, ...extra,
 });
 const lastCode = () => sendEmail.mock.calls.at(-1)[2];
 
@@ -150,10 +153,10 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
     });
 
     it('a code sent before the deploy (no attempt count, no expiry) reads as expired, not invalid', async () => {
-        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Code', email: 'oldcode@example.com', phone: '+15550102030',
+        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Code', email: 'oldcode@example.com', phone: nextPhone(),
             password: await hashPassword('Password1!'), isVerified: false, OTP: '12345' });
         assert.equal((await checkOtp('oldcode@example.com', '12345')).reason, 'expired');
-        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Number', email: 'oldnumber@example.com', phone: '+15550102030',
+        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Number', email: 'oldnumber@example.com', phone: nextPhone(),
             password: await hashPassword('Password1!'), isVerified: false, OTP: 12345 });
         assert.equal((await checkOtp('oldnumber@example.com', '12345')).reason, 'expired');
     });
@@ -178,7 +181,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
     });
 
     it('signing in sets esf_at; signing out clears it', async () => {
-        await UserModel.create({ firstName: 'Ada', lastName: 'Lovelace', phone: '+15550102030', whatsapp: '+15550102030', email: 'login@example.com',
+        await UserModel.create({ firstName: 'Ada', lastName: 'Lovelace', phone: nextPhone(), whatsapp: '+15550102030', email: 'login@example.com',
             password: await hashPassword('Password1!'), isVerified: true, sfUserId: 'sf-login', allTermsAndConditionsAgreed: true });
         const res = await call(loginUser, { body: { email: 'login@example.com', password: 'Password1!' } });
         assert.equal(res.statusCode, 200);
@@ -189,7 +192,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
     });
 
     it('changing the password needs the current one, then signs out other sessions', async () => {
-        const user = await UserModel.create({ firstName: 'Bob', lastName: 'Kahn', phone: '+15550102030', whatsapp: '+15550102030', email: 'pw@example.com',
+        const user = await UserModel.create({ firstName: 'Bob', lastName: 'Kahn', phone: nextPhone(), whatsapp: '+15550102030', email: 'pw@example.com',
             password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true, refreshTokens: ['old-session'] });
         const wrong = await call(updateUserPassword, { userId: String(user._id), body: { currentPassword: 'nope', newPassword: 'Newpass1!' } });
         assert.ok(wrong.statusCode >= 400);
@@ -201,7 +204,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
     });
 
     it('BidBison and Refunzo renew esf_at from the SellerQI session, and their sign-out ends it everywhere', async () => {
-        await UserModel.create({ firstName: 'Cy', lastName: 'Rowe', phone: '+15550102030', whatsapp: '+15550102030', email: 'apps@example.com',
+        await UserModel.create({ firstName: 'Cy', lastName: 'Rowe', phone: nextPhone(), whatsapp: '+15550102030', email: 'apps@example.com',
             password: await hashPassword('Password1!'), isVerified: true, sfUserId: 'sf-apps', allTermsAndConditionsAgreed: true });
         const login = await call(loginUser, { body: { email: 'apps@example.com', password: 'Password1!' } });
         const session = login.cookies.IBEXRefreshToken.value;
@@ -247,9 +250,9 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         process.env.RESET_LINK_BASE_URI = 'https://dashboard.estorefactory.com/reset-password';
         sendEmailResetLink.mockImplementation(async () => true);
         try {
-            const base = { lastName: 'Rowe', phone: '+15550102030', whatsapp: '+15550102030', password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true };
-            await UserModel.create({ ...base, firstName: 'Seller', email: 'seller-reset@example.com' });
-            await UserModel.create({ ...base, firstName: 'Admin', email: 'admin-reset@example.com', accessType: 'superAdmin' });
+            const base = { lastName: 'Rowe', whatsapp: '+15550102030', password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true };
+            await UserModel.create({ ...base, phone: nextPhone(), firstName: 'Seller', email: 'seller-reset@example.com' });
+            await UserModel.create({ ...base, phone: nextPhone(), firstName: 'Admin', email: 'admin-reset@example.com', accessType: 'superAdmin' });
             await call(verifyEmailForPasswordReset, { body: { email: 'seller-reset@example.com' } });
             await call(verifyEmailForPasswordReset, { body: { email: 'admin-reset@example.com' } });
             const [seller, admin] = sendEmailResetLink.mock.calls.map((c) => c[2]);
