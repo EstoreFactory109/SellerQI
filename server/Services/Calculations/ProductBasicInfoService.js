@@ -194,6 +194,18 @@ async function fetchEconomicsData(userId, country, region, asin) {
  */
 async function fetchPPCSpendData(userId, country, region, asin) {
     try {
+        // ESF_SHARED_ADS=owner: the same newest batch, its numbers for this ASIN from Bid Bison.
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (OwnerAds.enabled()) {
+            const { batchId } = await ProductWiseSponsoredAdsItem.findLatestBatchMeta(userId, country, region);
+            const groups = batchId ? await OwnerAds.productBatchGroups(batchId, [], { asins: [asin] }) : [];
+            if (groups) {
+                const g = groups[0];
+                if (!g) return { totalSpend: 0 };
+                return { totalSpend: g.spend || 0, totalSales: g.sales30 || 0, totalImpressions: g.impressions || 0, totalClicks: g.clicks || 0,
+                    acos: g.sales30 > 0 ? (g.spend / g.sales30) * 100 : null };
+            }
+        }
         // Get total spend for this ASIN from the latest batch
         const result = await ProductWiseSponsoredAdsItem.aggregate([
             { $match: { userId: userId, country: country, region: region } },

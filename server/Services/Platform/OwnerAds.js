@@ -47,6 +47,7 @@ const defaults = {
     ppc: () => require('../AmazonAds/GetPPCMetrics.js'),
     keywords: () => require('../AmazonAds/GetWastedSpendKeywords.js'),
     searchTerms: () => require('../AmazonAds/GetSearchKeywords.js'),
+    productLocal: (localMatch, days, spec) => productLocalGroups(localMatch, days, spec),
 };
 
 const memo = new Map();
@@ -290,6 +291,166 @@ async function searchTermDailyDocs(userId, country, region, from, to, localDocs,
     return mergeDailyDocs(answer, mapSearchTermRow, 'searchTermData', userIdStr, country, region, from, to, localDocs);
 }
 
+// ── Per-product Ads (ProductWiseSponsoredAdsItem) ───────────────────────────────────────────────────────────────────────
+//
+// Bid Bison answers per-product numbers already summed by the keys a reader groups by (POST /data/ads-product-groups), over the
+// days both its SP and SD advertised-product reports have from a settled report. Days it has not measured are summed from
+// SellerQI's own rows with the same grouping (`localMatch`: the reader's own match, e.g. its account or its batch), and the two
+// are added up key by key. So every reader keeps its grouping, its days and its batch, and a day Bid Bison cannot answer is
+// never read as zero.
+
+const PRODUCT_KEYS = ['date', 'adType', 'asin', 'sku', 'campaignId', 'campaignName', 'adGroupId'];
+// sales30 / purchases30: `sales` / `purchases`, or for old rows saved without them `salesIn30Days` / `purchasedIn30Days` (the rule
+// of the readers that fall back: campaign totals, AdsEngine, the product page). Bid Bison's rows always carry both, so for them
+// sales30 = sales and purchases30 = purchases.
+const PRODUCT_METRICS = ['spend', 'sales', 'sales30', 'purchases', 'purchases30', 'unitsSoldClicks', 'clicks', 'impressions'];
+
+function daysBetween(from, to) {
+    const out = [];
+    if (!from || !to || from > to) return out;
+    for (let day = from; day <= to && out.length < 4000; day = addDays(day, 1)) out.push(day);
+    return out;
+}
+
+/** Runs of at most MAX_WINDOW_DAYS calendar days over a sorted day list: [from, to, days]. */
+function dayChunks(days) {
+    const out = [];
+    for (const day of days) {
+        const last = out[out.length - 1];
+        if (last && addDays(last[0], MAX_WINDOW_DAYS - 1) >= day) { last[1] = day; last[2].push(day); continue; }
+        out.push([day, day, [day]]);
+    }
+    return out;
+}
+
+const groupKeyOf = (g, groupBy) => JSON.stringify(groupBy.map((k) => (g[k] === undefined ? null : g[k])));
+
+/** Adds groups up key by key (names and the first ad type from the first group seen). */
+function mergeProductGroups(lists, groupBy) {
+    const byKey = new Map();
+    for (const list of lists) {
+        for (const g of list || []) {
+            const key = groupKeyOf(g, groupBy);
+            const seen = byKey.get(key);
+            if (!seen) { byKey.set(key, { ...g }); continue; }
+            for (const m of PRODUCT_METRICS) seen[m] = (seen[m] || 0) + (g[m] || 0);
+        }
+    }
+    return [...byKey.values()];
+}
+
+/** SellerQI's own rows of `days`, grouped as Bid Bison groups them. */
+async function productLocalGroups(localMatch, days, spec) {
+    if (!days.length) return [];
+    const Item = require('../../models/amazon-ads/ProductWiseSponsoredAdsItemModel.js');
+    const match = { ...localMatch, date: { $in: days } };
+    if (spec.asins) match.asin = { $in: spec.asins };
+    if (spec.campaignIds) match.campaignId = { $in: spec.campaignIds };
+    if (spec.adTypes) match.adType = { $in: spec.adTypes };
+    if (spec.withAdGroup) match.adGroupId = { $nin: [null, ''] };
+    const group = { _id: spec.groupBy.length ? Object.fromEntries(spec.groupBy.map((k) => [k, `$${k}`])) : null };
+    if (spec.groupBy.includes('campaignId') && !spec.groupBy.includes('campaignName')) group.campaignName = { $first: '$campaignName' };
+    if (spec.groupBy.includes('adGroupId')) group.adGroupName = { $first: '$adGroupName' };
+    if (!spec.groupBy.includes('adType')) group.adType = { $first: '$adType' };
+    for (const m of PRODUCT_METRICS) group[m] = { $sum: { $ifNull: [`$${m}`, 0] } };
+    group.sales30 = { $sum: { $ifNull: ['$sales', { $ifNull: ['$salesIn30Days', 0] }] } };
+    group.purchases30 = { $sum: { $ifNull: ['$purchases', { $ifNull: ['$purchasedIn30Days', 0] }] } };
+    const rows = await Item.aggregate([{ $match: match }, { $group: group }]).allowDiskUse(true);
+    return rows.map(({ _id, ...rest }) => ({ ...(_id || {}), ...rest }));
+}
+
+/** Bid Bison's groups over `days`: { measured, groups, fetchedAt }. Throws when it cannot answer; null when not set up. */
+async function readProductGroups(d, userId, country, region, days, spec) {
+    const base = d.internalUrl();
+    if (!base) return null;
+    const [sfUserId, profileId] = await Promise.all([d.sfIdOf(userId), d.profileIdOf(userId, country, region)]);
+    if (!sfUserId || !profileId) return null;
+    const lists = [];
+    const measured = [];
+    let fetchedAt = 0;
+    for (const [from, to, only] of dayChunks(days)) {
+        const response = await d.fetch(`${base}/data/ads-product-groups`, {
+            method: 'POST',
+            redirect: 'error',
+            signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${d.mintToken('bidbison', ['data:read'])}` },
+            body: JSON.stringify({ sfUserId, profileId, from, to, onlyDays: only, ...spec }),
+        });
+        if (!response.ok) throw new Error(`Bid Bison answered HTTP ${response.status}`);
+        const data = (await response.json().catch(() => ({}))).data;
+        if (!data || !Array.isArray(data.groups) || !data.days) throw new Error('Bid Bison answered without groups');
+        // Too many groups: Bid Bison answers nothing, and SellerQI keeps its own (never a part).
+        if (data.tooMany) return null;
+        measured.push(...data.days.done, ...data.days.noData);
+        lists.push(data.groups.map((g) => ({ ...g, sales30: g.sales, purchases30: g.purchases })));
+        fetchedAt = Math.max(fetchedAt, data.fetchedAt || 0);
+    }
+    return { measured, groups: mergeProductGroups(lists, spec.groupBy), fetchedAt };
+}
+
+/**
+ * Per-product Ads groups of `days` for one account and marketplace: Bid Bison's for the days it measured, SellerQI's own
+ * (`localMatch`) for the rest, added up by `spec.groupBy` (subset of date, adType, asin, sku, campaignId, campaignName, adGroupId). Each group
+ * carries its keys, campaignName / adGroupName when grouped by their ids, adType (the first one when not grouped by it) and the
+ * sums spend, sales, purchases, unitsSoldClicks, clicks, impressions. Null when the switch is off or Bid Bison cannot be read
+ * (the caller keeps its own query).
+ */
+async function productGroups({ userId, country, region, days, localMatch, groupBy = [], asins, campaignIds, adTypes, withAdGroup }, deps = {}) {
+    if (!enabled() || !userId || !country || !region || !Array.isArray(days)) return null;
+    if (groupBy.some((k) => !PRODUCT_KEYS.includes(k))) throw new Error(`Unknown per-product key in ${groupBy}`);
+    const d = { ...defaults, ...deps };
+    const sorted = [...new Set(days)].sort();
+    const spec = { groupBy };
+    if (asins) spec.asins = asins;
+    // Ids are text in both stores; anything else would match nothing in SellerQI's own query, so it is left to it.
+    if (campaignIds && campaignIds.some((id) => typeof id !== 'string')) return null;
+    if (asins && asins.some((a) => typeof a !== 'string')) return null;
+    if (campaignIds) spec.campaignIds = campaignIds;
+    if (adTypes) spec.adTypes = adTypes;
+    if (withAdGroup) spec.withAdGroup = true;
+    if (!sorted.length) return [];
+    const userIdStr = String(userId);
+    const scope = require('crypto').createHash('sha1').update(JSON.stringify([userIdStr, country, region, sorted, spec])).digest('hex');
+    const answer = await cachedAnswer(d, 'pp', scope, () => readProductGroups(d, userIdStr, country, region, sorted, spec), `per-product ${country}/${region} ${sorted[0]}..${sorted[sorted.length - 1]}`);
+    if (!answer) return null;
+    const measured = new Set(answer.measured);
+    const rest = sorted.filter((day) => !measured.has(day));
+    const local = rest.length ? await d.productLocal(localMatch, rest, spec) : [];
+    return mergeProductGroups([answer.groups, local], groupBy);
+}
+
+/**
+ * A batch's account and days ({ userId, country, region, days }), so a batch reader reads the same days from Bid Bison. A batch
+ * is final once saved; its days are cached for 10 minutes (a batch read while it is being saved is read again soon). Null when the batch has no rows.
+ */
+async function batchScope(batchId, deps = {}) {
+    if (!batchId) return null;
+    const d = { ...defaults, ...deps };
+    const key = `${KEY}:batch-days:${String(batchId)}`;
+    const cached = await cacheGet(d, key);
+    if (cached) return cached;
+    const Item = require('../../models/amazon-ads/ProductWiseSponsoredAdsItemModel.js');
+    const one = await Item.findOne({ batchId }).select('userId country region').lean();
+    if (!one) return null;
+    const days = (await Item.distinct('date', { batchId })).filter(Boolean).sort();
+    const scope = { userId: String(one.userId), country: one.country, region: one.region, days };
+    await cacheSet(d, key, scope, 600);
+    return scope;
+}
+
+/**
+ * productGroups over one batch's own days (optionally narrowed by `keepDay`), SellerQI's own rows of that batch for the days Bid
+ * Bison has not measured. Null when the switch is off or Bid Bison cannot answer.
+ */
+async function productBatchGroups(batchId, groupBy, filters = {}, keepDay = null, deps = {}) {
+    if (!enabled() || !batchId) return null;
+    const scope = await batchScope(batchId, deps);
+    if (!scope) return null;
+    const days = keepDay ? scope.days.filter(keepDay) : scope.days;
+    return productGroups({ userId: scope.userId, country: scope.country, region: scope.region, days,
+        localMatch: { batchId }, groupBy, ...filters }, deps);
+}
+
 const clearMemo = () => memo.clear();
 
-module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };

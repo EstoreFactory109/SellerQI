@@ -562,6 +562,21 @@ function parseTopPerformerIntent(interpretation) {
 }
 
 /**
+ * Per-campaign totals of the window from Bid Bison (ESF_SHARED_ADS=owner, OwnerAds.productGroups), in the shape of the query
+ * below; null when off or unreadable (the query runs).
+ */
+async function ownerCampaignTotals(userIdObj, userContext, dateRange, campaignIds) {
+  const OwnerAds = require('../../../Platform/OwnerAds.js');
+  const groups = await OwnerAds.productGroups({ userId: userIdObj, country: userContext.country, region: userContext.region,
+    days: OwnerAds.daysBetween(dateRange.startDate, dateRange.endDate),
+    localMatch: { userId: userIdObj, country: userContext.country, region: userContext.region },
+    groupBy: ['campaignId'], campaignIds });
+  if (!groups) return null;
+  return groups.map((g) => ({ _id: g.campaignId, campaignName: g.campaignName, totalSpend: g.spend, totalSales: g.sales30,
+    totalImpressions: g.impressions, totalClicks: g.clicks, totalUnits: g.unitsSoldClicks }));
+}
+
+/**
  * Aggregate per-campaign ad metrics from ProductWiseSponsoredAdsItem for the
  * window (mirrors the dashboard's getHighAcosCampaigns aggregation, minus the
  * ACOS > 40% filter so all campaigns are rankable). All amounts positive.
@@ -588,7 +603,8 @@ async function aggregateCampaignMetrics(userContext, dateRange, campaignIds = nu
     match.campaignId = { $in: campaignIds };
   }
 
-  const rows = await ProductWiseSponsoredAdsItem.aggregate([
+  const owner = await ownerCampaignTotals(userIdObj, userContext, dateRange, Array.isArray(campaignIds) ? campaignIds : undefined);
+  const rows = owner || await ProductWiseSponsoredAdsItem.aggregate([
     { $match: match },
     {
       $group: {
@@ -1178,6 +1194,23 @@ async function getOrganicVsPaidSplit(userContext, dateRange) {
   };
 }
 
+/** getAsinAdsPerformance's two queries from Bid Bison: [overallRows, campaignRows] in their shapes, or null (the queries run). */
+async function ownerAsinCampaigns(userIdObj, userContext, dateRange, asin) {
+  const OwnerAds = require('../../../Platform/OwnerAds.js');
+  const groups = await OwnerAds.productGroups({ userId: userIdObj, country: userContext.country, region: userContext.region,
+    days: OwnerAds.daysBetween(dateRange.startDate, dateRange.endDate),
+    localMatch: { userId: userIdObj, country: userContext.country, region: userContext.region },
+    groupBy: ['campaignId'], asins: [asin] });
+  if (!groups) return null;
+  const campaignRows = groups
+    .map((g) => ({ _id: g.campaignId, campaignName: g.campaignName, spend: g.spend, sales: g.sales30, clicks: g.clicks, impressions: g.impressions, units: g.unitsSoldClicks }))
+    .sort((a, b) => b.spend - a.spend);
+  if (!campaignRows.length) return [[], []];
+  const sum = (k) => campaignRows.reduce((t, r) => t + (r[k] || 0), 0);
+  const overall = { _id: null, spend: sum('spend'), sales: sum('sales'), clicks: sum('clicks'), impressions: sum('impressions'), units: sum('units') };
+  return [[overall], campaignRows.map(({ units, ...r }) => r)];
+}
+
 // ── HANDLER 8 — getAsinAdsPerformance ──
 
 /**
@@ -1207,8 +1240,10 @@ async function getAsinAdsPerformance(asin, userContext, dateRange) {
     asin: String(asin).toUpperCase(),
   };
 
-  // a/c) Overall + per-campaign aggregation in one pass.
-  const [overallRows, campaignRows] = await Promise.all([
+  // a/c) Overall + per-campaign aggregation in one pass (from Bid Bison with ESF_SHARED_ADS=owner: the campaign groups, and
+  // their sum as the overall).
+  const owner = await ownerAsinCampaigns(userIdObj, userContext, dateRange, match.asin);
+  const [overallRows, campaignRows] = owner || await Promise.all([
     ProductWiseSponsoredAdsItem.aggregate([
       { $match: match },
       {

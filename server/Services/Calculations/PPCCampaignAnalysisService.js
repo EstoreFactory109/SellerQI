@@ -538,6 +538,51 @@ const CAMPAIGN_TOTALS_GROUP = {
 };
 
 /**
+ * CAMPAIGN_TOTALS_GROUP over `effectiveMatch` from Bid Bison (ESF_SHARED_ADS=owner): the same days (the window's, or the batch's
+ * within it), SellerQI's own rows for the days Bid Bison has not measured. Null when off or unreadable (the query runs).
+ */
+const ownerCampaignTotals = async (effectiveMatch) => {
+    const OwnerAds = require('../Platform/OwnerAds.js');
+    if (!OwnerAds.enabled()) return null;
+    const range = effectiveMatch.date;
+    const inRange = range ? (day) => day >= range.$gte && day <= range.$lte : null;
+    const groups = effectiveMatch.batchId
+        ? await OwnerAds.productBatchGroups(effectiveMatch.batchId, ['campaignId'], {}, inRange)
+        : await OwnerAds.productGroups({ userId: effectiveMatch.userId, country: effectiveMatch.country, region: effectiveMatch.region,
+            days: OwnerAds.daysBetween(range.$gte, range.$lte),
+            localMatch: { userId: effectiveMatch.userId, country: effectiveMatch.country, region: effectiveMatch.region }, groupBy: ['campaignId'] });
+    if (!groups) return null;
+    return groups.map((g) => ({ _id: g.campaignId, campaignName: g.campaignName, totalSpend: g.spend, totalSales: g.sales30,
+        totalImpressions: g.impressions, totalClicks: g.clicks }));
+};
+
+/** The high-ACOS page of campaign totals, as the aggregation in getHighAcosCampaigns builds it. */
+const highAcosPage = (rows, skip, limit) => {
+    const withRates = rows.map((r) => ({
+        ...r,
+        acos: r.totalSales > 0 ? (r.totalSpend / r.totalSales) * 100 : 0,
+        ctr: r.totalImpressions > 0 ? (r.totalClicks / r.totalImpressions) * 100 : 0,
+        cpc: r.totalClicks > 0 ? r.totalSpend / r.totalClicks : 0,
+        roas: r.totalSpend > 0 ? r.totalSales / r.totalSpend : 0,
+    })).filter((r) => r.acos > 40 && r.totalSales > 0).sort((a, b) => b.acos - a.acos);
+    return {
+        total: withRates.length,
+        data: withRates.slice(skip, skip + limit).map((r) => ({
+            campaignName: r.campaignName,
+            campaignId: r._id,
+            spend: roundHalfEven(r.totalSpend, 2),
+            sales: roundHalfEven(r.totalSales, 2),
+            acos: roundHalfEven(r.acos, 2),
+            impressions: r.totalImpressions,
+            clicks: r.totalClicks,
+            ctr: roundHalfEven(r.ctr, 2),
+            cpc: roundHalfEven(r.cpc, 2),
+            roas: roundHalfEven(r.roas, 2),
+        })),
+    };
+};
+
+/**
  * Every campaign's spend and sales over the PPC page's default window, shaped like
  * DashboardCalculation.calculateCampaignWiseTotalSalesAndCost's output so the
  * high-ACOS task check can use it unchanged.
@@ -548,7 +593,7 @@ const getCampaignSpendSales = async (userId, country, region) => {
     const userIdObj = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
     const effectiveMatch = await resolveCampaignWindowMatch(userIdObj, country, region);
     if (!effectiveMatch) return null;
-    const rows = await ProductWiseSponsoredAdsItem.aggregate([{ $match: effectiveMatch }, CAMPAIGN_TOTALS_GROUP]);
+    const rows = await ownerCampaignTotals(effectiveMatch) || await ProductWiseSponsoredAdsItem.aggregate([{ $match: effectiveMatch }, CAMPAIGN_TOTALS_GROUP]);
     return rows.map((r) => ({
         campaignId: r._id,
         campaignName: r.campaignName || 'Unknown Campaign',
@@ -571,6 +616,12 @@ const getHighAcosCampaigns = async (userId, country, region, page = 1, limit = 1
         const effectiveMatch = await resolveCampaignWindowMatch(userIdObj, country, region, startDate, endDate);
         if (!effectiveMatch) {
             return { data: [], pagination: createPaginationMeta(page, limit, 0) };
+        }
+
+        const ownerRows = await ownerCampaignTotals(effectiveMatch);
+        if (ownerRows) {
+            const pageOut = highAcosPage(ownerRows, (page - 1) * limit, limit);
+            return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
         }
 
         // Aggregate by campaign to get total spend and sales
@@ -1503,6 +1554,7 @@ const getWastedCampaignSpend = async (userId, country, region, startDate = null,
 };
 
 module.exports = {
+    highAcosPage,
     summariseWastedCampaigns,
     getWastedCampaignSpend,
     // For tests: the PPC sums the dashboard and tasks read.

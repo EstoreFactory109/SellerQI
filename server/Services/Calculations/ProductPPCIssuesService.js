@@ -244,6 +244,23 @@ async function getProductPPCIssues({ userId, region, country, asin, startDate, e
  */
 async function fetchAsinPPCData(userId, country, region, asin, startStr, endStr) {
     try {
+        // ESF_SHARED_ADS=owner: the same days (the window, else the newest batch's) from Bid Bison, one row per campaign and ad
+        // group. Its readers only sum the numbers and collect the campaign / ad group ids, so the rows add up to the same.
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (OwnerAds.enabled()) {
+            const groupBy = ['campaignId', 'adGroupId'];
+            let groups;
+            if (startStr && endStr) {
+                groups = await OwnerAds.productGroups({ userId, country, region, days: OwnerAds.daysBetween(startStr, endStr),
+                    localMatch: { userId, country, region }, groupBy, asins: [asin] });
+            } else {
+                const { batchId } = await ProductWiseSponsoredAdsItem.findLatestBatchMeta(userId, country, region);
+                groups = batchId ? await OwnerAds.productBatchGroups(batchId, groupBy, { asins: [asin] }) : [];
+            }
+            // Rows as the readers below sum them (`sales || salesIn30Days`, `purchases || purchasedIn30Days`): sales30 / purchases30
+            // keep that rule for old rows.
+            if (groups) return groups.map((g) => ({ ...g, sales: g.sales30, purchases: g.purchases30, asin }));
+        }
         if (startStr && endStr) {
             return await ProductWiseSponsoredAdsItem.find({
                 userId, country, region, asin,

@@ -3259,12 +3259,7 @@ const getYourProductsSummaryV3 = asyncHandler(async (req, res) => {
         
         if (latestAdsItem?.batchId && activeAsinsSet.size > 0) {
             // Get distinct ASINs targeted in ads for this batch
-            const distinctTargetedAsins = await ProductWiseSponsoredAdsItem.aggregate([
-                { $match: { batchId: latestAdsItem.batchId } },
-                { $group: { _id: { $toUpper: '$asin' } } },
-                { $project: { _id: 0, asin: '$_id' } }
-            ]);
-            const targetedAsinsSet = new Set(distinctTargetedAsins.map(item => item.asin).filter(Boolean));
+            const targetedAsinsSet = new Set(await ProductWiseSponsoredAdsItem.targetedAsinsForBatch(latestAdsItem.batchId));
             
             // Count active products NOT in targeted set
             productsNotTargetedInAds = [...activeAsinsSet].filter(asin => !targetedAsinsSet.has(asin)).length;
@@ -4147,14 +4142,7 @@ const buildNotTargetedProductRows = async ({ userId, region: Region, country: Co
     const asinsTargetedInAds = new Set();
     if (latestItem?.batchId) {
         // Get distinct ASINs for this batch using aggregation
-        const distinctAsins = await ProductWiseSponsoredAdsItem.aggregate([
-            { $match: { batchId: latestItem.batchId } },
-            { $group: { _id: { $toUpper: '$asin' } } },
-            { $project: { _id: 0, asin: '$_id' } }
-        ]);
-        distinctAsins.forEach(item => {
-            if (item.asin) asinsTargetedInAds.add(item.asin);
-        });
+        (await ProductWiseSponsoredAdsItem.targetedAsinsForBatch(latestItem.batchId)).forEach((asin) => asinsTargetedInAds.add(asin));
     }
 
     const asinsTargetedList = Array.from(asinsTargetedInAds);

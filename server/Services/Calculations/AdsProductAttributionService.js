@@ -248,10 +248,25 @@ function attributeAdsTasksToAsins(adsTasks, index) {
  * @param {string} country
  * @param {string} region
  */
+/**
+ * The same groups from Bid Bison (ESF_SHARED_ADS=owner): every day SellerQI holds rows for this account, as the query reads
+ * every row. Null when off or unreadable (the query runs).
+ */
+async function ownerCampaignAsinSpend(userId, country, region) {
+    const OwnerAds = require('../Platform/OwnerAds.js');
+    if (!OwnerAds.enabled()) return null;
+    const uid = toObjectId(userId);
+    const days = await ProductWiseSponsoredAdsItem.distinct('date', { userId: uid, country, region });
+    const groups = await OwnerAds.productGroups({ userId: uid, country, region, days, localMatch: { userId: uid, country, region },
+        groupBy: ['campaignId', 'campaignName', 'asin'] });
+    if (!groups) return null;
+    return groups.map((g) => ({ _id: { campaignId: g.campaignId, campaignName: g.campaignName, asin: g.asin }, spend: g.spend }));
+}
+
 async function loadCampaignAsinIndex(userId, country, region) {
     const startTime = Date.now();
 
-    const grouped = await ProductWiseSponsoredAdsItem.aggregate([
+    const grouped = await ownerCampaignAsinSpend(userId, country, region) || await ProductWiseSponsoredAdsItem.aggregate([
         { $match: { userId: toObjectId(userId), country, region } },
         {
             $group: {
