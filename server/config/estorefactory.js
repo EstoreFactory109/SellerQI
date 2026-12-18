@@ -40,6 +40,7 @@ const estorefactory = () => {
     const pagesOrigin = process.env.ESF_PAGES_ORIGIN ? originOf(process.env.ESF_PAGES_ORIGIN) : '';
     const dashboardUrl = trimSlash(process.env.ESF_DASHBOARD_URL || process.env.CLIENT_BASE_URL || 'http://localhost:5173');
     const apps = { bidbison: appConfig('bidbison'), refunzo: appConfig('refunzo') };
+    const legacyDashboardHosts = list(process.env.ESF_LEGACY_DASHBOARD_HOSTS).map((host) => host.toLowerCase());
     return {
         enabled: Boolean(pagesOrigin),
         pagesOrigin,
@@ -47,15 +48,19 @@ const estorefactory = () => {
         // Where an admin's "open SellerQI admin" goes.
         dashboardAdminUrl: trimSlash(process.env.ESF_DASHBOARD_ADMIN_URL || `${dashboardUrl}/manage-accounts`),
         // Old dashboard addresses (e.g. members.sellerqi.com): a page visit there moves to the dashboard, same path.
-        legacyDashboardHosts: list(process.env.ESF_LEGACY_DASHBOARD_HOSTS).map((host) => host.toLowerCase()),
+        legacyDashboardHosts,
         apps,
         // A page on the eStore Factory site.
         page: (path = '/') => `${pagesOrigin || 'http://localhost:5500'}${path}`,
         // Browsers allowed to call this backend with cookies: SellerQI's own front-end (CORS_ORIGIN_DOMAIN, comma-separated),
         // the eStore Factory pages, and the products that read the shared sign-in (they renew it at /app/platform/auth/refresh).
+        // With eStore Factory on, also the dashboard itself and the old dashboard addresses: a tab still open on
+        // members.sellerqi.com (or a bundle cached there) calls the API on the dashboard address, and without these the
+        // browser blocks every call (no Access-Control-Allow-Origin), so the admin and the dashboard load nothing.
         allowedOrigins: [...new Set([
             ...list(process.env.CORS_ORIGIN_DOMAIN).map(originOf),
-            ...(pagesOrigin ? [pagesOrigin] : []),
+            ...(pagesOrigin ? [pagesOrigin, originOf(dashboardUrl)] : []),
+            ...(pagesOrigin ? legacyDashboardHosts.map((host) => (host.includes('://') ? originOf(host) : `https://${host}`)) : []),
             ...Object.values(apps).filter((app) => app.sharedLogin).map((app) => originOf(app.url)),
             ...list(process.env.ESF_CORS_ORIGINS).map(originOf),
         ])],

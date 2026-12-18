@@ -44,4 +44,22 @@ describe('old dashboard addresses', () => {
             assert.equal((await call('/dashboard')).status, 200);
         } finally { await close(); }
     });
+
+    // Basecamp: members.sellerqi.com called the API on the dashboard address and every call failed CORS.
+    it('lets a page still open on an old address, and the dashboard itself, call the API with cookies', () => {
+        const { estorefactory } = require('../../config/estorefactory.js');
+        const origins = estorefactory().allowedOrigins;
+        assert.ok(origins.includes('https://members.sellerqi.com'));
+        assert.ok(origins.includes('https://dashboard.example.com'));
+        process.env.ESF_LEGACY_DASHBOARD_HOSTS = 'members.sellerqi.com, https://old.sellerqi.com/';
+        assert.ok(estorefactory().allowedOrigins.includes('https://old.sellerqi.com'));
+        delete process.env.ESF_LEGACY_DASHBOARD_HOSTS;
+        assert.ok(!estorefactory().allowedOrigins.includes('https://members.sellerqi.com'));
+        const pages = process.env.ESF_PAGES_ORIGIN;
+        process.env.ESF_LEGACY_DASHBOARD_HOSTS = 'members.sellerqi.com';
+        delete process.env.ESF_PAGES_ORIGIN;
+        try {
+            assert.ok(!estorefactory().allowedOrigins.includes('https://members.sellerqi.com'), 'nothing added while eStore Factory is off');
+        } finally { process.env.ESF_PAGES_ORIGIN = pages; }
+    });
 });

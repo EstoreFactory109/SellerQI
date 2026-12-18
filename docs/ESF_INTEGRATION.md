@@ -173,7 +173,7 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 
 | Setting | What it does |
 |---|---|
-| `ESF_LEGACY_DASHBOARD_HOSTS` | Old addresses, for example `members.sellerqi.com`. A page visit there is sent to `dashboard.estorefactory.com`, same path. API calls and webhooks on the old address are **never** redirected, so Amazon, Stripe and Razorpay callbacks keep working. |
+| `ESF_LEGACY_DASHBOARD_HOSTS` | Old addresses, for example `members.sellerqi.com`. A page visit there is sent to `dashboard.estorefactory.com`, same path. API calls and webhooks on the old address are **never** redirected, so Amazon, Stripe and Razorpay callbacks keep working. These addresses (as `https://`) and the dashboard itself are also allowed to call the API with cookies, so a page still open on the old address keeps working. **Set this as soon as the dashboard moves**: without it, the dashboard opened on `members.sellerqi.com` calls the API on `dashboard.estorefactory.com` and the browser blocks every call (CORS), so nothing loads. |
 | `ESF_RUN_WORKER` | The background worker (sends account and billing updates to BidBison and Refunzo, bills the Refunzo commission) runs **inside the API process** and uses the queue Redis. Set `false` to turn it off, for example on all but one copy if you run several API copies. |
 | `ESF_CORS_ORIGINS` | Extra addresses allowed to call the backend with cookies, comma-separated. Usually not needed. |
 | `ESF_DASHBOARD_ADMIN_URL` | Where a super admin lands. The default is the dashboard's `/manage-accounts`. |
