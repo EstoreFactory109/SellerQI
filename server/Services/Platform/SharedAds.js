@@ -155,4 +155,94 @@ async function compareWithShared(args, ownRows, reader, deps = {}) {
     }
 }
 
-module.exports = { mode, askBidBison, projectRows, sharedRows, compareRows, compareWithShared };
+// ---------------------------------------------------------------- one helper for every daily Ads report
+
+// Rows read from BidBison's reports, kept in this process until the report is processed (at most an hour). A report id that
+// starts with SHARED_PREFIX is one of these: status checks answer ready and downloads return the kept rows.
+const SHARED_PREFIX = 'shared-ads:';
+const CACHE_MS = 3_600_000;
+const cache = new Map();
+const isShared = (id) => typeof id === 'string' && id.startsWith(SHARED_PREFIX);
+function keepRows(rows) {
+    const now = Date.now();
+    for (const [k, v] of cache) if (v.at < now - CACHE_MS) cache.delete(k);
+    const id = `${SHARED_PREFIX}${now.toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    cache.set(id, { rows, at: now });
+    return id;
+}
+/** The kept rows of a shared id, or throws (the process restarted: the next run asks again). */
+function takeRows(id) {
+    const hit = cache.get(id);
+    if (!hit) throw new Error("BidBison's Ads report is no longer held here; the next run reads it again");
+    return hit.rows;
+}
+
+/** Reads any Ads v3 report by id with SellerQI's own token (both apps use the same Ads app). */
+function amazonReader(accessToken, profileId, region) {
+    const axios = require('axios');
+    const zlib = require('zlib');
+    const { BASE_URIS } = require('../AmazonAds/GetPPCMetrics.js');
+    const headers = {
+        Authorization: `Bearer ${accessToken}`,
+        'Amazon-Advertising-API-ClientId': process.env.AMAZON_ADS_CLIENT_ID,
+        'Amazon-Advertising-API-Scope': String(profileId),
+    };
+    return {
+        status: async (reportId) => {
+            const base = BASE_URIS[region];
+            if (!base) throw new Error(`Invalid region: ${region}`);
+            const response = await axios.get(`${base}/reporting/reports/${encodeURIComponent(reportId)}`, { headers, timeout: 30_000 });
+            return response.data?.status === 'COMPLETED' && response.data?.url ? { ready: true, handle: { location: response.data.url } } : null;
+        },
+        download: async (location) => {
+            const response = await axios.get(location, { responseType: 'arraybuffer', decompress: false, timeout: 120_000 });
+            return JSON.parse(zlib.gunzipSync(response.data).toString('utf8'));
+        },
+    };
+}
+
+/**
+ * shared mode: BidBison's rows for this report, kept and named by a shared id the service hands on as its report id; null =
+ * the service asks Amazon as before. args: { userId, profileId, region, accessToken, adProduct, reportTypeId, columns, from, to }.
+ */
+async function preload(args, deps = {}) {
+    if (mode() !== 'shared' || !args.userId) return null;
+    const rows = await sharedRows(args, deps.reader || amazonReader(args.accessToken, args.profileId, args.region), deps);
+    if (!rows) return null;
+    logger.info(`[SharedAds] ${args.reportTypeId}: used BidBison's reports for ${args.from}..${args.to}`);
+    return keepRows(rows);
+}
+
+/** compare mode: SellerQI's own downloaded rows against BidBison's. Never throws. */
+function compareOwn(args, ownRows, deps = {}) {
+    return compareWithShared(args, ownRows, deps.reader || amazonReader(args.accessToken, args.profileId, args.region), deps);
+}
+
+/**
+ * Wraps a service's async specs (adsAsync.buildSpecs): submit hands BidBison's rows on as a shared id (shared mode), the status
+ * check answers ready for it, and the service's own download returns the kept rows (it starts with takeRows for a shared id).
+ * compare mode: after the service's own report is ready, its rows are compared with BidBison's.
+ */
+function wrapSpec(spec, args, deps = {}) {
+    return {
+        ...spec,
+        submit: async () => (await preload(args, deps)) || spec.submit(),
+        checkStatusOnce: (reportId) => (isShared(reportId) ? Promise.resolve({ ready: true, handle: { location: reportId } }) : spec.checkStatusOnce(reportId)),
+        finalize: async (handle) => {
+            if (mode() === 'compare' && handle?.location && !isShared(handle.location)) {
+                try {
+                    const own = await (deps.reader || amazonReader(args.accessToken, args.profileId, args.region)).download(handle.location);
+                    await compareOwn(args, Array.isArray(own) ? own : [], deps);
+                } catch (error) {
+                    logger.warn(`[SharedAds] compare download failed: ${error.message}`);
+                }
+            }
+            return spec.finalize(handle);
+        },
+    };
+}
+
+module.exports = {
+    mode, askBidBison, projectRows, sharedRows, compareRows, compareWithShared,
+    SHARED_PREFIX, isShared, keepRows, takeRows, amazonReader, preload, compareOwn, wrapSpec,
+};

@@ -8,6 +8,8 @@ const { generateAdsAccessToken } = require('./GenerateToken.js');
 const { toYyyyMmDd } = require('../../utils/metricDateKey.js');
 const { resolveReportDateRange } = require('../../utils/reportDateRange.js');
 const logger = require('../../utils/Logger');
+const SharedAds = require('../Platform/SharedAds.js');
+const SHARED_COLUMNS = ["date","keywordId","keyword","campaignName","adGroupName","matchType","impressions","clicks","cost","sales7d","purchases7d","unitsSoldClicks7d","campaignId","adGroupId","adKeywordStatus"];
 
 /**
  * Keyword performance report → `adsKeywordsPerformance` (per-day upsert via metricDate).
@@ -266,6 +268,7 @@ async function checkReportStatus(reportId, accessToken, profileId, region, token
 
 // Download and parse report data
 async function downloadReportData(location, accessToken, profileId, tokenRefreshCallback = null) {
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 
@@ -353,8 +356,10 @@ async function getKeywordPerformanceReport(accessToken, profileId, userId, count
             }
         } : null;
 
+        const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spKeywords', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+        const sharedId = await SharedAds.preload(sharedArgs);
         logger.debug('📝 Step 1: Creating report request...');
-        const reportData = await getKeywordReportId(accessToken, profileId, startDate, endDate, region, tokenRefreshCallback);
+        const reportData = sharedId ? { reportId: sharedId } : await getKeywordReportId(accessToken, profileId, startDate, endDate, region, tokenRefreshCallback);
 
         if (!reportData || !reportData.reportId) {
             throw new Error('Failed to get report ID');
@@ -366,7 +371,7 @@ async function getKeywordPerformanceReport(accessToken, profileId, userId, count
         logger.info(`✅ Report ID received: ${reportData.reportId}`);
 
         logger.debug('⏳ Step 2: Polling report status (this may take a few minutes)...');
-        const reportStatus = await checkReportStatus(reportData.reportId, currentToken, profileId, region, tokenRefreshCallback);
+        const reportStatus = sharedId ? { status: 'SUCCESS', location: sharedId } : await checkReportStatus(reportData.reportId, currentToken, profileId, region, tokenRefreshCallback);
         logger.info(`📊 Report status: ${reportStatus.status}`);
 
         if (reportStatus.status === 'SUCCESS') {
@@ -376,6 +381,7 @@ async function getKeywordPerformanceReport(accessToken, profileId, userId, count
             
             // Download report data (with token refresh support)
             const reportContent = await downloadReportData(reportStatus.location, downloadToken, profileId, tokenRefreshCallback);
+            if (!sharedId) SharedAds.compareOwn(sharedArgs, reportContent);
 
             // Extract data from report - handle both array and object formats
             let data = reportContent;
@@ -483,7 +489,8 @@ async function checkWastedStatusOnce(reportId, accessToken, profileId, region) {
 
 function buildWastedSpendSpecs({ userId, country, region, accessToken, profileId, marketplaceId = '', startDate: sd = null, endDate: ed = null }) {
     const { startDate, endDate } = resolveReportDateRange(sd && ed ? { startDate: sd, endDate: ed } : { country });
-    return [{
+    const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spKeywords', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+    return [SharedAds.wrapSpec({
         service: 'adsKeywordsPerformanceData',
         paramsKey: 'default',
         params: { startDate, endDate },
@@ -525,7 +532,7 @@ function buildWastedSpendSpecs({ userId, country, region, accessToken, profileId
             }
             return { empty: byDay.size === 0 };
         },
-    }];
+    }, sharedArgs)];
 }
 
 module.exports = {

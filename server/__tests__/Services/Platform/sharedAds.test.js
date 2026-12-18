@@ -104,4 +104,49 @@ describe('GetPPCMetrics with ESF_SHARED_ADS=shared', () => {
         assert.equal(spy.mock.calls[0][0].from, '2026-12-01');
         spy.mockRestore();
     });
+    describe('wrapSpec (the other daily Ads reports)', () => {
+        const answer = { reports: [{ reportId: 'r1', startDate: '2026-12-01', endDate: '2026-12-02' }], noData: [], missing: [] };
+        const files = { r1: [{ date: '2026-12-01', campaignId: 'c1', cost: 2, extra: 'x' }, { date: '2026-12-02', campaignId: 'c1', cost: 3 }] };
+        const own = (calls) => ({
+            submit: async () => { calls.push('submit'); return 'own-id'; },
+            checkStatusOnce: async () => { calls.push('status'); return { ready: true, handle: { location: 'own-loc' } }; },
+            finalize: async (handle) => { calls.push(['finalize', handle.location]); return handle.location; },
+        });
+
+        it('own mode: the service runs exactly as before', async () => {
+            delete process.env.ESF_SHARED_ADS;
+            const calls = [];
+            const spec = SharedAds.wrapSpec(own(calls), args, { ...deps(answer), reader: reader(files) });
+            assert.equal(await spec.submit(), 'own-id');
+            assert.deepEqual(await spec.checkStatusOnce('own-id'), { ready: true, handle: { location: 'own-loc' } });
+            assert.equal(await spec.finalize({ location: 'own-loc' }), 'own-loc');
+            assert.deepEqual(calls, ['submit', 'status', ['finalize', 'own-loc']]);
+        });
+
+        it('shared mode: no Amazon report is made and the service reads BidBison\'s rows', async () => {
+            process.env.ESF_SHARED_ADS = 'shared';
+            const calls = [];
+            const spec = SharedAds.wrapSpec(own(calls), args, { ...deps(answer), reader: reader(files) });
+            const id = await spec.submit();
+            assert.ok(SharedAds.isShared(id));
+            assert.deepEqual(await spec.checkStatusOnce(id), { ready: true, handle: { location: id } });
+            assert.deepEqual(SharedAds.takeRows(id), [
+                { date: '2026-12-01', campaignId: 'c1', cost: 2 },
+                { date: '2026-12-02', campaignId: 'c1', cost: 3 },
+            ]);
+            assert.ok(!calls.includes('submit'));
+        });
+
+        it('shared mode: a missing day falls back to the service\'s own report', async () => {
+            process.env.ESF_SHARED_ADS = 'shared';
+            const calls = [];
+            const gap = { reports: [{ reportId: 'r1', startDate: '2026-12-01', endDate: '2026-12-01' }], noData: [], missing: ['2026-12-02'] };
+            const spec = SharedAds.wrapSpec(own(calls), args, { ...deps(gap), reader: reader(files) });
+            assert.equal(await spec.submit(), 'own-id');
+        });
+
+        it('a shared id no longer held throws, so the next run asks again', () => {
+            assert.throws(() => SharedAds.takeRows('shared-ads:gone'));
+        });
+    });
 });

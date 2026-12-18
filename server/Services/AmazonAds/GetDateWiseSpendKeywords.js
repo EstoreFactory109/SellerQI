@@ -7,6 +7,8 @@ const GetDateWisePPCspendModel = require('../../models/amazon-ads/GetDateWisePPC
 const { resolveReportDateRange } = require('../../utils/reportDateRange.js');
 const { toYyyyMmDd, getYesterdayMetricDateUtc } = require('../../utils/metricDateKey.js');
 const logger = require('../../utils/Logger');
+const SharedAds = require('../Platform/SharedAds.js');
+const SHARED_COLUMNS = ["date","campaignId","campaignName","campaignStatus","cost","impressions","clicks","purchases7d","purchasesSameSku7d","sales7d","sales14d"];
 
 // Base URIs for different regions
 // Hard ceiling on report-status polling so a report wedged in PENDING/PROCESSING
@@ -327,6 +329,7 @@ async function persistDateWiseSpendsPerDay(userId, country, region, reportConten
 }
 
 async function downloadReportData(location, accessToken, profileId, tokenRefreshCallback = null) {
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 
@@ -442,7 +445,9 @@ async function getPPCSpendsDateWise(accessToken, profileId, userId, country, reg
         } : null;
 
         // Get the report ID first (with token refresh support)
-        const reportData = await getReportId(accessToken, profileId, region, tokenRefreshCallback, startDate, endDate);
+        const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spCampaigns', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+        const sharedId = await SharedAds.preload(sharedArgs);
+        const reportData = sharedId ? { reportId: sharedId } : await getReportId(accessToken, profileId, region, tokenRefreshCallback, startDate, endDate);
 
         if (!reportData || !reportData.reportId) {
             throw new Error('Failed to get report ID');
@@ -454,7 +459,7 @@ async function getPPCSpendsDateWise(accessToken, profileId, userId, country, reg
         // console.log(`Report ID generated: ${reportData.reportId}`);
 
         // Check report status until completion (with token refresh support)
-        const reportStatus = await checkReportStatus(reportData.reportId, currentToken, profileId, region, userId, tokenRefreshCallback);
+        const reportStatus = sharedId ? { status: 'COMPLETED', location: sharedId } : await checkReportStatus(reportData.reportId, currentToken, profileId, region, userId, tokenRefreshCallback);
 
         if (reportStatus.status === 'COMPLETED') {
             // Use the latest token if refreshed during polling
@@ -462,6 +467,7 @@ async function getPPCSpendsDateWise(accessToken, profileId, userId, country, reg
             
             // Download and parse the report data (with token refresh support)
             const reportContent = await downloadReportData(reportStatus.location, downloadToken, profileId, tokenRefreshCallback);
+            if (!sharedId) SharedAds.compareOwn(sharedArgs, reportContent);
 
             // Per-day upserts instead of one `.create()` of the whole 31-day report — see
             // persistDateWiseSpendsPerDay and the model header for why.
@@ -523,7 +529,8 @@ async function checkDateWiseStatusOnce(reportId, accessToken, profileId, region)
 
 function buildDateWiseSpecs({ userId, country, region, accessToken, profileId, marketplaceId = '', startDate: sd = null, endDate: ed = null }) {
     const { startDate, endDate } = resolveReportDateRange(sd && ed ? { startDate: sd, endDate: ed } : { country });
-    return [{
+    const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spCampaigns', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+    return [SharedAds.wrapSpec({
         service: 'ppcSpendsDateWise',
         paramsKey: 'default',
         params: { startDate, endDate },
@@ -539,7 +546,7 @@ function buildDateWiseSpecs({ userId, country, region, accessToken, profileId, m
             await persistDateWiseSpendsPerDay(userId, country, region, reportContent);
             return { empty: !Array.isArray(reportContent) || reportContent.length === 0 };
         },
-    }];
+    }, sharedArgs)];
 }
 
 module.exports = {
