@@ -45,6 +45,7 @@ const defaults = {
     fetch: (...a) => fetch(...a),
     redis: () => { try { return require('../../config/redisConn.js').getRedisClient(); } catch (_) { return null; } },
     ppc: () => require('../AmazonAds/GetPPCMetrics.js'),
+    keywords: () => require('../AmazonAds/GetWastedSpendKeywords.js'),
 };
 
 const memo = new Map();
@@ -175,6 +176,34 @@ async function buildDocs(answer, localDocs, userIdStr, country, region, d) {
 }
 
 /**
+ * One answer per kind, account, marketplace and window: shared by calls made together, cached in Redis for CACHE_MINUTES, and
+ * when Bid Bison cannot answer the last good answer (LAST_GOOD_DAYS) is used, else null (the caller keeps SellerQI's own data).
+ */
+async function cachedAnswer(d, kind, scope, read, label) {
+    const memoKey = `${kind}:${scope}`;
+    const hit = memo.get(memoKey);
+    if (hit && Date.now() - hit.at < MEMO_MS) return hit.promise;
+    const promise = (async () => {
+        const cached = await cacheGet(d, `${KEY}:${kind}:${scope}`);
+        if (cached) return cached;
+        try {
+            const answer = await read();
+            if (!answer) return null;
+            await cacheSet(d, `${KEY}:${kind}:${scope}`, answer, CACHE_MINUTES * 60);
+            await cacheSet(d, `${KEY}:last-${kind}:${scope}`, answer, LAST_GOOD_DAYS * 86400);
+            return answer;
+        } catch (e) {
+            const last = await cacheGet(d, `${KEY}:last-${kind}:${scope}`);
+            logger.warn(`[OwnerAds] ${label}: Bid Bison could not answer (${e.message}); ${last ? 'last good copy' : "SellerQI's own data"} used`);
+            return last || null;
+        }
+    })();
+    memo.set(memoKey, { at: Date.now(), promise });
+    promise.catch(() => memo.delete(memoKey));
+    return promise;
+}
+
+/**
  * SellerQI's PPCMetrics daily documents of [from, to] (YYYY-MM-DD), with Bid Bison's data, sorted by day; or null when the
  * switch is off or nothing could be read (then the caller keeps `localDocs`, SellerQI's own stored documents of the window).
  */
@@ -183,33 +212,60 @@ async function ppcDailyDocs(userId, country, region, from, to, localDocs, deps =
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const hit = memo.get(scope);
-    let answer;
-    if (hit && Date.now() - hit.at < MEMO_MS) answer = await hit.promise;
-    else {
-        const promise = (async () => {
-            const cached = await cacheGet(d, `${KEY}:ppc:${scope}`);
-            if (cached) return cached;
-            try {
-                const read = await readFromBidBison(d, userIdStr, country, region, from, to);
-                if (!read) return null;
-                await cacheSet(d, `${KEY}:ppc:${scope}`, read, CACHE_MINUTES * 60);
-                await cacheSet(d, `${KEY}:last:${scope}`, read, LAST_GOOD_DAYS * 86400);
-                return read;
-            } catch (e) {
-                const last = await cacheGet(d, `${KEY}:last:${scope}`);
-                logger.warn(`[OwnerAds] PPC ${country}/${region} ${from}..${to}: Bid Bison could not answer (${e.message}); ${last ? 'last good copy' : "SellerQI's own data"} used`);
-                return last || null;
-            }
-        })();
-        memo.set(scope, { at: Date.now(), promise });
-        promise.catch(() => memo.delete(scope));
-        answer = await promise;
-    }
+    const answer = await cachedAnswer(d, 'ppc', scope, () => readFromBidBison(d, userIdStr, country, region, from, to), `PPC ${country}/${region} ${from}..${to}`);
     if (!answer) return null;
     return buildDocs(answer, localDocs, userIdStr, country, region, d);
 }
 
+/** Bid Bison's SP keyword rows of [from, to]: the days it measured (done + no data), its rows, when it fetched them. */
+async function readKeywordsFromBidBison(d, userId, country, region, from, to) {
+    const base = d.internalUrl();
+    if (!base) return null;
+    const [sfUserId, profileId] = await Promise.all([d.sfIdOf(userId), d.profileIdOf(userId, country, region)]);
+    if (!sfUserId || !profileId) return null;
+    const out = { measured: [], rows: [], fetchedAt: 0 };
+    for (const [start, end] of windowsOf(from, to)) {
+        const part = await readReport(d, base, { sfUserId, profileId, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spKeywords', from: start, to: end });
+        out.measured.push(...part.days.done, ...part.days.noData);
+        out.rows.push(...part.rows);
+        out.fetchedAt = Math.max(out.fetchedAt, part.fetchedAt);
+    }
+    return out;
+}
+
+/**
+ * SellerQI's adsKeywordsPerformance daily documents of [from, to], with Bid Bison's keyword rows, sorted by day; or null when the
+ * switch is off or nothing could be read. A day Bid Bison measured takes its rows (mapped by SellerQI's own
+ * mapKeywordPerformanceRow; an empty report = no keywords that day); any other day stays SellerQI's own (`localDocs`).
+ */
+async function keywordDailyDocs(userId, country, region, from, to, localDocs, deps = {}) {
+    if (!enabled() || !userId || !country || !region || !from || !to || from > to) return null;
+    const d = { ...defaults, ...deps };
+    const userIdStr = String(userId);
+    const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
+    const answer = await cachedAnswer(d, 'kw', scope, () => readKeywordsFromBidBison(d, userIdStr, country, region, from, to), `keywords ${country}/${region} ${from}..${to}`);
+    if (!answer) return null;
+    const { mapKeywordPerformanceRow } = d.keywords();
+    const measured = new Set(answer.measured);
+    const byDay = new Map([...measured].map((day) => [day, []]));
+    for (const row of answer.rows) {
+        const mapped = mapKeywordPerformanceRow(row);
+        if (byDay.has(mapped.date)) byDay.get(mapped.date).push(mapped);
+    }
+    const at = answer.fetchedAt ? new Date(answer.fetchedAt * 1000) : null;
+    const localByDay = new Map((localDocs || []).map((doc) => [doc.metricDate, doc]));
+    const days = [...new Set([...localByDay.keys(), ...measured])].filter((day) => day >= from && day <= to).sort();
+    return days.map((day) => {
+        const local = localByDay.get(day) || null;
+        if (!measured.has(day)) return local;
+        return {
+            ...(local || {}), userId: local?.userId ?? userId, country, region, metricDate: day,
+            keywordsData: byDay.get(day),
+            createdAt: local?.createdAt || at, updatedAt: at || local?.updatedAt,
+        };
+    });
+}
+
 const clearMemo = () => memo.clear();
 
-module.exports = { enabled, ppcDailyDocs, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+module.exports = { enabled, ppcDailyDocs, keywordDailyDocs, clearMemo, CAMPAIGN_REPORTS, windowsOf };

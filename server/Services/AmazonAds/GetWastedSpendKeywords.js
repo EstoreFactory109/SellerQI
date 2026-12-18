@@ -436,7 +436,7 @@ async function getKeywordPerformanceReport(accessToken, profileId, userId, count
                 );
             }
 
-            const merged = await adsKeywordsPerformanceModel.findMergedKeywordsData(userIdObj, country, region, {});
+            const merged = await adsKeywordsPerformanceModel.findMergedKeywordsData(userIdObj, country, region, { ownDataOnly: true });
             logger.info(`✅ Stored keyword performance across ${byDay.size} day(s); merged row count: ${merged.length}`);
 
             return {
@@ -537,6 +537,8 @@ function buildWastedSpendSpecs({ userId, country, region, accessToken, profileId
 
 module.exports = {
     getKeywordPerformanceReport,
+    // Central fetch (OwnerAds): Bid Bison's keyword rows go through the same mapping.
+    mapKeywordPerformanceRow,
     // Shared with the weekly targets sync (AdsTargets.js), which downloads the same way.
     downloadReportData,
     adsAsync: {

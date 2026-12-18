@@ -730,6 +730,25 @@ async function getProductWastedSpendKeywords({ userId, region, country, asin, pa
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
 
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userObjectId, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const mine = (r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId);
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []).filter((r) => r.adKeywordStatus === 'ENABLED' && mine(r)))
+                    .filter((g) => g.spend > 0 && g.sales < 0.01);
+                const pageOut = pageOfGroups(groups, { sortField: 'spend', skip: (page - 1) * limit, limit, withStatus: true });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
             { userId: userObjectId, country, region },
@@ -859,6 +878,21 @@ async function getProductTopPerformingKeywords({ userId, region, country, asin, 
 
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
+
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userObjectId, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const mine = (r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId);
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []).filter(mine))
+                    .filter((g) => g.acos > 0 && g.acos < 20 && g.sales > 100 && g.impressions > 1000);
+                const pageOut = pageOfGroups(groups, { sortField: 'sales', skip: (page - 1) * limit, limit, withAcos: true });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
 
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,

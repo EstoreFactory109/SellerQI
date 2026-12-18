@@ -172,26 +172,7 @@ const resolveKpiDateRange = (startDate, endDate, country) => {
  * One `$match` on `metricDate` + one `$group` per collection. Output is at
  * most a single document. No per-day rows are pulled back into Node.
  */
-/**
- * Mongo's $round on a double: rounds the double's exact decimal value, and only an exact half goes to the even digit
- * (0.385 is stored just above .385 and rounds up; 0.495 just below and rounds down). value * 100 would lose that,
- * so the exact expansion from toFixed (which uses the exact binary value) decides.
- */
-const roundHalfEven = (value, places) => {
-    if (!Number.isFinite(value) || value === 0) return value;
-    const sign = value < 0 ? -1 : 1;
-    const digits = Math.min(100, places + 60);
-    const exact = Math.abs(value).toFixed(digits);
-    const dot = exact.indexOf('.');
-    const kept = exact.slice(0, dot + 1 + places);
-    const rest = exact.slice(dot + 1 + places);
-    const half = '5' + '0'.repeat(rest.length - 1);
-    const lastDigit = Number(kept.replace('.', '').slice(-1));
-    const up = rest > half || (rest === half && lastDigit % 2 === 1);
-    const base = Number(kept);
-    const rounded = up ? Number((base + 10 ** -places).toFixed(places)) : base;
-    return sign * rounded;
-};
+const { mongoRound: roundHalfEven } = require('../../utils/mongoRound.js');
 const ownerAdsOn = () => require('../Platform/OwnerAds.js').enabled();
 
 const aggregatePpcTotals = async (userIdStr, country, region, startDate, endDate) => {
@@ -693,6 +674,23 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userIdObj, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const rows = docs.flatMap((d) => d.keywordsData || []).sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+                const groups = groupKeywordRows(rows, { settleCutoff: settleCutoffDay(country) })
+                    .filter((g) => g.status === 'ENABLED' && g.clicks >= KEYWORD_MIN_CLICKS && g.settledSpend > 0 && g.sales < 0.01);
+                const pageOut = pageOfGroups(groups, { sortField: 'spend', skip: (page - 1) * limit, limit, withStatus: true });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
             { userId: userIdObj, country, region },
@@ -913,6 +911,18 @@ const getTopPerformingKeywords = async (userId, country, region, page = 1, limit
         const startStr = startDate && endDate ? toYyyyMmDd(startDate) : null;
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
+
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userIdObj, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []))
+                    .filter((g) => g.acos > 0 && g.acos < 20 && g.sales > 100 && g.impressions > 1000);
+                const pageOut = pageOfGroups(groups, { sortField: 'sales', skip: (page - 1) * limit, limit, withAcos: true });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
 
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
