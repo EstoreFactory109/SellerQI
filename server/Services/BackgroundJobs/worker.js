@@ -414,6 +414,10 @@ async function processScheduledPhase(job) {
             case scheduledPhases.PHASES.FINANCE_CATCHUP:
                 raw = await ScheduledIntegration.executeFinanceCatchupPhase(userId, region, country, phaseData || {});
                 break;
+            // One-shot re-run of steps Amazon refused as busy; never chains to another phase.
+            case scheduledPhases.PHASES.REFUSED_RETRY:
+                raw = { success: true, ...(await require('../main/RefusedSteps.js').run(userId, region, country)) };
+                break;
             case scheduledPhases.PHASES.CALC_REVIEW:
                 raw = await ScheduledIntegration.executeScheduledCalcReviewPhase(userId, region, country, phaseData || {});
                 break;
