@@ -61,8 +61,12 @@ async function kindsFor(userId, country, region, deps = {}) {
         PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
         LedgerSummaryViewItem.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).select('createdAt').lean(),
     ]);
-    const ledgerAt = item?.createdAt
+    // Central fetch (ESF_SHARED_REFUNDS=owner): Refunzo's ledger counts when it is newer than SellerQI's own.
+    const owner = deps.ownerLedger !== undefined ? deps.ownerLedger
+        : await require('./OwnerRefunds.js').latestItems(userId, country, region, 'ledger_summary').catch(() => null);
+    const ownAt = item?.createdAt
         || (await LedgerSummaryView.findOne({ User: userId, country, region }).sort({ updatedAt: -1 }).select('updatedAt').lean())?.updatedAt;
+    const ledgerAt = owner?.createdAt && (!ownAt || new Date(owner.createdAt) > new Date(ownAt)) ? owner.createdAt : ownAt;
     // A ledger report fetched on a day covers up to the day before it.
     const refunds = ledgerAt ? addDays(toMarketplaceDateStr(ledgerAt, country), -1) : null;
     return { finance: fin?.date || null, ads: ads?.metricDate || null, refunds };

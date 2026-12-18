@@ -113,12 +113,23 @@ async function useShared(doc, read) {
 // The async report engine stores a report id per step; a shared document is carried as this id instead.
 const HANDLE = 'shared|';
 const handleOf = (doc) => `${HANDLE}${doc._id}|${doc.reportDocumentId}`;
-const isHandle = (reportId) => typeof reportId === 'string' && reportId.startsWith(HANDLE);
-/** The engine's status answer for a shared handle: ready at once, the document named. */
+const isHandle = (reportId) => typeof reportId === 'string' && (reportId.startsWith(HANDLE) || reportId === 'owner|refunzo');
+/** The engine's status answer for a shared handle: ready at once, the document named (an owner handle: nothing to read). */
 const handleStatus = (reportId) => {
+    if (reportId === 'owner|refunzo') return { ready: true, handle: { owner: true } };
     const [, id, reportDocumentId] = reportId.split('|');
     return { ready: true, handle: { reportDocumentId, sharedId: id } };
 };
+// ESF_SHARED_REFUNDS=owner: Refunzo has a fresh copy that the readers read directly (Platform/OwnerRefunds.js): nothing is asked or saved.
+const OWNER_HANDLE = 'owner|refunzo';
+const isOwnerHandle = (reportId) => reportId === OWNER_HANDLE;
+/** True when SellerQI skips its own fetch of this report: owner mode and Refunzo has a fresh, readable copy. */
+async function ownerSkip(userId, country, region, type) {
+    const skip = await require('./OwnerRefunds.js').ownerHasFresh(userId, country, region, type);
+    if (skip) logger.info(`[AppReports] ${type} ${country}/${region}: read from Refunzo, Amazon not asked`);
+    return skip;
+}
+
 async function useSharedById(id, reportDocumentId, read) {
     const doc = await SharedAppReport.findById(id).lean().catch(() => null);
     return useShared(doc || { _id: id, reportDocumentId, type: '?', country: '?', region: '?' }, read);
@@ -208,7 +219,7 @@ async function compareWithShared(userId, country, region, type, ownRows, readRow
 }
 
 module.exports = {
-    keepWindow, windowStartDay,
+    keepWindow, windowStartDay, ownerSkip, OWNER_HANDLE, isOwnerHandle,
     TYPES, mode, windowMonths, receive, latest, sharedDocument, useShared, useSharedById, handleOf, isHandle, handleStatus,
     compareRows, compareWithShared, countryOf, FRESH_HOURS,
 };

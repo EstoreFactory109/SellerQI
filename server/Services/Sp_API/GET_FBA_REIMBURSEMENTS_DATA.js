@@ -181,6 +181,9 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
         
         // Fixed 9-month date range - no custom dates accepted
         // Central fetch: Refunzo owns this report; read the one it already fetched when ESF_SHARED_REFUNDS is shared.
+        if (await AppReports.ownerSkip(userId, country, region, 'reimbursements')) {
+            return { success: true, message: "Refunzo has this report: read from Refunzo, Amazon not asked", owner: true };
+        }
         const shared = await AppReports.sharedDocument(userId, country, region, 'reimbursements');
         if (shared) {
             const done = await AppReports.useShared(shared, (docId) => _processReimbursementsDocument(accessToken, docId, baseuri, userId, country, region, { shared: true }));
@@ -249,7 +252,13 @@ async function _readReimbursementsRows(accessToken, reportDocumentId, baseuri) {
         logger.info("[GET_FBA_REIMBURSEMENTS_DATA] Converting TSV to JSON...");
         logger.info(`[GET_FBA_REIMBURSEMENTS_DATA] Raw data size: ${fullReport.data.length} bytes`);
 
-        const refinedData = await convertTSVToJson(fullReport.data);
+        return _rowsFromBuffer(fullReport.data);
+}
+
+/** The rows SellerQI keeps from a report file's bytes (gzip or plain): parsed and keys normalized. Also used for the
+ * lines Refunzo keeps (central fetch direct read), so both give the same rows. */
+async function _rowsFromBuffer(buffer) {
+        const refinedData = await convertTSVToJson(buffer);
         
         // Map field names to match schema (replace spaces/hyphens with underscores)
         const mappedData = refinedData.map(item => {
@@ -377,6 +386,7 @@ getReport.spApiAsync = {
         params: {},
         marketplaceId: '',
         submit: async () => {
+            if (await AppReports.ownerSkip(userId, country, region, 'reimbursements')) return AppReports.OWNER_HANDLE;
             const shared = await AppReports.sharedDocument(userId, country, region, 'reimbursements');
             return shared ? AppReports.handleOf(shared) : await generateReport(accessToken, marketplaceIds, baseuri);
         },
@@ -384,6 +394,7 @@ getReport.spApiAsync = {
             ? AppReports.handleStatus(reportId)
             : checkSpApiStatusOnce(accessToken, reportId, baseuri)),
         finalize: async (handle) => {
+            if (handle.owner) return { empty: false }; // Refunzo's copy is read directly
             if (handle.sharedId) {
                 const done = await AppReports.useSharedById(handle.sharedId, handle.reportDocumentId,
                     (docId) => _processReimbursementsDocument(accessToken, docId, baseuri, userId, country, region, { shared: true }));
@@ -401,4 +412,5 @@ getReport.spApiAsync = {
 
 getReport._readReimbursementsRows = _readReimbursementsRows;
 module.exports = getReport;
+module.exports.rowsFromBuffer = _rowsFromBuffer;
 
