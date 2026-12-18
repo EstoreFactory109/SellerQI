@@ -3781,6 +3781,8 @@ class Integration {
      */
     static async executeFinalizePhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[Integration:FinalizePhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: what is built below reads Bid Bison's newest days, not a cached answer from before.
+        await require('../Platform/OwnerAds.js').forgetAccount(userId, Country, Region).catch(() => {});
 
         const trackingEntryId = phaseData.trackingEntryId;
 

@@ -54,7 +54,7 @@ const defaults = {
     internalUrl: () => require('../../config/estorefactory.js').estorefactory().apps?.refunzo?.internalUrl || '',
     mintToken: (app, scopes) => require('./ServiceTokens.js').serviceTokens().mintAppToken(app, scopes),
     sfIdOf: (userId) => require('../Billing/people.js').sfIdOf(userId),
-    fetch: (...a) => fetch(...a),
+    fetch: require('./ownerCallLimit.js').limitedFetch(ASK_TIMEOUT_MS),
     redis: () => { try { return require('../../config/redisConn.js').getRedisClient(); } catch (_) { return null; } },
     windowRows: (rows) => require('./AppReports.js').keepWindow(rows),
     windowDay: () => require('./AppReports.js').windowStartDay(),

@@ -275,6 +275,28 @@ describe('search terms (batch 4)', () => {
     });
 });
 
+describe('forgetAccount (before the daily run builds the analysis)', () => {
+    const fakeRedis = () => {
+        const m = new Map();
+        return { m, get: async (k) => m.get(k) ?? null, set: async (k, v) => { m.set(k, v); }, incr: async (k) => { const n = Number(m.get(k) || 0) + 1; m.set(k, String(n)); return n; }, expire: async () => 1 };
+    };
+
+    test('a cached answer is used until the account is forgotten; then Bid Bison is asked again; other accounts keep theirs', async () => {
+        const r = fakeRedis();
+        const older = { ...bidBison({ measured: { spCampaigns: days('2026-12-07', '2026-12-14') } }), redis: () => r };
+        const newer = { ...bidBison({ measured: { spCampaigns: days('2026-12-07', '2026-12-16') } }), redis: () => r };
+        const R = OwnerAds.READER_REPORTS.dateWise;
+        expect(await OwnerAds.newestDay('u1', 'US', 'NA', R, older)).toBe('2026-12-14');
+        expect(await OwnerAds.newestDay('u2', 'US', 'NA', R, older)).toBe('2026-12-14');
+        OwnerAds.clearMemo();
+        expect(await OwnerAds.newestDay('u1', 'US', 'NA', R, newer)).toBe('2026-12-14');
+        await OwnerAds.forgetAccount('u1', 'US', 'NA', { redis: () => r });
+        expect(await OwnerAds.newestDay('u1', 'US', 'NA', R, newer)).toBe('2026-12-16');
+        expect(await OwnerAds.newestDay('u2', 'US', 'NA', R, newer)).toBe('2026-12-14');
+        expect([...r.m.keys()].some((k) => k.startsWith('owner:ads:v1:last-days:u1:'))).toBe(true);
+    });
+});
+
 describe('freshness sweeper', () => {
     const sweeper = require('../../../Services/BackgroundJobs/freshnessSweeper.js');
     const PPCMetrics = require('../../../models/amazon-ads/PPCMetricsModel.js');

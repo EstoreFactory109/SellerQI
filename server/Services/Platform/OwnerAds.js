@@ -44,7 +44,7 @@ const defaults = {
     mintToken: (app, scopes) => require('./ServiceTokens.js').serviceTokens().mintAppToken(app, scopes),
     sfIdOf: (userId) => require('../Billing/people.js').sfIdOf(userId),
     profileIdOf: (userId, country, region) => profileIdOf(userId, country, region),
-    fetch: (...a) => fetch(...a),
+    fetch: require('./ownerCallLimit.js').limitedFetch(ASK_TIMEOUT_MS),
     redis: () => { try { return require('../../config/redisConn.js').getRedisClient(); } catch (_) { return null; } },
     ppc: () => require('../AmazonAds/GetPPCMetrics.js'),
     keywords: () => require('../AmazonAds/GetWastedSpendKeywords.js'),
@@ -199,17 +199,18 @@ async function buildDocs(answer, localDocs, userIdStr, country, region, d) {
  * One answer per kind, account, marketplace and window: shared by calls made together, cached in Redis for CACHE_MINUTES, and
  * when Bid Bison cannot answer the last good answer (LAST_GOOD_DAYS) is used, else null (the caller keeps SellerQI's own data).
  */
-async function cachedAnswer(d, kind, scope, read, label, { lastGood = true } = {}) {
+async function cachedAnswer(d, kind, scope, read, label, { lastGood = true, account = null } = {}) {
     const memoKey = `${kind}:${scope}`;
     const hit = memo.get(memoKey);
     if (hit && Date.now() - hit.at < MEMO_MS) return hit.promise;
     const promise = (async () => {
-        const cached = await cacheGet(d, `${KEY}:${kind}:${scope}`);
+        const key = `${KEY}:${kind}:g${await generationOf(d, account)}:${scope}`;
+        const cached = await cacheGet(d, key);
         if (cached) return cached;
         try {
             const answer = await read();
             if (!answer) return null;
-            await cacheSet(d, `${KEY}:${kind}:${scope}`, answer, CACHE_MINUTES * 60);
+            await cacheSet(d, key, answer, CACHE_MINUTES * 60);
             if (lastGood) await cacheSet(d, `${KEY}:last-${kind}:${scope}`, answer, LAST_GOOD_DAYS * 86400);
             return answer;
         } catch (e) {
@@ -218,9 +219,37 @@ async function cachedAnswer(d, kind, scope, read, label, { lastGood = true } = {
             return last || null;
         }
     })();
-    memo.set(memoKey, { at: Date.now(), promise });
+    memo.set(memoKey, { at: Date.now(), promise, account });
     promise.catch(() => memo.delete(memoKey));
     return promise;
+}
+
+const accountOf = (userId, country, region) => `${String(userId)}:${country}:${region}`;
+const generationKey = (account) => `${KEY}:gen:${account}`;
+
+/** The account's cache generation (a number bumped by forgetAccount); '0' without Redis or an account. */
+async function generationOf(d, account) {
+    if (!account) return '0';
+    const r = d.redis();
+    if (!r) return '0';
+    try { return (await r.get(generationKey(account))) || '0'; } catch (_) { return '0'; }
+}
+
+/**
+ * Forgets the account's cached Bid Bison answers (memo and the 30-minute Redis copies; the last-good copies stay), so the next read
+ * asks Bid Bison again. The daily run calls it before it builds the account's analysis, tasks and snapshots.
+ */
+async function forgetAccount(userId, country, region, deps = {}) {
+    if (!enabled() || !userId || !country || !region) return;
+    const d = { ...defaults, ...deps };
+    const account = accountOf(userId, country, region);
+    for (const [k, v] of memo) if (v.account === account) memo.delete(k);
+    const r = d.redis();
+    if (!r) return;
+    try {
+        await r.incr(generationKey(account));
+        await r.expire(generationKey(account), LAST_GOOD_DAYS * 86400);
+    } catch (e) { logger.warn(`[OwnerAds] could not forget cached answers of ${account}: ${e.message}`); }
 }
 
 /**
@@ -232,7 +261,7 @@ async function ppcDailyDocs(userId, country, region, from, to, localDocs, deps =
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const answer = await cachedAnswer(d, 'ppc', scope, () => readFromBidBison(d, userIdStr, country, region, from, to), `PPC ${country}/${region} ${from}..${to}`);
+    const answer = await cachedAnswer(d, 'ppc', scope, () => readFromBidBison(d, userIdStr, country, region, from, to), `PPC ${country}/${region} ${from}..${to}`, { account: accountOf(userIdStr, country, region) });
     if (!answer) return null;
     return buildDocs(answer, localDocs, userIdStr, country, region, d);
 }
@@ -288,7 +317,7 @@ async function keywordDailyDocs(userId, country, region, from, to, localDocs, de
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const answer = await cachedAnswer(d, 'kw', scope, () => readSpRowsFromBidBison(d, 'spKeywords', userIdStr, country, region, from, to), `keywords ${country}/${region} ${from}..${to}`);
+    const answer = await cachedAnswer(d, 'kw', scope, () => readSpRowsFromBidBison(d, 'spKeywords', userIdStr, country, region, from, to), `keywords ${country}/${region} ${from}..${to}`, { account: accountOf(userIdStr, country, region) });
     if (!answer) return null;
     const { mapKeywordPerformanceRow } = d.keywords();
     return mergeDailyDocs(answer, mapKeywordPerformanceRow, 'keywordsData', userId, country, region, from, to, localDocs);
@@ -303,7 +332,7 @@ async function searchTermDailyDocs(userId, country, region, from, to, localDocs,
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const answer = await cachedAnswer(d, 'st', scope, () => readSpRowsFromBidBison(d, 'spSearchTerm', userIdStr, country, region, from, to), `search terms ${country}/${region} ${from}..${to}`);
+    const answer = await cachedAnswer(d, 'st', scope, () => readSpRowsFromBidBison(d, 'spSearchTerm', userIdStr, country, region, from, to), `search terms ${country}/${region} ${from}..${to}`, { account: accountOf(userIdStr, country, region) });
     if (!answer) return null;
     const { mapSearchTermRow } = d.searchTerms();
     return mergeDailyDocs(answer, mapSearchTermRow, 'searchTermData', userIdStr, country, region, from, to, localDocs);
@@ -319,7 +348,7 @@ async function dateWiseDailyDocs(userId, country, region, from, to, localDocs, d
     const d = { ...defaults, ...deps };
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${from}:${to}`;
-    const answer = await cachedAnswer(d, 'dw', scope, () => readSpRowsFromBidBison(d, 'spCampaigns', userIdStr, country, region, from, to), `date-wise spend ${country}/${region} ${from}..${to}`);
+    const answer = await cachedAnswer(d, 'dw', scope, () => readSpRowsFromBidBison(d, 'spCampaigns', userIdStr, country, region, from, to), `date-wise spend ${country}/${region} ${from}..${to}`, { account: accountOf(userIdStr, country, region) });
     if (!answer) return null;
     const { mapDateWiseSpendRow } = d.dateWise();
     const docs = mergeDailyDocs(answer, mapDateWiseSpendRow, 'dateWisePPCSpends', userIdStr, country, region, from, to, localDocs);
@@ -449,7 +478,7 @@ async function productGroups({ userId, country, region, days, localMatch, groupB
     if (!sorted.length) return [];
     const userIdStr = String(userId);
     const scope = require('crypto').createHash('sha1').update(JSON.stringify([userIdStr, country, region, sorted, spec])).digest('hex');
-    const answer = await cachedAnswer(d, 'pp', scope, () => readProductGroups(d, userIdStr, country, region, sorted, spec), `per-product ${country}/${region} ${sorted[0]}..${sorted[sorted.length - 1]}`);
+    const answer = await cachedAnswer(d, 'pp', scope, () => readProductGroups(d, userIdStr, country, region, sorted, spec), `per-product ${country}/${region} ${sorted[0]}..${sorted[sorted.length - 1]}`, { account: accountOf(userIdStr, country, region) });
     if (!answer) return null;
     const measured = new Set(answer.measured);
     const rest = sorted.filter((day) => !measured.has(day));
@@ -576,7 +605,7 @@ async function newestDay(userId, country, region, reports, deps = {}) {
     const from = addDays(to, -(NEWEST_LOOK_DAYS - 1));
     const userIdStr = String(userId);
     const scope = `${userIdStr}:${country}:${region}:${reportsKey(reports)}:${from}:${to}`;
-    const days = await cachedAnswer(d, 'days', scope, () => readCoveredDays(d, userIdStr, country, region, reports, from, to), `measured days ${country}/${region} ${from}..${to}`);
+    const days = await cachedAnswer(d, 'days', scope, () => readCoveredDays(d, userIdStr, country, region, reports, from, to), `measured days ${country}/${region} ${from}..${to}`, { account: accountOf(userIdStr, country, region) });
     return days && days.length ? days[days.length - 1] : null;
 }
 
@@ -605,7 +634,7 @@ async function coveredAdsDays(userId, country, region, from, to, deps = {}) {
 /** The days of [from, to] Bid Bison measured for every one of `reports`, never from a last-good copy (a failure = null). */
 function coveredDaysFor(d, userIdStr, country, region, reports, from, to) {
     const scope = `${userIdStr}:${country}:${region}:${reportsKey(reports)}:${from}:${to}`;
-    return cachedAnswer(d, 'cover', scope, () => readCoveredDays(d, userIdStr, country, region, reports, from, to), `Ads coverage ${country}/${region} ${from}..${to}`, { lastGood: false });
+    return cachedAnswer(d, 'cover', scope, () => readCoveredDays(d, userIdStr, country, region, reports, from, to), `Ads coverage ${country}/${region} ${from}..${to}`, { lastGood: false, account: accountOf(userIdStr, country, region) });
 }
 
 /** Whether Bid Bison measured every day of [from, to] for its SP search-term report (SellerQI then does not fetch its own). */
@@ -670,4 +699,4 @@ async function targetingRows(userId, country, region, days, deps = {}) {
 const clearMemo = () => memo.clear();
 
 module.exports = { enabled, newestDay, targetingRows, coversAdsWindow,
-    coversSearchTermsWindow, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+    coversSearchTermsWindow, forgetAccount, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };

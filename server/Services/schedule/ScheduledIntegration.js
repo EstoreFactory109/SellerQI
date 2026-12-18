@@ -4597,6 +4597,8 @@ class ScheduledIntegration {
 
     static async executeScheduledFinalizePhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:FinalizePhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: the analysis, tasks and snapshots built below read Bid Bison's newest days, not a cached answer from before.
+        await require('../Platform/OwnerAds.js').forgetAccount(userId, Country, Region).catch(() => {});
 
         const trackingEntryId = phaseData.trackingEntryId;
         const apiResults = phaseData.apiResults || {};
