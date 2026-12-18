@@ -32,9 +32,11 @@ const ESF_COLORS = Object.freeze({
     white: '#FFFFFF',
 });
 
-// Sign-up / sign-in mails (sign-in codes, password reset links) are sent by
-// eStore Factory itself now, so SellerQI no longer sends them. The code stays.
-const ESF_HANDLES_SIGN_IN_MAILS = true;
+// Off: SellerQI sends every sign-up / sign-in code and password reset link itself
+// (branded as eStore Factory), so anyone who signs in on the dashboard directly gets
+// them. Set to true to leave the mails of the sellers eStore Factory signs in to
+// eStore Factory (see esfSignsInUser).
+const ESF_HANDLES_SIGN_IN_MAILS = false;
 const SIGN_IN_MAIL_SKIPPED = 'skipped: handled by eStore Factory';
 
 /**

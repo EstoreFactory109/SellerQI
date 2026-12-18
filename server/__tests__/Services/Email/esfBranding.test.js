@@ -5,9 +5,8 @@
  * overrides the address), the html shows the eStore Factory logo as an inline (cid) attachment,
  * the colours are eStore Factory's red, and the product name appears nowhere a reader sees it:
  * not in the subject, the html (link and image addresses aside) or the text (web addresses aside).
- * Sign-up / sign-in codes and password reset links of the sellers eStore Factory signs in are
- * sent by eStore Factory itself: those senders skip. Agency owners (who sign up on the dashboard)
- * and the code that verifies an address added in settings still get theirs, branded the same way.
+ * Every sign-up / sign-in code and password reset link is sent from here, branded the same way,
+ * so anyone who signs in on the dashboard directly gets them.
  */
 const mockSendMail = jest.fn();
 jest.mock('nodemailer', () => ({
@@ -140,7 +139,7 @@ it('ESF_FROM_EMAIL changes the sender address, not the name', async () => {
   expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <hello@estorefactory.com>');
 });
 
-describe('sign-in mails of the sellers eStore Factory signs in are sent by eStore Factory, not here', () => {
+describe('every sign-in mail is sent from here, branded as eStore Factory', () => {
   const seller = { accessType: 'user', packageType: 'PRO', isAgencyClient: false, isEsfClient: false, agencyId: null };
   const savedPages = process.env.ESF_PAGES_ORIGIN;
   beforeEach(() => { process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com'; });
@@ -149,14 +148,11 @@ describe('sign-in mails of the sellers eStore Factory signs in are sent by eStor
     else process.env.ESF_PAGES_ORIGIN = savedPages;
   });
 
-  it('the sign-up / sign-in code is skipped, and the caller still sees success', async () => {
-    expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).toBe(SIGN_IN_MAIL_SKIPPED);
-    expect(mockSendMail).not.toHaveBeenCalled();
-  });
-
-  it('the password reset link is skipped, and the caller still sees success', async () => {
-    expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: seller })).toBe(SIGN_IN_MAIL_SKIPPED);
-    expect(mockSendMail).not.toHaveBeenCalled();
+  it('a seller who signs in directly gets the sign-up / sign-in code and the reset link', async () => {
+    expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).not.toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: seller })).not.toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(mockSendMail).toHaveBeenCalledTimes(2);
+    for (const [mail] of mockSendMail.mock.calls) expect(mail.from).toBe('eStore Factory <support@estorefactory.com>');
   });
 
   it('an agency owner, who signs in on the dashboard, still gets the code and the reset link', async () => {

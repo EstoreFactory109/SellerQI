@@ -17,9 +17,8 @@
  *  - Subjects get a "[n/N key]" prefix so the mails are easy to tell apart.
  *  - Credentials are read from the repo .env and are never printed.
  *  - Every mail goes out as eStore Factory with its logo attached inline (cid:esf-logo@estorefactory),
- *    which the senders do through Services/Email/esfBrand.js. A seller's sign-up / sign-in code and
- *    password reset link are sent by eStore Factory itself while its pages are on (ESF_PAGES_ORIGIN),
- *    so those senders skip and are reported as skipped; an agency owner's are still sent.
+ *    which the senders do through Services/Email/esfBrand.js. Every sign-up / sign-in code and password
+ *    reset link is sent too (ESF_HANDLES_SIGN_IN_MAILS off); a sender that skips is reported as skipped.
  */
 const path = require('path');
 const Module = require('module');
@@ -156,8 +155,7 @@ const SELLER = { accessType: 'user', packageType: 'PRO', isAgencyClient: false, 
 const AGENCY_OWNER = { ...SELLER, accessType: 'enterpriseAdmin', packageType: 'AGENCY' };
 
 const JOBS = [
-    // A seller's sign-up / sign-in code and password reset: sent by eStore Factory while its pages are on, these skip.
-    // An agency owner signs up on the dashboard, so theirs are still sent.
+    // Sign-up / sign-in code and password reset, for a seller and for an agency owner: all sent.
     ['otp', 'Verification code (seller sign-up / sign-in)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { user: SELLER })],
     ['otp-agency', 'Verification code (agency owner sign-up)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { user: AGENCY_OWNER })],
     ['otp-add-email', 'Verification code (address added in settings)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { fanOut: false, agencyRedirect: false })],
