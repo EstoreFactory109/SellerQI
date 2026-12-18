@@ -4,6 +4,7 @@ const path = require('path');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 
 // HTML template for six-month warning
 const sixMonthWarningTemplate = fs.readFileSync(
@@ -42,7 +43,7 @@ const sendSixMonthAccountWarning = async ({ email, firstName, lastName, userId =
         receiverEmail: email,
         receiverId: userId,
         status: 'PENDING',
-        subject: 'Action Needed: Connect Your SellerQI Account in the Next 3 Days',
+        subject: 'Action Needed: Connect Your eStore Factory Account in the Next 3 Days',
         emailContent: `It has been 6 months since you registered. You have not connected your seller or ads account or activated a Pro/LITE plan. Log in to your dashboard to start a 7‑day trial and connect within 3 days to avoid suspension.`,
         emailProvider: 'AWS_SES'
     });
@@ -50,17 +51,8 @@ const sendSixMonthAccountWarning = async ({ email, firstName, lastName, userId =
     try {
         await emailLog.save();
 
-        // Get sender configuration
-        const adminEmail = process.env.ADMIN_EMAIL_ID
-            ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-            : 'support@sellerqi.com';
-        const fromEmail = process.env.SELF_MAIL_ID || adminEmail;
-
         if (!process.env.ADMIN_USERNAME || !process.env.APP_PASSWORD) {
             throw new Error('Email credentials not configured (ADMIN_USERNAME or APP_PASSWORD missing)');
-        }
-        if (!fromEmail) {
-            throw new Error('Sender email not configured (SELF_MAIL_ID or ADMIN_EMAIL_ID missing)');
         }
 
         const transporter = nodemailer.createTransport({
@@ -76,14 +68,14 @@ const sendSixMonthAccountWarning = async ({ email, firstName, lastName, userId =
         const text = `
 Hi ${userName},
 
-It has been 6 months since you registered your SellerQI account, but you still haven't connected your Amazon seller/ads accounts or activated a Pro plan.
+It has been 6 months since you registered your eStore Factory account, but you still haven't connected your Amazon seller/ads accounts or activated a Pro plan.
 
-If you're still interested, please log in to your SellerQI dashboard within the next 3 days. From there you can start your 7‑day free trial and connect your accounts from the Settings → Plans & Billing and Account Integrations sections.
+If you're still interested, please log in to your eStore Factory dashboard within the next 3 days. From there you can start your 7‑day free trial and connect your accounts from the Settings → Plans & Billing and Account Integrations sections.
 
-If you do not connect your accounts or upgrade to Pro from inside the dashboard within 3 days, your SellerQI account will be paused and your data may be removed.
+If you do not connect your accounts or upgrade to Pro from inside the dashboard within 3 days, your eStore Factory account will be paused and your data may be removed.
 
 Best regards,
-SellerQI Team
+The eStore Factory team
 `;
 
         // Safely replace template variables
@@ -105,15 +97,15 @@ SellerQI Team
         html = safeReplace(html, '{{unsubscribeUrl}}', process.env.UNSUBSCRIBE_URL || 'https://sellerqi.com/unsubscribe');
 
         const mailOptions = {
-            from: fromEmail,
+            from: esfFrom(),
             to: email,
             bcc: 'ayanm102435@gmail.com',
-            subject: 'Action Needed: Connect Your SellerQI Account in the Next 3 Days',
+            subject: 'Action Needed: Connect Your eStore Factory Account in the Next 3 Days',
             text,
             html,
         };
 
-        const info = await transporter.sendMail(mailOptions);
+        const info = await transporter.sendMail(withEsfBrand(mailOptions));
         await emailLog.markAsSent();
 
         logger.info(`Six-month account warning email sent to ${email}. Message ID: ${info.messageId}`);

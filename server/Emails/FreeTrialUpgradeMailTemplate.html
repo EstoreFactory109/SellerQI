@@ -7,10 +7,10 @@
   <style>
     /* Base resets */
     body, html { margin: 0; padding: 0; }
-    a { color: #3182ce; text-decoration: none; }
+    a { color: #B3261E; text-decoration: none; }
     /* Container styles */
     body {
-      background-color: #f7fafc;
+      background-color: #F5F5F5;
       font-family: Arial, sans-serif;
       padding: 2.5rem 0;
     }
@@ -33,18 +33,18 @@
     .my-4 { margin: 1rem 0; }
     .my-6 { margin: 1.5rem 0; }
     .my-8 { margin: 2rem 0; }
-    .text-gray-800 { color: #2d3748; }
-    .text-gray-700 { color: #4a5568; }
-    .text-gray-600 { color: #718096; }
-    .text-gray-500 { color: #a0aec0; }
+    .text-gray-800 { color: #1F2937; }
+    .text-gray-700 { color: #4B5563; }
+    .text-gray-600 { color: #6B7280; }
+    .text-gray-500 { color: #6B7280; }
     .text-white { color: #ffffff; }
-    .text-blue-700 { color: #2b6cb0; }
-    .text-orange-600 { color: #dd6b20; }
-    .bg-blue-600 { background-color: #3182ce; }
-    .bg-orange-500 { background-color: #ed8936; }
-    .bg-gray-50 { background-color: #f7fafc; }
-    .bg-blue-50 { background-color: #ebf8ff; }
-    .bg-orange-50 { background-color: #fffaf0; }
+    .text-blue-700 { color: #B3261E; }
+    .text-orange-600 { color: #8F1E18; }
+    .bg-blue-600 { background-color: #B3261E; }
+    .bg-orange-500 { background-color: #B3261E; }
+    .bg-gray-50 { background-color: #F5F5F5; }
+    .bg-blue-50 { background-color: #FDECEA; }
+    .bg-orange-50 { background-color: #FFF7F6; }
     .padding-4 { padding: 1rem; }
     .padding-6 { padding: 1.5rem; }
     .padding-8 { padding: 2rem; }
@@ -60,12 +60,12 @@
     h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
     p { margin: 0; line-height: 1.6; }
     ul { margin: 0; padding-left: 1.5rem; }
-    li { margin: 0.5rem 0; color: #4a5568; }
-    hr { border: none; border-top: 1px solid #e2e8f0; margin: 2.5rem 0; }
+    li { margin: 0.5rem 0; color: #4B5563; }
+    hr { border: none; border-top: 1px solid #E5E7EB; margin: 2.5rem 0; }
     .button {
       display: inline-block;
       padding: 1rem 2.5rem;
-      background-color: #dc4e41;
+      background-color: #B3261E;
       color: #ffffff;
       font-weight: 600;
       font-size: 1.125rem;
@@ -75,14 +75,14 @@
       transition: background-color 0.2s ease;
     }
     .button:hover {
-      background-color: #c44237;
+      background-color: #8F1E18;
     }
     .urgent-button {
-      background-color: #ed8936;
-      box-shadow: 0 4px 6px rgba(237, 137, 54, 0.25);
+      background-color: #B3261E;
+      box-shadow: 0 4px 6px rgba(179, 38, 30, 0.25);
     }
     .urgent-button:hover {
-      background-color: #dd6b20;
+      background-color: #8F1E18;
     }
     .main-content {
       text-align: center;
@@ -92,13 +92,13 @@
       max-width: 500px;
       margin: 0 auto;
       font-size: 1.125rem;
-      color: #4a5568;
+      color: #4B5563;
       line-height: 1.8;
     }
     .days-remaining {
       font-size: 3rem;
       font-weight: bold;
-      color: #ed8936;
+      color: #B3261E;
       margin: 1rem 0;
     }
     .features-list {
@@ -110,7 +110,7 @@
       display: flex;
       align-items: center;
       margin: 1rem 0;
-      color: #4a5568;
+      color: #4B5563;
     }
     .feature-icon {
       color: #38a169;
@@ -123,7 +123,7 @@
   <div class="email-container">
     <!-- Header -->
     <div class="text-center mb-10">
-      <img src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png" alt="SellerQI Logo" width="180" class="mb-10" loading="eager"/>
+      <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0 auto;">
     </div>
 
     <!-- Main Content -->
@@ -135,14 +135,14 @@
       </div>
       
       <p class="content-text mb-8">
-        Hi <strong>{{userName}}</strong>, your free trial with SellerQI is coming to an end. 
+        Hi <strong>{{userName}}</strong>, your free trial with eStore Factory is coming to an end. 
         Don't lose access to your valuable insights and analytics. Upgrade now to continue 
         optimizing your Amazon business performance.
       </p>
 
       <!-- Features Section -->
       <div class="bg-orange-50 padding-6 rounded-lg mb-8">
-        <h3 class="text-gray-800 mb-4">What you'll get with SellerQI Pro:</h3>
+        <h3 class="text-gray-800 mb-4">What you'll get with eStore Factory Pro:</h3>
         <div class="features-list">
           <div class="feature-item">
             <span class="feature-icon">✓</span>
@@ -171,11 +171,11 @@
     <!-- Support Section -->
     <div class="bg-blue-50 padding-6 rounded-lg text-center" style="margin-top: 4rem; margin-bottom: 2rem;">
       <h3 class="text-gray-800 mb-2">Questions about upgrading?</h3>
-      <p class="text-gray-600 mb-4">Our support team is here to help you make the most of SellerQI.</p>
+      <p class="text-gray-600 mb-4">Our support team is here to help you make the most of eStore Factory.</p>
       <p class="text-gray-600">
-        📧 Email: <a href="mailto:support@sellerqi.com" class="text-blue-700 font-semibold">support@sellerqi.com</a><br>
+        Email: <a href="mailto:support@estorefactory.com" class="text-blue-700 font-semibold">support@estorefactory.com</a><br>
         Phone: <a href="tel:+18183505203" class="text-blue-700 font-semibold">+1 818 350 5203</a><br>
-        💬 Live Chat: Available
+        Live Chat: Available
       </p>
     </div>
 
@@ -184,7 +184,7 @@
     <!-- Footer -->
     <div class="text-center">
       <p class="text-gray-500" style="font-size: 0.875rem;">
-        © 2025 SellerQI. All rights reserved.<br>
+        &copy; {{esfYear}} eStore Factory. All rights reserved.<br>
         <a href="{{privacyUrl}}" class="text-gray-500">Privacy Policy</a> | 
         <a href="{{termsUrl}}" class="text-gray-500">Terms of Use</a> | 
         <a href="{{refundUrl}}" class="text-gray-500">Refund Policy</a> | 

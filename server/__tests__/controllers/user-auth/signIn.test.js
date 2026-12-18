@@ -56,6 +56,8 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         }
     }, 120000);
     afterAll(async () => { await mongoose.disconnect(); await replset?.stop(); });
+    // Phone and email are unique per account, so every test starts with no users.
+    afterEach(async () => { if (ready) await UserModel.deleteMany({}); });
     // jest.config resets mocks before every test, so give them their behaviour again here.
     beforeEach(() => {
         sendEmail.mockImplementation(async () => true);
@@ -153,7 +155,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Code', email: 'oldcode@example.com', phone: '+15550102030',
             password: await hashPassword('Password1!'), isVerified: false, OTP: '12345' });
         assert.equal((await checkOtp('oldcode@example.com', '12345')).reason, 'expired');
-        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Number', email: 'oldnumber@example.com', phone: '+15550102030',
+        await UserModel.collection.insertOne({ firstName: 'Old', lastName: 'Number', email: 'oldnumber@example.com', phone: '+15550102040',
             password: await hashPassword('Password1!'), isVerified: false, OTP: 12345 });
         assert.equal((await checkOtp('oldnumber@example.com', '12345')).reason, 'expired');
     });
@@ -249,7 +251,7 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
         try {
             const base = { lastName: 'Rowe', phone: '+15550102030', whatsapp: '+15550102030', password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true };
             await UserModel.create({ ...base, firstName: 'Seller', email: 'seller-reset@example.com' });
-            await UserModel.create({ ...base, firstName: 'Admin', email: 'admin-reset@example.com', accessType: 'superAdmin' });
+            await UserModel.create({ ...base, firstName: 'Admin', email: 'admin-reset@example.com', phone: '+15550102041', whatsapp: '+15550102041', accessType: 'superAdmin' });
             await call(verifyEmailForPasswordReset, { body: { email: 'seller-reset@example.com' } });
             await call(verifyEmailForPasswordReset, { body: { email: 'admin-reset@example.com' } });
             const [seller, admin] = sendEmailResetLink.mock.calls.map((c) => c[2]);

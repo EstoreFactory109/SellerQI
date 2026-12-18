@@ -134,7 +134,7 @@ const registerUser = asyncHandler(async (req, res) => {
         return res.status(500).json(new ApiResponse(500, "", "Internal server error in registering user"));
     }
 
-    const emailSent = await sendEmail(email, firstname, otp);
+    const emailSent = await sendEmail(email, firstname, otp, null, { user: data });
     if (!emailSent) {
         logger.error(new ApiError(500, "Internal server error in sending email"));
         return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
@@ -450,7 +450,7 @@ const loginUser = asyncHandler(async (req, res) => {
         // A code sent in the last minute is still on its way: don't send another.
         if (resendWaitSeconds(checkUserIfExists) === 0) {
             const otp = await issueOtp(checkUserIfExists._id);
-            const emailSent = await sendEmail(checkUserIfExists.email, checkUserIfExists.firstName, otp);
+            const emailSent = await sendEmail(checkUserIfExists.email, checkUserIfExists.firstName, otp, null, { user: checkUserIfExists });
             if (!emailSent) {
                 logger.error(new ApiError(500, "Internal server error in sending email"));
                 return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
@@ -912,7 +912,7 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
     const resetOnPages = esf.enabled && user.accessType === 'user' && !user.isAgencyClient && !user.isEsfClient && !user.agencyId;
     const link = resetOnPages ? `${esf.page('/reset-password')}/${code}` : `${process.env.RESET_LINK_BASE_URI}/${code}`;
 
-    const emailSent = await sendEmailResetLink(email, user.firstName, link);
+    const emailSent = await sendEmailResetLink(email, user.firstName, link, null, { user });
 
     if (!emailSent) {
         logger.error(new ApiError(500, "Internal server error in sending email"));
@@ -2164,7 +2164,7 @@ const resendOtp = asyncHandler(async (req, res) => {
     }
 
     const otp = await issueOtp(user._id);
-    const emailSent = await sendEmail(user.email, user.firstName, otp);
+    const emailSent = await sendEmail(user.email, user.firstName, otp, null, { user });
     if (!emailSent) {
         return res.status(500).json(new ApiResponse(500, "", "Internal server error"));
     }

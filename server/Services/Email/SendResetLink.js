@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -13,19 +14,19 @@ const isValidEmail = (email) => {
     return emailRegex.test(email);
 };
 
-const sendEmailResetLink = async (email, firstName, link, userId = null) => {
+const sendEmailResetLink = async (email, firstName, link, userId = null, { user } = {}) => {
+    // eStore Factory sends the password reset mails of the accounts it signs in (`user`,
+    // see esfSignsInUser). Nothing is sent for those; the caller sees a truthy result so
+    // its response still succeeds. Agency, staff and managed accounts still get the link.
+    if (esfSignsInUser(user)) {
+        logger.info(`Password reset email to ${email} skipped: handled by eStore Factory`);
+        return SIGN_IN_MAIL_SKIPPED;
+    }
+
     // fanOut:false on purpose — a reset link goes to the exact address the user
     // typed, even if they have muted it. Muting an address must not remove it as
     // a way back into the account. Agency redirection still applies.
     email = await resolveRecipientEmail(email, userId, { fanOut: false });
-
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
-    const adminEmail = process.env.ADMIN_EMAIL_ID 
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com'; // fallback
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
     // Create email log entry
     const emailLog = new EmailLogs({
@@ -72,7 +73,7 @@ const sendEmailResetLink = async (email, firstName, link, userId = null) => {
         const text = `
             Dear ${firstName},
 
-            We received a request to reset the password for your IBEX account.
+            We received a request to reset the password for your eStore Factory account.
 
             To proceed, please click the link below to set a new password:
             ${link}
@@ -82,19 +83,19 @@ const sendEmailResetLink = async (email, firstName, link, userId = null) => {
             If you did not request this, you can safely ignore this email.
 
             Best regards,  
-            IBEX Team
+            The eStore Factory team
             
             `;
         const body = template;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail, // Sender address (single email)
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: email, // List of receivers
             subject: subject, // Subject line
             text: text, // Plain text body
             html: body, // HTML body
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

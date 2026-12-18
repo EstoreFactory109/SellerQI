@@ -4,6 +4,7 @@ const path = require('path');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 
 const accountSuspendedTemplate = fs.readFileSync(
     path.join(__dirname, '..', '..', 'Emails', 'AccountSuspendedTemplate.html'),
@@ -33,24 +34,16 @@ const sendAccountSuspendedEmail = async ({ email, firstName, lastName, userId = 
         receiverEmail: email,
         receiverId: null,
         status: 'PENDING',
-        subject: 'Your SellerQI Account Has Been Suspended',
-        emailContent: `Your SellerQI account has been suspended after 6 months with no seller/ads connection or Pro plan. You can create a new account if you wish to use SellerQI again.`,
+        subject: 'Your eStore Factory Account Has Been Suspended',
+        emailContent: `Your eStore Factory account has been suspended after 6 months with no seller/ads connection or Pro plan. You can create a new account if you wish to use eStore Factory again.`,
         emailProvider: 'AWS_SES'
     });
 
     try {
         await emailLog.save();
 
-        const adminEmail = process.env.ADMIN_EMAIL_ID
-            ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-            : 'support@sellerqi.com';
-        const fromEmail = process.env.SELF_MAIL_ID || adminEmail;
-
         if (!process.env.ADMIN_USERNAME || !process.env.APP_PASSWORD) {
             throw new Error('Email credentials not configured (ADMIN_USERNAME or APP_PASSWORD missing)');
-        }
-        if (!fromEmail) {
-            throw new Error('Sender email not configured (SELF_MAIL_ID or ADMIN_EMAIL_ID missing)');
         }
 
         const transporter = nodemailer.createTransport({
@@ -81,27 +74,27 @@ const sendAccountSuspendedEmail = async ({ email, firstName, lastName, userId = 
         const text = `
 Hi ${userName},
 
-Your SellerQI account has been suspended because it has been more than 6 months since you registered, and we did not detect a connection to your Amazon seller/ads accounts or an active Pro plan.
+Your eStore Factory account has been suspended because it has been more than 6 months since you registered, and we did not detect a connection to your Amazon seller/ads accounts or an active Pro plan.
 
 Your account data has been removed in line with our retention policy.
 
-If you would like to use SellerQI again, you can create a new account and connect your seller account or upgrade to Pro from your dashboard.
+If you would like to use eStore Factory again, you can create a new account and connect your seller account or upgrade to Pro from your dashboard.
 
-Questions? Contact us at support@sellerqi.com
+Questions? Contact us at support@estorefactory.com
 
 Best regards,
-SellerQI Team
+The eStore Factory team
 `;
 
         const mailOptions = {
-            from: fromEmail,
+            from: esfFrom(),
             to: email,
-            subject: 'Your SellerQI Account Has Been Suspended',
+            subject: 'Your eStore Factory Account Has Been Suspended',
             text,
             html,
         };
 
-        const info = await transporter.sendMail(mailOptions);
+        const info = await transporter.sendMail(withEsfBrand(mailOptions));
         await emailLog.markAsSent();
 
         logger.info(`Account suspended email sent to ${email}. Message ID: ${info.messageId}`);

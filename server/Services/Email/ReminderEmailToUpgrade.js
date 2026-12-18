@@ -4,6 +4,7 @@ const { promisify } = require('util');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const resolveMx = promisify(dns.resolveMx);
 const fs = require('fs');
 const path = require('path');
@@ -15,14 +16,6 @@ let ReminderEmailTemplate= fs.readFileSync(path.join(__dirname, '..', '..', 'Ema
 
 const RemiderEmail = async (Email, days, userName, upgradeUrl, userId = null) => {
     Email = await resolveRecipientEmail(Email, userId);
-
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
-    const adminEmail = process.env.ADMIN_EMAIL_ID 
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com'; // fallback
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
     // Create email log entry
     const emailLog = new EmailLogs({
@@ -85,19 +78,19 @@ const RemiderEmail = async (Email, days, userName, upgradeUrl, userId = null) =>
             Only ${days} left in your free trial. Upgrade now to continue optimizing your Amazon business performance.
 
             Best regards,  
-            SellerQi Team
+            The eStore Factory team
             
             `;
         const body = template;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail, // Sender address (single email)
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(), // Sender address (single email)
             to: Email, // List of receivers
             subject: `Your Free Trial Ends in ${days}`, // Subject line
             text: text, // Plain text body
             html: body, // HTML body
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

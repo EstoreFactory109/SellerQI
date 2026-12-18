@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand, ESF_SUPPORT_EMAIL } = require('./esfBrand.js');
 
 /**
  * Send an invitation to join the ESF staff portal.
@@ -12,7 +13,8 @@ const EmailLogs = require('../../models/system/EmailLogsModel.js');
  * redirect to an agency owner. The recipient usually has no account yet anyway.
  */
 
-const APP_NAME = 'SellerQI';
+// Every mail reads as coming from eStore Factory, so the app is named as eStore Factory too.
+const APP_NAME = 'eStore Factory';
 const PORTAL_NAME = 'eStore Factory portal';
 
 const ROLE_LABELS = {
@@ -47,11 +49,6 @@ const transporter = nodemailer.createTransport({
  * @returns {Promise<string|false>} messageId, or false when the send failed
  */
 const sendEsfInviteEmail = async ({ email, role, inviterName, inviteLink, expiresAt, invitedById = null }) => {
-    const adminEmail = process.env.ADMIN_EMAIL_ID
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com';
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
-
     const expiresOn = expiresAt
         ? new Date(expiresAt).toLocaleDateString('en-GB', {
               day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -91,22 +88,22 @@ const sendEsfInviteEmail = async ({ email, role, inviterName, inviteLink, expire
             .replace(/\{\{inviteLink\}\}/g, inviteLink);
 
         const text =
-            `${inviterName || 'A team member'} has invited you to join the ${PORTAL_NAME} on ${APP_NAME}.\n\n` +
+            `${inviterName || 'A team member'} has invited you to join the ${PORTAL_NAME}.\n\n` +
             `Email: ${email}\nRole: ${ROLE_LABELS[role] || ROLE_LABELS.member}\n` +
             `Invitation expires: ${expiresOn}\n\n` +
             `Accept the invitation: ${inviteLink}\n\n` +
             `Accepting signs you straight in - no form and no password. Next time, choose "Log in as a member" on the sign-in page to get an emailed sign-in link.\n\n` +
             `If you were not expecting this invitation, you can safely ignore this email.\n\n` +
-            `Need help? Contact support@sellerqi.com`;
+            `Need help? Contact ${ESF_SUPPORT_EMAIL}`;
 
-        const info = await transporter.sendMail({
-            from: `${APP_NAME} <${senderEmail}>`,
-            replyTo: 'support@sellerqi.com',
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
+            replyTo: ESF_SUPPORT_EMAIL,
             to: email,
             subject: `You have been invited to join the ${PORTAL_NAME}`,
             text,
             html: template,
-        });
+        }));
 
         await emailLog.markAsSent();
         logger.info(`[EsfInvite] Invitation sent to ${email} as ${role}. Message ID: ${info.messageId}`);

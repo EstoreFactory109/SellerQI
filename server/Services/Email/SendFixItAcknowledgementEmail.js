@@ -14,7 +14,7 @@ const { escapeHtml, money, marketplaceOf, deliver } = require('./SendFixItPurcha
 
 const templateHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'Emails', 'FixItPurchaseAcknowledgementTemplate.html'), 'utf8');
 
-const supportEmail = () => process.env.FIXIT_SUPPORT_REPLY_TO || 'support@sellerqi.com';
+const supportEmail = () => process.env.FIXIT_SUPPORT_REPLY_TO || 'support@estorefactory.com';
 
 const tasksUrl = () => {
     const base = process.env.FRONTEND_URL || 'http://localhost:3000';
