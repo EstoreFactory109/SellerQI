@@ -887,12 +887,15 @@ async function getTopPerformers(userContext, dateRange, interpretation) {
 async function getCampaignTypeBreakdown(userContext, dateRange) {
   // PPCMetrics.userId is a STRING; metricDate is a YYYY-MM-DD string.
   const userIdStr = userContext.userId?.toString() || userContext.userId;
-  const dailyDocs = await PPCMetrics.find({
-    userId: userIdStr,
-    country: userContext.country,
-    region: userContext.region,
-    metricDate: { $gte: dateRange.startDate, $lte: dateRange.endDate },
-  }).lean();
+  // With Bid Bison's Ads data when ESF_SHARED_ADS=owner (PPCMetricsModel findDailyDocs); else the stored days, as before.
+  const dailyDocs = require('../../../Platform/OwnerAds.js').enabled()
+    ? await PPCMetrics.findDailyDocs(userIdStr, userContext.country, userContext.region, dateRange.startDate, dateRange.endDate)
+    : await PPCMetrics.find({
+      userId: userIdStr,
+      country: userContext.country,
+      region: userContext.region,
+      metricDate: { $gte: dateRange.startDate, $lte: dateRange.endDate },
+    }).lean();
 
   // Schema stores full names; the response uses the short sp/sb/sd keys.
   const keyMap = { sp: 'sponsoredProducts', sb: 'sponsoredBrands', sd: 'sponsoredDisplay' };

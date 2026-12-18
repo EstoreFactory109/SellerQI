@@ -128,6 +128,14 @@ async function dailyDocsWithOwner(Model, userIdStr, country, region, start, end)
     return merged || local;
 }
 
+/**
+ * The daily documents of [startDate, endDate] (YYYY-MM-DD), sorted by day, lean: SellerQI's own, with Bid Bison's Ads data when
+ * ESF_SHARED_ADS=owner. For readers that sum days themselves.
+ */
+ppcMetricsSchema.statics.findDailyDocs = async function(userId, country, region, startDate, endDate) {
+    return dailyDocsWithOwner(this, userId?.toString() || userId, country, region, startDate, endDate);
+};
+
 /** Most recent calendar day with stored PPC data */
 ppcMetricsSchema.statics.findLatestForUser = async function(userId, country, region) {
     const userIdStr = userId?.toString() || userId;

@@ -172,7 +172,45 @@ const resolveKpiDateRange = (startDate, endDate, country) => {
  * One `$match` on `metricDate` + one `$group` per collection. Output is at
  * most a single document. No per-day rows are pulled back into Node.
  */
+/**
+ * Mongo's $round on a double: rounds the double's exact decimal value, and only an exact half goes to the even digit
+ * (0.385 is stored just above .385 and rounds up; 0.495 just below and rounds down). value * 100 would lose that,
+ * so the exact expansion from toFixed (which uses the exact binary value) decides.
+ */
+const roundHalfEven = (value, places) => {
+    if (!Number.isFinite(value) || value === 0) return value;
+    const sign = value < 0 ? -1 : 1;
+    const digits = Math.min(100, places + 60);
+    const exact = Math.abs(value).toFixed(digits);
+    const dot = exact.indexOf('.');
+    const kept = exact.slice(0, dot + 1 + places);
+    const rest = exact.slice(dot + 1 + places);
+    const half = '5' + '0'.repeat(rest.length - 1);
+    const lastDigit = Number(kept.replace('.', '').slice(-1));
+    const up = rest > half || (rest === half && lastDigit % 2 === 1);
+    const base = Number(kept);
+    const rounded = up ? Number((base + 10 ** -places).toFixed(places)) : base;
+    return sign * rounded;
+};
+const ownerAdsOn = () => require('../Platform/OwnerAds.js').enabled();
+
 const aggregatePpcTotals = async (userIdStr, country, region, startDate, endDate) => {
+    if (ownerAdsOn()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the same sums over the days with Bid Bison's data.
+        const docs = await PPCMetrics.findDailyDocs(userIdStr, country, region, startDate, endDate);
+        if (!docs.length) {
+            return { totalSales: 0, totalSpend: 0, totalImpressions: 0, totalClicks: 0, totalUnitsSoldClicks1d: 0, totalPurchases: 0, daysWithData: 0, minDate: null, maxDate: null };
+        }
+        const { preciseSum } = require('../../utils/preciseSum.js');
+        const sum = (k) => preciseSum(docs.map((d) => d.summary?.[k] ?? 0));
+        const dates = docs.map((d) => d.metricDate).sort();
+        return {
+            _id: null,
+            totalSales: sum('totalSales'), totalSpend: sum('totalSpend'), totalImpressions: sum('totalImpressions'), totalClicks: sum('totalClicks'),
+            totalUnitsSoldClicks1d: sum('totalUnitsSoldClicks1d'), totalPurchases: sum('totalPurchases'),
+            daysWithData: docs.length, minDate: dates[0], maxDate: dates[dates.length - 1],
+        };
+    }
     const rows = await PPCMetrics.aggregate([
         {
             $match: {
@@ -221,6 +259,32 @@ const aggregatePpcTotals = async (userIdStr, country, region, startDate, endDate
  * cleanly instead of getting overwritten.
  */
 const aggregatePpcDaily = async (userIdStr, country, region, startDate, endDate) => {
+    if (ownerAdsOn()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the pipeline below, in Node, over the days with Bid Bison's data.
+        const docs = await PPCMetrics.findDailyDocs(userIdStr, country, region, startDate, endDate);
+        const { preciseSum } = require('../../utils/preciseSum.js');
+        const docsByDay = new Map();
+        for (const d of docs) docsByDay.set(d.metricDate, [...(docsByDay.get(d.metricDate) || []), d.summary || {}]);
+        const byDay = new Map([...docsByDay.entries()].map(([day, list]) => [day, {
+            sales: preciseSum(list.map((x) => x.totalSales ?? 0)),
+            spend: preciseSum(list.map((x) => x.totalSpend ?? 0)),
+            impressions: preciseSum(list.map((x) => x.totalImpressions ?? 0)),
+            clicks: preciseSum(list.map((x) => x.totalClicks ?? 0)),
+            unitsSold: preciseSum(list.map((x) => x.totalUnitsSoldClicks1d ?? 0)),
+        }]));
+        return [...byDay.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([date, g]) => ({
+            date,
+            sales: roundHalfEven(g.sales, 2),
+            spend: roundHalfEven(g.spend, 2),
+            impressions: g.impressions,
+            clicks: g.clicks,
+            unitsSold: g.unitsSold,
+            acos: roundHalfEven(g.sales > 0 ? (g.spend / g.sales) * 100 : 0, 2),
+            ctr: roundHalfEven(g.impressions > 0 ? (g.clicks / g.impressions) * 100 : 0, 2),
+            cpc: roundHalfEven(g.clicks > 0 ? g.spend / g.clicks : 0, 2),
+            roas: roundHalfEven(g.spend > 0 ? g.sales / g.spend : 0, 2),
+        }));
+    }
     return PPCMetrics.aggregate([
         {
             $match: {
@@ -1380,14 +1444,16 @@ const getWastedCampaignSpend = async (userId, country, region, startDate = null,
     const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
     const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
-    const docs = await PPCMetrics.find({
-        userId: String(userId), // PPCMetrics stores userId as a string
-        country,
-        region,
-        metricDate: { $gte: window.startStr, $lte: window.endStr },
-    })
-        .select('metricDate campaignSummaries')
-        .lean();
+    const docs = ownerAdsOn()
+        ? await PPCMetrics.findDailyDocs(String(userId), country, region, window.startStr, window.endStr)
+        : await PPCMetrics.find({
+            userId: String(userId), // PPCMetrics stores userId as a string
+            country,
+            region,
+            metricDate: { $gte: window.startStr, $lte: window.endStr },
+        })
+            .select('metricDate campaignSummaries')
+            .lean();
 
     return {
         ...summariseWastedCampaigns(docs, settleCutoffDay(country)),
@@ -1398,6 +1464,10 @@ const getWastedCampaignSpend = async (userId, country, region, startDate = null,
 module.exports = {
     summariseWastedCampaigns,
     getWastedCampaignSpend,
+    // For tests: the PPC sums the dashboard and tasks read.
+    _aggregatePpcTotals: aggregatePpcTotals,
+    _aggregatePpcDaily: aggregatePpcDaily,
+    _roundHalfEven: roundHalfEven,
     getPPCKPISummary,
     // TACoS denominator over an exact window — DashboardSummaryService reuses it so its TACoS
     // covers the same days as the PPC spend it divides.

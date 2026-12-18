@@ -58,7 +58,10 @@ async function kindsFor(userId, country, region, deps = {}) {
     // LedgerSummaryView is read only for accounts not moved to items yet.
     const [fin, ads, item] = await Promise.all([
         DailySkuFinance.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
-        PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
+        // With Bid Bison's Ads data when ESF_SHARED_ADS=owner (its newest settled day counts).
+        require('./OwnerAds.js').enabled()
+            ? PPCMetrics.findLatestForUser(String(userId), country, region)
+            : PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
         LedgerSummaryViewItem.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).select('createdAt').lean(),
     ]);
     // Central fetch (ESF_SHARED_REFUNDS=owner): Refunzo's ledger counts when it is newer than SellerQI's own.

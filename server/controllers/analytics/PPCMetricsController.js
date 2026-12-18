@@ -248,11 +248,20 @@ const getPPCMetricsHistory = asyncHandler(async (req, res) => {
     }
 
     try {
-        const metricsHistory = await PPCMetrics.find({ userId, country, region })
+        let metricsHistory = await PPCMetrics.find({ userId, country, region })
             .sort({ metricDate: -1 })
             .limit(parseInt(limit))
             .select('metricDate dateRange summary createdAt updatedAt')
             .lean();
+        if (require('../../Services/Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same days with Bid Bison's Ads data, plus any newer day it has.
+            const { adsSettledYesterdayStr, addDaysToDateStr } = require('../../utils/marketplaceTimezone.js');
+            const end = adsSettledYesterdayStr(country, new Date());
+            const oldest = metricsHistory.length ? metricsHistory[metricsHistory.length - 1].metricDate : addDaysToDateStr(end, -(parseInt(limit) - 1));
+            const docs = await PPCMetrics.findDailyDocs(userId, country, region, oldest < end ? oldest : end, end);
+            metricsHistory = docs.sort((a, b) => (a.metricDate < b.metricDate ? 1 : -1)).slice(0, parseInt(limit))
+                .map(({ metricDate, dateRange, summary, createdAt, updatedAt }) => ({ metricDate, dateRange, summary, createdAt, updatedAt }));
+        }
 
         return res.status(200).json(
             new ApiResponse(200, {
