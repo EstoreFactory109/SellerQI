@@ -59,11 +59,16 @@ const markReadyFrom = (app) => async (row, response) => {
 /**
  * deps: { latestBidBisonPlan(userId), refunzoBillingState(userId), person(userId), amazon(userId) } (tests give fakes).
  */
-const buildMessages = (deps) => ({
+const buildMessages = (deps) => {
+    const isDataOnly = async (userId, app) => Boolean(deps.appAccount && (await deps.appAccount(userId, app))?.dataOnly);
+    return {
     'bidbison:account.provision': {
         build: async (row) => {
             const user = row.userId && await deps.person(row.userId);
-            const plan = user && await deps.latestBidBisonPlan(row.userId);
+            if (!user) return null;
+            // data-only (central fetch): BidBison fetches the person's Ads data but they are not its customer, so no plan is sent
+            if (await isDataOnly(row.userId, 'bidbison')) return { path: '/accounts', scope: 'accounts:write', body: { user, dataOnly: true, amazon: amazonOf(await deps.amazon(row.userId)) } };
+            const plan = await deps.latestBidBisonPlan(row.userId);
             if (!plan) return null;
             return { path: '/accounts', scope: 'accounts:write', body: { user, billing: bidbisonBillingOf(plan, Number(row.seq)), amazon: amazonOf(await deps.amazon(row.userId)) } };
         },
@@ -86,7 +91,9 @@ const buildMessages = (deps) => ({
             // SellerQI's own first fetch still running: Refunzo holds its first report pull until 'first-fetch.release'
             // (or a few hours), so both do not ask Amazon for the same seller's reports at once.
             const waitForSellerQi = Boolean(deps.firstFetchRunning && await deps.firstFetchRunning(row.userId));
-            return { path: '/accounts', scope: 'accounts:write', body: { user, amazon: { spApi, ...(waitForSellerQi ? { waitForSellerQi } : {}) } } };
+            // data-only (central fetch): Refunzo fetches the person's data but they are not its client (no e-mails, no commission)
+            const dataOnly = await isDataOnly(row.userId, 'refunzo');
+            return { path: '/accounts', scope: 'accounts:write', body: { user, ...(dataOnly ? { dataOnly } : {}), amazon: { spApi, ...(waitForSellerQi ? { waitForSellerQi } : {}) } } };
         },
         onAccepted: markReadyFrom('refunzo'),
     },
@@ -111,10 +118,12 @@ const buildMessages = (deps) => ({
     'system.ping': {
         build: async (row) => ({ path: '/ping', scope: 'system:ping', body: { message: String(row.data?.message || 'ping') } }),
     },
-});
+    };
+};
 
 const messages = () => buildMessages({
     person: personOf,
+    appAccount: (userId, app) => AppAccounts.find(userId, app),
     firstFetchRunning: async (userId) => !(await User.findById(userId).select('FirstAnalysisDone').lean())?.FirstAnalysisDone,
     amazon: listAccountsWithTokens,
     latestBidBisonPlan: (userId) => require('../../models/billing/ProductSubscriptionModel.js').findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),

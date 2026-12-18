@@ -30,6 +30,8 @@ const resendAmazonConnection = async (userId) => {
             queued.push(app);
         }
         if (queued.length) logger.info(`[Platform] Amazon connection of ${userId} changed: sent again to ${queued.join(', ')}`);
+        // central fetch: the apps that do not hold the person yet get a data-only account (off unless ESF_DATA_ONLY_ACCOUNTS)
+        await require('./DataOnlyAccounts.js').wantFor(userId);
     } catch (error) {
         logger.error(`[Platform] could not queue the Amazon connection of ${userId} for the apps: ${error.message}`);
     }

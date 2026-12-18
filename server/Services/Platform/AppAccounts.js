@@ -14,6 +14,25 @@ const find = (userId, app) => AppAccount.findOne({ userId, app }).lean();
 /** 'none' | 'pending' | 'ready' | 'failed' */
 const status = async (userId, app) => (await find(userId, app))?.status ?? 'none';
 
+/**
+ * The account as the customer sees it: a data-only account (made for the central fetch, not by the customer) is 'none'.
+ * Use this for what the customer has (services page, billing); `status` for whether the app holds the person at all.
+ */
+const customerStatus = async (userId, app) => {
+    const account = await find(userId, app);
+    return !account || account.dataOnly ? 'none' : account.status;
+};
+
+/** The app should hold the person only to fetch their data (central fetch). Never turns a customer's account into a data-only one. */
+const requestDataOnly = async (userId, app) => {
+    try {
+        await AppAccount.updateOne({ userId, app }, { $setOnInsert: { userId, app, status: 'pending', dataOnly: true, requestedAt: new Date() } }, { upsert: true });
+    } catch (error) {
+        if (error?.code !== 11000) throw error;
+    }
+    return find(userId, app);
+};
+
 /** The person is wanted in the app. Safe to call again (one row per person and app); a failed row under the cap is asked again. */
 const request = async (userId, app) => {
     try {
@@ -31,6 +50,12 @@ const request = async (userId, app) => {
 /** Makes sure the person is queued (or already set up) for the app and returns where things stand. */
 const ensure = async (userId, app) => {
     const existing = await find(userId, app);
+    // The customer starts an app that only held their data: it becomes theirs. It is set up again (pending), so the
+    // account.provision message, now without dataOnly, tells the app; their data is already there.
+    if (existing?.dataOnly) {
+        await AppAccount.updateOne({ userId, app, dataOnly: true }, { $set: { dataOnly: false, activatedAt: new Date(), status: 'pending', requestedAt: new Date(), lastError: null, attempts: 0 } });
+        return 'pending';
+    }
     if (existing && existing.status !== 'failed') return existing.status;
     if (existing && existing.attempts >= MAX_PROVISIONING_ATTEMPTS) {
         throw Object.assign(new ApiError(503, 'We could not set up your account in this app. Please contact support.'), { code: 'APP_ACCOUNT_FAILED' });
@@ -53,4 +78,4 @@ const markFailed = (userId, app, reason) => AppAccount.updateOne(
 /** The app has the person's data (BidBison's first Amazon fetch arrived). Set once. */
 const markDataReady = (userId, app) => AppAccount.updateOne({ userId, app, dataReadyAt: null }, { $set: { dataReadyAt: new Date() } });
 
-module.exports = { PUSHED_APPS, MAX_PROVISIONING_ATTEMPTS, find, status, request, ensure, markReady, markFailed, markDataReady };
+module.exports = { PUSHED_APPS, MAX_PROVISIONING_ATTEMPTS, find, status, customerStatus, request, requestDataOnly, ensure, markReady, markFailed, markDataReady };

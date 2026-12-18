@@ -25,7 +25,8 @@ const appMessages = (app) => {
     const Outbox = require('../Platform/Outbox.js');
     return {
         ensureAccount: (userId) => AppAccounts.ensure(userId, app),
-        accountReady: async (userId) => (await AppAccounts.status(userId, app)) === 'ready',
+        // a data-only account (central fetch) is not ready for billing: the plan's start sets it up as the customer's
+        accountReady: async (userId) => (await AppAccounts.customerStatus(userId, app)) === 'ready',
         ...Outbox.forApp(app),
     };
 };

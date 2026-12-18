@@ -65,7 +65,8 @@ class AppLaunchService {
      */
     async ensureAccount(userId, appId) {
         if (appId === 'bidbison' && !(await this.deps.hasBidBisonAccess(userId))) {
-            return (await AppAccounts.status(userId, appId)) === 'ready';
+            // a data-only account (central fetch) is no access: the person has no BidBison plan
+            return (await AppAccounts.customerStatus(userId, appId)) === 'ready';
         }
         const status = await AppAccounts.ensure(userId, appId);
         if (status === 'ready') return true;
@@ -102,7 +103,7 @@ class AppLaunchService {
     /** 'none' | 'pending' | 'ready' | 'failed' ('ready' for SellerQI, which is this backend). */
     async status(userId, appId) {
         if (!isAppId(appId)) throw new ApiError(404, 'Unknown app.');
-        return appId === 'sellerqi' ? 'ready' : AppAccounts.status(userId, appId);
+        return appId === 'sellerqi' ? 'ready' : AppAccounts.customerStatus(userId, appId);
     }
 
     /**
@@ -115,7 +116,9 @@ class AppLaunchService {
      */
     async data(userId, appId) {
         if (!DATA_GATED.has(appId)) return { state: 'ready', done: 0, total: 0 };
-        const account = await AppAccounts.find(userId, appId);
+        const found = await AppAccounts.find(userId, appId);
+        // an account that only holds the person's data for eStore Factory is not one they started
+        const account = found?.dataOnly ? null : found;
         if (account?.dataReadyAt) {
             if (appId !== 'refunzo') return { state: 'ready', done: 0, total: 0 };
             const health = (await this.deps.appDataStatus(userId, appId))?.amazon;

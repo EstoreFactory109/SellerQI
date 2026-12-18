@@ -23,6 +23,7 @@ const QUEUES = {
     appSync: 'esf-app-sync', // one outbox message to an app
     outboxDispatch: 'esf-outbox-dispatch', // repeating: moves due messages into app-sync
     refunzoCommission: 'esf-refunzo-commission', // repeating: invoices and charges Refunzo's commission
+    dataOnly: 'esf-data-only', // repeating (ESF_DATA_ONLY_ACCOUNTS): data-only accounts for existing customers, gradually
 };
 const PREFIX = 'bullmq';
 const APP_SYNC_ATTEMPTS = 8;
@@ -30,6 +31,7 @@ const APP_SYNC_ATTEMPTS = 8;
 const APP_SYNC_JOB_OPTIONS = { attempts: APP_SYNC_ATTEMPTS, backoff: { type: 'exponential', delay: 10_000 }, removeOnComplete: { age: 24 * 3600, count: 5000 }, removeOnFail: { age: 7 * 24 * 3600 } };
 const DISPATCH_EVERY_MS = 5_000;
 const REFUNZO_COMMISSION_EVERY_MS = 60 * 60 * 1000;
+const DATA_ONLY_EVERY_MS = 60 * 60 * 1000;
 
 /** A BullMQ connection to SellerQI's queue Redis (or `url` in tests). One error line per 30 s while it is down. */
 const connect = (url) => {
@@ -61,6 +63,7 @@ const startPlatformWorker = async (options = {}) => {
         internalUrl = (app) => esf.apps[app]?.internalUrl || '', mintToken = (app, scopes) => serviceTokens().mintAppToken(app, scopes),
         commission = process.env.STRIPE_SECRET_KEY ? { run: () => require('../Billing/index.js').refunzoCommission().run() } : null,
         apps = enabledApps,
+        dataOnly = require('./DataOnlyAccounts.js').enabled() && apps.length ? { run: () => require('./DataOnlyAccounts.js').backfill() } : null,
     } = options;
 
     const producer = connect(redisUrl);
@@ -89,6 +92,15 @@ const startPlatformWorker = async (options = {}) => {
         commissionWorker.on('failed', (_job, error) => logger.error(`[Platform] Refunzo commission round failed: ${error.message}`));
         workers.push(commissionWorker);
     }
+    // One gradual round an hour, so BidBison and Refunzo take on the existing customers' first fetches a few at a time.
+    let dataOnlyQueue = null;
+    if (dataOnly) {
+        dataOnlyQueue = new Queue(QUEUES.dataOnly, { connection: producer, prefix });
+        connections.push(connect(redisUrl));
+        const dataOnlyWorker = new Worker(QUEUES.dataOnly, () => dataOnly.run(), { connection: connections.at(-1), prefix, concurrency: 1 });
+        dataOnlyWorker.on('failed', (_job, error) => logger.error(`[Platform] central fetch backfill round failed: ${error.message}`));
+        workers.push(dataOnlyWorker);
+    }
     for (const worker of workers) worker.on('error', (error) => logger.error(`[Platform] worker ${worker.name}: ${error.message}`));
     dispatchWorker.on('failed', (_job, error) => logger.error(`[Platform] outbox dispatch round failed: ${error.message}`));
 
@@ -96,15 +108,19 @@ const startPlatformWorker = async (options = {}) => {
     if (commissionQueue) {
         await commissionQueue.upsertJobScheduler('refunzo-commission-every', { every: commission.everyMs ?? REFUNZO_COMMISSION_EVERY_MS }, { name: 'commission', opts: { removeOnComplete: 50, removeOnFail: 100 } });
     }
+    if (dataOnlyQueue) {
+        await dataOnlyQueue.upsertJobScheduler('data-only-every', { every: dataOnly.everyMs ?? DATA_ONLY_EVERY_MS }, { name: 'backfill', opts: { removeOnComplete: 50, removeOnFail: 100 } });
+    }
     logger.info(`[Platform] worker started; sending to: ${apps.join(', ') || '(no app has an APP_<APP>_INTERNAL_URL yet)'}`);
     return {
         appSyncQueue,
         dispatchQueue,
         commissionQueue,
+        dataOnlyQueue,
         // Lets running jobs finish, then disconnects (BullMQ does not close connections it was given).
         close: async () => {
             await Promise.all(workers.map((w) => w.close()));
-            await Promise.all([appSyncQueue.close(), dispatchQueue.close(), commissionQueue?.close()]);
+            await Promise.all([appSyncQueue.close(), dispatchQueue.close(), commissionQueue?.close(), dataOnlyQueue?.close()]);
             for (const connection of connections) connection.disconnect();
         },
     };
