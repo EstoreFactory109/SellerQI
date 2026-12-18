@@ -7,6 +7,7 @@ const logger = require("../../utils/Logger");
 const { ApiError } = require('../../utils/ApiError');
 const { saveLedgerDetailViewData } = require('../Finance/LedgerDetailViewService.js');
 const { getReportOptions, normalizeHeaders } = require('../../utils/ReportHeaderMapping');
+const AppReports = require('../Platform/AppReports.js');
 
 /**
  * GET_LEDGER_DETAIL_VIEW_DATA Report Service
@@ -32,7 +33,7 @@ const generateReport = async (accessToken, marketplaceIds, baseuri) => {
         EndTime.setHours(23, 59, 59, 999); // End of today
         
         const StartTime = new Date(now);
-        StartTime.setMonth(StartTime.getMonth() - 9);
+        StartTime.setMonth(StartTime.getMonth() - AppReports.windowMonths()); // 9 unless ESF_REFUNDS_WINDOW_MONTHS
         StartTime.setHours(0, 0, 0, 0); // Start of 9 months ago
         
         const reportType = "GET_LEDGER_DETAIL_VIEW_DATA";
@@ -178,6 +179,13 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
         logger.info("GET_LEDGER_DETAIL_VIEW_DATA starting");
         
         // Fixed 9-month date range - no custom dates accepted
+        // Central fetch: Refunzo owns this report; read the one it already fetched when ESF_SHARED_REFUNDS is shared.
+        const shared = await AppReports.sharedDocument(userId, country, region, 'ledger_detail');
+        if (shared) {
+            const done = await AppReports.useShared(shared, (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region));
+            if (done) return done;
+        }
+
         const reportId = await generateReport(accessToken, marketplaceIds, baseuri);
         if (!reportId) {
             logger.error(new ApiError(408, "GET_LEDGER_DETAIL_VIEW_DATA Report generation failed"));
@@ -211,7 +219,9 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
             };
         }
 
-        return await _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region);
+        const out = await _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region);
+        await AppReports.compareWithShared(userId, country, region, 'ledger_detail', out?.data, (docId) => _readLedgerDetailRows(accessToken, docId, baseuri));
+        return out;
 
     } catch (error) {
         logger.error("[GET_LEDGER_DETAIL_VIEW_DATA] Error in getReport:", error.message);
@@ -220,7 +230,8 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
 };
 
 // Extracted post-poll step (download → parse TSV → save). Shared by inline + P8 async.
-async function _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region) {
+// Downloads and reads the document (no save): shared by the save below and by the Refunzo compare (AppReports).
+async function _readLedgerDetailRows(accessToken, reportDocumentId, baseuri) {
         const reportUrl = await getReportLink(accessToken, reportDocumentId, baseuri);
 
         const fullReport = await axios({
@@ -250,6 +261,11 @@ async function _processLedgerDetailDocument(accessToken, reportDocumentId, baseu
             return mappedItem;
         });
 
+        return mappedData;
+}
+
+async function _processLedgerDetailDocument(accessToken, reportDocumentId, baseuri, userId, country, region) {
+        const mappedData = await _readLedgerDetailRows(accessToken, reportDocumentId, baseuri);
         try {
             // One document per row instead of the whole report in one — see
             // Services/Finance/LedgerDetailViewService.js. The embedded-array write reached
@@ -357,15 +373,29 @@ getReport.spApiAsync = {
         paramsKey: 'default',
         params: {},
         marketplaceId: '',
-        submit: async () => await generateReport(accessToken, marketplaceIds, baseuri),
-        checkStatusOnce: (reportId) => checkSpApiStatusOnce(accessToken, reportId, baseuri),
+        submit: async () => {
+            const shared = await AppReports.sharedDocument(userId, country, region, 'ledger_detail');
+            return shared ? AppReports.handleOf(shared) : await generateReport(accessToken, marketplaceIds, baseuri);
+        },
+        checkStatusOnce: (reportId) => (AppReports.isHandle(reportId)
+            ? AppReports.handleStatus(reportId)
+            : checkSpApiStatusOnce(accessToken, reportId, baseuri)),
         finalize: async (handle) => {
-            await _processLedgerDetailDocument(accessToken, handle.reportDocumentId, baseuri, userId, country, region);
+            if (handle.sharedId) {
+                const done = await AppReports.useSharedById(handle.sharedId, handle.reportDocumentId,
+                    (docId) => _processLedgerDetailDocument(accessToken, docId, baseuri, userId, country, region));
+                // Refunzo's document could not be read with SellerQI's token: ask Amazon now, as before
+                if (!done) await getReport(accessToken, marketplaceIds, userId, baseuri, country, region);
+                return { empty: false };
+            }
+            const out = await _processLedgerDetailDocument(accessToken, handle.reportDocumentId, baseuri, userId, country, region);
+            await AppReports.compareWithShared(userId, country, region, 'ledger_detail', out?.data, (docId) => _readLedgerDetailRows(accessToken, docId, baseuri));
             return { empty: false };
         },
     }]),
     saveFromRows: async () => ({ documentsSaved: 0 }),
 };
 
+getReport._readLedgerDetailRows = _readLedgerDetailRows;
 module.exports = getReport;
 

@@ -1,6 +1,7 @@
 // GET /app/platform/internal/v1/data/documents/:id: a reader (BidBison or Refunzo) downloads a report file SellerQI shared
 // (Services/Platform/SharedReports.js). The bearer token was signed for this one file and this one app; the body is gzipped TSV.
 const SharedReports = require('../../Services/Platform/SharedReports.js');
+const AppReports = require('../../Services/Platform/AppReports.js');
 const logger = require('../../utils/Logger.js');
 
 const bearer = (req) => {
@@ -24,4 +25,16 @@ const downloadSharedReport = async (req, res) => {
     logger.info(`[SharedReports] ${app} downloads ${id}`);
 };
 
-module.exports = { downloadSharedReport };
+/** POST /internal/v1/data/reports (Refunzo, scope data:write): a ledger / reimbursement report it finished for a seller. */
+const receiveAppReport = async (req, res) => {
+    try {
+        const data = await AppReports.receive(req.serviceCaller.app, req.body);
+        return res.status(200).json({ data });
+    } catch (error) {
+        const status = error.statusCode || 500;
+        if (status >= 500) logger.error(`[AppReports] receive failed: ${error.message}`);
+        return res.status(status).json({ error: status >= 500 ? 'Something went wrong.' : error.message, code: error.code || 'ERROR' });
+    }
+};
+
+module.exports = { downloadSharedReport, receiveAppReport };

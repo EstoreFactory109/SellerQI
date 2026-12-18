@@ -7,6 +7,7 @@ const logger = require("../../utils/Logger");
 const { ApiError } = require('../../utils/ApiError');
 const { saveFBAReimbursementsData } = require('../Finance/FBAReimbursementsService.js');
 const { getReportOptions, normalizeHeaders } = require('../../utils/ReportHeaderMapping');
+const AppReports = require('../Platform/AppReports.js');
 
 /**
  * GET_FBA_REIMBURSEMENTS_DATA Report Service
@@ -33,7 +34,7 @@ const generateReport = async (accessToken, marketplaceIds, baseuri) => {
         EndTime.setHours(23, 59, 59, 999); // End of today
         
         const StartTime = new Date(now);
-        StartTime.setMonth(StartTime.getMonth() - 9);
+        StartTime.setMonth(StartTime.getMonth() - AppReports.windowMonths()); // 9 unless ESF_REFUNDS_WINDOW_MONTHS
         StartTime.setHours(0, 0, 0, 0); // Start of 9 months ago
         
         const reportType = "GET_FBA_REIMBURSEMENTS_DATA";
@@ -179,6 +180,13 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
         logger.info("GET_FBA_REIMBURSEMENTS_DATA starting");
         
         // Fixed 9-month date range - no custom dates accepted
+        // Central fetch: Refunzo owns this report; read the one it already fetched when ESF_SHARED_REFUNDS is shared.
+        const shared = await AppReports.sharedDocument(userId, country, region, 'reimbursements');
+        if (shared) {
+            const done = await AppReports.useShared(shared, (docId) => _processReimbursementsDocument(accessToken, docId, baseuri, userId, country, region));
+            if (done) return done;
+        }
+
         const reportId = await generateReport(accessToken, marketplaceIds, baseuri);
         if (!reportId) {
             logger.error(new ApiError(408, "GET_FBA_REIMBURSEMENTS_DATA Report generation failed"));
@@ -212,7 +220,9 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
             };
         }
 
-        return await _processReimbursementsDocument(accessToken, reportDocumentId, baseuri, userId, country, region);
+        const out = await _processReimbursementsDocument(accessToken, reportDocumentId, baseuri, userId, country, region);
+        await AppReports.compareWithShared(userId, country, region, 'reimbursements', out?.data, (docId) => _readReimbursementsRows(accessToken, docId, baseuri));
+        return out;
 
     } catch (error) {
         logger.error("[GET_FBA_REIMBURSEMENTS_DATA] Error in getReport:", error.message);
@@ -221,7 +231,8 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
 };
 
 // Extracted post-poll step (download → parse TSV → save). Shared by inline + P8 async.
-async function _processReimbursementsDocument(accessToken, reportDocumentId, baseuri, userId, country, region) {
+// Downloads and reads the document (no save): shared by the save below and by the Refunzo compare (AppReports).
+async function _readReimbursementsRows(accessToken, reportDocumentId, baseuri) {
         const reportUrl = await getReportLink(accessToken, reportDocumentId, baseuri);
 
         const fullReport = await axios({
@@ -251,6 +262,11 @@ async function _processReimbursementsDocument(accessToken, reportDocumentId, bas
             return mappedItem;
         });
 
+        return mappedData;
+}
+
+async function _processReimbursementsDocument(accessToken, reportDocumentId, baseuri, userId, country, region) {
+        const mappedData = await _readReimbursementsRows(accessToken, reportDocumentId, baseuri);
         try {
             // One document per row instead of the whole report in one — see
             // Services/Finance/FBAReimbursementsService.js. The embedded-array write is the same
@@ -358,15 +374,29 @@ getReport.spApiAsync = {
         paramsKey: 'default',
         params: {},
         marketplaceId: '',
-        submit: async () => await generateReport(accessToken, marketplaceIds, baseuri),
-        checkStatusOnce: (reportId) => checkSpApiStatusOnce(accessToken, reportId, baseuri),
+        submit: async () => {
+            const shared = await AppReports.sharedDocument(userId, country, region, 'reimbursements');
+            return shared ? AppReports.handleOf(shared) : await generateReport(accessToken, marketplaceIds, baseuri);
+        },
+        checkStatusOnce: (reportId) => (AppReports.isHandle(reportId)
+            ? AppReports.handleStatus(reportId)
+            : checkSpApiStatusOnce(accessToken, reportId, baseuri)),
         finalize: async (handle) => {
-            await _processReimbursementsDocument(accessToken, handle.reportDocumentId, baseuri, userId, country, region);
+            if (handle.sharedId) {
+                const done = await AppReports.useSharedById(handle.sharedId, handle.reportDocumentId,
+                    (docId) => _processReimbursementsDocument(accessToken, docId, baseuri, userId, country, region));
+                // Refunzo's document could not be read with SellerQI's token: ask Amazon now, as before
+                if (!done) await getReport(accessToken, marketplaceIds, userId, baseuri, country, region);
+                return { empty: false };
+            }
+            const out = await _processReimbursementsDocument(accessToken, handle.reportDocumentId, baseuri, userId, country, region);
+            await AppReports.compareWithShared(userId, country, region, 'reimbursements', out?.data, (docId) => _readReimbursementsRows(accessToken, docId, baseuri));
             return { empty: false };
         },
     }]),
     saveFromRows: async () => ({ documentsSaved: 0 }),
 };
 
+getReport._readReimbursementsRows = _readReimbursementsRows;
 module.exports = getReport;
 
