@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your Estore Factory reports</title>
+<title>Your eStore Factory reports</title>
 </head>
 <!--
-  Estore Factory reports email.
+  eStore Factory reports email.
 
   Table-based with inline styles throughout, because that is what mail clients
   reliably render - Outlook in particular ignores <style> blocks and modern CSS.
@@ -16,19 +16,17 @@
   Placeholders: firstName, cadenceLabel, reportCount, reportWord, reportRows,
   portalUrl, year.
 -->
-<body style="margin:0;padding:0;background:#F4F5F7;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#F5F5F5;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F5;padding:24px 12px;">
     <tr>
       <td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:6px;overflow:hidden;">
 
-          <!-- Banner, same navy as the report documents -->
+          <!-- Header: eStore Factory logo on white, red accent line -->
           <tr>
-            <td style="background:#1F3864;padding:22px 24px;">
-              <div style="font:bold 19px Arial,Helvetica,sans-serif;color:#FFFFFF;letter-spacing:.3px;">
-                ESTORE FACTORY
-              </div>
-              <div style="font:italic 13px Arial,Helvetica,sans-serif;color:#D9E2F3;margin-top:4px;">
+            <td style="background:#FFFFFF;border-top:4px solid #B3261E;border-bottom:1px solid #E5E7EB;padding:22px 24px 18px;">
+              <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0;">
+              <div style="font:bold 16px Arial,Helvetica,sans-serif;color:#1F2937;margin-top:14px;">
                 Your {{cadenceLabel}} reports
               </div>
             </td>
@@ -36,11 +34,11 @@
 
           <tr>
             <td style="padding:24px 24px 8px;">
-              <p style="margin:0 0 12px;font:15px Arial,Helvetica,sans-serif;color:#111;">
+              <p style="margin:0 0 12px;font:15px Arial,Helvetica,sans-serif;color:#1F2937;">
                 Hello {{firstName}},
               </p>
-              <p style="margin:0 0 18px;font:14px/1.6 Arial,Helvetica,sans-serif;color:#374151;">
-                Your {{cadenceLabel}} {{reportWord}} {{reportCount}} attached to this email as PDF.
+              <p style="margin:0 0 18px;font:14px/1.6 Arial,Helvetica,sans-serif;color:#4B5563;">
+                We have attached {{reportCount}} {{cadenceLabel}} {{reportWord}} to this email as PDF.
                 Here is what each one found.
               </p>
             </td>
@@ -49,7 +47,7 @@
           <!-- One row per report: name, period, headline finding -->
           <tr>
             <td style="padding:0 24px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E6E9EE;border-radius:4px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB;border-radius:4px;">
                 {{reportRows}}
               </table>
             </td>
@@ -58,7 +56,7 @@
           <tr>
             <td style="padding:20px 24px 4px;">
               <a href="{{portalUrl}}"
-                 style="display:inline-block;background:#1F3864;color:#FFFFFF;text-decoration:none;font:bold 14px Arial,Helvetica,sans-serif;padding:12px 22px;border-radius:6px;">
+                 style="display:inline-block;background:#B3261E;color:#FFFFFF;text-decoration:none;font:bold 14px Arial,Helvetica,sans-serif;padding:12px 22px;border-radius:6px;">
                 Open your reports
               </a>
             </td>
@@ -74,10 +72,10 @@
           </tr>
 
           <tr>
-            <td style="background:#F9FAFB;border-top:1px solid #E6E9EE;padding:16px 24px;">
-              <p style="margin:0;font:11px/1.6 Arial,Helvetica,sans-serif;color:#9CA3AF;">
-                Sent by Estore Factory because your account is managed by our team.<br>
-                &copy; {{year}} Estore Factory
+            <td style="background:#F9FAFB;border-top:1px solid #E5E7EB;padding:16px 24px;">
+              <p style="margin:0;font:11px/1.6 Arial,Helvetica,sans-serif;color:#6B7280;">
+                Sent by eStore Factory because your account is managed by our team.<br>
+                &copy; {{year}} eStore Factory
               </p>
             </td>
           </tr>

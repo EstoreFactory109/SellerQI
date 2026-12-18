@@ -15,6 +15,7 @@ const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const User = require('../../models/user-auth/userModel.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
+const { esfFrom, withEsfBrand, esfLogoImg } = require('./esfBrand.js');
 
 const DEFAULT_RECIPIENT = 'support@estorefactory.com';
 
@@ -91,6 +92,11 @@ const recipients = () => {
         return true;
     });
 };
+
+/** A short team notice: the eStore Factory logo, then one paragraph per line of the text. */
+const plainNoticeHtml = (text) => `<div style="font-family:Arial,sans-serif;font-size:14px;color:#1F2937;max-width:600px;border-top:4px solid #B3261E;padding-top:16px">`
+    + `<div style="padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #E5E7EB">${esfLogoImg(180)}</div>`
+    + `${text.split('\n').map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : '')).join('')}</div>`;
 
 const marketplaceOf = (country, region) => (country ? (region ? `${country} (${region})` : country) : null);
 
@@ -190,7 +196,7 @@ const sendFixItPurchaseEmail = async (purchase) => {
         `Zoho project: ${fields.zohoProject}`,
         `Zoho task: ${fields.zohoTask}`,
         `Stripe payment: ${fields.stripePaymentUrl}`,
-        `SellerQI user ID: ${fields.userId}`,
+        `User ID: ${fields.userId}`,
     ].join('\n');
 
     const emailLog = new EmailLogs({
@@ -217,8 +223,7 @@ const deliver = async ({ emailLog, to, replyTo, subject, text, html, label, kind
             secure: false,
             auth: { user: process.env.ADMIN_USERNAME, pass: process.env.APP_PASSWORD },
         });
-        const from = process.env.SELF_MAIL_ID || process.env.ADMIN_EMAIL_ID?.split(',')[0]?.trim() || 'support@sellerqi.com';
-        const info = await transporter.sendMail({ from, to, replyTo: replyTo || undefined, subject, text, html });
+        const info = await transporter.sendMail(withEsfBrand({ from: esfFrom(), to, replyTo: replyTo || undefined, subject, text, html }));
         await emailLog.markAsSent();
         logger.info(`[FixIt] ${kind} email for ${label} sent to ${[].concat(to).join(', ')} (${info.messageId})`);
         return info.messageId;
@@ -256,9 +261,9 @@ const sendFixItCancellationEmail = async (sub) => {
         `Phone: ${phoneOf(user, 'phone')}`,
         `WhatsApp: ${phoneOf(user, 'whatsapp')}`,
         `Stripe subscription: https://dashboard.stripe.com/subscriptions/${sub.stripeSubscriptionId}`,
-        `SellerQI user ID: ${String(user._id)}`,
+        `User ID: ${String(user._id)}`,
     ].join('\n');
-    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827;max-width:600px">${text.split('\n').map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : '')).join('')}</div>`;
+    const html = plainNoticeHtml(text);
     const emailLog = new EmailLogs({ emailType: 'OTHER', receiverEmail: to.join(', '), receiverId: null, status: 'PENDING', subject, emailContent: text, emailProvider: 'AWS_SES' });
     return deliver({ emailLog, to, replyTo: user.email, subject, text, html, label: `subscription ${sub.stripeSubscriptionId}` });
 };
@@ -299,7 +304,7 @@ const sendEsfAccessSharedEmail = async (userId, sharedAt = new Date()) => {
 
     const subject = `Seller Central access shared — ${userName}`;
     const text = [
-        `${userName} says they have shared their Seller Central access with eStore Factory (they clicked "Completed" on the access guide in SellerQI).`,
+        `${userName} says they have shared their Seller Central access with eStore Factory (they clicked "Completed" on the access guide in their eStore Factory dashboard).`,
         'Please check the access in Seller Central and start on their Fix it tasks.',
         '',
         `Clicked at: ${new Date(sharedAt).toUTCString()}`,
@@ -309,9 +314,9 @@ const sendEsfAccessSharedEmail = async (userId, sharedAt = new Date()) => {
         `Brand: ${brand}`,
         `Marketplaces connected: ${marketplaces}`,
         `Fix it packages bought: ${packages}`,
-        `SellerQI user ID: ${String(user._id)}`,
+        `User ID: ${String(user._id)}`,
     ].join('\n');
-    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827;max-width:600px">${text.split('\n').map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : '')).join('')}</div>`;
+    const html = plainNoticeHtml(text);
     const emailLog = new EmailLogs({
         emailType: 'OTHER', receiverEmail: to.join(', '), receiverId: null, status: 'PENDING', subject, emailContent: text, emailProvider: 'AWS_SES',
         metadata: { kind: 'fixit_esf_access_shared', userId: String(user._id), allRecipients: to },

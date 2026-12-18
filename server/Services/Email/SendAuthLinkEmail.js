@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand, ESF_SUPPORT_EMAIL } = require('./esfBrand.js');
 
 /**
  * One email with one button: sign-in links and member invitations.
@@ -12,7 +13,8 @@ const EmailLogs = require('../../models/system/EmailLogsModel.js');
  * addresses would hand their session to whoever reads those inboxes.
  */
 
-const APP_NAME = 'SellerQI';
+// Every mail reads as coming from eStore Factory, so the app is named as eStore Factory too.
+const APP_NAME = 'eStore Factory';
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
 
@@ -54,11 +56,6 @@ const transporter = nodemailer.createTransport({
  * @returns {Promise<string|false>} messageId, or false when the send failed
  */
 const sendAuthLinkEmail = async ({ email, subject, title, subtitle, intro, buttonLabel, link, note, logLabel, receiverId = null }) => {
-    const adminEmail = process.env.ADMIN_EMAIL_ID
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com';
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
-
     const emailLog = new EmailLogs({
         emailType: 'OTHER',
         receiverEmail: email,
@@ -90,16 +87,16 @@ const sendAuthLinkEmail = async ({ email, subject, title, subtitle, intro, butto
             .replace(/\{\{note\}\}/g, () => escapeHtml(note))
             .replace(/\{\{link\}\}/g, () => escapeHtml(link));
 
-        const text = `${title}\n\n${intro}\n\n${buttonLabel}: ${link}\n\n${note}\n\nNeed help? Contact support@sellerqi.com`;
+        const text = `${title}\n\n${intro}\n\n${buttonLabel}: ${link}\n\n${note}\n\nNeed help? Contact ${ESF_SUPPORT_EMAIL}`;
 
-        const info = await transporter.sendMail({
-            from: `eStore Factory <${senderEmail}>`,
-            replyTo: 'support@sellerqi.com',
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
+            replyTo: ESF_SUPPORT_EMAIL,
             to: email,
             subject,
             text,
             html,
-        });
+        }));
 
         await emailLog.markAsSent();
         logger.info(`[AuthLinkEmail] "${subject}" sent to ${email}. Message ID: ${info.messageId}`);

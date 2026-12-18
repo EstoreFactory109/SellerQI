@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Your SellerQI Account is Ready!</title>
+  <title>Your eStore Factory Account is Ready!</title>
   <style>
     /* Base resets */
     body, html { margin: 0; padding: 0; }
-    a { color: #3182ce; text-decoration: none; }
+    a { color: #B3261E; text-decoration: none; }
     /* Container styles */
     body {
-      background-color: #f7fafc;
+      background-color: #F5F5F5;
       font-family: Arial, sans-serif;
       padding: 2.5rem 0;
     }
@@ -26,17 +26,17 @@
     .mb-4 { margin-bottom: 1rem; }
     .mb-6 { margin-bottom: 1.5rem; }
     .mb-8 { margin-bottom: 2rem; }
-    .text-gray-800 { color: #2d3748; }
-    .text-gray-700 { color: #4a5568; }
-    .text-gray-600 { color: #718096; }
-    .text-gray-500 { color: #a0aec0; }
-    .text-blue-700 { color: #2b6cb0; }
-    .bg-blue-50 { background-color: #ebf8ff; }
+    .text-gray-800 { color: #1F2937; }
+    .text-gray-700 { color: #4B5563; }
+    .text-gray-600 { color: #6B7280; }
+    .text-gray-500 { color: #6B7280; }
+    .text-blue-700 { color: #B3261E; }
+    .bg-blue-50 { background-color: #FDECEA; }
     .padding-6 { padding: 1.5rem; }
     .rounded-lg { border-radius: 0.5rem; }
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
-    hr { border: none; border-top: 1px solid #e2e8f0; margin: 2.5rem 0; }
+    hr { border: none; border-top: 1px solid #E5E7EB; margin: 2.5rem 0; }
     h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
     p { margin: 0; line-height: 1.6; }
     .celebrate {
@@ -45,7 +45,7 @@
       text-align: center;
     }
     .headline {
-      color: #2d3748;
+      color: #1F2937;
       font-size: 2.25rem;
       font-weight: bold;
       text-align: center;
@@ -59,20 +59,20 @@
       margin-bottom: 2rem;
     }
     .greeting {
-      color: #4a5568;
+      color: #4B5563;
       font-size: 1.125rem;
       text-align: center;
       margin-bottom: 2.5rem;
     }
     .whats-next {
-      background: #f7fafc;
+      background: #F5F5F5;
       border-radius: 0.75rem;
       padding: 2rem;
       margin-bottom: 2.5rem;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #E5E7EB;
     }
     .whats-next-title {
-      color: #2d3748;
+      color: #1F2937;
       font-size: 1.25rem;
       font-weight: bold;
       margin-bottom: 1.5rem;
@@ -96,7 +96,7 @@
       margin-top: 0.1rem;
     }
     .next-content {
-      color: #4a5568;
+      color: #4B5563;
       font-size: 1rem;
       line-height: 1.6;
     }
@@ -104,18 +104,18 @@
       display: block;
       width: max-content;
       margin: 2.5rem auto;
-      background: #3182ce;
+      background: #B3261E;
       color: #fff;
       font-weight: bold;
       font-size: 1.125rem;
       padding: 0.875rem 2.5rem;
       border-radius: 0.5rem;
       text-decoration: none;
-      box-shadow: 0 2px 8px rgba(49,130,206,0.15);
+      box-shadow: 0 2px 8px rgba(179, 38, 30,0.15);
       transition: background 0.2s;
     }
     .cta:hover {
-      background: #2563eb;
+      background: #B3261E;
     }
   </style>
 </head>
@@ -123,13 +123,13 @@
   <div class="email-container">
     <!-- Header with Logo -->
     <div class="text-center mb-6">
-      <img src="https://res.cloudinary.com/ddoa960le/image/upload/v1749063777/MainLogo_1_uhcg6o.png" alt="SellerQI Logo" width="180" class="mb-6" loading="eager"/>
+      <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0 auto;">
     </div>
 
     <div class="celebrate">🎉</div>
     <div class="headline">Your Account is Ready!</div>
     <div class="subtitle">Account fetching is complete & your data is organized</div>
-    <div class="greeting">Hi <strong>{{userName}}</strong>,<br>Welcome to your new SellerQI dashboard!</div>
+    <div class="greeting">Hi <strong>{{userName}}</strong>,<br>Welcome to your new eStore Factory dashboard!</div>
 
     <div class="whats-next">
       <div class="whats-next-title">Here's what you can do now:</div>
@@ -160,7 +160,7 @@
       <h3 class="text-gray-800 mb-2">Need Help?</h3>
       <p class="text-gray-600 mb-4">Our support team is here to ensure your success.</p>
       <p class="text-gray-600">
-        📧 Email: <a href="mailto:support@sellerqi.com" class="text-blue-700 font-semibold">support@sellerqi.com</a><br>
+        📧 Email: <a href="mailto:support@estorefactory.com" class="text-blue-700 font-semibold">support@estorefactory.com</a><br>
         Phone: <a href="tel:+18183505203" class="text-blue-700 font-semibold">+1 818 350 5203</a><br>
         💬 Live Chat: Available Mon-Fri, 9 AM - 6 PM EST
       </p>
@@ -171,7 +171,7 @@
     <!-- Footer -->
     <div class="text-center">
       <p class="text-gray-500" style="font-size: 0.875rem;">
-        © 2025 SellerQI. All rights reserved.<br>
+        &copy; {{esfYear}} eStore Factory. All rights reserved.<br>
         <a href="{{privacyUrl}}" class="text-gray-500">Privacy Policy</a> | 
         <a href="{{termsUrl}}" class="text-gray-500">Terms of Use</a> | 
         <a href="{{refundUrl}}" class="text-gray-500">Refund Policy</a> | 

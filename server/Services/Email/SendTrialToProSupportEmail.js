@@ -4,6 +4,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 
 const templateHtml = fs.readFileSync(
     path.join(__dirname, '..', '..', 'Emails', 'TrialToProSupportNotificationTemplate.html'),
@@ -25,7 +26,6 @@ const sendTrialToProSupportEmail = async ({
 }) => {
     const supportEmail = 'support@sellerqi.com';
     const recipient = recipientEmail || supportEmail;
-    const senderEmail = process.env.SELF_MAIL_ID || process.env.ADMIN_EMAIL_ID?.split(',')[0]?.trim() || supportEmail;
     const receiverId = userId && mongoose.Types.ObjectId.isValid(userId) ? userId : null;
 
     const emailLog = new EmailLogs({
@@ -65,13 +65,13 @@ const sendTrialToProSupportEmail = async ({
 
         const text = `Trial completed and converted to paid Pro.\nUser: ${firstName || ''} ${lastName || ''}\nEmail: ${userEmail || 'N/A'}\nPlan: ${planType || 'PRO'}\nAmount: ${amountPaid || 'N/A'}\nInvoice: ${invoiceNumber || invoiceId || 'N/A'}`;
 
-        const info = await transporter.sendMail({
-            from: senderEmail,
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: recipient,
             subject: 'Trial user converted to Pro',
             text,
             html: renderedTemplate
-        });
+        }));
 
         await emailLog.markAsSent();
         logger.info(`Trial-to-Pro support email sent. Message ID: ${info.messageId}`);

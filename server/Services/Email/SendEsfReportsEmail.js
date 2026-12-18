@@ -1,5 +1,5 @@
 /**
- * Sends one Estore Factory reports email: the reports due this cycle, each
+ * Sends one eStore Factory reports email: the reports due this cycle, each
  * attached as a PDF built from the shared report template.
  *
  * One email per CADENCE, not per report — a client on the weekly cycle gets a
@@ -23,6 +23,7 @@ const path = require('path');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 
 const template = fs.readFileSync(
     path.join(__dirname, '..', '..', 'Emails', 'EsfReportsEmailTemplate.html'),
@@ -58,11 +59,11 @@ const escapeHtml = (value) => String(value ?? '')
 /** One row per report in the email body: name, period, and its headline finding. */
 const buildRows = (reports) => reports.map((report) => `
     <tr>
-      <td style="padding:11px 14px;border-bottom:1px solid #E6E9EE;">
-        <div style="font:600 14px Arial,Helvetica,sans-serif;color:#1F3864;">${escapeHtml(report.name)}</div>
+      <td style="padding:11px 14px;border-bottom:1px solid #E5E7EB;">
+        <div style="font:600 14px Arial,Helvetica,sans-serif;color:#B3261E;">${escapeHtml(report.name)}</div>
         <div style="font:12px Arial,Helvetica,sans-serif;color:#6B7280;margin-top:2px;">${escapeHtml(report.date)}${report.marketplaceLabel ? ` &middot; ${escapeHtml(report.marketplaceLabel)}` : ''}</div>
       </td>
-      <td style="padding:11px 14px;border-bottom:1px solid #E6E9EE;font:13px Arial,Helvetica,sans-serif;color:${report.tone === 'watch' ? '#C00000' : report.tone === 'good' ? '#1E7E34' : '#111'};">
+      <td style="padding:11px 14px;border-bottom:1px solid #E5E7EB;font:13px Arial,Helvetica,sans-serif;color:${report.tone === 'watch' ? '#C00000' : report.tone === 'good' ? '#1E7E34' : '#1F2937'};">
         ${escapeHtml(report.insight)}
       </td>
     </tr>`).join('');
@@ -104,10 +105,7 @@ const sendEsfReportsEmail = async ({
     } else {
         recipients = await resolveRecipientEmail(email, userId);
     }
-    const senderEmail = process.env.SELF_MAIL_ID
-        || (process.env.ADMIN_EMAIL_ID || 'support@sellerqi.com').split(',')[0].trim();
-
-    const subject = `Your ${cadenceLabel} Estore Factory reports`;
+    const subject = `Your ${cadenceLabel} eStore Factory reports`;
 
     const emailLog = new EmailLogs({
         emailType: 'ESF_REPORTS',
@@ -132,15 +130,15 @@ const sendEsfReportsEmail = async ({
     html = html.replace(/\{\{year\}\}/g, String(new Date().getUTCFullYear()));
 
     const text = `Hello ${firstName},\n\n`
-        + `Your ${cadenceLabel.toLowerCase()} Estore Factory ${reports.length === 1 ? 'report is' : 'reports are'} attached as PDF.\n\n`
+        + `Your ${cadenceLabel.toLowerCase()} eStore Factory ${reports.length === 1 ? 'report is' : 'reports are'} attached as PDF.\n\n`
         + reports.map((r) => `- ${r.name} (${r.date}): ${r.insight}`).join('\n')
-        + '\n\nEstore Factory\n';
+        + '\n\nThe eStore Factory team\n';
 
     try {
         await emailLog.save();
 
-        const info = await transport.sendMail({
-            from: senderEmail,
+        const info = await transport.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: recipients,
             ...(cc ? { cc } : {}),
             subject,
@@ -151,7 +149,7 @@ const sendEsfReportsEmail = async ({
                 content: a.content,
                 contentType: 'application/pdf',
             })),
-        });
+        }));
 
         await emailLog.markAsSent();
         logger.info(`[EsfReportsEmail] Sent ${cadenceLabel} reports to ${recipients}${cc ? ` cc ${cc}` : ''} (${attachments.length} PDFs), messageId ${info.messageId}`);

@@ -4,6 +4,9 @@
  *   node server/scripts/sendAllTestEmails.js                 -> ayanm102435@gmail.com
  *   node server/scripts/sendAllTestEmails.js you@example.com -> that address
  *   node server/scripts/sendAllTestEmails.js --only otp,weekly
+ *   node server/scripts/sendAllTestEmails.js --dry [--out <dir>]
+ *       -> builds every mail without sending (nodemailer stream transport),
+ *          checks the eStore Factory logo is attached inline, writes each html to <dir>
  *
  * Safety:
  *  - Every outgoing message is rewritten to the single test address (to / cc / bcc),
@@ -13,6 +16,9 @@
  *    fixed sample data. Nothing is written to Mongo.
  *  - Subjects get a "[n/N key]" prefix so the mails are easy to tell apart.
  *  - Credentials are read from the repo .env and are never printed.
+ *  - Every mail goes out as eStore Factory with its logo attached inline (cid:esf-logo@estorefactory),
+ *    which the senders do through Services/Email/esfBrand.js. Sign-up / sign-in codes and password
+ *    reset links are sent by eStore Factory itself, so those senders skip and are reported as skipped.
  */
 const path = require('path');
 const Module = require('module');
@@ -21,10 +27,15 @@ const ROOT = path.join(__dirname, '..', '..');
 const SERVER = path.join(__dirname, '..');
 require('dotenv').config({ path: path.join(ROOT, '.env') });
 
+const fs = require('fs');
+const os = require('os');
 const args = process.argv.slice(2);
 const onlyIdx = args.indexOf('--only');
 const only = onlyIdx >= 0 ? String(args[onlyIdx + 1] || '').split(',').filter(Boolean) : null;
-const TARGET = args.find((a, i) => /@/.test(a) && i !== onlyIdx + 1) || 'ayanm102435@gmail.com';
+const DRY = args.includes('--dry');
+const outIdx = args.indexOf('--out');
+const OUT_DIR = outIdx >= 0 ? path.resolve(args[outIdx + 1]) : path.join(os.tmpdir(), 'esf-email-preview');
+const TARGET = args.find((a, i) => /@/.test(a) && i !== onlyIdx + 1 && i !== outIdx + 1) || 'ayanm102435@gmail.com';
 
 // Team-notification recipients: point them at the test address. ADMIN_EMAIL_ID is
 // left alone on purpose: some mails use its first entry as the From address, which
@@ -88,16 +99,31 @@ let counter = 0;
 let currentKey = '';
 let TOTAL = 0;
 const sentLog = [];
+const LOGO_CID = 'esf-logo@estorefactory';
 const origCreate = nodemailer.createTransport.bind(nodemailer);
 nodemailer.createTransport = (...a) => {
-    const t = origCreate(...a);
+    // --dry: build the full MIME message in memory instead of talking to SES.
+    const t = DRY ? origCreate({ streamTransport: true, buffer: true, newline: 'unix' }) : origCreate(...a);
     const send = t.sendMail.bind(t);
-    t.sendMail = (opts, cb) => {
+    t.sendMail = async (opts, cb) => {
         const o = { ...opts, to: TARGET };
         delete o.cc; delete o.bcc;
         counter += 1;
         o.subject = `[${counter}/${TOTAL} ${currentKey}] ${opts.subject}`;
-        sentLog.push({ key: currentKey, from: String(opts.from), subject: o.subject });
+        const html = typeof opts.html === 'string' ? opts.html : '';
+        const usesLogo = html.includes(`cid:${LOGO_CID}`);
+        const attachesLogo = (opts.attachments || []).some((att) => att && att.cid === LOGO_CID);
+        sentLog.push({ key: currentKey, from: String(opts.from), replyTo: String(opts.replyTo || ''), subject: o.subject, usesLogo, attachesLogo });
+        if (DRY) {
+            fs.mkdirSync(OUT_DIR, { recursive: true });
+            // Inline the logo so the saved page shows what a mail client shows.
+            const logo = `data:image/png;base64,${fs.readFileSync(path.join(SERVER, 'Emails', 'assets', 'esf-logo.png')).toString('base64')}`;
+            fs.writeFileSync(path.join(OUT_DIR, `${currentKey}.html`), html.split(`cid:${LOGO_CID}`).join(logo));
+            const info = await send(o);
+            const raw = info.message.toString();
+            if (usesLogo && !raw.includes(`Content-ID: <${LOGO_CID}>`)) throw new Error('logo referenced but not attached inline');
+            return cb ? cb(null, info) : info;
+        }
         return cb ? send(o, cb) : send(o);
     };
     return t;
@@ -125,7 +151,9 @@ const purchase = {
 const subscription = { userId: FIXTURE_USER._id, packageName: 'Listing Fix Pack', tasks: 10, status: 'canceled', country: 'US', region: 'NA', stripeSubscriptionId: 'sub_TEST', currentPeriodEnd: new Date(Date.now() + 20 * 864e5) };
 
 const JOBS = [
-    ['otp', 'Verification code', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null)],
+    // Sign-up / sign-in code and password reset: sent by eStore Factory now, these senders skip.
+    ['otp', 'Verification code (sign-up / sign-in)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null)],
+    ['otp-add-email', 'Verification code (address added in settings)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { fanOut: false, agencyRedirect: false })],
     ['reset', 'Password reset link', () => E('SendResetLink.js').sendEmailResetLink(TARGET, 'Test', 'https://app.sellerqi.com/reset-password?token=TEST', null)],
     ['auth-link', 'Account link (auth link)', () => E('SendAuthLinkEmail.js').sendAuthLinkEmail({ email: TARGET, subject: 'Confirm your email address', title: 'Confirm your email', subtitle: 'One more step', intro: 'Use the button below to confirm your address.', buttonLabel: 'Confirm email', link: 'https://app.sellerqi.com/confirm?token=TEST', note: 'This link expires in 24 hours.', logLabel: 'test' })],
     ['esf-invite', 'Portal invite', () => E('SendEsfInviteEmail.js').sendEsfInviteEmail({ email: TARGET, role: 'CLIENT', inviterName: 'Test Admin', inviteLink: 'https://app.sellerqi.com/esf/invite?token=TEST', expiresAt: new Date(Date.now() + 7 * 864e5) })],
@@ -164,25 +192,39 @@ function FIXIT_USER_LIKE() {
 (async () => {
     const jobs = JOBS.filter(([key]) => !only || only.includes(key));
     TOTAL = jobs.length;
-    console.log(`Sending ${TOTAL} SellerQI mails to ${TARGET} (all recipients forced to this address)\n`);
+    const { SIGN_IN_MAIL_SKIPPED } = E('esfBrand.js');
+    console.log(DRY
+        ? `Building ${TOTAL} mails without sending (dry run); html written to ${OUT_DIR}\n`
+        : `Sending ${TOTAL} mails to ${TARGET} (all recipients forced to this address)\n`);
     const results = [];
     for (const [key, label, run] of jobs) {
         currentKey = key;
         process.stdout.write(`- ${key.padEnd(26)} ${label} ... `);
         try {
+            const before = sentLog.length;
             const r = await run();
-            const ok = r !== false && r !== undefined ? true : r === undefined;
-            console.log(r === false ? 'FAILED (sender returned false)' : 'sent');
-            results.push({ key, ok: r !== false });
+            if (r === SIGN_IN_MAIL_SKIPPED) {
+                console.log('skipped (handled by eStore Factory)');
+                results.push({ key, ok: true, skipped: true });
+            } else {
+                const failed = r === false || (r && r.success === false);
+                const last = sentLog.length > before ? sentLog[sentLog.length - 1] : null;
+                const logoOk = !last || !last.usesLogo || last.attachesLogo;
+                console.log(failed ? 'FAILED (sender returned false)' : `${DRY ? 'built' : 'sent'}${last && last.usesLogo ? ' (logo inline)' : ''}${logoOk ? '' : ' - LOGO NOT ATTACHED'}`);
+                results.push({ key, ok: !failed && logoOk });
+            }
         } catch (e) {
             console.log(`FAILED: ${e.message}`);
             results.push({ key, ok: false, error: e.message });
         }
-        await new Promise((r) => setTimeout(r, 1500));
+        if (!DRY) await new Promise((r) => setTimeout(r, 1500));
     }
     console.log('\nFrom headers used:');
     [...new Set(sentLog.map((s) => s.from))].forEach((f) => console.log('  ', f));
+    console.log('Reply-To headers used:');
+    [...new Set(sentLog.map((s) => s.replyTo))].forEach((f) => console.log('  ', f || '(none)'));
     const bad = results.filter((r) => !r.ok);
-    console.log(`\nDone: ${results.length - bad.length}/${results.length} sent${bad.length ? `, failed: ${bad.map((b) => b.key).join(', ')}` : ''}`);
+    const skipped = results.filter((r) => r.skipped);
+    console.log(`\nDone: ${results.length - bad.length - skipped.length}/${results.length} ${DRY ? 'built' : 'sent'}${skipped.length ? `, skipped: ${skipped.map((b) => b.key).join(', ')}` : ''}${bad.length ? `, failed: ${bad.map((b) => b.key).join(', ')}` : ''}`);
     process.exit(bad.length ? 1 : 0);
 })();

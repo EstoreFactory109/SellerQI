@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -15,21 +16,13 @@ const isValidEmail = (email) => {
 const sendAnalysisReadyEmail = async (email, firstName, loginUrl, userId = null) => {
     email = await resolveRecipientEmail(email, userId);
 
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
-    const adminEmail = process.env.ADMIN_EMAIL_ID 
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com'; // fallback
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
-
     // Create email log entry
     const emailLog = new EmailLogs({
         emailType: 'CONNECTION_REMINDER',
         receiverEmail: email,
         receiverId: userId,
         status: 'PENDING',
-        subject: "Connect Your Amazon Account - SellerQI",
+        subject: "Connect Your Amazon Account - eStore Factory",
         emailContent: 'We noticed you haven\'t connected your Amazon account yet. Connect now to start getting insights.',
         emailProvider: 'AWS_SES'
     });
@@ -63,30 +56,30 @@ const sendAnalysisReadyEmail = async (email, firstName, loginUrl, userId = null)
             },
         });
 
-        const subject = "Connect Your Amazon Account - SellerQI";
+        const subject = "Connect Your Amazon Account - eStore Factory";
         const text = `
             Dear ${firstName},
 
             We noticed you haven't connected your Amazon account yet. Connect now to start getting insights for your business.
 
             Need help? Contact us:
-            📧 Email: support@sellerqi.com
+            📧 Email: support@estorefactory.com
             📞 Phone: +1 818 350 5203
             💬 Live Chat: Available Mon-Fri, 9 AM - 6 PM EST
 
             Best regards,  
-            SellerQI Team
+            The eStore Factory team
             `;
         const body = template;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail, // Sender address (first email only)
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(), // Sender address (first email only)
             to: email, // User's email
             subject: subject, // Subject line
             text: text, // Plain text body
             html: body, // HTML body
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

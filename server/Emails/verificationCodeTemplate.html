@@ -7,10 +7,10 @@
   <style>
     /* Base resets */
     body, html { margin: 0; padding: 0; }
-    a { color: #3182ce; text-decoration: none; }
+    a { color: #B3261E; text-decoration: none; }
     /* Container styles */
     body {
-      background-color: #f7fafc;
+      background-color: #F5F5F5;
       font-family: Arial, sans-serif;
       padding: 2.5rem 0;
     }
@@ -27,17 +27,17 @@
     .mb-10 { margin-bottom: 2.5rem; }
     .my-4 { margin: 1rem 0; }
     .my-8 { margin: 2rem 0; }
-    .text-gray-800 { color: #2d3748; }
-    .text-gray-600 { color: #4a5568; }
-    .text-gray-500 { color: #a0aec0; }
-    .text-blue-700 { color: #2b6cb0; }
-    .bg-blue-50 { background-color: #ebf8ff; }
+    .text-gray-800 { color: #1F2937; }
+    .text-gray-600 { color: #4B5563; }
+    .text-gray-500 { color: #6B7280; }
+    .text-blue-700 { color: #B3261E; }
+    .bg-blue-50 { background-color: #FDECEA; }
     .padding-6 { padding: 1.5rem; }
     .rounded-lg { border-radius: 0.5rem; }
     .tracking-wider { letter-spacing: 6px; }
     h1 { margin: 0; font-size: 1.875rem; font-weight: bold; }
     p { margin: 0; line-height: 1.6; }
-    hr { border: none; border-top: 1px solid #e2e8f0; margin: 2.5rem 0; }
+    hr { border: none; border-top: 1px solid #E5E7EB; margin: 2.5rem 0; }
     .code-block {
       font-size: 2rem;
       font-weight: 600;
@@ -45,13 +45,16 @@
     }
     .small-text {
       font-size: 0.85rem;
-      color: #718096;
+      color: #6B7280;
       line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="email-container">
+  <div class="email-container" style="border-top:4px solid #B3261E;">
+    <div style="text-align:center;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid #E5E7EB;">
+      <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0 auto;">
+    </div>
     <!-- Header -->
     <div class="text-center mb-10">
       <h1 class="text-gray-800">Verify your email</h1>
@@ -85,7 +88,7 @@
 
     <p class="text-gray-600 my-4">
       Welcome aboard,<br />
-      <strong>The eStore Factory Team</strong>
+      <strong>The eStore Factory team</strong>
     </p>
 
     <hr />
@@ -99,7 +102,7 @@
       If this was not you, please ignore this email.
     </p>
     <p class="small-text text-center" style="margin-top: 0.5rem;">
-      &copy; 2025 eStore Factory. All rights reserved.
+      &copy; {{esfYear}} eStore Factory. All rights reserved.
     </p>
   </div>
 </body>

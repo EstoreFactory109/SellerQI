@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const mongoose = require('mongoose');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -11,13 +12,10 @@ let supportMessageEmailTemplate= fs.readFileSync(path.join(__dirname, '..', '..'
 
 
 const sendRegisteredEmail = async (databaseId, firstName, lastName, userPhone, RegisteredEmail, userId = null) => {
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
+    // The team inbox: first address in ADMIN_EMAIL_ID (handle comma-separated values)
     const adminEmail = process.env.ADMIN_EMAIL_ID 
         ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
         : 'support@sellerqi.com'; // fallback
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
     const safeUserId = userId && mongoose.Types.ObjectId.isValid(userId) ? userId : null;
 
@@ -61,19 +59,19 @@ const sendRegisteredEmail = async (databaseId, firstName, lastName, userPhone, R
             A new user has been registered in the system.
 
             Best regards,
-            SellerQi Team
+            The eStore Factory team
 
             `;
         const body = template;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail,
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: adminEmail,
             subject: "New User Registered",
             text: text,
             html: body,
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

@@ -149,7 +149,13 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 
 **Password reset:** sellers get a link to `https://access.estorefactory.com/reset-password/…` by itself once `ESF_PAGES_ORIGIN` is set. Staff, agency and managed accounts keep the dashboard's reset page, set by `RESET_LINK_BASE_URI`; it also sets the address of team and staff invite links. Set it to `https://dashboard.estorefactory.com/reset-password` when the dashboard moves, so those links don't go through the old address.
 
-**Email** (the sign-up code, the reset link) uses SellerQI's mail settings and templates (`SES_SMTP_HOST`, `ADMIN_USERNAME`, `APP_PASSWORD`). Nothing new to set.
+**Email** uses SellerQI's mail settings (`SES_SMTP_HOST`, `ADMIN_USERNAME`, `APP_PASSWORD`). Every mail is sent as eStore Factory: From `eStore Factory <support@estorefactory.com>`, the eStore Factory logo (attached inline), the red and white theme, and no SellerQI name (`server/Services/Email/esfBrand.js`).
+
+| Setting | What to put |
+|---|---|
+| `ESF_FROM_EMAIL` | Optional. The sender address of every mail; unset means `support@estorefactory.com`. It must be a verified sender (or on a verified domain) in Amazon SES, region us-west-2, or SES refuses the mail. `SELF_MAIL_ID` is no longer used for the From address; `ADMIN_EMAIL_ID` is still the team's recipient list. |
+
+SellerQI no longer sends the sign-up / sign-in code or the password reset link: eStore Factory sends those (`ESF_HANDLES_SIGN_IN_MAILS` in `esfBrand.js`; the code is kept). The code that verifies an address added in account settings is still sent.
 
 **Billing:**
 
