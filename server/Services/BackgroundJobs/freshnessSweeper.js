@@ -1421,6 +1421,7 @@ module.exports = {
     adsDeepResyncWeekday,
     buildAdsDeepResyncJobId,
     findBrokenFinanceDatesForAccount,
+    isAccountFinanceAuthDenied,
     buildCatchupJobId,
     buildFinanceCatchupJobId,
     buildDeepResyncJobId,
