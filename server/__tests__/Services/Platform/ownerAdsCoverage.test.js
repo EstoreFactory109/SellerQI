@@ -225,6 +225,56 @@ describe('Ads phase gate', () => {
     });
 });
 
+describe('search terms (batch 4)', () => {
+    const { ScheduledIntegration } = require('../../../Services/schedule/ScheduledIntegration.js');
+    const SearchTerms = require('../../../models/amazon-ads/SearchTermsModel.js');
+    const ctx = { marketplaceIds: [], productArrays: { asinArray: [], skuArray: [] }, dataToSend: {} };
+
+    test('coversSearchTermsWindow: every day of the SP search-term report, nothing else asked, no last-good copy', async () => {
+        const seen = [];
+        expect(await OwnerAds.coversSearchTermsWindow('u1', 'US', 'NA', '2026-11-17', '2026-12-16',
+            bidBison({ measured: { spSearchTerm: days('2026-11-17', '2026-12-16') } }, seen))).toBe(true);
+        expect(seen.every((b) => b.reportTypeId === 'spSearchTerm')).toBe(true);
+        expect(await OwnerAds.coversSearchTermsWindow('u2', 'US', 'NA', '2026-11-17', '2026-12-16',
+            bidBison({ measured: { spSearchTerm: days('2026-11-18', '2026-12-16') } }))).toBe(false);
+        expect(await OwnerAds.coversSearchTermsWindow('u3', 'US', 'NA', '2026-11-17', '2026-12-16', bidBison({ fail: true }))).toBe(false);
+    });
+
+    test('own search terms held and Bid Bison covers the window: searchKeywords is left out, the step counts as fetched', async () => {
+        jest.spyOn(SearchTerms, 'exists').mockResolvedValue({ _id: 1 });
+        jest.spyOn(OwnerAds, 'coversSearchTermsWindow').mockResolvedValue(true);
+        jest.spyOn(ScheduledIntegration, '_prepareForBatchPhase').mockResolvedValue(ctx);
+        const fetchSpy = jest.spyOn(ScheduledIntegration, 'fetchScheduledApiData').mockResolvedValue({ negativeKeywords: { success: true } });
+        const asyncSpy = jest.spyOn(ScheduledIntegration, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
+        jest.spyOn(ScheduledIntegration, '_logApiResultsToSession').mockResolvedValue();
+        jest.spyOn(ScheduledIntegration, '_writePhaseSlices').mockResolvedValue();
+        const out = await ScheduledIntegration.executeScheduledBatch4Phase('u1', 'NA', 'US', {});
+        expect(asyncSpy).not.toHaveBeenCalled();
+        expect(fetchSpy.mock.calls[0][0]._excludeFunctions).toEqual(['searchKeywords']);
+        expect(out.success).toBe(true);
+        expect(out.dataForNextPhase.apiResults).toMatchObject({ negativeKeywords: { success: true }, searchKeywords: { success: true, error: null } });
+    });
+
+    test('no own search terms yet (first fetch), or Bid Bison does not cover: SellerQI fetches its own', async () => {
+        jest.spyOn(ScheduledIntegration, '_prepareForBatchPhase').mockResolvedValue(ctx);
+        const fetchSpy = jest.spyOn(ScheduledIntegration, 'fetchScheduledApiData').mockResolvedValue({});
+        const asyncSpy = jest.spyOn(ScheduledIntegration, '_runAsyncAdsPhase').mockResolvedValue({ success: true });
+        jest.spyOn(ScheduledIntegration, '_logApiResultsToSession').mockResolvedValue();
+        jest.spyOn(ScheduledIntegration, '_writePhaseSlices').mockResolvedValue();
+        const cover = jest.spyOn(OwnerAds, 'coversSearchTermsWindow').mockResolvedValue(true);
+        const exists = jest.spyOn(SearchTerms, 'exists').mockResolvedValue(null);
+        expect(await ScheduledIntegration._searchTermsFromBidBison('u1', 'NA', 'US', { startDate: '2026-11-17', endDate: '2026-12-16' })).toBe(false);
+        expect(cover).not.toHaveBeenCalled();
+        exists.mockResolvedValue({ _id: 1 });
+        cover.mockResolvedValue(false);
+        await ScheduledIntegration.executeScheduledBatch4Phase('u1', 'NA', 'US', {});
+        const ownFetch = asyncSpy.mock.calls.length > 0 || (fetchSpy.mock.calls[0] && !fetchSpy.mock.calls[0][0]._excludeFunctions);
+        expect(ownFetch).toBe(true);
+        process.env.ESF_SHARED_ADS = 'own';
+        expect(await ScheduledIntegration._searchTermsFromBidBison('u1', 'NA', 'US', { startDate: '2026-11-17', endDate: '2026-12-16' })).toBe(false);
+    });
+});
+
 describe('freshness sweeper', () => {
     const sweeper = require('../../../Services/BackgroundJobs/freshnessSweeper.js');
     const PPCMetrics = require('../../../models/amazon-ads/PPCMetricsModel.js');

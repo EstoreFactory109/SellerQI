@@ -3221,6 +3221,25 @@ class ScheduledIntegration {
         }
     }
 
+    /**
+     * Owner mode for batch 4's search terms: true when SellerQI already holds search terms for this marketplace and Bid Bison
+     * measured every day of `window`. Anything else (off, first fetch, Bid Bison cannot answer) = SellerQI fetches its own.
+     */
+    static async _searchTermsFromBidBison(userId, Region, Country, window) {
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (!OwnerAds.enabled()) return false;
+        try {
+            const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
+            if (!(await SearchTerms.exists({ userId: String(userId), country: Country, region: Region }))) return false;
+            const covered = await OwnerAds.coversSearchTermsWindow(userId, Country, Region, window.startDate, window.endDate);
+            logger.info(`[ScheduledIntegration:Batch4Phase] Bid Bison ${covered ? 'holds' : 'does not hold'} every search-term day of ${window.startDate}..${window.endDate} for user ${userId}, ${Country}-${Region}${covered ? ': not asked again' : ''}`);
+            return covered;
+        } catch (e) {
+            logger.warn(`[ScheduledIntegration:Batch4Phase] Bid Bison search-term check failed for user ${userId}, ${Country}-${Region}; own fetch: ${e.message}`);
+            return false;
+        }
+    }
+
     /** The four Ads services' results when their days come from Bid Bison (the day counts as fetched). */
     static _bidBisonAdsResults() {
         const keys = ['ppcSpendsBySKU', 'adsKeywordsPerformanceData', 'ppcSpendsDateWise', 'ppcMetricsAggregated'];
@@ -4353,11 +4372,15 @@ class ScheduledIntegration {
      */
     static async executeScheduledBatch4Phase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:Batch4Phase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: when Bid Bison holds every search-term day of the window, SellerQI does not fetch its own; the quick
+        // services (negative keywords, keyword recommendations) still run inline. Readers take those days from Bid Bison.
+        const searchTermsFromBidBison = !phaseData.adsAsyncStarted
+            && await this._searchTermsFromBidBison(userId, Region, Country, this._adsResyncWindow(Country));
         // P8: when enabled, run the only worker-holding poller in this phase (searchKeywords —
         // its inline poll loop is UNCAPPED) through the async engine, so the worker is released
         // during report generation and the poll is bounded. negativeKeywords + keyword
         // recommendations are quick non-polling calls, so they run inline on the first tick.
-        if (adsAsyncEnabledFor(userId)) {
+        if (adsAsyncEnabledFor(userId) && !searchTermsFromBidBison) {
             const services = [require('../AmazonAds/GetSearchKeywords.js').adsAsync];
             const inlineOnFirstTick = async (ctx) => {
                 const dow = phaseData.dayOfWeek !== undefined ? phaseData.dayOfWeek : new Date().getDay();
@@ -4390,8 +4413,9 @@ class ScheduledIntegration {
                 ...ctx, marketplaceIds: ctx.marketplaceIds, userId, Country, Region,
                 productData: { asinArray: ctx.productArrays.asinArray, skuArray: ctx.productArrays.skuArray, ProductDetails: [] },
                 dataToSend: ctx.dataToSend, loggingHelper: null, dayOfWeek,
-                _batchFilter: [4]
+                _batchFilter: [4], ...(searchTermsFromBidBison ? { _excludeFunctions: ['searchKeywords'] } : {})
             });
+            if (searchTermsFromBidBison) apiData.searchKeywords = { success: true, error: null, data: null, source: 'bidbison' };
 
             const phaseApiResults = {};
             for (const [key, value] of Object.entries(apiData)) {

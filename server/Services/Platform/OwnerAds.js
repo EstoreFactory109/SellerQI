@@ -599,9 +599,23 @@ async function coveredAdsDays(userId, country, region, from, to, deps = {}) {
     const userIdStr = String(userId);
     const tv = await d.stActive(userIdStr, country, region, addDays(to, -29)).catch(() => true);
     const campaignReports = READER_REPORTS.ppc.filter(([type]) => tv || type !== 'SPONSORED_TELEVISION');
-    const reports = [...campaignReports, ...READER_REPORTS.keywords, ...READER_REPORTS.product];
+    return coveredDaysFor(d, userIdStr, country, region, [...campaignReports, ...READER_REPORTS.keywords, ...READER_REPORTS.product], from, to);
+}
+
+/** The days of [from, to] Bid Bison measured for every one of `reports`, never from a last-good copy (a failure = null). */
+function coveredDaysFor(d, userIdStr, country, region, reports, from, to) {
     const scope = `${userIdStr}:${country}:${region}:${reportsKey(reports)}:${from}:${to}`;
     return cachedAnswer(d, 'cover', scope, () => readCoveredDays(d, userIdStr, country, region, reports, from, to), `Ads coverage ${country}/${region} ${from}..${to}`, { lastGood: false });
+}
+
+/** Whether Bid Bison measured every day of [from, to] for its SP search-term report (SellerQI then does not fetch its own). */
+async function coversSearchTermsWindow(userId, country, region, from, to, deps = {}) {
+    if (!enabled() || !userId || !country || !region || !from || !to || from > to) return false;
+    const d = { ...defaults, ...deps };
+    const days = await coveredDaysFor(d, String(userId), country, region, READER_REPORTS.searchTerms, from, to);
+    if (!days) return false;
+    const have = new Set(days);
+    return daysBetween(from, to).every((day) => have.has(day));
 }
 
 /**
@@ -655,4 +669,5 @@ async function targetingRows(userId, country, region, days, deps = {}) {
 
 const clearMemo = () => memo.clear();
 
-module.exports = { enabled, newestDay, targetingRows, coversAdsWindow, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+module.exports = { enabled, newestDay, targetingRows, coversAdsWindow,
+    coversSearchTermsWindow, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };
