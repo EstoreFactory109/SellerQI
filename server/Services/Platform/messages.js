@@ -61,6 +61,14 @@ const markReadyFrom = (app) => async (row, response) => {
  */
 const buildMessages = (deps) => {
     const isDataOnly = async (userId, app) => Boolean(deps.appAccount && (await deps.appAccount(userId, app))?.dataOnly);
+    // A shared report file (central fetch). Gone (older than SharedReports.KEEP_DAYS) = nothing to send.
+    const sharedDocument = (app) => async (row) => {
+        const user = row.userId && await deps.person(row.userId);
+        const documentId = row.data && row.data.documentId;
+        if (!user || !documentId || !deps.sharedDocument) return null;
+        const body = await deps.sharedDocument(app, documentId, user.sfUserId);
+        return body ? { path: '/data/documents', scope: 'data:write', body } : null;
+    };
     return {
     'bidbison:account.provision': {
         build: async (row) => {
@@ -97,6 +105,9 @@ const buildMessages = (deps) => {
         },
         onAccepted: markReadyFrom('refunzo'),
     },
+    // Central fetch, Phase 3: a report SellerQI asked Amazon for, for the reader to save (Services/Platform/SharedReports.js).
+    'bidbison:data.document': { build: sharedDocument('bidbison') },
+    'refunzo:data.document': { build: sharedDocument('refunzo') },
     // SellerQI's first fetch finished: Refunzo starts the first fetch it was holding.
     'refunzo:first-fetch.release': {
         build: async (row) => {
@@ -128,6 +139,7 @@ const messages = () => buildMessages({
     amazon: listAccountsWithTokens,
     latestBidBisonPlan: (userId) => require('../../models/billing/ProductSubscriptionModel.js').findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
     refunzoBillingState: (userId) => require('../Billing/index.js').refunzoCommission().billingState(userId),
+    sharedDocument: (app, documentId, sfUserId) => require('./SharedReports.js').messageFor(app, documentId, sfUserId),
 });
 
 module.exports = { buildMessages, messages, bidbisonBillingOf, personOf };

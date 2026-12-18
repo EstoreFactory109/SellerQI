@@ -76,11 +76,20 @@ const startPlatformWorker = async (options = {}) => {
         { connection: connections[1], prefix, concurrency }
     );
     // concurrency 1 + one scheduler = never two dispatch rounds at once.
-    const dispatchWorker = new Worker(QUEUES.outboxDispatch, () => dispatchOutbox({
+    // Shared report files (central fetch) are deleted after SharedReports.KEEP_DAYS, checked at most once an hour.
+    let lastPurge = 0;
+    const purgeSharedReports = () => {
+        if (Date.now() - lastPurge < 3600 * 1000 || !require('./SharedReports.js').enabledFor('orders')) return;
+        lastPurge = Date.now();
+        require('./SharedReports.js').purgeExpired()
+            .then((n) => n && logger.info(`[Platform] deleted ${n} shared report files older than the keep time`))
+            .catch((error) => logger.error(`[Platform] shared report clean-up failed: ${error.message}`));
+    };
+    const dispatchWorker = new Worker(QUEUES.outboxDispatch, () => (purgeSharedReports(), dispatchOutbox({
         store, enabledApps: apps,
         addJob: async (outboxId) => { await appSyncQueue.add('push', { outboxId }, { jobId: outboxId }); },
         jobExists: async (outboxId) => Boolean(await appSyncQueue.getJob(outboxId)),
-    }), { connection: connections[2], prefix, concurrency: 1 });
+    })), { connection: connections[2], prefix, concurrency: 1 });
     const workers = [appSyncWorker, dispatchWorker];
 
     // One commission round at a time, so an invoice is never charged by two rounds at once.

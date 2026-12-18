@@ -422,6 +422,9 @@ function resolveSyncWindow({
   }
 
   if (!latestSyncDate) {
+    // Central fetch: one history length for orders and finance in every app (ESF_HISTORY_DAYS, e.g. 365). Unset = as before.
+    const centralDays = Number.parseInt(process.env.ESF_HISTORY_DAYS || '', 10);
+    if (Number.isFinite(centralDays) && centralDays > backfillDays) backfillDays = Math.min(centralDays, 731);
     const startDate = addDaysStr(yesterdayStr, -(backfillDays - 1));
     return {
       mode: 'backfill',
@@ -1179,7 +1182,7 @@ async function submitSalesReport(tokenManager, baseUrl, marketplaceId, startDate
  *
  * @returns {Promise<{rows: Array, download: object}>}
  */
-async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label = 'SalesReport') {
+async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label = 'SalesReport', share = null) {
   const startedAt = Date.now();
   const docInfo = await getReportDocumentUrl(tokenManager, baseUrl, reportDocumentId);
   // The report document URL is a pre-signed S3 URL — no access token needed.
@@ -1214,6 +1217,11 @@ async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, 
     );
   }
 
+  // Central fetch: hand Amazon's own file to BidBison and Refunzo (only when switched on, never an empty one).
+  if (share && rows.length > 0) {
+    await require('../Platform/SharedReports.js').keep({ ...share, type: 'orders', text: download.text, rows: rows.length });
+  }
+
   return { rows, download };
 }
 
@@ -1221,7 +1229,7 @@ async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, 
  * INLINE path: submit → poll → download → parse, with the transient-empty retry.
  * Behaviour is unchanged; it is now expressed in terms of the two shared functions above.
  */
-async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate) {
+async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate, share = null) {
   const label = `${startDate}→${endDate}`;
   // Retry-on-empty (FIX #1): a DONE-but-empty report is usually a transient
   // generation miss — re-generating returns the rows. Bounded retries; if it's
@@ -1230,7 +1238,8 @@ async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate,
   for (let attempt = 0; attempt <= EMPTY_REPORT_RETRIES; attempt++) {
     const reportId = await submitSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate);
     const reportDocumentId = await pollReportStatus(tokenManager, baseUrl, reportId);
-    const { rows } = await downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label);
+    const { rows } = await downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label,
+      share ? { ...share, marketplaceId, from: startDate, to: endDate } : null);
 
     if (rows.length > 0 || attempt === EMPTY_REPORT_RETRIES) {
       if (rows.length === 0 && attempt > 0) {
@@ -1985,7 +1994,8 @@ async function fetchNewSalesAndExpenses({ userId, country, regionModel, startDat
   // Handed over in a holder so processSalesReportRows can release the rows once it has folded
   // them — before the Finance API walk. Holding them in a local `const` here instead would keep
   // the array alive for this whole frame no matter what the callee does with its parameter.
-  const reportRowsHolder = { rows: await fetchSalesReport(tokenManager, baseUrl, marketplaceId, salesStartISO, salesEndISO) };
+  const reportRowsHolder = { rows: await fetchSalesReport(tokenManager, baseUrl, marketplaceId, salesStartISO, salesEndISO,
+    { userId: String(userId), country, region: regionModel }) };
 
   return processSalesReportRows({ userId, country, regionModel, startDate, endDate, reportRowsHolder, tokenManager });
 }
@@ -3384,7 +3394,8 @@ const financeSalesReportAsync = {
         // use, and the Finance API walk it runs afterwards is where the memory was being held.
         const reportRowsHolder = {
           rows: handle && handle.reportDocumentId
-            ? (await downloadSalesReportRows(tokenManager, baseUrl, handle.reportDocumentId, paramsKey)).rows
+            ? (await downloadSalesReportRows(tokenManager, baseUrl, handle.reportDocumentId, paramsKey,
+                { userId: String(userId), country, region: regionModel, marketplaceId, from: salesStartISO, to: salesEndISO })).rows
             : [],
         };
 
