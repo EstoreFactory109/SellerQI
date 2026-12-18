@@ -357,9 +357,25 @@ describe('eStore Factory platform links', () => {
             await assert.rejects(l.launch(userId, 'refunzo', false), { statusCode: 409, code: 'DATA_NOT_READY', message: /Refunzo/ });
             answer = { state: 'ready', done: 8, total: 8 };
             assert.deepEqual(await l.launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
-            const before = asked;
-            assert.equal((await l.data(userId, 'refunzo')).state, 'ready');
-            assert.equal(asked, before);
+            // remembered: ready whatever Refunzo now says about its first fetch; it is asked only whether the Amazon connection still works
+            answer = { state: 'loading', done: 0, total: 8 };
+            assert.deepEqual(await l.data(userId, 'refunzo'), { state: 'ready', done: 0, total: 0 });
+        });
+
+        it('Refunzo: once ready, still says when its Amazon connection must be reconnected, and the tool still opens', async () => {
+            on();
+            const userId = await newPerson();
+            await AppAccounts.ensure(userId, 'refunzo');
+            await AppAccounts.markReady(userId, 'refunzo', 'r1');
+            await AppAccounts.markDataReady(userId, 'refunzo');
+            let answer = { state: 'ready', done: 8, total: 8, amazon: 'reconnect' };
+            const l = launcher({ appDataStatus: async () => answer });
+            assert.deepEqual(await l.data(userId, 'refunzo'), { state: 'ready', done: 0, total: 0, amazon: 'reconnect' });
+            assert.deepEqual(await l.launch(userId, 'refunzo', false), { url: 'https://refunzo.estorefactory.com/app' });
+            answer = { state: 'ready', done: 8, total: 8, amazon: 'ok' };
+            assert.deepEqual(await l.data(userId, 'refunzo'), { state: 'ready', done: 0, total: 0 });
+            answer = null; // Refunzo not answering: still ready, nothing to say
+            assert.deepEqual(await l.data(userId, 'refunzo'), { state: 'ready', done: 0, total: 0 });
         });
 
         it('a set-up the app refused is asked again on the next open (the old one never sat stuck)', async () => {

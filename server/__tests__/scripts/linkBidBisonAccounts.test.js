@@ -261,6 +261,16 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         assert.equal(await Seller.countDocuments({ User: sam._id }), 0);
     });
 
+    it('does not offer a copied connection that no longer works in Refunzo: the page asks to connect Amazon', async () => {
+        const client = fakeBidBison([bb(1, 'sam@example.com', { connections: amazonConnections() })]);
+        await moveBidBisonAccounts({ client, apply: true });
+        const sam = await UserModel.findOne({ email: 'sam@example.com' }).lean();
+        assert.deepEqual(await movedDashboard.offerFor(sam._id, { refunzoCopyBroken: async () => true }), { offer: false, status: 'reconnect', marketplaces: [] });
+        assert.equal((await movedDashboard.offerFor(sam._id, { refunzoCopyBroken: async () => false })).offer, true);
+        // someone not moved from Refunzo is never checked there
+        assert.equal(await movedDashboard.refunzoCopyBroken(sam._id), false);
+    });
+
     it('a person who never had an offer gets none, and yes is refused', async () => {
         const user = await UserModel.create({ firstName: 'No', lastName: 'Offer', phone: '+15550000009', whatsapp: '+15550000009', email: 'no@example.com', isVerified: true, allTermsAndConditionsAgreed: true });
         assert.deepEqual(await movedDashboard.offerFor(user._id), { offer: false, status: null, marketplaces: [] });
