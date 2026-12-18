@@ -2,9 +2,10 @@
  * The code email goes out from eStore Factory: display name "eStore Factory", sent from and
  * replying to eStore Factory support, and nothing in it says SellerQI.
  *
- * eStore Factory sends the sign-up / sign-in codes itself now, so those are skipped here (the
- * caller still sees success). Only the code that verifies an address added in account settings
- * (pinned to that address with fanOut: false) is still sent.
+ * eStore Factory sends the sign-up / sign-in codes of the sellers it signs in, so those are skipped
+ * here (the caller still sees success). Agency owners and the other accounts that sign up on the
+ * dashboard, everyone while the eStore Factory pages are off, and the code that verifies an address
+ * added in account settings (pinned with fanOut: false) are still sent.
  */
 const mockSendMail = jest.fn();
 jest.mock('nodemailer', () => ({ createTransport: () => ({ sendMail: (...a) => mockSendMail(...a), verify: () => {} }) }));
@@ -40,7 +41,40 @@ it('verifying an added address: sent from eStore Factory and mentions only eStor
   expect(mail.text).not.toMatch(/sellerqi/i);
 });
 
-it('sign-up / sign-in code: not sent, handled by eStore Factory', async () => {
-  expect(await sendEmail('ann@acme.com', 'Ann', '123456')).toBe(SIGN_IN_MAIL_SKIPPED);
-  expect(mockSendMail).not.toHaveBeenCalled();
+describe('sign-up / sign-in code', () => {
+  const seller = { accessType: 'user', packageType: 'PRO', isAgencyClient: false, isEsfClient: false, agencyId: null };
+  const savedPages = process.env.ESF_PAGES_ORIGIN;
+  beforeEach(() => { process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com'; });
+  afterAll(() => {
+    if (savedPages === undefined) delete process.env.ESF_PAGES_ORIGIN;
+    else process.env.ESF_PAGES_ORIGIN = savedPages;
+  });
+
+  it('a seller eStore Factory signs in: not sent, handled by eStore Factory', async () => {
+    expect(await sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(mockSendMail).not.toHaveBeenCalled();
+  });
+
+  it('an agency owner signs up on the dashboard: the code is still sent, from eStore Factory', async () => {
+    const owner = { ...seller, accessType: 'enterpriseAdmin', packageType: 'AGENCY' };
+    expect(await sendEmail('ann@acme.com', 'Ann', '123456', null, { user: owner })).toBe('otp-1');
+    expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <support@estorefactory.com>');
+    expect(mockSendMail.mock.calls[0][0].html).not.toMatch(/sellerqi/i);
+  });
+
+  it('agency and eStore Factory clients and staff still get their code', async () => {
+    for (const user of [{ ...seller, isAgencyClient: true }, { ...seller, agencyId: 'a1' }, { ...seller, isEsfClient: true }, { ...seller, accessType: 'esfUser' }]) {
+      expect(await sendEmail('ann@acme.com', 'Ann', '123456', null, { user })).toBe('otp-1');
+    }
+    expect(mockSendMail).toHaveBeenCalledTimes(4);
+  });
+
+  it('while the eStore Factory pages are off (local, staging), every code is sent', async () => {
+    delete process.env.ESF_PAGES_ORIGIN;
+    expect(await sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).toBe('otp-1');
+  });
+
+  it('a caller that does not name the account still sends the code', async () => {
+    expect(await sendEmail('ann@acme.com', 'Ann', '123456')).toBe('otp-1');
+  });
 });

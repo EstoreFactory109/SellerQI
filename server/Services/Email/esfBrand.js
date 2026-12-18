@@ -37,6 +37,25 @@ const ESF_COLORS = Object.freeze({
 const ESF_HANDLES_SIGN_IN_MAILS = true;
 const SIGN_IN_MAIL_SKIPPED = 'skipped: handled by eStore Factory';
 
+/**
+ * True when eStore Factory signs this account in, and so sends its sign-up code and
+ * password reset itself: the eStore Factory pages are switched on (ESF_PAGES_ORIGIN)
+ * and the account is an ordinary seller. Agency owners, agency and eStore Factory
+ * clients, staff and admins still sign up / sign in on the dashboard's own pages, so
+ * their mails are still sent from here; so is everyone's while the eStore Factory
+ * pages are off (local, staging). An unknown account gets its mail too.
+ */
+const esfSignsInUser = (user) => {
+    if (!ESF_HANDLES_SIGN_IN_MAILS || !user) return false;
+    const { estorefactory } = require('../../config/estorefactory.js');
+    if (!estorefactory().enabled) return false;
+    return user.accessType === 'user'
+        && user.packageType !== 'AGENCY'
+        && !user.isAgencyClient
+        && !user.isEsfClient
+        && !user.agencyId;
+};
+
 const esfLogoAttachment = () => ({
     filename: 'esf-logo.png',
     path: ESF_LOGO_PATH,
@@ -63,7 +82,7 @@ const esfFrom = () => `${ESF_SENDER_NAME} <${esfFromEmail()}>`;
  */
 const withEsfBrand = (mailOptions) => {
     const opts = { ...mailOptions, from: esfFrom() };
-    if (!opts.replyTo) opts.replyTo = ESF_SUPPORT_EMAIL;
+    if (!opts.replyTo) opts.replyTo = esfFromEmail();
     if (typeof opts.html === 'string') {
         opts.html = opts.html.replace(/\{\{esfYear\}\}/g, String(new Date().getFullYear()));
         if (opts.html.includes(`cid:${ESF_LOGO_CID}`)) {
@@ -84,6 +103,7 @@ module.exports = {
     ESF_COLORS,
     ESF_HANDLES_SIGN_IN_MAILS,
     SIGN_IN_MAIL_SKIPPED,
+    esfSignsInUser,
     esfLogoAttachment,
     esfLogoImg,
     esfFromEmail,

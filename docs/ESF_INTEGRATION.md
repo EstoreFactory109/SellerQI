@@ -155,7 +155,7 @@ The pages use SellerQI's own Google sign-in (`/app/google-login`, `/app/google-r
 |---|---|
 | `ESF_FROM_EMAIL` | Optional. The sender address of every mail; unset means `support@estorefactory.com`. It must be a verified sender (or on a verified domain) in Amazon SES, region us-west-2, or SES refuses the mail. `SELF_MAIL_ID` is no longer used for the From address; `ADMIN_EMAIL_ID` is still the team's recipient list. |
 
-SellerQI no longer sends the sign-up / sign-in code or the password reset link: eStore Factory sends those (`ESF_HANDLES_SIGN_IN_MAILS` in `esfBrand.js`; the code is kept). The code that verifies an address added in account settings is still sent.
+SellerQI no longer sends a seller's sign-up / sign-in code or password reset link while the eStore Factory pages are on (`ESF_PAGES_ORIGIN`): eStore Factory sends those (`esfSignsInUser` and `ESF_HANDLES_SIGN_IN_MAILS` in `esfBrand.js`; the code is kept). Still sent from here, branded as eStore Factory: the codes and reset links of agency owners (they sign up at `/agency-sign-up` and sign in at `/agency-login` on the dashboard), agency and eStore Factory clients, staff and admins; everyone's while the eStore Factory pages are off; and the code that verifies an address added in account settings.
 
 **Billing:**
 

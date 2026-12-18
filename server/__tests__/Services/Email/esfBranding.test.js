@@ -5,8 +5,9 @@
  * overrides the address), the html shows the eStore Factory logo as an inline (cid) attachment,
  * the colours are eStore Factory's red, and the product name appears nowhere a reader sees it:
  * not in the subject, the html (link and image addresses aside) or the text (web addresses aside).
- * Sign-up / sign-in codes and password reset links are sent by eStore Factory itself: those
- * senders skip, while the code that verifies an address added in settings is still sent.
+ * Sign-up / sign-in codes and password reset links of the sellers eStore Factory signs in are
+ * sent by eStore Factory itself: those senders skip. Agency owners (who sign up on the dashboard)
+ * and the code that verifies an address added in settings still get theirs, branded the same way.
  */
 const mockSendMail = jest.fn();
 jest.mock('nodemailer', () => ({
@@ -58,6 +59,8 @@ const link = 'https://app.sellerqi.com/x?token=T';
 
 const SENDERS = [
   ['otp (address added in settings)', () => E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', 'u1', { fanOut: false, agencyRedirect: false })],
+  ['otp (agency owner sign-up)', () => E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: { accessType: 'enterpriseAdmin', packageType: 'AGENCY' } })],
+  ['reset link (agency owner)', () => E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: { accessType: 'enterpriseAdmin', packageType: 'AGENCY' } })],
   ['auth link', () => E('SendAuthLinkEmail.js').sendAuthLinkEmail({ email: 'ann@acme.com', subject: 'Sign in', title: 'Sign in', subtitle: 'Link', intro: 'Use the button.', buttonLabel: 'Sign in', link, note: 'Expires soon.' })],
   ['portal invite', () => E('SendEsfInviteEmail.js').sendEsfInviteEmail({ email: 'ann@acme.com', role: 'member', inviterName: 'Bob', inviteLink: link, expiresAt: new Date('2026-12-25') })],
   ['analysis ready', () => E('SendAnalysisReadyEmail.js').sendAnalysisReadyEmail('ann@acme.com', 'Ann', link)],
@@ -137,15 +140,30 @@ it('ESF_FROM_EMAIL changes the sender address, not the name', async () => {
   expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <hello@estorefactory.com>');
 });
 
-describe('sign-in mails are sent by eStore Factory, not here', () => {
+describe('sign-in mails of the sellers eStore Factory signs in are sent by eStore Factory, not here', () => {
+  const seller = { accessType: 'user', packageType: 'PRO', isAgencyClient: false, isEsfClient: false, agencyId: null };
+  const savedPages = process.env.ESF_PAGES_ORIGIN;
+  beforeEach(() => { process.env.ESF_PAGES_ORIGIN = 'https://access.estorefactory.com'; });
+  afterAll(() => {
+    if (savedPages === undefined) delete process.env.ESF_PAGES_ORIGIN;
+    else process.env.ESF_PAGES_ORIGIN = savedPages;
+  });
+
   it('the sign-up / sign-in code is skipped, and the caller still sees success', async () => {
-    expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456')).toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).toBe(SIGN_IN_MAIL_SKIPPED);
     expect(mockSendMail).not.toHaveBeenCalled();
   });
 
   it('the password reset link is skipped, and the caller still sees success', async () => {
-    expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link)).toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: seller })).toBe(SIGN_IN_MAIL_SKIPPED);
     expect(mockSendMail).not.toHaveBeenCalled();
+  });
+
+  it('an agency owner, who signs in on the dashboard, still gets the code and the reset link', async () => {
+    const owner = { ...seller, accessType: 'enterpriseAdmin', packageType: 'AGENCY' };
+    expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: owner })).not.toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: owner })).not.toBe(SIGN_IN_MAIL_SKIPPED);
+    expect(mockSendMail).toHaveBeenCalledTimes(2);
   });
 });
 

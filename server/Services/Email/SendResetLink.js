@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
-const { esfFrom, withEsfBrand, ESF_HANDLES_SIGN_IN_MAILS, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
+const { esfFrom, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,10 +14,11 @@ const isValidEmail = (email) => {
     return emailRegex.test(email);
 };
 
-const sendEmailResetLink = async (email, firstName, link, userId = null) => {
-    // eStore Factory sends password reset mails now. Nothing is sent; the caller sees
-    // a truthy result so its response still succeeds. The code below is kept.
-    if (ESF_HANDLES_SIGN_IN_MAILS) {
+const sendEmailResetLink = async (email, firstName, link, userId = null, { user } = {}) => {
+    // eStore Factory sends the password reset mails of the accounts it signs in (`user`,
+    // see esfSignsInUser). Nothing is sent for those; the caller sees a truthy result so
+    // its response still succeeds. Agency, staff and managed accounts still get the link.
+    if (esfSignsInUser(user)) {
         logger.info(`Password reset email to ${email} skipped: handled by eStore Factory`);
         return SIGN_IN_MAIL_SKIPPED;
     }

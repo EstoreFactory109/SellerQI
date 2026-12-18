@@ -17,8 +17,9 @@
  *  - Subjects get a "[n/N key]" prefix so the mails are easy to tell apart.
  *  - Credentials are read from the repo .env and are never printed.
  *  - Every mail goes out as eStore Factory with its logo attached inline (cid:esf-logo@estorefactory),
- *    which the senders do through Services/Email/esfBrand.js. Sign-up / sign-in codes and password
- *    reset links are sent by eStore Factory itself, so those senders skip and are reported as skipped.
+ *    which the senders do through Services/Email/esfBrand.js. A seller's sign-up / sign-in code and
+ *    password reset link are sent by eStore Factory itself while its pages are on (ESF_PAGES_ORIGIN),
+ *    so those senders skip and are reported as skipped; an agency owner's are still sent.
  */
 const path = require('path');
 const Module = require('module');
@@ -150,11 +151,18 @@ const purchase = {
 };
 const subscription = { userId: FIXTURE_USER._id, packageName: 'Listing Fix Pack', tasks: 10, status: 'canceled', country: 'US', region: 'NA', stripeSubscriptionId: 'sub_TEST', currentPeriodEnd: new Date(Date.now() + 20 * 864e5) };
 
+// The accounts a sign-in mail is sent for: an ordinary seller (eStore Factory signs them in) and an agency owner.
+const SELLER = { accessType: 'user', packageType: 'PRO', isAgencyClient: false, isEsfClient: false, agencyId: null };
+const AGENCY_OWNER = { ...SELLER, accessType: 'enterpriseAdmin', packageType: 'AGENCY' };
+
 const JOBS = [
-    // Sign-up / sign-in code and password reset: sent by eStore Factory now, these senders skip.
-    ['otp', 'Verification code (sign-up / sign-in)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null)],
+    // A seller's sign-up / sign-in code and password reset: sent by eStore Factory while its pages are on, these skip.
+    // An agency owner signs up on the dashboard, so theirs are still sent.
+    ['otp', 'Verification code (seller sign-up / sign-in)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { user: SELLER })],
+    ['otp-agency', 'Verification code (agency owner sign-up)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { user: AGENCY_OWNER })],
     ['otp-add-email', 'Verification code (address added in settings)', () => E('SendOtp.js').sendEmail(TARGET, 'Test', '123456', null, { fanOut: false, agencyRedirect: false })],
-    ['reset', 'Password reset link', () => E('SendResetLink.js').sendEmailResetLink(TARGET, 'Test', 'https://app.sellerqi.com/reset-password?token=TEST', null)],
+    ['reset', 'Password reset link (seller)', () => E('SendResetLink.js').sendEmailResetLink(TARGET, 'Test', 'https://app.sellerqi.com/reset-password?token=TEST', null, { user: SELLER })],
+    ['reset-agency', 'Password reset link (agency owner)', () => E('SendResetLink.js').sendEmailResetLink(TARGET, 'Test', 'https://app.sellerqi.com/reset-password?token=TEST', null, { user: AGENCY_OWNER })],
     ['auth-link', 'Account link (auth link)', () => E('SendAuthLinkEmail.js').sendAuthLinkEmail({ email: TARGET, subject: 'Confirm your email address', title: 'Confirm your email', subtitle: 'One more step', intro: 'Use the button below to confirm your address.', buttonLabel: 'Confirm email', link: 'https://app.sellerqi.com/confirm?token=TEST', note: 'This link expires in 24 hours.', logLabel: 'test' })],
     ['esf-invite', 'Portal invite', () => E('SendEsfInviteEmail.js').sendEsfInviteEmail({ email: TARGET, role: 'CLIENT', inviterName: 'Test Admin', inviteLink: 'https://app.sellerqi.com/esf/invite?token=TEST', expiresAt: new Date(Date.now() + 7 * 864e5) })],
     ['welcome-analysis', 'Analysis ready', () => E('SendAnalysisReadyEmail.js').sendAnalysisReadyEmail(TARGET, 'Test', dashboard)],

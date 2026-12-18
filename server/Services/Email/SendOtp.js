@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
-const { esfFrom, withEsfBrand, ESF_SUPPORT_EMAIL, ESF_HANDLES_SIGN_IN_MAILS, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
+const { esfFrom, esfFromEmail, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -45,11 +45,14 @@ transporter.verify((err) => {
 });
 
 const sendEmail = async (email, firstName, otp, userId = null, options = {}) => {
-    // eStore Factory sends the sign-up / sign-in codes now, so those are not sent here
-    // (the caller sees a truthy result and its response still succeeds). A code that
-    // verifies an address added in account settings is not sign-in: it pins delivery
-    // to that one address (fanOut: false) and is still sent.
-    if (ESF_HANDLES_SIGN_IN_MAILS && options.fanOut !== false) {
+    const { user, ...recipientOptions } = options;
+    // eStore Factory sends the sign-up / sign-in codes of the accounts it signs in
+    // (`user`, see esfSignsInUser), so those are not sent here: the caller sees a truthy
+    // result and its response still succeeds. Agency owners and the other accounts that
+    // sign up on the dashboard still get their code. A code that verifies an address
+    // added in account settings is not sign-in: it pins delivery to that one address
+    // (fanOut: false) and is always sent.
+    if (recipientOptions.fanOut !== false && esfSignsInUser(user)) {
         logger.info(`OTP email to ${email} skipped: handled by eStore Factory`);
         return SIGN_IN_MAIL_SKIPPED;
     }
@@ -57,7 +60,7 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
     const originalEmail = email;
     // `options` lets callers pin the code to one address — adding a new email
     // must send its code only there, not to every address on the account.
-    email = await resolveRecipientEmail(email, userId, options);
+    email = await resolveRecipientEmail(email, userId, recipientOptions);
 
     // Log if email was changed by resolver
     if (originalEmail !== email) {
@@ -96,7 +99,7 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
         // Send mail with defined transport object
         const info = await transporter.sendMail(withEsfBrand({
             from: esfFrom(), // "eStore Factory <support@estorefactory.com>", like the portal's own codes
-            replyTo: ESF_SUPPORT_EMAIL, // Reply-to header
+            replyTo: esfFromEmail(), // Reply-to header
             to: email,
             subject: subject,
             text: text,
