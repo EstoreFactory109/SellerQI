@@ -23,6 +23,7 @@ const QUEUES = {
     appSync: 'esf-app-sync', // one outbox message to an app
     outboxDispatch: 'esf-outbox-dispatch', // repeating: moves due messages into app-sync
     refunzoCommission: 'esf-refunzo-commission', // repeating: invoices and charges Refunzo's commission
+    dataState: 'esf-data-state', // repeating (ESF_DATA_STATE): the shared "data up to" date per seller marketplace
     dataOnly: 'esf-data-only', // repeating (ESF_DATA_ONLY_ACCOUNTS): data-only accounts for existing customers, gradually
 };
 const PREFIX = 'bullmq';
@@ -32,6 +33,7 @@ const APP_SYNC_JOB_OPTIONS = { attempts: APP_SYNC_ATTEMPTS, backoff: { type: 'ex
 const DISPATCH_EVERY_MS = 5_000;
 const REFUNZO_COMMISSION_EVERY_MS = 60 * 60 * 1000;
 const DATA_ONLY_EVERY_MS = 60 * 60 * 1000;
+const DATA_STATE_EVERY_MS = 60 * 60 * 1000;
 
 /** A BullMQ connection to SellerQI's queue Redis (or `url` in tests). One error line per 30 s while it is down. */
 const connect = (url) => {
@@ -64,6 +66,7 @@ const startPlatformWorker = async (options = {}) => {
         commission = process.env.STRIPE_SECRET_KEY ? { run: () => require('../Billing/index.js').refunzoCommission().run() } : null,
         apps = enabledApps,
         dataOnly = require('./DataOnlyAccounts.js').enabled() && apps.length ? { run: () => require('./DataOnlyAccounts.js').backfill() } : null,
+        dataState = require('./DataState.js').enabled() && apps.length ? { run: () => require('./DataState.js').sweep() } : null,
     } = options;
 
     const producer = connect(redisUrl);
@@ -110,6 +113,14 @@ const startPlatformWorker = async (options = {}) => {
         dataOnlyWorker.on('failed', (_job, error) => logger.error(`[Platform] central fetch backfill round failed: ${error.message}`));
         workers.push(dataOnlyWorker);
     }
+    let dataStateQueue = null;
+    if (dataState) {
+        dataStateQueue = new Queue(QUEUES.dataState, { connection: producer, prefix });
+        connections.push(connect(redisUrl));
+        const dataStateWorker = new Worker(QUEUES.dataState, () => dataState.run(), { connection: connections.at(-1), prefix, concurrency: 1 });
+        dataStateWorker.on('failed', (_job, error) => logger.error(`[Platform] data-up-to round failed: ${error.message}`));
+        workers.push(dataStateWorker);
+    }
     for (const worker of workers) worker.on('error', (error) => logger.error(`[Platform] worker ${worker.name}: ${error.message}`));
     dispatchWorker.on('failed', (_job, error) => logger.error(`[Platform] outbox dispatch round failed: ${error.message}`));
 
@@ -120,16 +131,20 @@ const startPlatformWorker = async (options = {}) => {
     if (dataOnlyQueue) {
         await dataOnlyQueue.upsertJobScheduler('data-only-every', { every: dataOnly.everyMs ?? DATA_ONLY_EVERY_MS }, { name: 'backfill', opts: { removeOnComplete: 50, removeOnFail: 100 } });
     }
+    if (dataStateQueue) {
+        await dataStateQueue.upsertJobScheduler('data-state-every', { every: dataState.everyMs ?? DATA_STATE_EVERY_MS }, { name: 'sweep', opts: { removeOnComplete: 50, removeOnFail: 100 } });
+    }
     logger.info(`[Platform] worker started; sending to: ${apps.join(', ') || '(no app has an APP_<APP>_INTERNAL_URL yet)'}`);
     return {
         appSyncQueue,
         dispatchQueue,
         commissionQueue,
         dataOnlyQueue,
+        dataStateQueue,
         // Lets running jobs finish, then disconnects (BullMQ does not close connections it was given).
         close: async () => {
             await Promise.all(workers.map((w) => w.close()));
-            await Promise.all([appSyncQueue.close(), dispatchQueue.close(), commissionQueue?.close(), dataOnlyQueue?.close()]);
+            await Promise.all([appSyncQueue.close(), dispatchQueue.close(), commissionQueue?.close(), dataOnlyQueue?.close(), dataStateQueue?.close()]);
             for (const connection of connections) connection.disconnect();
         },
     };

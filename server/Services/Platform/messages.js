@@ -69,6 +69,14 @@ const buildMessages = (deps) => {
         const body = await deps.sharedDocument(app, documentId, user.sfUserId);
         return body ? { path: '/data/documents', scope: 'data:write', body } : null;
     };
+    const dataState = async (row) => {
+        const user = row.userId && await deps.person(row.userId);
+        const where = row.data || {};
+        if (!user || !where.country || !where.region || !deps.dataState) return null;
+        const state = await deps.dataState(row.userId, where.country, where.region);
+        if (!state || !state.through) return null;
+        return { path: '/data/state', scope: 'data:write', body: require('./DataState.js').stateBody(user.sfUserId, state) };
+    };
     return {
     'bidbison:account.provision': {
         build: async (row) => {
@@ -106,6 +114,9 @@ const buildMessages = (deps) => {
         onAccepted: markReadyFrom('refunzo'),
     },
     // Central fetch, Phase 3: a report SellerQI asked Amazon for, for the reader to save (Services/Platform/SharedReports.js).
+    // Central fetch: the last day all of the seller's data is complete for one marketplace, and the windows (Services/Platform/DataState.js).
+    'bidbison:data.state': { build: dataState },
+    'refunzo:data.state': { build: dataState },
     'bidbison:data.document': { build: sharedDocument('bidbison') },
     'refunzo:data.document': { build: sharedDocument('refunzo') },
     // SellerQI's first fetch finished: Refunzo starts the first fetch it was holding.
@@ -140,6 +151,7 @@ const messages = () => buildMessages({
     latestBidBisonPlan: (userId) => require('../../models/billing/ProductSubscriptionModel.js').findOne({ userId, product: 'bidbison' }).sort({ createdAt: -1 }).lean(),
     refunzoBillingState: (userId) => require('../Billing/index.js').refunzoCommission().billingState(userId),
     sharedDocument: (app, documentId, sfUserId) => require('./SharedReports.js').messageFor(app, documentId, sfUserId),
+    dataState: (userId, country, region) => require('../../models/platform/PlatformDataStateModel.js').findOne({ userId, country, region }).lean(),
 });
 
 module.exports = { buildMessages, messages, bidbisonBillingOf, personOf };
