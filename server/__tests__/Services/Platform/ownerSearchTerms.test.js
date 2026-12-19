@@ -18,6 +18,37 @@ describe('search-term groups (the Campaign Audit and product page pipelines in N
         expect(hat.cpc).toBeCloseTo(1.1 / 6);
     });
 
+    test('half cent: spend in cents before CPC, so any row order gives 0.81 (Mongo $sum gave 3.26, by day 3.2600000000000002)', () => {
+        const costs = [['2026-12-01', 1.05], ['2026-12-02', 0.73], ['2026-12-03', 1.03], ['2026-12-04', 0.45]];
+        const rows = costs.map(([d, spend]) => row(d, { spend, clicks: 1, sales: 0 }));
+        for (const order of [rows, [...rows].reverse(), [rows[2], rows[0], rows[3], rows[1]]]) {
+            const [g] = groupSearchTermRows(order);
+            expect(g.spend).toBe(3.26);
+            expect(zeroSalesPage([g], { skip: 0, limit: 1 }).data[0].cpc).toBe(0.81);
+        }
+    });
+
+    test('labels come from the earliest row (day, then keyword), whatever order the rows arrive in', () => {
+        const rows = [
+            row('2026-12-02', { keyword: 'close-match' }),
+            row('2026-12-01', { keyword: 'loose-match', campaignName: 'Old name' }),
+            row('2026-12-01', { keyword: 'close-match', campaignName: 'New name' }),
+        ];
+        for (const order of [rows, [...rows].reverse()]) {
+            const [g] = groupSearchTermRows(order);
+            expect(g).toMatchObject({ keyword: 'close-match', campaignName: 'New name' });
+        }
+        const [nullFirst] = groupSearchTermRows([row('2026-12-01', { keyword: 'a' }), row('2026-12-01', { keyword: null })]);
+        expect(nullFirst.keyword).toBeNull(); // null sorts before text, as in Mongo
+    });
+
+    test('rows tied on the sorted figure come in one fixed order (term, campaign, ad group), whatever order they were built in', () => {
+        const rows = ['b', 'a', 'c'].map((t) => row('2026-12-01', { searchTerm: t, sales: 40 }));
+        for (const order of [rows, [...rows].reverse()]) {
+            expect(autoInsightsPage(groupSearchTermRows(order), { skip: 0, limit: 10 }).data.map((d) => d.searchTerm)).toEqual(['a', 'b', 'c']);
+        }
+    });
+
     test('negated keys follow the pipeline: ids as text, term trimmed and lower-cased (ASCII, like $toLower)', () => {
         const [g] = groupSearchTermRows([row('2026-12-01', { searchTerm: '  Red HAT ' })]);
         expect(negatedKeysOf(g)).toEqual(['10|20|red hat', '10||red hat']);
@@ -29,7 +60,7 @@ describe('search-term groups (the Campaign Audit and product page pipelines in N
         const groups = groupSearchTermRows([row('2026-12-01', { spend: 0.385, campaignName: undefined }), row('2026-12-01', { searchTerm: 'b', spend: 2 })]);
         const page = zeroSalesPage(groups, { skip: 0, limit: 1 });
         expect(page.total).toBe(2);
-        expect(page.totalSpend).toBeCloseTo(2.385);
+        expect(page.totalSpend).toBeCloseTo(2.39); // each group's spend in cents first (0.385 -> 0.39)
         expect(page.data).toEqual([expect.objectContaining({ searchTerm: 'b', spend: 2 })]);
         expect(zeroSalesPage(groups, { skip: 1, limit: 1 }).data[0]).toMatchObject({ spend: 0.39, campaignName: 'Unknown Campaign' });
     });

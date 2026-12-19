@@ -11,6 +11,7 @@ const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel');
 const IssueSummary = require('../../models/system/IssueSummaryModel');
 const adsKeywordsPerformanceModel = require('../../models/amazon-ads/adsKeywordsPerformanceModel');
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel');
+const { FIRST_ROW_ACC: SEARCH_TERM_FIRST_ROW, AFTER_GROUP_STAGES: SEARCH_TERM_AFTER_GROUP, TIE_BREAK: SEARCH_TERM_TIE_BREAK } = require('../../utils/searchTermGroups.js');
 const Campaign = require('../../models/amazon-ads/CampaignModel');
 const NegativeKeywords = require('../../models/amazon-ads/NegetiveKeywords');
 const AdsGroup = require('../../models/amazon-ads/adsgroupModel');
@@ -1139,17 +1140,16 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { clicks: { $gte: SEARCH_TERM_MIN_CLICKS }, sales: { $lt: 0.01 } } },
             {
                 $addFields: {
@@ -1180,7 +1180,7 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
                     },
                 },
             },
-            { $sort: { spend: -1 } },
+            { $sort: { spend: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],
@@ -1323,17 +1323,16 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { sales: { $gt: 30 } } },
             {
                 $addFields: {
@@ -1353,7 +1352,7 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
                     },
                 },
             },
-            { $sort: { sales: -1 } },
+            { $sort: { sales: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],

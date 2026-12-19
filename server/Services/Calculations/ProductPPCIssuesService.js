@@ -20,6 +20,7 @@ const ProductWiseSponsoredAdsItem = require('../../models/amazon-ads/ProductWise
 const Keyword = require('../../models/amazon-ads/keywordModel.js');
 const adsKeywordsPerformanceModel = require('../../models/amazon-ads/adsKeywordsPerformanceModel.js');
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
+const { FIRST_ROW_ACC: SEARCH_TERM_FIRST_ROW, AFTER_GROUP_STAGES: SEARCH_TERM_AFTER_GROUP, TIE_BREAK: SEARCH_TERM_TIE_BREAK } = require('../../utils/searchTermGroups.js');
 const DataFetchTracking = require('../../models/system/DataFetchTrackingModel.js');
 const logger = require('../../utils/Logger.js');
 const { SEARCH_TERM_MIN_CLICKS } = require('./TaskRules.js');
@@ -1095,17 +1096,16 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { clicks: { $gte: SEARCH_TERM_MIN_CLICKS }, sales: { $lt: 0.01 } } },
             {
                 $addFields: {
@@ -1118,7 +1118,7 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
                     },
                 },
             },
-            { $sort: { spend: -1 } },
+            { $sort: { spend: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],
