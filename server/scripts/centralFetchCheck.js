@@ -18,6 +18,8 @@
  * Ads) and refunds (reimbursements, ledger summary, ledger detail, shipments), kept as a
  * signature: rows per list and the sum of every number field. When the direct read from
  * BidBison / Refunzo replaces a stored copy, these must not move.
+ * Build (--build, default on): the dashboard analysis and the task list computed from the data as read now, in preview
+ * mode (analyseData persistTasks false), so a switch shows at once, not after the next daily run.
  * Nothing is written to any database.
  */
 const path = require('path');
@@ -58,9 +60,19 @@ const round = (n) => Math.round((Number(n) || 0) * 100) / 100;
 function signature(value) {
     const out = {};
     const add = (key, n) => { out[key] = (out[key] || 0) + n; };
+    const parents = new Set(); // objects on the current path: a reference back to one of them is a loop, not data
     const walk = (v, p, depth) => {
         if (depth > 8 || v === null || v === undefined) return;
-        if (Array.isArray(v)) { add(`${p || '$'}[n]`, v.length); for (const x of v) walk(x, `${p}[]`, depth + 1); return; }
+        // a database record (mongoose document) is walked as its plain values, never its internal state ($__, schema),
+        // whose objects point at one another (the walk never ended on a large account's dashboard)
+        if (typeof v === 'object' && (v.$__ || v._doc) && typeof v.toObject === 'function') v = v.toObject({ getters: false, virtuals: false });
+        if (v instanceof Map) v = Object.fromEntries(v);
+        if (typeof v === 'object' && parents.has(v)) return;
+        if (Array.isArray(v)) {
+            add(`${p || '$'}[n]`, v.length);
+            parents.add(v); for (const x of v) walk(x, `${p}[]`, depth + 1); parents.delete(v);
+            return;
+        }
         if (v instanceof Date) return;
         if (typeof v === 'number') { if (Number.isFinite(v)) add(p || '$', v); return; }
         // refunds rows keep amounts and quantities as text ('12.50'): sum those too, never ids, dates or codes
@@ -70,11 +82,13 @@ function signature(value) {
             return;
         }
         if (typeof v === 'object') {
-            if (v._bsontype) return; // ObjectId and friends
+            if (v._bsontype || Buffer.isBuffer(v)) return; // ObjectId and friends
+            parents.add(v);
             for (const [k, x] of Object.entries(v)) {
-                if (/^(_id|__v|createdAt|updatedAt|fetchedAt|batchId|generatedAt|cachedAt)$/i.test(k)) continue;
+                if (k.startsWith('$') || /^(_id|__v|createdAt|updatedAt|fetchedAt|batchId|generatedAt|cachedAt)$/i.test(k)) continue;
                 walk(x, p ? `${p}.${k}` : k, depth + 1);
             }
+            parents.delete(v);
         }
     };
     walk(value, '', 0);
@@ -92,7 +106,16 @@ function readers() {
     const { getLedgerSummaryViewData } = require('../Services/Finance/LedgerSummaryViewService.js');
     const { getLedgerDetailViewData } = require('../Services/Finance/LedgerDetailViewService.js');
     const ShipmentModel = require('../models/inventory/ShipmentModel.js');
+    const PPCMetrics = require('../models/amazon-ads/PPCMetricsModel.js');
+    const Keywords = require('../models/amazon-ads/adsKeywordsPerformanceModel.js');
+    const SearchTerms = require('../models/amazon-ads/SearchTermsModel.js');
+    const DateWise = require('../models/amazon-ads/GetDateWisePPCspendModel.js');
     return {
+        'ads.ppcRollup30': (u, c, g) => PPCMetrics.rollupLastDays(u, c, g, 30),
+        'ads.ppcRange': (u, c, g, r) => PPCMetrics.calculateMetricsForDateRange(u, c, g, r.from, r.to),
+        'ads.keywords30': (u, c, g) => Keywords.findMergedKeywordsData(u, c, g, { lookbackDays: 30 }),
+        'ads.searchTerms30': (u, c, g) => SearchTerms.findMergedSearchTermData(u, c, g, { lookbackDays: 30 }),
+        'ads.dateWise30': (u, c, g) => DateWise.findMergedDateWiseSpends(u, c, g, { lookbackDays: 30 }),
         'ads.kpiSummary': (u, c, g, r) => ppc.getPPCKPISummary(u, c, g, r.from, r.to),
         'ads.tabCounts': (u, c, g, r) => ppc.getTabCounts(u, c, g, r.from, r.to),
         'ads.totalWastedSpend': (u, c, g, r) => ppc.getTotalWastedSpend(u, c, g, r.from, r.to),
@@ -125,6 +148,27 @@ async function readersFor(user, country, region, range) {
         }
     }
     return out;
+}
+
+/**
+ * The dashboard analysis and the task list built from the data as it is read now (Analyse + analyseData in preview mode:
+ * persistTasks false, nothing written), so a switch is seen at once instead of after the next daily run. Kept as the
+ * dashboard's signature and the task list (type, key, amount).
+ */
+async function buildFor(user, country, region) {
+    const { AnalyseService } = require('../Services/main/Analyse.js');
+    const { analyseData } = require('../Services/Calculations/DashboardCalculation.js');
+    try {
+        const analysed = await AnalyseService.Analyse(String(user._id), country, region);
+        if (!analysed || analysed.status !== 200 || !analysed.message) return { error: `Analyse returned status ${analysed && analysed.status}` };
+        const result = await analyseData(analysed.message, String(user._id), { persistTasks: false });
+        const tasks = (result?.previewTasks || [])
+            .map((t) => ({ key: t.identityKey || `${t.errorCategory}|${t.errorType}|${t.asin || ''}|${t.campaignId || ''}|${t.keyword || t.searchTerm || ''}`, type: `${t.errorCategory}|${t.errorType}`, amount: round(t.amount) }))
+            .sort((a, b) => a.key.localeCompare(b.key) || a.amount - b.amount);
+        return { dashboard: signature(result?.dashboardData || {}), kpiInputs: signature(analysed.message.KpiInputs || {}), tasks };
+    } catch (err) {
+        return { error: String(err && err.message || err).slice(0, 200) };
+    }
 }
 
 async function totalsFor(models, user, country, region, r) {
@@ -189,6 +233,7 @@ async function snapshot() {
             const m = { ranges: {}, tasks: await tasksFor(models.TaskItem, user, country, region) };
             for (const [name, r] of Object.entries(ranges)) m.ranges[name] = await totalsFor(models, user, country, region, r);
             if (arg('readers', 'on') !== 'off') m.readers = await readersFor(user, country, region, ranges.last30);
+            if (arg('build', 'on') !== 'off') m.build = await buildFor(user, country, region);
             acct.marketplaces[`${country}|${region}`] = m;
         }
         result.accounts[String(user._id)] = acct;
@@ -223,6 +268,23 @@ function compare(before, after) {
                 else if (x.amount !== t.amount) lines.push(`${b.email} ${mk} task amount ${t.type} (${k}): ${t.amount} -> ${x.amount}`);
             }
             for (const [k, t] of at) if (!bt.has(k)) lines.push(`${b.email} ${mk} task new: ${t.type} (${k})`);
+            if (bm.build || am.build) {
+                const bb = bm.build || {}, ab = am.build || {};
+                if (bb.error || ab.error) lines.push(`${b.email} ${mk} build: ${bb.error || 'ok'} -> ${ab.error || 'ok'}`);
+                for (const part of ['dashboard', 'kpiInputs']) {
+                    const x = bb[part] || {}, y = ab[part] || {};
+                    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (x[k] !== y[k]) lines.push(`${b.email} ${mk} build ${part} ${k}: ${x[k]} -> ${y[k]}`);
+                }
+                const key = (t) => `${t.type}|${t.key}`;
+                const count = (list) => list.reduce((m, t) => m.set(key(t), [...(m.get(key(t)) || []), t.amount]), new Map());
+                const bt2 = count(bb.tasks || []), at2 = count(ab.tasks || []);
+                for (const [k, amts] of bt2) {
+                    const other = at2.get(k);
+                    if (!other) lines.push(`${b.email} ${mk} built task gone: ${k}`);
+                    else if (JSON.stringify(amts) !== JSON.stringify(other)) lines.push(`${b.email} ${mk} built task amount ${k}: ${amts.join(',')} -> ${other.join(',')}`);
+                }
+                for (const k of at2.keys()) if (!bt2.has(k)) lines.push(`${b.email} ${mk} built task new: ${k}`);
+            }
             for (const [rn, bs] of Object.entries(bm.readers || {})) {
                 const as = (am.readers || {})[rn];
                 if (!as) { lines.push(`${b.email} ${mk} reader ${rn}: missing in the after save`); continue; }
@@ -252,4 +314,4 @@ if (require.main === module) {
     })();
 }
 
-module.exports = { rangesFor, compare, signature };
+module.exports = { rangesFor, compare, signature, snapshot, diff };
