@@ -313,7 +313,29 @@ async function findMissingDatesForAccount(userId, country, region, now = new Dat
     const cutoff = adsSweepCutoffDay(country, now);
 
     // Yesterday is the daily phase's job until it has settled and had its chance (adsSweepCutoffDay).
-    return lookback.filter(d => d <= cutoff && !presentSet.has(d));
+    const missing = lookback.filter(d => d <= cutoff && !presentSet.has(d));
+    return withoutBidBisonDays(missing, userIdStr, country, region);
+}
+
+/**
+ * Central fetch (ESF_SHARED_ADS=owner): SellerQI does not save the Ads days Bid Bison already holds (the readers take them from
+ * Bid Bison), so those are not missing. Only for an account SellerQI already holds Ads data for (the first fetch is its own);
+ * when Bid Bison cannot answer, every missing day stays missing.
+ */
+async function withoutBidBisonDays(missing, userIdStr, country, region) {
+    const OwnerAds = require('../Platform/OwnerAds.js');
+    if (!missing.length || !OwnerAds.enabled()) return missing;
+    try {
+        if (!(await PPCMetrics.exists({ userId: userIdStr, country, region }))) return missing;
+        const sorted = [...missing].sort();
+        const held = await OwnerAds.coveredAdsDays(userIdStr, country, region, sorted[0], sorted[sorted.length - 1]);
+        if (!held) return missing;
+        const heldSet = new Set(held);
+        return missing.filter((d) => !heldSet.has(d));
+    } catch (err) {
+        logger.warn(`[FreshnessSweeper] Bid Bison coverage check failed for ${userIdStr} ${country}-${region}: ${err.message}`);
+        return missing;
+    }
 }
 
 /**
@@ -1421,6 +1443,7 @@ module.exports = {
     adsDeepResyncWeekday,
     buildAdsDeepResyncJobId,
     findBrokenFinanceDatesForAccount,
+    isAccountFinanceAuthDenied,
     buildCatchupJobId,
     buildFinanceCatchupJobId,
     buildDeepResyncJobId,

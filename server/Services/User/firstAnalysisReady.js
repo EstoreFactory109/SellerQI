@@ -23,6 +23,8 @@ const completeFirstAnalysis = async (userId) => {
 
     // The data is ready whether or not the email goes out.
     const marked = await markFirstAnalysisDone(userId);
+    // Refunzo held its first report pull while this ran (same Amazon allowance): let it start now
+    if (marked) await require('../Platform/AmazonResync.js').releaseRefunzoFirstFetch(userId);
 
     let emailSent = false;
     if (userInfo.email && userInfo.firstName) {

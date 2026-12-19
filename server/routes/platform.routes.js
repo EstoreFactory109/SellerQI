@@ -16,5 +16,9 @@ router.get('/auth/logout', logout);
 router.post('/oauth/token', serviceTokenRateLimiter, express.urlencoded({ extended: false, limit: '10kb' }), token());
 router.post('/internal/v1/billing/refunzo/usage', requireServiceCaller('refunzo', 'usage:write'), refunzoUsage);
 router.get('/internal/v1/billing/refunzo/state', requireServiceCaller('refunzo', 'billing:read'), refunzoState);
+// Central fetch: a reader downloads a report file SellerQI shared (token signed for that file only).
+// Central fetch: Refunzo announces a ledger / reimbursement report it finished, for SellerQI to read instead of asking Amazon.
+router.post('/internal/v1/data/reports', requireServiceCaller('refunzo', 'data:write'), require('../controllers/platform/SharedReportController.js').receiveAppReport);
+router.get('/internal/v1/data/documents/:id', require('../controllers/platform/SharedReportController.js').downloadSharedReport);
 
 module.exports = router;

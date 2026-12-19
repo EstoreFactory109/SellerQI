@@ -106,11 +106,30 @@ async function storeConnections({ userId, appUserRef, connections }) {
     return 'stored';
 }
 
-/** What the services page shows: { offer, status, marketplaces } (offer = ask "Want your dashboard too?"). */
-async function offerFor(userId) {
+/**
+ * Whether the copied connections of a customer moved from Refunzo still work there. They came from Refunzo, so once Refunzo says
+ * none of the person's connections works (Amazon refuses it, or it could not be renewed), using them here would fail too.
+ * true = they no longer work; false = they work, or Refunzo could not say (then the offer stays as before).
+ */
+async function refunzoCopyBroken(userId) {
+    const User = require('../../models/user-auth/userModel.js');
+    const user = await User.findById(userId).select('movedFrom').lean();
+    if (user?.movedFrom !== 'refunzo') return false;
+    const { AppLaunchService } = require('./AppLaunchService.js');
+    const answer = await new AppLaunchService().deps.appDataStatus(userId, 'refunzo');
+    return answer?.amazon === 'reconnect';
+}
+
+/**
+ * What the services page shows: { offer, status, marketplaces } (offer = ask "Want your dashboard too?"). A customer moved from
+ * Refunzo whose copied connection no longer works is not offered it (status 'reconnect'): the page asks them to connect Amazon.
+ * deps.refunzoCopyBroken is for tests.
+ */
+async function offerFor(userId, deps = {}) {
     const doc = await MovedConnection.findOne({ userId }).select('status summary connected skipped').lean();
     if (!doc) return { offer: false, status: null, marketplaces: [] };
     if (doc.status === 'offered' && await hasOwnConnection(userId)) return { offer: false, status: 'has_own', marketplaces: [] };
+    if (doc.status === 'offered' && await (deps.refunzoCopyBroken || refunzoCopyBroken)(userId)) return { offer: false, status: 'reconnect', marketplaces: [] };
     return {
         offer: doc.status === 'offered',
         status: doc.status,
@@ -136,6 +155,9 @@ async function startSafely(onboarding, userId) {
  */
 async function accept(userId, deps = {}) {
     const onboarding = deps.onboarding || require('../Onboarding/multiMarketplaceOnboarding.js');
+    // The dashboard is on: BidBison and Refunzo keep fetching this person's accounts where eStore Factory serves them
+    // (ServedAccounts.js; a Lite plan is served nowhere). Never throws.
+    const served = deps.markServed || ((id) => require('./ServedAccounts.js').markServed(id));
     const scheduling = deps.scheduling || require('../BackgroundJobs/UserSchedulingService.js').UserSchedulingService;
 
     const now = Date.now();
@@ -163,6 +185,7 @@ async function accept(userId, deps = {}) {
         if (await hasOwnConnection(userId)) {
             const started = await startSafely(onboarding, userId);
             await MovedConnection.updateOne({ userId }, { $set: { status: 'accepted', acceptedAt: new Date(), marketplaces: [] } });
+            await served(userId);
             return { status: 'accepted', connected: [], skipped: [], started };
         }
 
@@ -231,6 +254,7 @@ async function accept(userId, deps = {}) {
         // Done: the tokens now live where SellerQI reads them, so this copy goes.
         await MovedConnection.updateOne({ userId }, { $set: { status: 'accepted', acceptedAt: new Date(), connected, skipped, marketplaces: [] } });
         logger.info(`[MovedDashboard] ${userId} turned the dashboard on: ${connected.join(', ')}`);
+        await served(userId);
         return { status: 'accepted', connected, skipped, started };
     } catch (error) {
         if (error?.code !== 'CONNECT_AMAZON') await back();
@@ -238,4 +262,4 @@ async function accept(userId, deps = {}) {
     }
 }
 
-module.exports = { toMarketplaces, storeConnections, offerFor, accept, hasOwnConnection };
+module.exports = { toMarketplaces, storeConnections, offerFor, accept, hasOwnConnection, refunzoCopyBroken };

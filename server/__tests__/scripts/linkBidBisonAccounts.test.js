@@ -18,6 +18,7 @@ const MovedConnection = require('../../models/platform/MovedConnectionModel.js')
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const RegionGrant = require('../../models/user-auth/RegionGrantModel.js');
 const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
+const IntegrationOutbox = require('../../models/platform/IntegrationOutboxModel.js');
 
 let replset;
 let ready = false;
@@ -101,6 +102,7 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         await MovedConnection.deleteMany({});
         await Seller.deleteMany({});
         await RegionGrant.deleteMany({});
+        await IntegrationOutbox.deleteMany({});
     });
 
     it('preview writes nothing and says what would happen', async () => {
@@ -219,9 +221,15 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         const startFetches = jest.fn(async () => ({ started: ['US', 'CA'] }));
         const updateUserSellerAccounts = jest.fn(async () => undefined);
         const onboarding = { ...require('../../Services/Onboarding/multiMarketplaceOnboarding.js'), startFetches };
+        // A live Pro plan: eStore Factory serves the person where the connection allows.
+        await UserModel.updateOne({ _id: sam._id }, { $set: { isVerified: true, packageType: 'PRO', subscriptionStatus: 'active' } });
 
         const out = await movedDashboard.accept(sam._id, { onboarding, scheduling: { updateUserSellerAccounts } });
         assert.deepEqual(out.connected, ['US', 'CA']);
+        // BidBison is told to keep fetching (working Ads connection); Refunzo is not: the Seller Central token is
+        // BidBison's own client, which Refunzo cannot renew.
+        const served = await IntegrationOutbox.find({ userId: sam._id, type: 'account.served' }).lean();
+        assert.deepEqual(served.map((r) => [r.app, r.data.served]), [['bidbison', true]]);
         assert.deepEqual(out.started, ['US', 'CA']);
         assert.equal(startFetches.mock.calls[0][0].scope, 'all');
         assert.equal(updateUserSellerAccounts.mock.calls.length, 1);
@@ -259,6 +267,16 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         await assert.rejects(movedDashboard.accept(sam._id, { scheduling: { updateUserSellerAccounts: jest.fn() } }), (e) => e.statusCode === 503);
         assert.equal((await movedDashboard.offerFor(sam._id)).offer, true);
         assert.equal(await Seller.countDocuments({ User: sam._id }), 0);
+    });
+
+    it('does not offer a copied connection that no longer works in Refunzo: the page asks to connect Amazon', async () => {
+        const client = fakeBidBison([bb(1, 'sam@example.com', { connections: amazonConnections() })]);
+        await moveBidBisonAccounts({ client, apply: true });
+        const sam = await UserModel.findOne({ email: 'sam@example.com' }).lean();
+        assert.deepEqual(await movedDashboard.offerFor(sam._id, { refunzoCopyBroken: async () => true }), { offer: false, status: 'reconnect', marketplaces: [] });
+        assert.equal((await movedDashboard.offerFor(sam._id, { refunzoCopyBroken: async () => false })).offer, true);
+        // someone not moved from Refunzo is never checked there
+        assert.equal(await movedDashboard.refunzoCopyBroken(sam._id), false);
     });
 
     it('a person who never had an offer gets none, and yes is refused', async () => {

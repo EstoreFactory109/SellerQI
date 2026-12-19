@@ -114,34 +114,58 @@ ppcMetricsSchema.index(
 
 ppcMetricsSchema.index({ userId: 1, country: 1, region: 1, metricDate: -1 });
 
+/**
+ * Stored daily documents of [start, end], with Bid Bison's Ads data laid over them when ESF_SHARED_ADS=owner
+ * (Services/Platform/OwnerAds.js; null there = SellerQI's own stored documents, exactly as before).
+ */
+async function dailyDocsWithOwner(Model, userIdStr, country, region, start, end) {
+    const local = await Model.find({ userId: userIdStr, country, region, metricDate: { $gte: start, $lte: end } })
+        .sort({ metricDate: 1 })
+        .lean();
+    const owner = require('../../Services/Platform/OwnerAds.js');
+    if (!owner.enabled()) return local;
+    const merged = await owner.ppcDailyDocs(userIdStr, country, region, start, end, local).catch(() => null);
+    return merged || local;
+}
+
+/**
+ * The daily documents of [startDate, endDate] (YYYY-MM-DD), sorted by day, lean: SellerQI's own, with Bid Bison's Ads data when
+ * ESF_SHARED_ADS=owner. For readers that sum days themselves.
+ */
+ppcMetricsSchema.statics.findDailyDocs = async function(userId, country, region, startDate, endDate) {
+    return dailyDocsWithOwner(this, userId?.toString() || userId, country, region, startDate, endDate);
+};
+
 /** Most recent calendar day with stored PPC data */
 ppcMetricsSchema.statics.findLatestForUser = async function(userId, country, region) {
     const userIdStr = userId?.toString() || userId;
-    return this.findOne({ userId: userIdStr, country, region })
+    const local = await this.findOne({ userId: userIdStr, country, region })
         .sort({ metricDate: -1 })
         .lean();
+    if (!require('../../Services/Platform/OwnerAds.js').enabled()) return local;
+    const end = adsSettledYesterdayStr(country, new Date());
+    const docs = await dailyDocsWithOwner(this, userIdStr, country, region, addDaysToDateStr(end, -6), end);
+    const newest = docs.length ? docs[docs.length - 1] : null;
+    return newest && (!local || newest.metricDate >= local.metricDate) ? newest : local;
 };
 
 /** Exact single-day document */
 ppcMetricsSchema.statics.findByMetricDate = async function(userId, country, region, metricDate) {
     const userIdStr = userId?.toString() || userId;
-    return this.findOne({ userId: userIdStr, country, region, metricDate }).lean();
+    if (!require('../../Services/Platform/OwnerAds.js').enabled()) {
+        return this.findOne({ userId: userIdStr, country, region, metricDate }).lean();
+    }
+    const docs = await dailyDocsWithOwner(this, userIdStr, country, region, metricDate, metricDate);
+    return docs[0] || null;
 };
 
 /** @deprecated Multi-day docs removed — use findByMetricDate */
 ppcMetricsSchema.statics.findByDateRange = async function(userId, country, region, startDate, endDate) {
     const userIdStr = userId?.toString() || userId;
     if (startDate === endDate) {
-        return this.findOne({ userId: userIdStr, country, region, metricDate: startDate }).lean();
+        return this.findByMetricDate(userIdStr, country, region, startDate);
     }
-    return this.find({
-        userId: userIdStr,
-        country,
-        region,
-        metricDate: { $gte: startDate, $lte: endDate }
-    })
-        .sort({ metricDate: 1 })
-        .lean();
+    return dailyDocsWithOwner(this, userIdStr, country, region, startDate, endDate);
 };
 
 /**
@@ -182,14 +206,7 @@ ppcMetricsSchema.statics.calculateMetricsForDateRange = async function(userId, c
     console.log("[PPCMetrics.calculateMetricsForDateRange] userId:", userIdStr, "country:", country, "region:", region);
     console.log("[PPCMetrics.calculateMetricsForDateRange] Range:", normalizedStart, "to", normalizedEnd);
 
-    const dailyDocs = await this.find({
-        userId: userIdStr,
-        country,
-        region,
-        metricDate: { $gte: normalizedStart, $lte: normalizedEnd }
-    })
-        .sort({ metricDate: 1 })
-        .lean();
+    const dailyDocs = await dailyDocsWithOwner(this, userIdStr, country, region, normalizedStart, normalizedEnd);
 
     if (dailyDocs.length > 0) {
         const dateWiseMetrics = dailyDocs.map((doc) => {

@@ -18,6 +18,10 @@ const appAccountSchema = new mongoose.Schema(
         readyAt: { type: Date, default: null },
         // BidBison: when the person's first Amazon fetch had arrived (Open tool unlocks; never asked again after).
         dataReadyAt: { type: Date, default: null },
+        // Made only so the app fetches the person's data for eStore Factory (central fetch): the person is not the app's
+        // customer, so they are told nothing, billed nothing and shown nothing there. Cleared when they start the app.
+        dataOnly: { type: Boolean, default: false },
+        activatedAt: { type: Date, default: null },
     },
     { timestamps: true }
 );

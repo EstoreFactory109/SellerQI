@@ -167,6 +167,8 @@ const CommissionInvoice = require('../../models/billing/CommissionInvoiceModel.j
 const AppAccount = require('../../models/platform/AppAccountModel.js');
 const MovedConnection = require('../../models/platform/MovedConnectionModel.js');
 const IntegrationOutbox = require('../../models/platform/IntegrationOutboxModel.js');
+const SharedAppReport = require('../../models/platform/SharedAppReportModel.js');
+const PlatformDataState = require('../../models/platform/PlatformDataStateModel.js');
 
 /** @type {{ model: import('mongoose').Model, key: string }[]} Collections with User (ObjectId) */
 const collectionsWithUser = [
@@ -324,6 +326,8 @@ const collectionsWithUserId = [
     { model: AppAccount, key: 'userId' },
     { model: MovedConnection, key: 'userId' },
     { model: IntegrationOutbox, key: 'userId' },
+    { model: SharedAppReport, key: 'userId' },
+    { model: PlatformDataState, key: 'userId' },
 ];
 
 /**

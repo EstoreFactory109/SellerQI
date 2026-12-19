@@ -785,13 +785,7 @@ async function getProductCategorization(userId, country, region, limit = 20) {
         // Build ads targeting map
         let targetedAsins = new Set();
         if (latestAdsItem?.batchId) {
-            const adsItems = await ProductWiseSponsoredAdsItem.find({
-                batchId: latestAdsItem.batchId
-            }).select('asin').lean();
-            
-            adsItems.forEach(item => {
-                if (item.asin) targetedAsins.add(item.asin.toUpperCase());
-            });
+            targetedAsins = new Set(await ProductWiseSponsoredAdsItem.targetedAsinsForBatch(latestAdsItem.batchId));
         }
         
         // Categorize products

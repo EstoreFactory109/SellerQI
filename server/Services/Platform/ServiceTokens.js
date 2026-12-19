@@ -23,7 +23,7 @@ const APP_CALL_TOKEN_TTL_SEC = 5 * 60;
 // What each app's backend may ask eStore Factory to do. A client never gets a scope outside its app's list.
 const SCOPES_BY_APP = {
     bidbison: ['billing:read'],
-    refunzo: ['billing:read', 'usage:write'],
+    refunzo: ['billing:read', 'usage:write', 'data:write'],
 };
 
 /** An OAuth-style refusal: `code` is the OAuth error, `statusCode` the HTTP status. */

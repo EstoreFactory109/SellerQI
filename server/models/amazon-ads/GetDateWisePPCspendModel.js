@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { toYyyyMmDd, shiftMetricDateKey } = require('../../utils/metricDateKey.js');
+const ownerAds = () => require('../../Services/Platform/OwnerAds.js');
 
 /**
  * Date-wise PPC spend — ONE DOCUMENT PER DAY per (account, country, region).
@@ -116,6 +117,16 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
         region,
         metricDate: { $exists: true, $type: 'string', $ne: null }
     };
+    // Central fetch (ESF_SHARED_ADS=owner), newest days asked: the window ends on Bid Bison's newest measured day when it is newer than
+    // this account's own (SellerQI stops saving days Bid Bison holds), with the same length; otherwise it is exactly the window below.
+    let ownerTried = false;
+    if (!(startStr && endStr) && ownerAds().enabled()) {
+        ownerTried = true;
+        const docs = await ownerAds().latestDailyDocs({ model: this, query: { userId: userIdStr, country, region }, lookbackDays,
+            reports: ownerAds().READER_REPORTS.dateWise, userId: userIdStr, country, region,
+            read: (from, to, localDocs) => ownerAds().dateWiseDailyDocs(userIdStr, country, region, from, to, localDocs) });
+        if (docs) return docs.flatMap((d) => d.dateWisePPCSpends || []);
+    }
     if (startStr && endStr) {
         dailyQuery.metricDate = { $gte: startStr, $lte: endStr };
     } else if (Number.isFinite(lookbackDays) && lookbackDays > 0) {
@@ -136,6 +147,14 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
     }
 
     const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
+    if (dailyDocs.length > 0 && !ownerTried && ownerAds().enabled()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
+        // one asked, else the days SellerQI holds (never a longer one).
+        const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;
+        const to = dailyQuery.metricDate?.$lte || dailyDocs[dailyDocs.length - 1].metricDate;
+        const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, from, to, dailyDocs);
+        if (docs) return docs.flatMap((d) => d.dateWisePPCSpends || []);
+    }
     if (dailyDocs.length > 0) {
         return dailyDocs.flatMap((d) => d.dateWisePPCSpends || []);
     }
@@ -150,6 +169,35 @@ getDateWiseSpendsKeywordsSchema.statics.findMergedDateWiseSpends = async functio
         .lean();
 
     return legacy?.dateWisePPCSpends || [];
+};
+
+/**
+ * Spend per day (YYYY-MM-DD -> summed cost) of the account's per-day documents from `since` on, as the KPI TACoS series reads
+ * it: from Bid Bison for the days it measured when ESF_SHARED_ADS=owner (the days SellerQI holds, never a longer window), else
+ * SellerQI's own documents. Returns [{ _id: day, cost }] like the aggregation it replaces.
+ */
+getDateWiseSpendsKeywordsSchema.statics.costByDaySince = async function(userId, country, region, since) {
+    const userIdStr = String(userId);
+    const match = { userId: userIdStr, country, region, metricDate: { $type: 'string', $gte: since } };
+    if (ownerAds().enabled()) {
+        const local = await this.find(match).sort({ metricDate: 1 }).lean();
+        if (local.length) {
+            // Ends on Bid Bison's newest measured day when it is newer than SellerQI's own (SellerQI stops saving days Bid Bison holds).
+            const last = local[local.length - 1].metricDate;
+            const theirs = await ownerAds().newestDay(userIdStr, country, region, ownerAds().READER_REPORTS.dateWise);
+            const docs = await ownerAds().dateWiseDailyDocs(userIdStr, country, region, local[0].metricDate, theirs && theirs > last ? theirs : last, local);
+            if (docs) {
+                // $unwind leaves out a day with no rows; so does this.
+                return docs.filter((doc) => (doc.dateWisePPCSpends || []).length)
+                    .map((doc) => ({ _id: doc.metricDate, cost: doc.dateWisePPCSpends.reduce((t, r) => t + (r.cost ?? 0), 0) }));
+            }
+        }
+    }
+    return this.aggregate([
+        { $match: match },
+        { $unwind: '$dateWisePPCSpends' },
+        { $group: { _id: '$metricDate', cost: { $sum: { $ifNull: ['$dateWisePPCSpends.cost', 0] } } } }
+    ]);
 };
 
 /**

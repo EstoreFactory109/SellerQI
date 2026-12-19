@@ -1167,6 +1167,9 @@ const deleteUser = asyncHandler(async (req, res) => {
         // is gone there is nothing left to look the account up by, so if the queue is
         // unreachable we fail the request rather than strand the user's rows across
         // ~80 collections with no way to find them again.
+        // BidBison and Refunzo stop fetching for them (data-only accounts only). Read before the user is gone; never throws.
+        await require('../../Services/Platform/DataOnlyAccounts.js').closeFor(userId);
+
         try {
             await enqueueFullUserDataPurge(userId, { includeBillingHistory: true });
         } catch (enqueueErr) {

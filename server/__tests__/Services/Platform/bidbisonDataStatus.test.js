@@ -13,6 +13,15 @@ describe('Refunzo data status', () => {
         assert.deepEqual(await check('sf-2'), { state: 'ready', done: 4, total: 4 });
         assert.deepEqual(seen, [{ url: 'https://refunzo.test/internal/v1/accounts/data-status', auth: 'Bearer refunzo:accounts:read' }]);
     });
+
+    it('passes on whether Refunzo can still reach the person\'s Amazon data, and drops an unknown answer', async () => {
+        const { appDataStatusChecker } = require('../../../Services/Platform/AppDataStatus.js');
+        const with_ = (amazon) => appDataStatusChecker('refunzo')({ internalUrl: () => 'https://refunzo.test/internal/v1', mintToken: () => 't',
+            fetch: reply(200, { data: { state: 'ready', done: 4, total: 4, amazon } }) });
+        assert.deepEqual(await with_('reconnect')('sf-2'), { state: 'ready', done: 4, total: 4, amazon: 'reconnect' });
+        assert.deepEqual(await with_('none')('sf-2'), { state: 'ready', done: 4, total: 4, amazon: 'none' });
+        assert.deepEqual(await with_('weird')('sf-2'), { state: 'ready', done: 4, total: 4 });
+    });
 });
 const reply = (status, body) => async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 

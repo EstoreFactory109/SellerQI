@@ -317,6 +317,18 @@ async function getProductPerformanceByAsin({ userId, region, country, asin, comp
  */
 async function fetchPPCDataForAsin(userId, country, region, asin) {
     try {
+        // ESF_SHARED_ADS=owner: the same batch (the newest holding this ASIN), its numbers from Bid Bison.
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (OwnerAds.enabled()) {
+            const newest = await ProductWiseSponsoredAdsItem.findOne({ userId, country, region, asin }).sort({ createdAt: -1 }).select('batchId createdAt').lean();
+            if (!newest) return null;
+            const groups = await OwnerAds.productBatchGroups(newest.batchId, [], { asins: [asin] });
+            if (groups) {
+                const g = groups[0] || {};
+                return { _id: newest.batchId, createdAt: newest.createdAt, totalSpend: g.spend || 0, totalSales: g.sales30 || 0,
+                    totalImpressions: g.impressions || 0, totalClicks: g.clicks || 0 };
+            }
+        }
         const result = await ProductWiseSponsoredAdsItem.aggregate([
             { $match: { userId: userId, country: country, region: region, asin: asin } },
             { $sort: { createdAt: -1 } },

@@ -4,6 +4,7 @@ const promiseLimit = require('promise-limit');
 const ShipmentModel = require('../../models/inventory/ShipmentModel.js');
 const logger = require('../../utils/Logger.js');
 const { ApiError } = require('../../utils/ApiError');
+const SharedShipments = require('../Platform/SharedShipments.js');
 
 /**
  * Extract date from shipment name
@@ -106,9 +107,10 @@ const getShipmentDetails = async (shipmentId, SessionToken, baseURI, AccessToken
 const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
     const host = baseuri;
 
-    // Calculate date range for last 30 days in UTC
+    // Window of closed shipments: 30 days as before, ESF_SHIPMENTS_WINDOW_DAYS up to 365 (central fetch: Refunzo's 12 months).
+    const windowDays = SharedShipments.windowDays();
     const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+    const thirtyDaysAgo = new Date(now.getTime() - (windowDays * 24 * 60 * 60 * 1000));
     
     // Format dates in UTC with 'Z' suffix (ISO 8601 format required by Amazon SP-API)
     const formatDateUTC = (date) => {
@@ -186,19 +188,26 @@ const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
             }
         } while (nextToken);
 
-        logger.info(`Fetched total ${allShipments.length} CLOSED shipments from last 30 days via API date filtering (${pageCount} page(s))`);
+        logger.info(`Fetched total ${allShipments.length} CLOSED shipments from last ${windowDays} days via API date filtering (${pageCount} page(s))`);
 
         if (allShipments.length === 0) {
-            logger.info(`No shipments found in the last 30 days for user ${UserId}`);
+            logger.info(`No shipments found in the last ${windowDays} days for user ${UserId}`);
             return false;
         }
+
+        // Central fetch (ESF_SHARED_SHIPMENTS): the items Refunzo already saved for these shipments.
+        const sharing = SharedShipments.mode();
+        const refunzoItems = sharing === 'own' ? null : await SharedShipments.itemsFromRefunzo(UserId, allShipments.map((s) => s.ShipmentId));
+        let fromRefunzo = 0;
 
         const limit = promiseLimit(3); // Limit to 3 concurrent getShipmentDetails requests
 
         const result = await Promise.all(
             allShipments.map(shipment =>
                 limit(async () => {
-                    const details = await getShipmentDetails(
+                    const shared = sharing === 'shared' ? refunzoItems?.get(shipment.ShipmentId) : null;
+                    if (shared) fromRefunzo += 1;
+                    const details = shared || await getShipmentDetails(
                         shipment.ShipmentId,
                         dataToReceive.SessionToken,
                         baseuri,
@@ -221,6 +230,14 @@ const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
                 })
             )
         );
+
+        if (fromRefunzo) logger.info(`[SharedShipments] items of ${fromRefunzo} of ${allShipments.length} shipment(s) read from Refunzo`);
+        if (sharing === 'compare' && refunzoItems) {
+            const own = new Map(result.filter(Boolean).map((r) => [r.shipmentId, r.itemDetails]));
+            const c = SharedShipments.compareShipments(own, refunzoItems);
+            logger.info(`[SharedShipments] compare ${c.different ? 'DIFFERENT' : 'same'} user ${UserId}: ${c.same} shipments match, ` +
+                `${c.different} differ, ${c.missing} not in Refunzo`);
+        }
 
         // Filter and validate shipments before storing
         const filteredResult = result
@@ -266,7 +283,7 @@ const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
             return false;
         }
 
-        logger.info(`Successfully stored ${filteredResult.length} shipments from last 30 days for user ${UserId}`);
+        logger.info(`Successfully stored ${filteredResult.length} shipments from last ${windowDays} days for user ${UserId}`);
         return createShipping;
     } catch (error) {
         console.error("❌ Error fetching shipment list:", error.response?.data || error.message);

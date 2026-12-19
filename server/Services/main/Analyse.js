@@ -745,41 +745,88 @@ class AnalyseService {
                 }
             });
 
-            // Create a map of dates to sponsored ads data for easier lookup
-            const dateDataMap = {};
-            safeProductWiseSponsoredAds.forEach(entry => {
-                const dateKey = new Date(entry.createdAt).toDateString();
-                dateDataMap[dateKey] = entry.sponsoredAds || [];
+            // Per day and ASIN, the rows of that day added up (every ad type). The stored rows carry their own `date`
+            // (one row per ASIN, ad type and day); a row without one (older documents) counts on its document's day.
+            // This used to keep one row per ASIN, picked from rows of any day in no set order, and show it on the
+            // document's day only, so the graph changed from one build to the next.
+            const localDay = (d) => {
+                const x = new Date(d);
+                if (Number.isNaN(x.getTime())) return null;
+                return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+            };
+            const rowDay = (date) => {
+                if (date instanceof Date) return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+                const text = String(date ?? '').trim();
+                return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null;
+            };
+            const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+            const SUMMED = ['salesIn7Days', 'salesIn14Days', 'salesIn30Days', 'purchasedIn7Days', 'purchasedIn14Days', 'purchasedIn30Days', 'spend', 'clicks', 'impressions', 'sales'];
+            const valuesOf = (p) => ({
+                salesIn7Days: num(p['7daySales'] || p.salesIn7Days),
+                salesIn14Days: num(p['14daySales'] || p.salesIn14Days),
+                salesIn30Days: num(p['30daySales'] || p.salesIn30Days),
+                purchasedIn7Days: num(p['7dayPurchased'] || p.purchasedIn7Days || p['7dayOrders']),
+                purchasedIn14Days: num(p['14dayPurchased'] || p.purchasedIn14Days || p['14dayOrders']),
+                purchasedIn30Days: num(p['30dayPurchased'] || p.purchasedIn30Days || p['30dayOrders']),
+                spend: num(p.spend),
+                clicks: parseInt(p.clicks || 0) || 0,
+                impressions: parseInt(p.impressions || 0) || 0,
+                sales: num(p.sales ?? p.salesIn30Days),
             });
+            const byDay = new Map(); // day -> Map(asin -> { values, legacy })
+            safeProductWiseSponsoredAds.forEach(entry => {
+                const entryDay = localDay(entry.createdAt);
+                (entry.sponsoredAds || []).forEach(product => {
+                    const asin = product.asin || product.ASIN;
+                    if (!asin) return;
+                    const dated = rowDay(product.date);
+                    const day = dated || entryDay;
+                    if (!day) return;
+                    if (!byDay.has(day)) byDay.set(day, new Map());
+                    const perAsin = byDay.get(day);
+                    const found = perAsin.get(asin);
+                    if (!dated) {
+                        // Older documents: one row per ASIN and document, the first one kept (as before).
+                        if (!found) perAsin.set(asin, { values: valuesOf(product), row: product, legacy: true });
+                        return;
+                    }
+                    if (!found || found.legacy) {
+                        perAsin.set(asin, { values: valuesOf(product), legacy: false });
+                        return;
+                    }
+                    const v = valuesOf(product);
+                    for (const k of SUMMED) found.values[k] += v[k];
+                });
+            });
+            const cents = (x) => Math.round(x * 100) / 100;
 
             // Generate 30 days of data
             for (let i = 0; i < 30; i++) {
                 const dateForData = new Date(createdDate);
                 dateForData.setDate(dateForData.getDate() - i);
-                const dateKey = dateForData.toDateString();
+                const perAsin = byDay.get(localDay(dateForData)) || new Map();
 
-                // For each ASIN, add data for this date
                 allAsins.forEach(asin => {
-                    const dayData = dateDataMap[dateKey] || [];
-                    const productData = dayData.find(p => (p.asin || p.ASIN) === asin);
-
-                    if (productData) {
-                        // Use actual data from that day
+                    const found = perAsin.get(asin);
+                    if (found) {
+                        const v = found.values;
+                        const legacy = found.legacy ? found.row : null;
                         asinDataMap[asin].data.push({
                             date: dateForData.toISOString(),
                             formattedDate: this.formatDateDisplay(dateForData),
-                            salesIn7Days: parseFloat(productData['7daySales'] || productData.salesIn7Days || 0),
-                            salesIn14Days: parseFloat(productData['14daySales'] || productData.salesIn14Days || 0),
-                            salesIn30Days: parseFloat(productData['30daySales'] || productData.salesIn30Days || 0),
-                            purchasedIn7Days: parseFloat(productData['7dayPurchased'] || productData.purchasedIn7Days || productData['7dayOrders'] || 0),
-                            purchasedIn14Days: parseFloat(productData['14dayPurchased'] || productData.purchasedIn14Days || productData['14dayOrders'] || 0),
-                            purchasedIn30Days: parseFloat(productData['30dayPurchased'] || productData.purchasedIn30Days || productData['30dayOrders'] || 0),
-                            spend: parseFloat(productData.spend || 0),
-                            clicks: parseInt(productData.clicks || 0),
-                            impressions: parseInt(productData.impressions || 0),
-                            acos: parseFloat(productData.acos || 0),
-                            cpc: parseFloat(productData.cpc || 0),
-                            ctr: parseFloat(productData.ctr || 0)
+                            salesIn7Days: cents(v.salesIn7Days),
+                            salesIn14Days: cents(v.salesIn14Days),
+                            salesIn30Days: cents(v.salesIn30Days),
+                            purchasedIn7Days: v.purchasedIn7Days,
+                            purchasedIn14Days: v.purchasedIn14Days,
+                            purchasedIn30Days: v.purchasedIn30Days,
+                            spend: cents(v.spend),
+                            clicks: v.clicks,
+                            impressions: v.impressions,
+                            // Older documents carry their own ratios; for summed rows they are worked out from the sums.
+                            acos: legacy ? num(legacy.acos) : (v.sales > 0 ? cents((v.spend / v.sales) * 100) : 0),
+                            cpc: legacy ? num(legacy.cpc) : (v.clicks > 0 ? cents(v.spend / v.clicks) : 0),
+                            ctr: legacy ? num(legacy.ctr) : (v.impressions > 0 ? cents((v.clicks / v.impressions) * 100) : 0)
                         });
                     } else {
                         // No data for this day, add zeros
@@ -808,8 +855,8 @@ class AnalyseService {
                 asinDataMap[asin].data.sort((a, b) => new Date(b.date) - new Date(a.date));
             });
 
-            // Convert to final format
-            sponsoredAdsGraphData = asinDataMap;
+            // Convert to final format, products in ASIN order (the rows come in no set order).
+            sponsoredAdsGraphData = Object.fromEntries(Object.keys(asinDataMap).sort().map((asin) => [asin, asinDataMap[asin]]));
         }
 
         return {

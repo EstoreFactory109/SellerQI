@@ -315,6 +315,15 @@ describe('eStore Factory billing', () => {
             await assert.rejects(svc.recordUsage(userId, report('r-3', -5)), { statusCode: 400 });
         });
 
+        it('refuses usage for a data-only Refunzo account (the person never picked Refunzo)', async () => {
+            const stripe = fakeStripe();
+            const svc = new RefunzoCommissionService({ gateway: stripe.gateway, rate: 0.15, noticeDays: 5, apps: fakeApps().api,
+                now: () => Date.parse('2026-11-10T00:00:00Z'), isDataOnly: async () => true });
+            const userId = await newPerson();
+            await assert.rejects(svc.recordUsage(userId, report('r-do')), { code: 'DATA_ONLY' });
+            assert.equal(await RefunzoUsage.countDocuments({ userId }), 0);
+        });
+
         it('adds the month to one draft invoice, charges the saved card after the notice period, and records the payment', async () => {
             const ctx = await setup();
             await ctx.svc.recordUsage(ctx.userId, report('r-a', 1000));

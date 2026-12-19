@@ -72,7 +72,7 @@ const defaultDirectCheck = (userId) => {
  * listed as unavailable, never as "not subscribed".
  */
 const directBidBison = async (userId, check) => {
-    if ((await AppAccounts.status(userId, 'bidbison')) !== 'ready') return null;
+    if ((await AppAccounts.customerStatus(userId, 'bidbison')) !== 'ready') return null;
     const key = String(userId);
     const cached = directCache.get(key);
     if (cached && Date.now() - cached.at < DIRECT_CACHE_MS) return cached.entry;
@@ -122,7 +122,7 @@ const overview = async (userId, { directCheck = defaultDirectCheck } = {}) => {
         InvoiceLedger.list(userId),
         RefunzoUsage.exists({ userId }),
         CommissionInvoice.exists({ userId, status: 'failed' }),
-        AppAccounts.status(userId, 'refunzo'),
+        AppAccounts.customerStatus(userId, 'refunzo'),
     ]);
     // Refunzo commission waiting for a card (customers moved from Refunzo): the account page asks for one.
     const cardNeeded = Boolean(await CommissionInvoice.exists({ userId, status: 'awaiting_card' })) && !account?.card?.stripePaymentMethodId;

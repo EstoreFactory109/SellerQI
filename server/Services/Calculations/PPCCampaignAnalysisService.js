@@ -11,6 +11,7 @@ const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel');
 const IssueSummary = require('../../models/system/IssueSummaryModel');
 const adsKeywordsPerformanceModel = require('../../models/amazon-ads/adsKeywordsPerformanceModel');
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel');
+const { FIRST_ROW_ACC: SEARCH_TERM_FIRST_ROW, AFTER_GROUP_STAGES: SEARCH_TERM_AFTER_GROUP, TIE_BREAK: SEARCH_TERM_TIE_BREAK } = require('../../utils/searchTermGroups.js');
 const Campaign = require('../../models/amazon-ads/CampaignModel');
 const NegativeKeywords = require('../../models/amazon-ads/NegetiveKeywords');
 const AdsGroup = require('../../models/amazon-ads/adsgroupModel');
@@ -172,7 +173,26 @@ const resolveKpiDateRange = (startDate, endDate, country) => {
  * One `$match` on `metricDate` + one `$group` per collection. Output is at
  * most a single document. No per-day rows are pulled back into Node.
  */
+const { mongoRound: roundHalfEven } = require('../../utils/mongoRound.js');
+const ownerAdsOn = () => require('../Platform/OwnerAds.js').enabled();
+
 const aggregatePpcTotals = async (userIdStr, country, region, startDate, endDate) => {
+    if (ownerAdsOn()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the same sums over the days with Bid Bison's data.
+        const docs = await PPCMetrics.findDailyDocs(userIdStr, country, region, startDate, endDate);
+        if (!docs.length) {
+            return { totalSales: 0, totalSpend: 0, totalImpressions: 0, totalClicks: 0, totalUnitsSoldClicks1d: 0, totalPurchases: 0, daysWithData: 0, minDate: null, maxDate: null };
+        }
+        const { preciseSum } = require('../../utils/preciseSum.js');
+        const sum = (k) => preciseSum(docs.map((d) => d.summary?.[k] ?? 0));
+        const dates = docs.map((d) => d.metricDate).sort();
+        return {
+            _id: null,
+            totalSales: sum('totalSales'), totalSpend: sum('totalSpend'), totalImpressions: sum('totalImpressions'), totalClicks: sum('totalClicks'),
+            totalUnitsSoldClicks1d: sum('totalUnitsSoldClicks1d'), totalPurchases: sum('totalPurchases'),
+            daysWithData: docs.length, minDate: dates[0], maxDate: dates[dates.length - 1],
+        };
+    }
     const rows = await PPCMetrics.aggregate([
         {
             $match: {
@@ -221,6 +241,32 @@ const aggregatePpcTotals = async (userIdStr, country, region, startDate, endDate
  * cleanly instead of getting overwritten.
  */
 const aggregatePpcDaily = async (userIdStr, country, region, startDate, endDate) => {
+    if (ownerAdsOn()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the pipeline below, in Node, over the days with Bid Bison's data.
+        const docs = await PPCMetrics.findDailyDocs(userIdStr, country, region, startDate, endDate);
+        const { preciseSum } = require('../../utils/preciseSum.js');
+        const docsByDay = new Map();
+        for (const d of docs) docsByDay.set(d.metricDate, [...(docsByDay.get(d.metricDate) || []), d.summary || {}]);
+        const byDay = new Map([...docsByDay.entries()].map(([day, list]) => [day, {
+            sales: preciseSum(list.map((x) => x.totalSales ?? 0)),
+            spend: preciseSum(list.map((x) => x.totalSpend ?? 0)),
+            impressions: preciseSum(list.map((x) => x.totalImpressions ?? 0)),
+            clicks: preciseSum(list.map((x) => x.totalClicks ?? 0)),
+            unitsSold: preciseSum(list.map((x) => x.totalUnitsSoldClicks1d ?? 0)),
+        }]));
+        return [...byDay.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([date, g]) => ({
+            date,
+            sales: roundHalfEven(g.sales, 2),
+            spend: roundHalfEven(g.spend, 2),
+            impressions: g.impressions,
+            clicks: g.clicks,
+            unitsSold: g.unitsSold,
+            acos: roundHalfEven(g.sales > 0 ? (g.spend / g.sales) * 100 : 0, 2),
+            ctr: roundHalfEven(g.impressions > 0 ? (g.clicks / g.impressions) * 100 : 0, 2),
+            cpc: roundHalfEven(g.clicks > 0 ? g.spend / g.clicks : 0, 2),
+            roas: roundHalfEven(g.spend > 0 ? g.sales / g.spend : 0, 2),
+        }));
+    }
     return PPCMetrics.aggregate([
         {
             $match: {
@@ -493,6 +539,51 @@ const CAMPAIGN_TOTALS_GROUP = {
 };
 
 /**
+ * CAMPAIGN_TOTALS_GROUP over `effectiveMatch` from Bid Bison (ESF_SHARED_ADS=owner): the same days (the window's, or the batch's
+ * within it), SellerQI's own rows for the days Bid Bison has not measured. Null when off or unreadable (the query runs).
+ */
+const ownerCampaignTotals = async (effectiveMatch) => {
+    const OwnerAds = require('../Platform/OwnerAds.js');
+    if (!OwnerAds.enabled()) return null;
+    const range = effectiveMatch.date;
+    const inRange = range ? (day) => day >= range.$gte && day <= range.$lte : null;
+    const groups = effectiveMatch.batchId
+        ? await OwnerAds.productBatchGroups(effectiveMatch.batchId, ['campaignId'], {}, inRange)
+        : await OwnerAds.productGroups({ userId: effectiveMatch.userId, country: effectiveMatch.country, region: effectiveMatch.region,
+            days: OwnerAds.daysBetween(range.$gte, range.$lte),
+            localMatch: { userId: effectiveMatch.userId, country: effectiveMatch.country, region: effectiveMatch.region }, groupBy: ['campaignId'] });
+    if (!groups) return null;
+    return groups.map((g) => ({ _id: g.campaignId, campaignName: g.campaignName, totalSpend: g.spend, totalSales: g.sales30,
+        totalImpressions: g.impressions, totalClicks: g.clicks }));
+};
+
+/** The high-ACOS page of campaign totals, as the aggregation in getHighAcosCampaigns builds it. */
+const highAcosPage = (rows, skip, limit) => {
+    const withRates = rows.map((r) => ({
+        ...r,
+        acos: r.totalSales > 0 ? (r.totalSpend / r.totalSales) * 100 : 0,
+        ctr: r.totalImpressions > 0 ? (r.totalClicks / r.totalImpressions) * 100 : 0,
+        cpc: r.totalClicks > 0 ? r.totalSpend / r.totalClicks : 0,
+        roas: r.totalSpend > 0 ? r.totalSales / r.totalSpend : 0,
+    })).filter((r) => r.acos > 40 && r.totalSales > 0).sort((a, b) => b.acos - a.acos);
+    return {
+        total: withRates.length,
+        data: withRates.slice(skip, skip + limit).map((r) => ({
+            campaignName: r.campaignName,
+            campaignId: r._id,
+            spend: roundHalfEven(r.totalSpend, 2),
+            sales: roundHalfEven(r.totalSales, 2),
+            acos: roundHalfEven(r.acos, 2),
+            impressions: r.totalImpressions,
+            clicks: r.totalClicks,
+            ctr: roundHalfEven(r.ctr, 2),
+            cpc: roundHalfEven(r.cpc, 2),
+            roas: roundHalfEven(r.roas, 2),
+        })),
+    };
+};
+
+/**
  * Every campaign's spend and sales over the PPC page's default window, shaped like
  * DashboardCalculation.calculateCampaignWiseTotalSalesAndCost's output so the
  * high-ACOS task check can use it unchanged.
@@ -503,7 +594,7 @@ const getCampaignSpendSales = async (userId, country, region) => {
     const userIdObj = typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
     const effectiveMatch = await resolveCampaignWindowMatch(userIdObj, country, region);
     if (!effectiveMatch) return null;
-    const rows = await ProductWiseSponsoredAdsItem.aggregate([{ $match: effectiveMatch }, CAMPAIGN_TOTALS_GROUP]);
+    const rows = await ownerCampaignTotals(effectiveMatch) || await ProductWiseSponsoredAdsItem.aggregate([{ $match: effectiveMatch }, CAMPAIGN_TOTALS_GROUP]);
     return rows.map((r) => ({
         campaignId: r._id,
         campaignName: r.campaignName || 'Unknown Campaign',
@@ -526,6 +617,12 @@ const getHighAcosCampaigns = async (userId, country, region, page = 1, limit = 1
         const effectiveMatch = await resolveCampaignWindowMatch(userIdObj, country, region, startDate, endDate);
         if (!effectiveMatch) {
             return { data: [], pagination: createPaginationMeta(page, limit, 0) };
+        }
+
+        const ownerRows = await ownerCampaignTotals(effectiveMatch);
+        if (ownerRows) {
+            const pageOut = highAcosPage(ownerRows, (page - 1) * limit, limit);
+            return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
         }
 
         // Aggregate by campaign to get total spend and sales
@@ -629,6 +726,23 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userIdObj, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups, byDateThenKeywordId } = require('../../utils/keywordGroups.js');
+                const rows = docs.flatMap((d) => d.keywordsData || []).sort(byDateThenKeywordId);
+                const groups = groupKeywordRows(rows, { settleCutoff: settleCutoffDay(country) })
+                    .filter((g) => g.status === 'ENABLED' && g.clicks >= KEYWORD_MIN_CLICKS && g.settledSpend > 0 && g.sales < 0.01);
+                const pageOut = pageOfGroups(groups, { sortField: 'spend', skip: (page - 1) * limit, limit, withStatus: true });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
             { userId: userIdObj, country, region },
@@ -654,7 +768,8 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
         const aggregationResult = await adsKeywordsPerformanceModel.aggregate([
             { $match: match },
             { $unwind: '$keywordsData' },
-            { $sort: { 'keywordsData.date': 1 } },
+            // Keyword id breaks ties of a day, so a keyword sitting twice in one ad group shows the same id every time.
+            { $sort: { 'keywordsData.date': 1, 'keywordsData.keywordId': 1 } },
             {
                 $group: {
                     _id: {
@@ -850,6 +965,18 @@ const getTopPerformingKeywords = async (userId, country, region, page = 1, limit
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userIdObj, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []))
+                    .filter((g) => g.acos > 0 && g.acos < 20 && g.sales > 100 && g.impressions > 1000);
+                const pageOut = pageOfGroups(groups, { sortField: 'sales', skip: (page - 1) * limit, limit, withAcos: true });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
             { userId: userIdObj, country, region },
@@ -970,6 +1097,21 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, negatedKeysOf, zeroSalesPage } = require('../../utils/searchTermGroups.js');
+                const negativesDoc = await loadLatestSnapshotDoc(NegativeKeywords, userIdStr, country, region);
+                const negated = new Set(buildNegatedIndex(negativesDoc?.negativeKeywordsData || []));
+                const groups = groupSearchTermRows(rowsByDay(docs))
+                    .filter((g) => g.clicks >= SEARCH_TERM_MIN_CLICKS && g.sales < 0.01)
+                    .filter((g) => !negatedKeysOf(g).some((k) => negated.has(k)));
+                const pageOut = zeroSalesPage(groups, { skip: (page - 1) * limit, limit });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,
             { userId: userIdStr, country, region },
@@ -998,17 +1140,16 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { clicks: { $gte: SEARCH_TERM_MIN_CLICKS }, sales: { $lt: 0.01 } } },
             {
                 $addFields: {
@@ -1039,7 +1180,7 @@ const getSearchTermsZeroSales = async (userId, country, region, page = 1, limit 
                     },
                 },
             },
-            { $sort: { spend: -1 } },
+            { $sort: { spend: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],
@@ -1129,6 +1270,22 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
         const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
         const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
+        if (ownerAdsOn()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, autoInsightsPage, mongoLower } = require('../../utils/searchTermGroups.js');
+                const autoIds = new Set(autoCampaignIds);
+                const manualLower = new Set(manualKeywordsLower);
+                const rows = rowsByDay(docs)
+                    .filter((r) => autoIds.has(r.campaignId))
+                    .filter((r) => !manualLower.has(mongoLower(r.searchTerm ?? '')));
+                const groups = groupSearchTermRows(rows).filter((g) => g.sales > 30);
+                const pageOut = autoInsightsPage(groups, { skip: (page - 1) * limit, limit });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,
             { userId: userIdStr, country, region },
@@ -1166,17 +1323,16 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { sales: { $gt: 30 } } },
             {
                 $addFields: {
@@ -1196,7 +1352,7 @@ const getAutoCampaignInsights = async (userId, country, region, page = 1, limit 
                     },
                 },
             },
-            { $sort: { sales: -1 } },
+            { $sort: { sales: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],
@@ -1380,14 +1536,16 @@ const getWastedCampaignSpend = async (userId, country, region, startDate = null,
     const endStr = startDate && endDate ? toYyyyMmDd(endDate) : null;
     const window = startStr && endStr ? { startStr, endStr } : defaultReportWindowStrings(country);
 
-    const docs = await PPCMetrics.find({
-        userId: String(userId), // PPCMetrics stores userId as a string
-        country,
-        region,
-        metricDate: { $gte: window.startStr, $lte: window.endStr },
-    })
-        .select('metricDate campaignSummaries')
-        .lean();
+    const docs = ownerAdsOn()
+        ? await PPCMetrics.findDailyDocs(String(userId), country, region, window.startStr, window.endStr)
+        : await PPCMetrics.find({
+            userId: String(userId), // PPCMetrics stores userId as a string
+            country,
+            region,
+            metricDate: { $gte: window.startStr, $lte: window.endStr },
+        })
+            .select('metricDate campaignSummaries')
+            .lean();
 
     return {
         ...summariseWastedCampaigns(docs, settleCutoffDay(country)),
@@ -1396,8 +1554,13 @@ const getWastedCampaignSpend = async (userId, country, region, startDate = null,
 };
 
 module.exports = {
+    highAcosPage,
     summariseWastedCampaigns,
     getWastedCampaignSpend,
+    // For tests: the PPC sums the dashboard and tasks read.
+    _aggregatePpcTotals: aggregatePpcTotals,
+    _aggregatePpcDaily: aggregatePpcDaily,
+    _roundHalfEven: roundHalfEven,
     getPPCKPISummary,
     // TACoS denominator over an exact window — DashboardSummaryService reuses it so its TACoS
     // covers the same days as the PPC spend it divides.

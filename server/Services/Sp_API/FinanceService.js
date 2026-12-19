@@ -404,6 +404,33 @@ function daysBetweenInclusive(startStr, endStr) {
  * @returns {{mode: string, startDate: string|null, endDate: string|null, note: string}}
  *   mode: 'forced' | 'backfill' | 'resync' | 'incremental' | 'up_to_date'
  */
+/**
+ * Queues the older part of a first fetch's history (window.historyFrom .. yesterday) as one finance catch-up job, the same job
+ * the history top-up script uses (scripts/migrations/extendHistory.js), so it runs after the first fetch at catch-up priority.
+ * Never throws: the first fetch must not fail because the follow-up could not be queued (the top-up script finds it later).
+ */
+async function queueHistoryTopUp(userId, country, region, window) {
+  if (!window || !window.historyFrom) return false;
+  try {
+    const scheduledPhases = require('../BackgroundJobs/scheduledPhases.js');
+    const { CATCHUP_JOB_OPTS } = require('../BackgroundJobs/freshnessSweeper.js');
+    const { jobIdOf } = require('../../scripts/migrations/extendHistory.js');
+    const queue = require('../BackgroundJobs/queue.js').getQueue();
+    const jobId = jobIdOf(String(userId), country, region, window.historyFrom, window.endDate);
+    const existing = await queue.getJob(jobId);
+    if (existing) return false;
+    await queue.add('process-user-data', {
+      userId: String(userId), country, region, phase: scheduledPhases.PHASES.FINANCE_CATCHUP, parentJobId: jobId,
+      enqueuedAt: new Date().toISOString(), enqueuedBy: 'first-fetch-history', phaseData: { catchupDates: [window.historyFrom] },
+    }, { jobId, delay: 15 * 60 * 1000, ...CATCHUP_JOB_OPTS });
+    logger.info(`[Sync] Older history ${window.historyFrom} → ${window.endDate} queued for ${userId} ${country}-${region}`);
+    return true;
+  } catch (error) {
+    logger.warn(`[Sync] Could not queue the older history for ${userId} ${country}-${region}: ${error.message}`);
+    return false;
+  }
+}
+
 function resolveSyncWindow({
   yesterdayStr,
   latestSyncDate = null,
@@ -423,11 +450,19 @@ function resolveSyncWindow({
 
   if (!latestSyncDate) {
     const startDate = addDaysStr(yesterdayStr, -(backfillDays - 1));
+    // Central fetch: one history length for orders and finance in every app (ESF_HISTORY_DAYS, e.g. 365). Unset = as before.
+    // The first fetch still takes the usual recent days, so the first dashboard and email are not empty while a year is
+    // fetched; the older days follow in their own catch-up job (`historyFrom`, queued by queueHistoryTopUp).
+    const centralDays = Number.parseInt(process.env.ESF_HISTORY_DAYS || '', 10);
+    const historyFrom = Number.isFinite(centralDays) && centralDays > backfillDays
+      ? addDaysStr(yesterdayStr, -(Math.min(centralDays, 731) - 1))
+      : null;
     return {
       mode: 'backfill',
       startDate,
       endDate: yesterdayStr,
-      note: `Backfill ${backfillDays} days: ${startDate} → ${yesterdayStr}`,
+      historyFrom,
+      note: `Backfill ${backfillDays} days: ${startDate} → ${yesterdayStr}${historyFrom ? ` (older days from ${historyFrom} follow in a catch-up job)` : ''}`,
     };
   }
 
@@ -1179,7 +1214,7 @@ async function submitSalesReport(tokenManager, baseUrl, marketplaceId, startDate
  *
  * @returns {Promise<{rows: Array, download: object}>}
  */
-async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label = 'SalesReport') {
+async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label = 'SalesReport', share = null) {
   const startedAt = Date.now();
   const docInfo = await getReportDocumentUrl(tokenManager, baseUrl, reportDocumentId);
   // The report document URL is a pre-signed S3 URL — no access token needed.
@@ -1214,6 +1249,11 @@ async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, 
     );
   }
 
+  // Central fetch: hand Amazon's own file to BidBison and Refunzo (only when switched on, never an empty one).
+  if (share && rows.length > 0) {
+    await require('../Platform/SharedReports.js').keep({ ...share, type: 'orders', text: download.text, rows: rows.length });
+  }
+
   return { rows, download };
 }
 
@@ -1221,7 +1261,7 @@ async function downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, 
  * INLINE path: submit → poll → download → parse, with the transient-empty retry.
  * Behaviour is unchanged; it is now expressed in terms of the two shared functions above.
  */
-async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate) {
+async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate, share = null) {
   const label = `${startDate}→${endDate}`;
   // Retry-on-empty (FIX #1): a DONE-but-empty report is usually a transient
   // generation miss — re-generating returns the rows. Bounded retries; if it's
@@ -1230,7 +1270,8 @@ async function fetchSalesReport(tokenManager, baseUrl, marketplaceId, startDate,
   for (let attempt = 0; attempt <= EMPTY_REPORT_RETRIES; attempt++) {
     const reportId = await submitSalesReport(tokenManager, baseUrl, marketplaceId, startDate, endDate);
     const reportDocumentId = await pollReportStatus(tokenManager, baseUrl, reportId);
-    const { rows } = await downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label);
+    const { rows } = await downloadSalesReportRows(tokenManager, baseUrl, reportDocumentId, label,
+      share ? { ...share, marketplaceId, from: startDate, to: endDate } : null);
 
     if (rows.length > 0 || attempt === EMPTY_REPORT_RETRIES) {
       if (rows.length === 0 && attempt > 0) {
@@ -1985,7 +2026,8 @@ async function fetchNewSalesAndExpenses({ userId, country, regionModel, startDat
   // Handed over in a holder so processSalesReportRows can release the rows once it has folded
   // them — before the Finance API walk. Holding them in a local `const` here instead would keep
   // the array alive for this whole frame no matter what the callee does with its parameter.
-  const reportRowsHolder = { rows: await fetchSalesReport(tokenManager, baseUrl, marketplaceId, salesStartISO, salesEndISO) };
+  const reportRowsHolder = { rows: await fetchSalesReport(tokenManager, baseUrl, marketplaceId, salesStartISO, salesEndISO,
+    { userId: String(userId), country, region: regionModel }) };
 
   return processSalesReportRows({ userId, country, regionModel, startDate, endDate, reportRowsHolder, tokenManager });
 }
@@ -3060,6 +3102,7 @@ async function syncFinanceData({ userId, country, regionModel, refreshToken, acc
 
   const { startDate, endDate } = window;
   logger.info(`[Sync] ${window.note}`);
+  await queueHistoryTopUp(userObjectId, country.toUpperCase(), regionModel, window);
 
   // ─── Chunked fetch ────────────────────────────────────────────────────────────
   // One Amazon report per chunk instead of one for the whole window. A 30-day report for a
@@ -3304,6 +3347,7 @@ async function planFinanceSync({
   }
 
   const window = resolveSyncWindow({ yesterdayStr, latestSyncDate, backfillDays, maxIncrementalDays, resyncDays, forceDates });
+  await queueHistoryTopUp(userObjectId, country.toUpperCase(), regionModel, window);
   const chunks = window.mode === 'up_to_date'
     ? []
     : enumerateDateChunks(window.startDate, window.endDate, chunkDays);
@@ -3384,7 +3428,8 @@ const financeSalesReportAsync = {
         // use, and the Finance API walk it runs afterwards is where the memory was being held.
         const reportRowsHolder = {
           rows: handle && handle.reportDocumentId
-            ? (await downloadSalesReportRows(tokenManager, baseUrl, handle.reportDocumentId, paramsKey)).rows
+            ? (await downloadSalesReportRows(tokenManager, baseUrl, handle.reportDocumentId, paramsKey,
+                { userId: String(userId), country, region: regionModel, marketplaceId, from: salesStartISO, to: salesEndISO })).rows
             : [],
         };
 
@@ -3421,6 +3466,7 @@ const financeSalesReportAsync = {
 };
 
 module.exports = {
+  queueHistoryTopUp,
   saveRefundOrders,
   syncFinanceData,
   fetchNewSalesAndExpenses,

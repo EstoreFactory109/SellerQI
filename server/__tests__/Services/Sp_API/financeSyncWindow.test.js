@@ -473,3 +473,21 @@ describe('classifySyncFailure', () => {
     expect(classifySyncFailure(null)).toBe('other');
   });
 });
+
+describe('resolveSyncWindow — ESF_HISTORY_DAYS on a first fetch', () => {
+  const saved = process.env.ESF_HISTORY_DAYS;
+  afterEach(() => { if (saved === undefined) delete process.env.ESF_HISTORY_DAYS; else process.env.ESF_HISTORY_DAYS = saved; });
+
+  it('fetches the usual recent days first and names the older start for a follow-up job', () => {
+    process.env.ESF_HISTORY_DAYS = '365';
+    const w = resolveSyncWindow({ yesterdayStr: '2026-12-17', latestSyncDate: null, backfillDays: 30 });
+    expect([w.mode, w.startDate, w.endDate, w.historyFrom]).toEqual(['backfill', '2026-11-18', '2026-12-17', '2025-12-18']);
+  });
+
+  it('names no follow-up when unset, or when an account already has history', () => {
+    delete process.env.ESF_HISTORY_DAYS;
+    expect(resolveSyncWindow({ yesterdayStr: '2026-12-17', latestSyncDate: null, backfillDays: 30 }).historyFrom).toBeNull();
+    process.env.ESF_HISTORY_DAYS = '365';
+    expect(resolveSyncWindow({ yesterdayStr: '2026-12-17', latestSyncDate: '2026-12-10', backfillDays: 30 }).historyFrom).toBeUndefined();
+  });
+});

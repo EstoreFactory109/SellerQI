@@ -3,6 +3,29 @@ const zlib = require('zlib');
 const { promisify } = require('util');
 const gunzip = promisify(zlib.gunzip);
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
+const SharedAds = require('../Platform/SharedAds.js');
+const SHARED_COLUMNS = ["date","campaignId","campaignName","adGroupId","adGroupName","searchTerm","keyword","impressions","clicks","cost","sales7d","purchases7d","unitsSoldClicks7d"];
+
+/**
+ * One row of Amazon's spSearchTerm report as SellerQI stores it (SearchTerms.searchTermData). The ids are strings, as the
+ * schema casts them on save, so rows read from Bid Bison compare the same as stored ones.
+ */
+function mapSearchTermRow(item) {
+    const id = (v) => (v === undefined || v === null || v === '' ? '' : String(v));
+    return {
+        date: item.date || null,
+        campaignId: id(item.campaignId),
+        campaignName: item.campaignName || '',
+        adGroupId: id(item.adGroupId),
+        adGroupName: item.adGroupName || item.adGroup || '',
+        searchTerm: item.searchTerm || '',
+        keyword: item.keyword || '',
+        clicks: item.clicks || 0,
+        sales: item.sales7d || 0,
+        spend: item.cost || 0,
+        impressions: item.impressions || 0
+    };
+}
 const { generateAdsAccessToken } = require('./GenerateToken.js');
 const { toYyyyMmDd, getYesterdayMetricDateUtc } = require('../../utils/metricDateKey.js');
 const { resolveReportDateRange } = require('../../utils/reportDateRange.js');
@@ -247,6 +270,7 @@ async function checkReportStatus(reportId, accessToken, profileId, region, userI
 }
 
 async function downloadReportData(location, accessToken, profileId, tokenRefreshCallback = null) {
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location, accessToken);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 
@@ -284,19 +308,7 @@ async function downloadReportData(location, accessToken, profileId, tokenRefresh
                 const chunk = reportJson.slice(i, i + CHUNK_SIZE);
                 
                 for (const item of chunk) {
-                    sponsoredAdsData.push({
-                        date: item.date || null,
-                        campaignId: item.campaignId || '',
-                        campaignName: item.campaignName || '',
-                        adGroupId: item.adGroupId || '',
-                        adGroupName: item.adGroupName || item.adGroup || '',
-                        searchTerm: item.searchTerm || '',
-                        keyword: item.keyword || '',
-                        clicks: item.clicks || 0,
-                        sales: item.sales7d || 0,
-                        spend: item.cost || 0,
-                        impressions: item.impressions || 0
-                    });
+                    sponsoredAdsData.push(mapSearchTermRow(item));
                 }
                 
                 // Yield to event loop after each chunk to allow lock renewal
@@ -396,7 +408,9 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
         } : null;
 
         // Get the report ID first (with token refresh support)
-        const reportData = await getReportId(accessToken, profileId, region, tokenRefreshCallback, startDate, endDate);
+        const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spSearchTerm', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+        const sharedId = await SharedAds.preload(sharedArgs);
+        const reportData = sharedId ? { reportId: sharedId } : await getReportId(accessToken, profileId, region, tokenRefreshCallback, startDate, endDate);
 
         if (!reportData || !reportData.reportId) {
             throw new Error('Failed to get report ID');
@@ -408,7 +422,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
         logger.info(`✅ Search keywords report ID generated: ${reportData.reportId}`);
 
         // Check report status until completion with token refresh support
-        const reportStatus = await checkReportStatus(reportData.reportId, currentToken, profileId, region, userId, tokenRefreshCallback);
+        const reportStatus = sharedId ? { status: 'COMPLETED', location: sharedId } : await checkReportStatus(reportData.reportId, currentToken, profileId, region, userId, tokenRefreshCallback);
 
         if (reportStatus.status === 'COMPLETED') {
             // Use the latest token if refreshed during polling
@@ -416,6 +430,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
 
             // Download and parse the report data (with token refresh support)
             const reportContent = await downloadReportData(reportStatus.location, downloadToken, profileId, tokenRefreshCallback);
+            if (!sharedId) SharedAds.compareOwn(sharedArgs, reportContent);
 
             // Add validation and logging
             logger.debug(`✅ Processing ${reportContent.length} search terms for user ${userId}`);
@@ -426,7 +441,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
                 const snapshotDay = getYesterdayMetricDateUtc();
                 await SearchTerms.upsertSearchTermsForDate(userId, country, region, snapshotDay, []);
 
-                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, {});
+                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, { ownDataOnly: true });
                 return {
                     success: true,
                     message: "No search terms data available for the specified period",
@@ -452,7 +467,7 @@ async function getSearchKeywords(accessToken, profileId, userId, country, region
                     await SearchTerms.upsertSearchTermsForDate(userId, country, region, metricDate, rows);
                 }
 
-                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, {});
+                const merged = await SearchTerms.findMergedSearchTermData(userId, country, region, { ownDataOnly: true });
                 logger.info(`✅ Search terms saved per day (${byDay.size} day(s)); merged rows: ${merged.length}`);
                 return {
                     success: true,
@@ -534,7 +549,8 @@ async function checkSearchStatusOnce(reportId, accessToken, profileId, region) {
 
 function buildSearchKeywordsSpecs({ userId, country, region, accessToken, profileId, marketplaceId = '', startDate: sd = null, endDate: ed = null }) {
     const { startDate, endDate } = resolveReportDateRange(sd && ed ? { startDate: sd, endDate: ed } : { country });
-    return [{
+    const sharedArgs = { userId, profileId, region, accessToken, adProduct: 'SPONSORED_PRODUCTS', reportTypeId: 'spSearchTerm', columns: SHARED_COLUMNS, from: startDate, to: endDate };
+    return [SharedAds.wrapSpec({
         service: 'searchKeywords',
         paramsKey: 'default',
         params: { startDate, endDate },
@@ -564,11 +580,12 @@ function buildSearchKeywordsSpecs({ userId, country, region, accessToken, profil
             }
             return { empty: byDay.size === 0 };
         },
-    }];
+    }, sharedArgs)];
 }
 
 module.exports = {
     getSearchKeywords,
+    mapSearchTermRow,
     adsAsync: {
         serviceName: 'searchKeywords',
         buildSpecs: buildSearchKeywordsSpecs,
