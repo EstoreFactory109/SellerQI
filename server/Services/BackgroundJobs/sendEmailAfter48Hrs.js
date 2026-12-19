@@ -49,7 +49,8 @@ const sendConnectionReminderEmails = async () => {
         // Find all verified users
         const users = await User.find({ 
             isVerified: true,
-            connectAccountReminder:{$gt:0}
+            connectAccountReminder:{$gt:0},
+            noSellerQiEmails: { $ne: true },
         }).select('firstName lastName email sellerCentral connectAccountReminder');
 
         logger.info(`Found ${users.length} verified users to analyze`);

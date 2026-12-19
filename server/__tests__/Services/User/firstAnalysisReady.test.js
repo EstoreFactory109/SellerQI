@@ -64,4 +64,13 @@ describe('completeFirstAnalysis', () => {
     expect(markFirstAnalysisDone).not.toHaveBeenCalled();
     expect(sendAnalysisReadyEmail).not.toHaveBeenCalled();
   });
+
+  it('a person who gets no SellerQI emails: dashboard unlocked, no email, never owed again', async () => {
+    const user = userWith({ noSellerQiEmails: true });
+    expect(await completeFirstAnalysis('u1')).toEqual({ marked: true, emailSent: false });
+    expect(markFirstAnalysisDone).toHaveBeenCalledWith('u1');
+    expect(sendAnalysisReadyEmail).not.toHaveBeenCalled();
+    expect(user.analyseAccountSuccess).toBe(0);
+    expect(user.save).toHaveBeenCalled();
+  });
 });

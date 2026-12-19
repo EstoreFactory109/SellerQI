@@ -172,6 +172,7 @@ async function findUsersDueForSixMonthWarning() {
     const candidates = await User.find({
         isVerified: true,
         packageType: 'LITE',
+        noSellerQiEmails: { $ne: true },
         isAgencyClient: { $ne: true },
         agencyId: null,
         purgedAt: null,

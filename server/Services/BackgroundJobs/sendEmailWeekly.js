@@ -55,7 +55,7 @@ const sendMail = async()=>{
     try {
         // Local calculation service is now used - no external API needed
         await dbConnect();
-        const getSellers = await Seller.find({}).populate('User','firstName email');
+        const getSellers = await Seller.find({}).populate('User','firstName email noSellerQiEmails');
      //   const getSellers = await Seller.find({User:"689b9d9cfc29576b59e7f46c"}).populate('User','firstName email');
 
         if(!getSellers || getSellers.length === 0){
@@ -117,6 +117,8 @@ const getAnalysisData = async(seller)=>{
             return null;
         }
         
+        if (seller.User.noSellerQiEmails === true) return null;
+
         const userId = seller.User._id;
         const firstName = seller.User.firstName;
         const Email = seller.User.email;
