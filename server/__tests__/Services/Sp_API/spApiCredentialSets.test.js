@@ -14,7 +14,7 @@ const spApi = require('../../../Services/Sp_API/config.js');
 const { credentialSetForToken, clearCredentialSetCache } = require('../../../Services/Sp_API/credentialSets.js');
 const { generateAccessToken, generateRefreshToken } = require('../../../Services/Sp_API/GenerateTokens.js');
 const { consentUrl } = require('../../../Services/Onboarding/amazonConsent.js');
-const { amazonOf } = require('../../../Services/Platform/AmazonConnection.js');
+const { amazonOf, listAccountsWithTokens } = require('../../../Services/Platform/AmazonConnection.js');
 const { markExistingAsOld } = require('../../../scripts/migrations/markSpApiCredentialsOld.js');
 
 const OLD = { SPAPI_CLIENT_ID: 'old-id', SPAPI_CLIENT_SECRET: 'old-secret', AMAZON_SP_API_APPLICATION_ID: 'amzn1.sp.solution.old' };
@@ -161,3 +161,28 @@ describe('marking existing connections as old', () => {
         assert.deepEqual(await markExistingAsOld(), { marketplaces: 0, regionGrants: 0, applied: false });
     });
 });
+
+describe('Seller ID sent to BidBison and Refunzo', () => {
+    dbIt("an older connection with no grant sends the account entry's real Seller ID; a uuid placeholder is never sent", async () => {
+        const user = new mongoose.Types.ObjectId();
+        await Seller.create({ User: user, selling_partner_id: String(new mongoose.Types.ObjectId()), sellerAccount: [
+            { country: 'US', region: 'NA', selling_partner_id: 'A1B2C3D4E5F6G7', spiRefreshToken: 'tok-us' },
+            { country: 'UK', region: 'EU', spiRefreshToken: 'tok-uk' },
+        ] });
+        const accounts = await listAccountsWithTokens(user);
+        assert.equal(accounts.find((a) => a.country === 'US').sellingPartnerId, 'A1B2C3D4E5F6G7');
+        assert.equal(accounts.find((a) => a.country === 'UK').sellingPartnerId, null);
+        assert.deepEqual(amazonOf(accounts, { app: 'refunzo' }).spApi.map((e) => [e.country, e.sellingPartnerId]),
+            [['US', 'A1B2C3D4E5F6G7'], ['UK', null]]);
+    });
+
+    dbIt("the grant's Seller ID still wins over the account entry's", async () => {
+        const user = new mongoose.Types.ObjectId();
+        await Seller.create({ User: user, selling_partner_id: String(new mongoose.Types.ObjectId()), sellerAccount: [
+            { country: 'US', region: 'NA', selling_partner_id: 'AENTRY0000001', spiRefreshToken: 'tok-us' },
+        ] });
+        await RegionGrant.create({ User: user, region: 'NA', sellingPartnerId: 'AGRANT0000001' });
+        assert.equal((await listAccountsWithTokens(user))[0].sellingPartnerId, 'AGRANT0000001');
+    });
+});
+

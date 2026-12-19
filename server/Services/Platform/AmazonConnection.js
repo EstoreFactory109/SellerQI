@@ -9,6 +9,14 @@ const { MARKETPLACES } = require('../Onboarding/marketplaces.js');
 
 const marketplaceIdOf = (country) => MARKETPLACES.find((m) => m.country === country)?.marketplaceId || null;
 
+// The account entry's selling_partner_id defaults to a random uuid; connecting Seller Central overwrites it with
+// Amazon's real Seller ID (Services/Onboarding/amazonGrants.js). A uuid (never set) is not a Seller ID.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const realSellerId = (v) => {
+    const id = typeof v === 'string' ? v.trim() : '';
+    return id && !UUID.test(id) ? id : null;
+};
+
 /** Every marketplace of the person's newest seller document, with its tokens. */
 const listAccountsWithTokens = async (userId) => {
     const [seller, grants] = await Promise.all([
@@ -27,8 +35,8 @@ const listAccountsWithTokens = async (userId) => {
             region: a.region,
             marketplaceId: marketplaceIdOf(a.country),
             isPrimary: Boolean(primary && primary.primaryCountry === a.country && primary.region === a.region),
-            // The real Selling Partner id is on the grant; the account entry's own field defaults to a random uuid.
-            sellingPartnerId: grant?.sellingPartnerId || null,
+            // The real Selling Partner id: on the grant, else on the account entry (older connections have no grant).
+            sellingPartnerId: grant?.sellingPartnerId || realSellerId(a.selling_partner_id),
             spApiRefreshToken: a.spiRefreshToken || null,
             // Which SP-API credential set made the token (Services/Sp_API/config.js): BidBison refreshes it with that set.
             // bidbison = BidBison's own client (a moved customer's connection, copied from BidBison).
