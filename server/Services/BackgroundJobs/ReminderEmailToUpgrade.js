@@ -14,6 +14,7 @@ const sendTrialReminderEmails = async () => {
         // Get users in trial period with specific time remaining
         const usersToRemind = await User.find({
             isInTrialPeriod: true,
+            noSellerQiEmails: { $ne: true },
             trialEndsDate: {
                 $gte: now,
                 $lte: threeDaysFromNow
