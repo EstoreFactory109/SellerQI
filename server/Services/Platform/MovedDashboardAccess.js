@@ -155,6 +155,9 @@ async function startSafely(onboarding, userId) {
  */
 async function accept(userId, deps = {}) {
     const onboarding = deps.onboarding || require('../Onboarding/multiMarketplaceOnboarding.js');
+    // The dashboard is on: BidBison and Refunzo keep fetching this person's accounts where eStore Factory serves them
+    // (ServedAccounts.js; a Lite plan is served nowhere). Never throws.
+    const served = deps.markServed || ((id) => require('./ServedAccounts.js').markServed(id));
     const scheduling = deps.scheduling || require('../BackgroundJobs/UserSchedulingService.js').UserSchedulingService;
 
     const now = Date.now();
@@ -182,6 +185,7 @@ async function accept(userId, deps = {}) {
         if (await hasOwnConnection(userId)) {
             const started = await startSafely(onboarding, userId);
             await MovedConnection.updateOne({ userId }, { $set: { status: 'accepted', acceptedAt: new Date(), marketplaces: [] } });
+            await served(userId);
             return { status: 'accepted', connected: [], skipped: [], started };
         }
 
@@ -250,6 +254,7 @@ async function accept(userId, deps = {}) {
         // Done: the tokens now live where SellerQI reads them, so this copy goes.
         await MovedConnection.updateOne({ userId }, { $set: { status: 'accepted', acceptedAt: new Date(), connected, skipped, marketplaces: [] } });
         logger.info(`[MovedDashboard] ${userId} turned the dashboard on: ${connected.join(', ')}`);
+        await served(userId);
         return { status: 'accepted', connected, skipped, started };
     } catch (error) {
         if (error?.code !== 'CONNECT_AMAZON') await back();

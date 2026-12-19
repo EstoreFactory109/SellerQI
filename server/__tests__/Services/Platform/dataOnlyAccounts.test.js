@@ -92,9 +92,26 @@ describe('data-only accounts (central fetch)', () => {
     it('the gradual round gives at most `limit` people accounts, looking past people it cannot serve', async () => {
         const people = [userId(), userId(), userId(), userId()];
         const accounts = { [people[0]]: [], [people[1]]: [sp], [people[2]]: [sp], [people[3]]: [sp] };
-        const out = await DataOnly.backfill({ limit: 2, candidates: async () => people, accounts: async (u) => accounts[u] });
+        const everywhere = async () => ({ bidbison: true, refunzo: true });
+        const out = await DataOnly.backfill({ limit: 2, candidates: async () => people, accounts: async (u) => accounts[u], served: everywhere });
         assert.deepEqual(out, { checked: 3, queued: 2 });
         assert.equal(await AppAccounts.status(people[3], 'refunzo'), 'none');
+    });
+
+    it('the gradual round serves existing people only where eStore Factory serves them (one-time cleanup)', async () => {
+        const [lite, adsOnly, both] = [userId(), userId(), userId()];
+        const served = { [lite]: { bidbison: false, refunzo: false }, [adsOnly]: { bidbison: true, refunzo: false }, [both]: { bidbison: true, refunzo: true } };
+        const out = await DataOnly.backfill({
+            limit: 10, candidates: async () => [lite, adsOnly, both], accounts: async () => [{ ...sp, ...ads }], served: async (u) => served[u],
+        });
+        assert.deepEqual(out, { checked: 3, queued: 2 });
+        assert.equal(await AppAccounts.status(lite, 'refunzo'), 'none');
+        assert.equal(await AppAccounts.status(lite, 'bidbison'), 'none');
+        assert.equal(await AppAccounts.status(adsOnly, 'refunzo'), 'none');
+        assert.equal((await AppAccounts.find(adsOnly, 'bidbison')).dataOnly, true);
+        assert.equal((await AppAccounts.find(both, 'refunzo')).dataOnly, true);
+        // A new connection is unchanged: every app that can fetch, whatever the plan.
+        assert.deepEqual(await DataOnly.wantFor(lite, withAccounts([{ ...sp, ...ads }])), ['refunzo', 'bidbison']);
     });
 
     it('the account messages say dataOnly, and BidBison gets no plan for it', async () => {

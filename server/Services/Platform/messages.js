@@ -77,6 +77,11 @@ const buildMessages = (deps) => {
         if (!state || !state.through) return null;
         return { path: '/data/state', scope: 'data:write', body: require('./DataState.js').stateBody(user.sfUserId, state) };
     };
+    const served = async (row) => {
+        const user = row.userId && await deps.person(row.userId);
+        if (!user || !user.sfUserId) return null;
+        return { path: '/accounts/served', scope: 'accounts:write', body: { sfUserId: user.sfUserId, served: row.data?.served !== false } };
+    };
     return {
     'bidbison:account.provision': {
         build: async (row) => {
@@ -136,6 +141,10 @@ const buildMessages = (deps) => {
             return { path: '/billing-state', scope: 'billing:write', body: { sfUserId: user.sfUserId, seq: Number(row.seq), ...state } };
         },
     },
+    // eStore Factory serves the person (ServedAccounts.js): the app keeps fetching their account whatever its own plan
+    // says (served: false hands it back to the app's own rules). An app with no account for them answers "unknown".
+    'bidbison:account.served': { build: served },
+    'refunzo:account.served': { build: served },
     // The person was deleted in SellerQI: the app stops fetching for them (it closes only a data-only account, never a
     // customer's own). Sent after the purge, so it carries the person in its data instead of a user id (DataOnlyAccounts.closeFor).
     'account.close': {

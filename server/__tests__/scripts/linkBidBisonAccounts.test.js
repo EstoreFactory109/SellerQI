@@ -18,6 +18,7 @@ const MovedConnection = require('../../models/platform/MovedConnectionModel.js')
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const RegionGrant = require('../../models/user-auth/RegionGrantModel.js');
 const movedDashboard = require('../../Services/Platform/MovedDashboardAccess.js');
+const IntegrationOutbox = require('../../models/platform/IntegrationOutboxModel.js');
 
 let replset;
 let ready = false;
@@ -101,6 +102,7 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         await MovedConnection.deleteMany({});
         await Seller.deleteMany({});
         await RegionGrant.deleteMany({});
+        await IntegrationOutbox.deleteMany({});
     });
 
     it('preview writes nothing and says what would happen', async () => {
@@ -219,9 +221,15 @@ describe('BidBison move to the eStore Factory sign-in', () => {
         const startFetches = jest.fn(async () => ({ started: ['US', 'CA'] }));
         const updateUserSellerAccounts = jest.fn(async () => undefined);
         const onboarding = { ...require('../../Services/Onboarding/multiMarketplaceOnboarding.js'), startFetches };
+        // A live Pro plan: eStore Factory serves the person where the connection allows.
+        await UserModel.updateOne({ _id: sam._id }, { $set: { isVerified: true, packageType: 'PRO', subscriptionStatus: 'active' } });
 
         const out = await movedDashboard.accept(sam._id, { onboarding, scheduling: { updateUserSellerAccounts } });
         assert.deepEqual(out.connected, ['US', 'CA']);
+        // BidBison is told to keep fetching (working Ads connection); Refunzo is not: the Seller Central token is
+        // BidBison's own client, which Refunzo cannot renew.
+        const served = await IntegrationOutbox.find({ userId: sam._id, type: 'account.served' }).lean();
+        assert.deepEqual(served.map((r) => [r.app, r.data.served]), [['bidbison', true]]);
         assert.deepEqual(out.started, ['US', 'CA']);
         assert.equal(startFetches.mock.calls[0][0].scope, 'all');
         assert.equal(updateUserSellerAccounts.mock.calls.length, 1);

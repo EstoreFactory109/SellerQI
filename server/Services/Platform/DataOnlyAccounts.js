@@ -6,12 +6,15 @@
  * When the customer starts the app, AppAccounts.ensure makes it theirs; the data is already there.
  *
  * Off unless ESF_DATA_ONLY_ACCOUNTS=true. New connections are handled at once (`wantFor`, from resendAmazonConnection);
- * existing customers are added gradually by `backfill`, ESF_DATA_ONLY_PER_HOUR (default 20) people an hour.
+ * existing customers are added gradually by `backfill`, ESF_DATA_ONLY_PER_HOUR (default 20) people an hour, and only
+ * people eStore Factory serves, only in the apps it serves them in (ServedAccounts.js: a live Pro plan or agency client
+ * with a working connection; one-time cleanup of existing accounts, Dec 2026). Lite and lapsed people get none.
  */
 const { estorefactory } = require('../../config/estorefactory.js');
 const AppAccounts = require('./AppAccounts.js');
 const Outbox = require('./Outbox.js');
 const { listAccountsWithTokens, amazonOf } = require('./AmazonConnection.js');
+const ServedAccounts = require('./ServedAccounts.js');
 const logger = require('../../utils/Logger.js');
 
 const OUTBOX_PROVISION = 'account.provision';
@@ -24,11 +27,11 @@ const fetchableIn = (accounts) => ({
     bidbison: amazonOf(accounts, { app: 'bidbison' }).ads.length > 0,
 });
 
-const defaults = { accounts: listAccountsWithTokens, appAccounts: AppAccounts, outbox: Outbox, apps: () => estorefactory().apps };
+const defaults = { accounts: listAccountsWithTokens, appAccounts: AppAccounts, outbox: Outbox, apps: () => estorefactory().apps, served: ServedAccounts.servedForUser };
 
 /**
  * Gives the person a data-only account in each app that can fetch for them and does not hold them yet.
- * Never touches an account they already have. -> the apps queued. Never throws.
+ * Never touches an account they already have. `only` (an app list) limits the apps considered. -> the apps queued. Never throws.
  */
 const wantFor = async (userId, deps = {}) => {
     const d = { ...defaults, ...deps };
@@ -38,6 +41,7 @@ const wantFor = async (userId, deps = {}) => {
         const apps = d.apps();
         const can = fetchableIn(await d.accounts(userId));
         for (const app of ['refunzo', 'bidbison']) {
+            if (Array.isArray(d.only) && !d.only.includes(app)) continue;
             if (!apps[app]?.internalUrl || !can[app]) continue;
             if ((await d.appAccounts.status(userId, app)) !== 'none') continue;
             await d.appAccounts.requestDataOnly(userId, app);
@@ -52,11 +56,12 @@ const wantFor = async (userId, deps = {}) => {
 };
 
 /**
- * One gradual round: gives up to `limit` people with an Amazon connection the accounts they are missing.
- * -> { checked, queued } (people looked at, people who got at least one account).
+ * One gradual round: gives up to `limit` served people (ServedAccounts.js) the accounts they are missing, only in the
+ * apps they are served in. -> { checked, queued } (people looked at, people who got at least one account).
  */
 const backfill = async ({ limit = perHour(), candidates, ...deps } = {}) => {
     if (!enabled()) return { checked: 0, queued: 0 };
+    const d = { ...defaults, ...deps };
     const people = await (candidates || peopleMissingAnAccount)();
     // `limit` people get accounts per round; someone whose connection serves no app is only looked at
     let queued = 0;
@@ -64,17 +69,22 @@ const backfill = async ({ limit = perHour(), candidates, ...deps } = {}) => {
     for (const userId of people) {
         if (queued >= limit) break;
         checked++;
-        if ((await wantFor(userId, deps)).length) queued++;
+        const only = ServedAccounts.appsOf(await d.served(userId));
+        if (!only.length) continue;
+        if ((await wantFor(userId, { ...deps, only })).length) queued++;
     }
     if (queued) logger.info(`[Platform] central fetch backfill: ${queued} people given data-only accounts (${checked} looked at)`);
     return { checked, queued };
 };
 
-/** People with a Seller Central connection and no account in BidBison or in Refunzo, oldest connection first. */
+/** Served-plan people with a Seller Central connection and no account in BidBison or in Refunzo, oldest connection first. */
 const peopleMissingAnAccount = async () => {
     const Seller = require('../../models/user-auth/sellerCentralModel.js');
     const AppAccount = require('../../models/platform/AppAccountModel.js');
-    const connected = await Seller.find({ 'sellerAccount.spiRefreshToken': { $nin: [null, ''] } }).sort({ createdAt: 1 }).select('User').lean();
+    const User = require('../../models/user-auth/userModel.js');
+    const servedPlan = new Set((await User.find(ServedAccounts.SERVED_PLAN_QUERY).select('_id').lean()).map((u) => String(u._id)));
+    const connected = (await Seller.find({ 'sellerAccount.spiRefreshToken': { $nin: [null, ''] } }).sort({ createdAt: 1 }).select('User').lean())
+        .filter((s) => servedPlan.has(String(s.User)));
     const users = [...new Set(connected.map((s) => String(s.User)).filter(Boolean))];
     const counts = await AppAccount.aggregate([{ $match: { userId: { $in: connected.map((s) => s.User) } } }, { $group: { _id: '$userId', n: { $sum: 1 } } }]);
     const full = new Set(counts.filter((c) => c.n >= 2).map((c) => String(c._id)));
