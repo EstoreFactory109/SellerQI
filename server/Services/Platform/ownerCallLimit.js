@@ -22,11 +22,38 @@ async function limited(run) {
     }
 }
 
-/** fetch under the limit, with a fresh `timeoutMs` timeout from the moment it is sent (replaces the caller's signal). */
+/**
+ * Runs `run(signal)` with a hard deadline: after `timeoutMs` the signal is aborted AND the returned promise rejects, even if
+ * `run` never settles. A plain AbortSignal.timeout was not enough: a call to a Bid Bison that took the request and never
+ * answered stayed open for good (seen in the Step 4 check, Dec 2026: the request was never marked aborted), holding its slot.
+ * The controller and timer are held here, so nothing can be collected before the deadline.
+ */
+function withDeadline(run, timeoutMs) {
+    const controller = new AbortController();
+    let timer;
+    const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            const err = new Error(`no answer within ${timeoutMs} ms`);
+            err.name = 'TimeoutError';
+            controller.abort(err);
+            reject(err);
+        }, timeoutMs);
+        if (timer.unref) timer.unref(); // never keeps the process alive
+    });
+    // the timer is left running after a success: the caller reads the body under the same signal, so the whole answer
+    // (headers and body) has to arrive within timeoutMs, as with AbortSignal.timeout; aborting a finished request does nothing
+    return Promise.race([Promise.resolve().then(() => run(controller.signal)), deadline])
+        .catch((e) => { clearTimeout(timer); throw e; });
+}
+
+/**
+ * fetch under the limit, with a fresh `timeoutMs` deadline from the moment it is sent (replaces the caller's signal). The slot is
+ * free once the headers arrive or the deadline passes; the body, read by the caller under the same signal, must arrive by then too.
+ */
 function limitedFetch(timeoutMs) {
-    return (url, init = {}) => limited(() => fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) }));
+    return (url, init = {}) => limited(() => withDeadline((signal) => fetch(url, { ...init, signal }), timeoutMs));
 }
 
 const stats = () => ({ active, waiting: waiting.length, max: MAX });
 
-module.exports = { limited, limitedFetch, stats, MAX };
+module.exports = { limited, limitedFetch, withDeadline, stats, MAX };
