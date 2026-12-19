@@ -9,6 +9,27 @@ const { mongoRound } = require('./mongoRound.js');
 
 const val = (v) => (v === undefined ? null : v);
 
+/** Mongo's order of values of mixed types, for the ids sorted here: missing / null, then numbers, then text. */
+const rank = (v) => (v === undefined || v === null ? 0 : typeof v === 'number' ? 1 : 2);
+function compareIds(a, b) {
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (ra === 1) return a - b;
+    if (ra === 2) { const x = String(a), y = String(b); return x < y ? -1 : x > y ? 1 : 0; }
+    return 0;
+}
+
+/**
+ * The order of { $sort: { 'keywordsData.date': 1, 'keywordsData.keywordId': 1 } }: by day, then keyword id, so the row a group
+ * takes its keyword id, match type and status from is the same on every build (a keyword can sit twice in one ad group, e.g.
+ * under two match types; by day alone the pick was left to chance).
+ */
+function byDateThenKeywordId(a, b) {
+    const da = String(a.date ?? ''), db = String(b.date ?? '');
+    if (da !== db) return da < db ? -1 : 1;
+    return compareIds(a.keywordId, b.keywordId);
+}
+
 /** $group by keyword, campaignId and adGroupId (else adGroupName). `settleCutoff`: spend of days before it is settledSpend. */
 function groupKeywordRows(rows, { settleCutoff = null } = {}) {
     const groups = new Map();
@@ -61,4 +82,4 @@ function pageOfGroups(groups, { sortField, skip, limit, withStatus = false, with
     return { total: sorted.length, totalSpend: preciseSum(sorted.map((g) => g.spend)), data };
 }
 
-module.exports = { groupKeywordRows, pageOfGroups };
+module.exports = { byDateThenKeywordId, compareIds, groupKeywordRows, pageOfGroups };

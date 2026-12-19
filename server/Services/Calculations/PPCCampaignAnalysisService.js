@@ -729,8 +729,8 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
             // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
             const docs = await adsKeywordsPerformanceModel.findDailyDocs(userIdObj, country, region, window.startStr, window.endStr);
             if (docs.length) {
-                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
-                const rows = docs.flatMap((d) => d.keywordsData || []).sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')));
+                const { groupKeywordRows, pageOfGroups, byDateThenKeywordId } = require('../../utils/keywordGroups.js');
+                const rows = docs.flatMap((d) => d.keywordsData || []).sort(byDateThenKeywordId);
                 const groups = groupKeywordRows(rows, { settleCutoff: settleCutoffDay(country) })
                     .filter((g) => g.status === 'ENABLED' && g.clicks >= KEYWORD_MIN_CLICKS && g.settledSpend > 0 && g.sales < 0.01);
                 const pageOut = pageOfGroups(groups, { sortField: 'spend', skip: (page - 1) * limit, limit, withStatus: true });
@@ -767,7 +767,8 @@ const getWastedSpendKeywords = async (userId, country, region, page = 1, limit =
         const aggregationResult = await adsKeywordsPerformanceModel.aggregate([
             { $match: match },
             { $unwind: '$keywordsData' },
-            { $sort: { 'keywordsData.date': 1 } },
+            // Keyword id breaks ties of a day, so a keyword sitting twice in one ad group shows the same id every time.
+            { $sort: { 'keywordsData.date': 1, 'keywordsData.keywordId': 1 } },
             {
                 $group: {
                     _id: {
