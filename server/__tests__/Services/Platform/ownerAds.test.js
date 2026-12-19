@@ -9,23 +9,23 @@ const ppc = require('../../../Services/AmazonAds/GetPPCMetrics.js');
 const USER = '507f1f77bcf86cd799439011';
 const SF = '6f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
 
-// What Amazon sends (the columns SellerQI asks for), two days, two campaigns.
+// What Amazon sends (the columns SellerQI asks for; ids are numbers in Amazon's JSON), two days, two campaigns.
 const SP_ROWS = [
-    { date: '2026-12-09', campaignId: '1', campaignName: 'A', campaignStatus: 'ENABLED', cost: 10.25, impressions: 1000, clicks: 20,
+    { date: '2026-12-09', campaignId: 1, campaignName: 'A', campaignStatus: 'ENABLED', cost: 10.25, impressions: 1000, clicks: 20,
         sales1d: 30, sales7d: 40.5, sales14d: 45, sales30d: 46, attributedSalesSameSku1d: 0, attributedSalesSameSku7d: 0, attributedSalesSameSku14d: 0, attributedSalesSameSku30d: 0,
         purchases1d: 1, purchases7d: 2, purchases14d: 2, purchases30d: 2, unitsSoldClicks1d: 1, unitsSoldClicks7d: 3, unitsSoldClicks14d: 3, unitsSoldClicks30d: 3,
         unitsSoldSameSku1d: 0, unitsSoldSameSku7d: 0, unitsSoldSameSku14d: 0, unitsSoldSameSku30d: 0 },
-    { date: '2026-12-09', campaignId: '2', campaignName: 'B', campaignStatus: 'PAUSED', cost: 0.33, impressions: 50, clicks: 1,
+    { date: '2026-12-09', campaignId: 2, campaignName: 'B', campaignStatus: 'PAUSED', cost: 0.33, impressions: 50, clicks: 1,
         sales1d: 0, sales7d: 0, sales14d: 9.99, sales30d: 9.99, attributedSalesSameSku1d: 0, attributedSalesSameSku7d: 0, attributedSalesSameSku14d: 0, attributedSalesSameSku30d: 0,
         purchases1d: 0, purchases7d: 0, purchases14d: 1, purchases30d: 1, unitsSoldClicks1d: 0, unitsSoldClicks7d: 0, unitsSoldClicks14d: 1, unitsSoldClicks30d: 1,
         unitsSoldSameSku1d: 0, unitsSoldSameSku7d: 0, unitsSoldSameSku14d: 0, unitsSoldSameSku30d: 0 },
-    { date: '2026-12-10', campaignId: '1', campaignName: 'A', campaignStatus: 'ENABLED', cost: 7.1, impressions: 800, clicks: 11,
+    { date: '2026-12-10', campaignId: 1, campaignName: 'A', campaignStatus: 'ENABLED', cost: 7.1, impressions: 800, clicks: 11,
         sales1d: 10, sales7d: 12.34, sales14d: 13, sales30d: 13, attributedSalesSameSku1d: 0, attributedSalesSameSku7d: 0, attributedSalesSameSku14d: 0, attributedSalesSameSku30d: 0,
         purchases1d: 1, purchases7d: 1, purchases14d: 1, purchases30d: 1, unitsSoldClicks1d: 1, unitsSoldClicks7d: 1, unitsSoldClicks14d: 1, unitsSoldClicks30d: 1,
         unitsSoldSameSku1d: 0, unitsSoldSameSku7d: 0, unitsSoldSameSku14d: 0, unitsSoldSameSku30d: 0 },
 ];
 const SB_ROWS = [
-    { date: '2026-12-09', campaignId: '9', campaignName: 'Brand', campaignStatus: 'ENABLED', cost: 5, impressions: 300, clicks: 4, sales: 25, salesClicks: 25,
+    { date: '2026-12-09', campaignId: 9, campaignName: 'Brand', campaignStatus: 'ENABLED', cost: 5, impressions: 300, clicks: 4, sales: 25, salesClicks: 25,
         purchases: 1, purchasesClicks: 1, unitsSoldClicks: 2, newToBrandSales: 0, newToBrandPurchases: 0, newToBrandUnitsSold: 0, detailPageViews: 7, brandedSearches: 1 },
 ];
 
@@ -48,7 +48,8 @@ function fakeBidBison(byReport, { failing = false, pageSize = 2 } = {}) {
                 json: async () => ({ data: {
                     days: { done: r.done || [], noData: r.noData || [], missing: [] },
                     fetchedAt: 1765500000,
-                    rows: page.map(({ _i, ...x }) => x),
+                    // Bid Bison answers ids as text (its MySQL columns), as the real endpoint does.
+                    rows: page.map(({ _i, ...x }) => ({ ...x, ...(x.campaignId != null ? { campaignId: String(x.campaignId) } : {}) })),
                     next: more ? page[page.length - 1]._i : null,
                 } }),
             };
@@ -152,5 +153,19 @@ describe('OwnerAds: daily Ads totals read from Bid Bison', () => {
         process.env.ESF_SHARED_ADS = 'shared';
         expect(await OwnerAds.ppcDailyDocs(USER, 'US', 'NA', '2026-12-09', '2026-12-10', [], {})).toBeNull();
         expect(OwnerAds.windowsOf('2026-01-01', '2026-03-10')).toEqual([['2026-01-01', '2026-03-03'], ['2026-03-04', '2026-03-10']]);
+    });
+});
+
+describe('OwnerAds: ids keep the type SellerQI stores', () => {
+    it('turns Bid Bison\'s text ids into the numbers Amazon\'s JSON gives', () => {
+        const row = OwnerAds.amazonIds({ campaignId: '326112487123456', adGroupId: '42', keywordId: '7', targetId: '8', adId: '9', portfolioId: '10', campaignName: '123', date: '2026-12-09' });
+        expect(row).toEqual({ campaignId: 326112487123456, adGroupId: 42, keywordId: 7, targetId: 8, adId: 9, portfolioId: 10, campaignName: '123', date: '2026-12-09' });
+    });
+    it('gives the same number JSON.parse gives for an id too long for exact numbers', () => {
+        const digits = '98765432109876543';
+        expect(OwnerAds.amazonIds({ campaignId: digits }).campaignId).toBe(JSON.parse(`{"campaignId":${digits}}`).campaignId);
+    });
+    it('leaves ids that are not plain digits, numbers and empty values alone', () => {
+        expect(OwnerAds.amazonIds({ campaignId: 'abc', adGroupId: '', keywordId: null, targetId: 5 })).toEqual({ campaignId: 'abc', adGroupId: '', keywordId: null, targetId: 5 });
     });
 });

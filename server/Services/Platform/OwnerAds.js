@@ -101,6 +101,21 @@ function appendAll(list, more) {
     return list;
 }
 
+/**
+ * Amazon's report JSON gives ids (campaignId, adGroupId, keywordId, ...) as numbers, and SellerQI's own download parses it with
+ * JSON.parse, so its stored rows hold numbers. Bid Bison answers them as text. Number(text) is the same double JSON.parse makes
+ * of the same digits, so a row read from Bid Bison carries exactly the id SellerQI would have stored. Other text is left as is.
+ */
+const ID_KEY = /^(campaign|adGroup|keyword|ad|target|portfolio)Id$/;
+function amazonIds(row) {
+    if (!row || typeof row !== 'object') return row;
+    for (const key of Object.keys(row)) {
+        const v = row[key];
+        if (ID_KEY.test(key) && typeof v === 'string' && /^\d{1,20}$/.test(v)) row[key] = Number(v);
+    }
+    return row;
+}
+
 async function readReport(d, base, body, pageRows = PAGE_ROWS) {
     const rows = [];
     let after = 0;
@@ -117,7 +132,7 @@ async function readReport(d, base, body, pageRows = PAGE_ROWS) {
         const data = (await response.json().catch(() => ({}))).data;
         if (!data || !Array.isArray(data.rows) || !data.days) throw new Error('Bid Bison answered without rows');
         if (!first) first = data;
-        appendAll(rows, data.rows);
+        appendAll(rows, data.rows.map(amazonIds));
         // A days-only read (one row asked): Bid Bison answers every day of the window on the first page.
         if (!data.next || pageRows < PAGE_ROWS) return { days: first.days, fetchedAt: first.fetchedAt || 0, rows };
         after = data.next;
@@ -699,4 +714,4 @@ async function targetingRows(userId, country, region, days, deps = {}) {
 const clearMemo = () => memo.clear();
 
 module.exports = { enabled, newestDay, targetingRows, coversAdsWindow,
-    coversSearchTermsWindow, forgetAccount, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf };
+    coversSearchTermsWindow, forgetAccount, coveredAdsDays, latestDailyDocs, READER_REPORTS, ppcDailyDocs, keywordDailyDocs, searchTermDailyDocs, dateWiseDailyDocs, productGroups, productBatchGroups, batchScope, daysBetween, mergeProductGroups, clearMemo, CAMPAIGN_REPORTS, windowsOf, amazonIds };
