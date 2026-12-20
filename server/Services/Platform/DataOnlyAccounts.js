@@ -83,7 +83,9 @@ const peopleMissingAnAccount = async () => {
     const AppAccount = require('../../models/platform/AppAccountModel.js');
     const User = require('../../models/user-auth/userModel.js');
     const servedPlan = new Set((await User.find(ServedAccounts.SERVED_PLAN_QUERY).select('_id').lean()).map((u) => String(u._id)));
-    const connected = (await Seller.find({ 'sellerAccount.spiRefreshToken': { $nin: [null, ''] } }).sort({ createdAt: 1 }).select('User').lean())
+    // $elemMatch: a seller with one connected marketplace counts. `'sellerAccount.spiRefreshToken': { $nin: [...] }` left out
+    // everyone who also had an unconnected marketplace (6 served people, Dec 2026).
+    const connected = (await Seller.find({ sellerAccount: { $elemMatch: { spiRefreshToken: { $nin: [null, ''] } } } }).sort({ createdAt: 1 }).select('User').lean())
         .filter((s) => servedPlan.has(String(s.User)));
     const users = [...new Set(connected.map((s) => String(s.User)).filter(Boolean))];
     const counts = await AppAccount.aggregate([{ $match: { userId: { $in: connected.map((s) => s.User) } } }, { $group: { _id: '$userId', n: { $sum: 1 } } }]);

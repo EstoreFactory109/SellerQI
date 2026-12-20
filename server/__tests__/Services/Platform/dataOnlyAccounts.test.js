@@ -151,4 +151,27 @@ describe('data-only accounts (central fetch)', () => {
         assert.deepEqual(await DataOnly.closeFor(id, { user: async () => ({}) }), []);
         assert.deepEqual(await DataOnly.closeFor(id, { user: async () => { throw new Error('down'); } }), []);
     });
+
+    it('a served seller with one unconnected marketplace beside a connected one still gets accounts', async () => {
+        const db = mongoose.connection.db;
+        const u = new mongoose.Types.ObjectId();
+        const full = new mongoose.Types.ObjectId();
+        await db.collection('users').insertMany([
+            { _id: u, email: 'gap-a@example.com', isVerified: true, packageType: 'PRO', subscriptionStatus: 'active' },
+            { _id: full, email: 'gap-b@example.com', isVerified: true, packageType: 'PRO', subscriptionStatus: 'active' },
+        ]);
+        await db.collection('sellers').insertMany([
+            { User: u, sellerAccount: [{ country: 'IN', region: 'EU', selling_partner_id: 'gap-1', spiRefreshToken: 'Atzr|sp' }, { country: 'AU', region: 'FE', selling_partner_id: 'gap-2', spiRefreshToken: null }] },
+            { User: full, sellerAccount: [{ country: 'US', region: 'NA', selling_partner_id: 'gap-3', spiRefreshToken: 'Atzr|sp2' }] },
+        ]);
+        await AppAccounts.requestDataOnly(String(full), 'refunzo');
+        await AppAccounts.requestDataOnly(String(full), 'bidbison');
+        const people = await DataOnly.peopleMissingAnAccount();
+        assert.ok(people.includes(String(u)));
+        assert.ok(!people.includes(String(full)));
+        const { hasOwnConnection } = require('../../../Services/Platform/MovedDashboardAccess.js');
+        assert.equal(await hasOwnConnection(u), true);
+        await db.collection('users').deleteMany({ _id: { $in: [u, full] } });
+        await db.collection('sellers').deleteMany({ User: { $in: [u, full] } });
+    });
 });

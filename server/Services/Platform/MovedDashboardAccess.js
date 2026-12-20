@@ -82,7 +82,8 @@ const summaryOf = (marketplaces) => marketplaces.map((m) => ({
 /** True when the person already has a Seller Central connection in SellerQI (then nothing is copied or offered). */
 async function hasOwnConnection(userId) {
     const [seller, grant] = await Promise.all([
-        Seller.exists({ User: userId, 'sellerAccount.spiRefreshToken': { $nin: [null, ''] } }),
+        // $elemMatch: one marketplace with a token is enough ($nin on the array field itself would fail when ANY entry has none).
+        Seller.exists({ User: userId, sellerAccount: { $elemMatch: { spiRefreshToken: { $nin: [null, ''] } } } }),
         RegionGrant.exists({ User: userId, spiRefreshToken: { $nin: [null, ''] } }),
     ]);
     return Boolean(seller || grant);
