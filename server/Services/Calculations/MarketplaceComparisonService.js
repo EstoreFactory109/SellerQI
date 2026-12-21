@@ -175,6 +175,13 @@ const reimbursementWindowFor = (financeWindow, picked, now = new Date()) => {
 };
 
 const getExpectedReimbursements = async (userId, country, region, now = new Date(), range = null) => {
+    // Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true): the same window, added up from Refunzo's money per day
+    const Refunzo = require('../Platform/RefunzoReimbursements.js');
+    if (Refunzo.enabled()) {
+        const { answer } = await Refunzo.read(userId, country, { withItems: false });
+        const t = Refunzo.categoryTotals(answer, Refunzo.windowOf(range, now));
+        return { shipment: t.shipment, lost: t.lost, damaged: t.damaged, disposed: t.disposed, missing: t.missing, underpaid: t.underpaid, refunds: 0, total: t.total };
+    }
     const R = require('./Reimbursement.js');
     const { loadOpenRefundCases } = require('./RefundsNotReturned.js');
     const [shipment, lost, damaged, disposed, refunds] = await Promise.all([

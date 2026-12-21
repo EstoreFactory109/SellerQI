@@ -2251,6 +2251,12 @@ You can answer questions about reimbursements. The data is in \`dashboard.reimbu
    - These are completed reimbursements from Amazon
    - Breakdown by reason, top ASINs, recent reimbursements
 
+**WHEN \`recoverable.source\` IS "refunzo":**
+- The amounts are ESTIMATES for the last 12 months (\`recoverable.period\`), found by Refunzo, eStore Factory's reimbursement service. Always say "estimated" and never promise the seller will get the money.
+- There are two more categories: **Missing Inventory** (\`recoverable.missingInventory\`) and **Underpaid Reimbursements** (\`recoverable.underpaidReimbursements\`).
+- Item lists hold only the biggest claims (\`recoverable.biggestClaims\`: \`category\`, \`claim\`, \`detail\`, \`date\`, \`expectedAmount\`). Do not offer "load more"; for the full list and to file the claims, point the seller to Refunzo.
+- Do NOT tell the seller to file claims in Seller Central themselves. End with \`recoverable.recoverWith\` (Refunzo prepares and tracks the claims; no monthly fee, a commission only on money recovered).
+
 **RECOVERABLE CATEGORIES:**
 
 | Category | Data Source | Description |
@@ -5021,7 +5027,25 @@ const buildOptimizedModelContext = (fetchResults = {}, interpretation = null, qu
                 count: reimbursement.recoverable.disposedInventory?.count || 0,
                 totalAmount: reimbursement.recoverable.disposedInventory?.totalAmount || 0,
                 items: sliceForPagination(reimbursement.recoverable.disposedInventory?.items || [])
-            }
+            },
+            // Refunzo mode (ESF_REFUNZO_REIMBURSEMENTS=true): estimates for the last 12 months, filed by Refunzo.
+            ...(reimbursement.recoverable.source === 'refunzo' ? {
+                source: 'refunzo',
+                period: reimbursement.recoverable.period || 'last 12 months',
+                estimated: true,
+                recoverWith: reimbursement.recoverable.recoverWith || null,
+                biggestClaims: reimbursement.recoverable.biggestClaims || [],
+                missingInventory: {
+                    count: reimbursement.recoverable.missingInventory?.count || 0,
+                    totalAmount: reimbursement.recoverable.missingInventory?.totalAmount || 0,
+                    items: reimbursement.recoverable.missingInventory?.items || []
+                },
+                underpaidReimbursements: {
+                    count: reimbursement.recoverable.underpaidReimbursements?.count || 0,
+                    totalAmount: reimbursement.recoverable.underpaidReimbursements?.totalAmount || 0,
+                    items: reimbursement.recoverable.underpaidReimbursements?.items || []
+                }
+            } : {})
         } : null,
         // RECEIVED: Historical reimbursements from Amazon
         received: reimbursement.received ? {

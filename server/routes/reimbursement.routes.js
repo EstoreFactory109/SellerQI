@@ -6,7 +6,8 @@ const { analyseDataCache } = require('../middlewares/redisCache.js');
 const {
     getReimbursementSummary,
     getAllReimbursements,
-    getReimbursementTimeline
+    getReimbursementTimeline,
+    getTopReimbursementClaims
 } = require('../controllers/finance/ReimbursementController.js');
 
 // All reimbursement routes require authentication and location
@@ -14,6 +15,8 @@ const {
 router.get('/summary', auth, getLocation, analyseDataCache(3600, 'reimbursement-summary'), getReimbursementSummary);
 router.get('/', auth, getLocation, getAllReimbursements);
 router.get('/timeline', auth, getLocation, getReimbursementTimeline);
+// The biggest claims Refunzo found for a window (Refunzo mode only; ESF_REFUNZO_REIMBURSEMENTS).
+router.get('/top', auth, getLocation, getTopReimbursementClaims);
 
 module.exports = router;
 

@@ -487,8 +487,64 @@ async function getReimbursementTrends(userId, country, region) {
  * @param {number} limit - Max items per category
  * @returns {Promise<Object>} Recoverable reimbursement data
  */
+/**
+ * QMate's recoverable claims from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true): the estimated money per category for the
+ * last 12 months (claims that happened in them, plus open balances), and the five biggest claims. SellerQI only summarises: Refunzo
+ * prepares and files the claims, so QMate points the seller there (REFUNZO_PITCH) instead of to Seller Central.
+ */
+const REFUNZO_PITCH = 'Refunzo prepares and tracks these claims for you. No monthly fee: you pay only a commission on money recovered.';
+async function getRecoverableFromRefunzo(userId, country, limit = 5) {
+    const Refunzo = require('../Platform/RefunzoReimbursements.js');
+    const now = new Date();
+    const window = { startDate: new Date(now.getTime() - 365 * 86_400_000).toISOString().slice(0, 10), endDate: now.toISOString().slice(0, 10) };
+    const [{ status, answer }, top] = await Promise.all([
+        Refunzo.read(userId, country),
+        Refunzo.topClaims(userId, country, window, Math.min(5, limit)).catch(() => ({ claims: [] })),
+    ]);
+    if (!answer) return { success: false, error: `Refunzo reimbursement data ${status}`, data: null };
+    const round = (v) => parseFloat((Number(v) || 0).toFixed(2));
+    const claims = (top.claims || []).map((c) => ({ category: c.label, claim: c.title, detail: c.detail, date: c.date || '', expectedAmount: c.amount }));
+    const block = (category) => {
+        const t = Refunzo.windowTotals(answer.kinds?.[category.kind], window.startDate, window.endDate);
+        return { count: t.count, totalAmount: round(t.amount), items: claims.filter((c) => c.category === category.label) };
+    };
+    const byKey = Object.fromEntries(Refunzo.CATEGORIES.map((c) => [c.key, block(c)]));
+    const data = {
+        source: 'refunzo',
+        status,
+        period: 'last 12 months',
+        estimated: true,
+        recoverWith: REFUNZO_PITCH,
+        biggestClaims: claims,
+        shipmentDiscrepancy: byKey.shipment,
+        lostInventory: byKey.lost,
+        damagedInventory: byKey.damaged,
+        disposedInventory: byKey.disposed,
+        missingInventory: byKey.missing,
+        underpaidReimbursements: byKey.underpaid,
+    };
+    const parts = Object.values(byKey);
+    data.summary = {
+        totalRecoverable: round(parts.reduce((a, p) => a + p.totalAmount, 0)),
+        shipmentDiscrepancyTotal: data.shipmentDiscrepancy.totalAmount,
+        lostInventoryTotal: data.lostInventory.totalAmount,
+        damagedInventoryTotal: data.damagedInventory.totalAmount,
+        disposedInventoryTotal: data.disposedInventory.totalAmount,
+        missingInventoryTotal: data.missingInventory.totalAmount,
+        underpaidReimbursementsTotal: data.underpaidReimbursements.totalAmount,
+        totalDiscrepancies: parts.reduce((a, p) => a + p.count, 0),
+    };
+    return { success: true, data };
+}
+
 async function getRecoverableReimbursements(userId, country, region, limit = 15) {
     const startTime = Date.now();
+    if (require('../Platform/RefunzoReimbursements.js').enabled()) {
+        try { return await getRecoverableFromRefunzo(userId, country, limit); } catch (error) {
+            logger.error('[QMateReimbursementService] Refunzo reimbursements failed', { error: error.message, userId, country });
+            return { success: false, error: error.message, data: null };
+        }
+    }
     
     try {
         // Calculate all recoverable reimbursements in parallel
@@ -693,7 +749,10 @@ async function getQMateReimbursementContext(userId, country, region) {
             'Shipment Discrepancy': context.recoverable?.shipmentDiscrepancy?.totalAmount || 0,
             'Lost Inventory': context.recoverable?.lostInventory?.totalAmount || 0,
             'Damaged Inventory': context.recoverable?.damagedInventory?.totalAmount || 0,
-            'Disposed Inventory': context.recoverable?.disposedInventory?.totalAmount || 0
+            'Disposed Inventory': context.recoverable?.disposedInventory?.totalAmount || 0,
+            // Refunzo's findings only (ESF_REFUNZO_REIMBURSEMENTS=true)
+            ...(context.recoverable?.missingInventory ? { 'Missing Inventory': context.recoverable.missingInventory.totalAmount || 0 } : {}),
+            ...(context.recoverable?.underpaidReimbursements ? { 'Underpaid Reimbursements': context.recoverable.underpaidReimbursements.totalAmount || 0 } : {})
         };
         
         const largestCategory = Object.entries(categoryAmounts)
@@ -705,7 +764,12 @@ async function getQMateReimbursementContext(userId, country, region) {
             largestRecoverableCategory: largestCategory[1] > 0 ? largestCategory[0] : null,
             largestRecoverableAmount: parseFloat(largestCategory[1].toFixed(2)),
             hasRecoverableAmount: totalRecoverable > 0,
-            recommendation: totalRecoverable > 500 
+            recommendation: context.recoverable?.source === 'refunzo'
+                // Refunzo mode: SellerQI summarises, Refunzo files. Estimated, over the last 12 months.
+                ? (totalRecoverable > 0
+                    ? `About ${totalRecoverable.toFixed(2)} in estimated reimbursements over the last 12 months, most of it ${largestCategory[0]}. ${REFUNZO_PITCH}`
+                    : 'No estimated reimbursements found in the last 12 months.')
+                : totalRecoverable > 500 
                 ? `You have ${totalRecoverable.toFixed(2)} in recoverable reimbursements. Focus on ${largestCategory[0]} claims first.`
                 : totalRecoverable > 0
                     ? 'Small recoverable amount detected. Consider filing claims when you have time.'
@@ -734,6 +798,8 @@ async function getQMateReimbursementContext(userId, country, region) {
 }
 
 module.exports = {
+    getRecoverableFromRefunzo,
+    REFUNZO_PITCH,
     getReimbursementSummary,
     getLostInventoryAnalysis,
     getCustomerReturnAnalysis,

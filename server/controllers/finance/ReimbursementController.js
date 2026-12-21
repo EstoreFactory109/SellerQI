@@ -10,6 +10,7 @@ const {
     loadSellerPricing
 } = require('../../Services/Calculations/Reimbursement.js');
 const { loadOpenRefundCases } = require('../../Services/Calculations/RefundsNotReturned.js');
+const RefunzoReimbursements = require('../../Services/Platform/RefunzoReimbursements.js');
 
 // "limit=all" returns every row (up to this safety cap); otherwise 1-100, default 20.
 const MAX_ALL_ROWS = 5000;
@@ -17,6 +18,82 @@ const resolveReimbursementLimit = (raw) => {
     if (String(raw).toLowerCase() === 'all') return MAX_ALL_ROWS;
     return Math.min(100, Math.max(1, parseInt(raw) || 20));
 };
+
+/**
+ * The summary from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true; Services/Platform/RefunzoReimbursements.js).
+ *
+ * The page shows Refunzo's summary with its button, then Refunzo's claim tables: without summaryOnly each block carries Refunzo's
+ * claims (highest value first, paged; at most MAX_ITEMS per kind), with summaryOnly money only (the three biggest come from
+ * GET /app/reimbursements/top). Same blocks the page reads (feeProtector.backendShipmentItems,
+ * backendLostInventory, ...) plus backendMissingInventory and backendUnderpaid; no refundsNotReturned. Each block carries `days`
+ * ({ day: [total, count, claimTotal] }, the day each claim happened) and `open` (claims with no day, counted in every window), so the
+ * page and the Dashboard card add up the window they show. `refunzo` says whether there is anything to show (status ok / loading /
+ * reconnect / not_connected / unavailable) and whether the seller already uses Refunzo (the button then reads "Open Refunzo").
+ * Totals here cover Refunzo's whole answer (365 days); the page counts its own window.
+ */
+const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly, category) => {
+    const [{ status, answer }, usesRefunzo] = await Promise.all([
+        RefunzoReimbursements.read(userId, country, { withItems: !summaryOnly }),
+        RefunzoReimbursements.usesRefunzo(userId).catch(() => false),
+    ]);
+    const blocks = {};
+    let total = 0;
+    let count = 0;
+    for (const c of RefunzoReimbursements.CATEGORIES) {
+        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, open: [0, 0, 0], items: [], truncated: false };
+        // The claim tables (page only): highest value first, as the tables say (Refunzo sends them that way too).
+        const items = (Array.isArray(kind.items) ? kind.items : [])
+            .slice().sort((a, b) => (Number(b.expectedAmount) || 0) - (Number(a.expectedAmount) || 0));
+        const start = (page - 1) * limit;
+        const show = !summaryOnly && (!category || category === c.key);
+        const totalPages = Math.ceil(items.length / limit);
+        blocks[c.key] = {
+            data: show ? items.slice(start, start + limit) : [],
+            count: kind.count || 0,
+            itemCount: kind.count || 0,
+            totalExpectedAmount: kind.claimTotal || 0,
+            days: kind.days || {},
+            open: kind.open || [0, 0, 0],
+            truncated: Boolean(kind.truncated),
+            pagination: { page, limit, totalItems: items.length, totalPages, hasMore: page < totalPages },
+        };
+        total += kind.claimTotal || 0;
+        count += kind.count || 0;
+    }
+    return {
+        source: 'refunzo',
+        refunzo: { status, state: answer?.state || null, amazon: answer?.amazon || null, from: answer?.from || null, to: answer?.to || null, usesRefunzo: Boolean(usesRefunzo) },
+        totalRecoverableMonth: total,
+        totalRecoverable: total,
+        discrepanciesFound: count,
+        claimSuccessRate: 0,
+        avgResolutionTime: 0,
+        feeProtector: { backendShipmentItems: blocks.shipment },
+        backendLostInventory: blocks.lost,
+        backendDamagedInventory: blocks.damaged,
+        backendDisposedInventory: blocks.disposed,
+        backendMissingInventory: blocks.missing,
+        backendUnderpaid: blocks.underpaid,
+        pagination: { page, limit, ...(summaryOnly ? { summaryOnly: true } : {}) },
+    };
+};
+
+/**
+ * GET /app/reimbursements/top?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD
+ * The three biggest claims Refunzo found for the window on screen (claims that happened in it, plus open balances), highest value
+ * first. Only in Refunzo mode; with the switch off the list is empty.
+ */
+const getTopReimbursementClaims = asyncHandler(async (req, res) => {
+    if (!RefunzoReimbursements.enabled()) {
+        return res.status(200).json(new ApiResponse(200, { status: 'off', claims: [] }, 'Top claims fetched successfully'));
+    }
+    const valid = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : null);
+    const startDate = valid(req.query.startDate);
+    const endDate = valid(req.query.endDate);
+    const window = RefunzoReimbursements.windowOf(startDate && endDate && startDate <= endDate ? { startDate, endDate } : null);
+    const result = await RefunzoReimbursements.topClaims(req.userId, req.country, window, 3);
+    return res.status(200).json(new ApiResponse(200, { status: result.status, claims: result.claims || [], ...window }, 'Top claims fetched successfully'));
+});
 
 /**
  * Get reimbursement summary for all types with pagination support
@@ -41,6 +118,11 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
 
     try {
         logger.info(`Fetching reimbursement summary for user ${userId}, country ${country}, region ${region}, page ${page}, limit ${limit}, summaryOnly ${summaryOnly}`);
+
+        if (RefunzoReimbursements.enabled()) {
+            const responseData = await summaryFromRefunzo(userId, country, page, limit, summaryOnly, category);
+            return res.status(200).json(new ApiResponse(200, responseData, "Reimbursement summary fetched successfully"));
+        }
 
         // Calculate all reimbursement types in parallel
         const [
@@ -367,6 +449,8 @@ const getReimbursementTimeline = asyncHandler(async (req, res) => {
 
 module.exports = {
     getReimbursementSummary,
+    summaryFromRefunzo,
+    getTopReimbursementClaims,
     resolveReimbursementLimit,
     MAX_ALL_ROWS,
     getAllReimbursements,

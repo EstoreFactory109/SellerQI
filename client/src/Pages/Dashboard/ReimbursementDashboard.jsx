@@ -7,12 +7,13 @@ import {
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useReimbursementData } from '../../hooks/usePageData';
-import { reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
+import { refunzoDaysTotal, reimbursementWindowFilter } from '../../utils/reimbursementWindow.js';
 import { PageSkeleton } from '../../Components/Skeleton/PageSkeletons.jsx';
 import { COLORS, TabPills } from '../../Components/Shared/index.js';
 import MarketplaceSwitcher from '../../Components/Marketplace/MarketplaceSwitcher.jsx'
 import useDashboardWindow from '../../hooks/useDashboardWindow.js';
 import { formatWindowLabel } from '../../utils/dateUtils.js';
+import RefunzoReimbursementSummary from '../../Components/Reimbursement/RefunzoReimbursementSummary.jsx';
 
 const ReimbursementDashboard = () => {
   const currency = useSelector(state => state.currency?.currency) || '$';
@@ -121,33 +122,51 @@ const ReimbursementDashboard = () => {
   const windowLabel = countedStart && countedEnd ? formatWindowLabel(countedStart, countedEnd) : 'last 30 days';
   const filterByWindow = (data, dateField = 'date') => (Array.isArray(data) ? data.filter((item) => inWindow(item[dateField])) : []);
 
+  // Refunzo mode (eStore Factory setting): every amount is Refunzo's own finding, never more than Refunzo has.
+  // Totals and counts come from Refunzo's per-day figures inside the window, so they stay exact even when the
+  // item list is cut at 5,000; every category, shipments included, is dated by the day Refunzo found the claim.
+  const isRefunzo = summary?.source === 'refunzo';
+  const refunzoFigures = (block) => refunzoDaysTotal(block, countedStart, countedEnd);
+  const positiveInWindow = (items) => filterByWindow(items, 'date').filter((item) => (item.expectedAmount || 0) > 0);
+
   // Export to CSV - includes summary totals and all table data
   const exportToCSV = () => {
     const csvRows = [];
 
-    // Calculate totals for summary boxes
-    const shipmentTotal = summary?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
-    const lostInventoryTotal = summary?.backendLostInventory?.totalExpectedAmount || 0;
-    const damagedInventoryTotal = summary?.backendDamagedInventory?.totalExpectedAmount || 0;
-    const disposedInventoryTotal = summary?.backendDisposedInventory?.totalExpectedAmount || 0;
-    const refundsTotal = summary?.refundsNotReturned?.totalExpectedAmount || 0;
-    const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal + refundsTotal;
+    // Calculate totals for summary boxes. Refunzo mode: the totals and items on screen (the window).
+    const csv = isRefunzo ? {
+      shipment: shipmentTotal, lost: lostInventoryTotal, damaged: damagedInventoryTotal, disposed: disposedInventoryTotal,
+      refunds: 0, missing: missingInventoryTotal, underpaid: underpaidTotal,
+    } : {
+      shipment: summary?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0,
+      lost: summary?.backendLostInventory?.totalExpectedAmount || 0,
+      damaged: summary?.backendDamagedInventory?.totalExpectedAmount || 0,
+      disposed: summary?.backendDisposedInventory?.totalExpectedAmount || 0,
+      refunds: summary?.refundsNotReturned?.totalExpectedAmount || 0,
+      missing: 0, underpaid: 0,
+    };
+    const totalReimbursement = Object.values(csv).reduce((sum, v) => sum + v, 0);
 
     // Add Summary Section
     csvRows.push('REIMBURSEMENT SUMMARY');
     csvRows.push('');
     csvRows.push('Category,Total Amount');
     csvRows.push(`Total Reimbursement,${totalReimbursement.toFixed(2)}`);
-    csvRows.push(`Shipment Discrepancy,${shipmentTotal.toFixed(2)}`);
-    csvRows.push(`Lost Inventory,${lostInventoryTotal.toFixed(2)}`);
-    csvRows.push(`Damaged Inventory,${damagedInventoryTotal.toFixed(2)}`);
-    csvRows.push(`Disposed Inventory,${disposedInventoryTotal.toFixed(2)}`);
-    csvRows.push(`Refunds Not Returned,${refundsTotal.toFixed(2)}`);
+    csvRows.push(`Shipment Discrepancy,${csv.shipment.toFixed(2)}`);
+    csvRows.push(`Lost Inventory,${csv.lost.toFixed(2)}`);
+    csvRows.push(`Damaged Inventory,${csv.damaged.toFixed(2)}`);
+    csvRows.push(`Disposed Inventory,${csv.disposed.toFixed(2)}`);
+    if (isRefunzo) {
+      csvRows.push(`Missing Inventory,${csv.missing.toFixed(2)}`);
+      csvRows.push(`Underpaid Reimbursements,${csv.underpaid.toFixed(2)}`);
+    } else {
+      csvRows.push(`Refunds Not Returned,${csv.refunds.toFixed(2)}`);
+    }
     csvRows.push('');
     csvRows.push('');
 
     // Shipment Discrepancy Data
-    const shipmentData = summary?.feeProtector?.backendShipmentItems?.data || [];
+    const shipmentData = isRefunzo ? shipmentItems : (summary?.feeProtector?.backendShipmentItems?.data || []);
     if (shipmentData.length > 0) {
       csvRows.push('SHIPMENT DISCREPANCY DETAILS');
       csvRows.push('Date,Shipment ID,Shipment Name,ASIN,SKU,Shipped,Units Received,Already Reimbursed,Discrepancy,Expected Amount');
@@ -170,7 +189,7 @@ const ReimbursementDashboard = () => {
     }
 
     // Lost Inventory Data
-    const lostData = summary?.backendLostInventory?.data || [];
+    const lostData = isRefunzo ? filteredLostInventoryData : (summary?.backendLostInventory?.data || []);
     if (lostData.length > 0) {
       csvRows.push('LOST INVENTORY DETAILS');
       csvRows.push('Month,ASIN,SKU,FNSKU,Lost Units,Found Units,Reimbursed Units,Discrepancy Units,Expected Amount,Underpaid Amount,Status');
@@ -194,7 +213,7 @@ const ReimbursementDashboard = () => {
     }
 
     // Damaged Inventory Data
-    const damagedData = summary?.backendDamagedInventory?.data || [];
+    const damagedData = isRefunzo ? filteredDamagedInventoryData : (summary?.backendDamagedInventory?.data || []);
     if (damagedData.length > 0) {
       csvRows.push('DAMAGED INVENTORY DETAILS');
       csvRows.push('Date,ASIN,SKU,FNSKU,Damaged Units,Sales Price,Fees,Reimbursement Per Unit,Expected Amount');
@@ -216,7 +235,7 @@ const ReimbursementDashboard = () => {
     }
 
     // Disposed Inventory Data
-    const disposedData = summary?.backendDisposedInventory?.data || [];
+    const disposedData = isRefunzo ? filteredDisposedInventoryData : (summary?.backendDisposedInventory?.data || []);
     if (disposedData.length > 0) {
       csvRows.push('DISPOSED INVENTORY DETAILS');
       csvRows.push('Date,ASIN,SKU,FNSKU,Disposed Units,Sales Price,Fees,Reimbursement Per Unit,Expected Amount');
@@ -237,8 +256,48 @@ const ReimbursementDashboard = () => {
       csvRows.push('');
     }
 
+    // Refunzo mode: missing inventory and underpaid reimbursements
+    if (isRefunzo && filteredMissingData.length > 0) {
+      csvRows.push('MISSING INVENTORY DETAILS');
+      csvRows.push('Date,ASIN,SKU,FNSKU,Missing Units,Sales Price,Fees,Reimbursement Per Unit,Expected Amount');
+      filteredMissingData.forEach(item => {
+        csvRows.push([
+          formatDate(item.date),
+          item.asin || '',
+          `"${(item.sku || '').replace(/"/g, '""')}"`,
+          item.fnsku || '',
+          item.missingUnits || 0,
+          (item.salesPrice || 0).toFixed(2),
+          (item.fees || 0).toFixed(2),
+          (item.reimbursementPerUnit || 0).toFixed(2),
+          (item.expectedAmount || 0).toFixed(2)
+        ].join(','));
+      });
+      csvRows.push('');
+      csvRows.push('');
+    }
+    if (isRefunzo && filteredUnderpaidData.length > 0) {
+      csvRows.push('UNDERPAID REIMBURSEMENT DETAILS');
+      csvRows.push('Date,Reimbursement ID,ASIN,SKU,FNSKU,Reimbursed Units,Paid Per Unit,Should Be Per Unit,Expected Amount');
+      filteredUnderpaidData.forEach(item => {
+        csvRows.push([
+          formatDate(item.date),
+          `"${(item.reimbursementId || '').replace(/"/g, '""')}"`,
+          item.asin || '',
+          `"${(item.sku || '').replace(/"/g, '""')}"`,
+          item.fnsku || '',
+          item.reimbursedUnits || 0,
+          (item.amountPerUnitReimbursed || 0).toFixed(2),
+          (item.amountPerUnitActual || 0).toFixed(2),
+          (item.expectedAmount || 0).toFixed(2)
+        ].join(','));
+      });
+      csvRows.push('');
+      csvRows.push('');
+    }
+
     // Refunds where the item never came back
-    const refundData = summary?.refundsNotReturned?.data || [];
+    const refundData = isRefunzo ? [] : (summary?.refundsNotReturned?.data || []);
     if (refundData.length > 0) {
       csvRows.push('REFUNDS NOT RETURNED DETAILS');
       csvRows.push('ASIN,Product,Refunds,Orders,First Refund,Claim Deadline,Expected Amount');
@@ -353,38 +412,71 @@ const ReimbursementDashboard = () => {
   }, [summary?.backendDisposedInventory?.data, inWindow]);
 
 
+  // Refunzo mode only: shipments in the window, missing inventory and underpaid reimbursements.
+  const shipmentItems = useMemo(
+    () => (isRefunzo ? positiveInWindow(summary?.feeProtector?.backendShipmentItems?.data) : (summary?.feeProtector?.backendShipmentItems?.data || [])),
+    [isRefunzo, summary?.feeProtector?.backendShipmentItems?.data, inWindow],
+  );
+  const filteredMissingData = useMemo(
+    () => (isRefunzo ? positiveInWindow(summary?.backendMissingInventory?.data) : []),
+    [isRefunzo, summary?.backendMissingInventory?.data, inWindow],
+  );
+  const filteredUnderpaidData = useMemo(
+    () => (isRefunzo ? positiveInWindow(summary?.backendUnderpaid?.data) : []),
+    [isRefunzo, summary?.backendUnderpaid?.data, inWindow],
+  );
+  const fig = useMemo(() => (isRefunzo ? {
+    shipment: refunzoFigures(summary?.feeProtector?.backendShipmentItems),
+    lost: refunzoFigures(summary?.backendLostInventory),
+    damaged: refunzoFigures(summary?.backendDamagedInventory),
+    disposed: refunzoFigures(summary?.backendDisposedInventory),
+    missing: refunzoFigures(summary?.backendMissingInventory),
+    underpaid: refunzoFigures(summary?.backendUnderpaid),
+  } : null), [isRefunzo, summary, countedStart, countedEnd]);
+  // Items listed per kind when Refunzo cut the list (only the newest 5,000 come over; the totals stay exact).
+  const listedNote = (shown, total) => (isRefunzo && total > shown ? ` Showing the newest ${shown.toLocaleString()} of ${total.toLocaleString()}.` : '');
+
   // Calculate totals for each reimbursement type
-  // Shipment: Use backend all-time total (no filtering)
-  const shipmentTotal = summary?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
+  // Shipment: Use backend all-time total (no filtering); Refunzo mode: the window
+  const shipmentTotal = fig ? fig.shipment.amount : (summary?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0);
   
   // Lost, Damaged, Disposed: Calculate from filtered data (the window on screen)
   const lostInventoryTotal = useMemo(() => {
+    if (fig) return fig.lost.amount;
     return filteredLostInventoryData.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-  }, [filteredLostInventoryData]);
+  }, [filteredLostInventoryData, fig]);
 
   const damagedInventoryTotal = useMemo(() => {
+    if (fig) return fig.damaged.amount;
     return filteredDamagedInventoryData.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-  }, [filteredDamagedInventoryData]);
+  }, [filteredDamagedInventoryData, fig]);
 
   const disposedInventoryTotal = useMemo(() => {
+    if (fig) return fig.disposed.amount;
     return filteredDisposedInventoryData.reduce((sum, item) => sum + (item.expectedAmount || 0), 0);
-  }, [filteredDisposedInventoryData]);
+  }, [filteredDisposedInventoryData, fig]);
+
+  const missingInventoryTotal = fig ? fig.missing.amount : 0;
+  const underpaidTotal = fig ? fig.underpaid.amount : 0;
   
   // Refunds where the item never came back: the open cases the Dashboard shows (same amounts),
-  // listed until each is filed or resolved, so not filtered by the date window.
-  const refundCases = summary?.refundsNotReturned?.data || [];
-  const refundsTotal = summary?.refundsNotReturned?.totalExpectedAmount || 0;
-  const refundCount = summary?.refundsNotReturned?.count ?? refundCases.length;
+  // listed until each is filed or resolved, so not filtered by the date window. Not in Refunzo mode.
+  const refundCases = isRefunzo ? [] : (summary?.refundsNotReturned?.data || []);
+  const refundsTotal = isRefunzo ? 0 : (summary?.refundsNotReturned?.totalExpectedAmount || 0);
+  const refundCount = isRefunzo ? 0 : (summary?.refundsNotReturned?.count ?? refundCases.length);
 
   // Calculate total reimbursement (sum of all types)
-  const totalReimbursement = shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal + refundsTotal;
+  const totalReimbursement = Math.round((shipmentTotal + lostInventoryTotal + damagedInventoryTotal + disposedInventoryTotal + refundsTotal
+    + missingInventoryTotal + underpaidTotal) * 100) / 100;
 
   // Real case/unit counts for KPI captions (no fabricated numbers)
-  const shipmentCount = summary?.feeProtector?.backendShipmentItems?.data?.length || 0;
-  const lostCount = filteredLostInventoryData.length;
-  const damagedCount = filteredDamagedInventoryData.length;
-  const disposedCount = filteredDisposedInventoryData.length;
-  const totalCases = shipmentCount + lostCount + damagedCount + disposedCount + refundCount;
+  const shipmentCount = fig ? fig.shipment.count : (summary?.feeProtector?.backendShipmentItems?.data?.length || 0);
+  const lostCount = fig ? fig.lost.count : filteredLostInventoryData.length;
+  const damagedCount = fig ? fig.damaged.count : filteredDamagedInventoryData.length;
+  const disposedCount = fig ? fig.disposed.count : filteredDisposedInventoryData.length;
+  const missingCount = fig ? fig.missing.count : 0;
+  const underpaidCount = fig ? fig.underpaid.count : 0;
+  const totalCases = shipmentCount + lostCount + damagedCount + disposedCount + refundCount + missingCount + underpaidCount;
   const lostUnitsTotal = useMemo(() => filteredLostInventoryData.reduce((sum, item) => sum + (item.lostUnits || 0), 0), [filteredLostInventoryData]);
   const damagedUnitsTotal = useMemo(() => filteredDamagedInventoryData.reduce((sum, item) => sum + (item.damagedUnits || 0), 0), [filteredDamagedInventoryData]);
   const disposedUnitsTotal = useMemo(() => filteredDisposedInventoryData.reduce((sum, item) => sum + (item.disposedUnits || 0), 0), [filteredDisposedInventoryData]);
@@ -422,12 +514,25 @@ const ReimbursementDashboard = () => {
       icon: Package,
       subtitle: `${disposedUnitsTotal} unit${disposedUnitsTotal === 1 ? '' : 's'}`
     },
-    {
+    ...(isRefunzo ? [
+      {
+        label: 'Missing Inventory',
+        value: formatCurrency(missingInventoryTotal),
+        icon: AlertCircle,
+        subtitle: `${missingCount} case${missingCount === 1 ? '' : 's'}`
+      },
+      {
+        label: 'Underpaid Reimbursements',
+        value: formatCurrency(underpaidTotal),
+        icon: DollarSign,
+        subtitle: `${underpaidCount} reimbursement${underpaidCount === 1 ? '' : 's'}`
+      },
+    ] : [{
       label: 'Refunds Not Returned',
       value: formatCurrency(refundsTotal),
       icon: AlertCircle,
       subtitle: `${refundCount} product${refundCount === 1 ? '' : 's'}`
-    }
+    }])
   ];
 
 
@@ -480,7 +585,9 @@ const ReimbursementDashboard = () => {
                   <h1 style={{ margin: '0 0 3.6px', fontSize: '1.5rem', lineHeight: '28.8px', fontWeight: 600, letterSpacing: '-0.02em', color: COLORS.textPrimary }}>
                     Reimbursement
                   </h1>
-                  <p style={{ margin: 0, fontSize: '0.875rem', color: COLORS.textSecondary }}>Money Amazon may owe you. Lost, damaged and disposed items: {windowLabel}. Short shipments and refund cases: every open case. You still have to file each claim.</p>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: COLORS.textSecondary }}>{isRefunzo
+                    ? <>Money Amazon may owe you for what happened in {windowLabel}, found by Refunzo. Lost inventory and shipments without a date are running balances, so they always count. Refunzo files the claims for you.</>
+                    : <>Money Amazon may owe you. Lost, damaged and disposed items: {windowLabel}. Short shipments and refund cases: every open case. You still have to file each claim.</>}</p>
                 </div>
               </div>
 
@@ -498,6 +605,7 @@ const ReimbursementDashboard = () => {
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
                 </button>
 
+                {!isRefunzo && (
                 <button
                   onClick={exportToCSV}
                   className="bb-btn-gray flex items-center gap-1.5 px-3 py-1.5 text-xs"
@@ -505,6 +613,7 @@ const ReimbursementDashboard = () => {
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
                 </button>
+                )}
               </div>
             </div>
 
@@ -582,8 +691,15 @@ const ReimbursementDashboard = () => {
             <PageSkeleton statCards={4} sections={2} />
           ) : (
           <>
+          {/* Refunzo mode: Refunzo's summary and its button on top (it also says when there is nothing yet and why); the claim tables follow. */}
+          {isRefunzo ? (
+            <div style={{ marginBottom: '9px' }}>
+              <RefunzoReimbursementSummary summary={summary} startDate={countedStart} endDate={countedEnd} windowLabel={windowLabel} currency={currency} />
+            </div>
+          ) : (
+          <>
           {/* Summary Boxes — hero "Total Reimbursement" card (wider, green-tinted) + 5 standard cards */}
-          <div className="grid" style={{ gridTemplateColumns: '1.35fr repeat(5, minmax(0, 1fr))', gap: '10.8px', marginBottom: '9px' }}>
+          <div className="grid" style={{ gridTemplateColumns: `1.35fr repeat(${summaryBoxes.length - 1}, minmax(0, 1fr))`, gap: '10.8px', marginBottom: '9px' }}>
             {summaryBoxes.map((box, index) => {
               const Icon = box.icon;
 
@@ -646,6 +762,9 @@ const ReimbursementDashboard = () => {
             </motion.div>
           )}
 
+          </>
+          )}
+
           {/* Reimbursement Types Tabs — sits directly on the page, no card wrapper (matches mock) */}
             <motion.div
               ref={tabsSectionRef}
@@ -658,11 +777,14 @@ const ReimbursementDashboard = () => {
                 value={activeTab}
                 onChange={setActiveTab}
                 tabs={[
-                  { key: 'shipment', label: 'Shipment Discrepancy', count: summary?.feeProtector?.backendShipmentItems?.data?.length || 0 },
-                  { key: 'lost', label: 'Lost Inventory', count: filteredLostInventoryData.length },
-                  { key: 'damaged', label: 'Damaged Inventory', count: filteredDamagedInventoryData.length },
-                  { key: 'disposed', label: 'Disposed Inventory', count: filteredDisposedInventoryData.length },
-                  { key: 'refunds', label: 'Refunds Not Returned', count: refundCount },
+                  { key: 'shipment', label: 'Shipment Discrepancy', count: isRefunzo ? shipmentCount : (summary?.feeProtector?.backendShipmentItems?.data?.length || 0) },
+                  { key: 'lost', label: 'Lost Inventory', count: isRefunzo ? lostCount : filteredLostInventoryData.length },
+                  { key: 'damaged', label: 'Damaged Inventory', count: isRefunzo ? damagedCount : filteredDamagedInventoryData.length },
+                  { key: 'disposed', label: 'Disposed Inventory', count: isRefunzo ? disposedCount : filteredDisposedInventoryData.length },
+                  ...(isRefunzo ? [
+                    { key: 'missing', label: 'Missing Inventory', count: missingCount },
+                    { key: 'underpaid', label: 'Underpaid Reimbursements', count: underpaidCount },
+                  ] : [{ key: 'refunds', label: 'Refunds Not Returned', count: refundCount }]),
                 ]}
               />
             </motion.div>
@@ -678,13 +800,15 @@ const ReimbursementDashboard = () => {
               {/* Shipment Discrepancy Tab */}
               {activeTab === 'shipment' && (
                       <div>
-                  {summary?.feeProtector?.backendShipmentItems?.data?.length > 0 ? (
+                  {shipmentItems.length > 0 ? (
                     <>
                       <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
-                          {summary.feeProtector.backendShipmentItems.count || summary.feeProtector.backendShipmentItems.data.length} shipment discrepancies — all-time. All amounts are estimates until Amazon confirms.
+                          {isRefunzo
+                            ? `${shipmentCount} shipment discrepancies — ${windowLabel}. All amounts are estimates until Amazon confirms.${listedNote(shipmentItems.length, shipmentCount)}`
+                            : `${summary.feeProtector.backendShipmentItems.count || summary.feeProtector.backendShipmentItems.data.length} shipment discrepancies — all-time. All amounts are estimates until Amazon confirms.`}
                         </span>
-                        <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(summary.feeProtector.backendShipmentItems.totalExpectedAmount)}</span>
+                        <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(shipmentTotal)}</span>
                     </div>
                     <div className="w-full overflow-x-auto">
                       <table className="bb-table w-full table-fixed" style={{ tableLayout: 'fixed' }}>
@@ -713,7 +837,7 @@ const ReimbursementDashboard = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {summary.feeProtector.backendShipmentItems.data.map((item, index) => (
+                          {shipmentItems.map((item, index) => (
                             <tr key={index} className="transition-colors">
                               <td className="text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
                               <td className="text-[0.8125rem] font-mono break-words align-top" style={{ color: COLORS.textPrimary }}>{item.shipmentId || 'N/A'}</td>
@@ -759,7 +883,7 @@ const ReimbursementDashboard = () => {
                     <>
                     <div className="flex items-center justify-between gap-4 flex-wrap" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
-                          {filteredLostInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredLostInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.{listedNote(filteredLostInventoryData.length, lostCount)}
                           {filteredLostInventoryData.filter(item => item.isUnderpaid).length > 0 && (
                             <span className="ml-2 font-medium" style={{ color: COLORS.watch }}>
                               · {filteredLostInventoryData.filter(item => item.isUnderpaid).length} underpaid
@@ -859,7 +983,7 @@ const ReimbursementDashboard = () => {
                     <>
                       <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
-                          {filteredDamagedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredDamagedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.{listedNote(filteredDamagedInventoryData.length, damagedCount)}
                         </span>
                         <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(damagedInventoryTotal)}</span>
                     </div>
@@ -922,7 +1046,7 @@ const ReimbursementDashboard = () => {
                     <>
                       <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
                         <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
-                          {filteredDisposedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.
+                          {filteredDisposedInventoryData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.{listedNote(filteredDisposedInventoryData.length, disposedCount)}
                         </span>
                         <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(disposedInventoryTotal)}</span>
             </div>
@@ -973,6 +1097,129 @@ const ReimbursementDashboard = () => {
                   ) : (
                     <div className="text-center py-10 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
                       No disposed inventory data found
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Missing Inventory Tab (Refunzo mode) */}
+              {activeTab === 'missing' && (
+                <div>
+                  {filteredMissingData.length > 0 ? (
+                    <>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
+                        <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
+                          {filteredMissingData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.{listedNote(filteredMissingData.length, missingCount)}
+                        </span>
+                        <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(missingInventoryTotal)}</span>
+                      </div>
+                      <div className="w-full overflow-x-auto">
+                        <table className="bb-table w-full table-fixed" style={{ tableLayout: 'fixed' }}>
+                          <colgroup>
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '11%' }} />
+                            <col style={{ width: '11%' }} />
+                            <col style={{ width: '11%' }} />
+                            <col style={{ width: '11%' }} />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th className="text-left">Date</th>
+                              <th className="text-left">ASIN</th>
+                              <th className="text-left">SKU</th>
+                              <th className="text-left">FNSKU</th>
+                              <th className="text-left">Missing Units</th>
+                              <th className="text-left">Sales Price</th>
+                              <th className="text-left">Fees</th>
+                              <th className="text-left">Reimbursement/Unit</th>
+                              <th className="text-left">Expected Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredMissingData.map((item, index) => (
+                              <tr key={item.id || index} className="transition-colors">
+                                <td className="text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
+                                <td className="text-[0.8125rem] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
+                                <td className="text-[0.8125rem] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
+                                <td className="text-[0.8125rem] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.fnsku || 'N/A'}</td>
+                                <td className="text-[0.8125rem] font-semibold align-top" style={{ color: '#F2686C' }}>{item.missingUnits || 0}</td>
+                                <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.salesPrice || 0)}</td>
+                                <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.fees || 0)}</td>
+                                <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.reimbursementPerUnit || 0)}</td>
+                                <td className="text-[0.8125rem] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-10 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
+                      No missing inventory found
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Underpaid Reimbursements Tab (Refunzo mode) */}
+              {activeTab === 'underpaid' && (
+                <div>
+                  {filteredUnderpaidData.length > 0 ? (
+                    <>
+                      <div className="flex items-baseline justify-between gap-4" style={{ padding: '11.7px 16.2px', borderBottom: `1px solid ${COLORS.border}` }}>
+                        <span className="text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
+                          {filteredUnderpaidData.length} items — {windowLabel}, ordered by value. All amounts are estimates until Amazon confirms.{listedNote(filteredUnderpaidData.length, underpaidCount)}
+                        </span>
+                        <span className="text-[0.9375rem] font-bold flex-shrink-0" style={{ color: COLORS.good, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(underpaidTotal)}</span>
+                      </div>
+                      <div className="w-full overflow-x-auto">
+                        <table className="bb-table w-full table-fixed" style={{ tableLayout: 'fixed' }}>
+                          <colgroup>
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '16%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '14%' }} />
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '12%' }} />
+                            <col style={{ width: '14%' }} />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th className="text-left">Date</th>
+                              <th className="text-left">Reimbursement ID</th>
+                              <th className="text-left">ASIN</th>
+                              <th className="text-left">SKU</th>
+                              <th className="text-left">Units</th>
+                              <th className="text-left">Paid / Unit</th>
+                              <th className="text-left">Should Be / Unit</th>
+                              <th className="text-left">Expected Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredUnderpaidData.map((item, index) => (
+                              <tr key={item.id || index} className="transition-colors">
+                                <td className="text-sm font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatDate(item.date)}</td>
+                                <td className="text-[0.8125rem] font-mono break-words align-top" style={{ color: COLORS.textPrimary }}>{item.reimbursementId || 'N/A'}</td>
+                                <td className="text-[0.8125rem] font-mono break-words align-top" style={{ color: COLORS.textSecondary }}>{item.asin || 'N/A'}</td>
+                                <td className="text-[0.8125rem] break-words align-top" style={{ color: COLORS.textSecondary }}>{item.sku || 'N/A'}</td>
+                                <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{item.reimbursedUnits || 0}</td>
+                                <td className="text-[0.8125rem] align-top" style={{ color: COLORS.textSecondary }}>{formatCurrency(item.amountPerUnitReimbursed || 0)}</td>
+                                <td className="text-[0.8125rem] font-semibold align-top" style={{ color: COLORS.textPrimary }}>{formatCurrency(item.amountPerUnitActual || 0)}</td>
+                                <td className="text-[0.8125rem] font-semibold align-top" style={{ color: COLORS.good }}>{formatCurrency(item.expectedAmount || 0)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-10 text-[0.8125rem]" style={{ color: COLORS.textSecondary }}>
+                      No underpaid reimbursements found
                     </div>
                   )}
                 </div>
