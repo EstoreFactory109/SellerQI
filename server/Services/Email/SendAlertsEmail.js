@@ -12,6 +12,7 @@ const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const User = require('../../models/user-auth/userModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 
 const ALERTS_EMAIL_TEMPLATE_PATH = path.join(__dirname, '..', '..', 'Emails', 'AlertsEmailTemplate.html');
 const DEFAULT_ALERTS_URL =
@@ -40,11 +41,11 @@ function safeReplace(template, placeholder, value) {
  */
 function buildProductListHtml(products, emptyMessage = 'No alerts of this type.') {
   if (!Array.isArray(products) || products.length === 0) {
-    return `<p style="margin: 0; font-size: 14px; color: #64748b;">${emptyMessage}</p>`;
+    return `<p style="margin: 0; font-size: 14px; color: #6B7280;">${emptyMessage}</p>`;
   }
   const rows = products.map((p) => {
     const asin = escapeHtml(p.asin || '—');
-    const sku = p.sku ? ` <span style="color: #64748b;">SKU: ${escapeHtml(String(p.sku))}</span>` : '';
+    const sku = p.sku ? ` <span style="color: #6B7280;">SKU: ${escapeHtml(String(p.sku))}</span>` : '';
     const extra = [];
     if (p.changeTypes && p.changeTypes.length) {
       extra.push(`Changes: ${escapeHtml(p.changeTypes.join(', '))}`);
@@ -52,8 +53,8 @@ function buildProductListHtml(products, emptyMessage = 'No alerts of this type.'
     if (p.rating != null) extra.push(`Rating: ${p.rating}`);
     if (p.reviewCount != null) extra.push(`Reviews: ${p.reviewCount}`);
     if (p.message) extra.push(escapeHtml(p.message));
-    const extraLine = extra.length ? `<br><span style="font-size: 13px; color: #64748b;">${extra.join(' · ')}</span>` : '';
-    return `<tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px;">ASIN: <strong>${asin}</strong>${sku}${extraLine}</td></tr>`;
+    const extraLine = extra.length ? `<br><span style="font-size: 13px; color: #6B7280;">${extra.join(' · ')}</span>` : '';
+    return `<tr><td style="padding: 8px 0; border-bottom: 1px solid #E5E7EB; font-size: 14px;">ASIN: <strong>${asin}</strong>${sku}${extraLine}</td></tr>`;
   }).join('');
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top: 8px;"><tbody>${rows}</tbody></table>`;
 }
@@ -148,15 +149,15 @@ function buildSummaryRowsHtml(payload) {
   const rowHtml = rows
     .map((r, i) => {
       const isEven = i % 2 === 0;
-      const bg = isEven ? '#ffffff' : '#f8fafc';
+      const bg = isEven ? '#ffffff' : '#F9FAFB';
       const countBadge = r.count != null
-        ? `<span style="display: inline-block; background-color: #eff6ff; color: #2563eb; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; min-width: 48px; text-align: center;">${escapeHtml(String(r.count))}</span>`
-        : `<span style="font-size: 13px; color: #64748b; font-weight: 500;">${escapeHtml(r.suffix)}</span>`;
-      const labelCell = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td style="width: 4px; background-color: #3b82f6; border-radius: 2px; padding: 0; vertical-align: middle;"></td><td style="padding-left: 14px; vertical-align: middle; font-size: 14px; color: #334155;">${escapeHtml(r.label)}</td></tr></table>`;
-      return `<tr><td style="padding: 14px 16px; border-bottom: 1px solid #e2e8f0; background-color: ${bg}; width: 70%;">${labelCell}</td><td align="right" style="padding: 14px 16px; border-bottom: 1px solid #e2e8f0; background-color: ${bg}; vertical-align: middle;">${countBadge}</td></tr>`;
+        ? `<span style="display: inline-block; background-color: #FDECEA; color: #B3261E; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; min-width: 48px; text-align: center;">${escapeHtml(String(r.count))}</span>`
+        : `<span style="font-size: 13px; color: #6B7280; font-weight: 500;">${escapeHtml(r.suffix)}</span>`;
+      const labelCell = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td style="width: 4px; background-color: #CF2A21; border-radius: 2px; padding: 0; vertical-align: middle;"></td><td style="padding-left: 14px; vertical-align: middle; font-size: 14px; color: #4B5563;">${escapeHtml(r.label)}</td></tr></table>`;
+      return `<tr><td style="padding: 14px 16px; border-bottom: 1px solid #E5E7EB; background-color: ${bg}; width: 70%;">${labelCell}</td><td align="right" style="padding: 14px 16px; border-bottom: 1px solid #E5E7EB; background-color: ${bg}; vertical-align: middle;">${countBadge}</td></tr>`;
     })
     .join('');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);"><thead><tr><td style="padding: 14px 16px; background-color: #f1f5f9; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0;">Alert summary</td><td align="right" style="padding: 14px 16px; background-color: #f1f5f9; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0;">Count</td></tr></thead><tbody>${rowHtml}</tbody></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);"><thead><tr><td style="padding: 14px 16px; background-color: #F5F5F5; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #E5E7EB;">Alert summary</td><td align="right" style="padding: 14px 16px; background-color: #F5F5F5; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #E5E7EB;">Count</td></tr></thead><tbody>${rowHtml}</tbody></table>`;
 }
 
 /**
@@ -186,10 +187,6 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
   }
 
   const summaryOnly = options.summaryOnly === true;
-  const adminEmail = process.env.ADMIN_EMAIL_ID
-    ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-    : 'support@sellerqi.com';
-  const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
   const productContent = alertsPayload?.productContentChange ?? { count: 0, products: [] };
   const negativeReviews = alertsPayload?.negativeReviews ?? { count: 0, products: [] };
@@ -243,7 +240,7 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
             const rev = d.revenueDropPct != null ? `${Number(d.revenueDropPct).toFixed(1)}% revenue drop` : '';
             const units = d.unitsOrderedDropPct != null ? `${Number(d.unitsOrderedDropPct).toFixed(1)}% units drop` : '';
             const parts = [rev, units].filter(Boolean).join(', ');
-            return `<tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px;">${escapeHtml(d.date)} (vs ${escapeHtml(d.previousDate)}): ${escapeHtml(parts || 'Drop detected')}</td></tr>`;
+            return `<tr><td style="padding: 8px 0; border-bottom: 1px solid #E5E7EB; font-size: 14px;">${escapeHtml(d.date)} (vs ${escapeHtml(d.previousDate)}): ${escapeHtml(parts || 'Drop detected')}</td></tr>`;
           }).join('');
           return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top: 8px;"><tbody>${rows}</tbody></table>`;
         })()
@@ -252,32 +249,32 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
   let productContentSectionHtml =
     productContentList === ''
       ? ''
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef3c7; border-radius: 8px; padding: 20px; border-left: 4px solid #f59e0b;"><h2 style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 12px 0;">📝 Product content changes</h2><p style="font-size: 14px; color: #b45309; margin: 0 0 12px 0;">Listing content (title, description, or bullet points) has changed for the following products.</p>${productContentList}</td></tr></table>`;
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef3c7; border-radius: 8px; padding: 20px; border-left: 4px solid #f59e0b;"><h2 style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 12px 0;">Product content changes</h2><p style="font-size: 14px; color: #b45309; margin: 0 0 12px 0;">Listing content (title, description, or bullet points) has changed for the following products.</p>${productContentList}</td></tr></table>`;
   let negativeReviewsSectionHtml =
     negativeReviewsList === ''
       ? ''
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fee2e2; border-radius: 8px; padding: 20px; border-left: 4px solid #dc2626;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">⭐ Negative reviews (rating &lt; 4)</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">These products have star ratings below 4 and may need attention.</p>${negativeReviewsList}</td></tr></table>`;
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fee2e2; border-radius: 8px; padding: 20px; border-left: 4px solid #dc2626;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">Negative reviews (rating &lt; 4)</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">These products have star ratings below 4 and may need attention.</p>${negativeReviewsList}</td></tr></table>`;
   let buyBoxMissingSectionHtml =
     buyBoxMissingList === ''
       ? ''
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #dbeafe; border-radius: 8px; padding: 20px; border-left: 4px solid #3b82f6;"><h2 style="font-size: 16px; font-weight: 600; color: #1e40af; margin: 0 0 12px 0;">🛒 Buy box missing</h2><p style="font-size: 14px; color: #1d4ed8; margin: 0 0 12px 0;">These products currently have 0% buy box share.</p>${buyBoxMissingList}</td></tr></table>`;
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #FBD9D6; border-radius: 8px; padding: 20px; border-left: 4px solid #CF2A21;"><h2 style="font-size: 16px; font-weight: 600; color: #B3261E; margin: 0 0 12px 0;">Buy box missing</h2><p style="font-size: 14px; color: #B3261E; margin: 0 0 12px 0;">These products currently have 0% buy box share.</p>${buyBoxMissingList}</td></tr></table>`;
   let aplusMissingSectionHtml =
     aplusMissingList === ''
       ? ''
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #ecfdf5; border-radius: 8px; padding: 20px; border-left: 4px solid #10b981;"><h2 style="font-size: 16px; font-weight: 600; color: #047857; margin: 0 0 12px 0;">📄 A+ content missing</h2><p style="font-size: 14px; color: #059669; margin: 0 0 12px 0;">These products do not have A+ content (Enhanced Brand Content) present or approved.</p>${aplusMissingList}</td></tr></table>`;
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #ecfdf5; border-radius: 8px; padding: 20px; border-left: 4px solid #10b981;"><h2 style="font-size: 16px; font-weight: 600; color: #047857; margin: 0 0 12px 0;">A+ content missing</h2><p style="font-size: 14px; color: #059669; margin: 0 0 12px 0;">These products do not have A+ content (Enhanced Brand Content) present or approved.</p>${aplusMissingList}</td></tr></table>`;
 
   let salesDropSectionHtml =
     salesDropList === ''
       ? ''
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef2f2; border-radius: 8px; padding: 20px; border-left: 4px solid #ef4444;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">📉 Sales drop detected</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">Day-over-day sales velocity dropped significantly on the following date(s).</p>${salesDropList}</td></tr></table>`;
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef2f2; border-radius: 8px; padding: 20px; border-left: 4px solid #ef4444;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">Sales drop detected</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">Day-over-day sales velocity dropped significantly on the following date(s).</p>${salesDropList}</td></tr></table>`;
 
   // Inventory alerts: low inventory, stranded inventory, inbound shipment (same product list format: asin, sku?, message)
   const lowInventoryList = (lowInventory.products?.length ?? 0) > 0 ? buildProductListHtml(lowInventory.products, 'No low inventory alerts.') : '';
   const strandedInventoryList = (strandedInventory.products?.length ?? 0) > 0 ? buildProductListHtml(strandedInventory.products, 'No stranded inventory alerts.') : '';
   const inboundShipmentList = (inboundShipment.products?.length ?? 0) > 0 ? buildProductListHtml(inboundShipment.products, 'No inbound shipment alerts.') : '';
-  let lowInventorySectionHtml = lowInventoryList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef3c7; border-radius: 8px; padding: 20px; border-left: 4px solid #f59e0b;"><h2 style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 12px 0;">📦 Low inventory / out of stock</h2><p style="font-size: 14px; color: #b45309; margin: 0 0 12px 0;">These products have low or no inventory. Replenish to avoid lost sales.</p>${lowInventoryList}</td></tr></table>`;
-  let strandedInventorySectionHtml = strandedInventoryList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef2f2; border-radius: 8px; padding: 20px; border-left: 4px solid #ef4444;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">🔒 Stranded inventory</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">These products have stranded inventory and may need attention.</p>${strandedInventoryList}</td></tr></table>`;
-  let inboundShipmentSectionHtml = inboundShipmentList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #f3e8ff; border-radius: 8px; padding: 20px; border-left: 4px solid #a855f7;"><h2 style="font-size: 16px; font-weight: 600; color: #6b21a8; margin: 0 0 12px 0;">🚚 Inbound shipment issues</h2><p style="font-size: 14px; color: #7c3aed; margin: 0 0 12px 0;">Inbound non-compliance or shipment issues detected for these products.</p>${inboundShipmentList}</td></tr></table>`;
+  let lowInventorySectionHtml = lowInventoryList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef3c7; border-radius: 8px; padding: 20px; border-left: 4px solid #f59e0b;"><h2 style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 12px 0;">Low inventory / out of stock</h2><p style="font-size: 14px; color: #b45309; margin: 0 0 12px 0;">These products have low or no inventory. Replenish to avoid lost sales.</p>${lowInventoryList}</td></tr></table>`;
+  let strandedInventorySectionHtml = strandedInventoryList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #fef2f2; border-radius: 8px; padding: 20px; border-left: 4px solid #ef4444;"><h2 style="font-size: 16px; font-weight: 600; color: #991b1b; margin: 0 0 12px 0;">Stranded inventory</h2><p style="font-size: 14px; color: #b91c1c; margin: 0 0 12px 0;">These products have stranded inventory and may need attention.</p>${strandedInventoryList}</td></tr></table>`;
+  let inboundShipmentSectionHtml = inboundShipmentList === '' ? '' : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 24px;"><tr><td style="background-color: #FDECEA; border-radius: 8px; padding: 20px; border-left: 4px solid #CF2A21;"><h2 style="font-size: 16px; font-weight: 600; color: #B3261E; margin: 0 0 12px 0;">Inbound shipment issues</h2><p style="font-size: 14px; color: #B3261E; margin: 0 0 12px 0;">Inbound non-compliance or shipment issues detected for these products.</p>${inboundShipmentList}</td></tr></table>`;
 
   if (summaryOnly) {
     productContentSectionHtml = '';
@@ -306,7 +303,7 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
   template = safeReplace(template, '{{summaryRowsSection}}', summaryRowsSectionHtml);
   template = safeReplace(template, '{{alertsDashboardUrl}}', alertsDashboardUrl);
 
-  const subject = `SellerQI Alerts – ${summaryText}`;
+  const subject = `eStore Factory Alerts – ${summaryText}`;
   const emailLog = new EmailLogs({
     emailType: 'ALERTS',
     receiverEmail: email,
@@ -336,15 +333,15 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
       },
     });
 
-    const text = `Hi ${firstName},\n\n${summaryText}\n\nView all alerts: ${alertsDashboardUrl}\n\n— SellerQI Team`;
+    const text = `Hi ${firstName},\n\n${summaryText}\n\nView all alerts: ${alertsDashboardUrl}\n\n— The eStore Factory team`;
 
-    const info = await transporter.sendMail({
-      from: senderEmail,
+    const info = await transporter.sendMail(withEsfBrand({
+      from: esfFrom(),
       to: email,
       subject,
       text,
       html: template,
-    });
+    }));
 
     await emailLog.markAsSent();
     logger.info(`[SendAlertsEmail] Alerts email sent to ${email}. Message ID: ${info.messageId}`);

@@ -1,6 +1,7 @@
 const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -13,7 +14,7 @@ const sendEmail = async (email, firstName, message, subject, topic, userId = nul
     // Parse multiple emails from environment variable (comma-separated)
     const adminEmails = process.env.ADMIN_EMAIL_ID 
         ? process.env.ADMIN_EMAIL_ID.split(',').map(email => email.trim()).filter(email => email)
-        : ['support@sellerqi.com']; // fallback
+        : ['support@estorefactory.com']; // fallback
 
     // Use first email as primary receiver for logging (schema requires single email)
     const primaryReceiverEmail = adminEmails[0];
@@ -70,17 +71,14 @@ const sendEmail = async (email, firstName, message, subject, topic, userId = nul
             A new support ticket has been created.
 
             Best regards,  
-            SellerQi Team
+            The eStore Factory team
             
             `;
         const body = template;
 
-        // Use first email as sender
-        const senderEmail = adminEmails[0];
-
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail, // Sender address
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(), // Sender address
             to: adminEmails, // Array of recipients
             replyTo: email, // Reply-To set to user's email so replies go directly to them
             subject: subject, // Subject line
@@ -91,7 +89,7 @@ const sendEmail = async (email, firstName, message, subject, topic, userId = nul
                 'X-Support-Ticket-User': email, // Custom header for tracking
                 'X-Support-Ticket-Name': firstName || 'Unknown' // Custom header for user name
             }
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

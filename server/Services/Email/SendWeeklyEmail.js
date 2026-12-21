@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -12,14 +13,6 @@ let supportMessageEmailTemplate= fs.readFileSync(path.join(__dirname, '..', '..'
 
 const sendWeeklyEmailToUser = async (firstName,Email,marketPlace,brandName,healthScore,rankingErrors,conversionErrors,accountErrors,profitabilityErrors,sponsoredAdsErrors,inventoryErrors,totalIssues,totalActiveProducts, userId = null) => {
     Email = await resolveRecipientEmail(Email, userId);
-
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
-    const adminEmail = process.env.ADMIN_EMAIL_ID 
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com'; // fallback
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
     // Create email log entry
     const emailLog = new EmailLogs({
@@ -99,19 +92,19 @@ const sendWeeklyEmailToUser = async (firstName,Email,marketPlace,brandName,healt
             This is your weekly report for ${brandName}.
 
             Best regards,  
-            SellerQi Team
+            The eStore Factory team
             
             `;
         const body = template;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: senderEmail, // Sender address (single email)
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: Email, // List of receivers
             subject: "Weekly Report for "+brandName, // Subject line
             text: text, // Plain text body
             html: body, // HTML body
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

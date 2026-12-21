@@ -1,6 +1,7 @@
 const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
+const { esfFrom, withEsfBrand } = require('./esfBrand.js');
 const Seller = require('../../models/user-auth/sellerCentralModel.js');
 const fs = require('fs');
 const path = require('path');
@@ -29,7 +30,7 @@ const REASON_LABELS = {
 const sendCancellationFeedbackEmail = async (user, { reason, feedback, wantsProductUpdates }) => {
     const adminEmails = process.env.ADMIN_EMAIL_ID
         ? process.env.ADMIN_EMAIL_ID.split(',').map(email => email.trim()).filter(Boolean)
-        : ['support@sellerqi.com'];
+        : ['support@estorefactory.com'];
     const primaryReceiverEmail = adminEmails[0];
 
     const userName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unknown';
@@ -99,13 +100,13 @@ const sendCancellationFeedbackEmail = async (user, { reason, feedback, wantsProd
 
         const text = `Subscription cancelled by ${userName} (${user.email}).\nReason: ${reasonLabel}\nFeedback: ${feedbackText}`;
 
-        const info = await transporter.sendMail({
-            from: adminEmails[0],
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(),
             to: adminEmails,
             subject: `Subscription cancelled - ${userName}`,
             text,
             html,
-        });
+        }));
 
         await emailLog.markAsSent();
         logger.info(`Cancellation feedback email sent. Message ID: ${info.messageId}`);

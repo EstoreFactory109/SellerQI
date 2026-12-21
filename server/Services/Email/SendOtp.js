@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
+const { esfFrom, esfFromEmail, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -44,23 +45,27 @@ transporter.verify((err) => {
 });
 
 const sendEmail = async (email, firstName, otp, userId = null, options = {}) => {
+    const { user, ...recipientOptions } = options;
+    // eStore Factory sends the sign-up / sign-in codes of the accounts it signs in
+    // (`user`, see esfSignsInUser), so those are not sent here: the caller sees a truthy
+    // result and its response still succeeds. Agency owners and the other accounts that
+    // sign up on the dashboard still get their code. A code that verifies an address
+    // added in account settings is not sign-in: it pins delivery to that one address
+    // (fanOut: false) and is always sent.
+    if (recipientOptions.fanOut !== false && esfSignsInUser(user)) {
+        logger.info(`OTP email to ${email} skipped: handled by eStore Factory`);
+        return SIGN_IN_MAIL_SKIPPED;
+    }
+
     const originalEmail = email;
     // `options` lets callers pin the code to one address — adding a new email
     // must send its code only there, not to every address on the account.
-    email = await resolveRecipientEmail(email, userId, options);
+    email = await resolveRecipientEmail(email, userId, recipientOptions);
 
     // Log if email was changed by resolver
     if (originalEmail !== email) {
         logger.info(`Email resolved: ${originalEmail} -> ${email}`);
     }
-
-    // Get first email from ADMIN_EMAIL_ID (handle comma-separated values)
-    const adminEmail = process.env.ADMIN_EMAIL_ID
-        ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com';
-
-    // Use SELF_MAIL_ID or first admin email as sender
-    const senderEmail = process.env.SELF_MAIL_ID || adminEmail;
 
     // Create email log entry
     const emailLog = new EmailLogs({
@@ -89,17 +94,17 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
         }
 
         const subject = "Your One-Time Password (OTP) for Verification";
-        const text = `Hi ${firstName || 'User'},\n\nThanks for signing up with SellerQI. Your one-time verification code is: ${otp}\n\nThis code is valid for 10 minutes. Please do not share it with anyone. Our team will never ask you for your verification code.\n\nIf you did not request this code, please ignore this email.\n\nWelcome aboard,\nThe SellerQI Team\n\nNeed help? Contact us at support@sellerqi.com`;
+        const text = `Hi ${firstName || 'User'},\n\nThanks for signing up with eStore Factory. Your one-time verification code is: ${otp}\n\nThis code is valid for 10 minutes. Please do not share it with anyone. Our team will never ask you for your verification code.\n\nIf you did not request this code, please ignore this email.\n\nWelcome aboard,\nThe eStore Factory team\n\nNeed help? Contact us at support@estorefactory.com`;
 
         // Send mail with defined transport object
-        const info = await transporter.sendMail({
-            from: `SellerQI <${senderEmail}>`,    // Display name + email
-            replyTo: 'support@sellerqi.com',       // Reply-to header
+        const info = await transporter.sendMail(withEsfBrand({
+            from: esfFrom(), // "eStore Factory <support@estorefactory.com>", like the portal's own codes
+            replyTo: esfFromEmail(), // Reply-to header
             to: email,
             subject: subject,
             text: text,
             html: template,
-        });
+        }));
 
         // Mark email as sent
         await emailLog.markAsSent();

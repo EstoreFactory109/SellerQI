@@ -61,19 +61,19 @@ const cleanDeniedPages = async (ownerId, keys) => {
 };
 
 /** Who is doing the inviting, for the email. */
-const inviterNameFor = async (req) => (await accountNameFor(req.userId)) || 'A SellerQI user';
+const inviterNameFor = async (req) => (await accountNameFor(req.userId)) || 'An eStore Factory user';
 
 const sendInviteEmail = async (req, member, token) => {
     const accountName = await inviterNameFor(req);
     return sendAuthLinkEmail({
         email: member.email,
-        subject: `You have been invited to manage ${accountName} on SellerQI`,
+        subject: `You have been invited to manage ${accountName} on eStore Factory`,
         title: 'You have been invited',
-        subtitle: `Help manage ${accountName} on SellerQI`,
-        intro: `You have been added as a member of the ${accountName} account on SellerQI. Accept the invitation to open the account — there is nothing to fill in.`,
+        subtitle: `Help manage ${accountName} on eStore Factory`,
+        intro: `You have been added as a member of the ${accountName} account on eStore Factory. Accept the invitation to open the account — there is nothing to fill in.`,
         buttonLabel: 'Accept invitation',
         link: appLink('/member-invite', token),
-        note: `This invitation expires in ${INVITE_TTL_DAYS} days. Next time, choose "Log in as a member" on the SellerQI sign-in page and we will email you a sign-in link. If you were not expecting this, you can safely ignore this email.`,
+        note: `This invitation expires in ${INVITE_TTL_DAYS} days. Next time, choose "Log in as a member" on the eStore Factory sign-in page and we will email you a sign-in link. If you were not expecting this, you can safely ignore this email.`,
         logLabel: `Member invitation to ${accountName}`,
     });
 };
@@ -294,12 +294,12 @@ const requestMemberLoginLink = asyncHandler(async (req, res) => {
         return res.status(200).json(new ApiResponse(200, '', LINK_SENT_MESSAGE));
     }
 
-    const accountName = (await accountNameFor(member.owner)) || 'your SellerQI account';
+    const accountName = (await accountNameFor(member.owner)) || 'your eStore Factory account';
     const token = await LoginLink.issue('member', email);
     const sent = await sendAuthLinkEmail({
         email,
-        subject: `Your sign-in link for ${accountName} on SellerQI`,
-        title: 'Sign in to SellerQI',
+        subject: `Your sign-in link for ${accountName} on eStore Factory`,
+        title: 'Sign in to eStore Factory',
         subtitle: `Member of ${accountName}`,
         intro: 'Use the button below to sign in. The link works once and expires in 15 minutes.',
         buttonLabel: 'Sign in',

@@ -9,7 +9,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f6f9;
+            background-color: #F5F5F5;
             line-height: 1.6;
         }
 
@@ -23,22 +23,25 @@
         }
 
         .header {
-            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
-            color: #ffffff;
-            padding: 32px 24px;
+            background-color: #ffffff;
+            color: #1F2937;
+            padding: 28px 24px 24px 24px;
             text-align: center;
+            border-top: 4px solid #B3261E;
+            border-bottom: 1px solid #E5E7EB;
         }
 
         .header h1 {
             margin: 0;
-            font-size: 26px;
-            font-weight: 400;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1F2937;
         }
 
         .header .subtitle {
             margin: 8px 0 0 0;
             font-size: 15px;
-            opacity: 0.9;
+            color: #6B7280;
         }
 
         .content {
@@ -86,7 +89,7 @@
         .detail-value {
             font-size: 15px;
             font-weight: 600;
-            color: #111827;
+            color: #1F2937;
             margin: 0;
             word-break: break-all;
         }
@@ -98,7 +101,7 @@
 
         .cta-button {
             display: inline-block;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background-color: #B3261E;
             color: #ffffff !important;
             text-decoration: none;
             padding: 14px 36px;
@@ -115,14 +118,14 @@
         }
 
         .fallback a {
-            color: #2563eb;
+            color: #B3261E;
         }
 
         .note {
             font-size: 13px;
             color: #6b7280;
-            background-color: #f3f4f6;
-            border-left: 3px solid #2563eb;
+            background-color: #FDECEA;
+            border-left: 3px solid #B3261E;
             padding: 12px 14px;
             border-radius: 4px;
             margin: 0;
@@ -138,7 +141,7 @@
         }
 
         .footer a {
-            color: #2563eb;
+            color: #B3261E;
             text-decoration: none;
         }
     </style>
@@ -146,6 +149,7 @@
 <body>
     <div class="email-container">
         <div class="header">
+            <img src="cid:esf-logo@estorefactory" width="200" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:200px;max-width:100%;margin:0 auto 20px auto;">
             <h1>{{title}}</h1>
             <p class="subtitle">{{subtitle}}</p>
         </div>
@@ -159,16 +163,16 @@
             </div>
 
             <p class="fallback">
-                If the button does not work, copy and paste this link into your browser:<br>
-                <a href="{{link}}">{{link}}</a>
+                If the button does not work, <a href="{{link}}">open this link</a> instead.
             </p>
 
             <p class="note">{{note}}</p>
         </div>
 
         <div class="footer">
-            <p style="margin:0 0 6px 0;">Sent by {{appName}}</p>
-            <p style="margin:0;">Need help? Contact us at <a href="mailto:support@sellerqi.com">support@sellerqi.com</a></p>
+            <p style="margin:0 0 6px 0;">Sent by eStore Factory</p>
+            <p style="margin:0;">Need help? Contact us at <a href="mailto:support@estorefactory.com">support@estorefactory.com</a></p>
+            <p style="margin:6px 0 0 0;">&copy; {{esfYear}} eStore Factory</p>
         </div>
     </div>
 </body>
