@@ -677,8 +677,66 @@ function detectRefundNotReturned({ refundCheck, stock = null, products = [], pro
     return { tasks, covered: true };
 }
 
+/**
+ * Reimbursements Refunzo found (ESF_REFUNZO_TASKS): one task per kind (shipments, lost, damaged, disposed, missing,
+ * underpaid) with its money over the last 12 months and its biggest claims; the seller recovers them through Refunzo.
+ * They replace SellerQI's own lost/damaged, inbound shortage and refund-not-returned tasks: SellerQI never claims
+ * more than Refunzo found.
+ *
+ * covered: true when Refunzo answered (including "no account" and "reconnect", which have nothing to claim), so the
+ * tasks it no longer finds and SellerQI's old reimbursement tasks are resolved; false while Refunzo is still loading
+ * or could not be asked, so nothing is resolved on a missing answer.
+ */
+function detectRefunzoReimbursements({ refunzo }) {
+    if (!refunzo || refunzo.status === 'unavailable' || refunzo.status === 'loading') return { tasks: [], covered: false };
+    const tasks = [];
+    // Amazon stopped giving Refunzo access: nothing can be found until the seller reconnects, so that is the task.
+    if (refunzo.status === 'reconnect') {
+        tasks.push({
+            asin: 'REFUNZO:reconnect',
+            productName: 'Reimbursements',
+            errorCategory: 'inventory',
+            errorType: 'refunzo_reconnect',
+            error: 'Reimbursement | Reconnect Amazon: Amazon stopped giving us access, so Refunzo cannot look for money Amazon may owe you.',
+            solution: 'Reconnect your Amazon account so Refunzo can keep finding your reimbursements.',
+            amount: 0,
+            amountIsEstimated: false,
+            renderData: { usesRefunzo: Boolean(refunzo.usesRefunzo) },
+            status: PENDING
+        });
+    }
+    for (const k of refunzo.kinds || []) {
+        if (!(k.amount > 0)) continue;
+        const n = Number(k.count) || 0;
+        const claims = `${n.toLocaleString('en-US')} ${n === 1 ? 'claim' : 'claims'}`;
+        const biggest = (k.top || []).map((c) => `${c.title} (${c.detail})`).join('; ');
+        tasks.push({
+            asin: `REFUNZO:${k.key}`,
+            productName: k.label,
+            errorCategory: 'inventory',
+            errorType: 'refunzo_reimbursement',
+            error: `Reimbursement | ${k.label}: Refunzo found ${claims} Amazon may owe you for in the last 12 months.${biggest ? ` Biggest: ${biggest}.` : ''}`,
+            solution: refunzo.usesRefunzo
+                ? 'Open Refunzo to see every claim. Refunzo prepares and files them for you.'
+                : 'Refunzo prepares and tracks the claims for you. No monthly fee: you pay only a commission on money recovered.',
+            amount: money2(k.amount),
+            amountIsEstimated: true,
+            renderData: {
+                kind: k.key,
+                claims: n,
+                top: (k.top || []).map((c) => ({ title: c.title, detail: c.detail, amount: c.amount })),
+                window: refunzo.window || null,
+                usesRefunzo: Boolean(refunzo.usesRefunzo)
+            },
+            status: PENDING
+        });
+    }
+    return { tasks, covered: true };
+}
+
 module.exports = {
     catalogueByAsin,
+    detectRefunzoReimbursements,
     detectRefundNotReturned,
     detectLostDamagedUnreimbursed,
     detectInboundShortage,

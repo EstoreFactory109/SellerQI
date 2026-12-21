@@ -113,6 +113,8 @@ const ALL_TASK_TYPES = [
     ['inventory', 'storage_utilization_risk'],
     ['inventory', 'inbound_shortage'],
     ['inventory', 'refund_not_returned'],
+    ['inventory', 'refunzo_reimbursement'],
+    ['inventory', 'refunzo_reconnect'],
     ['conversion', 'high_traffic_low_conversion'],
     ['conversion', 'low_traffic_high_conversion'],
     ['ranking', 'backend_keywords_title_overlap'],

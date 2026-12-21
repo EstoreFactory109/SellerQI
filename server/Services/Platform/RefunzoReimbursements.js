@@ -41,6 +41,8 @@ const CATEGORIES = [
 const KINDS = CATEGORIES.map((c) => c.kind);
 
 const enabled = () => String(process.env.ESF_REFUNZO_REIMBURSEMENTS || '').trim().toLowerCase() === 'true';
+/** Reimbursement TASKS from Refunzo's findings (release 2). Its own switch, so the page switch can stay on without it. */
+const tasksEnabled = () => String(process.env.ESF_REFUNZO_TASKS || '').trim().toLowerCase() === 'true';
 
 const defaults = {
     internalUrl: () => require('../../config/estorefactory.js').estorefactory().apps?.refunzo?.internalUrl || '',
@@ -222,7 +224,46 @@ function categoryTotals(answer, window) {
     return { ...parts, total, count };
 }
 
+// Reimbursement tasks look at the last 12 months of Refunzo's findings (the "In the last 12 months" line of the page)
+// and name each kind's biggest claims.
+const TASK_WINDOW_DAYS = 365;
+const TASK_TOP = 3;
+const money2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+/**
+ * Pure: one entry per kind with something to claim over the window, in page order:
+ * { key, label, amount, count, top: claimOf(...)[] } (top = the kind's `n` biggest claims, biggest first).
+ */
+function kindsForTasks(answer, window, n = TASK_TOP) {
+    const out = [];
+    for (const c of CATEGORIES) {
+        const k = answer?.kinds?.[c.kind];
+        const t = windowTotals(k, window.startDate, window.endDate);
+        if (!(t.amount > 0)) continue;
+        const top = (k?.items || [])
+            .filter((item) => (Number(item.expectedAmount) || 0) > 0)
+            .map((item) => claimOf(c, item))
+            .sort((a, b) => b.amount - a.amount)
+            .slice(0, n);
+        out.push({ key: c.key, label: c.label, amount: money2(t.amount), count: t.count, top });
+    }
+    return out;
+}
+
+/**
+ * What SellerQI's reimbursement tasks need from Refunzo for one marketplace: { status, window, kinds } (kindsForTasks).
+ * status is statusOf's ('ok', 'not_connected', 'reconnect', 'loading', 'unavailable').
+ */
+async function forTasks(userId, country, deps = {}) {
+    const d = { ...defaults, ...deps };
+    const now = d.now();
+    const window = { startDate: ymd(now.getTime() - TASK_WINDOW_DAYS * DAY_MS), endDate: ymd(now) };
+    const extra = { from: window.startDate, to: window.endDate, itemsFrom: window.startDate, maxItems: TASK_TOP };
+    const { status, answer } = await cachedAsk(userId, country, extra, `tasks:${window.endDate}`, d);
+    return { status, window, kinds: answer && status === 'ok' ? kindsForTasks(answer, window, TASK_TOP) : [] };
+}
+
 module.exports = {
-    enabled, read, topClaims, usesRefunzo, statusOf, windowOf, windowTotals, categoryTotals, biggestClaims, claimOf,
-    CATEGORIES, KINDS, MAX_ITEMS, CACHE_MINUTES,
+    enabled, tasksEnabled, read, topClaims, forTasks, kindsForTasks, usesRefunzo, statusOf, windowOf, windowTotals, categoryTotals,
+    biggestClaims, claimOf, CATEGORIES, KINDS, MAX_ITEMS, CACHE_MINUTES, TASK_WINDOW_DAYS,
 };

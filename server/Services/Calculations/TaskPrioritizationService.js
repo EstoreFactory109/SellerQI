@@ -185,6 +185,8 @@ const EFFORT_MINUTES = {
     'sponsoredAds:budget_limited_profitable': 3, // raise a budget
     'inventory:inbound_shortage': 20,       // open a case with documents
     'inventory:refund_not_returned': 15,    // file a claim per order
+    'inventory:refunzo_reimbursement': 5,   // open Refunzo; it files the claims
+    'inventory:refunzo_reconnect': 5,       // reconnect Amazon
     'conversion:high_traffic_low_conversion': 45, // listing work
     'conversion:low_traffic_high_conversion': 20, // ads/keywords
     'sponsoredAds:product_acos_above_breakeven': 5, // lower bids / pause targets
@@ -325,6 +327,8 @@ const IMPACT_WEIGHT = {
     'sponsoredAds:budget_limited_profitable': 55,
     'inventory:inbound_shortage': 72,
     'inventory:refund_not_returned': 72,
+    'inventory:refunzo_reimbursement': 72,
+    'inventory:refunzo_reconnect': 60,
     // Spreadsheet P3 / P4.
     'conversion:high_traffic_low_conversion': 50,
     'conversion:low_traffic_high_conversion': 30,
