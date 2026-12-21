@@ -3030,6 +3030,7 @@ class ScheduledIntegration {
             require('../Sp_API/GET_MERCHANTS_LISTINGS_FYP_REPORT.js').spApiAsync,
             require('../Sp_API/GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA.js').spApiAsync,
             require('../Sp_API/GetProductWiseFBAData.js').spApiAsync,
+            require('../Sp_API/GetProductWiseFBAData.js').getReportForRefunzo.spApiAsync,
         ];
         const services = convertible.filter(s => shouldRunFunction(s.serviceName, dow));
         const excludeKeys = services.map(s => s.serviceName);

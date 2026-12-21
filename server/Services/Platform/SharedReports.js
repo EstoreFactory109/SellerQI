@@ -153,4 +153,4 @@ async function purgeExpired(now = new Date()) {
     return old.length;
 }
 
-module.exports = { keep, find, messageFor, readerFor, openDownload, purgeExpired, enabledFor, anyEnabled, countRows, KEEP_DAYS, audienceFor, READERS_BY_TYPE };
+module.exports = { keep, find, messageFor, readerFor, openDownload, purgeExpired, enabledFor, anyEnabled, countRows, KEEP_DAYS, audienceFor, READERS_BY_TYPE, readersOf };
