@@ -231,6 +231,10 @@ const GROUP_COPY = {
         title: 'Shipments Amazon checked in short',
         action: 'Open a case with the invoice and proof of delivery'
     },
+    'inventory:refunzo_reimbursement': {
+        title: 'Money Amazon may owe you, found by Refunzo',
+        action: 'Recover it with Refunzo'
+    },
     'conversion:high_traffic_low_conversion': {
         title: 'Products with plenty of visits but few sales',
         action: 'Improve images, price position and A+ content'
@@ -657,7 +661,9 @@ const isProductAsin = (asin) =>
     asin !== 'N/A' &&
     asin !== 'ACCOUNT' &&
     // Shipment-level tasks (inbound shortage) store 'SHIPMENT:<id>': not a product.
-    !asin.startsWith('SHIPMENT:');
+    !asin.startsWith('SHIPMENT:') &&
+    // Refunzo's reimbursement tasks are one per kind of claim ('REFUNZO:<kind>'): not a product.
+    !asin.startsWith('REFUNZO:');
 
 const carriesRealAsin = (task) =>
     task.errorCategory !== 'sponsoredAds' && isProductAsin(task.asin);

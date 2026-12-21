@@ -31,7 +31,8 @@ const REVENUE_TYPES = new Set([
 const ONE_TIME_TYPES = new Set([
     'inbound_shortage',
     'lost_damaged_unreimbursed',
-    'refund_not_returned'
+    'refund_not_returned',
+    'refunzo_reimbursement'
 ]);
 
 /** @param {{errorType?: string}} task */

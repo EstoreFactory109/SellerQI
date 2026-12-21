@@ -32,6 +32,7 @@ const KPI_SOURCES = Object.freeze({
     'inventory:lost_damaged_unreimbursed': 'kpi.lostDamaged',
     'inventory:inbound_shortage': 'kpi.inboundShortage',
     'inventory:refund_not_returned': 'kpi.refundNotReturned',
+    'inventory:refunzo_reimbursement': 'kpi.refunzoReimbursement',
     // Wave 2
     'conversion:sales_drop': 'kpi.salesDrop',
     'conversion:conversion_rate_drop': 'kpi.conversionDrop',
@@ -212,9 +213,15 @@ function runKpiDetectors(data, { salesByAsin = {}, financeFresh = false, profitR
         add(cogs, 'profitability:cogs_missing');
         add(ahr, 'account:ahr_early_warning');
         add(removals, 'inventory:removal_shortfall', 'inventory:removal_confirm_receipt');
-        add(safely('lost_damaged_unreimbursed', context, () => W1.detectLostDamagedUnreimbursed({ lostDamaged: inputs.lostDamaged, productsByAsin, now })), 'inventory:lost_damaged_unreimbursed');
-        add(safely('refund_not_returned', context, () => W1.detectRefundNotReturned({ refundCheck: inputs.refundCheck, stock: inputs.stock, products, productsByAsin, now })), 'inventory:refund_not_returned');
-        add(safely('inbound_shortage', context, () => W1.detectInboundShortage({ inboundShortage: inputs.inboundShortage, products, now })), 'inventory:inbound_shortage');
+        if (require('../../Platform/RefunzoReimbursements.js').tasksEnabled()) {
+            // Refunzo's findings replace SellerQI's own reimbursement tasks: once Refunzo answers, the old ones resolve.
+            add(safely('refunzo_reimbursement', context, () => W1.detectRefunzoReimbursements({ refunzo: inputs.refunzo })),
+                'inventory:refunzo_reimbursement', 'inventory:lost_damaged_unreimbursed', 'inventory:refund_not_returned', 'inventory:inbound_shortage');
+        } else {
+            add(safely('lost_damaged_unreimbursed', context, () => W1.detectLostDamagedUnreimbursed({ lostDamaged: inputs.lostDamaged, productsByAsin, now })), 'inventory:lost_damaged_unreimbursed');
+            add(safely('refund_not_returned', context, () => W1.detectRefundNotReturned({ refundCheck: inputs.refundCheck, stock: inputs.stock, products, productsByAsin, now })), 'inventory:refund_not_returned');
+            add(safely('inbound_shortage', context, () => W1.detectInboundShortage({ inboundShortage: inputs.inboundShortage, products, now })), 'inventory:inbound_shortage');
+        }
     }
 
     if (waveOn(2)) {

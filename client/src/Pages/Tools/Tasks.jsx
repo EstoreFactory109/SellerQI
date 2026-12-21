@@ -37,6 +37,7 @@ import axiosInstance from '../../config/axios.config.js';
 import { summarizeUrgencyFromTotals } from '../../utils/taskUrgency.js';
 import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { trackEvent } from '../../utils/analytics.js';
+import { openRefunzo, REFUNZO_PITCH } from '../../utils/refunzoLink.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
 import useBackgroundExport from '../../hooks/useBackgroundExport.js';
@@ -1286,6 +1287,22 @@ export default function Tasks() {
                         )}
                         {item.proposedAction?.done && (
                           <span className="mt-2.5 inline-block text-[0.8125rem]" style={{ color: COLORS.good }}>Changed on Amazon after your approval.</span>
+                        )}
+                        {item.errorType === 'refunzo_reimbursement' && (
+                          <div className="mt-2.5">
+                            <button
+                              type="button"
+                              data-testid="task-refunzo-cta"
+                              onClick={() => openRefunzo('tasks', Boolean(item.renderData?.usesRefunzo))}
+                              className="px-4 py-2 rounded-lg text-[0.8125rem] font-semibold transition-colors hover:!bg-[#DC3E42]"
+                              style={{ background: COLORS.accent, color: '#fff' }}
+                            >
+                              {item.renderData?.usesRefunzo ? 'Open Refunzo' : 'Recover it with Refunzo'}
+                            </button>
+                            {!item.renderData?.usesRefunzo && (
+                              <span className="block mt-1 text-[0.75rem]" style={{ color: COLORS.textMuted }}>{REFUNZO_PITCH}</span>
+                            )}
+                          </div>
                         )}
                         {item.errorType === 'removal_confirm_receipt' && !completedTasks.has(item.taskId) && (
                           <button

@@ -738,6 +738,16 @@ async function loadKpiInputs({ userId, country, region, waves, allData, now = ne
     // Fee per unit by FNSKU, so a short unit is valued like the Reimbursement page values it.
     if (inputs.inboundShortage) inputs.inboundShortage.feeByFnsku = shipmentFees || {};
 
+    // Reimbursement tasks from Refunzo's findings (ESF_REFUNZO_TASKS). null = Refunzo could not be asked.
+    const Refunzo = require('../../Platform/RefunzoReimbursements.js');
+    if (Refunzo.tasksEnabled()) {
+        const [found, uses] = await Promise.all([
+            Promise.resolve().then(() => Refunzo.forTasks(userId, country)).catch(unavailable('Refunzo reimbursements')),
+            Promise.resolve().then(() => Refunzo.usesRefunzo(userId)).catch(() => false)
+        ]);
+        inputs.refunzo = found ? { ...found, usesRefunzo: Boolean(uses) } : null;
+    }
+
     // Wave 2: trends and coverage. Each load fails to null on its own.
     if (waves.includes(2)) {
         const [traffic, tacos, reviews] = await Promise.all([

@@ -16,7 +16,7 @@ export const MONEY_KIND = Object.freeze({
 });
 
 const REVENUE_TYPES = new Set(['out_of_stock', 'listing_suppressed', 'no_buybox', 'budget_limited_profitable']);
-const ONE_TIME_TYPES = new Set(['inbound_shortage', 'lost_damaged_unreimbursed', 'refund_not_returned']);
+const ONE_TIME_TYPES = new Set(['inbound_shortage', 'lost_damaged_unreimbursed', 'refund_not_returned', 'refunzo_reimbursement']);
 
 export function moneyKindOf(task) {
   const type = String(task?.errorType || '');

@@ -22,6 +22,7 @@ const KIND_PARTS = {
   inbound_shortage: 'shipment shortages',
   lost_damaged_unreimbursed: 'lost or damaged units',
   refund_not_returned: 'refunds not returned',
+  refunzo_reimbursement: 'reimbursements found by Refunzo',
 };
 const CATEGORY_NAMES = {
   account: 'account health',

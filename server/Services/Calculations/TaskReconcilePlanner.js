@@ -126,6 +126,7 @@ const SOURCE_BY_TYPE = {
     'inventory:storage_utilization_risk': 'kpi.storageUtilization',
     'inventory:inbound_shortage': 'kpi.inboundShortage',
     'inventory:refund_not_returned': 'kpi.refundNotReturned',
+    'inventory:refunzo_reimbursement': 'kpi.refunzoReimbursement',
     'conversion:high_traffic_low_conversion': 'kpi.trafficMix',
     'conversion:low_traffic_high_conversion': 'kpi.trafficMix',
     'sponsoredAds:product_acos_above_breakeven': 'kpi.productAcos',
