@@ -50,3 +50,13 @@ describe('computeReimbursementBreakdown, Refunzo mode', () => {
     expect(REFUNZO_CATEGORIES).toHaveLength(6);
   });
 });
+
+describe('Refunzo mode: open balances (claims with no day)', () => {
+  it('count in every window, on top of the dated claims', () => {
+    const raw = { ...RAW, backendLostInventory: { days: { '2026-11-20': [5, 1, 5] }, open: [40, 2, 50] } };
+    const nov = computeReimbursementBreakdown(raw, { calendarMode: 'custom', startDate: '2026-11-01', endDate: '2026-11-30', now: NOW });
+    const aug = computeReimbursementBreakdown(raw, { calendarMode: 'custom', startDate: '2026-08-01', endDate: '2026-08-31', now: NOW });
+    expect(part(nov, 'lost')).toMatchObject({ amount: 55, count: 3 });
+    expect(part(aug, 'lost')).toMatchObject({ amount: 50, count: 2 });
+  });
+});

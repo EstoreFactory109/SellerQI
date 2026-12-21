@@ -34,7 +34,7 @@ const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly, cat
     let total = 0;
     let count = 0;
     for (const c of RefunzoReimbursements.CATEGORIES) {
-        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, items: [], truncated: false };
+        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, open: [0, 0, 0], items: [], truncated: false };
         // Highest value first, as the page's tables say (Refunzo sends the newest first).
         const items = (Array.isArray(kind.items) ? kind.items : [])
             .slice().sort((a, b) => (Number(b.expectedAmount) || 0) - (Number(a.expectedAmount) || 0));
@@ -47,6 +47,7 @@ const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly, cat
             itemCount: kind.count || 0,
             totalExpectedAmount: kind.claimTotal || 0,
             days: kind.days || {},
+            open: kind.open || [0, 0, 0],
             truncated: Boolean(kind.truncated),
             pagination: { page, limit, totalItems: items.length, totalPages: Math.ceil(items.length / limit), hasMore: page < Math.ceil(items.length / limit) },
         };

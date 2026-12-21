@@ -135,10 +135,14 @@ function windowOf(range, now = new Date()) {
     return { startDate: ymd(now.getTime() - 30 * DAY_MS), endDate: ymd(now) };
 }
 
-/** Pure: a kind's claims money and count over the days inside [startDate, endDate]. Days are [total, count, claimTotal]. */
+/**
+ * Pure: a kind's claims money and count for [startDate, endDate]: the claims that happened on a day inside it, plus the open balances
+ * (claims with no day: lost, fees, a shipment whose name has no date), which count in every window. Days and open are [total, count, claimTotal].
+ */
 function windowTotals(kindAnswer, startDate, endDate) {
-    let amount = 0;
-    let count = 0;
+    const open = Array.isArray(kindAnswer?.open) ? kindAnswer.open : [0, 0, 0];
+    let amount = Number(open[2]) || 0;
+    let count = Number(open[1]) || 0;
     for (const day of Object.keys(kindAnswer?.days || {}).sort()) {
         if (day < startDate || day > endDate) continue;
         const [, n, p] = kindAnswer.days[day];

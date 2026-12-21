@@ -135,9 +135,11 @@ export function computeReimbursementBreakdown(rawData, { calendarMode = 'default
 
 /**
  * Refunzo mode (`rawData.source === 'refunzo'`): the amounts are Refunzo's own findings, never more than Refunzo has.
- * Every category, shipments included, is counted by the day Refunzo found the claim, inside the same window as
- * every other card. Each block carries `days: { 'YYYY-MM-DD': [total, count, claimTotal] }`, so the sums are
- * exact even when the item list is cut at 5,000. Only claims worth something count (claimTotal), as before.
+ * Every category, shipments included, is counted by the day the claim happened (an item's `date`), inside the same
+ * window as every other card; a claim with no day (lost inventory, a shipment whose name has no date) is an open
+ * balance and counts in every window. Each block carries `days: { 'YYYY-MM-DD': [total, count, claimTotal] }` and
+ * `open: [total, count, claimTotal]`, so the sums are exact even when the item list is cut at 5,000. Only claims
+ * worth something count (claimTotal), as before.
  */
 export const REFUNZO_CATEGORIES = [
   { key: 'shipment', label: 'shipment discrepancies', block: (r) => r?.feeProtector?.backendShipmentItems },
@@ -148,10 +150,14 @@ export const REFUNZO_CATEGORIES = [
   { key: 'underpaid', label: 'underpaid reimbursements', block: (r) => r?.backendUnderpaid },
 ];
 
-/** Claims money and count of one Refunzo block inside [startDate, endDate]. */
+/**
+ * Claims money and count of one Refunzo block for [startDate, endDate]: the claims that happened on a day inside it, plus the open balances
+ * (claims with no day: lost, a shipment whose name has no date), which count in every window.
+ */
 export function refunzoDaysTotal(block, startDate, endDate) {
-  let amount = 0;
-  let count = 0;
+  const open = Array.isArray(block?.open) ? block.open : [0, 0, 0];
+  let amount = Number(open[2]) || 0;
+  let count = Number(open[1]) || 0;
   for (const [day, v] of Object.entries(block?.days || {})) {
     if (day < startDate || day > endDate || !Array.isArray(v)) continue;
     amount += Number(v[2]) || 0;

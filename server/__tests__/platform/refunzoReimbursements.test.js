@@ -61,6 +61,12 @@ describe('RefunzoReimbursements', () => {
         expect(Refunzo.windowOf(null, new Date('2026-12-21T10:00:00Z'))).toEqual({ startDate: '2026-11-21', endDate: '2026-12-21' });
     });
 
+    test('windowTotals: open balances (no day) count in every window', () => {
+        const k = { days: { '2026-12-01': [10, 1, 10] }, open: [3, 2, 4] };
+        expect(Refunzo.windowTotals(k, '2026-12-01', '2026-12-31')).toEqual({ amount: 14, count: 3 });
+        expect(Refunzo.windowTotals(k, '2026-01-01', '2026-01-31')).toEqual({ amount: 4, count: 2 });
+    });
+
     test('categoryTotals: claims money only (no negative rows), inside the window', () => {
         const t = Refunzo.categoryTotals(ANSWER, { startDate: '2026-12-01', endDate: '2026-12-15' });
         expect(t).toMatchObject({ shipment: 100, lost: 30, damaged: 0, disposed: 0, missing: 12, underpaid: 3, total: 145, count: 5 });

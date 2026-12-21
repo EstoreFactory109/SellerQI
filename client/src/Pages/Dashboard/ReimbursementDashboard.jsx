@@ -588,7 +588,7 @@ const ReimbursementDashboard = () => {
                     Reimbursement
                   </h1>
                   <p style={{ margin: 0, fontSize: '0.875rem', color: COLORS.textSecondary }}>{isRefunzo
-                    ? <>Money Amazon may owe you: every claim found in {windowLabel}. You still have to file each claim.</>
+                    ? <>Money Amazon may owe you for what happened in {windowLabel}. Lost inventory and shipments without a date are running balances, so they always count. You still have to file each claim.</>
                     : <>Money Amazon may owe you. Lost, damaged and disposed items: {windowLabel}. Short shipments and refund cases: every open case. You still have to file each claim.</>}</p>
                 </div>
               </div>
