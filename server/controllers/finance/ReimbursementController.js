@@ -22,31 +22,40 @@ const resolveReimbursementLimit = (raw) => {
 /**
  * The summary from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true; Services/Platform/RefunzoReimbursements.js).
  *
- * Money only: SellerQI shows a short summary and sends the seller to Refunzo for the claims themselves, so no claim lists here
- * (the three biggest come from GET /app/reimbursements/top). Same blocks the page reads (feeProtector.backendShipmentItems,
+ * The page shows Refunzo's summary with its button, then Refunzo's claim tables: without summaryOnly each block carries Refunzo's
+ * claims (highest value first, paged; at most MAX_ITEMS per kind), with summaryOnly money only (the three biggest come from
+ * GET /app/reimbursements/top). Same blocks the page reads (feeProtector.backendShipmentItems,
  * backendLostInventory, ...) plus backendMissingInventory and backendUnderpaid; no refundsNotReturned. Each block carries `days`
  * ({ day: [total, count, claimTotal] }, the day each claim happened) and `open` (claims with no day, counted in every window), so the
  * page and the Dashboard card add up the window they show. `refunzo` says whether there is anything to show (status ok / loading /
  * reconnect / not_connected / unavailable) and whether the seller already uses Refunzo (the button then reads "Open Refunzo").
  * Totals here cover Refunzo's whole answer (365 days); the page counts its own window.
  */
-const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly) => {
+const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly, category) => {
     const [{ status, answer }, usesRefunzo] = await Promise.all([
-        RefunzoReimbursements.read(userId, country),
+        RefunzoReimbursements.read(userId, country, { withItems: !summaryOnly }),
         RefunzoReimbursements.usesRefunzo(userId).catch(() => false),
     ]);
     const blocks = {};
     let total = 0;
     let count = 0;
     for (const c of RefunzoReimbursements.CATEGORIES) {
-        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, open: [0, 0, 0] };
+        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, open: [0, 0, 0], items: [], truncated: false };
+        // The claim tables (page only): highest value first, as the tables say (Refunzo sends them that way too).
+        const items = (Array.isArray(kind.items) ? kind.items : [])
+            .slice().sort((a, b) => (Number(b.expectedAmount) || 0) - (Number(a.expectedAmount) || 0));
+        const start = (page - 1) * limit;
+        const show = !summaryOnly && (!category || category === c.key);
+        const totalPages = Math.ceil(items.length / limit);
         blocks[c.key] = {
-            data: [],
+            data: show ? items.slice(start, start + limit) : [],
             count: kind.count || 0,
             itemCount: kind.count || 0,
             totalExpectedAmount: kind.claimTotal || 0,
             days: kind.days || {},
             open: kind.open || [0, 0, 0],
+            truncated: Boolean(kind.truncated),
+            pagination: { page, limit, totalItems: items.length, totalPages, hasMore: page < totalPages },
         };
         total += kind.claimTotal || 0;
         count += kind.count || 0;
@@ -111,7 +120,7 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
         logger.info(`Fetching reimbursement summary for user ${userId}, country ${country}, region ${region}, page ${page}, limit ${limit}, summaryOnly ${summaryOnly}`);
 
         if (RefunzoReimbursements.enabled()) {
-            const responseData = await summaryFromRefunzo(userId, country, page, limit, summaryOnly);
+            const responseData = await summaryFromRefunzo(userId, country, page, limit, summaryOnly, category);
             return res.status(200).json(new ApiResponse(200, responseData, "Reimbursement summary fetched successfully"));
         }
 

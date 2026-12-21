@@ -129,9 +129,16 @@ async function cachedAsk(userId, country, extra, tag, d) {
     return run;
 }
 
-/** Refunzo's money for a seller's marketplace: per day for the last 365 days, plus the open balances. No claims listed. */
-async function read(userId, country, _opts = {}, deps = {}) {
-    return cachedAsk(userId, country, { maxItems: 0 }, 'money', { ...defaults, ...deps });
+/**
+ * Refunzo's money for a seller's marketplace: per day for the last 365 days, plus the open balances.
+ * `withItems` true = also the claims themselves (at most MAX_ITEMS per kind), for the Reimbursement page's tables;
+ * false (default) = money only (dashboard card, QMate), a smaller and faster answer.
+ */
+async function read(userId, country, { withItems = false } = {}, deps = {}) {
+    const d = { ...defaults, ...deps };
+    return withItems
+        ? cachedAsk(userId, country, { maxItems: MAX_ITEMS }, 'items', d)
+        : cachedAsk(userId, country, { maxItems: 0 }, 'money', d);
 }
 
 const units = (n) => `${Number(n || 0).toLocaleString('en-US')} unit${Number(n) === 1 ? '' : 's'}`;

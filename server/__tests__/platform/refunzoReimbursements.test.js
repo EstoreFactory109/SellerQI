@@ -85,6 +85,16 @@ describe('RefunzoReimbursements', () => {
         expect(calls).toHaveLength(1);
     });
 
+    test('read withItems: asks for the claims too (the page tables), cached apart from the money-only answer', async () => {
+        const { d, calls } = deps();
+        await Refunzo.read('u1', 'US', {}, d);
+        await Refunzo.read('u1', 'US', { withItems: true }, d);
+        expect(calls).toHaveLength(2);
+        expect(calls[1].body).toEqual({ sfUserId: 'sf-1', marketplaceId: 'ATVPDKIKX0DER', kinds: Refunzo.KINDS, maxItems: Refunzo.MAX_ITEMS });
+        await Refunzo.read('u1', 'US', { withItems: true }, d);
+        expect(calls).toHaveLength(2);
+    });
+
     test('claimOf: each kind as the summary shows it', () => {
         const [ship, lost, , , missing, underpaid] = Refunzo.CATEGORIES;
         expect(Refunzo.claimOf(ship, { shipmentId: 'FBA19DR12P84', discrepancyUnits: 2446, expectedAmount: 20315.384, date: '2026-12-01' }))
@@ -147,15 +157,23 @@ describe('RefunzoReimbursements', () => {
 describe('ReimbursementController.summaryFromRefunzo', () => {
     afterEach(() => jest.restoreAllMocks());
 
-    test('money only from Refunzo: days, open balances, no claim lists, no refunds-not-returned', async () => {
-        jest.spyOn(Refunzo, 'read').mockResolvedValue({ status: 'ok', answer: ANSWER });
+    test('the page: Refunzo claims for the tables (highest first, paged), days, open balances, no refunds-not-returned', async () => {
+        const items = [{ asin: 'A1', expectedAmount: 5 }, { asin: 'A2', expectedAmount: 30 }];
+        const answer = { ...ANSWER, kinds: { ...ANSWER.kinds, lost: { ...ANSWER.kinds.lost, items } } };
+        const read = jest.spyOn(Refunzo, 'read').mockResolvedValue({ status: 'ok', answer });
         jest.spyOn(Refunzo, 'usesRefunzo').mockResolvedValue(true);
         const { summaryFromRefunzo } = require('../../controllers/finance/ReimbursementController.js');
         const out = await summaryFromRefunzo('u1', 'US', 1, 20, false);
+        expect(read).toHaveBeenCalledWith('u1', 'US', { withItems: true });
         expect(out.source).toBe('refunzo');
         expect(out.refunzo).toMatchObject({ status: 'ok', state: 'ready', amazon: 'ok', usesRefunzo: true });
         expect(out.refundsNotReturned).toBeUndefined();
-        expect(out.backendLostInventory).toEqual({ data: [], count: 2, itemCount: 2, totalExpectedAmount: 35, days: ANSWER.kinds.lost.days, open: [0, 0, 0] });
+        expect(out.backendLostInventory).toMatchObject({ count: 2, itemCount: 2, totalExpectedAmount: 35, days: ANSWER.kinds.lost.days, open: [0, 0, 0] });
+        expect(out.backendLostInventory.data.map((x) => x.asin)).toEqual(['A2', 'A1']);
+        expect(out.backendLostInventory.pagination).toMatchObject({ totalItems: 2, totalPages: 1, hasMore: false });
+        // one table asked for: the others carry money only
+        const one = await summaryFromRefunzo('u1', 'US', 1, 20, false, 'damaged');
+        expect(one.backendLostInventory.data).toEqual([]);
         expect(out.feeProtector.backendShipmentItems.totalExpectedAmount).toBe(100);
         expect(out.backendMissingInventory.totalExpectedAmount).toBe(12);
         expect(out.backendUnderpaid.totalExpectedAmount).toBe(3);
@@ -168,6 +186,7 @@ describe('ReimbursementController.summaryFromRefunzo', () => {
         jest.spyOn(Refunzo, 'usesRefunzo').mockRejectedValue(new Error('db down'));
         const { summaryFromRefunzo } = require('../../controllers/finance/ReimbursementController.js');
         const out = await summaryFromRefunzo('u1', 'US', 1, 20, true);
+        expect(Refunzo.read).toHaveBeenCalledWith('u1', 'US', { withItems: false });
         expect(out.refunzo).toMatchObject({ status: 'reconnect', usesRefunzo: false });
         expect(out.totalRecoverable).toBe(0);
         expect(out.pagination.summaryOnly).toBe(true);
