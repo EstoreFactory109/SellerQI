@@ -1,7 +1,7 @@
 /**
- * Central fetch: Refunzo asks for a fees report in every daily run. SellerQI keeps its weekly (Sunday) fees snapshot as it
- * was, and on the other days fetches the same report only to share it with Refunzo: nothing stored, and Amazon is asked
- * only for people with a Refunzo account while fees sharing is on.
+ * Central fetch: Refunzo asks for a 12-month fees report in every daily run. SellerQI keeps its weekly (Sunday, 30-day)
+ * fees snapshot as it was and shares nothing from it; a daily step fetches Refunzo's 12 months only to share them:
+ * nothing stored, and Amazon is asked only for people with a Refunzo account while fees sharing is on.
  */
 // The global setup mocks `axios` without interceptors, which makes axios-retry throw at import time in
 // ScheduleConfig's require graph. Same shim as b2bPricingScheduled.test.js.
@@ -16,6 +16,9 @@ jest.mock('axios-retry', () => {
     return fn;
 });
 jest.mock('../../Services/inventory/ProductWiseFBADataService', () => ({ saveProductWiseFBAData: jest.fn() }));
+jest.mock('../../Services/Sp_API/spApiReportAdapter.js', () => ({
+    runSpApiReportInline: jest.fn(), createSpApiReport: jest.fn(), checkSpApiStatusOnceNoDataOnCancel: jest.fn(), downloadSpApiDocument: jest.fn(),
+}));
 
 const { saveProductWiseFBAData } = require('../../Services/inventory/ProductWiseFBADataService');
 const SharedReports = require('../../Services/Platform/SharedReports.js');
@@ -28,12 +31,19 @@ const ARGS = ['token', ['ATVPDKIKX0DER'], 'user1', 'https://sellingpartnerapi-na
 afterEach(() => { jest.restoreAllMocks(); saveProductWiseFBAData.mockReset(); });
 
 describe('schedule', () => {
-    test('the daily file for Refunzo runs Monday to Saturday; Sunday keeps the weekly snapshot only', () => {
+    test('the file for Refunzo runs every day; the weekly snapshot stays Sunday only', () => {
         for (let day = 0; day <= 6; day++) {
-            expect(ScheduleConfig.shouldRunFunction('fbaFeesForRefunzo', day)).toBe(day !== 0);
-            expect('fbaFeesForRefunzo' in ScheduleConfig.getFunctionsForDay(day)).toBe(day !== 0);
+            expect(ScheduleConfig.shouldRunFunction('fbaFeesForRefunzo', day)).toBe(true);
+            expect('fbaFeesForRefunzo' in ScheduleConfig.getFunctionsForDay(day)).toBe(true);
             expect(ScheduleConfig.shouldRunFunction('fbaFeeEstimatesData', day)).toBe(day === 0);
         }
+    });
+
+    test("Refunzo's file covers 12 months; the weekly snapshot keeps its own window (30 days unless ESF_FEES_WINDOW_DAYS)", () => {
+        const now = new Date('2026-12-22T00:00:00Z');
+        const span = (b) => Math.round((Date.parse(b.dataEndTime) - Date.parse(b.dataStartTime)) / 86400000);
+        expect(span(fees.requestBody(['ATVPDKIKX0DER'], now, fees.REFUNZO_WINDOW_DAYS))).toBe(365);
+        expect(span(fees.requestBody(['ATVPDKIKX0DER'], now))).toBe(30);
     });
 });
 
@@ -84,12 +94,27 @@ describe('getReportForRefunzo (inline)', () => {
     });
 });
 
+describe('the weekly snapshot (SellerQI\'s own)', () => {
+    test('is still stored, and shares nothing with Refunzo', async () => {
+        const keep = jest.spyOn(SharedReports, 'keep').mockResolvedValue('id');
+        saveProductWiseFBAData.mockResolvedValue({ success: true, itemCount: 2, batchId: 'b' });
+        const adapter = require('../../Services/Sp_API/spApiReportAdapter.js');
+        adapter.downloadSpApiDocument.mockResolvedValue(TSV);
+        adapter.runSpApiReportInline.mockResolvedValue({ status: 'DONE', buffer: TSV });
+        const [spec] = fees.spApiAsync.buildSpecs({ userId: 'user1', country: 'US', region: 'NA', accessToken: 't', baseuri: 'https://x', marketplaceIds: ['ATVPDKIKX0DER'] });
+        expect(await spec.finalize({ reportDocumentId: 'doc' })).toEqual({ empty: false });
+        expect(await fees('t', ['ATVPDKIKX0DER'], 'user1', 'https://x', 'US', 'NA')).toMatchObject({ success: true });
+        expect(saveProductWiseFBAData).toHaveBeenCalledTimes(2); // the weekly snapshot is still stored, both paths
+        expect(keep).not.toHaveBeenCalled();
+    });
+});
+
 describe('getReportForRefunzo.spApiAsync (the scheduled path)', () => {
     const buildArgs = { userId: 'user1', country: 'US', region: 'NA', accessToken: 'token', baseuri: 'https://x', marketplaceIds: ['ATVPDKIKX0DER'] };
 
     test('the schedule key and the engine service name match', () => {
         expect(fees.getReportForRefunzo.spApiAsync.serviceName).toBe('fbaFeesForRefunzo');
-        expect(ScheduleConfig.NOT_SUNDAY_FUNCTIONS.fbaFeesForRefunzo.service).toBe(fees.getReportForRefunzo);
+        expect(ScheduleConfig.REFUNZO_DAILY_FUNCTIONS.fbaFeesForRefunzo.service).toBe(fees.getReportForRefunzo);
     });
 
     test('not needed: no report created, ready at once, nothing downloaded', async () => {

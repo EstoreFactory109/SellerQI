@@ -31,12 +31,16 @@ const WINDOW_DAYS = (() => {
     return Number.isFinite(n) && n >= 1 ? Math.min(n, 365) : 30;
 })();
 
-const requestBody = (marketplaceIds, now = new Date()) => {
+// The file shared with Refunzo always covers the 12 months Refunzo asks Amazon for itself (its reportRange), whatever
+// the weekly snapshot's window is, so it lists the same SKUs as Refunzo's own fees report.
+const REFUNZO_WINDOW_DAYS = 365;
+
+const requestBody = (marketplaceIds, now = new Date(), days = WINDOW_DAYS) => {
     const end = new Date(now.getTime() - 2 * 60 * 1000);
     const body = {
         reportType: REPORT_TYPE,
         marketplaceIds,
-        dataStartTime: new Date(end.getTime() - WINDOW_DAYS * 86400000).toISOString(),
+        dataStartTime: new Date(end.getTime() - days * 86400000).toISOString(),
         dataEndTime: end.toISOString(),
     };
     // English headers for non-English marketplaces
@@ -95,7 +99,6 @@ const getReport = async (accessToken, marketplaceIds, userId, baseuri, country, 
 
     try {
         const rows = result.status === 'NO_DATA' ? [] : await parseFeeRows(result.buffer);
-        if (rows.length > 0) await share(userId, country, region, marketplaceIds, body, result.buffer, rows.length);
         return await save(userId, country, region, rows);
     } catch (error) {
         logger.error(`${REPORT_TYPE} could not be parsed or stored: ${error.message}`, { userId, country, region });
@@ -120,7 +123,6 @@ getReport.spApiAsync = {
                 if (!handle?.reportDocumentId) return { empty: true };
                 const buffer = await downloadSpApiDocument(accessToken, handle.reportDocumentId, baseuri);
                 const rows = await parseFeeRows(buffer);
-                if (rows.length > 0) await share(userId, country, region, marketplaceIds, body, buffer, rows.length);
                 await save(userId, country, region, rows);
                 return { empty: rows.length === 0 };
             },
@@ -130,11 +132,11 @@ getReport.spApiAsync = {
 };
 
 /**
- * Central fetch: Refunzo asks for a fees report in every daily run, but SellerQI stores its own snapshot only on Sunday
- * (the "FBA fee increase or size tier change" task compares week with week, from the last 3 stored batches). On the
- * other days this variant fetches the same report only to share it with Refunzo, and stores nothing, so the weekly
- * snapshots and the task stay exactly as they were. Amazon is asked only when the file has a reader: fees sharing is
- * on (ESF_SHARE_REPORTS has `fees`) and the person has a Refunzo account (data-only included).
+ * Central fetch: Refunzo asks for a fees report (12 months) in every daily run. SellerQI's own weekly snapshot (Sunday,
+ * WINDOW_DAYS) feeds the "FBA fee increase or size tier change" task, which compares week with week, so it is left as
+ * it was and shares nothing. This daily step fetches Refunzo's 12 months only to share them, and stores nothing.
+ * Amazon is asked only when the file has a reader: fees sharing is on (ESF_SHARE_REPORTS has `fees`) and the person
+ * has a Refunzo account (data-only included).
  */
 const wantsDailyFile = async (userId) => {
     const SharedReports = require('../Platform/SharedReports.js');
@@ -148,7 +150,7 @@ const getReportForRefunzo = async (accessToken, marketplaceIds, userId, baseuri,
     const wants = deps.wantsDailyFile || wantsDailyFile;
     if (!(await wants(userId))) return NOT_NEEDED_RESULT;
     if (!accessToken || !marketplaceIds) return { success: false, message: "Credentials are missing" };
-    const body = requestBody(marketplaceIds);
+    const body = requestBody(marketplaceIds, new Date(), REFUNZO_WINDOW_DAYS);
     const result = await (deps.runInline || runSpApiReportInline)({ accessToken, baseuri, body, retries: 1 });
     if (result.status === 'FAILED') {
         logger.error(`${REPORT_TYPE} (daily file for Refunzo) failed: ${result.note}`, { userId, country, region });
@@ -157,7 +159,7 @@ const getReportForRefunzo = async (accessToken, marketplaceIds, userId, baseuri,
     try {
         const rows = result.status === 'NO_DATA' ? [] : await parseFeeRows(result.buffer);
         if (rows.length > 0) await (deps.share || share)(userId, country, region, marketplaceIds, body, result.buffer, rows.length);
-        return { success: true, message: `${rows.length} fee row(s) shared with Refunzo; not stored (the weekly snapshot is Sunday's)` };
+        return { success: true, message: `${rows.length} fee row(s) shared with Refunzo; not stored (SellerQI's own snapshot is the weekly one)` };
     } catch (error) {
         logger.error(`${REPORT_TYPE} (daily file for Refunzo) could not be parsed: ${error.message}`, { userId, country, region });
         return { success: false, message: error.message };
@@ -167,7 +169,7 @@ const getReportForRefunzo = async (accessToken, marketplaceIds, userId, baseuri,
 getReportForRefunzo.spApiAsync = {
     serviceName: 'fbaFeesForRefunzo',
     buildSpecs: ({ userId, country, region, accessToken, baseuri, marketplaceIds }, deps = {}) => {
-        const body = requestBody(marketplaceIds);
+        const body = requestBody(marketplaceIds, new Date(), REFUNZO_WINDOW_DAYS);
         return [{
             service: 'fbaFeesForRefunzo',
             paramsKey: 'default',
@@ -194,4 +196,6 @@ getReportForRefunzo.spApiAsync = {
 module.exports = getReport;
 module.exports.getReportForRefunzo = getReportForRefunzo;
 module.exports.parseFeeRows = parseFeeRows;
+module.exports.requestBody = requestBody;
+module.exports.REFUNZO_WINDOW_DAYS = REFUNZO_WINDOW_DAYS;
 module.exports.REPORT_TYPE = REPORT_TYPE;
