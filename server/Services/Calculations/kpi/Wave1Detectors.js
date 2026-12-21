@@ -690,6 +690,21 @@ function detectRefundNotReturned({ refundCheck, stock = null, products = [], pro
 function detectRefunzoReimbursements({ refunzo }) {
     if (!refunzo || refunzo.status === 'unavailable' || refunzo.status === 'loading') return { tasks: [], covered: false };
     const tasks = [];
+    // Amazon stopped giving Refunzo access: nothing can be found until the seller reconnects, so that is the task.
+    if (refunzo.status === 'reconnect') {
+        tasks.push({
+            asin: 'REFUNZO:reconnect',
+            productName: 'Reimbursements',
+            errorCategory: 'inventory',
+            errorType: 'refunzo_reconnect',
+            error: 'Reimbursement | Reconnect Amazon: Amazon stopped giving us access, so Refunzo cannot look for money Amazon may owe you.',
+            solution: 'Reconnect your Amazon account so Refunzo can keep finding your reimbursements.',
+            amount: 0,
+            amountIsEstimated: false,
+            renderData: { usesRefunzo: Boolean(refunzo.usesRefunzo) },
+            status: PENDING
+        });
+    }
     for (const k of refunzo.kinds || []) {
         if (!(k.amount > 0)) continue;
         const n = Number(k.count) || 0;

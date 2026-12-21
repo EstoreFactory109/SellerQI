@@ -38,6 +38,7 @@ import { summarizeUrgencyFromTotals } from '../../utils/taskUrgency.js';
 import { moneyKindLabel } from '../../utils/taskMoneyKind.js';
 import { trackEvent } from '../../utils/analytics.js';
 import { openRefunzo, REFUNZO_PITCH } from '../../utils/refunzoLink.js';
+import { AMAZON_CONNECTION_PATH } from '../../utils/reimbursementWindow.js';
 import stripeService from '../../services/stripeService.js';
 import useProductNames from '../../hooks/useProductNames.js';
 import useBackgroundExport from '../../hooks/useBackgroundExport.js';
@@ -1303,6 +1304,17 @@ export default function Tasks() {
                               <span className="block mt-1 text-[0.75rem]" style={{ color: COLORS.textMuted }}>{REFUNZO_PITCH}</span>
                             )}
                           </div>
+                        )}
+                        {item.errorType === 'refunzo_reconnect' && (
+                          <a
+                            href={AMAZON_CONNECTION_PATH}
+                            data-testid="task-refunzo-reconnect"
+                            onClick={() => trackEvent('refunzo_reconnect_click', { place: 'tasks' })}
+                            className="mt-2.5 inline-block px-4 py-2 rounded-lg text-[0.8125rem] font-semibold transition-colors hover:!bg-[#DC3E42]"
+                            style={{ background: COLORS.accent, color: '#fff' }}
+                          >
+                            Reconnect Amazon
+                          </a>
                         )}
                         {item.errorType === 'removal_confirm_receipt' && !completedTasks.has(item.taskId) && (
                           <button

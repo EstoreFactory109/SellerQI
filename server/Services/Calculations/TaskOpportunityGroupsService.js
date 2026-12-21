@@ -235,6 +235,10 @@ const GROUP_COPY = {
         title: 'Money Amazon may owe you, found by Refunzo',
         action: 'Recover it with Refunzo'
     },
+    'inventory:refunzo_reconnect': {
+        title: 'Refunzo cannot look for your reimbursements',
+        action: 'Reconnect your Amazon account'
+    },
     'conversion:high_traffic_low_conversion': {
         title: 'Products with plenty of visits but few sales',
         action: 'Improve images, price position and A+ content'

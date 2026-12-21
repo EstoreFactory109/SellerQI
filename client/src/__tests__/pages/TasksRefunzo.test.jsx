@@ -61,6 +61,17 @@ describe('Tasks page - reimbursements found by Refunzo', () => {
     expect(link.openRefunzo).toHaveBeenCalledWith('tasks', false);
   });
 
+  it('sends a seller whose Amazon access was refused to reconnect Amazon', () => {
+    renderTasks([{
+      ...refunzoTask(false), taskId: 't-rc', asin: 'REFUNZO:reconnect', errorType: 'refunzo_reconnect', amount: 0, amountIsEstimated: false,
+      productName: 'Reimbursements', error: 'Reimbursement | Reconnect Amazon: Amazon stopped giving us access.', priorityLevel: 'P2',
+    }]);
+    const reconnect = screen.getByTestId('task-refunzo-reconnect');
+    expect(reconnect).toHaveTextContent('Reconnect Amazon');
+    expect(reconnect.getAttribute('href')).toBe('/seller-central-checker/settings?tab=account-integration');
+    expect(screen.queryByTestId('task-refunzo-cta')).not.toBeInTheDocument();
+  });
+
   it('says "Open Refunzo" to a seller who already uses it', () => {
     link.openRefunzo.mockClear();
     renderTasks([refunzoTask(true)]);

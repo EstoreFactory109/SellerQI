@@ -33,6 +33,7 @@ const KPI_SOURCES = Object.freeze({
     'inventory:inbound_shortage': 'kpi.inboundShortage',
     'inventory:refund_not_returned': 'kpi.refundNotReturned',
     'inventory:refunzo_reimbursement': 'kpi.refunzoReimbursement',
+    'inventory:refunzo_reconnect': 'kpi.refunzoReimbursement',
     // Wave 2
     'conversion:sales_drop': 'kpi.salesDrop',
     'conversion:conversion_rate_drop': 'kpi.conversionDrop',
@@ -216,7 +217,7 @@ function runKpiDetectors(data, { salesByAsin = {}, financeFresh = false, profitR
         if (require('../../Platform/RefunzoReimbursements.js').tasksEnabled()) {
             // Refunzo's findings replace SellerQI's own reimbursement tasks: once Refunzo answers, the old ones resolve.
             add(safely('refunzo_reimbursement', context, () => W1.detectRefunzoReimbursements({ refunzo: inputs.refunzo })),
-                'inventory:refunzo_reimbursement', 'inventory:lost_damaged_unreimbursed', 'inventory:refund_not_returned', 'inventory:inbound_shortage');
+                'inventory:refunzo_reimbursement', 'inventory:refunzo_reconnect', 'inventory:lost_damaged_unreimbursed', 'inventory:refund_not_returned', 'inventory:inbound_shortage');
         } else {
             add(safely('lost_damaged_unreimbursed', context, () => W1.detectLostDamagedUnreimbursed({ lostDamaged: inputs.lostDamaged, productsByAsin, now })), 'inventory:lost_damaged_unreimbursed');
             add(safely('refund_not_returned', context, () => W1.detectRefundNotReturned({ refundCheck: inputs.refundCheck, stock: inputs.stock, products, productsByAsin, now })), 'inventory:refund_not_returned');

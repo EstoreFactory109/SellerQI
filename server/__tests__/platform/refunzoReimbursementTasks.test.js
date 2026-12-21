@@ -120,10 +120,18 @@ describe('detectRefunzoReimbursements', () => {
         }
     });
 
-    it('has nothing to claim, but is covered, when the seller has no Refunzo account or must reconnect', () => {
-        for (const status of ['not_connected', 'reconnect']) {
-            expect(detectRefunzoReimbursements({ refunzo: refunzo({ status, kinds: [] }) })).toEqual({ tasks: [], covered: true });
-        }
+    it('has nothing to claim, but is covered, when the seller has no Refunzo account', () => {
+        expect(detectRefunzoReimbursements({ refunzo: refunzo({ status: 'not_connected', kinds: [] }) })).toEqual({ tasks: [], covered: true });
+    });
+
+    it('asks the seller to reconnect Amazon when Amazon refused Refunzo access', () => {
+        const r = detectRefunzoReimbursements({ refunzo: refunzo({ status: 'reconnect', kinds: [] }) });
+        expect(r.covered).toBe(true);
+        expect(r.tasks).toHaveLength(1);
+        expect(r.tasks[0]).toMatchObject({
+            asin: 'REFUNZO:reconnect', errorCategory: 'inventory', errorType: 'refunzo_reconnect', amount: 0, status: 'pending',
+            error: 'Reimbursement | Reconnect Amazon: Amazon stopped giving us access, so Refunzo cannot look for money Amazon may owe you.',
+        });
     });
 });
 
@@ -173,6 +181,8 @@ describe('task pipeline with ESF_REFUNZO_TASKS', () => {
     it('the reconcile planner and the money kinds know the new task', () => {
         expect(KPI_SOURCES['inventory:refunzo_reimbursement']).toBe('kpi.refunzoReimbursement');
         expect(coverageSourceFor('inventory', 'refunzo_reimbursement')).toBe('kpi.refunzoReimbursement');
+        expect(KPI_SOURCES['inventory:refunzo_reconnect']).toBe('kpi.refunzoReimbursement');
+        expect(coverageSourceFor('inventory', 'refunzo_reconnect')).toBe('kpi.refunzoReimbursement');
         expect(moneyKindOf({ errorType: 'refunzo_reimbursement' })).toBe(MONEY_KIND.ONE_TIME);
     });
 });

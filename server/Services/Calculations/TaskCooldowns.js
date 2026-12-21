@@ -36,6 +36,7 @@ const COOLDOWN_DAYS = {
     'inventory:inbound_shortage': PER_EVENT,
     'inventory:refund_not_returned': PER_EVENT,
     'inventory:refunzo_reimbursement': PER_EVENT,
+    'inventory:refunzo_reconnect': PER_EVENT,
     'inventory:removal_shortfall': PER_EVENT,
     'inventory:removal_confirm_receipt': PER_EVENT,
 
