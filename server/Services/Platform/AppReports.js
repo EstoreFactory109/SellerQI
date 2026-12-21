@@ -125,6 +125,8 @@ const OWNER_HANDLE = 'owner|refunzo';
 const isOwnerHandle = (reportId) => reportId === OWNER_HANDLE;
 /** True when SellerQI skips its own fetch of this report: owner mode and Refunzo has a fresh, readable copy. */
 async function ownerSkip(userId, country, region, type) {
+    // Nothing in SellerQI reads this report any more (ESF_SKIP_UNUSED_REFUND_REPORTS): skipped like a report Refunzo owns.
+    if (require('./UnusedRefundReports.js').skips(type, `${country}/${region}`)) return true;
     const skip = await require('./OwnerRefunds.js').ownerHasFresh(userId, country, region, type);
     if (skip) logger.info(`[AppReports] ${type} ${country}/${region}: read from Refunzo, Amazon not asked`);
     return skip;

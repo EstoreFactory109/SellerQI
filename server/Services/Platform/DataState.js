@@ -53,6 +53,7 @@ async function kindsFor(userId, country, region, deps = {}) {
     const PPCMetrics = deps.PPCMetrics || require('../../models/amazon-ads/PPCMetricsModel.js');
     const LedgerSummaryViewItem = deps.LedgerSummaryViewItem || require('../../models/finance/LedgerSummaryViewItemModel.js');
     const LedgerSummaryView = deps.LedgerSummaryView || require('../../models/finance/LedgerSummaryViewModel.js');
+    const unused = deps.unusedLedger !== undefined ? deps.unusedLedger : require('./UnusedRefundReports.js').active();
     const { toMarketplaceDateStr } = require('../../utils/marketplaceTimezone.js');
     // The ledger rows live in LedgerSummaryViewItem (one document per row, newest batch = newest report); the old one-document
     // LedgerSummaryView is read only for accounts not moved to items yet.
@@ -64,6 +65,14 @@ async function kindsFor(userId, country, region, deps = {}) {
             : PPCMetrics.findOne({ userId: String(userId), country, region }).sort({ metricDate: -1 }).select('metricDate').lean(),
         LedgerSummaryViewItem.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).select('createdAt').lean(),
     ]);
+    // The ledger is no longer downloaded (ESF_SKIP_UNUSED_REFUND_REPORTS): the refunds date follows the FBA Reimbursements report,
+    // which is still downloaded on the same schedule, so the date keeps moving and never holds tasks back.
+    if (unused) {
+        const FBAReimbursementsItem = deps.FBAReimbursementsItem || require('../../models/finance/FBAReimbursementsItemModel.js');
+        const reimb = await FBAReimbursementsItem.findOne({ User: userId, country, region }).sort({ createdAt: -1 }).select('createdAt').lean();
+        const refunds = reimb?.createdAt ? addDays(toMarketplaceDateStr(reimb.createdAt, country), -1) : null;
+        return { finance: fin?.date || null, ads: ads?.metricDate || null, refunds };
+    }
     // Central fetch (ESF_SHARED_REFUNDS=owner): Refunzo's ledger counts when it is newer than SellerQI's own.
     const owner = deps.ownerLedger !== undefined ? deps.ownerLedger
         : await require('./OwnerRefunds.js').latestItems(userId, country, region, 'ledger_summary').catch(() => null);

@@ -105,6 +105,10 @@ const getShipmentDetails = async (shipmentId, SessionToken, baseURI, AccessToken
 };
 
 const getshipment = async (dataToReceive, UserId, baseuri, country, region) => {
+    // Nothing in SellerQI reads the inbound shipments any more (ESF_SKIP_UNUSED_REFUND_REPORTS): Amazon is not asked.
+    if (require('../Platform/UnusedRefundReports.js').skips('shipments', `${country}/${region}`)) {
+        return { success: true, skipped: true, message: 'Inbound shipments are not read by SellerQI any more: Amazon not asked' };
+    }
     const host = baseuri;
 
     // Window of closed shipments: 30 days as before, ESF_SHIPMENTS_WINDOW_DAYS up to 365 (central fetch: Refunzo's 12 months).
