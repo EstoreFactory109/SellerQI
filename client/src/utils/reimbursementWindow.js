@@ -103,7 +103,9 @@ export function reimbursementWindowFilter({ calendarMode = 'default', startDate 
 export function computeReimbursementBreakdown(rawData, { calendarMode = 'default', startDate = null, endDate = null, now = new Date() } = {}) {
   if (!rawData) return { total: 0, parts: [] };
 
-  const { picked, inWindow } = reimbursementWindowFilter({ calendarMode, startDate, endDate, now });
+  const filter = reimbursementWindowFilter({ calendarMode, startDate, endDate, now });
+  if (rawData.source === 'refunzo') return refunzoBreakdown(rawData, filter);
+  const { picked, inWindow } = filter;
 
   // Shipment discrepancies: one all-time total, no dates to filter by.
   const shipmentTotal = rawData?.feeProtector?.backendShipmentItems?.totalExpectedAmount || 0;
@@ -130,3 +132,64 @@ export function computeReimbursementBreakdown(rawData, { calendarMode = 'default
     ],
   };
 }
+
+/**
+ * Refunzo mode (`rawData.source === 'refunzo'`): the amounts are Refunzo's own findings, never more than Refunzo has.
+ * Every category, shipments included, is counted by the day Refunzo found the claim, inside the same window as
+ * every other card. Each block carries `days: { 'YYYY-MM-DD': [total, count, claimTotal] }`, so the sums are
+ * exact even when the item list is cut at 5,000. Only claims worth something count (claimTotal), as before.
+ */
+export const REFUNZO_CATEGORIES = [
+  { key: 'shipment', label: 'shipment discrepancies', block: (r) => r?.feeProtector?.backendShipmentItems },
+  { key: 'lost', label: 'lost inventory', block: (r) => r?.backendLostInventory },
+  { key: 'damaged', label: 'damaged inventory', block: (r) => r?.backendDamagedInventory },
+  { key: 'disposed', label: 'disposed inventory', block: (r) => r?.backendDisposedInventory },
+  { key: 'missing', label: 'missing inventory', block: (r) => r?.backendMissingInventory },
+  { key: 'underpaid', label: 'underpaid reimbursements', block: (r) => r?.backendUnderpaid },
+];
+
+/** Claims money and count of one Refunzo block inside [startDate, endDate]. */
+export function refunzoDaysTotal(block, startDate, endDate) {
+  let amount = 0;
+  let count = 0;
+  for (const [day, v] of Object.entries(block?.days || {})) {
+    if (day < startDate || day > endDate || !Array.isArray(v)) continue;
+    amount += Number(v[2]) || 0;
+    count += Number(v[1]) || 0;
+  }
+  return { amount: Math.round(amount * 100) / 100, count };
+}
+
+function refunzoBreakdown(rawData, { startDate, endDate }) {
+  const parts = REFUNZO_CATEGORIES.map((c) => {
+    const { amount, count } = refunzoDaysTotal(c.block(rawData), startDate, endDate);
+    return { key: c.key, label: c.label, amount, count };
+  });
+  const total = Math.round(parts.reduce((sum, p) => sum + p.amount, 0) * 100) / 100;
+  return { total, parts, source: 'refunzo', status: rawData?.refunzo?.status || 'ok' };
+}
+
+/** Where a seller connects or reconnects Amazon (forwards to eStore Factory's Amazon page under common login). */
+export const AMAZON_CONNECTION_PATH = '/seller-central-checker/settings?tab=account-integration';
+
+/** Refunzo mode, nothing to show yet: what to tell the seller, by `refunzo.status`. 'ok' needs no message. */
+export const REIMBURSEMENT_PROMPTS = {
+  not_connected: {
+    short: 'Connect Amazon',
+    long: 'Connect your Amazon account so we can find your reimbursements.',
+    action: 'Connect Amazon',
+  },
+  reconnect: {
+    short: 'Reconnect Amazon',
+    long: 'Amazon stopped giving us access. Reconnect your Amazon account so we can keep finding your reimbursements.',
+    action: 'Reconnect Amazon',
+  },
+  loading: {
+    short: 'Still checking',
+    long: 'We are still going through your Amazon reports for reimbursements. This usually takes a few hours after you connect.',
+  },
+  unavailable: {
+    short: 'Not available now',
+    long: 'Reimbursements could not be loaded right now. Please try again in a few minutes.',
+  },
+};

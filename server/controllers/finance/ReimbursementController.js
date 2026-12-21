@@ -10,12 +10,65 @@ const {
     loadSellerPricing
 } = require('../../Services/Calculations/Reimbursement.js');
 const { loadOpenRefundCases } = require('../../Services/Calculations/RefundsNotReturned.js');
+const RefunzoReimbursements = require('../../Services/Platform/RefunzoReimbursements.js');
 
 // "limit=all" returns every row (up to this safety cap); otherwise 1-100, default 20.
 const MAX_ALL_ROWS = 5000;
 const resolveReimbursementLimit = (raw) => {
     if (String(raw).toLowerCase() === 'all') return MAX_ALL_ROWS;
     return Math.min(100, Math.max(1, parseInt(raw) || 20));
+};
+
+/**
+ * The summary from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true; Services/Platform/RefunzoReimbursements.js).
+ *
+ * Same blocks the page reads (feeProtector.backendShipmentItems, backendLostInventory, ...) plus backendMissingInventory and
+ * backendUnderpaid; no refundsNotReturned. Each block carries `days` ({ day: [total, count, claimTotal] }) so the page and the
+ * Dashboard card add up the window they show exactly, whatever the number of claims listed. `refunzo` says whether there is
+ * anything to show (status ok / loading / reconnect / not_connected / unavailable). Totals here cover Refunzo's whole answer
+ * (365 days); the page counts its own window.
+ */
+const summaryFromRefunzo = async (userId, country, page, limit, summaryOnly, category) => {
+    const { status, answer } = await RefunzoReimbursements.read(userId, country, { withItems: !summaryOnly });
+    const blocks = {};
+    let total = 0;
+    let count = 0;
+    for (const c of RefunzoReimbursements.CATEGORIES) {
+        const kind = answer?.kinds?.[c.kind] || { claimTotal: 0, count: 0, days: {}, items: [], truncated: false };
+        // Highest value first, as the page's tables say (Refunzo sends the newest first).
+        const items = (Array.isArray(kind.items) ? kind.items : [])
+            .slice().sort((a, b) => (Number(b.expectedAmount) || 0) - (Number(a.expectedAmount) || 0));
+        const start = (page - 1) * limit;
+        const show = !summaryOnly && (!category || category === c.key);
+        const data = show ? items.slice(start, start + limit) : [];
+        blocks[c.key] = {
+            data,
+            count: kind.count || 0,
+            itemCount: kind.count || 0,
+            totalExpectedAmount: kind.claimTotal || 0,
+            days: kind.days || {},
+            truncated: Boolean(kind.truncated),
+            pagination: { page, limit, totalItems: items.length, totalPages: Math.ceil(items.length / limit), hasMore: page < Math.ceil(items.length / limit) },
+        };
+        total += kind.claimTotal || 0;
+        count += kind.count || 0;
+    }
+    return {
+        source: 'refunzo',
+        refunzo: { status, state: answer?.state || null, amazon: answer?.amazon || null, from: answer?.from || null, to: answer?.to || null },
+        totalRecoverableMonth: total,
+        totalRecoverable: total,
+        discrepanciesFound: count,
+        claimSuccessRate: 0,
+        avgResolutionTime: 0,
+        feeProtector: { backendShipmentItems: blocks.shipment },
+        backendLostInventory: blocks.lost,
+        backendDamagedInventory: blocks.damaged,
+        backendDisposedInventory: blocks.disposed,
+        backendMissingInventory: blocks.missing,
+        backendUnderpaid: blocks.underpaid,
+        pagination: { page, limit, ...(summaryOnly ? { summaryOnly: true } : {}) },
+    };
 };
 
 /**
@@ -41,6 +94,11 @@ const getReimbursementSummary = asyncHandler(async (req, res) => {
 
     try {
         logger.info(`Fetching reimbursement summary for user ${userId}, country ${country}, region ${region}, page ${page}, limit ${limit}, summaryOnly ${summaryOnly}`);
+
+        if (RefunzoReimbursements.enabled()) {
+            const responseData = await summaryFromRefunzo(userId, country, page, limit, summaryOnly, category);
+            return res.status(200).json(new ApiResponse(200, responseData, "Reimbursement summary fetched successfully"));
+        }
 
         // Calculate all reimbursement types in parallel
         const [
@@ -367,6 +425,7 @@ const getReimbursementTimeline = asyncHandler(async (req, res) => {
 
 module.exports = {
     getReimbursementSummary,
+    summaryFromRefunzo,
     resolveReimbursementLimit,
     MAX_ALL_ROWS,
     getAllReimbursements,

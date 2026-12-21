@@ -724,12 +724,16 @@ async function getReimbursementOpportunities(userContext) {
       lostInventory: cat(d.lostInventory),
       damagedInventory: cat(d.damagedInventory),
       disposedInventory: cat(d.disposedInventory),
+      ...(d.missingInventory ? { missingInventory: cat(d.missingInventory) } : {}),
+      ...(d.underpaidReimbursements ? { underpaidReimbursements: cat(d.underpaidReimbursements) } : {}),
     },
     cases: [
       ...(d.shipmentDiscrepancy?.items || []).map((i) => ({ ...i, category: 'shipment_discrepancy' })),
       ...(d.lostInventory?.items || []).map((i) => ({ ...i, category: 'lost_inventory' })),
       ...(d.damagedInventory?.items || []).map((i) => ({ ...i, category: 'damaged_inventory' })),
       ...(d.disposedInventory?.items || []).map((i) => ({ ...i, category: 'disposed_inventory' })),
+      ...(d.missingInventory?.items || []).map((i) => ({ ...i, category: 'missing_inventory' })),
+      ...(d.underpaidReimbursements?.items || []).map((i) => ({ ...i, category: 'underpaid_reimbursement' })),
     ],
   };
 }

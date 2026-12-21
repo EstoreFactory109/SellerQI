@@ -19,7 +19,7 @@ import { fetchPPCKPISummary, selectPPCKPISummary, selectPPCKPISummaryLoading, se
 import { parseLocalDate } from '../../utils/dateUtils.js'
 import { shouldUseCalendarDateRange } from '../../utils/totalSalesFilterUrl.js'
 import { selectPpcKpiForRange } from '../../utils/dashboardPpcWindow.js'
-import { computeReimbursementBreakdown } from '../../utils/reimbursementWindow.js'
+import { REIMBURSEMENT_PROMPTS, computeReimbursementBreakdown } from '../../utils/reimbursementWindow.js'
 import { useQMate } from '../../contexts/QMateContext.js'
 import { useDashboardData } from '../../hooks/usePageData.js'
 import { devLog } from '../../utils/devLogger.js'
@@ -210,6 +210,10 @@ const DashboardContent = () => {
     [reimbursementRawData, dashboardInfo?.calendarMode, dashboardInfo?.startDate, dashboardInfo?.endDate],
   );
   const expectedReimbursement = reimbursementBreakdown.total;
+  // Refunzo mode: why there is nothing to show (no connection, access refused, still loading).
+  const reimbursementPrompt = reimbursementBreakdown.source === 'refunzo'
+    ? REIMBURSEMENT_PROMPTS[reimbursementBreakdown.status] || null
+    : null;
 
   // Note: dashboardInfo is now obtained from useDashboardData hook above
   
@@ -1088,6 +1092,11 @@ const DashboardContent = () => {
               footer={expectedReimbursement > 0 ? (
                 <>
                   <FooterNote text='Unclaimed' title={['Unclaimed FBA reimbursements', formatRelativeTime(reimbursementLastFetched) ? `updated ${formatRelativeTime(reimbursementLastFetched)}` : null].filter(Boolean).join(' · ')} />
+                </>
+              ) : reimbursementPrompt ? (
+                <>
+                  <FooterNote text={reimbursementPrompt.short} title={reimbursementPrompt.long} />
+                  <span className='text-[0.75rem] font-semibold whitespace-nowrap' style={{ color: COLORS.accent }}>View →</span>
                 </>
               ) : (
                 <>

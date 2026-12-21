@@ -487,8 +487,53 @@ async function getReimbursementTrends(userId, country, region) {
  * @param {number} limit - Max items per category
  * @returns {Promise<Object>} Recoverable reimbursement data
  */
+/**
+ * QMate's recoverable claims from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true): every claim Refunzo holds for the
+ * marketplace (its 365 days, not a window, as before), same shape as below plus missing inventory and underpaid reimbursements.
+ */
+async function getRecoverableFromRefunzo(userId, country, limit) {
+    const Refunzo = require('../Platform/RefunzoReimbursements.js');
+    const { status, answer } = await Refunzo.read(userId, country, { withItems: true });
+    if (!answer) return { success: false, error: `Refunzo reimbursement data ${status}`, data: null };
+    const round = (v) => parseFloat((Number(v) || 0).toFixed(2));
+    const block = (kind, pick) => {
+        const k = answer.kinds?.[kind] || {};
+        const items = (k.items || []).slice().sort((a, b) => (b.expectedAmount || 0) - (a.expectedAmount || 0)).slice(0, limit).map(pick);
+        return { count: k.count || 0, totalAmount: round(k.claimTotal), items };
+    };
+    const base = (i) => ({ date: i.date || '', asin: i.asin || '', fnsku: i.fnsku || '', title: '', expectedAmount: i.expectedAmount || 0 });
+    const data = {
+        source: 'refunzo',
+        status,
+        shipmentDiscrepancy: block('shipments', (i) => ({ date: i.date || '', shipmentId: i.shipmentId || '', sku: '', quantityShipped: i.quantityShipped || 0, quantityReceived: i.quantityReceived || 0, discrepancy: i.discrepancyUnits || 0, expectedAmount: i.expectedAmount || 0 })),
+        lostInventory: block('lost', (i) => ({ ...base(i), lostUnits: i.lostUnits || 0, foundUnits: i.foundUnits || 0, reimbursedUnits: i.reimbursedUnits || 0, discrepancyUnits: i.discrepancyUnits || 0 })),
+        damagedInventory: block('damaged', (i) => ({ ...base(i), reasonCode: i.reasonCode || '', damagedUnits: i.damagedUnits || 0 })),
+        disposedInventory: block('disposed', (i) => ({ ...base(i), disposition: i.disposition || '', disposedUnits: i.disposedUnits || 0 })),
+        missingInventory: block('missing', (i) => ({ ...base(i), reasonCode: i.reasonCode || '', missingUnits: i.missingUnits || 0 })),
+        underpaidReimbursements: block('underpaid', (i) => ({ ...base(i), reimbursementId: i.reimbursementId || '', reimbursedUnits: i.reimbursedUnits || 0, amountPerUnitReimbursed: i.amountPerUnitReimbursed || 0, amountPerUnitActual: i.amountPerUnitActual || 0 })),
+    };
+    const parts = [data.shipmentDiscrepancy, data.lostInventory, data.damagedInventory, data.disposedInventory, data.missingInventory, data.underpaidReimbursements];
+    data.summary = {
+        totalRecoverable: round(parts.reduce((a, p) => a + p.totalAmount, 0)),
+        shipmentDiscrepancyTotal: data.shipmentDiscrepancy.totalAmount,
+        lostInventoryTotal: data.lostInventory.totalAmount,
+        damagedInventoryTotal: data.damagedInventory.totalAmount,
+        disposedInventoryTotal: data.disposedInventory.totalAmount,
+        missingInventoryTotal: data.missingInventory.totalAmount,
+        underpaidReimbursementsTotal: data.underpaidReimbursements.totalAmount,
+        totalDiscrepancies: parts.reduce((a, p) => a + p.count, 0),
+    };
+    return { success: true, data };
+}
+
 async function getRecoverableReimbursements(userId, country, region, limit = 15) {
     const startTime = Date.now();
+    if (require('../Platform/RefunzoReimbursements.js').enabled()) {
+        try { return await getRecoverableFromRefunzo(userId, country, limit); } catch (error) {
+            logger.error('[QMateReimbursementService] Refunzo reimbursements failed', { error: error.message, userId, country });
+            return { success: false, error: error.message, data: null };
+        }
+    }
     
     try {
         // Calculate all recoverable reimbursements in parallel
@@ -693,7 +738,10 @@ async function getQMateReimbursementContext(userId, country, region) {
             'Shipment Discrepancy': context.recoverable?.shipmentDiscrepancy?.totalAmount || 0,
             'Lost Inventory': context.recoverable?.lostInventory?.totalAmount || 0,
             'Damaged Inventory': context.recoverable?.damagedInventory?.totalAmount || 0,
-            'Disposed Inventory': context.recoverable?.disposedInventory?.totalAmount || 0
+            'Disposed Inventory': context.recoverable?.disposedInventory?.totalAmount || 0,
+            // Refunzo's findings only (ESF_REFUNZO_REIMBURSEMENTS=true)
+            ...(context.recoverable?.missingInventory ? { 'Missing Inventory': context.recoverable.missingInventory.totalAmount || 0 } : {}),
+            ...(context.recoverable?.underpaidReimbursements ? { 'Underpaid Reimbursements': context.recoverable.underpaidReimbursements.totalAmount || 0 } : {})
         };
         
         const largestCategory = Object.entries(categoryAmounts)
@@ -734,6 +782,7 @@ async function getQMateReimbursementContext(userId, country, region) {
 }
 
 module.exports = {
+    getRecoverableFromRefunzo,
     getReimbursementSummary,
     getLostInventoryAnalysis,
     getCustomerReturnAnalysis,
