@@ -142,10 +142,10 @@ const MON_WED_FRI_FUNCTIONS = {
 // Previously Tue/Thu/Sat/Sun only — now empty since BuyBox moved to DAILY_FUNCTIONS
 const OTHER_DAYS_FUNCTIONS = {};
 
-// Every day except Sunday - the fees file Refunzo asks for in each daily run. Sunday's weekly
-// 'fbaFeeEstimatesData' already shares that day's file (and stores the snapshot), so it is not asked twice.
-// Shares only, stores nothing, and asks Amazon only for people with a Refunzo account (GetProductWiseFBAData).
-const NOT_SUNDAY_FUNCTIONS = {
+// Every day - the 12-month fees file Refunzo asks for in each daily run. Shares only, stores nothing (SellerQI's own
+// snapshot stays the weekly 'fbaFeeEstimatesData'), and asks Amazon only for people with a Refunzo account
+// (GetProductWiseFBAData.getReportForRefunzo).
+const REFUNZO_DAILY_FUNCTIONS = {
     'fbaFeesForRefunzo': {
         service: require('../Sp_API/GetProductWiseFBAData.js').getReportForRefunzo,
         functionName: null,
@@ -430,9 +430,7 @@ function getFunctionsForDay(dayOfWeek) {
         Object.assign(functions, SATURDAY_FUNCTIONS);
     }
 
-    if (dayOfWeek !== 0) {
-        Object.assign(functions, NOT_SUNDAY_FUNCTIONS);
-    }
+    Object.assign(functions, REFUNZO_DAILY_FUNCTIONS);
 
     // Daily functions run every day
     Object.assign(functions, DAILY_FUNCTIONS);
@@ -458,7 +456,7 @@ function shouldRunFunction(functionKey, dayOfWeek) {
         return true;
     }
 
-    if (dayOfWeek !== 0 && NOT_SUNDAY_FUNCTIONS[functionKey]) {
+    if (REFUNZO_DAILY_FUNCTIONS[functionKey]) {
         return true;
     }
 
@@ -486,7 +484,7 @@ module.exports = {
     SATURDAY_FUNCTIONS,
     DAILY_FUNCTIONS,
     OTHER_DAYS_FUNCTIONS,
-    NOT_SUNDAY_FUNCTIONS,
+    REFUNZO_DAILY_FUNCTIONS,
     getFunctionsForDay,
     shouldRunFunction
 };
