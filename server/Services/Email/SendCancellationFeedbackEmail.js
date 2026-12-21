@@ -30,7 +30,7 @@ const REASON_LABELS = {
 const sendCancellationFeedbackEmail = async (user, { reason, feedback, wantsProductUpdates }) => {
     const adminEmails = process.env.ADMIN_EMAIL_ID
         ? process.env.ADMIN_EMAIL_ID.split(',').map(email => email.trim()).filter(Boolean)
-        : ['support@sellerqi.com'];
+        : ['support@estorefactory.com'];
     const primaryReceiverEmail = adminEmails[0];
 
     const userName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unknown';

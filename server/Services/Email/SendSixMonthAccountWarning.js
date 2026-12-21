@@ -90,10 +90,10 @@ The eStore Factory team
         let html = sixMonthWarningTemplate;
         html = safeReplace(html, '{{userName}}', userName);
         html = safeReplace(html, '{{loginUrl}}', loginUrl);
-        html = safeReplace(html, '{{privacyUrl}}', process.env.PRIVACY_URL || 'https://www.sellerqi.com/privacy-policy');
-        html = safeReplace(html, '{{termsUrl}}', process.env.TERMS_URL || 'https://www.sellerqi.com/terms-of-use');
-        html = safeReplace(html, '{{refundUrl}}', process.env.REFUND_URL || 'https://www.sellerqi.com/terms-of-use');
-        html = safeReplace(html, '{{cancellationUrl}}', process.env.CANCELLATION_URL || 'https://www.sellerqi.com/terms-of-use');
+        html = safeReplace(html, '{{privacyUrl}}', process.env.PRIVACY_URL || 'https://www.estorefactory.com/privacy-policy/');
+        html = safeReplace(html, '{{termsUrl}}', process.env.TERMS_URL || 'https://www.estorefactory.com/terms-of-use/');
+        html = safeReplace(html, '{{refundUrl}}', process.env.REFUND_URL || 'https://www.estorefactory.com/refund-policy/');
+        html = safeReplace(html, '{{cancellationUrl}}', process.env.CANCELLATION_URL || 'https://www.estorefactory.com/terms-of-use/');
         html = safeReplace(html, '{{unsubscribeUrl}}', process.env.UNSUBSCRIBE_URL || 'https://sellerqi.com/unsubscribe');
 
         const mailOptions = {

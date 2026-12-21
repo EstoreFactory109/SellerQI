@@ -14,7 +14,7 @@ const sendEmail = async (email, firstName, message, subject, topic, userId = nul
     // Parse multiple emails from environment variable (comma-separated)
     const adminEmails = process.env.ADMIN_EMAIL_ID 
         ? process.env.ADMIN_EMAIL_ID.split(',').map(email => email.trim()).filter(email => email)
-        : ['support@sellerqi.com']; // fallback
+        : ['support@estorefactory.com']; // fallback
 
     // Use first email as primary receiver for logging (schema requires single email)
     const primaryReceiverEmail = adminEmails[0];

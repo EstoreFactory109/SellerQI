@@ -67,8 +67,8 @@ const sendAccountSuspendedEmail = async ({ email, firstName, lastName, userId = 
         let html = accountSuspendedTemplate;
         html = safeReplace(html, '{{userName}}', userName);
         html = safeReplace(html, '{{signupUrl}}', signupUrl);
-        html = safeReplace(html, '{{privacyUrl}}', process.env.PRIVACY_URL || 'https://www.sellerqi.com/privacy-policy');
-        html = safeReplace(html, '{{termsUrl}}', process.env.TERMS_URL || 'https://www.sellerqi.com/terms-of-use');
+        html = safeReplace(html, '{{privacyUrl}}', process.env.PRIVACY_URL || 'https://www.estorefactory.com/privacy-policy/');
+        html = safeReplace(html, '{{termsUrl}}', process.env.TERMS_URL || 'https://www.estorefactory.com/terms-of-use/');
         html = safeReplace(html, '{{unsubscribeUrl}}', process.env.UNSUBSCRIBE_URL || 'https://sellerqi.com/unsubscribe');
 
         const text = `

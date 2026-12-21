@@ -15,7 +15,7 @@ const sendRegisteredEmail = async (databaseId, firstName, lastName, userPhone, R
     // The team inbox: first address in ADMIN_EMAIL_ID (handle comma-separated values)
     const adminEmail = process.env.ADMIN_EMAIL_ID 
         ? process.env.ADMIN_EMAIL_ID.split(',')[0].trim()
-        : 'support@sellerqi.com'; // fallback
+        : 'support@estorefactory.com'; // fallback
 
     const safeUserId = userId && mongoose.Types.ObjectId.isValid(userId) ? userId : null;
 
