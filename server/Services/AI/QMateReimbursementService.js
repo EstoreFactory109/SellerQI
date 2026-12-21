@@ -488,31 +488,42 @@ async function getReimbursementTrends(userId, country, region) {
  * @returns {Promise<Object>} Recoverable reimbursement data
  */
 /**
- * QMate's recoverable claims from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true): every claim Refunzo holds for the
- * marketplace (its 365 days, not a window, as before), same shape as below plus missing inventory and underpaid reimbursements.
+ * QMate's recoverable claims from Refunzo's findings (ESF_REFUNZO_REIMBURSEMENTS=true): the estimated money per category for the
+ * last 12 months (claims that happened in them, plus open balances), and the five biggest claims. SellerQI only summarises: Refunzo
+ * prepares and files the claims, so QMate points the seller there (REFUNZO_PITCH) instead of to Seller Central.
  */
-async function getRecoverableFromRefunzo(userId, country, limit) {
+const REFUNZO_PITCH = 'Refunzo prepares and tracks these claims for you. No monthly fee: you pay only a commission on money recovered.';
+async function getRecoverableFromRefunzo(userId, country, limit = 5) {
     const Refunzo = require('../Platform/RefunzoReimbursements.js');
-    const { status, answer } = await Refunzo.read(userId, country, { withItems: true });
+    const now = new Date();
+    const window = { startDate: new Date(now.getTime() - 365 * 86_400_000).toISOString().slice(0, 10), endDate: now.toISOString().slice(0, 10) };
+    const [{ status, answer }, top] = await Promise.all([
+        Refunzo.read(userId, country),
+        Refunzo.topClaims(userId, country, window, Math.min(5, limit)).catch(() => ({ claims: [] })),
+    ]);
     if (!answer) return { success: false, error: `Refunzo reimbursement data ${status}`, data: null };
     const round = (v) => parseFloat((Number(v) || 0).toFixed(2));
-    const block = (kind, pick) => {
-        const k = answer.kinds?.[kind] || {};
-        const items = (k.items || []).slice().sort((a, b) => (b.expectedAmount || 0) - (a.expectedAmount || 0)).slice(0, limit).map(pick);
-        return { count: k.count || 0, totalAmount: round(k.claimTotal), items };
+    const claims = (top.claims || []).map((c) => ({ category: c.label, claim: c.title, detail: c.detail, date: c.date || '', expectedAmount: c.amount }));
+    const block = (category) => {
+        const t = Refunzo.windowTotals(answer.kinds?.[category.kind], window.startDate, window.endDate);
+        return { count: t.count, totalAmount: round(t.amount), items: claims.filter((c) => c.category === category.label) };
     };
-    const base = (i) => ({ date: i.date || '', asin: i.asin || '', fnsku: i.fnsku || '', title: '', expectedAmount: i.expectedAmount || 0 });
+    const byKey = Object.fromEntries(Refunzo.CATEGORIES.map((c) => [c.key, block(c)]));
     const data = {
         source: 'refunzo',
         status,
-        shipmentDiscrepancy: block('shipments', (i) => ({ date: i.date || '', shipmentId: i.shipmentId || '', sku: '', quantityShipped: i.quantityShipped || 0, quantityReceived: i.quantityReceived || 0, discrepancy: i.discrepancyUnits || 0, expectedAmount: i.expectedAmount || 0 })),
-        lostInventory: block('lost', (i) => ({ ...base(i), lostUnits: i.lostUnits || 0, foundUnits: i.foundUnits || 0, reimbursedUnits: i.reimbursedUnits || 0, discrepancyUnits: i.discrepancyUnits || 0 })),
-        damagedInventory: block('damaged', (i) => ({ ...base(i), reasonCode: i.reasonCode || '', damagedUnits: i.damagedUnits || 0 })),
-        disposedInventory: block('disposed', (i) => ({ ...base(i), disposition: i.disposition || '', disposedUnits: i.disposedUnits || 0 })),
-        missingInventory: block('missing', (i) => ({ ...base(i), reasonCode: i.reasonCode || '', missingUnits: i.missingUnits || 0 })),
-        underpaidReimbursements: block('underpaid', (i) => ({ ...base(i), reimbursementId: i.reimbursementId || '', reimbursedUnits: i.reimbursedUnits || 0, amountPerUnitReimbursed: i.amountPerUnitReimbursed || 0, amountPerUnitActual: i.amountPerUnitActual || 0 })),
+        period: 'last 12 months',
+        estimated: true,
+        recoverWith: REFUNZO_PITCH,
+        biggestClaims: claims,
+        shipmentDiscrepancy: byKey.shipment,
+        lostInventory: byKey.lost,
+        damagedInventory: byKey.damaged,
+        disposedInventory: byKey.disposed,
+        missingInventory: byKey.missing,
+        underpaidReimbursements: byKey.underpaid,
     };
-    const parts = [data.shipmentDiscrepancy, data.lostInventory, data.damagedInventory, data.disposedInventory, data.missingInventory, data.underpaidReimbursements];
+    const parts = Object.values(byKey);
     data.summary = {
         totalRecoverable: round(parts.reduce((a, p) => a + p.totalAmount, 0)),
         shipmentDiscrepancyTotal: data.shipmentDiscrepancy.totalAmount,
@@ -753,7 +764,12 @@ async function getQMateReimbursementContext(userId, country, region) {
             largestRecoverableCategory: largestCategory[1] > 0 ? largestCategory[0] : null,
             largestRecoverableAmount: parseFloat(largestCategory[1].toFixed(2)),
             hasRecoverableAmount: totalRecoverable > 0,
-            recommendation: totalRecoverable > 500 
+            recommendation: context.recoverable?.source === 'refunzo'
+                // Refunzo mode: SellerQI summarises, Refunzo files. Estimated, over the last 12 months.
+                ? (totalRecoverable > 0
+                    ? `About ${totalRecoverable.toFixed(2)} in estimated reimbursements over the last 12 months, most of it ${largestCategory[0]}. ${REFUNZO_PITCH}`
+                    : 'No estimated reimbursements found in the last 12 months.')
+                : totalRecoverable > 500 
                 ? `You have ${totalRecoverable.toFixed(2)} in recoverable reimbursements. Focus on ${largestCategory[0]} claims first.`
                 : totalRecoverable > 0
                     ? 'Small recoverable amount detected. Consider filing claims when you have time.'
@@ -783,6 +799,7 @@ async function getQMateReimbursementContext(userId, country, region) {
 
 module.exports = {
     getRecoverableFromRefunzo,
+    REFUNZO_PITCH,
     getReimbursementSummary,
     getLostInventoryAnalysis,
     getCustomerReturnAnalysis,

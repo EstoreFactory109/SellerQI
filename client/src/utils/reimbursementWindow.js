@@ -166,6 +166,15 @@ export function refunzoDaysTotal(block, startDate, endDate) {
   return { amount: Math.round(amount * 100) / 100, count };
 }
 
+/** Refunzo mode: every category's estimated money over the last 12 months (365 days up to `now`), open balances included. */
+export function refunzoTwelveMonths(rawData, now = new Date()) {
+  if (!rawData) return 0;
+  const start = localYmd(new Date(now.getTime() - 365 * DAY_MS));
+  const end = localYmd(now);
+  const sum = REFUNZO_CATEGORIES.reduce((s, c) => s + refunzoDaysTotal(c.block(rawData), start, end).amount, 0);
+  return Math.round(sum * 100) / 100;
+}
+
 function refunzoBreakdown(rawData, { startDate, endDate }) {
   const parts = REFUNZO_CATEGORIES.map((c) => {
     const { amount, count } = refunzoDaysTotal(c.block(rawData), startDate, endDate);

@@ -1,6 +1,6 @@
 /** Refunzo mode: SellerQI shows Refunzo's own findings, inside the same window as every card. */
 import { describe, it, expect } from 'vitest';
-import { computeReimbursementBreakdown, refunzoDaysTotal, REFUNZO_CATEGORIES } from '../../utils/reimbursementWindow.js';
+import { computeReimbursementBreakdown, refunzoDaysTotal, refunzoTwelveMonths, REFUNZO_CATEGORIES } from '../../utils/reimbursementWindow.js';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 const RAW = {
@@ -58,5 +58,18 @@ describe('Refunzo mode: open balances (claims with no day)', () => {
     const aug = computeReimbursementBreakdown(raw, { calendarMode: 'custom', startDate: '2026-08-01', endDate: '2026-08-31', now: NOW });
     expect(part(nov, 'lost')).toMatchObject({ amount: 55, count: 3 });
     expect(part(aug, 'lost')).toMatchObject({ amount: 50, count: 2 });
+  });
+});
+
+describe('refunzoTwelveMonths', () => {
+  it('every category over the last 365 days, open balances included', () => {
+    const raw = {
+      source: 'refunzo',
+      feeProtector: { backendShipmentItems: { days: { '2026-01-10': [40, 1, 40], '2025-11-01': [900, 1, 900] }, open: [0, 0, 0] } },
+      backendLostInventory: { days: {}, open: [5, 1, 5] },
+      backendUnderpaid: { days: { '2026-11-30': [-3, 1, 2] } },
+    };
+    expect(refunzoTwelveMonths(raw, NOW)).toBe(47);
+    expect(refunzoTwelveMonths(null, NOW)).toBe(0);
   });
 });

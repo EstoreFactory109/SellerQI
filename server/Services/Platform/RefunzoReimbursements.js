@@ -5,12 +5,16 @@
  * all-marketplaces tile and QMate read Refunzo's claims (POST <refunzo internal>/data/reimbursements, scope data:read) instead of
  * working them out from SellerQI's own ledger copy. Off (the default), everything stays as before.
  *
+ * SellerQI is a summary that leads to Refunzo: the money per category and the few biggest claims (topClaims); the claims
+ * themselves are seen and filed in Refunzo.
+ *
  * Categories: shipment shortages, lost, damaged, disposed, missing inventory and underpaid reimbursements (Refunzo's FBA fee category
  * is not shown). "Refunds not returned" has no Refunzo equivalent and is not shown.
  *
- * A claim counts on the day Refunzo found it (its dashboard's rule), and only claims with something to claim count (expected amount
- * above 0, as SellerQI always did). Refunzo answers the money and claim count per day for the last 365 days, so any window inside
- * them adds up exactly, plus the claims themselves (at most MAX_ITEMS per category).
+ * A claim counts on the day it happened (Refunzo's claimDates.ts; lost inventory and shipments without a date are running balances,
+ * counted in every window), and only claims with something to claim count (expected amount above 0, as SellerQI always did).
+ * Refunzo answers the money and claim count per day for the last 365 days plus the open balances, so any window inside them adds
+ * up exactly.
  *
  * Status per marketplace: 'ok'; 'loading' (Refunzo's first fetch is not in yet); 'reconnect' (Amazon refuses the connection);
  * 'not_connected' (Refunzo has no connection for this marketplace); 'unavailable' (Refunzo cannot be reached and no recent copy).
@@ -23,7 +27,7 @@ const CACHE_MINUTES = 15;
 const LAST_GOOD_HOURS = 48;
 const ASK_TIMEOUT_MS = 45_000;
 const MAX_ITEMS = 5000;
-const KEY = 'rz:reimb:v1';
+const KEY = 'rz:reimb:v2'; // v2: answers carry `open` (claims with no day)
 
 /** SellerQI's categories, in page order, with Refunzo's kind for each. */
 const CATEGORIES = [
@@ -74,7 +78,7 @@ function statusOf(answer) {
 
 class NotConnected extends Error {}
 
-async function ask(d, sfUserId, marketplaceId, withItems) {
+async function ask(d, sfUserId, marketplaceId, extra) {
     const base = d.internalUrl();
     if (!base) throw new Error('Refunzo internal URL is not set');
     const response = await d.fetch(`${base}/data/reimbursements`, {
@@ -82,7 +86,7 @@ async function ask(d, sfUserId, marketplaceId, withItems) {
         redirect: 'error',
         signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
         headers: { 'content-type': 'application/json', authorization: `Bearer ${d.mintToken('refunzo', ['data:read'])}` },
-        body: JSON.stringify({ sfUserId, marketplaceId, kinds: KINDS, maxItems: withItems ? MAX_ITEMS : 0 }),
+        body: JSON.stringify({ sfUserId, marketplaceId, kinds: KINDS, ...extra }),
     });
     if (response.status === 404) throw new NotConnected('Refunzo has no account for this person');
     if (!response.ok) throw new Error(`Refunzo answered HTTP ${response.status}`);
@@ -94,22 +98,21 @@ async function ask(d, sfUserId, marketplaceId, withItems) {
 const inflight = new Map();
 
 /**
- * Refunzo's answer for a seller's marketplace: { status, answer } (answer null when there is nothing to show).
- * `withItems` false = money per day only (the tile, QMate's totals), a smaller and faster answer.
+ * One cached question to Refunzo: { status, answer } (answer null when there is nothing to show). `extra` = the window and how many
+ * claims to list; `tag` names it in the cache.
  */
-async function read(userId, country, { withItems = true } = {}, deps = {}) {
-    const d = { ...defaults, ...deps };
+async function cachedAsk(userId, country, extra, tag, d) {
     const marketplaceId = d.marketplaceIdOf(country);
     if (!marketplaceId) return { status: 'unavailable', answer: null };
     const sfUserId = await d.sfIdOf(userId);
     if (!sfUserId) return { status: 'not_connected', answer: null };
-    const key = `${KEY}:${String(userId)}:${String(country).toUpperCase()}:${withItems ? 'items' : 'money'}`;
+    const key = `${KEY}:${String(userId)}:${String(country).toUpperCase()}:${tag}`;
     const cached = await cacheGet(d, `${key}:fresh`);
     if (cached) return { status: statusOf(cached), answer: cached };
     if (inflight.has(key)) return inflight.get(key);
     const run = (async () => {
         try {
-            const answer = await ask(d, sfUserId, marketplaceId, withItems);
+            const answer = await ask(d, sfUserId, marketplaceId, extra);
             await cacheSet(d, `${key}:fresh`, answer, CACHE_MINUTES * 60);
             await cacheSet(d, `${key}:good`, answer, LAST_GOOD_HOURS * 3600);
             return { status: statusOf(answer), answer };
@@ -124,6 +127,51 @@ async function read(userId, country, { withItems = true } = {}, deps = {}) {
     })();
     inflight.set(key, run);
     return run;
+}
+
+/** Refunzo's money for a seller's marketplace: per day for the last 365 days, plus the open balances. No claims listed. */
+async function read(userId, country, _opts = {}, deps = {}) {
+    return cachedAsk(userId, country, { maxItems: 0 }, 'money', { ...defaults, ...deps });
+}
+
+const units = (n) => `${Number(n || 0).toLocaleString('en-US')} unit${Number(n) === 1 ? '' : 's'}`;
+/** Pure: one claim as SellerQI shows it in "Biggest claims found". */
+function claimOf(category, item) {
+    const id = (v) => (v ? String(v).trim() : '');
+    const product = id(item.asin) || id(item.sku) || id(item.fnsku);
+    const pick = {
+        shipment: () => ({ title: `Shipment ${id(item.shipmentId) || id(item.shipmentName)}`.trim(), detail: `${units(item.discrepancyUnits)} short` }),
+        lost: () => ({ title: `Lost: ${product}`, detail: `${units(item.discrepancyUnits)} lost and not reimbursed` }),
+        damaged: () => ({ title: `Damaged: ${product}`, detail: `${units(item.damagedUnits ?? item.units)} damaged in Amazon's care` }),
+        disposed: () => ({ title: `Disposed: ${product}`, detail: `${units(item.disposedUnits ?? item.units)} disposed of by Amazon` }),
+        missing: () => ({ title: `Missing: ${product}`, detail: `${units(item.missingUnits ?? item.units)} missing` }),
+        underpaid: () => ({ title: `Underpaid: ${product}`, detail: `${units(item.reimbursedUnits)} reimbursed below their value` }),
+    }[category.key]();
+    return { kind: category.key, label: category.label, ...pick, amount: Math.round((Number(item.expectedAmount) || 0) * 100) / 100, date: item.date || null };
+}
+
+/** Pure: the `n` biggest claims across every category of an answer, biggest first. */
+function biggestClaims(answer, n) {
+    const all = [];
+    for (const c of CATEGORIES) for (const item of answer?.kinds?.[c.kind]?.items || []) if ((Number(item.expectedAmount) || 0) > 0) all.push(claimOf(c, item));
+    return all.sort((a, b) => b.amount - a.amount).slice(0, n);
+}
+
+/**
+ * The `n` biggest claims Refunzo found for [startDate, endDate] (claims that happened inside it, and open balances), biggest first:
+ * { status, claims }. Refunzo lists each kind's claims highest value first, so asking `n` per kind is enough.
+ */
+async function topClaims(userId, country, { startDate, endDate }, n = 3, deps = {}) {
+    const d = { ...defaults, ...deps };
+    const extra = { from: startDate, to: endDate, itemsFrom: startDate, maxItems: n };
+    const { status, answer } = await cachedAsk(userId, country, extra, `top:${startDate}:${endDate}:${n}`, d);
+    return { status, claims: answer ? biggestClaims(answer, n) : [] };
+}
+
+/** Whether the seller uses Refunzo themselves (not only a background account that fetches for eStore Factory). */
+async function usesRefunzo(userId, deps = {}) {
+    const AppAccount = deps.AppAccount || require('../../models/platform/AppAccountModel.js');
+    return Boolean(await AppAccount.exists({ userId, app: 'refunzo', dataOnly: { $ne: true }, status: { $ne: 'failed' } }));
 }
 
 const DAY_MS = 86_400_000;
@@ -167,4 +215,7 @@ function categoryTotals(answer, window) {
     return { ...parts, total, count };
 }
 
-module.exports = { enabled, read, statusOf, windowOf, windowTotals, categoryTotals, CATEGORIES, KINDS, MAX_ITEMS, CACHE_MINUTES };
+module.exports = {
+    enabled, read, topClaims, usesRefunzo, statusOf, windowOf, windowTotals, categoryTotals, biggestClaims, claimOf,
+    CATEGORIES, KINDS, MAX_ITEMS, CACHE_MINUTES,
+};
