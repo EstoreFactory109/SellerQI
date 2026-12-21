@@ -3092,6 +3092,22 @@ class ScheduledIntegration {
      */
     static async executeScheduledAdsPhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:AdsPhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Central fetch (ESF_SHARED_ADS=owner): when Bid Bison already holds every day of the window, its four Ads reports are not
+        // asked again; every reader takes these days from Bid Bison. The weekly targets snapshot still runs (async path).
+        const adsWindow = this._adsResyncWindow(Country);
+        if (await this._adsFromBidBison(userId, Region, Country, phaseData, adsWindow)) {
+            const fromBidBison = this._bidBisonAdsResults();
+            const apiResults = { ...(phaseData.apiResults || {}), ...fromBidBison };
+            if (adsAsyncEnabledFor(userId)) {
+                return this._runAsyncAdsPhase({
+                    userId, Region, Country, phaseData: { ...phaseData, apiResults }, group: 'sched_ads',
+                    services: [require('../AmazonAds/AdsTargets.js').adsAsync], sliceKeys: [SLICE_KEYS.ADS], dateRange: adsWindow,
+                });
+            }
+            await this._logApiResultsToSession(phaseData.sessionId, fromBidBison, userId, Region, Country, phaseData.phase || 'scheduled');
+            await this._writePhaseSlices('sched_ads', [SLICE_KEYS.ADS], { userId, country: Country, region: Region, apiData: fromBidBison });
+            return { success: true, error: null, dataForNextPhase: { apiResults } };
+        }
         // P8: when ADS_ASYNC_ENABLED is set, use the non-blocking path (submit reports,
         // release the worker, re-check on a BullMQ delayed job) so a worker slot is not
         // pinned for the ~minutes-to-hours Amazon takes to generate reports. The inline
@@ -3181,6 +3197,53 @@ class ScheduledIntegration {
                 dataForNextPhase: { apiResults: { ...(phaseData.apiResults || {}), ...failedAdsResults } }
             };
         }
+    }
+
+    /**
+     * Central fetch (ESF_SHARED_ADS=owner): whether this run takes its Ads days from Bid Bison instead of asking Amazon. Only when
+     * SellerQI already holds Ads data for the account (the first fetch is always its own) and Bid Bison measured every day of
+     * `window` for every report these services save (OwnerAds.coversAdsWindow; when it cannot answer, SellerQI fetches its own).
+     * An async run decides on its first tick; later ticks follow that decision (its results carry `source: 'bidbison'`).
+     */
+    static async _adsFromBidBison(userId, Region, Country, phaseData, window) {
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (!OwnerAds.enabled()) return false;
+        if (phaseData.adsAsyncStarted) return phaseData.apiResults?.ppcMetricsAggregated?.source === 'bidbison';
+        try {
+            const PPCMetrics = require('../../models/amazon-ads/PPCMetricsModel.js');
+            if (!(await PPCMetrics.exists({ userId: String(userId), country: Country, region: Region }))) return false;
+            const covered = await OwnerAds.coversAdsWindow(userId, Country, Region, window.startDate, window.endDate);
+            logger.info(`[ScheduledIntegration:AdsPhase] Bid Bison ${covered ? 'holds' : 'does not hold'} every Ads day of ${window.startDate}..${window.endDate} for user ${userId}, ${Country}-${Region}${covered ? ': not asked again' : ''}`);
+            return covered;
+        } catch (e) {
+            logger.warn(`[ScheduledIntegration:AdsPhase] Bid Bison coverage check failed for user ${userId}, ${Country}-${Region}; own fetch: ${e.message}`);
+            return false;
+        }
+    }
+
+    /**
+     * Owner mode for batch 4's search terms: true when SellerQI already holds search terms for this marketplace and Bid Bison
+     * measured every day of `window`. Anything else (off, first fetch, Bid Bison cannot answer) = SellerQI fetches its own.
+     */
+    static async _searchTermsFromBidBison(userId, Region, Country, window) {
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (!OwnerAds.enabled()) return false;
+        try {
+            const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
+            if (!(await SearchTerms.exists({ userId: String(userId), country: Country, region: Region }))) return false;
+            const covered = await OwnerAds.coversSearchTermsWindow(userId, Country, Region, window.startDate, window.endDate);
+            logger.info(`[ScheduledIntegration:Batch4Phase] Bid Bison ${covered ? 'holds' : 'does not hold'} every search-term day of ${window.startDate}..${window.endDate} for user ${userId}, ${Country}-${Region}${covered ? ': not asked again' : ''}`);
+            return covered;
+        } catch (e) {
+            logger.warn(`[ScheduledIntegration:Batch4Phase] Bid Bison search-term check failed for user ${userId}, ${Country}-${Region}; own fetch: ${e.message}`);
+            return false;
+        }
+    }
+
+    /** The four Ads services' results when their days come from Bid Bison (the day counts as fetched). */
+    static _bidBisonAdsResults() {
+        const keys = ['ppcSpendsBySKU', 'adsKeywordsPerformanceData', 'ppcSpendsDateWise', 'ppcMetricsAggregated'];
+        return Object.fromEntries(keys.map((k) => [k, { success: true, error: null, source: 'bidbison' }]));
     }
 
     /**
@@ -3907,6 +3970,11 @@ class ScheduledIntegration {
         const only = Array.isArray(phaseData?.onlyServices) && phaseData.onlyServices.length ? new Set(phaseData.onlyServices) : null;
         const wants = (name) => !only || only.has(name);
 
+        // Central fetch (ESF_SHARED_ADS=owner): days Bid Bison already holds are not asked again (see _adsFromBidBison).
+        if (!phaseData.adsAsyncStarted && await this._adsFromBidBison(userId, Region, Country, phaseData, range)) {
+            return { success: true, error: null };
+        }
+
         // P8: non-blocking catch-up — same 4 ads services via the async engine, scoped to
         // the catch-up group + the single catchupDate. Re-runs itself via a delayed job and
         // does NOT chain (getNextPhase(sched_ads_catchup) === null). Inline path is fallback.
@@ -4304,11 +4372,15 @@ class ScheduledIntegration {
      */
     static async executeScheduledBatch4Phase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:Batch4Phase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: when Bid Bison holds every search-term day of the window, SellerQI does not fetch its own; the quick
+        // services (negative keywords, keyword recommendations) still run inline. Readers take those days from Bid Bison.
+        const searchTermsFromBidBison = !phaseData.adsAsyncStarted
+            && await this._searchTermsFromBidBison(userId, Region, Country, this._adsResyncWindow(Country));
         // P8: when enabled, run the only worker-holding poller in this phase (searchKeywords —
         // its inline poll loop is UNCAPPED) through the async engine, so the worker is released
         // during report generation and the poll is bounded. negativeKeywords + keyword
         // recommendations are quick non-polling calls, so they run inline on the first tick.
-        if (adsAsyncEnabledFor(userId)) {
+        if (adsAsyncEnabledFor(userId) && !searchTermsFromBidBison) {
             const services = [require('../AmazonAds/GetSearchKeywords.js').adsAsync];
             const inlineOnFirstTick = async (ctx) => {
                 const dow = phaseData.dayOfWeek !== undefined ? phaseData.dayOfWeek : new Date().getDay();
@@ -4341,8 +4413,9 @@ class ScheduledIntegration {
                 ...ctx, marketplaceIds: ctx.marketplaceIds, userId, Country, Region,
                 productData: { asinArray: ctx.productArrays.asinArray, skuArray: ctx.productArrays.skuArray, ProductDetails: [] },
                 dataToSend: ctx.dataToSend, loggingHelper: null, dayOfWeek,
-                _batchFilter: [4]
+                _batchFilter: [4], ...(searchTermsFromBidBison ? { _excludeFunctions: ['searchKeywords'] } : {})
             });
+            if (searchTermsFromBidBison) apiData.searchKeywords = { success: true, error: null, data: null, source: 'bidbison' };
 
             const phaseApiResults = {};
             for (const [key, value] of Object.entries(apiData)) {
@@ -4524,6 +4597,8 @@ class ScheduledIntegration {
 
     static async executeScheduledFinalizePhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[ScheduledIntegration:FinalizePhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: the analysis, tasks and snapshots built below read Bid Bison's newest days, not a cached answer from before.
+        await require('../Platform/OwnerAds.js').forgetAccount(userId, Country, Region).catch(() => {});
 
         const trackingEntryId = phaseData.trackingEntryId;
         const apiResults = phaseData.apiResults || {};

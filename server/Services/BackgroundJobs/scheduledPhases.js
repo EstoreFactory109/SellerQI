@@ -48,7 +48,10 @@ const PHASES = {
     // accounts with missing / provisional / zero finance days. Like ADS_CATCHUP
     // it is NOT in PHASE_ORDER — it runs syncFinanceData with forceDates for the
     // requested day(s) and exits, never chaining to another phase.
-    FINANCE_CATCHUP: 'sched_finance_catchup'
+    FINANCE_CATCHUP: 'sched_finance_catchup',
+    // One-shot re-run of steps Amazon refused as busy (429 / QuotaExceeded), queued
+    // 30 minutes after the refusal by Services/main/RefusedSteps.js. NOT in PHASE_ORDER.
+    REFUSED_RETRY: 'sched_refused_retry'
 };
 
 const PHASE_ORDER = [
@@ -149,7 +152,8 @@ function isValidPhase(phase) {
     return PHASE_ORDER.includes(phase)
         || phase === PHASES.BATCH_3_4_LEGACY
         || phase === PHASES.ADS_CATCHUP
-        || phase === PHASES.FINANCE_CATCHUP;
+        || phase === PHASES.FINANCE_CATCHUP
+        || phase === PHASES.REFUSED_RETRY;
 }
 
 function getPhaseDescription(phase) {
@@ -164,7 +168,8 @@ function getPhaseDescription(phase) {
         [PHASES.FINALIZE]: 'Finalizing - analysis, cache update, and completion',
         [PHASES.BATCH_3_4_LEGACY]: '[legacy] Combined batch 3+4 - drains to calc_review',
         [PHASES.ADS_CATCHUP]: '[catchup] Fetching ads data for a single missing past date',
-        [PHASES.FINANCE_CATCHUP]: '[catchup] Re-fetching finance data for missing/provisional past date(s)'
+        [PHASES.FINANCE_CATCHUP]: '[catchup] Re-fetching finance data for missing/provisional past date(s)',
+        [PHASES.REFUSED_RETRY]: '[retry] Re-running steps Amazon refused as busy'
     };
     return descriptions[phase] || 'Unknown phase';
 }

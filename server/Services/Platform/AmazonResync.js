@@ -30,10 +30,32 @@ const resendAmazonConnection = async (userId) => {
             queued.push(app);
         }
         if (queued.length) logger.info(`[Platform] Amazon connection of ${userId} changed: sent again to ${queued.join(', ')}`);
+        // central fetch: the apps that do not hold the person yet get a data-only account (off unless ESF_DATA_ONLY_ACCOUNTS)
+        await require('./DataOnlyAccounts.js').wantFor(userId);
     } catch (error) {
         logger.error(`[Platform] could not queue the Amazon connection of ${userId} for the apps: ${error.message}`);
     }
     return queued;
 };
 
-module.exports = { resendAmazonConnection };
+/**
+ * SellerQI's first fetch for this person finished: tell Refunzo to start the first fetch it held back for it
+ * (account.provision says waitForSellerQi while SellerQI's first fetch runs). Refunzo stops waiting on its own after a few
+ * hours, so a lost message only delays it. Never throws.
+ */
+const releaseRefunzoFirstFetch = async (userId) => {
+    if (!userId) return false;
+    try {
+        if (!estorefactory().apps.refunzo?.internalUrl) return false;
+        if ((await AppAccounts.status(userId, 'refunzo')) !== 'ready') return false;
+        if (await Outbox.hasOpen(userId, 'refunzo', 'first-fetch.release')) return false;
+        await Outbox.add({ app: 'refunzo', type: 'first-fetch.release', userId });
+        logger.info(`[Platform] first fetch of ${userId} done: Refunzo may start its own`);
+        return true;
+    } catch (error) {
+        logger.error(`[Platform] could not tell Refunzo that the first fetch of ${userId} is done: ${error.message}`);
+        return false;
+    }
+};
+
+module.exports = { resendAmazonConnection, releaseRefunzoFirstFetch };

@@ -18,11 +18,20 @@ const { markFirstAnalysisDone } = require('./userServices.js');
 const logger = require('../../utils/Logger.js');
 
 const completeFirstAnalysis = async (userId) => {
-    const userInfo = await userModel.findById(userId).select('analyseAccountSuccess email firstName');
+    const userInfo = await userModel.findById(userId).select('analyseAccountSuccess email firstName noSellerQiEmails');
     if (!userInfo || userInfo.analyseAccountSuccess !== 1) return { marked: false, emailSent: false };
 
     // The data is ready whether or not the email goes out.
     const marked = await markFirstAnalysisDone(userId);
+    // Refunzo held its first report pull while this ran (same Amazon allowance): let it start now
+    if (marked) await require('../Platform/AmazonResync.js').releaseRefunzoFirstFetch(userId);
+
+    // A person who gets no SellerQI emails: the email counts as done, so it is never sent later either.
+    if (userInfo.noSellerQiEmails === true) {
+        userInfo.analyseAccountSuccess = 0;
+        await userInfo.save();
+        return { marked, emailSent: false };
+    }
 
     let emailSent = false;
     if (userInfo.email && userInfo.firstName) {

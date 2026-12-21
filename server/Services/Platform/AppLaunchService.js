@@ -65,7 +65,8 @@ class AppLaunchService {
      */
     async ensureAccount(userId, appId) {
         if (appId === 'bidbison' && !(await this.deps.hasBidBisonAccess(userId))) {
-            return (await AppAccounts.status(userId, appId)) === 'ready';
+            // a data-only account (central fetch) is no access: the person has no BidBison plan
+            return (await AppAccounts.customerStatus(userId, appId)) === 'ready';
         }
         const status = await AppAccounts.ensure(userId, appId);
         if (status === 'ready') return true;
@@ -102,7 +103,7 @@ class AppLaunchService {
     /** 'none' | 'pending' | 'ready' | 'failed' ('ready' for SellerQI, which is this backend). */
     async status(userId, appId) {
         if (!isAppId(appId)) throw new ApiError(404, 'Unknown app.');
-        return appId === 'sellerqi' ? 'ready' : AppAccounts.status(userId, appId);
+        return appId === 'sellerqi' ? 'ready' : AppAccounts.customerStatus(userId, appId);
     }
 
     /**
@@ -110,11 +111,19 @@ class AppLaunchService {
      * 'start' (Refunzo, not started yet: its button starts it) | 'setup' (account on its way) | 'setup_failed' | 'loading'
      * | 'delayed' | 'ready'. Once the app says ready it is remembered and never asked again. The app not answering =
      * 'loading' (locked; the page asks again later). Other apps are always 'ready'.
+     * Refunzo also says `amazon: 'reconnect' | 'none'` when none of the person's Amazon connections works there; the services page
+     * then asks them to connect Amazon again (it is asked even after the data was ready once, since a connection can stop working).
      */
     async data(userId, appId) {
         if (!DATA_GATED.has(appId)) return { state: 'ready', done: 0, total: 0 };
-        const account = await AppAccounts.find(userId, appId);
-        if (account?.dataReadyAt) return { state: 'ready', done: 0, total: 0 };
+        const found = await AppAccounts.find(userId, appId);
+        // an account that only holds the person's data for eStore Factory is not one they started
+        const account = found?.dataOnly ? null : found;
+        if (account?.dataReadyAt) {
+            if (appId !== 'refunzo') return { state: 'ready', done: 0, total: 0 };
+            const health = (await this.deps.appDataStatus(userId, appId))?.amazon;
+            return { state: 'ready', done: 0, total: 0, ...(health === 'reconnect' || health === 'none' ? { amazon: health } : {}) };
+        }
         // Refunzo has no plan: it is started from its card, which asks for the account.
         if (!account && appId === 'refunzo') return { state: 'start', done: 0, total: 0 };
         if (!account || account.status === 'pending') return { state: 'setup', done: 0, total: 0 };

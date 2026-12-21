@@ -45,6 +45,36 @@ const ROW_STRING_FIELDS = [
 /** Numeric-ish columns the legacy schema defaulted to "0". */
 const ROW_ZERO_FIELDS = ['quantity', 'unreconciled_quantity'];
 
+/** The stored items of a report's rows (also built, never saved, by the central fetch direct read: Platform/OwnerRefunds.js). */
+function buildLedgerDetailItems(userObjectId, country, region, batchId, rows) {
+    return rows.map((item) => {
+        const doc = { User: userObjectId, country, region, batchId };
+        // `??` not `||`: the legacy schema applied its default only when a column was ABSENT, so a
+        // stored empty string must stay an empty string. Using `||` rewrote '' to '0' on 111,982 of
+        // 115,576 real ledger rows — numerically harmless downstream, but a silent data change, and
+        // the kind of thing that makes a later parity check impossible to trust.
+        for (const f of ROW_STRING_FIELDS) doc[f] = item?.[f] ?? undefined;
+        for (const f of ROW_ZERO_FIELDS) doc[f] = item?.[f] ?? '0';
+        // The row's own marketplace column, kept clear of the account-scope key.
+        doc.rowCountry = item?.country ?? undefined;
+        doc.store = item?.store ?? '';
+        return doc;
+    });
+}
+
+/** The rows a reader gets from stored items (the old embedded shape). */
+function ledgerDetailRowsOf(items) {
+    return items.map((item) => {
+        const row = {};
+        for (const f of ROW_STRING_FIELDS) row[f] = item[f];
+        for (const f of ROW_ZERO_FIELDS) row[f] = item[f];
+        // Map the renamed column back, so consumers see the field name they always saw.
+        row.country = item.rowCountry;
+        row.store = item.store;
+        return row;
+    });
+}
+
 /**
  * Persist one fetch of ledger-detail rows.
  *
@@ -78,19 +108,7 @@ async function saveLedgerDetailViewData(userId, country, region, dataArray) {
         return { success: true, message: 'No data to save', itemCount: 0, batchId: batchId.toString(), recordId: batchId.toString() };
     }
 
-    const itemsToInsert = rows.map((item) => {
-        const doc = { User: userObjectId, country, region, batchId };
-        // `??` not `||`: the legacy schema applied its default only when a column was ABSENT, so a
-        // stored empty string must stay an empty string. Using `||` rewrote '' to '0' on 111,982 of
-        // 115,576 real ledger rows — numerically harmless downstream, but a silent data change, and
-        // the kind of thing that makes a later parity check impossible to trust.
-        for (const f of ROW_STRING_FIELDS) doc[f] = item?.[f] ?? undefined;
-        for (const f of ROW_ZERO_FIELDS) doc[f] = item?.[f] ?? '0';
-        // The row's own marketplace column, kept clear of the account-scope key.
-        doc.rowCountry = item?.country ?? undefined;
-        doc.store = item?.store ?? '';
-        return doc;
-    });
+    const itemsToInsert = buildLedgerDetailItems(userObjectId, country, region, batchId, rows);
 
     const inserted = await insertManyChunked(LedgerDetailViewItem, itemsToInsert, { ordered: false });
 
@@ -148,20 +166,12 @@ async function getLedgerDetailViewData(userId, country, region) {
         throw new Error(`Invalid User ID format: ${userId}`);
     }
 
-    const { items, createdAt, batchId } = await LedgerDetailViewItem.findLatestByUserCountryRegion(
-        userObjectId, country, region
-    );
+    // Central fetch (ESF_SHARED_REFUNDS=owner): Refunzo's report when it has one, else SellerQI's own stored items.
+    const { items, createdAt, batchId } = (await require('../Platform/OwnerRefunds.js').latestItems(userObjectId, country, region, 'ledger_detail'))
+        || await LedgerDetailViewItem.findLatestByUserCountryRegion(userObjectId, country, region);
 
     if (items && items.length > 0) {
-        const data = items.map((item) => {
-            const row = {};
-            for (const f of ROW_STRING_FIELDS) row[f] = item[f];
-            for (const f of ROW_ZERO_FIELDS) row[f] = item[f];
-            // Map the renamed column back, so consumers see the field name they always saw.
-            row.country = item.rowCountry;
-            row.store = item.store;
-            return row;
-        });
+        const data = ledgerDetailRowsOf(items);
 
         return { _id: batchId, User: userObjectId, country, region, data, createdAt, updatedAt: createdAt };
     }
@@ -218,6 +228,12 @@ function shapeItemRow(item) {
 }
 
 async function readLedgerDetailRowsByReason(userObjectId, country, region, codes) {
+    // Central fetch (ESF_SHARED_REFUNDS=owner): the same filter ($in = exact match) on Refunzo's report when it has one.
+    const owner = await require('../Platform/OwnerRefunds.js').latestItems(userObjectId, country, region, 'ledger_detail');
+    if (owner) {
+        const wanted = new Set(codes);
+        return { hasBatch: true, rows: owner.items.filter((it) => wanted.has(it.reason)).map(shapeItemRow), createdAt: owner.createdAt };
+    }
     const latest = await LedgerDetailViewItem.findOne({ User: userObjectId, country, region })
         .sort({ createdAt: -1 })
         .select('batchId createdAt')
@@ -268,4 +284,7 @@ module.exports = {
     getLedgerDetailRowsByReason,
     clearLedgerDetailRowsMemo,
     deleteLedgerDetailViewData,
+    buildLedgerDetailItems,
+    ledgerDetailRowsOf,
+    shapeItemRow,
 };

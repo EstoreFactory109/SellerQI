@@ -175,9 +175,13 @@ async function sendAlertsEmail(email, firstName, alertsPayload, alertsDashboardU
 
   // Only send to users who are subscribed to alerts (when userId is provided we check; missing/true = send)
   if (userId) {
-    const user = await User.findById(userId).select('subscribedToAlerts').lean();
+    const user = await User.findById(userId).select('subscribedToAlerts noSellerQiEmails').lean();
     if (user && user.subscribedToAlerts === false) {
       logger.info(`[SendAlertsEmail] Skipping alerts email for user ${userId} – subscribedToAlerts is false`);
+      return false;
+    }
+    if (user && user.noSellerQiEmails === true) {
+      logger.info(`[SendAlertsEmail] Skipping alerts email for user ${userId} – gets no SellerQI emails`);
       return false;
     }
   }

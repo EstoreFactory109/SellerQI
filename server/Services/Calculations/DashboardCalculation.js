@@ -2034,7 +2034,25 @@ const analyseData = async (data, userId = null, options = {}) => {
         dashboardData.amazonReadyProducts = candidates.filter(asin => activeProductSet.has(asin) && !blocked.has(asin));
     }
 
-    if (userId && persistTasks) {
+    // Central fetch: tasks are built only from complete data. While one kind (sales and fees, Ads from BidBison, refunds from Refunzo)
+    // has not arrived for the same days, the previous tasks stay as they are (ESF_TASKS_WAIT_FOR_DATA).
+    // Applies to the forced daily rebuild too; never to an account with no tasks yet, never longer than 48 hours (DataState.holdTasks).
+    let holdTasks = false;
+    if (userId && persistTasks && country && region) {
+        try {
+            const DataState = require('../Platform/DataState.js');
+            if (DataState.tasksWaitForData()) {
+                const decision = await DataState.holdTasks(userId, country, region);
+                holdTasks = decision.hold;
+                if (holdTasks) logger.info(`Tasks kept as they are for user ${userId} ${country}-${region}: data not complete for the same days yet`, { kinds: decision.kinds });
+                else if (decision.reason === 'waited_too_long') logger.warn(`Tasks built for user ${userId} ${country}-${region} after waiting 48 hours for data to be complete`, { kinds: decision.kinds });
+            }
+        } catch (error) {
+            logger.warn(`Task data check failed for user ${userId}, building tasks as before: ${error.message}`);
+        }
+    }
+
+    if (userId && persistTasks && !holdTasks) {
         try {
             logger.info(`Creating tasks for user: ${userId}`);
             const taskResult = await CreateTaskService.createTasksFromCalculateServiceData(userId, {

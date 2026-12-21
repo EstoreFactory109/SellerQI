@@ -54,3 +54,9 @@ test('the job defaults to Tuesday 09:00, the weekly report day', () => {
     expect(source).toMatch(/process\.env\.WEEKLY_EMAIL_CRON \|\| WEEKLY_EMAIL_CRON_DEFAULT/);
     expect(source).not.toMatch(/'0 9 \* \* 6'/);
 });
+
+test('no weekly email for a person who gets no SellerQI emails', async () => {
+    sendWeeklyEmailToUser.mockClear();
+    expect(await getAnalysisData({ ...seller, User: { ...seller.User, noSellerQiEmails: true } })).toBeNull();
+    expect(sendWeeklyEmailToUser).not.toHaveBeenCalled();
+});

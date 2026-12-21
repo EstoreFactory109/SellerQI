@@ -95,6 +95,8 @@ adsKeywordsPerformanceSchema.index(
     }
 );
 
+const ownerAds = () => require('../../Services/Platform/OwnerAds.js');
+
 function toUserObjectId(userId) {
     if (userId instanceof mongoose.Types.ObjectId) return userId;
     const s = userId?.toString?.() || userId;
@@ -133,6 +135,16 @@ adsKeywordsPerformanceSchema.statics.findMergedKeywordsData = async function(use
         region,
         metricDate: { $exists: true, $type: 'string', $ne: null }
     };
+    // Central fetch (ESF_SHARED_ADS=owner), newest days asked: the window ends on Bid Bison's newest measured day when it is newer than
+    // this account's own (SellerQI stops saving days Bid Bison holds), with the same length; otherwise it is exactly the window below.
+    let ownerTried = false;
+    if (!(startStr && endStr) && !options.ownDataOnly && ownerAds().enabled()) {
+        ownerTried = true;
+        const docs = await ownerAds().latestDailyDocs({ model: this, query: { userId: userIdObj, country, region }, lookbackDays,
+            reports: ownerAds().READER_REPORTS.keywords, userId: String(userIdObj), country, region,
+            read: (from, to, localDocs) => ownerAds().keywordDailyDocs(userIdObj, country, region, from, to, localDocs) });
+        if (docs) return docs.flatMap((d) => d.keywordsData || []);
+    }
     if (startStr && endStr) {
         dailyQuery.metricDate = { $gte: startStr, $lte: endStr };
     } else if (Number.isFinite(lookbackDays) && lookbackDays > 0) {
@@ -154,6 +166,14 @@ adsKeywordsPerformanceSchema.statics.findMergedKeywordsData = async function(use
     }
 
     const dailyDocs = await this.find(dailyQuery).sort({ metricDate: 1 }).lean();
+    if (dailyDocs.length > 0 && !ownerTried && !options.ownDataOnly && ownerAds().enabled()) {
+        // Central fetch (ESF_SHARED_ADS=owner): the same days, each one Bid Bison measured taken from Bid Bison. The window is the
+        // one asked, else the days SellerQI holds (never a longer one).
+        const from = dailyQuery.metricDate?.$gte || dailyDocs[0].metricDate;
+        const to = dailyQuery.metricDate?.$lte || dailyDocs[dailyDocs.length - 1].metricDate;
+        const docs = await ownerAds().keywordDailyDocs(userIdObj, country, region, from, to, dailyDocs);
+        if (docs) return docs.flatMap((d) => d.keywordsData || []);
+    }
     if (dailyDocs.length > 0) {
         return dailyDocs.flatMap((d) => d.keywordsData || []);
     }
@@ -168,6 +188,19 @@ adsKeywordsPerformanceSchema.statics.findMergedKeywordsData = async function(use
         .lean();
 
     return legacy?.keywordsData || [];
+};
+
+/**
+ * The daily documents of [startStr, endStr] (YYYY-MM-DD), sorted by day, lean: SellerQI's own, with Bid Bison's keyword rows
+ * when ESF_SHARED_ADS=owner. Empty when neither has a day (callers then fall back to the legacy single document as before).
+ */
+adsKeywordsPerformanceSchema.statics.findDailyDocs = async function(userId, country, region, startStr, endStr) {
+    const userIdObj = toUserObjectId(userId);
+    const local = await this.find({ userId: userIdObj, country, region, metricDate: { $gte: startStr, $lte: endStr } })
+        .sort({ metricDate: 1 }).lean();
+    if (!ownerAds().enabled()) return local;
+    const docs = await ownerAds().keywordDailyDocs(userIdObj, country, region, startStr, endStr, local);
+    return docs || local;
 };
 
 /**

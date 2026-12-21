@@ -11,6 +11,11 @@ const { resolveReportDateRange } = require('../../utils/reportDateRange.js');
 // it here would let the two copies drift into a false alarm or a missed revocation.
 const { isAuthRevokedError } = require('./GetPPCMetrics.js');
 const logger = require('../../utils/Logger');
+const SharedAds = require('../Platform/SharedAds.js');
+// Only SP is shared: BidBison's SD advertised-product report carries no metrics.
+const sharedArgsFor = (adType, base) => (adType === 'SP'
+    ? { ...base, adProduct: REPORT_CONFIGS.SP.adProduct, reportTypeId: REPORT_CONFIGS.SP.reportTypeId, columns: REPORT_CONFIGS.SP.columns }
+    : null);
 
 /**
  * GetPPCProductWise.js
@@ -294,6 +299,7 @@ async function pollReportStatus(reportId, accessToken, profileId, region, tokenR
 
 
 async function downloadReport(location, accessToken, tokenRefreshCallback) {
+    if (SharedAds.isShared(location)) return SharedAds.takeRows(location, accessToken);
     let currentAccessToken = accessToken;
     let hasRetried = false;
 
@@ -344,14 +350,16 @@ async function downloadReport(location, accessToken, tokenRefreshCallback) {
 // Fetch one ad type's report end-to-end
 // ============================================================
 
-async function fetchReportForAdType(adType, accessToken, profileId, region, startDate, endDate, tokenRefreshCallback) {
+async function fetchReportForAdType(adType, accessToken, profileId, region, startDate, endDate, tokenRefreshCallback, userId = null) {
     const config = REPORT_CONFIGS[adType];
 
     try {
         logger.info(`📡 [GetPPCProductWise] Fetching ${adType} report...`);
 
         // 1. Create report request
-        const reportData = await createReport(accessToken, profileId, region, config, startDate, endDate, tokenRefreshCallback);
+        const sharedArgs = sharedArgsFor(adType, { userId, profileId, region, accessToken, from: startDate, to: endDate });
+        const sharedId = sharedArgs ? await SharedAds.preload(sharedArgs) : null;
+        const reportData = sharedId ? { reportId: sharedId } : await createReport(accessToken, profileId, region, config, startDate, endDate, tokenRefreshCallback);
 
         if (!reportData || !reportData.reportId) {
             logger.warn(`⚠️ [GetPPCProductWise] No report ID returned for ${adType}`);
@@ -362,7 +370,7 @@ async function fetchReportForAdType(adType, accessToken, profileId, region, star
         let currentToken = reportData.currentAccessToken || accessToken;
 
         // 2. Poll until complete
-        const reportStatus = await pollReportStatus(reportData.reportId, currentToken, profileId, region, tokenRefreshCallback);
+        const reportStatus = sharedId ? { status: 'COMPLETED', location: sharedId } : await pollReportStatus(reportData.reportId, currentToken, profileId, region, tokenRefreshCallback);
 
         if (reportStatus.status !== 'COMPLETED') {
             logger.warn(`⚠️ [GetPPCProductWise] ${adType} report did not complete: ${reportStatus.error || reportStatus.status}`);
@@ -372,6 +380,7 @@ async function fetchReportForAdType(adType, accessToken, profileId, region, star
         // 3. Download and parse
         const downloadToken = reportStatus.finalAccessToken || currentToken;
         let rawRows = await downloadReport(reportStatus.location, downloadToken, tokenRefreshCallback);
+        if (sharedArgs && !sharedId) SharedAds.compareOwn(sharedArgs, rawRows);
 
         logger.debug(`✅ [GetPPCProductWise] ${adType} report: ${rawRows.length} rows`);
 
@@ -436,7 +445,7 @@ async function getPPCSpendsBySKU(accessToken, profileId, userId, country, region
 
         // Fetch SP + SD in parallel (SB excluded — no ASIN-level report available)
         const [spRows, sdRows] = await Promise.allSettled([
-            fetchReportForAdType('SP', accessToken, profileId, region, startDate, endDate, tokenRefreshCallback),
+            fetchReportForAdType('SP', accessToken, profileId, region, startDate, endDate, tokenRefreshCallback, userId),
             fetchReportForAdType('SD', accessToken, profileId, region, startDate, endDate, tokenRefreshCallback),
         ]);
 
@@ -537,7 +546,8 @@ function buildProductWiseSpecs({ userId, country, accessToken, profileId, region
     const { startDate, endDate } = resolveReportDateRange(sd && ed ? { startDate: sd, endDate: ed } : { country });
     return ['SP', 'SD'].map((adType) => {
         const config = REPORT_CONFIGS[adType];
-        return {
+        const sharedArgs = sharedArgsFor(adType, { userId, profileId, region, accessToken, from: startDate, to: endDate });
+        const spec = {
             service: 'ppcSpendsBySKU',
             paramsKey: adType,
             params: { adType, startDate, endDate },
@@ -606,6 +616,7 @@ function buildProductWiseSpecs({ userId, country, accessToken, profileId, region
                 }
             },
         };
+        return sharedArgs ? SharedAds.wrapSpec(spec, sharedArgs) : spec;
     });
 }
 

@@ -323,15 +323,27 @@ async function loadLostDamagedEvents(userId, country, region, now = new Date()) 
     const LedgerDetailViewItem = require('../../../models/finance/LedgerDetailViewItemModel.js');
     const R = require('./KpiRules.js');
     const User = toObjectId(userId);
-    const newest = await LedgerDetailViewItem.findOne({ User, country, region })
-        .sort({ createdAt: -1 }).select('batchId createdAt').lean();
-    if (!newest) return null;
-    const rows = await LedgerDetailViewItem.find({
-        User, country, region, batchId: newest.batchId,
-        event_type: 'Adjustments',
-        reason: { $in: [...R.LOST_REASON_CODES, ...R.DAMAGED_REASON_CODES] },
-        unreconciled_quantity: { $nin: ['0', '', null, '-0'] }
-    }).select('date_and_time reference_id fnsku asin msku reason unreconciled_quantity').lean();
+    const reasons = [...R.LOST_REASON_CODES, ...R.DAMAGED_REASON_CODES];
+    let newest;
+    let rows;
+    // Central fetch (ESF_SHARED_REFUNDS=owner): the same query on Refunzo's report when it has one.
+    const owner = await require('../../Platform/OwnerRefunds.js').latestItems(User, country, region, 'ledger_detail');
+    if (owner) {
+        newest = { batchId: owner.batchId, createdAt: owner.createdAt };
+        const wanted = new Set(reasons);
+        rows = owner.items.filter((it) => it.event_type === 'Adjustments' && wanted.has(it.reason)
+            && it.unreconciled_quantity !== undefined && !['0', '', null, '-0'].includes(it.unreconciled_quantity));
+    } else {
+        newest = await LedgerDetailViewItem.findOne({ User, country, region })
+            .sort({ createdAt: -1 }).select('batchId createdAt').lean();
+        if (!newest) return null;
+        rows = await LedgerDetailViewItem.find({
+            User, country, region, batchId: newest.batchId,
+            event_type: 'Adjustments',
+            reason: { $in: reasons },
+            unreconciled_quantity: { $nin: ['0', '', null, '-0'] }
+        }).select('date_and_time reference_id fnsku asin msku reason unreconciled_quantity').lean();
+    }
     const oldest = now.getTime() - R.LOST_DAMAGED_CLAIM_DAYS * R.DAY_MS;
     const events = [];
     for (const row of rows) {
@@ -450,11 +462,7 @@ async function loadTacosSeries(userId, country, region, now = new Date()) {
     const DailySkuFinance = require('../../../models/finance/DailySkuFinanceModel.js');
     const since = new Date(now.getTime() - 70 * DAY_MS).toISOString().slice(0, 10);
     const [spendRows, salesRows] = await Promise.all([
-        GetDateWisePPCspendModel.aggregate([
-            { $match: { userId: String(userId), country, region, metricDate: { $type: 'string', $gte: since } } },
-            { $unwind: '$dateWisePPCSpends' },
-            { $group: { _id: '$metricDate', cost: { $sum: { $ifNull: ['$dateWisePPCSpends.cost', 0] } } } }
-        ]),
+        GetDateWisePPCspendModel.costByDaySince(userId, country, region, since),
         DailySkuFinance.aggregate([
             { $match: { User: toObjectId(userId), country, region, date: { $gte: since } } },
             { $group: { _id: '$date', sales: { $sum: { $ifNull: ['$productSales', 0] } } } }

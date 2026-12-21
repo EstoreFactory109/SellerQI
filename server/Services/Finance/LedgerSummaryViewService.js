@@ -15,6 +15,66 @@ const LedgerSummaryViewItem = require('../../models/finance/LedgerSummaryViewIte
 const logger = require('../../utils/Logger');
 const { insertManyChunked } = require('../../utils/chunkedInsert');
 
+/** The rows a reader gets from stored items (the old embedded shape). */
+function ledgerSummaryRowsOf(items) {
+    return items.map(item => ({
+        date: item.date,
+        fnsku: item.fnsku,
+        asin: item.asin,
+        msku: item.msku,
+        title: item.title,
+        disposition: item.disposition,
+        starting_warehouse_balance: item.starting_warehouse_balance,
+        in_transit_between_warehouses: item.in_transit_between_warehouses,
+        receipts: item.receipts,
+        customer_shipments: item.customer_shipments,
+        customer_returns: item.customer_returns,
+        vendor_returns: item.vendor_returns,
+        warehouse_transfer_in_out: item.warehouse_transfer_in_out,
+        found: item.found,
+        lost: item.lost,
+        damaged: item.damaged,
+        disposed: item.disposed,
+        other_events: item.other_events,
+        ending_warehouse_balance: item.ending_warehouse_balance,
+        unknown_events: item.unknown_events,
+        location: item.location,
+        store: item.store
+    }));
+}
+
+/** The stored items of a report's rows (also built, never saved, by the central fetch direct read: Platform/OwnerRefunds.js). */
+function buildLedgerSummaryItems(userObjectId, country, region, batchId, dataArray) {
+    return dataArray.map(item => ({
+        User: userObjectId,
+        country,
+        region,
+        batchId,
+        date: item.date || '',
+        fnsku: item.fnsku || '',
+        asin: item.asin || '',
+        msku: item.msku || '',
+        title: item.title || '',
+        disposition: item.disposition || '',
+        starting_warehouse_balance: item.starting_warehouse_balance || '0',
+        in_transit_between_warehouses: item.in_transit_between_warehouses || '0',
+        receipts: item.receipts || '0',
+        customer_shipments: item.customer_shipments || '0',
+        customer_returns: item.customer_returns || '0',
+        vendor_returns: item.vendor_returns || '0',
+        warehouse_transfer_in_out: item.warehouse_transfer_in_out || '0',
+        found: item.found || '0',
+        lost: item.lost || '0',
+        damaged: item.damaged || '0',
+        disposed: item.disposed || '0',
+        other_events: item.other_events || '0',
+        ending_warehouse_balance: item.ending_warehouse_balance || '0',
+        unknown_events: item.unknown_events || '0',
+        location: item.location || '',
+        store: item.store || ''
+    }));
+}
+
 /**
  * Save Ledger Summary View data to database
  * Always uses new format (separate collection) to prevent 16MB limit
@@ -66,34 +126,7 @@ async function saveLedgerSummaryViewData(userId, country, region, dataArray) {
         }
 
         // Save items to separate collection
-        const itemsToInsert = dataArray.map(item => ({
-            User: userObjectId,
-            country,
-            region,
-            batchId,
-            date: item.date || '',
-            fnsku: item.fnsku || '',
-            asin: item.asin || '',
-            msku: item.msku || '',
-            title: item.title || '',
-            disposition: item.disposition || '',
-            starting_warehouse_balance: item.starting_warehouse_balance || '0',
-            in_transit_between_warehouses: item.in_transit_between_warehouses || '0',
-            receipts: item.receipts || '0',
-            customer_shipments: item.customer_shipments || '0',
-            customer_returns: item.customer_returns || '0',
-            vendor_returns: item.vendor_returns || '0',
-            warehouse_transfer_in_out: item.warehouse_transfer_in_out || '0',
-            found: item.found || '0',
-            lost: item.lost || '0',
-            damaged: item.damaged || '0',
-            disposed: item.disposed || '0',
-            other_events: item.other_events || '0',
-            ending_warehouse_balance: item.ending_warehouse_balance || '0',
-            unknown_events: item.unknown_events || '0',
-            location: item.location || '',
-            store: item.store || ''
-        }));
+        const itemsToInsert = buildLedgerSummaryItems(userObjectId, country, region, batchId, dataArray);
 
         // Chunked to bound peak memory; documents are still hydrated so the stored rows are
         // unchanged. See utils/chunkedInsert.js for why this is not `{ lean: true }`.
@@ -171,11 +204,13 @@ async function getLedgerSummaryViewData(userId, country, region) {
         }
 
         // First, try to get data from the new format (separate collection)
-        const { items: newFormatItems, createdAt, batchId } = await LedgerSummaryViewItem.findLatestByUserCountryRegion(
-            userObjectId,
-            country,
-            region
-        );
+        // Central fetch (ESF_SHARED_REFUNDS=owner): Refunzo's report when it has one, else SellerQI's own stored items.
+        const { items: newFormatItems, createdAt, batchId } = (await require('../Platform/OwnerRefunds.js').latestItems(userObjectId, country, region, 'ledger_summary'))
+            || await LedgerSummaryViewItem.findLatestByUserCountryRegion(
+                userObjectId,
+                country,
+                region
+            );
 
         if (newFormatItems && newFormatItems.length > 0) {
             logger.debug('Found Ledger Summary View data in new format (separate collection)', {
@@ -186,30 +221,7 @@ async function getLedgerSummaryViewData(userId, country, region) {
             });
 
             // Transform to match the old format structure
-            const data = newFormatItems.map(item => ({
-                date: item.date,
-                fnsku: item.fnsku,
-                asin: item.asin,
-                msku: item.msku,
-                title: item.title,
-                disposition: item.disposition,
-                starting_warehouse_balance: item.starting_warehouse_balance,
-                in_transit_between_warehouses: item.in_transit_between_warehouses,
-                receipts: item.receipts,
-                customer_shipments: item.customer_shipments,
-                customer_returns: item.customer_returns,
-                vendor_returns: item.vendor_returns,
-                warehouse_transfer_in_out: item.warehouse_transfer_in_out,
-                found: item.found,
-                lost: item.lost,
-                damaged: item.damaged,
-                disposed: item.disposed,
-                other_events: item.other_events,
-                ending_warehouse_balance: item.ending_warehouse_balance,
-                unknown_events: item.unknown_events,
-                location: item.location,
-                store: item.store
-            }));
+            const data = ledgerSummaryRowsOf(newFormatItems);
 
             // Return in the same format as old format
             return {
@@ -317,5 +329,7 @@ async function deleteLedgerSummaryViewData(userId, country, region) {
 module.exports = {
     saveLedgerSummaryViewData,
     getLedgerSummaryViewData,
-    deleteLedgerSummaryViewData
+    deleteLedgerSummaryViewData,
+    buildLedgerSummaryItems,
+    ledgerSummaryRowsOf,
 };

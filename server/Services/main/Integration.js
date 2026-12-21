@@ -94,6 +94,7 @@ const { fetchAndStoreBuyBoxData } = require('../MCP/MCPBuyBoxIntegration.js');
 // This single call replaces the legacy `fetchPersistAndReturnExpenseReport`
 // (Finance API only) and `fetchPersistAndReturnAsinWiseSales` (Sales Report only).
 const { syncFinanceData } = require('../Sp_API/FinanceService.js');
+const RefusedSteps = require('./RefusedSteps.js');
 
 // Data Fetch Tracking for calendar-affecting services
 const DataFetchTrackingService = require('../system/DataFetchTrackingService.js');
@@ -2826,6 +2827,9 @@ class Integration {
             }
         }
 
+        // Steps Amazon refused as busy are re-run 30 minutes later (never throws)
+        if (failed.length) await RefusedSteps.note(userId, country, region, failed);
+
         return { successful, failed };
     }
 
@@ -3203,6 +3207,7 @@ class Integration {
                     }
                 } catch (buyBoxError) {
                     logger.warn("[Integration:Batch3And4Phase] BuyBox fetch failed:", buyBoxError.message);
+                    await RefusedSteps.note(userId, Country, Region, [{ name: 'MCP BuyBox Data', error: buyBoxError.message }]);
                     // Log BuyBox error
                     if (sessionId) {
                         try {
@@ -3291,6 +3296,7 @@ class Integration {
                         }
                     }
                 } catch (financeSyncError) {
+                    await RefusedSteps.note(userId, Country, Region, [{ name: 'Finance Sync', error: financeSyncError.message }]);
                     logger.error('[Integration:Batch3And4Phase] Error in Finance Sync', {
                         error: financeSyncError.message,
                         stack: financeSyncError.stack,
@@ -3775,6 +3781,8 @@ class Integration {
      */
     static async executeFinalizePhase(userId, Region, Country, phaseData = {}) {
         logger.info(`[Integration:FinalizePhase] Starting for user ${userId}, ${Country}-${Region}`);
+        // Owner mode: what is built below reads Bid Bison's newest days, not a cached answer from before.
+        await require('../Platform/OwnerAds.js').forgetAccount(userId, Country, Region).catch(() => {});
 
         const trackingEntryId = phaseData.trackingEntryId;
 

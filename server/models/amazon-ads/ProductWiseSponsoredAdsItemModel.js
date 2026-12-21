@@ -20,6 +20,9 @@
 const mongoose = require('mongoose');
 const { getAdsReportDateRange } = require('../../utils/reportDateRange.js');
 const logger = require('../../utils/Logger.js');
+// Central fetch step 3: with ESF_SHARED_ADS=owner these reads take Bid Bison's per-product numbers (OwnerAds.productGroups);
+// off, or when Bid Bison cannot answer, every one runs its own query below, unchanged.
+const ownerAds = () => require('../../Services/Platform/OwnerAds.js');
 const Schema = mongoose.Schema;
 
 const productWiseSponsoredAdsItemSchema = new Schema({
@@ -249,6 +252,8 @@ productWiseSponsoredAdsItemSchema.statics.deleteOldBatches = async function(user
  */
 productWiseSponsoredAdsItemSchema.statics.aggregateSpendByAsin = async function(userId, country, region) {
     const uid = userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId);
+    const owner = await ownerSpendByAsin(this, uid, country, region);
+    if (owner) return owner;
 
     // The same 30-day window as every other ads number: marketplace-local days ending on the last
     // SETTLED day. It used to be a 31-day UTC window (a day more than the cards, in the wrong time
@@ -321,6 +326,14 @@ productWiseSponsoredAdsItemSchema.statics.aggregateSpendByAsin = async function(
  */
 productWiseSponsoredAdsItemSchema.statics.aggregateByAsinAndDate = async function(userId, country, region, startDate, endDate) {
     const uid = userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId);
+    const owner = await ownerAds().productGroups({ userId: uid, country, region, days: ownerAds().daysBetween(startDate, endDate),
+        localMatch: { userId: uid, country, region }, groupBy: ['date', 'asin'] });
+    if (owner) {
+        return owner
+            .map((g) => ({ date: g.date, asin: g.asin, totalSpend: g.spend, totalSales: g.sales, totalClicks: g.clicks,
+                totalImpressions: g.impressions, totalPurchases: g.purchases, totalUnitsSold: g.unitsSoldClicks }))
+            .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.asin < b.asin ? -1 : a.asin > b.asin ? 1 : 0));
+    }
 
     return this.aggregate([
         {
@@ -388,8 +401,31 @@ productWiseSponsoredAdsItemSchema.statics.findLatestBatchMeta = async function(u
  * campaignId/adGroupId from this path, and `adGroupName` is read by nothing anywhere. Two
  * `distinct` calls replace a 234k-row scan.
  */
+/**
+ * The batch's advertised ASINs, upper-cased and distinct (the products page and QMate "not targeted in ads" checks).
+ * From Bid Bison when ESF_SHARED_ADS=owner (the batch's days), else the batch's own rows.
+ */
+productWiseSponsoredAdsItemSchema.statics.targetedAsinsForBatch = async function(batchId) {
+    if (!batchId) return [];
+    const owner = await ownerBatchGroups(batchId, ['asin']);
+    const asins = owner
+        ? owner.map((g) => String(g.asin || '').toUpperCase())
+        : (await this.aggregate([
+            { $match: { batchId } },
+            { $group: { _id: { $toUpper: '$asin' } } },
+        ])).map((r) => r._id);
+    return [...new Set(asins.filter(Boolean))];
+};
+
 productWiseSponsoredAdsItemSchema.statics.distinctEntityIdsForBatch = async function(batchId) {
     const bid = batchId instanceof mongoose.Types.ObjectId ? batchId : new mongoose.Types.ObjectId(batchId);
+    const owner = await ownerBatchGroups(bid, ['campaignId', 'adGroupId']);
+    if (owner) {
+        return {
+            campaignIds: [...new Set(owner.map((g) => g.campaignId))].filter(Boolean),
+            adGroupIds: [...new Set(owner.map((g) => g.adGroupId))].filter(Boolean),
+        };
+    }
     const [campaignIds, adGroupIds] = await Promise.all([
         this.distinct('campaignId', { batchId: bid }),
         this.distinct('adGroupId', { batchId: bid }),
@@ -438,6 +474,8 @@ productWiseSponsoredAdsItemSchema.statics.distinctEntityIdsForBatch = async func
 productWiseSponsoredAdsItemSchema.statics.adGroupsByAsinSince = async function(userId, country, region, fromDay) {
     const { batchId } = await this.findLatestBatchMeta(userId, country, region);
     if (!batchId) return [];
+    const owner = await ownerBatchGroups(batchId, ['asin', 'campaignId', 'adGroupId'], { withAdGroup: true }, (day) => day >= fromDay);
+    if (owner) return owner.map((g) => ({ asin: g.asin, campaignId: g.campaignId, adGroupId: g.adGroupId }));
     return this.aggregate([
         { $match: { batchId, date: { $gte: fromDay }, adGroupId: { $nin: [null, ''] } } },
         { $group: { _id: { asin: '$asin', campaignId: '$campaignId', adGroupId: '$adGroupId' } } },
@@ -447,6 +485,11 @@ productWiseSponsoredAdsItemSchema.statics.adGroupsByAsinSince = async function(u
 
 productWiseSponsoredAdsItemSchema.statics.aggregateBatchByAsinAdTypeDate = async function(batchId) {
     const bid = batchId instanceof mongoose.Types.ObjectId ? batchId : new mongoose.Types.ObjectId(batchId);
+    const owner = await ownerBatchGroups(bid, ['asin', 'adType', 'date']);
+    if (owner) {
+        return owner.map((g) => ({ asin: g.asin, adType: g.adType, date: g.date, spend: g.spend, sales: g.sales,
+            purchases: g.purchases, clicks: g.clicks, impressions: g.impressions, unitsSoldClicks: g.unitsSoldClicks }));
+    }
 
     return this.aggregate([
         { $match: { batchId: bid } },
@@ -482,6 +525,11 @@ productWiseSponsoredAdsItemSchema.statics.aggregateBatchByAsinAdTypeDate = async
  */
 productWiseSponsoredAdsItemSchema.statics.aggregateBatchByCampaignDate = async function(batchId) {
     const bid = batchId instanceof mongoose.Types.ObjectId ? batchId : new mongoose.Types.ObjectId(batchId);
+    const owner = await ownerBatchGroups(bid, ['campaignId', 'date']);
+    if (owner) {
+        return owner.map((g) => ({ campaignId: g.campaignId, date: g.date, campaignName: g.campaignName, adType: g.adType,
+            spend: g.spend, sales: g.sales, clicks: g.clicks, impressions: g.impressions }));
+    }
 
     return this.aggregate([
         { $match: { batchId: bid } },
@@ -509,6 +557,12 @@ productWiseSponsoredAdsItemSchema.statics.aggregateBatchByCampaignDate = async f
 
 productWiseSponsoredAdsItemSchema.statics.aggregateByAsinAndAdType = async function(userId, country, region, startDate, endDate) {
     const uid = userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId);
+    const owner = await ownerAds().productGroups({ userId: uid, country, region, days: ownerAds().daysBetween(startDate, endDate),
+        localMatch: { userId: uid, country, region }, groupBy: ['asin', 'adType'] });
+    if (owner) {
+        return owner.map((g) => ({ asin: g.asin, adType: g.adType, spend: g.spend, impressions: g.impressions, clicks: g.clicks,
+            sales: g.sales, purchases: g.purchases, unitsSoldClicks: g.unitsSoldClicks }));
+    }
 
     return this.aggregate([
         {
@@ -545,6 +599,36 @@ productWiseSponsoredAdsItemSchema.statics.aggregateByAsinAndAdType = async funct
         }
     ]);
 };
+
+// ── Owner reads (central fetch step 3) ───────────────────────────────────────────────────────────────────────────────────
+
+/** A batch read from Bid Bison (OwnerAds.productBatchGroups), or null: the query below runs. */
+const ownerBatchGroups = (batchId, groupBy, filters, keepDay) => ownerAds().productBatchGroups(batchId, groupBy, filters, keepDay);
+
+/** aggregateSpendByAsin from Bid Bison: the 30-day window, else the newest batch's days, as the query below. */
+async function ownerSpendByAsin(Model, uid, country, region) {
+    const OwnerAds = ownerAds();
+    if (!OwnerAds.enabled()) return null;
+    const { startDate, endDate } = getAdsReportDateRange(30, country);
+    let groups = await OwnerAds.productGroups({ userId: uid, country, region, days: OwnerAds.daysBetween(startDate, endDate),
+        localMatch: { userId: uid, country, region }, groupBy: ['asin', 'adType'] });
+    if (!groups) return null;
+    const latestItem = await Model.findOne({ userId: uid, country, region }).sort({ createdAt: -1 }).select('batchId createdAt').lean();
+    if (!groups.length && latestItem?.batchId) {
+        groups = await ownerBatchGroups(latestItem.batchId, ['asin', 'adType']);
+        if (!groups) return null;
+    }
+    const adsSpendByAsin = new Map();
+    for (const g of groups) {
+        if (!g.asin) continue;
+        const adType = g.adType || 'SP';
+        if (!adsSpendByAsin.has(g.asin)) adsSpendByAsin.set(g.asin, { total: 0, SP: 0, SD: 0 });
+        const entry = adsSpendByAsin.get(g.asin);
+        entry[adType] = (entry[adType] || 0) + g.spend;
+        entry.total += g.spend;
+    }
+    return { adsSpendByAsin, batchId: latestItem?.batchId || null, createdAt: latestItem?.createdAt || null };
+}
 
 const ProductWiseSponsoredAdsItem = mongoose.model('ProductWiseSponsoredAdsItem', productWiseSponsoredAdsItemSchema);
 

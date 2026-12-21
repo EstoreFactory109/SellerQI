@@ -149,7 +149,7 @@ async function processAccountAlerts({ user, userId, email, firstName, account })
 
   const totalAlerts = productContentCount + negativeReviewsCount + aplusCount + buyBoxCount + lowCount + strandedCount + inboundCount + salesDropCount;
 
-  const isSubscribed = user.subscribedToAlerts !== false;
+  const isSubscribed = user.subscribedToAlerts !== false && user.noSellerQiEmails !== true;
   if (totalAlerts > 0 && email && isSubscribed) {
     try {
       await sendAlertsEmail(
@@ -186,7 +186,7 @@ async function processAllUsersAlerts() {
   // Run for ALL verified users — alerts are always stored in the DB.
   // subscribedToAlerts only controls whether the summary email is sent.
   const allVerifiedUsers = await User.find({ isVerified: true })
-    .select('_id email firstName subscribedToAlerts')
+    .select('_id email firstName subscribedToAlerts noSellerQiEmails')
     .lean();
 
   const userById = new Map(allVerifiedUsers.map((u) => [String(u._id), u]));

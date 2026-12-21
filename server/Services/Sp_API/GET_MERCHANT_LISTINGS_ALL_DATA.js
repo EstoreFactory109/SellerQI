@@ -275,6 +275,14 @@ const getReport = async (accessToken, marketplaceIds, userId, country, region, b
             return false;
         }
 
+        // Central fetch: hand Amazon's own listings file to BidBison (only when switched on; never throws).
+        const marketplaceId = Array.isArray(marketplaceIds) ? marketplaceIds[0] : marketplaceIds;
+        const askedAt = new Date().toISOString();
+        await require('../Platform/SharedReports.js').keep({
+            userId, type: 'listings', country, region, marketplaceId, from: askedAt, to: askedAt,
+            buffer: Buffer.from(fullReport.data), rows: refinedData.length,
+        });
+
         const ProductData = [];
         
         // Helper function to normalize a string for comparison (lowercase, remove special chars)

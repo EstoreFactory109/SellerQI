@@ -58,6 +58,19 @@ function buildRoundProject(extraFields) {
   return project;
 }
 
+// Ad spend per ad type (SP / SD) of the window: from Bid Bison with ESF_SHARED_ADS=owner (OwnerAds.productGroups), else SellerQI's own rows.
+async function adsSpendByType({ userId, country, region, startDate, endDate }) {
+  const OwnerAds = require('../Platform/OwnerAds.js');
+  const uid = toObjectId(userId);
+  const owner = await OwnerAds.productGroups({ userId: uid, country, region, days: OwnerAds.daysBetween(startDate, endDate),
+    localMatch: { userId: uid, country, region }, groupBy: ['adType'] });
+  if (owner) return owner.map((g) => ({ _id: g.adType, spend: g.spend }));
+  return ProductWiseSponsoredAdsItem.aggregate([
+    { $match: { userId: uid, country, region, date: { $gte: startDate, $lte: endDate } } },
+    { $group: { _id: '$adType', spend: { $sum: { $ifNull: ['$spend', 0] } } } },
+  ]);
+}
+
 // ── Step 2: Totals across all SKUs for a date range ──
 // null when the window has no DailySkuFinance rows: "no data", not a row of zeros
 // that every reader would show as $0 sales.
@@ -82,22 +95,7 @@ async function getTotals({ userId, country, region, startDate, endDate }) {
       { $sort: { amount: 1 } },
       { $project: { _id: 0, category: '$_id', amount: { $round: ['$amount', 2] } } },
     ]),
-    ProductWiseSponsoredAdsItem.aggregate([
-      {
-        $match: {
-          userId: toObjectId(userId),
-          country,
-          region,
-          date: { $gte: startDate, $lte: endDate },
-        },
-      },
-      {
-        $group: {
-          _id: '$adType',
-          spend: { $sum: { $ifNull: ['$spend', 0] } },
-        },
-      },
-    ]).catch(() => []),
+    adsSpendByType({ userId, country, region, startDate, endDate }).catch(() => []),
   ]);
 
   if (!totalsResult.length) return null;

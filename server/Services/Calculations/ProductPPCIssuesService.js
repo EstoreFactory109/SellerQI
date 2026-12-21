@@ -20,6 +20,7 @@ const ProductWiseSponsoredAdsItem = require('../../models/amazon-ads/ProductWise
 const Keyword = require('../../models/amazon-ads/keywordModel.js');
 const adsKeywordsPerformanceModel = require('../../models/amazon-ads/adsKeywordsPerformanceModel.js');
 const SearchTerms = require('../../models/amazon-ads/SearchTermsModel.js');
+const { FIRST_ROW_ACC: SEARCH_TERM_FIRST_ROW, AFTER_GROUP_STAGES: SEARCH_TERM_AFTER_GROUP, TIE_BREAK: SEARCH_TERM_TIE_BREAK } = require('../../utils/searchTermGroups.js');
 const DataFetchTracking = require('../../models/system/DataFetchTrackingModel.js');
 const logger = require('../../utils/Logger.js');
 const { SEARCH_TERM_MIN_CLICKS } = require('./TaskRules.js');
@@ -244,6 +245,23 @@ async function getProductPPCIssues({ userId, region, country, asin, startDate, e
  */
 async function fetchAsinPPCData(userId, country, region, asin, startStr, endStr) {
     try {
+        // ESF_SHARED_ADS=owner: the same days (the window, else the newest batch's) from Bid Bison, one row per campaign and ad
+        // group. Its readers only sum the numbers and collect the campaign / ad group ids, so the rows add up to the same.
+        const OwnerAds = require('../Platform/OwnerAds.js');
+        if (OwnerAds.enabled()) {
+            const groupBy = ['campaignId', 'adGroupId'];
+            let groups;
+            if (startStr && endStr) {
+                groups = await OwnerAds.productGroups({ userId, country, region, days: OwnerAds.daysBetween(startStr, endStr),
+                    localMatch: { userId, country, region }, groupBy, asins: [asin] });
+            } else {
+                const { batchId } = await ProductWiseSponsoredAdsItem.findLatestBatchMeta(userId, country, region);
+                groups = batchId ? await OwnerAds.productBatchGroups(batchId, groupBy, { asins: [asin] }) : [];
+            }
+            // Rows as the readers below sum them (`sales || salesIn30Days`, `purchases || purchasedIn30Days`): sales30 / purchases30
+            // keep that rule for old rows.
+            if (groups) return groups.map((g) => ({ ...g, sales: g.sales30, purchases: g.purchases30, asin }));
+        }
         if (startStr && endStr) {
             return await ProductWiseSponsoredAdsItem.find({
                 userId, country, region, asin,
@@ -730,6 +748,25 @@ async function getProductWastedSpendKeywords({ userId, region, country, asin, pa
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
 
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userObjectId, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const mine = (r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId);
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []).filter((r) => r.adKeywordStatus === 'ENABLED' && mine(r)))
+                    .filter((g) => g.spend > 0 && g.sales < 0.01);
+                const pageOut = pageOfGroups(groups, { sortField: 'spend', skip: (page - 1) * limit, limit, withStatus: true });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
             { userId: userObjectId, country, region },
@@ -859,6 +896,21 @@ async function getProductTopPerformingKeywords({ userId, region, country, asin, 
 
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
+
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's keyword rows.
+            const docs = await adsKeywordsPerformanceModel.findDailyDocs(userObjectId, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { groupKeywordRows, pageOfGroups } = require('../../utils/keywordGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const mine = (r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId);
+                const groups = groupKeywordRows(docs.flatMap((d) => d.keywordsData || []).filter(mine))
+                    .filter((g) => g.acos > 0 && g.acos < 20 && g.sales > 100 && g.impressions > 1000);
+                const pageOut = pageOfGroups(groups, { sortField: 'sales', skip: (page - 1) * limit, limit, withAcos: true });
+                return { data: pageOut.data, pagination: createPaginationMeta(page, limit, pageOut.total) };
+            }
+        }
 
         const match = await resolveDailyOrLegacyMatch(
             adsKeywordsPerformanceModel,
@@ -996,6 +1048,24 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
         const adGroupIds = [...new Set(ppcData.map(item => item.adGroupId).filter(Boolean))];
         const campaignIds = [...new Set(ppcData.map(item => item.campaignId).filter(Boolean))];
 
+        if (require('../Platform/OwnerAds.js').enabled()) {
+            // Central fetch (ESF_SHARED_ADS=owner): the same aggregation over the days with Bid Bison's search-term rows.
+            const docs = await SearchTerms.findDailyDocs(userIdStr, country, region, window.startStr, window.endStr);
+            if (docs.length) {
+                const { rowsByDay, groupSearchTermRows, zeroSalesPage } = require('../../utils/searchTermGroups.js');
+                const adGroupSet = new Set(adGroupIds);
+                const campaignSet = new Set(campaignIds);
+                const rows = rowsByDay(docs).filter((r) => adGroupSet.has(r.adGroupId) || campaignSet.has(r.campaignId));
+                const groups = groupSearchTermRows(rows).filter((g) => g.clicks >= SEARCH_TERM_MIN_CLICKS && g.sales < 0.01);
+                const pageOut = zeroSalesPage(groups, { skip: (page - 1) * limit, limit });
+                return {
+                    data: pageOut.data,
+                    pagination: createPaginationMeta(page, limit, pageOut.total),
+                    totalWastedSpend: Math.round(pageOut.totalSpend * 100) / 100,
+                };
+            }
+        }
+
         const match = await resolveDailyOrLegacyMatch(
             SearchTerms,
             { userId: userIdStr, country, region },
@@ -1026,17 +1096,16 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
                         adGroupKey: { $ifNull: ['$searchTermData.adGroupId', '$searchTermData.adGroupName'] },
                     },
                     searchTerm: { $first: '$searchTermData.searchTerm' },
-                    keyword: { $first: '$searchTermData.keyword' },
-                    campaignName: { $first: '$searchTermData.campaignName' },
                     campaignId: { $first: '$searchTermData.campaignId' },
-                    adGroupName: { $first: '$searchTermData.adGroupName' },
                     adGroupId: { $first: '$searchTermData.adGroupId' },
+                    _firstRow: SEARCH_TERM_FIRST_ROW,
                     sales: { $sum: { $ifNull: ['$searchTermData.sales', 0] } },
                     spend: { $sum: { $ifNull: ['$searchTermData.spend', 0] } },
                     clicks: { $sum: { $ifNull: ['$searchTermData.clicks', 0] } },
                     impressions: { $sum: { $ifNull: ['$searchTermData.impressions', 0] } },
                 },
             },
+            ...SEARCH_TERM_AFTER_GROUP,
             { $match: { clicks: { $gte: SEARCH_TERM_MIN_CLICKS }, sales: { $lt: 0.01 } } },
             {
                 $addFields: {
@@ -1049,7 +1118,7 @@ async function getProductSearchTermsZeroSales({ userId, region, country, asin, p
                     },
                 },
             },
-            { $sort: { spend: -1 } },
+            { $sort: { spend: -1, ...SEARCH_TERM_TIE_BREAK } },
             {
                 $facet: {
                     total: [{ $count: 'count' }],

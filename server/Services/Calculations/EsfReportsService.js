@@ -2088,7 +2088,16 @@ const sumTraffic = async (userId, country, region, startDate, endDate) => {
 
 /** Sum ad spend and ad sales over a window; ACOS is derived, never averaged. */
 const sumPpc = async (userId, country, region, startDate, endDate) => {
-    const [result] = await PPCMetrics.aggregate([
+    // Central fetch (ESF_SHARED_ADS=owner): the same sums over the days with Bid Bison's Ads data.
+    const ownerDocs = require('../Platform/OwnerAds.js').enabled()
+        ? await PPCMetrics.findDailyDocs(String(userId), country, region, startDate, endDate)
+        : null;
+    const [result] = ownerDocs ? (ownerDocs.length ? [{
+        adSales: require('../../utils/preciseSum.js').preciseSum(ownerDocs.map((d) => d.summary?.totalSales ?? 0)),
+        adSpend: require('../../utils/preciseSum.js').preciseSum(ownerDocs.map((d) => d.summary?.totalSpend ?? 0)),
+        impressions: require('../../utils/preciseSum.js').preciseSum(ownerDocs.map((d) => d.summary?.totalImpressions ?? 0)),
+        clicks: require('../../utils/preciseSum.js').preciseSum(ownerDocs.map((d) => d.summary?.totalClicks ?? 0)),
+    }] : []) : await PPCMetrics.aggregate([
         // PPCMetrics stores userId as a string, unlike the ObjectId used elsewhere.
         { $match: { userId: String(userId), country, region, metricDate: { $gte: startDate, $lte: endDate } } },
         {
@@ -2191,7 +2200,9 @@ const buildMonthlyPerformance = async (userId, country, region, { now = new Date
     const [financeDays, salesOnlyDays, anyPpc, newestFinance, newestSalesOnly] = await Promise.all([
         DailySkuFinance.distinct('date', { User: userId, country, region, date: { $gte: month.startYmd, $lte: month.endYmd } }),
         SalesOnlyMetrics.distinct('date', { User: userId, country, region, date: { $gte: month.startYmd, $lte: month.endYmd } }),
-        PPCMetrics.findOne({ userId: String(userId), country, region }).select('metricDate').lean(),
+        require('../Platform/OwnerAds.js').enabled()
+            ? PPCMetrics.findLatestForUser(String(userId), country, region)
+            : PPCMetrics.findOne({ userId: String(userId), country, region }).select('metricDate').lean(),
         DailySkuFinance.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
         SalesOnlyMetrics.findOne({ User: userId, country, region }).sort({ date: -1 }).select('date').lean(),
     ]);

@@ -179,6 +179,13 @@ const userSchema = new mongoose.Schema(
         enum: ["bidbison", "refunzo", null],
         default: null,
       },
+      // No SellerQI email of any kind (analysis ready, weekly report, alerts, reminders). Set for customers of BidBison
+      // and Refunzo whose data SellerQI fetches in the background (scripts/migrations/startQuietFetches.js): they did not
+      // ask for SellerQI. Their dashboard still unlocks when the first fetch finishes.
+      noSellerQiEmails: {
+        type: Boolean,
+        default: false,
+      },
       // The Google account (its `sub`) this person signs in with on the eStore Factory pages. Null until they use Google there.
       googleSub: {
         type: String,
