@@ -83,6 +83,8 @@ const toStaffResponse = (user, extra = {}) => ({
  * Guard for team-management endpoints.
  * Returns true when the request may proceed; otherwise it has already responded.
  */
+const EXISTING_USERS_FORBIDDEN = 'Only the owner and admins can add existing SellerQI users';
+
 const requireTeamManager = (req, res, message = 'Only the owner and admins can manage team members') => {
     if (canManageTeam(req.esfUser)) return true;
     logger.warn(`ESF user ${req.esfUserId} (${req.esfRole}) attempted a restricted action`);
@@ -553,6 +555,11 @@ const setEsfClientPassword = asyncHandler(async (req, res) => {
  * Query: search, filter (all|PRO|LITE|connected|notConnected), page, limit
  */
 const listLinkableUsers = asyncHandler(async (req, res) => {
+    // This list is every SellerQI seller who is not a client yet, with name, email and
+    // phone. Members see only the clients allocated to them and never client identities,
+    // so adopting existing sellers is for the owner and admins.
+    if (!requireTeamManager(req, res, EXISTING_USERS_FORBIDDEN)) return undefined;
+
     const data = await getLinkableUsers({
         search: req.query.search,
         filter: req.query.filter,
@@ -568,6 +575,8 @@ const listLinkableUsers = asyncHandler(async (req, res) => {
  * only the ESF ownership fields are set.
  */
 const linkExistingUsers = asyncHandler(async (req, res) => {
+    if (!requireTeamManager(req, res, EXISTING_USERS_FORBIDDEN)) return undefined;
+
     const { userIds } = req.body || {};
 
     if (!Array.isArray(userIds) || userIds.length === 0) {

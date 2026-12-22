@@ -7,3 +7,9 @@ export const canViewClientActivity = (esfUser) =>
 
 /** Mirrors esfRoles.js canManageBilling (same people): who may link a client's Zoho Billing customer. */
 export const canManageClientBilling = canViewClientActivity;
+
+/**
+ * Mirrors esfRoles.js canManageTeam (owner, admins, platform super admins): who may see the
+ * "Existing users" list of SellerQI sellers and adopt them as clients. Members are refused by the server.
+ */
+export const canAddExistingUsers = canViewClientActivity;
