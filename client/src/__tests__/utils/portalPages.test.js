@@ -62,4 +62,14 @@ describe('returnPathFor', () => {
     rememberPortalPage('/seller-central-checker/tasks');
     expect(returnPathFor({ kind: 'esf', home: '/esf/clients', inAccount: false })).toBe('/esf/clients');
   });
+
+  it('never sends a seller back to settings, which leaves for eStore Factory (dashboard loop)', () => {
+    const user = { kind: 'user', home: '/analyse-account', inAccount: true };
+    rememberPortalPage('/seller-central-checker/dashboard');
+    rememberPortalPage('/seller-central-checker/settings', '?tab=profile');
+    expect(returnPathFor(user)).toBe('/seller-central-checker/dashboard');
+    // saved by an older build
+    store['lastPortalPage:user'] = JSON.stringify({ path: '/seller-central-checker/settings', at: Date.now() });
+    expect(returnPathFor(user)).toBe('/analyse-account');
+  });
 });
