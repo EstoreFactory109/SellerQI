@@ -66,6 +66,17 @@ const OPEN_STATUSES = new Set(['pending', 'in_progress']);
 // Categories generated per product inside the ranking loop of analyseData.
 const PRODUCT_LEVEL_CATEGORIES = new Set(['ranking', 'conversion', 'inventory']);
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Account-level reimbursement tasks. They carry the inventory label, but they are not made
+// in the product loop: SellerQI's own detectors and Refunzo's findings judge the whole
+// account. So a product the scrape missed says nothing about them, and they must not wait
+// for it, or tasks Refunzo now covers stay open next to Refunzo's tasks.
+const ACCOUNT_LEVEL_TYPES = new Set([
+    'inventory:lost_damaged_unreimbursed',
+    'inventory:inbound_shortage',
+    'inventory:refund_not_returned',
+    'inventory:refunzo_reimbursement',
+    'inventory:refunzo_reconnect'
+]);
 
 /**
  * Which data source an issue type is detected from. Resolution is only trusted
@@ -450,7 +461,8 @@ function planReconcile({ existing = [], desired = [], coverage = {}, priorRailTr
         // issues judged; hold those back individually.
         const vanished = [];
         for (const t of allVanished) {
-            if (PRODUCT_LEVEL_CATEGORIES.has(t.errorCategory) && uncoveredAsins.has(t.asin)) {
+            if (PRODUCT_LEVEL_CATEGORIES.has(t.errorCategory) && uncoveredAsins.has(t.asin)
+                && !ACCOUNT_LEVEL_TYPES.has(`${t.errorCategory}:${t.errorType}`)) {
                 summary.heldUnvisitedProduct++;
                 summary.openAmountAfter += Number(t.amount) || 0;
             } else {
