@@ -32,9 +32,14 @@ const FLAGS_BY_SESSION = {
 // another tab). Nothing is signed in, so none of them are true any more.
 const STALE_FLAGS = ['isAuth', 'userAccessType', 'isAdminAuth', 'adminAccessType', 'adminId', 'isEsfAuth', 'loggedInAsUser', 'loggedInAsClient'];
 
+// A seller's own session: every staff and agency flag is someone else's, left by an earlier login in this browser. Kept,
+// they made the guess below (server unreachable, e.g. during a deploy) send the seller to the admin portal, a blank page.
+const NOT_A_SELLERS_FLAG = STALE_FLAGS.filter((key) => key !== 'isAuth');
+
 const syncFlags = (session) => {
   try {
     if (session) {
+      if (session.kind === 'user') NOT_A_SELLERS_FLAG.forEach((key) => localStorage.removeItem(key));
       Object.entries(FLAGS_BY_SESSION[session.kind] || {}).forEach(([key, value]) => localStorage.setItem(key, value));
     } else {
       STALE_FLAGS.forEach((key) => localStorage.removeItem(key));

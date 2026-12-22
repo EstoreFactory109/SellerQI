@@ -77,12 +77,9 @@ const AnalysingAccount = () => {
     if (hasCheckedAuthRef.current) return;
     hasCheckedAuthRef.current = true;
 
-    // Check if admin is logged in via admin-login page - redirect to manage-accounts
-    const isAdminAuth = localStorage.getItem('isAdminAuth') === 'true';
-    if (isAdminAuth) {
-      navigate('/manage-accounts', { replace: true });
-      return;
-    }
+    // No redirect on the isAdminAuth flag alone: an old admin login leaves it in localStorage, and a seller signed in
+    // through eStore Factory was sent to /manage-accounts, a blank page. The server decides below; an admin has no seller
+    // session, so they go to '/', whose guard (LoginPageGuard) asks /app/session and opens the admin portal.
 
     const checkAuth = async () => {
       try {
