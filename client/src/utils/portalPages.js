@@ -19,6 +19,11 @@ const PORTAL_PREFIXES = [
 
 const keyFor = (portal) => `lastPortalPage:${portal}`;
 
+// Never returned to. Settings sends a seller on to eStore Factory's account page (common login): remembered, every later
+// "Open my dashboard" went dashboard -> settings -> eStore Factory's account page, and never reached the dashboard.
+const NOT_REMEMBERED = ['/seller-central-checker/settings'];
+const isRemembered = (pathname) => !NOT_REMEMBERED.some((page) => pathname === page || pathname.startsWith(`${page}/`));
+
 /** 'admin' | 'agency' | 'esf' | 'user' | null */
 export const portalOf = (pathname = '') => {
   if (pathname === '/esf') return 'esf';
@@ -29,7 +34,7 @@ export const portalOf = (pathname = '') => {
 /** Call on every navigation; ignores pages that belong to no portal. */
 export const rememberPortalPage = (pathname, search = '') => {
   const portal = portalOf(pathname);
-  if (!portal) return;
+  if (!portal || !isRemembered(pathname)) return;
   try {
     localStorage.setItem(keyFor(portal), JSON.stringify({ path: `${pathname}${search}`, at: Date.now() }));
   } catch {
@@ -40,7 +45,9 @@ export const rememberPortalPage = (pathname, search = '') => {
 const readPage = (portal) => {
   try {
     const saved = JSON.parse(localStorage.getItem(keyFor(portal)) || 'null');
-    return saved && typeof saved.path === 'string' && portalOf(saved.path.split('?')[0]) === portal ? saved : null;
+    const path = saved && typeof saved.path === 'string' ? saved.path.split('?')[0] : null;
+    // a page saved before NOT_REMEMBERED existed is ignored too
+    return path && portalOf(path) === portal && isRemembered(path) ? saved : null;
   } catch {
     return null;
   }
