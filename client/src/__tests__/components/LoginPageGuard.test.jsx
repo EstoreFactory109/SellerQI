@@ -106,6 +106,15 @@ describe('LoginPageGuard', () => {
     expect(localStorage.removeItem).not.toHaveBeenCalled();
   });
 
+  it("clears staff flags an earlier login left when a seller is signed in, so an outage cannot send them to the admin portal", async () => {
+    axiosInstance.get.mockResolvedValue(session({ kind: 'user', home: '/seller-central-checker/dashboard', inAccount: true }));
+    renderAt();
+    await waitFor(() => expect(localStorage.removeItem).toHaveBeenCalledWith('isAdminAuth'));
+    ['adminAccessType', 'isEsfAuth', 'loggedInAsUser', 'loggedInAsClient'].forEach((key) => expect(localStorage.removeItem).toHaveBeenCalledWith(key));
+    expect(localStorage.removeItem).not.toHaveBeenCalledWith('isAuth');
+    expect(localStorage.setItem).toHaveBeenCalledWith('isAuth', 'true');
+  });
+
   it('clears flags left behind by a session that has ended', async () => {
     axiosInstance.get.mockResolvedValue(session(null));
     renderAt();
