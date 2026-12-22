@@ -1,4 +1,5 @@
 const { createUser, getUserByEmail, verify, getUserById, updateInfo, updatePassword, getFirstAnalysisStatus } = require('../../Services/User/userServices.js');
+const { sendEsfSignInLink } = require('../../Services/User/esfLoginLink.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
@@ -896,6 +897,19 @@ const verifyEmailForPasswordReset = asyncHandler(async (req, res) => {
     // mailing a link. Keyed on the password and not on authProvider: a legacy
     // Google account still carries a hash, and letting it reset is the only way
     // back in if the user loses their Google account.
+    // eStore Factory team members who joined by invitation have no password: they sign in with an
+    // emailed link. Asking to reset one sends that link, the way back in, instead of a dead end.
+    // Same answer as a seller gets, so this does not tell a stranger which addresses are staff.
+    if (!user.password && user.accessType === 'esfUser') {
+        const sent = await sendEsfSignInLink(user, { forgotPassword: true });
+        if (!sent) {
+            logger.error(new ApiError(500, `Could not send the portal sign-in link to ${user.email}`));
+            return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
+        }
+        logger.info(`Password reset asked for a passwordless staff account; sent a sign-in link: ${user.email}`);
+        return res.status(200).json(new ApiResponse(200, "", "Reset link sent successfully"));
+    }
+
     if (!user.password) {
         logger.info(`Password reset requested for a passwordless account: ${user.email}`);
         return res.status(400).json(new ApiResponse(400, { useGoogle: true }, "This account uses Google Sign-In. Please continue with Google."));

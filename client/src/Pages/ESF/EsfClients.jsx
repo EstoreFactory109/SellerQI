@@ -26,7 +26,7 @@ import EsfConnectBillingModal from '../../Components/ESF/EsfConnectBillingModal.
 import { useEsfUser } from '../../contexts/EsfUserContext.js';
 import LastActiveBadge from '../../Components/Activity/LastActiveBadge.jsx';
 import UserActivityDrawer from '../../Components/Activity/UserActivityDrawer.jsx';
-import { canViewClientActivity, canManageClientBilling } from '../../utils/esfActivityAccess.js';
+import { canViewClientActivity, canManageClientBilling, canAddExistingUsers } from '../../utils/esfActivityAccess.js';
 
 const ITEMS_PER_PAGE = 10;
 const DROPDOWN_MENU_WIDTH = 180;
@@ -65,6 +65,8 @@ const EsfClients = () => {
   const showActivity = canViewClientActivity(signedInUser);
   // Linking a client's Zoho Billing customer is financial: owner and admins only (the server agrees).
   const showBilling = canManageClientBilling(signedInUser);
+  // The Existing users list names every SellerQI seller who is not a client yet: owner and admins only (the server agrees).
+  const showExistingUsers = canAddExistingUsers(signedInUser);
   const menuHeight = DROPDOWN_MENU_ITEM_HEIGHT * (2 + (canRemoveClients ? 1 : 0) + (showActivity ? 1 : 0) + (showBilling ? 1 : 0));
   const [activityClient, setActivityClient] = useState(null);
   const [billingModalClient, setBillingModalClient] = useState(null);
@@ -533,7 +535,7 @@ const EsfClients = () => {
                             Add client
                           </h2>
                           <p className="m-0 text-[0.7719rem]" style={{ color: '#6F7887' }}>
-                            {addClientTab === 'new'
+                            {addClientTab === 'new' || !showExistingUsers
                               ? 'Create a brand new client account'
                               : 'Adopt an existing SellerQI seller'}
                           </p>
@@ -550,20 +552,22 @@ const EsfClients = () => {
                     </div>
                     {/* Two ways in: create a fresh account, or adopt a seller
                         who already has one. */}
-                    <div className="px-4 md:px-6 pt-4">
-                      <TabPills
-                        ariaLabel="Add client"
-                        value={addClientTab}
-                        onChange={setAddClientTab}
-                        tabs={[
-                          { key: 'new', label: 'New client' },
-                          { key: 'existing', label: 'Existing users' },
-                        ]}
-                      />
-                    </div>
+                    {showExistingUsers && (
+                      <div className="px-4 md:px-6 pt-4">
+                        <TabPills
+                          ariaLabel="Add client"
+                          value={addClientTab}
+                          onChange={setAddClientTab}
+                          tabs={[
+                            { key: 'new', label: 'New client' },
+                            { key: 'existing', label: 'Existing users' },
+                          ]}
+                        />
+                      </div>
+                    )}
 
                     <div className="p-4 md:p-6">
-                      {addClientTab === 'new' ? (
+                      {addClientTab === 'new' || !showExistingUsers ? (
                         <EsfAddClientForm
                           showCancelButton
                           onCancel={() => setShowAddClientModal(false)}

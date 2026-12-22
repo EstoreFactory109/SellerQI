@@ -17,10 +17,10 @@ const LoginLink = require('../../models/user-auth/LoginLinkModel.js');
 const AccountMember = require('../../models/user-auth/AccountMemberModel.js');
 const { getUserByEmail } = require('../../Services/User/userServices.js');
 const { sendEsfInviteEmail } = require('../../Services/Email/SendEsfInviteEmail.js');
-const { sendAuthLinkEmail } = require('../../Services/Email/SendAuthLinkEmail.js');
 const { createAccessToken } = require('../../utils/Tokens.js');
 const { getHttpsCookieOptions } = require('../../utils/cookieConfig.js');
-const { appBaseUrl, appLink } = require('../../utils/appBaseUrl.js');
+const { appBaseUrl } = require('../../utils/appBaseUrl.js');
+const { sendEsfSignInLink } = require('../../Services/User/esfLoginLink.js');
 const { ApiError } = require('../../utils/ApiError.js');
 const { ApiResponse } = require('../../utils/ApiResponse.js');
 const asyncHandler = require('../../utils/AsyncHandler.js');
@@ -310,19 +310,7 @@ const requestEsfLoginLink = asyncHandler(async (req, res) => {
         return res.status(200).json(new ApiResponse(200, '', LINK_SENT_MESSAGE));
     }
 
-    const token = await LoginLink.issue('esf', email);
-    const sent = await sendAuthLinkEmail({
-        email,
-        subject: 'Your sign-in link for the eStore Factory portal',
-        title: 'Sign in to the eStore Factory portal',
-        subtitle: 'Your one-time sign-in link',
-        intro: 'Use the button below to sign in. The link works once and expires in 15 minutes.',
-        buttonLabel: 'Sign in',
-        link: appLink('/esf-login/verify', token),
-        note: 'If you did not ask to sign in, you can safely ignore this email — nobody can sign in without this link.',
-        logLabel: 'ESF portal sign-in link',
-        receiverId: user._id,
-    });
+    const sent = await sendEsfSignInLink(user);
 
     if (!sent) {
         return res.status(500).json(new ApiResponse(500, '', 'Could not send the sign-in link. Please try again.'));

@@ -5,6 +5,7 @@ jest.mock('../../../Services/Email/SendOtp.js', () => ({ sendEmail: jest.fn(asyn
 jest.mock('../../../Services/Email/SendEmailOnRegistered.js', () => ({ sendRegisteredEmail: jest.fn(async () => true) }));
 jest.mock('../../../Services/BackgroundJobs/UserSchedulingService.js', () => ({ UserSchedulingService: { initializeUserSchedule: jest.fn(async () => true) } }));
 jest.mock('../../../Services/Email/SendResetLink.js', () => ({ sendEmailResetLink: jest.fn(async () => true) }));
+jest.mock('../../../Services/Email/SendAuthLinkEmail.js', () => ({ sendAuthLinkEmail: jest.fn(async () => true) }));
 
 const assert = require('assert/strict');
 const mongoose = require('mongoose');
@@ -15,6 +16,7 @@ const { UserSchedulingService } = require('../../../Services/BackgroundJobs/User
 const UserModel = require('../../../models/user-auth/userModel.js');
 const { registerUser, verifyUser, resendOtp, loginUser, logoutUser, updateUserPassword, verifyEmailForPasswordReset } = require('../../../controllers/user-auth/UserController.js');
 const { sendEmailResetLink } = require('../../../Services/Email/SendResetLink.js');
+const { sendAuthLinkEmail } = require('../../../Services/Email/SendAuthLinkEmail.js');
 const { checkOtp, OTP_MAX_ATTEMPTS } = require('../../../Services/User/OtpService.js');
 const { verifyPlatformToken } = require('../../../Services/Platform/PlatformToken.js');
 const { hashPassword } = require('../../../utils/HashPassword.js');
@@ -262,5 +264,38 @@ describe('SellerQI sign-in (shared by the React app and the eStore Factory pages
                 if (v === undefined) delete process.env[k]; else process.env[k] = v;
             }
         }
+    });
+
+    it('forgot password for a team member with no password emails the portal sign-in link instead', async () => {
+        const saved = process.env.RESET_LINK_BASE_URI;
+        process.env.RESET_LINK_BASE_URI = 'https://dashboard.estorefactory.com/reset-password';
+        sendEmailResetLink.mockClear().mockImplementation(async () => true);
+        sendAuthLinkEmail.mockClear().mockImplementation(async () => true);
+        try {
+            await UserModel.create({ email: 'staff-noreset@example.com', accessType: 'esfUser', esfRole: 'member', isVerified: true, allTermsAndConditionsAgreed: true });
+            const res = await call(verifyEmailForPasswordReset, { body: { email: 'staff-noreset@example.com' } });
+            // Same answer a seller gets, so the page cannot be used to find out who is staff.
+            assert.equal(res.statusCode, 200);
+            assert.equal(res.body.message, 'Reset link sent successfully');
+            assert.equal(res.body.data?.useGoogle, undefined);
+            assert.equal(sendEmailResetLink.mock.calls.length, 0);
+            assert.equal(sendAuthLinkEmail.mock.calls.length, 1);
+            const mail = sendAuthLinkEmail.mock.calls[0][0];
+            assert.equal(mail.email, 'staff-noreset@example.com');
+            assert.match(mail.link, /^https:\/\/dashboard\.estorefactory\.com\/esf-login\/verify\/[\w.-]+$/);
+            assert.match(mail.intro, /reset your password/);
+        } finally {
+            if (saved === undefined) delete process.env.RESET_LINK_BASE_URI; else process.env.RESET_LINK_BASE_URI = saved;
+        }
+    });
+
+    it('forgot password for staff who do have a password still sends the reset link', async () => {
+        sendEmailResetLink.mockClear().mockImplementation(async () => true);
+        sendAuthLinkEmail.mockClear().mockImplementation(async () => true);
+        await UserModel.create({ email: 'owner-reset@example.com', accessType: 'esfUser', esfRole: 'owner', password: await hashPassword('Password1!'), isVerified: true, allTermsAndConditionsAgreed: true });
+        const res = await call(verifyEmailForPasswordReset, { body: { email: 'owner-reset@example.com' } });
+        assert.equal(res.statusCode, 200);
+        assert.equal(sendEmailResetLink.mock.calls.length, 1);
+        assert.equal(sendAuthLinkEmail.mock.calls.length, 0);
     });
 });
