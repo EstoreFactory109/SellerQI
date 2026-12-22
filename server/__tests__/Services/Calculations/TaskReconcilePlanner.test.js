@@ -291,6 +291,47 @@ describe('TaskReconcilePlanner', () => {
             expect(summary.resolved).toBe(1);
             expect(summary.heldUnvisitedProduct).toBe(1);
         });
+
+        it('does not hold account-level reimbursement tasks for a product the scrape missed', () => {
+            const types = ['refund_not_returned', 'inbound_shortage', 'lost_damaged_unreimbursed'];
+            const existing = types.map((errorType, i) => storedTask({ errorCategory: 'inventory', errorType, asin: `R${i}` }));
+            const { ops, summary } = plan({
+                existing,
+                desired: [],
+                coverage: {
+                    ...ALL_COVERED,
+                    'kpi.refundNotReturned': true,
+                    'kpi.inboundShortage': true,
+                    'kpi.lostDamaged': true,
+                    uncoveredProductAsins: ['R0', 'R1', 'R2']
+                }
+            });
+            expect(summary.heldUnvisitedProduct).toBe(0);
+            expect(summary.resolved).toBe(3);
+            expect(updates(ops).every(o => o.updateOne.update.$set.status === 'resolved')).toBe(true);
+        });
+
+        it('still keeps account-level reimbursement tasks open while their source is not covered', () => {
+            const t = storedTask({ errorCategory: 'inventory', errorType: 'refund_not_returned', asin: 'R0' });
+            const { summary } = plan({
+                existing: [t],
+                desired: [],
+                coverage: { ...ALL_COVERED, 'kpi.refundNotReturned': false, uncoveredProductAsins: ['R0'] }
+            });
+            expect(summary.resolved).toBe(0);
+            expect(summary.uncoveredSources).toContain('kpi.refundNotReturned');
+        });
+
+        it('still holds a product-loop inventory task for a product the scrape missed', () => {
+            const t = storedTask({ errorCategory: 'inventory', errorType: 'out_of_stock_loop_check', asin: 'R0' });
+            const { summary } = plan({
+                existing: [t],
+                desired: [],
+                coverage: { ...ALL_COVERED, inventory: true, uncoveredProductAsins: ['R0'] }
+            });
+            expect(summary.resolved).toBe(0);
+            expect(summary.heldUnvisitedProduct).toBe(1);
+        });
     });
 
     describe('mass-resolve rail', () => {
