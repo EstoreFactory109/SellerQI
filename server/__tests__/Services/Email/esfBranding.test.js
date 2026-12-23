@@ -1,7 +1,7 @@
 /**
  * Every mail reads as coming from eStore Factory.
  *
- * Pinned for every sender: From is "eStore Factory <support@estorefactory.com>" (ESF_FROM_EMAIL
+ * Pinned for every sender: From is "eStore Factory <no-reply@estorefactory.com>", Reply-To support@estorefactory.com (ESF_FROM_EMAIL / ESF_REPLY_TO
  * overrides the address), the html shows the eStore Factory logo as an inline (cid) attachment,
  * the colours are eStore Factory's red, and the product name appears nowhere a reader sees it:
  * not in the subject, the html (link and image addresses aside) or the text (web addresses aside).
@@ -98,6 +98,7 @@ beforeEach(() => {
   process.env.ADMIN_EMAIL_ID = 'team@example.com';
   process.env.SELF_MAIL_ID = 'no-reply@sellerqi.com';
   delete process.env.ESF_FROM_EMAIL;
+  delete process.env.ESF_REPLY_TO;
 });
 
 describe.each(SENDERS)('%s', (_name, send) => {
@@ -107,7 +108,7 @@ describe.each(SENDERS)('%s', (_name, send) => {
     expect(mockSendMail).toHaveBeenCalledTimes(1);
     const mail = mockSendMail.mock.calls[0][0];
 
-    expect(mail.from).toBe('eStore Factory <support@estorefactory.com>');
+    expect(mail.from).toBe('eStore Factory <no-reply@estorefactory.com>');
     expect(mail.replyTo).toBeTruthy();
 
     expect(mail.html).toContain(`cid:${ESF_LOGO_CID}`);
@@ -152,7 +153,7 @@ describe('every sign-in mail is sent from here, branded as eStore Factory', () =
     expect(await E('SendOtp.js').sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller })).not.toBe(SIGN_IN_MAIL_SKIPPED);
     expect(await E('SendResetLink.js').sendEmailResetLink('ann@acme.com', 'Ann', link, null, { user: seller })).not.toBe(SIGN_IN_MAIL_SKIPPED);
     expect(mockSendMail).toHaveBeenCalledTimes(2);
-    for (const [mail] of mockSendMail.mock.calls) expect(mail.from).toBe('eStore Factory <support@estorefactory.com>');
+    for (const [mail] of mockSendMail.mock.calls) expect(mail.from).toBe('eStore Factory <no-reply@estorefactory.com>');
   });
 
   it('an agency owner, who signs in on the dashboard, still gets the code and the reset link', async () => {

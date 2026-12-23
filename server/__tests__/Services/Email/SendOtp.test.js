@@ -26,12 +26,13 @@ beforeEach(() => {
   mockSendMail.mockResolvedValue({ messageId: 'otp-1' });
   process.env.SELF_MAIL_ID = 'no-reply@sellerqi.com';
   delete process.env.ESF_FROM_EMAIL;
+  delete process.env.ESF_REPLY_TO;
 });
 
 it('verifying an added address: sent from eStore Factory and mentions only eStore Factory', async () => {
   expect(await sendEmail('ann@acme.com', 'Ann', '123456', 'u1', PIN_TO_ADDRESS)).toBe('otp-1');
   const mail = mockSendMail.mock.calls[0][0];
-  expect(mail.from).toBe('eStore Factory <support@estorefactory.com>');
+  expect(mail.from).toBe('eStore Factory <no-reply@estorefactory.com>');
   expect(mail.replyTo).toBe('support@estorefactory.com');
   expect(mail.html).toContain('123456');
   expect(mail.html).toContain('eStore Factory');
@@ -53,13 +54,13 @@ describe('sign-up / sign-in code', () => {
     const r = await sendEmail('ann@acme.com', 'Ann', '123456', null, { user: seller });
     expect(r).toBe('otp-1');
     expect(r).not.toBe(SIGN_IN_MAIL_SKIPPED);
-    expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <support@estorefactory.com>');
+    expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <no-reply@estorefactory.com>');
   });
 
   it('an agency owner signs up on the dashboard: the code is still sent, from eStore Factory', async () => {
     const owner = { ...seller, accessType: 'enterpriseAdmin', packageType: 'AGENCY' };
     expect(await sendEmail('ann@acme.com', 'Ann', '123456', null, { user: owner })).toBe('otp-1');
-    expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <support@estorefactory.com>');
+    expect(mockSendMail.mock.calls[0][0].from).toBe('eStore Factory <no-reply@estorefactory.com>');
     expect(mockSendMail.mock.calls[0][0].html).not.toMatch(/sellerqi/i);
   });
 
