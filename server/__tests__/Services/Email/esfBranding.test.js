@@ -1,7 +1,7 @@
 /**
  * Every mail reads as coming from eStore Factory.
  *
- * Pinned for every sender: From is "eStore Factory <support@estorefactory.com>" (ESF_FROM_EMAIL
+ * Pinned for every sender: From is "eStore Factory <support@estorefactory.com>", Reply-To support@estorefactory.com (ESF_FROM_EMAIL / ESF_REPLY_TO
  * overrides the address), the html shows the eStore Factory logo as an inline (cid) attachment,
  * the colours are eStore Factory's red, and the product name appears nowhere a reader sees it:
  * not in the subject, the html (link and image addresses aside) or the text (web addresses aside).
@@ -98,6 +98,7 @@ beforeEach(() => {
   process.env.ADMIN_EMAIL_ID = 'team@example.com';
   process.env.SELF_MAIL_ID = 'no-reply@sellerqi.com';
   delete process.env.ESF_FROM_EMAIL;
+  delete process.env.ESF_REPLY_TO;
 });
 
 describe.each(SENDERS)('%s', (_name, send) => {

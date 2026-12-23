@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('../../utils/Logger.js');
 const EmailLogs = require('../../models/system/EmailLogsModel.js');
 const { resolveRecipientEmail } = require('./resolveRecipientEmail.js');
-const { esfFrom, esfFromEmail, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
+const { esfFrom, esfReplyTo, withEsfBrand, esfSignsInUser, SIGN_IN_MAIL_SKIPPED } = require('./esfBrand.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -99,7 +99,7 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
         // Send mail with defined transport object
         const info = await transporter.sendMail(withEsfBrand({
             from: esfFrom(), // "eStore Factory <support@estorefactory.com>", like the portal's own codes
-            replyTo: esfFromEmail(), // Reply-to header
+            replyTo: esfReplyTo(), // replies go to eStore Factory support
             to: email,
             subject: subject,
             text: text,

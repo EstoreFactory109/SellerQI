@@ -9,7 +9,7 @@
  * Usage in a sender:
  *   transporter.sendMail(withEsfBrand({ to, subject, text, html }))
  * withEsfBrand() sets From (ESF_FROM_EMAIL, default support@estorefactory.com) and a
- * default Reply-To, attaches the logo whenever the html references it and fills
+ * default Reply-To (ESF_REPLY_TO, default support@estorefactory.com), attaches the logo whenever the html references it and fills
  * {{esfYear}} with the current year.
  */
 const path = require('path');
@@ -70,8 +70,14 @@ const esfLogoAttachment = () => ({
 const esfLogoImg = (width = 200) =>
     `<img src="cid:${ESF_LOGO_CID}" width="${width}" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:${width}px;max-width:100%;">`;
 
-/** The one sender address of every mail. ESF_FROM_EMAIL overrides it (it must be a verified SES sender). */
+/**
+ * The one sender address of every mail: eStore Factory support. ESF_FROM_EMAIL overrides it (it must be a
+ * verified SES sender: the estorefactory.com domain with DKIM, so Gmail shows "signed-by estorefactory.com").
+ */
 const esfFromEmail = () => (process.env.ESF_FROM_EMAIL || '').trim() || ESF_SUPPORT_EMAIL;
+
+/** Where replies go (the default Reply-To): eStore Factory support. ESF_REPLY_TO overrides it. */
+const esfReplyTo = () => (process.env.ESF_REPLY_TO || '').trim() || ESF_SUPPORT_EMAIL;
 
 /** `eStore Factory <support@estorefactory.com>` (or ESF_FROM_EMAIL). */
 const esfFrom = () => `${ESF_SENDER_NAME} <${esfFromEmail()}>`;
@@ -84,7 +90,7 @@ const esfFrom = () => `${ESF_SENDER_NAME} <${esfFromEmail()}>`;
  */
 const withEsfBrand = (mailOptions) => {
     const opts = { ...mailOptions, from: esfFrom() };
-    if (!opts.replyTo) opts.replyTo = esfFromEmail();
+    if (!opts.replyTo) opts.replyTo = esfReplyTo();
     if (typeof opts.html === 'string') {
         opts.html = opts.html.replace(/\{\{esfYear\}\}/g, String(new Date().getFullYear()));
         if (opts.html.includes(`cid:${ESF_LOGO_CID}`)) {
@@ -109,6 +115,7 @@ module.exports = {
     esfLogoAttachment,
     esfLogoImg,
     esfFromEmail,
+    esfReplyTo,
     esfFrom,
     withEsfBrand,
 };

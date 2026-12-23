@@ -26,6 +26,7 @@ beforeEach(() => {
   mockSendMail.mockResolvedValue({ messageId: 'otp-1' });
   process.env.SELF_MAIL_ID = 'no-reply@sellerqi.com';
   delete process.env.ESF_FROM_EMAIL;
+  delete process.env.ESF_REPLY_TO;
 });
 
 it('verifying an added address: sent from eStore Factory and mentions only eStore Factory', async () => {
