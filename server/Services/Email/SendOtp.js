@@ -98,7 +98,7 @@ const sendEmail = async (email, firstName, otp, userId = null, options = {}) => 
 
         // Send mail with defined transport object
         const info = await transporter.sendMail(withEsfBrand({
-            from: esfFrom(), // "eStore Factory <no-reply@estorefactory.com>", like the portal's own codes
+            from: esfFrom(), // "eStore Factory <support@estorefactory.com>", like the portal's own codes
             replyTo: esfReplyTo(), // replies go to eStore Factory support
             to: email,
             subject: subject,

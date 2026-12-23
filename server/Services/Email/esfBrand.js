@@ -8,7 +8,7 @@
  *
  * Usage in a sender:
  *   transporter.sendMail(withEsfBrand({ to, subject, text, html }))
- * withEsfBrand() sets From (ESF_FROM_EMAIL, default no-reply@estorefactory.com) and a
+ * withEsfBrand() sets From (ESF_FROM_EMAIL, default support@estorefactory.com) and a
  * default Reply-To (ESF_REPLY_TO, default support@estorefactory.com), attaches the logo whenever the html references it and fills
  * {{esfYear}} with the current year.
  */
@@ -16,7 +16,6 @@ const path = require('path');
 
 const ESF_SENDER_NAME = 'eStore Factory';
 const ESF_SUPPORT_EMAIL = 'support@estorefactory.com';
-const ESF_NO_REPLY_EMAIL = 'no-reply@estorefactory.com';
 const ESF_LOGO_CID = 'esf-logo@estorefactory';
 const ESF_LOGO_PATH = path.join(__dirname, '..', '..', 'Emails', 'assets', 'esf-logo.png');
 
@@ -72,15 +71,15 @@ const esfLogoImg = (width = 200) =>
     `<img src="cid:${ESF_LOGO_CID}" width="${width}" alt="eStore Factory" style="display:block;border:0;outline:none;text-decoration:none;height:auto;width:${width}px;max-width:100%;">`;
 
 /**
- * The one sender address of every mail: eStore Factory's no-reply address. ESF_FROM_EMAIL overrides it (it must be a
+ * The one sender address of every mail: eStore Factory support. ESF_FROM_EMAIL overrides it (it must be a
  * verified SES sender: the estorefactory.com domain with DKIM, so Gmail shows "signed-by estorefactory.com").
  */
-const esfFromEmail = () => (process.env.ESF_FROM_EMAIL || '').trim() || ESF_NO_REPLY_EMAIL;
+const esfFromEmail = () => (process.env.ESF_FROM_EMAIL || '').trim() || ESF_SUPPORT_EMAIL;
 
 /** Where replies go (the default Reply-To): eStore Factory support. ESF_REPLY_TO overrides it. */
 const esfReplyTo = () => (process.env.ESF_REPLY_TO || '').trim() || ESF_SUPPORT_EMAIL;
 
-/** `eStore Factory <no-reply@estorefactory.com>` (or ESF_FROM_EMAIL). */
+/** `eStore Factory <support@estorefactory.com>` (or ESF_FROM_EMAIL). */
 const esfFrom = () => `${ESF_SENDER_NAME} <${esfFromEmail()}>`;
 
 /**
@@ -107,7 +106,6 @@ const withEsfBrand = (mailOptions) => {
 module.exports = {
     ESF_SENDER_NAME,
     ESF_SUPPORT_EMAIL,
-    ESF_NO_REPLY_EMAIL,
     ESF_LOGO_CID,
     ESF_LOGO_PATH,
     ESF_COLORS,
