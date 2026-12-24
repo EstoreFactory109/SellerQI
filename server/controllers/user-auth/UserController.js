@@ -35,6 +35,7 @@ const sendVerificationCode = require('../../Services/SMS/sendSMS.js');
 const subscriptionVerificationService = require('../../Services/User/SubscriptionVerificationService.js');
 const { sendRegisteredEmail } = require('../../Services/Email/SendEmailOnRegistered.js');
 const AccountMember = require('../../models/user-auth/AccountMemberModel.js');
+const { SIGNUP_MESSAGES, phoneBelongsToAnother, emailBelongsToAnother, describeSaveError } = require('../../Services/User/signupErrors.js');
 const { ownsMarketplace, parseMarketplaceHeader } = require('../../utils/marketplaceAccess.js');
 
 // A member of someone else's account signs in by emailed link with this address;
@@ -101,11 +102,18 @@ const registerUser = asyncHandler(async (req, res) => {
     const existing = await getUserByEmail(email);
     if (existing && existing.isVerified !== false) {
         logger.error(new ApiError(409, "User already exists"));
-        return res.status(409).json(new ApiResponse(409, "", "User already exists"));
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.emailTaken));
     }
     if (existing && existing.email !== email) {
         // The address is a secondary address of another account.
-        return res.status(409).json(new ApiResponse(409, "", "User already exists"));
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.emailTaken));
+    }
+
+    // A phone number belongs to one account (unique index on users.phone). Checked here so the user is told which field
+    // to change, instead of the save failing with a duplicate key and the user seeing a server error.
+    if (await phoneBelongsToAnother(phone, existing ? existing._id : null)) {
+        logger.warn(`Sign-up refused for ${email}: the phone number is already on another account`);
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.phoneTaken));
     }
 
     const { otp, fields: codeFields } = newOtp();
@@ -114,31 +122,42 @@ const registerUser = asyncHandler(async (req, res) => {
     const otpFields = { ...codeFields, signupNonceHash: signup.hash };
 
     let data;
-    if (existing) {
-        existing.firstName = firstname;
-        existing.lastName = lastname;
-        existing.phone = phone;
-        existing.whatsapp = phone;
-        existing.password = await hashPassword(password);
-        existing.allTermsAndConditionsAgreed = true;
-        Object.assign(existing, otpFields);
-        data = await existing.save().catch((error) => { logger.error(`Error in re-registering user: ${error}`); return false; });
-    } else {
-        data = await createUser({
-            firstname, lastname, phone, whatsapp: phone, email, password, otpFields,
-            allTermsAndConditionsAgreed, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, agencyName,
-        });
+    let saveError = null;
+    try {
+        if (existing) {
+            existing.firstName = firstname;
+            existing.lastName = lastname;
+            existing.phone = phone;
+            existing.whatsapp = phone;
+            existing.password = await hashPassword(password);
+            existing.allTermsAndConditionsAgreed = true;
+            Object.assign(existing, otpFields);
+            data = await existing.save().catch((error) => { logger.error(`Error in re-registering user: ${error}`); throw error; });
+        } else {
+            data = await createUser({
+                firstname, lastname, phone, whatsapp: phone, email, password, otpFields,
+                allTermsAndConditionsAgreed, packageType, isInTrialPeriod, subscriptionStatus, trialEndsDate, agencyName,
+            });
+        }
+    } catch (error) {
+        // Logged where it happened; kept here only to tell the user what to change.
+        saveError = error;
+        data = false;
     }
 
     if (!data) {
         logger.error(new ApiError(500, "Internal server error in registering user"));
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in registering user"));
+        // The reason in words the user can act on (phone or email already used, a field too long), else "try again".
+        // Two sign-ups racing for one number get past the check above and land here as a duplicate key.
+        const known = describeSaveError(saveError);
+        if (known) return res.status(known.status).json(new ApiResponse(known.status, "", known.message));
+        return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.signupFailed));
     }
 
     const emailSent = await sendEmail(email, firstname, otp, null, { user: data });
     if (!emailSent) {
         logger.error(new ApiError(500, "Internal server error in sending email"));
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
+        return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.codeNotSent));
     }
 
     logger.info(`User registered: ${email}, package: ${packageType}, isInTrialPeriod: ${isInTrialPeriod}, intendedPackage: ${intendedPackage || 'not specified'}`);
@@ -182,7 +201,7 @@ const registerAgencyClient = asyncHandler(async (req, res) => {
     const checkUserIfExists = await getUserByEmail(email);
     if (checkUserIfExists) {
         logger.error(new ApiError(409, "User already exists"));
-        return res.status(409).json(new ApiResponse(409, "", "User already exists"));
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.emailTakenElsewhere));
     }
 
     // Provisioning (create, tokens, scheduling) is shared with the ESF portal.
@@ -235,14 +254,15 @@ const verifyUser = asyncHandler(async (req, res) => {
 
     if (!email || !otp) {
         logger.error(new ApiError(400, "Email or OTP is missing"));
-        return res.status(400).json(new ApiError(400, "Email or OTP is missing"));
+        return res.status(400).json(new ApiResponse(400, "", "Please enter the code we emailed you."));
     }
 
     const result = await verify(email, otp);
 
     if (!result.ok) {
         logger.error(new ApiError(400, `OTP check failed (${result.reason}) for ${email}`));
-        return res.status(400).json(new ApiError(400, OTP_MESSAGES[result.reason] || OTP_MESSAGES.invalid));
+        // ApiResponse, not ApiError: an Error's message is left out of JSON, so the page only ever saw "Something went wrong".
+        return res.status(400).json(new ApiResponse(400, "", OTP_MESSAGES[result.reason] || OTP_MESSAGES.invalid));
     }
     const verifyUser = result.user;
 
@@ -268,7 +288,7 @@ const verifyUser = asyncHandler(async (req, res) => {
 
     if (!AccessToken || !RefreshToken) {
         logger.error(new ApiError(500, "Internal server error in creating access token or refresh Token"));
-        return res.status(500).json(new ApiError(500, "Internal server error in creating access token"));
+        return res.status(500).json(new ApiResponse(500, "", "Your email is confirmed, but we couldn't sign you in just now. Please sign in to continue."));
     }
 
     // Initialize background job scheduling for the new user
@@ -454,7 +474,7 @@ const loginUser = asyncHandler(async (req, res) => {
             const emailSent = await sendEmail(checkUserIfExists.email, checkUserIfExists.firstName, otp, null, { user: checkUserIfExists });
             if (!emailSent) {
                 logger.error(new ApiError(500, "Internal server error in sending email"));
-                return res.status(500).json(new ApiResponse(500, "", "Internal server error in sending email"));
+                return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.codeNotSent));
             }
             logger.info(`OTP sent to unverified user: ${checkUserIfExists.email}`);
         }
@@ -702,11 +722,19 @@ const updateDetails = asyncHandler(async (req, res) => {
         return res.status(400).json(new ApiResponse(400, "", "User id is missing"));
     }
 
+    // Both carry a unique index: say which one is taken instead of failing the save with a server error.
+    if (await phoneBelongsToAnother(phone, userId)) {
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.phoneTakenElsewhere));
+    }
+    if (await emailBelongsToAnother(email, userId)) {
+        return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.emailTakenElsewhere));
+    }
+
     const UpdateInfo = await updateInfo(userId, firstName, lastName, phone, whatsapp, email);
 
     if (!UpdateInfo) {
         logger.error(new ApiError(500, "Internal server error in updating details"));
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in updating details"));
+        return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.saveFailed));
     }
     res.status(200).json(new ApiResponse(200, { UpdateInfo }, "Details updated successfully"));
 })
@@ -772,10 +800,10 @@ const updateUserPhone = asyncHandler(async (req, res) => {
         // be saved on two accounts. Tell the user instead of failing silently.
         if (error?.code === 11000) {
             logger.error(new ApiError(409, `Duplicate phone number for user ${userId}`));
-            return res.status(409).json(new ApiResponse(409, "", "This phone number is already used by another account. Please use a different number."));
+            return res.status(409).json(new ApiResponse(409, "", SIGNUP_MESSAGES.phoneTakenElsewhere));
         }
         logger.error(`Error in updating phone for user ${userId}: ${error.message}`);
-        return res.status(500).json(new ApiResponse(500, "", "Internal server error in updating phone number"));
+        return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.saveFailed));
     }
 })
 
@@ -1405,7 +1433,7 @@ const googleRegisterUser = asyncHandler(async (req, res) => {
 
         if (!savedUser) {
             logger.error(new ApiError(500, "Internal server error in creating user"));
-            return res.status(500).json(new ApiResponse(500, "", "Internal server error in creating user"));
+            return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.googleSignupFailed));
         }
 
         // Create tokens for the new user
@@ -1463,7 +1491,10 @@ const googleRegisterUser = asyncHandler(async (req, res) => {
         }
 
         logger.error(`Google registration error: ${error.message}`);
-        return res.status(500).json(new ApiResponse(500, "", "Google registration failed"));
+        // Two clicks racing for one Google address end as a duplicate email: say so (the React page sends a 409 to sign-in).
+        const known = describeSaveError(error);
+        if (known) return res.status(known.status).json(new ApiResponse(known.status, "", known.message));
+        return res.status(500).json(new ApiResponse(500, "", SIGNUP_MESSAGES.googleSignupFailed));
     }
 });
 

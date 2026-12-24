@@ -71,7 +71,8 @@ const createUser = async ({
         return await user.save();
     } catch (error) {
         logger.error(`Error in registering user: ${error}`);
-        return false;
+        // Passed on so the sign-up can tell the user what to change (controllers/user-auth/UserController.js registerUser).
+        throw error;
     }
 }
 

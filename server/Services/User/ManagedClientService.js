@@ -10,6 +10,7 @@
 const mongoose = require('mongoose');
 const UserModel = require('../../models/user-auth/userModel.js');
 const AccountMember = require('../../models/user-auth/AccountMemberModel.js');
+const { SIGNUP_MESSAGES, phoneBelongsToAnother, describeSaveError } = require('./signupErrors.js');
 const SellerCentralModel = require('../../models/user-auth/sellerCentralModel.js');
 const { esfClientLabel } = require('./esfClientLabel.js');
 const { getUserByEmail } = require('./userServices.js');
@@ -53,7 +54,11 @@ const createManagedClient = async ({
 
     const existing = await getUserByEmail(email);
     if (existing) {
-        return { ok: false, status: 409, message: 'User already exists' };
+        return { ok: false, status: 409, message: SIGNUP_MESSAGES.emailTakenElsewhere };
+    }
+    // One account per phone number (unique index): say so instead of failing the save below.
+    if (await phoneBelongsToAnother(phone)) {
+        return { ok: false, status: 409, message: SIGNUP_MESSAGES.phoneTakenElsewhere };
     }
     // That address signs in as a member of another account; it cannot be a login too.
     if (await AccountMember.exists({ email: String(email).trim().toLowerCase() })) {
@@ -101,7 +106,9 @@ const createManagedClient = async ({
         return { ok: true, status: 201, message: 'Client registered successfully', client: savedClient, accessToken, refreshToken };
     } catch (error) {
         logger.error(`Error creating managed client: ${error.message}`);
-        return { ok: false, status: 500, message: 'Internal server error in creating client' };
+        const known = describeSaveError(error, { signedIn: true });
+        if (known) return { ok: false, status: known.status, message: known.message };
+        return { ok: false, status: 500, message: "We couldn't add this client right now. Please try again in a few minutes." };
     }
 };
 

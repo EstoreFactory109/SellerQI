@@ -67,7 +67,7 @@ const checkOtp = async (email, otp) => {
 };
 
 const OTP_MESSAGES = {
-    invalid: 'Invalid OTP',
+    invalid: "That code isn't right. Please check the email we sent and try again.",
     expired: 'This code has expired. Please request a new one.',
     too_many: 'Too many wrong codes. Please request a new one.',
 };
