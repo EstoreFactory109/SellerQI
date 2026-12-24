@@ -1,4 +1,5 @@
 const { body, validationResult } = require("express-validator");
+const { isPlaceholderPhone, SIGNUP_MESSAGES } = require('../../Services/User/signupErrors.js');
 
 const validateSignup = [
     body("firstname")
@@ -32,6 +33,10 @@ const validateSignup = [
             // 7 digits minimum in all (country code + number: small territories such as Tonga have 5-digit numbers), 15 max (E.164)
             if (digitsOnly.length < 7 || digitsOnly.length > 15) {
                 throw new Error('Phone number must be between 7 and 15 digits');
+            }
+            // 0000000000 and the like: the first account to use one keeps it, so every later sign-up would be refused.
+            if (isPlaceholderPhone(digitsOnly)) {
+                throw new Error(SIGNUP_MESSAGES.notRealPhone);
             }
             return true;
         })

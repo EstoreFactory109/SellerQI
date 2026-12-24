@@ -1,4 +1,5 @@
 const { body, validationResult } = require("express-validator");
+const { isPlaceholderPhone, SIGNUP_MESSAGES } = require('../../Services/User/signupErrors.js');
 
 /**
  * Validate agency client registration
@@ -30,6 +31,10 @@ const validateAgencyClientRegistration = [
             }
             if (digitsOnly.length < 10 || digitsOnly.length > 15) {
                 throw new Error('Phone number must be between 10 and 15 digits');
+            }
+            // 0000000000 and the like: the first account to use one keeps it, so every later sign-up would be refused.
+            if (isPlaceholderPhone(digitsOnly)) {
+                throw new Error(SIGNUP_MESSAGES.notRealPhone);
             }
             return true;
         })
